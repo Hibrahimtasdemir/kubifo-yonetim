@@ -207,6 +207,7 @@ guardianName: guardian?.guardians
                   <th className="pb-3 font-semibold">Kurs</th>
                   <th className="pb-3 font-semibold">Aylık Aidat</th>
                   <th className="pb-3 font-semibold">Kayıt Durumu</th>
+                  <th className="pb-3 font-semibold">İşlem</th>
                 </tr>
               </thead>
 
@@ -238,12 +239,20 @@ guardianName: guardian?.guardians
                           Aktif
                         </span>
                       </td>
+                      <td className="py-4">
+  <Link
+    href={`/ogrenciler/${student.id}`}
+    className="font-semibold text-blue-600 hover:underline"
+  >
+    Detay
+  </Link>
+</td>
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan={5}
+                      colSpan={6}
                       className="py-10 text-center text-slate-500"
                     >
                       Henüz kayıtlı öğrenci yok. İlk kaydı oluşturmak için
