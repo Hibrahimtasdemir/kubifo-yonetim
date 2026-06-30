@@ -133,15 +133,31 @@ export default async function StudentDetailPage({
               </p>
             </div>
 
-            <span
-              className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${
-                student.is_active
-                  ? "bg-green-100 text-green-700"
-                  : "bg-slate-200 text-slate-700"
-              }`}
-            >
-              {student.is_active ? "Aktif öğrenci" : "Pasif öğrenci"}
-            </span>
+            <div className="flex flex-wrap items-center gap-3">
+  <Link
+    href={`/ogrenciler/${student.id}/odemeler/yeni`}
+    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+  >
+    + Ödeme Kaydet
+  </Link>
+
+  <Link
+    href={`/ogrenciler/${student.id}/duzenle`}
+    className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700"
+  >
+    Düzenle
+  </Link>
+
+  <span
+    className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${
+      student.is_active
+        ? "bg-green-100 text-green-700"
+        : "bg-slate-200 text-slate-700"
+    }`}
+  >
+    {student.is_active ? "Aktif öğrenci" : "Pasif öğrenci"}
+  </span>
+</div>
           </div>
         </header>
 
