@@ -1,15 +1,38 @@
-"use client";
-
 import Link from "next/link";
-import { FormEvent, useState } from "react";
+import { createStudentRegistration } from "./actions";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
-export default function NewStudentPage() {
-  const [isSubmitted, setIsSubmitted] = useState(false);
+type Course = {
+  id: string;
+  name: string;
+  default_monthly_fee: number;
+};
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setIsSubmitted(true);
-  }
+type NewStudentPageProps = {
+  searchParams: Promise<{
+    error?: string;
+  }>;
+};
+
+function formatEuro(amount: number) {
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(amount);
+}
+
+export default async function NewStudentPage({
+  searchParams,
+}: NewStudentPageProps) {
+  const { error: formError } = await searchParams;
+
+  const { data, error: coursesError } = await supabaseAdmin
+    .from("courses")
+    .select("id, name, default_monthly_fee")
+    .eq("is_active", true)
+    .order("name");
+
+  const courses = (data ?? []) as Course[];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -33,19 +56,22 @@ export default function NewStudentPage() {
           </p>
         </header>
 
-        {isSubmitted && (
-          <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">Form başarıyla kontrol edildi.</p>
-            <p className="mt-1 text-sm">
-              Henüz veritabanı bağlı olmadığı için kayıt kalıcı olarak
-              saklanmadı. Bir sonraki aşamada bu formu Supabase veritabanına
-              bağlayacağız.
-            </p>
+        {formError && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+            <p className="font-bold">Kayıt oluşturulamadı.</p>
+            <p className="mt-1 text-sm">{formError}</p>
+          </div>
+        )}
+
+        {coursesError && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+            Kurslar veritabanından alınamadı. Lütfen Supabase bağlantısını
+            kontrol et.
           </div>
         )}
 
         <form
-          onSubmit={handleSubmit}
+          action={createStudentRegistration}
           className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
         >
           <section>
@@ -62,6 +88,7 @@ export default function NewStudentPage() {
                 >
                   Ad *
                 </label>
+
                 <input
                   id="studentFirstName"
                   name="studentFirstName"
@@ -79,6 +106,7 @@ export default function NewStudentPage() {
                 >
                   Soyad *
                 </label>
+
                 <input
                   id="studentLastName"
                   name="studentLastName"
@@ -96,6 +124,7 @@ export default function NewStudentPage() {
                 >
                   Doğum Tarihi
                 </label>
+
                 <input
                   id="birthDate"
                   name="birthDate"
@@ -106,14 +135,15 @@ export default function NewStudentPage() {
 
               <div>
                 <label
-                  htmlFor="course"
+                  htmlFor="courseId"
                   className="mb-2 block text-sm font-semibold"
                 >
                   Kurs *
                 </label>
+
                 <select
-                  id="course"
-                  name="course"
+                  id="courseId"
+                  name="courseId"
                   required
                   defaultValue=""
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
@@ -121,12 +151,13 @@ export default function NewStudentPage() {
                   <option value="" disabled>
                     Kurs seçiniz
                   </option>
-                  <option value="6-7">Kur’an Kursu 6–7 Yaş</option>
-                  <option value="8-9">Kur’an Kursu 8–9 Yaş</option>
-                  <option value="10-11">Kur’an Kursu 10–11 Yaş</option>
-                  <option value="temel-dini-bilgiler">
-                    Temel Dini Bilgiler
-                  </option>
+
+                  {courses.map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.name} — Standart ücret:{" "}
+                      {formatEuro(course.default_monthly_fee)}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -143,31 +174,51 @@ export default function NewStudentPage() {
             <div className="mt-6 grid gap-5 md:grid-cols-2">
               <div>
                 <label
-                  htmlFor="parentName"
+                  htmlFor="guardianFirstName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Veli Adı Soyadı *
+                  Veli Adı *
                 </label>
+
                 <input
-                  id="parentName"
-                  name="parentName"
+                  id="guardianFirstName"
+                  name="guardianFirstName"
                   type="text"
                   required
-                  placeholder="Örn. Mehmet Yılmaz"
+                  placeholder="Örn. Mehmet"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                 />
               </div>
 
               <div>
                 <label
-                  htmlFor="phone"
+                  htmlFor="guardianLastName"
+                  className="mb-2 block text-sm font-semibold"
+                >
+                  Veli Soyadı *
+                </label>
+
+                <input
+                  id="guardianLastName"
+                  name="guardianLastName"
+                  type="text"
+                  required
+                  placeholder="Örn. Yılmaz"
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="guardianPhone"
                   className="mb-2 block text-sm font-semibold"
                 >
                   Telefon Numarası *
                 </label>
+
                 <input
-                  id="phone"
-                  name="phone"
+                  id="guardianPhone"
+                  name="guardianPhone"
                   type="tel"
                   required
                   placeholder="Örn. 0151 12345678"
@@ -177,14 +228,15 @@ export default function NewStudentPage() {
 
               <div>
                 <label
-                  htmlFor="email"
+                  htmlFor="guardianEmail"
                   className="mb-2 block text-sm font-semibold"
                 >
                   E-posta
                 </label>
+
                 <input
-                  id="email"
-                  name="email"
+                  id="guardianEmail"
+                  name="guardianEmail"
                   type="email"
                   placeholder="ornek@email.de"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
@@ -198,6 +250,7 @@ export default function NewStudentPage() {
                 >
                   Aylık Aidat (€) *
                 </label>
+
                 <input
                   id="monthlyFee"
                   name="monthlyFee"
@@ -216,17 +269,17 @@ export default function NewStudentPage() {
 
           <section>
             <label
-              htmlFor="notes"
+              htmlFor="studentNotes"
               className="mb-2 block text-sm font-semibold"
             >
               Notlar
             </label>
 
             <textarea
-              id="notes"
-              name="notes"
+              id="studentNotes"
+              name="studentNotes"
               rows={4}
-              placeholder="Ödeme durumu, özel notlar veya kayıtla ilgili açıklamalar..."
+              placeholder="Kayıtla ilgili özel notlar veya açıklamalar..."
               className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
             />
           </section>
@@ -241,9 +294,10 @@ export default function NewStudentPage() {
 
             <button
               type="submit"
-              className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+              disabled={courses.length === 0}
+              className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
             >
-              Kaydı Kontrol Et
+              Kaydı Oluştur
             </button>
           </div>
         </form>
