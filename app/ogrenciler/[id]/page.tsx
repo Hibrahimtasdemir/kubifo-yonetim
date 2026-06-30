@@ -33,6 +33,18 @@ type GuardianLink = {
   } | null;
 };
 
+type Payment = {
+  id: string;
+  payment_type: string;
+  payment_method: string;
+  amount: number;
+  payment_date: string;
+  for_month: string | null;
+  note: string | null;
+  receipt_number: string;
+  status: string;
+};
+
 type StudentDetailPageProps = {
   params: Promise<{
     id: string;
@@ -44,6 +56,47 @@ function formatEuro(amount: number) {
     style: "currency",
     currency: "EUR",
   }).format(amount);
+}
+
+function formatPaymentDate(date: string) {
+  return new Intl.DateTimeFormat("tr-TR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${date}T12:00:00`));
+}
+
+function formatPaymentMonth(date: string | null) {
+  if (!date) {
+    return "—";
+  }
+
+  const [year, month] = date.split("-");
+
+  return new Intl.DateTimeFormat("tr-TR", {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(Number(year), Number(month) - 1, 1));
+}
+
+function paymentTypeLabel(paymentType: string) {
+  const labels: Record<string, string> = {
+    course_fee: "Kurs Aidatı",
+    membership_fee: "Mitgliedschaft",
+    donation: "Spende / Bağış",
+    other: "Diğer",
+  };
+
+  return labels[paymentType] ?? paymentType;
+}
+
+function paymentMethodLabel(paymentMethod: string) {
+  const labels: Record<string, string> = {
+    cash: "Elden",
+    manual_bank: "Manuel Banka",
+  };
+
+  return labels[paymentMethod] ?? paymentMethod;
 }
 
 function formatDate(date: string | null) {
@@ -63,8 +116,12 @@ export default async function StudentDetailPage({
 }: StudentDetailPageProps) {
   const { id } = await params;
 
-  const [studentResponse, enrollmentResponse, guardianResponse] =
-    await Promise.all([
+  const [
+  studentResponse,
+  enrollmentResponse,
+  guardianResponse,
+  paymentsResponse,
+] = await Promise.all([
       supabaseAdmin
         .from("students")
         .select(
@@ -92,6 +149,15 @@ export default async function StudentDetailPage({
         .eq("student_id", id)
         .eq("is_primary", true)
         .maybeSingle(),
+
+            supabaseAdmin
+      .from("payments")
+      .select(
+        "id, payment_type, payment_method, amount, payment_date, for_month, note, receipt_number, status"
+      )
+      .eq("student_id", id)
+      .order("payment_date", { ascending: false })
+      .order("created_at", { ascending: false }),
     ]);
 
   if (studentResponse.error || !studentResponse.data) {
@@ -106,6 +172,7 @@ export default async function StudentDetailPage({
     guardianResponse.data as unknown as GuardianLink | null;
 
   const guardian = guardianLink?.guardians;
+  const payments = (paymentsResponse.data ?? []) as Payment[];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -269,7 +336,100 @@ export default async function StudentDetailPage({
             </p>
           </section>
         </div>
+<section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
+  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p className="text-sm font-bold tracking-widest text-blue-600">
+        ÖDEME GEÇMİŞİ
+      </p>
 
+      <h2 className="mt-1 text-2xl font-bold">Kayıtlı Ödemeler</h2>
+
+      <p className="mt-1 text-sm text-slate-500">
+        Elden ve manuel banka olarak kaydedilen tüm ödeme hareketleri.
+      </p>
+    </div>
+
+    <Link
+      href={`/ogrenciler/${student.id}/odemeler/yeni`}
+      className="rounded-xl bg-emerald-600 px-4 py-2 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
+    >
+      + Yeni Ödeme
+    </Link>
+  </div>
+
+  <div className="mt-6 overflow-x-auto">
+    <table className="w-full min-w-[850px] border-collapse text-left">
+      <thead>
+        <tr className="border-b border-slate-200 text-sm text-slate-500">
+          <th className="pb-3 font-semibold">Tarih</th>
+          <th className="pb-3 font-semibold">Tür</th>
+          <th className="pb-3 font-semibold">Yöntem</th>
+          <th className="pb-3 font-semibold">Aidat Ayı</th>
+          <th className="pb-3 font-semibold">Tutar</th>
+          <th className="pb-3 font-semibold">Makbuz No</th>
+          <th className="pb-3 font-semibold">Durum</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {payments.length > 0 ? (
+          payments.map((payment) => (
+            <tr
+              key={payment.id}
+              className="border-b border-slate-100 last:border-0"
+            >
+              <td className="py-4 text-slate-600">
+                {formatPaymentDate(payment.payment_date)}
+              </td>
+
+              <td className="py-4 font-semibold">
+                {paymentTypeLabel(payment.payment_type)}
+              </td>
+
+              <td className="py-4 text-slate-600">
+                {paymentMethodLabel(payment.payment_method)}
+              </td>
+
+              <td className="py-4 text-slate-600">
+                {formatPaymentMonth(payment.for_month)}
+              </td>
+
+              <td className="py-4 font-bold">
+                {formatEuro(payment.amount)}
+              </td>
+
+              <td className="py-4 font-mono text-sm text-slate-600">
+                {payment.receipt_number}
+              </td>
+
+              <td className="py-4">
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    payment.status === "posted"
+                      ? "bg-green-100 text-green-700"
+                      : "bg-red-100 text-red-700"
+                  }`}
+                >
+                  {payment.status === "posted" ? "Kaydedildi" : "İptal edildi"}
+                </span>
+              </td>
+            </tr>
+          ))
+        ) : (
+          <tr>
+            <td
+              colSpan={7}
+              className="py-10 text-center text-slate-500"
+            >
+              Bu öğrenci için henüz ödeme kaydı bulunmuyor.
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</section>
         <div className="mt-8 flex justify-end">
           <Link
             href="/ogrenciler"
