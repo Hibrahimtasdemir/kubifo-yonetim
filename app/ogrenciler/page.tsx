@@ -10,9 +10,13 @@ type StudentRow = {
 
 type EnrollmentRow = {
   student_id: string;
+  class_id: string | null;
   monthly_fee: number;
   is_active: boolean;
   courses: {
+    name: string;
+  } | null;
+  classes: {
     name: string;
   } | null;
 };
@@ -26,9 +30,28 @@ type GuardianLinkRow = {
   } | null;
 };
 
+type ClassRoom = {
+  id: string;
+  name: string;
+};
+
+type Teacher = {
+  id: string;
+  display_name: string;
+};
+
+type ClassTeacherAssignment = {
+  class_id: string;
+  teacher_id: string;
+  assignment_role: string;
+  is_active: boolean;
+};
+
 type StudentsPageProps = {
   searchParams: Promise<{
     success?: string;
+    classId?: string;
+    teacherId?: string;
   }>;
 };
 
@@ -42,76 +65,96 @@ function formatEuro(amount: number) {
 export default async function StudentsPage({
   searchParams,
 }: StudentsPageProps) {
-  const { success } = await searchParams;
+  const { success, classId, teacherId } = await searchParams;
 
-  const [studentsResponse, enrollmentsResponse, guardiansResponse] =
-    await Promise.all([
-      supabaseAdmin
-        .from("students")
-        .select("id, first_name, last_name, is_active")
-        .eq("is_active", true)
-        .order("last_name"),
+  const selectedClassId = classId ?? "";
+  const selectedTeacherId = teacherId ?? "";
 
-      supabaseAdmin
-        .from("enrollments")
-        .select("student_id, monthly_fee, is_active, courses(name)")
-        .eq("is_active", true),
+  const [
+    studentsResponse,
+    enrollmentsResponse,
+    guardiansResponse,
+    classesResponse,
+    teachersResponse,
+    assignmentsResponse,
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("students")
+      .select("id, first_name, last_name, is_active")
+      .eq("is_active", true)
+      .order("last_name"),
 
-      supabaseAdmin
-        .from("student_guardians")
-        .select(
-          "student_id, is_primary, guardians(first_name, last_name)"
-        )
-        .eq("is_primary", true),
-    ]);
+    supabaseAdmin
+      .from("enrollments")
+      .select(
+        "student_id, class_id, monthly_fee, is_active, courses(name), classes(name)"
+      )
+      .eq("is_active", true),
+
+    supabaseAdmin
+      .from("student_guardians")
+      .select("student_id, is_primary, guardians(first_name, last_name)")
+      .eq("is_primary", true),
+
+    supabaseAdmin
+      .from("classes")
+      .select("id, name")
+      .eq("is_active", true)
+      .order("name"),
+
+    supabaseAdmin
+      .from("teachers")
+      .select("id, display_name")
+      .eq("is_active", true)
+      .order("display_name"),
+
+    supabaseAdmin
+      .from("class_teacher_assignments")
+      .select("class_id, teacher_id, assignment_role, is_active")
+      .eq("is_active", true),
+  ]);
 
   const databaseError =
     studentsResponse.error ||
     enrollmentsResponse.error ||
-    guardiansResponse.error;
-    if (databaseError) {
-  console.log(
-    "[Supabase hata detayı]",
-    JSON.stringify(
-      {
-        studentsError: studentsResponse.error
-          ? {
-              code: studentsResponse.error.code,
-              message: studentsResponse.error.message,
-              details: studentsResponse.error.details,
-              hint: studentsResponse.error.hint,
-            }
-          : null,
+    guardiansResponse.error ||
+    classesResponse.error ||
+    teachersResponse.error ||
+    assignmentsResponse.error;
 
-        enrollmentsError: enrollmentsResponse.error
-          ? {
-              code: enrollmentsResponse.error.code,
-              message: enrollmentsResponse.error.message,
-              details: enrollmentsResponse.error.details,
-              hint: enrollmentsResponse.error.hint,
-            }
-          : null,
-
-        guardiansError: guardiansResponse.error
-          ? {
-              code: guardiansResponse.error.code,
-              message: guardiansResponse.error.message,
-              details: guardiansResponse.error.details,
-              hint: guardiansResponse.error.hint,
-            }
-          : null,
-      },
-      null,
-      2
-    )
-  );
-}
+  if (databaseError) {
+    console.error(
+      "[Öğrenci listesi veritabanı hatası]",
+      JSON.stringify(
+        {
+          studentsError: studentsResponse.error,
+          enrollmentsError: enrollmentsResponse.error,
+          guardiansError: guardiansResponse.error,
+          classesError: classesResponse.error,
+          teachersError: teachersResponse.error,
+          assignmentsError: assignmentsResponse.error,
+        },
+        null,
+        2
+      )
+    );
+  }
 
   const studentRows = (studentsResponse.data ?? []) as StudentRow[];
 
-  const enrollmentRows = (enrollmentsResponse.data ?? []) as unknown as EnrollmentRow[];
+  const enrollmentRows =
+    (enrollmentsResponse.data ?? []) as unknown as EnrollmentRow[];
 
-const guardianRows = (guardiansResponse.data ?? []) as unknown as GuardianLinkRow[];
+  const guardianRows =
+    (guardiansResponse.data ?? []) as unknown as GuardianLinkRow[];
+
+  const classes = (classesResponse.data ?? []) as ClassRoom[];
+
+  const teachers = (teachersResponse.data ?? []) as Teacher[];
+
+  const assignments =
+    (assignmentsResponse.data ?? []) as ClassTeacherAssignment[];
+
   const enrollmentByStudentId = new Map(
     enrollmentRows.map((enrollment) => [
       enrollment.student_id,
@@ -123,18 +166,38 @@ const guardianRows = (guardiansResponse.data ?? []) as unknown as GuardianLinkRo
     guardianRows.map((guardian) => [guardian.student_id, guardian])
   );
 
+  const classIdsForSelectedTeacher = new Set(
+    assignments
+      .filter((assignment) => assignment.teacher_id === selectedTeacherId)
+      .map((assignment) => assignment.class_id)
+  );
+
   const students = studentRows.map((student) => {
     const enrollment = enrollmentByStudentId.get(student.id);
     const guardian = guardianByStudentId.get(student.id);
 
     return {
       ...student,
+      classId: enrollment?.class_id ?? "",
+      className: enrollment?.classes?.name ?? "Sınıf atanmamış",
       courseName: enrollment?.courses?.name ?? "Kurs bilgisi yok",
-monthlyFee: enrollment?.monthly_fee ?? 0,
-guardianName: guardian?.guardians
-  ? `${guardian.guardians.first_name} ${guardian.guardians.last_name}`
-  : "Veli bilgisi yok",
+      monthlyFee: enrollment?.monthly_fee ?? 0,
+      guardianName: guardian?.guardians
+        ? `${guardian.guardians.first_name} ${guardian.guardians.last_name}`
+        : "Veli bilgisi yok",
     };
+  });
+
+  const filteredStudents = students.filter((student) => {
+    const matchesClass =
+      !selectedClassId || student.classId === selectedClassId;
+
+    const matchesTeacher =
+      !selectedTeacherId ||
+      (student.classId &&
+        classIdsForSelectedTeacher.has(student.classId));
+
+    return matchesClass && matchesTeacher;
   });
 
   return (
@@ -156,8 +219,8 @@ guardianName: guardian?.guardians
             <h1 className="mt-2 text-3xl font-bold">Öğrenciler</h1>
 
             <p className="mt-2 text-slate-500">
-              Kayıtlı öğrencileri, velileri, kursları ve aidat bilgilerini
-              buradan takip edeceğiz.
+              Öğrencileri sınıf, öğretmen, veli, kurs ve aidat bilgileriyle
+              birlikte buradan takip edebilirsin.
             </p>
           </div>
 
@@ -173,7 +236,7 @@ guardianName: guardian?.guardians
           <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
             <p className="font-bold">Öğrenci kaydı başarıyla oluşturuldu.</p>
             <p className="mt-1 text-sm">
-              Öğrenci, veli ve kurs kaydı veritabanına eklendi.
+              Öğrenci, veli, kurs ve sınıf kaydı veritabanına eklendi.
             </p>
           </div>
         )}
@@ -184,26 +247,100 @@ guardianName: guardian?.guardians
               Öğrenci kayıtları veritabanından alınamadı.
             </p>
             <p className="mt-1 text-sm">
-              Terminaldeki hata mesajını kontrol et.
+              VS Code terminalindeki hata mesajını kontrol et.
             </p>
           </div>
         )}
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-6">
-            <h2 className="text-2xl font-bold">Kayıtlı Öğrenciler</h2>
+          <div className="mb-6 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+            <div>
+              <h2 className="text-2xl font-bold">Kayıtlı Öğrenciler</h2>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Toplam {students.length} aktif öğrenci gösteriliyor.
-            </p>
+              <p className="mt-1 text-sm text-slate-500">
+                {selectedClassId || selectedTeacherId
+                  ? `Filtreye uygun ${filteredStudents.length} aktif öğrenci gösteriliyor.`
+                  : `Toplam ${filteredStudents.length} aktif öğrenci gösteriliyor.`}
+              </p>
+            </div>
+
+            <form
+              action="/ogrenciler"
+              className="grid gap-3 sm:grid-cols-2 xl:flex xl:items-end"
+            >
+              <div className="min-w-64">
+                <label
+                  htmlFor="classId"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
+                  Sınıfa göre filtrele
+                </label>
+
+                <select
+                  id="classId"
+                  name="classId"
+                  defaultValue={selectedClassId}
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+                >
+                  <option value="">Tüm sınıflar</option>
+
+                  {classes.map((classRoom) => (
+                    <option key={classRoom.id} value={classRoom.id}>
+                      {classRoom.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="min-w-64">
+                <label
+                  htmlFor="teacherId"
+                  className="mb-2 block text-sm font-semibold text-slate-700"
+                >
+                  Öğretmene göre filtrele
+                </label>
+
+                <select
+                  id="teacherId"
+                  name="teacherId"
+                  defaultValue={selectedTeacherId}
+                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+                >
+                  <option value="">Tüm öğretmenler</option>
+
+                  {teachers.map((teacher) => (
+                    <option key={teacher.id} value={teacher.id}>
+                      {teacher.display_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                className="rounded-xl bg-slate-800 px-5 py-3 font-semibold text-white transition hover:bg-slate-900"
+              >
+                Filtrele
+              </button>
+
+              {(selectedClassId || selectedTeacherId) && (
+                <Link
+                  href="/ogrenciler"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  Temizle
+                </Link>
+              )}
+            </form>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[850px] border-collapse text-left">
+            <table className="w-full min-w-[1050px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 text-sm text-slate-500">
                   <th className="pb-3 font-semibold">Öğrenci</th>
                   <th className="pb-3 font-semibold">Veli</th>
+                  <th className="pb-3 font-semibold">Sınıf</th>
                   <th className="pb-3 font-semibold">Kurs</th>
                   <th className="pb-3 font-semibold">Aylık Aidat</th>
                   <th className="pb-3 font-semibold">Kayıt Durumu</th>
@@ -212,8 +349,8 @@ guardianName: guardian?.guardians
               </thead>
 
               <tbody>
-                {students.length > 0 ? (
-                  students.map((student) => (
+                {filteredStudents.length > 0 ? (
+                  filteredStudents.map((student) => (
                     <tr
                       key={student.id}
                       className="border-b border-slate-100 last:border-0"
@@ -224,6 +361,18 @@ guardianName: guardian?.guardians
 
                       <td className="py-4 text-slate-600">
                         {student.guardianName}
+                      </td>
+
+                      <td className="py-4">
+                        <span
+                          className={`rounded-full px-3 py-1 text-xs font-bold ${
+                            student.classId
+                              ? "bg-violet-100 text-violet-700"
+                              : "bg-amber-100 text-amber-700"
+                          }`}
+                        >
+                          {student.className}
+                        </span>
                       </td>
 
                       <td className="py-4 text-slate-600">
@@ -239,24 +388,24 @@ guardianName: guardian?.guardians
                           Aktif
                         </span>
                       </td>
+
                       <td className="py-4">
-  <Link
-    href={`/ogrenciler/${student.id}`}
-    className="font-semibold text-blue-600 hover:underline"
-  >
-    Detay
-  </Link>
-</td>
+                        <Link
+                          href={`/ogrenciler/${student.id}`}
+                          className="font-semibold text-blue-600 hover:underline"
+                        >
+                          Detay
+                        </Link>
+                      </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
                     <td
-                      colSpan={6}
+                      colSpan={7}
                       className="py-10 text-center text-slate-500"
                     >
-                      Henüz kayıtlı öğrenci yok. İlk kaydı oluşturmak için
-                      “Yeni Öğrenci Ekle” butonunu kullan.
+                      Bu filtreye uygun öğrenci bulunamadı.
                     </td>
                   </tr>
                 )}

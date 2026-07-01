@@ -14,6 +14,7 @@ type Student = {
 type Enrollment = {
   id: string;
   course_id: string;
+  class_id: string | null;
   monthly_fee: number;
 };
 
@@ -31,6 +32,13 @@ type Course = {
   id: string;
   name: string;
   default_monthly_fee: number;
+};
+type ClassRoom = {
+  id: string;
+  name: string;
+  meeting_day: string;
+  start_time: string;
+  end_time: string;
 };
 
 type EditStudentPageProps = {
@@ -57,11 +65,12 @@ export default async function EditStudentPage({
   const { error: formError } = await searchParams;
 
   const [
-    studentResponse,
-    enrollmentResponse,
-    guardianResponse,
-    coursesResponse,
-  ] = await Promise.all([
+  studentResponse,
+  enrollmentResponse,
+  guardianResponse,
+  coursesResponse,
+  classesResponse,
+] = await Promise.all([
     supabaseAdmin
       .from("students")
       .select("id, first_name, last_name, birth_date, notes")
@@ -70,7 +79,7 @@ export default async function EditStudentPage({
 
     supabaseAdmin
       .from("enrollments")
-      .select("id, course_id, monthly_fee")
+      .select("id, course_id, class_id, monthly_fee")
       .eq("student_id", id)
       .eq("is_active", true)
       .order("start_date", { ascending: false })
@@ -89,6 +98,11 @@ export default async function EditStudentPage({
     supabaseAdmin
       .from("courses")
       .select("id, name, default_monthly_fee")
+      .eq("is_active", true)
+      .order("name"),
+    supabaseAdmin
+      .from("classes")
+      .select("id, name, meeting_day, start_time, end_time")
       .eq("is_active", true)
       .order("name"),
   ]);
@@ -155,6 +169,7 @@ export default async function EditStudentPage({
   }
 
   const courses = (coursesResponse.data ?? []) as Course[];
+  const classes = (classesResponse.data ?? []) as ClassRoom[];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -283,7 +298,34 @@ export default async function EditStudentPage({
               </div>
             </div>
           </section>
+          <div>
+  <label
+    htmlFor="classId"
+    className="mb-2 block text-sm font-semibold"
+  >
+    Sınıf *
+  </label>
 
+  <select
+    id="classId"
+    name="classId"
+    required
+    defaultValue={enrollment.class_id ?? ""}
+    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+  >
+    <option value="" disabled>
+      Sınıf seçiniz
+    </option>
+
+    {classes.map((classRoom) => (
+      <option key={classRoom.id} value={classRoom.id}>
+        {classRoom.name} — {classRoom.meeting_day}{" "}
+        {classRoom.start_time.slice(0, 5)}–
+        {classRoom.end_time.slice(0, 5)}
+      </option>
+    ))}
+  </select>
+</div>
           <div className="my-8 border-t border-slate-200" />
 
           <section>

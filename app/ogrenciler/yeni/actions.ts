@@ -26,6 +26,7 @@ export async function createStudentRegistration(formData: FormData) {
   const guardianEmail = getTextValue(formData, "guardianEmail");
 
   const courseId = getTextValue(formData, "courseId");
+  const classId = getTextValue(formData, "classId");
   const monthlyFeeText = getTextValue(formData, "monthlyFee");
   const monthlyFee = Number(monthlyFeeText.replace(",", "."));
 
@@ -35,8 +36,9 @@ export async function createStudentRegistration(formData: FormData) {
     !guardianFirstName ||
     !guardianLastName ||
     !guardianPhone ||
-    !courseId ||
-    !monthlyFeeText ||
+!courseId ||
+!classId ||
+!monthlyFeeText ||
     Number.isNaN(monthlyFee) ||
     monthlyFee < 0
   ) {
@@ -57,20 +59,26 @@ export async function createStudentRegistration(formData: FormData) {
       p_guardian_phone: guardianPhone,
       p_guardian_email: guardianEmail || null,
       p_course_id: courseId,
+      p_class_id: classId,
       p_monthly_fee: monthlyFee,
     }
   );
 
-  if (error) {
-    console.error("Öğrenci kaydı sırasında hata oluştu:", error);
+ if (error) {
+  console.error("Öğrenci kaydı sırasında hata oluştu:", {
+    code: error.code,
+    message: error.message,
+    details: error.details,
+    hint: error.hint,
+  });
 
-    redirectToFormWithError(
-      "Kayıt oluşturulamadı. Lütfen bilgileri kontrol edip tekrar deneyin."
-    );
-  }
+  redirectToFormWithError(
+    `Kayıt oluşturulamadı: ${error.message}`
+  );
+}
 
-  revalidatePath("/ogrenciler");
-  revalidatePath("/");
+revalidatePath("/ogrenciler");
+revalidatePath("/");
 
-  redirect("/ogrenciler?success=1");
+redirect("/ogrenciler?success=1");
 }

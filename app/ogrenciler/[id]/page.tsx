@@ -43,6 +43,8 @@ type Payment = {
   note: string | null;
   receipt_number: string;
   status: string;
+  cancelled_at: string | null;
+cancellation_reason: string | null;
 };
 
 type StudentDetailPageProps = {
@@ -153,7 +155,7 @@ export default async function StudentDetailPage({
             supabaseAdmin
       .from("payments")
       .select(
-        "id, payment_type, payment_method, amount, payment_date, for_month, note, receipt_number, status"
+        "id, payment_type, payment_method, amount, payment_date, for_month, note, receipt_number, status, cancelled_at, cancellation_reason"
       )
       .eq("student_id", id)
       .order("payment_date", { ascending: false })
@@ -369,6 +371,7 @@ export default async function StudentDetailPage({
           <th className="pb-3 font-semibold">Tutar</th>
           <th className="pb-3 font-semibold">Makbuz No</th>
           <th className="pb-3 font-semibold">Durum</th>
+          <th className="pb-3 font-semibold">İşlem</th>
         </tr>
       </thead>
 
@@ -414,12 +417,35 @@ export default async function StudentDetailPage({
                   {payment.status === "posted" ? "Kaydedildi" : "İptal edildi"}
                 </span>
               </td>
+              <td className="py-4">
+  {payment.status === "posted" ? (
+    <Link
+      href={`/ogrenciler/${student.id}/odemeler/${payment.id}/iptal`}
+      className="font-semibold text-red-600 hover:underline"
+    >
+      İptal Et
+    </Link>
+  ) : (
+    <div>
+      <span className="text-sm font-semibold text-slate-500">
+        İptal edildi
+      </span>
+
+      {payment.cancellation_reason && (
+        <p className="mt-1 max-w-xs text-xs text-slate-500">
+          {payment.cancellation_reason}
+        </p>
+      )}
+    </div>
+  )}
+</td>
             </tr>
+            
           ))
         ) : (
           <tr>
             <td
-              colSpan={7}
+              colSpan={8}
               className="py-10 text-center text-slate-500"
             >
               Bu öğrenci için henüz ödeme kaydı bulunmuyor.
