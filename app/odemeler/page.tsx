@@ -492,9 +492,14 @@ export default async function PaymentsPage({
                         key={payment.id}
                         className="border-b border-slate-100 last:border-0"
                       >
-                        <td className="py-4 font-mono text-sm font-semibold">
-                          {payment.receipt_number}
-                        </td>
+                        <td className="py-4">
+  <Link
+    href={`/odemeler/${payment.id}`}
+    className="font-mono text-sm font-semibold text-blue-600 hover:underline"
+  >
+    {payment.receipt_number}
+  </Link>
+</td>
 
                         <td className="py-4">
                           <p className="font-semibold">{payerName}</p>
@@ -550,17 +555,24 @@ export default async function PaymentsPage({
                         </td>
 
                         <td className="py-4">
-                          {payment.student_id ? (
-                            <Link
-                              href={`/ogrenciler/${payment.student_id}`}
-                              className="font-semibold text-blue-600 hover:underline"
-                            >
-                              Öğrenciye Git
-                            </Link>
-                          ) : (
-                            <span className="text-slate-400">—</span>
-                          )}
-                        </td>
+  <div className="flex flex-col gap-2">
+    <Link
+      href={`/odemeler/${payment.id}`}
+      className="font-semibold text-blue-600 hover:underline"
+    >
+      Makbuz Detayı
+    </Link>
+
+    {payment.student_id && (
+      <Link
+        href={`/ogrenciler/${payment.student_id}`}
+        className="text-sm font-semibold text-slate-600 hover:underline"
+      >
+        Öğrenciye Git
+      </Link>
+    )}
+  </div>
+</td>
                       </tr>
                     );
                   })
