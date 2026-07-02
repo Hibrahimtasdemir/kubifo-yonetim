@@ -30,6 +30,7 @@ type PaymentsPageProps = {
     paymentMethod?: string;
     paymentStatus?: string;
     success?: string;
+    q?: string;
   }>;
 };
 
@@ -105,13 +106,14 @@ function paymentStatusLabel(status: string) {
 export default async function PaymentsPage({
   searchParams,
 }: PaymentsPageProps) {
-  const { month, paymentType, paymentMethod, paymentStatus, success } =
-    await searchParams;
+  const { month, paymentType, paymentMethod, paymentStatus, success, q } =
+  await searchParams;
 
   const selectedMonth = month ?? "";
   const selectedPaymentType = paymentType ?? "";
   const selectedPaymentMethod = paymentMethod ?? "";
   const selectedPaymentStatus = paymentStatus ?? "";
+  const searchQuery = q?.trim().toLocaleLowerCase("tr-TR") ?? "";
 
   const [paymentsResponse, studentsResponse] = await Promise.all([
     supabaseAdmin
@@ -147,23 +149,45 @@ export default async function PaymentsPage({
   );
 
   const filteredPayments = payments.filter((payment) => {
-    const matchesMonth =
-      !selectedMonth || payment.payment_date.startsWith(selectedMonth);
+  const matchesMonth =
+    !selectedMonth || payment.payment_date.startsWith(selectedMonth);
 
-    const matchesType =
-      !selectedPaymentType ||
-      payment.payment_type === selectedPaymentType;
+  const matchesType =
+    !selectedPaymentType ||
+    payment.payment_type === selectedPaymentType;
 
-    const matchesMethod =
-      !selectedPaymentMethod ||
-      payment.payment_method === selectedPaymentMethod;
+  const matchesMethod =
+    !selectedPaymentMethod ||
+    payment.payment_method === selectedPaymentMethod;
 
-    const matchesStatus =
-      !selectedPaymentStatus ||
-      payment.status === selectedPaymentStatus;
+  const matchesStatus =
+    !selectedPaymentStatus ||
+    payment.status === selectedPaymentStatus;
 
-    return matchesMonth && matchesType && matchesMethod && matchesStatus;
-  });
+  const studentName = payment.student_id
+    ? studentById.get(payment.student_id) ?? ""
+    : "";
+
+  const searchableText = [
+    payment.receipt_number,
+    studentName,
+    payment.payer_name ?? "",
+    payment.note ?? "",
+  ]
+    .join(" ")
+    .toLocaleLowerCase("tr-TR");
+
+  const matchesSearch =
+    !searchQuery || searchableText.includes(searchQuery);
+
+  return (
+    matchesMonth &&
+    matchesType &&
+    matchesMethod &&
+    matchesStatus &&
+    matchesSearch
+  );
+});
 
   const postedPayments = filteredPayments.filter(
     (payment) => payment.status === "posted"
@@ -186,11 +210,13 @@ export default async function PaymentsPage({
     .filter((payment) => payment.payment_method === "manual_bank")
     .reduce((total, payment) => total + Number(payment.amount), 0);
 
-  const hasActiveFilter =
-    selectedMonth ||
+  const hasActiveFilter = Boolean(
+  selectedMonth ||
     selectedPaymentType ||
     selectedPaymentMethod ||
-    selectedPaymentStatus;
+    selectedPaymentStatus ||
+    searchQuery
+);
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -300,7 +326,7 @@ export default async function PaymentsPage({
         </section>
 
         <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-6 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+          <div className="mb-6">
             <div>
               <p className="text-sm font-bold tracking-widest text-blue-600">
                 ÖDEME HAREKETLERİ
@@ -318,9 +344,26 @@ export default async function PaymentsPage({
             </div>
 
             <form
-              action="/odemeler"
-              className="grid gap-3 sm:grid-cols-2 xl:flex xl:items-end"
-            >
+  action="/odemeler"
+  className="mt-5 flex flex-wrap items-end gap-3"
+>
+                <div className="min-w-60">
+  <label
+    htmlFor="q"
+    className="mb-2 block text-sm font-semibold text-slate-700"
+  >
+    Makbuz veya kişi ara
+  </label>
+
+  <input
+    id="q"
+    name="q"
+    type="search"
+    defaultValue={q ?? ""}
+    placeholder="Makbuz no, öğrenci veya ödeyen"
+    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+  />
+</div>
               <div className="min-w-44">
                 <label
                   htmlFor="month"
