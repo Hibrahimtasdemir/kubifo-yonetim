@@ -112,6 +112,22 @@ function formatDate(date: string | null) {
     year: "numeric",
   }).format(new Date(date));
 }
+function getCurrentMonthStart() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+
+  return `${year}-${month}-01`;
+}
+
+function formatMonthLabel(dateValue: string) {
+  const [year, month] = dateValue.split("-");
+
+  return new Intl.DateTimeFormat("tr-TR", {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(Number(year), Number(month) - 1, 1));
+}
 
 export default async function StudentDetailPage({
   params,
@@ -175,6 +191,40 @@ export default async function StudentDetailPage({
 
   const guardian = guardianLink?.guardians;
   const payments = (paymentsResponse.data ?? []) as Payment[];
+  const currentMonth = getCurrentMonthStart();
+
+const monthlyFee = enrollment ? Number(enrollment.monthly_fee) : 0;
+
+const paidAmountForCurrentMonth = payments
+  .filter(
+    (payment) =>
+      payment.payment_type === "course_fee" &&
+      payment.status === "posted" &&
+      payment.for_month === currentMonth
+  )
+  .reduce((total, payment) => total + Number(payment.amount), 0);
+
+const outstandingAmount = Math.max(
+  monthlyFee - paidAmountForCurrentMonth,
+  0
+);
+
+const feeStatus = !enrollment
+  ? "Kurs kaydı yok"
+  : paidAmountForCurrentMonth >= monthlyFee
+    ? "Ödendi"
+    : paidAmountForCurrentMonth > 0
+      ? "Kısmi ödeme"
+      : "Açık";
+
+const feeStatusClass =
+  feeStatus === "Ödendi"
+    ? "bg-green-100 text-green-700"
+    : feeStatus === "Kısmi ödeme"
+      ? "bg-amber-100 text-amber-700"
+      : feeStatus === "Açık"
+        ? "bg-red-100 text-red-700"
+        : "bg-slate-100 text-slate-700";
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -229,6 +279,59 @@ export default async function StudentDetailPage({
 </div>
           </div>
         </header>
+        <section className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
+  <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+    <div>
+      <p className="text-sm font-bold tracking-widest text-blue-600">
+        BU AYKİ AİDAT DURUMU
+      </p>
+
+      <h2 className="mt-1 text-2xl font-bold">
+        {formatMonthLabel(currentMonth)} Aidatı
+      </h2>
+
+      <p className="mt-2 text-sm text-slate-500">
+        Öğrencinin güncel kurs aidatı ve bu ay için kaydedilmiş ödeme durumu.
+      </p>
+    </div>
+
+    <span
+      className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${feeStatusClass}`}
+    >
+      {feeStatus}
+    </span>
+  </div>
+
+  {enrollment ? (
+    <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="rounded-xl bg-slate-50 p-4">
+        <p className="text-sm text-slate-500">Aylık Aidat</p>
+        <p className="mt-2 text-2xl font-bold">
+          {formatEuro(monthlyFee)}
+        </p>
+      </div>
+
+      <div className="rounded-xl bg-green-50 p-4">
+        <p className="text-sm text-green-700">Bu Ay Ödenen</p>
+        <p className="mt-2 text-2xl font-bold text-green-700">
+          {formatEuro(paidAmountForCurrentMonth)}
+        </p>
+      </div>
+
+      <div className="rounded-xl bg-red-50 p-4">
+        <p className="text-sm text-red-700">Açık Tutar</p>
+        <p className="mt-2 text-2xl font-bold text-red-700">
+          {formatEuro(outstandingAmount)}
+        </p>
+      </div>
+    </div>
+  ) : (
+    <p className="mt-5 rounded-xl bg-slate-50 p-4 text-slate-600">
+      Bu öğrenci için aktif kurs kaydı olmadığı için aidat durumu
+      hesaplanamıyor.
+    </p>
+  )}
+</section>
 
         <div className="grid gap-6 lg:grid-cols-2">
           <section className="rounded-2xl bg-white p-6 shadow-sm">
