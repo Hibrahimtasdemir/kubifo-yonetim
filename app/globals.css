@@ -12,38 +12,32 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
-.print-only {
-  display: none;
-}
 
 .print-only {
   display: none;
 }
 
-.receipt-signature-line {
+.receipt-signature-line,
+.registration-signature-line {
+  height: 1px;
   border-top: 1px solid #475569;
 }
 
 @media print {
   @page {
-    size: A4;
-    margin: 8mm;
+    size: A4 portrait;
+    margin: 7mm;
   }
 
   html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: white !important;
   }
 
@@ -58,91 +52,180 @@ body {
   }
 
   .print-page {
-    min-height: auto !important;
-    background: white !important;
+    min-height: 0 !important;
+    margin: 0 !important;
     padding: 0 !important;
+    background: white !important;
   }
 
   .print-page > div {
+    width: 100% !important;
     max-width: none !important;
     margin: 0 !important;
   }
 
-  .print-document {
+  .print-document,
+  .student-registration-document {
     max-width: none !important;
     overflow: visible !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: white !important;
     box-shadow: none !important;
-    font-size: 11px !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
   }
 
   .print-only {
     display: block !important;
   }
 
-  .receipt-top {
+  .receipt-top,
+  .registration-top {
+    padding: 10px !important;
     background: #f8fafc !important;
-    padding: 14px !important;
   }
 
   .print-document .p-6,
-  .print-document .md\:p-8 {
-    padding: 14px !important;
-  }
-
-  .print-document .p-5 {
-    padding: 12px !important;
-  }
-
-  .print-document .p-4 {
+  .print-document .md\:p-8,
+  .student-registration-document .p-6,
+  .student-registration-document .md\:p-8 {
     padding: 10px !important;
   }
 
-  .print-document .mt-12 {
-    margin-top: 20px !important;
+  .print-document .p-5,
+  .student-registration-document .p-5 {
+    padding: 9px !important;
   }
 
-  .print-document .mt-10 {
+  .print-document .p-4,
+  .student-registration-document .p-4 {
+    padding: 8px !important;
+  }
+
+  .print-document .gap-10,
+  .student-registration-document .gap-10 {
+    gap: 18px !important;
+  }
+
+  .print-document .gap-8,
+  .student-registration-document .gap-8 {
+    gap: 14px !important;
+  }
+
+  .print-document .gap-6,
+  .student-registration-document .gap-6 {
+    gap: 12px !important;
+  }
+
+  .print-document .gap-5,
+  .student-registration-document .gap-5 {
+    gap: 10px !important;
+  }
+
+  .print-document .gap-4,
+  .student-registration-document .gap-4 {
+    gap: 8px !important;
+  }
+
+  .print-document .mt-12,
+  .student-registration-document .mt-12 {
     margin-top: 16px !important;
   }
 
-  .print-document .mt-8 {
-    margin-top: 16px !important;
-  }
-
-  .print-document .mt-7 {
+  .print-document .mt-10,
+  .student-registration-document .mt-10 {
     margin-top: 14px !important;
   }
 
-  .print-document .pt-8 {
-    padding-top: 16px !important;
+  .print-document .mt-8,
+  .student-registration-document .mt-8 {
+    margin-top: 14px !important;
   }
 
-  .print-document .pb-7 {
-    padding-bottom: 16px !important;
+  .print-document .mt-7,
+  .student-registration-document .mt-7 {
+    margin-top: 12px !important;
   }
 
-  .print-document .gap-10 {
-    gap: 24px !important;
+  .print-document .mt-6,
+  .student-registration-document .mt-6 {
+    margin-top: 10px !important;
   }
 
-  .print-document .text-3xl {
-    font-size: 24px !important;
+  .print-document .mt-5,
+  .student-registration-document .mt-5 {
+    margin-top: 8px !important;
   }
 
-  .print-document .text-2xl {
-    font-size: 19px !important;
+  .print-document .pt-8,
+  .student-registration-document .pt-8 {
+    padding-top: 14px !important;
   }
 
-  .print-document .text-xl {
-    font-size: 17px !important;
+  .print-document .pt-6,
+  .student-registration-document .pt-6 {
+    padding-top: 10px !important;
+  }
+
+  .print-document .pb-7,
+  .student-registration-document .pb-7 {
+    padding-bottom: 14px !important;
+  }
+
+  .print-document .pb-6,
+  .student-registration-document .pb-6 {
+    padding-bottom: 10px !important;
+  }
+
+  .print-document .text-3xl,
+  .student-registration-document .text-3xl {
+    font-size: 21px !important;
+    line-height: 1.15 !important;
+  }
+
+  .print-document .text-2xl,
+  .student-registration-document .text-2xl {
+    font-size: 18px !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-document .text-xl,
+  .student-registration-document .text-xl {
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+  }
+
+  .print-document .text-lg,
+  .student-registration-document .text-lg {
+    font-size: 14px !important;
   }
 
   .receipt-avoid-break,
-  .receipt-signature-section {
+  .receipt-signature-section,
+  .receipt-footer,
+  .registration-section,
+  .registration-signature-section,
+  .registration-footer {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .receipt-signature-section,
+  .registration-signature-section {
+    margin-top: 16px !important;
+    padding-top: 12px !important;
+  }
+
+  .receipt-signature-section .grid,
+  .registration-signature-section .grid {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 20px !important;
+  }
+
+  .receipt-footer,
+  .registration-footer {
+    margin-top: 12px !important;
+    padding-top: 10px !important;
   }
 }

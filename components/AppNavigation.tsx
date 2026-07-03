@@ -17,6 +17,10 @@ const navigationItems = [
     label: "Sınıflar",
   },
   {
+  href: "/yoklama",
+  label: "Yoklama",
+},
+  {
     href: "/ogretmenler",
     label: "Öğretmenler",
   },

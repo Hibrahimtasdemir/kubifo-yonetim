@@ -253,6 +253,12 @@ const feeStatusClass =
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
+              <Link
+  href={`/ogrenciler/${student.id}/kayit-formu`}
+  className="rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+>
+  🖨️ Kayıt Formu
+</Link>
   <Link
     href={`/ogrenciler/${student.id}/odemeler/yeni`}
     className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"

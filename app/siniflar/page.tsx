@@ -461,21 +461,30 @@ export default async function ClassesPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    <Link
-                      href={`/ogrenciler?classId=${classRoom.id}`}
-                      className="rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50"
-                    >
-                      Öğrencileri Gör
-                    </Link>
+                  <div className="mt-6 space-y-3">
+  <Link
+    href={`/siniflar/${classRoom.id}`}
+    className="block rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-semibold text-white transition hover:bg-violet-700"
+  >
+    Sınıf Detayı →
+  </Link>
 
-                    <Link
-                      href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-                      className="rounded-xl bg-red-50 px-4 py-3 text-center text-sm font-semibold text-red-700 hover:bg-red-100"
-                    >
-                      Açık Aidatları Gör
-                    </Link>
-                  </div>
+  <div className="grid gap-3 sm:grid-cols-2">
+    <Link
+      href={`/ogrenciler?classId=${classRoom.id}`}
+      className="rounded-xl border border-slate-200 px-4 py-3 text-center text-sm font-semibold text-slate-700 hover:bg-slate-50"
+    >
+      Öğrencileri Gör
+    </Link>
+
+    <Link
+      href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
+      className="rounded-xl bg-red-50 px-4 py-3 text-center text-sm font-semibold text-red-700 hover:bg-red-100"
+    >
+      Açık Aidatları Gör
+    </Link>
+  </div>
+</div>
                 </article>
               );
             })}
