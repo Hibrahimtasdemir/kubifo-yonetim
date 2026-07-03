@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function getTextValue(formData: FormData, fieldName: string) {
@@ -11,6 +12,8 @@ function getTextValue(formData: FormData, fieldName: string) {
 }
 
 export async function cancelPaymentFromOverview(formData: FormData) {
+  await requireAnyRole("admin", "finance");
+
   const paymentId = getTextValue(formData, "paymentId");
   const cancellationReason = getTextValue(
     formData,

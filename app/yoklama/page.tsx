@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type ClassRoom = {
@@ -58,7 +59,7 @@ function getToday() {
   return new Date().toISOString().slice(0, 10);
 }
 
-function isValidDate(value: string | undefined) {
+function isValidDate(value: string | undefined): value is string {
   return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
 }
 
@@ -117,6 +118,8 @@ function filterLabel(filter: AttendanceFilter) {
 export default async function AttendanceOverviewPage({
   searchParams,
 }: AttendanceOverviewProps) {
+  await requireAnyRole("admin");
+
   const { date, status } = await searchParams;
 
   const selectedDate = isValidDate(date) ? date : getToday();

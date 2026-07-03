@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type PaymentRow = {
@@ -106,8 +107,10 @@ function paymentStatusLabel(status: string) {
 export default async function PaymentsPage({
   searchParams,
 }: PaymentsPageProps) {
+  await requireAnyRole("admin", "finance");
+
   const { month, paymentType, paymentMethod, paymentStatus, success, q } =
-  await searchParams;
+    await searchParams;
 
   const selectedMonth = month ?? "";
   const selectedPaymentType = paymentType ?? "";

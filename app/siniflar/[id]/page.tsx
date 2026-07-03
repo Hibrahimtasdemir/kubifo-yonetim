@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireClassViewAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { requireClassAttendanceAccess } from "@/lib/auth";
 
 type ClassRoom = {
   id: string;
@@ -61,6 +63,8 @@ type ClassDetailPageProps = {
   }>;
 };
 
+const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
+
 function formatEuro(amount: number) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
@@ -113,7 +117,28 @@ export default async function ClassDetailPage({
   params,
 }: ClassDetailPageProps) {
   const { id } = await params;
+  await requireClassAttendanceAccess(id);
+
+  const currentUser = await requireClassViewAccess(id);
+
+  const isTeacher = currentUser.role === "teacher";
+  const canSeeFinance = currentUser.role === "admin" || currentUser.role === "finance";
+  const canTakeAttendance =
+    currentUser.role === "admin" || currentUser.role === "teacher";
+
   const currentMonth = getCurrentMonthStart();
+
+  const paymentsQuery = isTeacher
+    ? supabaseAdmin
+        .from("payments")
+        .select("student_id, amount")
+        .eq("id", EMPTY_UUID)
+    : supabaseAdmin
+        .from("payments")
+        .select("student_id, amount")
+        .eq("payment_type", "course_fee")
+        .eq("status", "posted")
+        .eq("for_month", currentMonth);
 
   const [
     classResponse,
@@ -145,12 +170,7 @@ export default async function ClassDetailPage({
       .order("last_name")
       .order("first_name"),
 
-    supabaseAdmin
-      .from("payments")
-      .select("student_id, amount")
-      .eq("payment_type", "course_fee")
-      .eq("status", "posted")
-      .eq("for_month", currentMonth),
+    paymentsQuery,
 
     supabaseAdmin
       .from("teachers")
@@ -334,25 +354,32 @@ export default async function ClassDetailPage({
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-  href={`/siniflar/${classRoom.id}/yoklama`}
-  className="rounded-xl bg-violet-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-violet-700"
->
-  Yoklama Al
-</Link>
-            <Link
-              href={`/ogrenciler?classId=${classRoom.id}`}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              Tüm Öğrenciler
-            </Link>
+            {canTakeAttendance && (
+              <Link
+                href={`/siniflar/${classRoom.id}/yoklama`}
+                className="rounded-xl bg-violet-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-violet-700"
+              >
+                Yoklama Al
+              </Link>
+            )}
 
-            <Link
-              href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-              className="rounded-xl bg-red-50 px-5 py-3 text-center font-semibold text-red-700 hover:bg-red-100"
-            >
-              Açık Aidatlar
-            </Link>
+            {!isTeacher && (
+              <>
+                <Link
+                  href={`/ogrenciler?classId=${classRoom.id}`}
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Tüm Öğrenciler
+                </Link>
+
+                <Link
+                  href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
+                  className="rounded-xl bg-red-50 px-5 py-3 text-center font-semibold text-red-700 transition hover:bg-red-100"
+                >
+                  Açık Aidatlar
+                </Link>
+              </>
+            )}
           </div>
         </header>
 
@@ -365,61 +392,91 @@ export default async function ClassDetailPage({
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Aktif Öğrenci
-            </p>
+        {canSeeFinance ? (
+          <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <article className="rounded-2xl bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-slate-500">
+                Aktif Öğrenci
+              </p>
 
-            <p className="mt-3 text-3xl font-bold">{studentRows.length}</p>
+              <p className="mt-3 text-3xl font-bold">{studentRows.length}</p>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Bu sınıfa kayıtlı öğrenciler
-            </p>
-          </article>
+              <p className="mt-2 text-sm text-slate-400">
+                Bu sınıfa kayıtlı öğrenciler
+              </p>
+            </article>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              {formatMonthLabel(currentMonth)} Beklenen
-            </p>
+            <article className="rounded-2xl bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-slate-500">
+                {formatMonthLabel(currentMonth)} Beklenen
+              </p>
 
-            <p className="mt-3 text-3xl font-bold text-blue-700">
-              {formatEuro(totalExpectedAmount)}
-            </p>
+              <p className="mt-3 text-3xl font-bold text-blue-700">
+                {formatEuro(totalExpectedAmount)}
+              </p>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Öğrencilerin aylık aidat toplamı
-            </p>
-          </article>
+              <p className="mt-2 text-sm text-slate-400">
+                Öğrencilerin aylık aidat toplamı
+              </p>
+            </article>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Bu Ay Tahsil Edilen
-            </p>
+            <article className="rounded-2xl bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-slate-500">
+                Bu Ay Tahsil Edilen
+              </p>
 
-            <p className="mt-3 text-3xl font-bold text-green-700">
-              {formatEuro(totalPaidAmount)}
-            </p>
+              <p className="mt-3 text-3xl font-bold text-green-700">
+                {formatEuro(totalPaidAmount)}
+              </p>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Aidatı tamamlanan öğrenci: {paidStudentCount}
-            </p>
-          </article>
+              <p className="mt-2 text-sm text-slate-400">
+                Aidatı tamamlanan öğrenci: {paidStudentCount}
+              </p>
+            </article>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Açık Aidat
-            </p>
+            <article className="rounded-2xl bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-slate-500">
+                Açık Aidat
+              </p>
 
-            <p className="mt-3 text-3xl font-bold text-red-700">
-              {formatEuro(totalOutstandingAmount)}
-            </p>
+              <p className="mt-3 text-3xl font-bold text-red-700">
+                {formatEuro(totalOutstandingAmount)}
+              </p>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Açık veya kısmi ödeme: {openStudentCount}
-            </p>
-          </article>
-        </section>
+              <p className="mt-2 text-sm text-slate-400">
+                Açık veya kısmi ödeme: {openStudentCount}
+              </p>
+            </article>
+          </section>
+        ) : (
+          <section className="mb-8 grid gap-5 sm:grid-cols-2">
+            <article className="rounded-2xl bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-slate-500">
+                Aktif Öğrenci
+              </p>
+
+              <p className="mt-3 text-3xl font-bold">{studentRows.length}</p>
+
+              <p className="mt-2 text-sm text-slate-400">
+                Bu sınıfa kayıtlı öğrenciler
+              </p>
+            </article>
+
+            <article className="rounded-2xl bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-slate-500">
+                Yoklama İşlemi
+              </p>
+
+              <p className="mt-3 text-xl font-bold text-violet-700">
+                Hazır
+              </p>
+
+              <p className="mt-2 text-sm text-slate-400">
+                Bu sınıf için yoklama alabilir ve güncelleyebilirsin.
+              </p>
+            </article>
+          </section>
+        )}
 
         <section className="mb-8 grid gap-5 lg:grid-cols-2">
           <article className="rounded-2xl bg-white p-6 shadow-sm">
@@ -503,84 +560,134 @@ export default async function ClassDetailPage({
             </h2>
 
             <p className="mt-2 text-sm text-slate-500">
-              {formatMonthLabel(currentMonth)} aidat durumuyla birlikte
-              gösterilir.
+              {isTeacher
+                ? "Sınıfta kayıtlı öğrenciler. Öğrenci finans ve veli bilgileri öğretmen ekranında gösterilmez."
+                : `${formatMonthLabel(
+                    currentMonth
+                  )} aidat durumuyla birlikte gösterilir.`}
             </p>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="pb-3 font-semibold">Öğrenci</th>
-                  <th className="pb-3 font-semibold">Kurs</th>
-                  <th className="pb-3 font-semibold">Aylık Aidat</th>
-                  <th className="pb-3 font-semibold">Bu Ay Ödenen</th>
-                  <th className="pb-3 font-semibold">Açık Tutar</th>
-                  <th className="pb-3 font-semibold">Durum</th>
-                  <th className="pb-3 font-semibold">İşlem</th>
-                </tr>
-              </thead>
+            {isTeacher ? (
+              <table className="w-full min-w-[650px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-sm text-slate-500">
+                    <th className="pb-3 font-semibold">No</th>
+                    <th className="pb-3 font-semibold">Öğrenci</th>
+                    <th className="pb-3 font-semibold">İşlem</th>
+                  </tr>
+                </thead>
 
-              <tbody>
-                {studentRows.length > 0 ? (
-                  studentRows.map((row) => (
-                    <tr
-                      key={row.student.id}
-                      className="border-b border-slate-100 last:border-0"
-                    >
-                      <td className="py-4 font-semibold">
-                        {row.student.first_name} {row.student.last_name}
-                      </td>
+                <tbody>
+                  {studentRows.length > 0 ? (
+                    studentRows.map((row, index) => (
+                      <tr
+                        key={row.student.id}
+                        className="border-b border-slate-100 last:border-0"
+                      >
+                        <td className="py-4 text-slate-500">{index + 1}</td>
 
-                      <td className="py-4 text-slate-600">
-                        {row.courseName}
-                      </td>
+                        <td className="py-4 font-semibold">
+                          {row.student.first_name} {row.student.last_name}
+                        </td>
 
-                      <td className="py-4 font-bold">
-                        {formatEuro(row.monthlyFee)}
-                      </td>
-
-                      <td className="py-4 font-semibold text-green-700">
-                        {formatEuro(row.paidAmount)}
-                      </td>
-
-                      <td className="py-4 font-semibold text-red-700">
-                        {formatEuro(row.outstandingAmount)}
-                      </td>
-
-                      <td className="py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${feeStatusClass(
-                            row.feeStatus
-                          )}`}
-                        >
-                          {feeStatusLabel(row.feeStatus)}
-                        </span>
-                      </td>
-
-                      <td className="py-4">
-                        <Link
-                          href={`/ogrenciler/${row.student.id}`}
-                          className="font-semibold text-blue-600 hover:underline"
-                        >
-                          Detay
-                        </Link>
+                        <td className="py-4">
+                          <Link
+                            href={`/siniflar/${classRoom.id}/yoklama`}
+                            className="font-semibold text-violet-700 hover:underline"
+                          >
+                            Yoklamaya Git
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan={3}
+                        className="py-10 text-center text-slate-500"
+                      >
+                        Bu sınıfa henüz öğrenci atanmamış.
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={7}
-                      className="py-10 text-center text-slate-500"
-                    >
-                      Bu sınıfa henüz öğrenci atanmamış.
-                    </td>
+                  )}
+                </tbody>
+              </table>
+            ) : (
+              <table className="w-full min-w-[1000px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-sm text-slate-500">
+                    <th className="pb-3 font-semibold">Öğrenci</th>
+                    <th className="pb-3 font-semibold">Kurs</th>
+                    <th className="pb-3 font-semibold">Aylık Aidat</th>
+                    <th className="pb-3 font-semibold">Bu Ay Ödenen</th>
+                    <th className="pb-3 font-semibold">Açık Tutar</th>
+                    <th className="pb-3 font-semibold">Durum</th>
+                    <th className="pb-3 font-semibold">İşlem</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
+                </thead>
+
+                <tbody>
+                  {studentRows.length > 0 ? (
+                    studentRows.map((row) => (
+                      <tr
+                        key={row.student.id}
+                        className="border-b border-slate-100 last:border-0"
+                      >
+                        <td className="py-4 font-semibold">
+                          {row.student.first_name} {row.student.last_name}
+                        </td>
+
+                        <td className="py-4 text-slate-600">
+                          {row.courseName}
+                        </td>
+
+                        <td className="py-4 font-bold">
+                          {formatEuro(row.monthlyFee)}
+                        </td>
+
+                        <td className="py-4 font-semibold text-green-700">
+                          {formatEuro(row.paidAmount)}
+                        </td>
+
+                        <td className="py-4 font-semibold text-red-700">
+                          {formatEuro(row.outstandingAmount)}
+                        </td>
+
+                        <td className="py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${feeStatusClass(
+                              row.feeStatus
+                            )}`}
+                          >
+                            {feeStatusLabel(row.feeStatus)}
+                          </span>
+                        </td>
+
+                        <td className="py-4">
+                          <Link
+                            href={`/ogrenciler/${row.student.id}`}
+                            className="font-semibold text-blue-600 hover:underline"
+                          >
+                            Detay
+                          </Link>
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="py-10 text-center text-slate-500"
+                      >
+                        Bu sınıfa henüz öğrenci atanmamış.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            )}
           </div>
         </section>
       </div>

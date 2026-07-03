@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireClassAttendanceAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function getTextValue(formData: FormData, fieldName: string) {
@@ -21,6 +22,11 @@ export async function saveClassAttendance(formData: FormData) {
   if (!classId || !isValidDate(attendanceDate)) {
     redirect("/siniflar");
   }
+
+  // Admin her sınıfta yoklama alabilir.
+  // Öğretmen yalnızca kendisine atanmış sınıfta işlem yapabilir.
+  // Finance ve pending kullanıcıları burada yetkisiz ekranına gider.
+  await requireClassAttendanceAccess(classId);
 
   const { data: enrollments, error: enrollmentError } = await supabaseAdmin
     .from("enrollments")
@@ -82,6 +88,7 @@ export async function saveClassAttendance(formData: FormData) {
 
   revalidatePath(`/siniflar/${classId}`);
   revalidatePath(`/siniflar/${classId}/yoklama`);
+  revalidatePath("/yoklama");
 
   redirect(`/siniflar/${classId}/yoklama?date=${attendanceDate}&success=1`);
 }

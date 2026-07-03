@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { requireAnyRole } from "@/lib/auth";
 
 type StudentRow = {
   id: string;
@@ -116,8 +117,10 @@ function feeStatusLabel(status: "paid" | "partial" | "unpaid") {
 export default async function StudentsPage({
   searchParams,
 }: StudentsPageProps) {
+  await requireAnyRole("admin", "finance");
+
   const { success, classId, teacherId, onlyOutstanding, q } =
-  await searchParams;
+    await searchParams;
   const searchQuery = q?.trim().toLocaleLowerCase("tr-TR") ?? "";
   const selectedClassId = classId ?? "";
   const selectedTeacherId = teacherId ?? "";

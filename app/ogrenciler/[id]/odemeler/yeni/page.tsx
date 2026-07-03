@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createStudentPayment } from "./actions";
 
@@ -22,6 +23,8 @@ export default async function NewPaymentPage({
   params,
   searchParams,
 }: NewPaymentPageProps) {
+  await requireAnyRole("admin", "finance");
+
   const { id } = await params;
   const { error: formError } = await searchParams;
 

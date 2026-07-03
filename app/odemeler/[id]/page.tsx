@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PrintReceiptButton from "@/components/PrintReceiptButton";
 import { kubifo } from "@/lib/kubifo";
@@ -98,6 +99,8 @@ export default async function PaymentDetailPage({
   params,
   searchParams,
 }: PaymentDetailPageProps) {
+  await requireAnyRole("admin", "finance");
+
   const { id } = await params;
   const { cancelled, alreadyCancelled } = await searchParams;
 

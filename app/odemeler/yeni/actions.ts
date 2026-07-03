@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function getTextValue(formData: FormData, fieldName: string) {
@@ -23,6 +24,8 @@ function convertMonthToDate(monthValue: string) {
 }
 
 export async function createGeneralPayment(formData: FormData) {
+  await requireAnyRole("admin", "finance");
+
   const studentId = getTextValue(formData, "studentId");
   const payerName = getTextValue(formData, "payerName");
   const paymentType = getTextValue(formData, "paymentType");

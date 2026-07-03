@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type Student = {
@@ -132,6 +133,10 @@ function formatMonthLabel(dateValue: string) {
 export default async function StudentDetailPage({
   params,
 }: StudentDetailPageProps) {
+  const currentUser = await requireAnyRole("admin", "finance");
+
+  const isAdmin = currentUser.role === "admin";
+
   const { id } = await params;
 
   const [
@@ -259,19 +264,23 @@ const feeStatusClass =
 >
   🖨️ Kayıt Formu
 </Link>
-  <Link
-    href={`/ogrenciler/${student.id}/odemeler/yeni`}
-    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
-  >
-    + Ödeme Kaydet
-  </Link>
+  {isAdmin && (
+    <Link
+      href={`/ogrenciler/${student.id}/odemeler/yeni`}
+      className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+    >
+      + Ödeme Kaydet
+    </Link>
+  )}
 
+  {isAdmin && (
   <Link
     href={`/ogrenciler/${student.id}/duzenle`}
     className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700"
   >
     Düzenle
   </Link>
+)}
 
   <span
     className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${

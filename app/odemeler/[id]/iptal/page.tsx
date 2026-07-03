@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { cancelPaymentFromOverview } from "../actions";
 
@@ -30,6 +31,8 @@ export default async function CancelPaymentPage({
   params,
   searchParams,
 }: CancelPaymentPageProps) {
+  await requireAnyRole("admin", "finance");
+
   const { id } = await params;
   const { error: formError } = await searchParams;
 

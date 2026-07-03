@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function getTextValue(formData: FormData, fieldName: string) {
@@ -15,6 +16,8 @@ function redirectToFormWithError(message: string): never {
 }
 
 export async function createStudentRegistration(formData: FormData) {
+  await requireAnyRole("admin");
+
   const studentFirstName = getTextValue(formData, "studentFirstName");
   const studentLastName = getTextValue(formData, "studentLastName");
   const birthDate = getTextValue(formData, "birthDate");

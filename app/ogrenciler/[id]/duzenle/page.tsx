@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateStudentRegistration } from "./actions";
 
@@ -61,6 +62,8 @@ export default async function EditStudentPage({
   params,
   searchParams,
 }: EditStudentPageProps) {
+  await requireAnyRole("admin");
+
   const { id } = await params;
   const { error: formError } = await searchParams;
 

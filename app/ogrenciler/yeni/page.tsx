@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createStudentRegistration } from "./actions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { requireAnyRole } from "@/lib/auth";
 
 type Course = {
   id: string;
@@ -31,6 +32,8 @@ function formatEuro(amount: number) {
 export default async function NewStudentPage({
   searchParams,
 }: NewStudentPageProps) {
+  await requireAnyRole("admin");
+
   const { error: formError } = await searchParams;
 
   const [coursesResponse, classesResponse] = await Promise.all([

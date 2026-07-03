@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { requireAnyRole } from "@/lib/auth";
 
 type StudentRow = {
   id: string;
@@ -101,7 +102,16 @@ function createEmptyClassFeeSummary(): ClassFeeSummary {
 }
 
 export default async function Home() {
+  const currentUser = await requireAnyRole("admin", "finance");
+
   const currentMonth = getCurrentMonthStart();
+
+  const welcomeName =
+    currentUser.fullName.trim() ||
+    currentUser.email.split("@")[0] ||
+    "Kubifo Kullanıcısı";
+
+  const isAdmin = currentUser.role === "admin";
 
   const [
     studentsResponse,
@@ -320,27 +330,31 @@ export default async function Home() {
   }).length;
 
   const summaryCards = [
-    {
-      title: "Aktif Öğrenci",
-      value: students.length.toString(),
-      description: "Sistemde kayıtlı aktif öğrenciler",
-    },
-    {
-      title: "Aktif Sınıf",
-      value: classes.length.toString(),
-      description: "Cumartesi günü devam eden sınıflar",
-    },
-    {
-      title: "Aktif Öğretmen",
-      value: teachers.length.toString(),
-      description: "Sınıflarda görev alan öğretmenler",
-    },
-    {
-      title: "Planlanan Aylık Aidat",
-      value: formatEuro(totalExpectedAmount),
-      description: "Aktif öğrenci kayıtlarındaki toplam aidat",
-    },
-  ];
+  {
+    title: "Aktif Öğrenci",
+    value: students.length.toString(),
+    description: "Sistemde kayıtlı aktif öğrenciler",
+  },
+  {
+    title: "Aktif Sınıf",
+    value: classes.length.toString(),
+    description: "Cumartesi günü devam eden sınıflar",
+  },
+  ...(isAdmin
+    ? [
+        {
+          title: "Aktif Öğretmen",
+          value: teachers.length.toString(),
+          description: "Sınıflarda görev alan öğretmenler",
+        },
+      ]
+    : []),
+  {
+    title: "Planlanan Aylık Aidat",
+    value: formatEuro(totalExpectedAmount),
+    description: "Aktif öğrenci kayıtlarındaki toplam aidat",
+  },
+];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -352,8 +366,8 @@ export default async function Home() {
             </p>
 
             <h1 className="mt-2 text-3xl font-bold">
-              Hoş geldin, Ibrahim 👋
-            </h1>
+  Hoş geldin, {welcomeName} 👋
+</h1>
 
             <p className="mt-2 text-slate-500">
               Öğrenciler, sınıflar, öğretmenler ve ödemeler için genel bakış.
@@ -375,12 +389,14 @@ export default async function Home() {
   Öğrencileri Gör
 </Link>
 
-<Link
-  href="/ogretmenler"
-  className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-center font-semibold text-emerald-700 transition hover:bg-emerald-100"
->
-  Öğretmenleri Gör
-</Link>
+{isAdmin && (
+  <Link
+    href="/ogretmenler"
+    className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-center font-semibold text-emerald-700 transition hover:bg-emerald-100"
+  >
+    Öğretmenleri Gör
+  </Link>
+)}
 
 <Link
   href="/ogrenciler/yeni"

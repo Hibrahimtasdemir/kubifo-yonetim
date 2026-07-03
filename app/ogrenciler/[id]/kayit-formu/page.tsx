@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { kubifo } from "@/lib/kubifo";
 import PrintStudentRegistrationButton from "@/components/PrintStudentRegistrationButton";
@@ -87,6 +88,8 @@ function formatClassTime(
 export default async function StudentRegistrationFormPage({
   params,
 }: StudentRegistrationFormPageProps) {
+  await requireAnyRole("admin", "finance");
+
   const { id } = await params;
 
   const [

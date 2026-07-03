@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type Teacher = {
@@ -48,6 +49,8 @@ function roleLabel(role: Assignment["assignment_role"]) {
 }
 
 export default async function TeachersPage() {
+  await requireAnyRole("admin");
+
   const [
     teachersResponse,
     classesResponse,
