@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { restoreStudent } from "./pasife-al/actions";
 
 type Student = {
   id: string;
@@ -11,6 +12,8 @@ type Student = {
   notes: string | null;
   is_active: boolean;
   created_at: string;
+  inactive_at: string | null;
+inactive_reason: string | null;
 };
 
 type Enrollment = {
@@ -148,7 +151,7 @@ export default async function StudentDetailPage({
       supabaseAdmin
         .from("students")
         .select(
-          "id, first_name, last_name, birth_date, notes, is_active, created_at"
+          "id, first_name, last_name, birth_date, notes, is_active, inactive_at, inactive_reason, created_at"
         )
         .eq("id", id)
         .maybeSingle(),
@@ -281,6 +284,27 @@ const feeStatusClass =
     Düzenle
   </Link>
 )}
+{isAdmin && student.is_active && (
+  <Link
+    href={`/ogrenciler/${student.id}/pasife-al`}
+    className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
+  >
+    Öğrenciyi Pasife Al
+  </Link>
+)}
+
+{isAdmin && !student.is_active && (
+  <form action={restoreStudent}>
+    <input type="hidden" name="studentId" value={student.id} />
+
+    <button
+      type="submit"
+      className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+    >
+      Yeniden Aktifleştir
+    </button>
+  </form>
+)}
 
   <span
     className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${
@@ -294,6 +318,29 @@ const feeStatusClass =
 </div>
           </div>
         </header>
+        {!student.is_active && (
+  <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
+    <p className="text-sm font-bold tracking-widest text-amber-700">
+      PASİF ÖĞRENCİ
+    </p>
+
+    <p className="mt-2 text-lg font-bold">
+      Bu öğrenci aktif kayıt listesinden arşivlenmiştir.
+    </p>
+
+    <p className="mt-2 text-sm leading-6">
+      Ayrılma tarihi:{" "}
+      <span className="font-bold">{formatDate(student.inactive_at)}</span>
+    </p>
+
+    <p className="mt-1 text-sm leading-6">
+      Neden:{" "}
+      <span className="font-bold">
+        {student.inactive_reason || "Belirtilmemiş"}
+      </span>
+    </p>
+  </section>
+)}
         <section className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
   <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
     <div>

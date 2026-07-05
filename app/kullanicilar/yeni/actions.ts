@@ -1,0 +1,125 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { requireAnyRole } from "@/lib/auth";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+const manageableRoles = ["admin", "finance", "teacher"] as const;
+
+type ManageableRole = (typeof manageableRoles)[number];
+
+function getTextValue(formData: FormData, fieldName: string) {
+  const value = formData.get(fieldName);
+
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function isManageableRole(value: string): value is ManageableRole {
+  return manageableRoles.includes(value as ManageableRole);
+}
+
+function redirectToNewUserForm(message: string): never {
+  redirect(`/kullanicilar/yeni?error=${encodeURIComponent(message)}`);
+}
+
+export async function createManagedUser(formData: FormData) {
+  await requireAnyRole("admin");
+
+  const fullName = getTextValue(formData, "fullName");
+  const email = getTextValue(formData, "email").toLowerCase();
+  const password = getTextValue(formData, "password");
+  const roleValue = getTextValue(formData, "role");
+  const teacherId = getTextValue(formData, "teacherId");
+  const isActive = formData.get("isActive") === "on";
+
+  if (!fullName || !email || !password || !roleValue) {
+    redirectToNewUserForm("Lütfen tüm zorunlu alanları doldurun.");
+  }
+
+  if (!email.includes("@")) {
+    redirectToNewUserForm("Geçerli bir e-posta adresi girin.");
+  }
+
+  if (password.length < 8) {
+    redirectToNewUserForm("İlk şifre en az 8 karakter olmalı.");
+  }
+
+  if (!isManageableRole(roleValue)) {
+    redirectToNewUserForm("Geçerli bir rol seçin.");
+  }
+
+  const role = roleValue;
+
+  if (role === "teacher" && !teacherId) {
+    redirectToNewUserForm(
+      "Öğretmen rolü için listeden bir öğretmen seçmelisin."
+    );
+  }
+
+  if (role === "teacher") {
+    const { data: existingTeacherUser, error: existingTeacherUserError } =
+      await supabaseAdmin
+        .from("user_profiles")
+        .select("id")
+        .eq("teacher_id", teacherId)
+        .maybeSingle();
+
+    if (existingTeacherUserError) {
+      console.error(
+        "[Öğretmen kullanıcı bağlantısı kontrol hatası]",
+        existingTeacherUserError
+      );
+
+      redirectToNewUserForm("Öğretmen bağlantısı kontrol edilemedi.");
+    }
+
+    if (existingTeacherUser) {
+      redirectToNewUserForm(
+        "Bu öğretmen zaten başka bir kullanıcı hesabına bağlı."
+      );
+    }
+  }
+
+  const { data: createdUserData, error: createUserError } =
+    await supabaseAdmin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: fullName,
+      },
+    });
+
+  if (createUserError || !createdUserData.user) {
+    console.error("[Kullanıcı oluşturma hatası]", createUserError);
+
+    redirectToNewUserForm(
+      "Kullanıcı oluşturulamadı. Bu e-posta daha önce kullanılmış olabilir."
+    );
+  }
+
+  const userId = createdUserData.user.id;
+
+  const { error: profileError } = await supabaseAdmin
+    .from("user_profiles")
+    .update({
+      full_name: fullName,
+      role,
+      teacher_id: role === "teacher" ? teacherId : null,
+      is_active: isActive,
+    })
+    .eq("id", userId);
+
+  if (profileError) {
+    console.error("[Kullanıcı profili güncelleme hatası]", profileError);
+
+    redirectToNewUserForm(
+      "Kullanıcı oluşturuldu fakat rol bilgisi kaydedilemedi. Yöneticiye haber verin."
+    );
+  }
+
+  revalidatePath("/kullanicilar");
+
+  redirect("/kullanicilar?success=1");
+}
