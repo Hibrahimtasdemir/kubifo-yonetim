@@ -35,6 +35,7 @@ function getNavigationItems(role: AppUserRole): NavigationItem[] {
       { href: "/mekan-kullanimi", label: "Mekânlar" },
       { href: "/odemeler", label: "Ödemeler" },
       { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
+      { href: "/islem-gecmisi", label: "İşlem Geçmişi" },
       
     ];
   }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -51,7 +52,7 @@ function redirectToCancelPage(
 }
 
 export async function updateFacilityBooking(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const bookingId = getTextValue(formData, "bookingId");
   const areaId = getTextValue(formData, "areaId");
@@ -105,7 +106,7 @@ export async function updateFacilityBooking(formData: FormData) {
   const { data: existingBooking, error: existingBookingError } =
     await supabaseAdmin
       .from("facility_bookings")
-      .select("id")
+      .select("id, area_id, usage_date, start_time, end_time, status")
       .eq("id", bookingId)
       .neq("status", "cancelled")
       .maybeSingle();
@@ -135,7 +136,8 @@ export async function updateFacilityBooking(formData: FormData) {
       note: note || null,
       status,
     })
-    .eq("id", bookingId);
+    .eq("id", bookingId)
+    .neq("status", "cancelled");
 
   if (error) {
     console.error("[Rezervasyon güncelleme hatası]", {
@@ -158,8 +160,33 @@ export async function updateFacilityBooking(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "facility_booking_updated",
+    entityType: "facility_booking",
+    entityId: bookingId,
+    summary: `Mekân rezervasyonu güncellendi (${usageDate} · ${startTime}–${endTime}).`,
+    metadata: {
+      previous: {
+        area_id: existingBooking.area_id,
+        usage_date: existingBooking.usage_date,
+        start_time: existingBooking.start_time,
+        end_time: existingBooking.end_time,
+        status: existingBooking.status,
+      },
+      current: {
+        area_id: areaId,
+        usage_date: usageDate,
+        start_time: startTime,
+        end_time: endTime,
+        status,
+      },
+    },
+  });
+
   revalidatePath("/mekan-kullanimi");
   revalidatePath("/mekan-kullanimi/rezervasyonlar");
+  revalidatePath("/islem-gecmisi");
 
   redirect(
     `/mekan-kullanimi/rezervasyonlar?date=${usageDate}&success=booking-updated`
@@ -167,21 +194,18 @@ export async function updateFacilityBooking(formData: FormData) {
 }
 
 export async function cancelFacilityBooking(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const bookingId = getTextValue(formData, "bookingId");
   const cancellationReason = getTextValue(formData, "cancellationReason");
 
   if (!bookingId || !cancellationReason) {
-    redirectToCancelPage(
-      bookingId,
-      "İptal nedeni zorunludur."
-    );
+    redirectToCancelPage(bookingId, "İptal nedeni zorunludur.");
   }
 
   const { data: booking, error: bookingError } = await supabaseAdmin
     .from("facility_bookings")
-    .select("id, usage_date, status")
+    .select("id, area_id, usage_date, start_time, end_time, status")
     .eq("id", bookingId)
     .maybeSingle();
 
@@ -219,8 +243,27 @@ export async function cancelFacilityBooking(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "facility_booking_cancelled",
+    entityType: "facility_booking",
+    entityId: bookingId,
+    summary: `Mekân rezervasyonu iptal edildi (${booking.usage_date} · ${booking.start_time.slice(
+      0,
+      5
+    )}–${booking.end_time.slice(0, 5)}).`,
+    metadata: {
+      area_id: booking.area_id,
+      usage_date: booking.usage_date,
+      start_time: booking.start_time,
+      end_time: booking.end_time,
+      cancellation_reason: cancellationReason,
+    },
+  });
+
   revalidatePath("/mekan-kullanimi");
   revalidatePath("/mekan-kullanimi/rezervasyonlar");
+  revalidatePath("/islem-gecmisi");
 
   redirect(
     `/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}&success=booking-cancelled`

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -47,7 +48,6 @@ export async function createFacilityBooking(formData: FormData) {
   const usageDate = getTextValue(formData, "usageDate");
   const startTime = getTextValue(formData, "startTime");
   const endTime = getTextValue(formData, "endTime");
-
   const purpose = getTextValue(formData, "purpose");
 
   const responsibleName = getTextValue(formData, "responsibleName");
@@ -96,29 +96,33 @@ export async function createFacilityBooking(formData: FormData) {
     redirectToBookingPage("Geçersiz rezervasyon durumu.", usageDate);
   }
 
-  const { error } = await supabaseAdmin.from("facility_bookings").insert({
-  area_id: areaId,
-  usage_date: usageDate,
-  start_time: startTime,
-  end_time: endTime,
-  purpose,
-  responsible_name: responsibleName,
-  responsible_phone: responsiblePhone,
-  responsible_email: responsibleEmail || null,
-  note: note || null,
-  status,
-  created_by_user_id: currentUser.id,
-});
+  const { data: booking, error } = await supabaseAdmin
+    .from("facility_bookings")
+    .insert({
+      area_id: areaId,
+      usage_date: usageDate,
+      start_time: startTime,
+      end_time: endTime,
+      purpose,
+      responsible_name: responsibleName,
+      responsible_phone: responsiblePhone,
+      responsible_email: responsibleEmail || null,
+      note: note || null,
+      status,
+      created_by_user_id: currentUser.id,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !booking) {
     console.error("[Mekân rezervasyonu oluşturma hatası]", {
-      code: error.code,
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
+      code: error?.code,
+      message: error?.message,
+      details: error?.details,
+      hint: error?.hint,
     });
 
-    if (error.code === "23P01") {
+    if (error?.code === "23P01") {
       redirectToBookingPage(
         "Bu alan için seçtiğiniz tarih ve saat aralığında başka bir rezervasyon bulunuyor.",
         usageDate
@@ -131,8 +135,24 @@ export async function createFacilityBooking(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "facility_booking_created",
+    entityType: "facility_booking",
+    entityId: booking.id,
+    summary: `Mekân rezervasyonu oluşturuldu (${usageDate} · ${startTime}–${endTime}).`,
+    metadata: {
+      area_id: areaId,
+      usage_date: usageDate,
+      start_time: startTime,
+      end_time: endTime,
+      status,
+    },
+  });
+
   revalidatePath("/mekan-kullanimi");
   revalidatePath("/mekan-kullanimi/rezervasyonlar");
+  revalidatePath("/islem-gecmisi");
 
   redirect(
     `/mekan-kullanimi/rezervasyonlar?date=${usageDate}&success=booking-created`

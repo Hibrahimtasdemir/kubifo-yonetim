@@ -1,0 +1,226 @@
+import Link from "next/link";
+import { requireAnyRole } from "@/lib/auth";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+type AuditLog = {
+  id: string;
+  occurred_at: string;
+  actor_user_id: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  summary: string;
+  metadata: Record<string, unknown>;
+};
+
+type UserProfile = {
+  id: string;
+  full_name: string | null;
+  role: string;
+};
+
+function formatDateTime(value: string) {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Belirtilmemiş";
+  }
+
+  return new Intl.DateTimeFormat("tr-TR", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Europe/Berlin",
+  }).format(date);
+}
+
+function actionLabel(action: string) {
+  const labels: Record<string, string> = {
+    facility_booking_created: "Rezervasyon oluşturuldu",
+    facility_booking_updated: "Rezervasyon güncellendi",
+    facility_booking_cancelled: "Rezervasyon iptal edildi",
+  };
+
+  return labels[action] ?? action;
+}
+
+function actionClassName(action: string) {
+  const classes: Record<string, string> = {
+    facility_booking_created: "bg-emerald-100 text-emerald-800",
+    facility_booking_updated: "bg-violet-100 text-violet-800",
+    facility_booking_cancelled: "bg-red-100 text-red-800",
+  };
+
+  return classes[action] ?? "bg-slate-100 text-slate-700";
+}
+
+function entityLabel(entityType: string) {
+  const labels: Record<string, string> = {
+    facility_booking: "Mekân rezervasyonu",
+    student: "Öğrenci",
+    teacher: "Öğretmen",
+    payment: "Ödeme",
+    board_assignment: "Yönetim görevi",
+  };
+
+  return labels[entityType] ?? entityType;
+}
+
+export default async function AuditLogPage() {
+  await requireAnyRole("admin");
+
+  const { data, error } = await supabaseAdmin
+    .from("audit_logs")
+    .select(
+      "id, occurred_at, actor_user_id, action, entity_type, entity_id, summary, metadata"
+    )
+    .order("occurred_at", { ascending: false })
+    .limit(150);
+
+  if (error) {
+    console.error("[Audit kayıtları alınamadı]", error);
+  }
+
+  const logs = (data ?? []) as AuditLog[];
+
+  const actorIds = Array.from(
+    new Set(
+      logs
+        .map((log) => log.actor_user_id)
+        .filter((id): id is string => Boolean(id))
+    )
+  );
+
+  let profiles: UserProfile[] = [];
+
+  if (actorIds.length > 0) {
+    const { data: profileData, error: profileError } = await supabaseAdmin
+      .from("user_profiles")
+      .select("id, full_name, role")
+      .in("id", actorIds);
+
+    if (profileError) {
+      console.error("[Audit kullanıcıları alınamadı]", profileError);
+    }
+
+    profiles = (profileData ?? []) as UserProfile[];
+  }
+
+  const profileById = new Map(
+    profiles.map((profile) => [profile.id, profile])
+  );
+
+  return (
+    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+      <div className="mx-auto max-w-6xl">
+        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
+          <div>
+            <Link
+              href="/"
+              className="text-sm font-semibold text-blue-600 hover:underline"
+            >
+              ← Ana sayfaya dön
+            </Link>
+
+            <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
+              SİSTEM GÜVENLİĞİ
+            </p>
+
+            <h1 className="mt-2 text-3xl font-bold">İşlem Geçmişi</h1>
+
+            <p className="mt-2 max-w-3xl text-slate-500">
+              Sistemde gerçekleştirilen kritik işlemleri, işlemi yapan kullanıcı
+              ve zaman bilgisiyle takip edebilirsin.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-[#edf4f7] px-5 py-4 text-[#264253]">
+            <p className="text-xs font-bold tracking-widest">
+              GÖSTERİLEN KAYIT
+            </p>
+
+            <p className="mt-1 text-3xl font-black">{logs.length}</p>
+          </div>
+        </header>
+
+        {error && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+            <p className="font-bold">İşlem geçmişi alınamadı.</p>
+            <p className="mt-1 text-sm">
+              VS Code terminalindeki hata mesajını kontrol et.
+            </p>
+          </div>
+        )}
+
+        <section className="rounded-3xl bg-white p-6 shadow-sm">
+          <div className="border-b border-slate-200 pb-6">
+            <p className="text-sm font-bold tracking-widest text-violet-600">
+              AUDIT LOG
+            </p>
+
+            <h2 className="mt-2 text-2xl font-bold">
+              Son Kritik İşlemler
+            </h2>
+          </div>
+
+          {logs.length > 0 ? (
+            <div className="mt-6 space-y-4">
+              {logs.map((log) => {
+                const actor = log.actor_user_id
+                  ? profileById.get(log.actor_user_id)
+                  : null;
+
+                return (
+                  <article
+                    key={log.id}
+                    className="rounded-2xl border border-slate-200 p-5"
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${actionClassName(
+                              log.action
+                            )}`}
+                          >
+                            {actionLabel(log.action)}
+                          </span>
+
+                          <span className="text-sm font-semibold text-slate-500">
+                            {entityLabel(log.entity_type)}
+                          </span>
+                        </div>
+
+                        <p className="mt-4 text-lg font-bold text-slate-900">
+                          {log.summary}
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm sm:min-w-52">
+                        <p className="text-xs font-bold tracking-widest text-slate-500">
+                          İŞLEMİ YAPAN
+                        </p>
+
+                        <p className="mt-1 font-bold text-slate-800">
+                          {actor?.full_name ?? "Sistem / eski kayıt"}
+                        </p>
+
+                        <p className="mt-2 text-slate-500">
+                          {formatDateTime(log.occurred_at)}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
+              Henüz audit kaydı oluşmadı. Yeni bir rezervasyon oluşturduğunda
+              işlem geçmişi burada görünür.
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}

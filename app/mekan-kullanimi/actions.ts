@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -46,7 +47,7 @@ function redirectToFacilityPage(message: string): never {
 }
 
 export async function createFacilityArea(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const name = getTextValue(formData, "name");
   const description = getTextValue(formData, "description");
@@ -65,22 +66,28 @@ export async function createFacilityArea(formData: FormData) {
     );
   }
 
-  const { error } = await supabaseAdmin.from("facility_areas").insert({
-    name,
-    description: description || null,
-    capacity,
-    sort_order: parseSortOrder(sortOrderText),
-    is_active: true,
-  });
+  const sortOrder = parseSortOrder(sortOrderText);
 
-  if (error) {
+  const { data: area, error } = await supabaseAdmin
+    .from("facility_areas")
+    .insert({
+      name,
+      description: description || null,
+      capacity,
+      sort_order: sortOrder,
+      is_active: true,
+    })
+    .select("id")
+    .single();
+
+  if (error || !area) {
     console.error("[Mekân alanı oluşturma hatası]", {
-      code: error.code,
-      message: error.message,
-      details: error.details,
+      code: error?.code,
+      message: error?.message,
+      details: error?.details,
     });
 
-    if (error.code === "23505") {
+    if (error?.code === "23505") {
       redirectToFacilityPage("Bu isimde bir alan zaten mevcut.");
     }
 
@@ -89,7 +96,21 @@ export async function createFacilityArea(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "facility_area_created",
+    entityType: "facility_area",
+    entityId: area.id,
+    summary: `Mekân kullanım alanı oluşturuldu: ${name}.`,
+    metadata: {
+      name,
+      capacity,
+      sort_order: sortOrder,
+    },
+  });
+
   revalidatePath("/mekan-kullanimi");
+  revalidatePath("/islem-gecmisi");
 
   redirect("/mekan-kullanimi?success=area-created");
 }
