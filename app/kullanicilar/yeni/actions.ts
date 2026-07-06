@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
 const manageableRoles = ["admin", "finance", "teacher"] as const;
 
@@ -19,12 +20,22 @@ function isManageableRole(value: string): value is ManageableRole {
   return manageableRoles.includes(value as ManageableRole);
 }
 
+function roleLabel(role: ManageableRole) {
+  const labels: Record<ManageableRole, string> = {
+    admin: "Yönetici",
+    finance: "Finans",
+    teacher: "Öğretmen",
+  };
+
+  return labels[role];
+}
+
 function redirectToNewUserForm(message: string): never {
   redirect(`/kullanicilar/yeni?error=${encodeURIComponent(message)}`);
 }
 
 export async function createManagedUser(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const fullName = getTextValue(formData, "fullName");
   const email = getTextValue(formData, "email").toLowerCase();
@@ -119,7 +130,21 @@ export async function createManagedUser(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "user_created",
+    entityType: "user",
+    entityId: userId,
+    summary: `Yeni kullanıcı oluşturuldu: ${fullName} · ${roleLabel(role)}.`,
+    metadata: {
+      role,
+      teacher_id: role === "teacher" ? teacherId : null,
+      is_active: isActive,
+    },
+  });
+
   revalidatePath("/kullanicilar");
+  revalidatePath("/islem-gecmisi");
 
   redirect("/kullanicilar?success=1");
 }

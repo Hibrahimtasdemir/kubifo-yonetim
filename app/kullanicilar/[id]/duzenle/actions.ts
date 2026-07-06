@@ -4,10 +4,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
 const manageableRoles = ["admin", "finance", "teacher"] as const;
 
 type ManageableRole = (typeof manageableRoles)[number];
+
+type ManagedUserProfile = {
+  id: string;
+  full_name: string | null;
+  role: ManageableRole;
+  teacher_id: string | null;
+  is_active: boolean;
+};
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -17,6 +26,16 @@ function getTextValue(formData: FormData, fieldName: string) {
 
 function isManageableRole(value: string): value is ManageableRole {
   return manageableRoles.includes(value as ManageableRole);
+}
+
+function roleLabel(role: ManageableRole) {
+  const labels: Record<ManageableRole, string> = {
+    admin: "Yönetici",
+    finance: "Finans",
+    teacher: "Öğretmen",
+  };
+
+  return labels[role];
 }
 
 function redirectToEditUserForm(userId: string, message: string): never {
@@ -78,12 +97,15 @@ export async function updateManagedUser(formData: FormData) {
     }
   }
 
-  const { data: targetProfile, error: targetProfileError } =
+  const { data: targetProfileData, error: targetProfileError } =
     await supabaseAdmin
       .from("user_profiles")
-      .select("id")
+      .select("id, full_name, role, teacher_id, is_active")
       .eq("id", userId)
       .maybeSingle();
+
+  const targetProfile =
+    targetProfileData as unknown as ManagedUserProfile | null;
 
   if (targetProfileError || !targetProfile) {
     console.error("[Kullanıcı profili bulunamadı]", targetProfileError);
@@ -166,12 +188,14 @@ export async function updateManagedUser(formData: FormData) {
     );
   }
 
+  const newTeacherId = role === "teacher" ? teacherId : null;
+
   const { error: profileUpdateError } = await supabaseAdmin
     .from("user_profiles")
     .update({
       full_name: fullName,
       role,
-      teacher_id: role === "teacher" ? teacherId : null,
+      teacher_id: newTeacherId,
       is_active: isActive,
     })
     .eq("id", userId);
@@ -185,9 +209,59 @@ export async function updateManagedUser(formData: FormData) {
     );
   }
 
+  const changes: string[] = [];
+
+  if (targetProfile.full_name !== fullName) {
+    changes.push("ad bilgisi güncellendi");
+  }
+
+  if (targetProfile.role !== role) {
+    changes.push(
+      `rol değişti (${roleLabel(targetProfile.role)} → ${roleLabel(role)})`
+    );
+  }
+
+  if (targetProfile.is_active !== isActive) {
+    changes.push(isActive ? "hesap aktifleştirildi" : "hesap pasife alındı");
+  }
+
+  if (targetProfile.teacher_id !== newTeacherId) {
+    changes.push("öğretmen bağlantısı değiştirildi");
+  }
+
+  if (newPassword) {
+    changes.push("şifre yenilendi");
+  }
+
+  if (changes.length > 0) {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "user_updated",
+      entityType: "user",
+      entityId: userId,
+      summary: `Kullanıcı güncellendi: ${fullName} · ${changes.join(", ")}.`,
+      metadata: {
+        previous: {
+          full_name: targetProfile.full_name,
+          role: targetProfile.role,
+          teacher_id: targetProfile.teacher_id,
+          is_active: targetProfile.is_active,
+        },
+        current: {
+          full_name: fullName,
+          role,
+          teacher_id: newTeacherId,
+          is_active: isActive,
+        },
+        password_changed: Boolean(newPassword),
+      },
+    });
+  }
+
   revalidatePath("/");
   revalidatePath("/kullanicilar");
   revalidatePath(`/kullanicilar/${userId}/duzenle`);
+  revalidatePath("/islem-gecmisi");
 
   redirect(`/kullanicilar/${userId}/duzenle?success=1`);
 }

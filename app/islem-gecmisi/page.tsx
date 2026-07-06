@@ -45,9 +45,11 @@ function actionLabel(action: string) {
     payment_cancelled: "Ödeme iptal edildi",
     payment_created: "Yeni ödeme kaydedildi",
     board_position_created: "Yönetim görevi oluşturuldu",
-board_member_created: "Yönetim kurulu üyesi eklendi",
-board_assignment_created: "Yönetim görevi atandı",
-board_assignment_ended: "Yönetim görevi sonlandırıldı",
+    board_member_created: "Yönetim kurulu üyesi eklendi",
+    board_assignment_created: "Yönetim görevi atandı",
+    board_assignment_ended: "Yönetim görevi sonlandırıldı",
+    user_created: "Yeni kullanıcı oluşturuldu",
+    user_updated: "Kullanıcı güncellendi",
   };
 
   return labels[action] ?? action;
@@ -65,9 +67,12 @@ function actionClassName(action: string) {
     payment_cancelled: "bg-red-100 text-red-800",
     payment_created: "bg-emerald-100 text-emerald-800",
     board_position_created: "bg-blue-100 text-blue-800",
-board_member_created: "bg-violet-100 text-violet-800",
-board_assignment_created: "bg-emerald-100 text-emerald-800",
-board_assignment_ended: "bg-red-100 text-red-800",
+    board_member_created: "bg-violet-100 text-violet-800",
+    board_assignment_created: "bg-emerald-100 text-emerald-800",
+    board_assignment_ended: "bg-red-100 text-red-800",
+    user_created: "bg-emerald-100 text-emerald-800",
+    user_updated: "bg-violet-100 text-violet-800",
+    
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -82,6 +87,7 @@ function entityLabel(entityType: string) {
     board_position: "Yönetim görevi",
     board_member: "Yönetim kurulu üyesi",
     board_assignment: "Yönetim görevlendirmesi",
+    user: "Kullanıcı hesabı",
   };
 
   return labels[entityType] ?? entityType;
