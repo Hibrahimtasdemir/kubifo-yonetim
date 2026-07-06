@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -23,8 +24,15 @@ function redirectToCancellationPage(
   );
 }
 
+function formatAmountForAudit(amount: number | string | null) {
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(Number(amount ?? 0));
+}
+
 export async function cancelPayment(formData: FormData) {
-  await requireAnyRole("admin", "finance");
+  const currentUser = await requireAnyRole("admin", "finance");
 
   const studentId = getTextValue(formData, "studentId");
   const paymentId = getTextValue(formData, "paymentId");
@@ -38,13 +46,71 @@ export async function cancelPayment(formData: FormData) {
     );
   }
 
+  const [{ data: payment, error: paymentError }, { data: student, error: studentError }] =
+    await Promise.all([
+      supabaseAdmin
+        .from("payments")
+        .select(
+          "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, receipt_number, status"
+        )
+        .eq("id", paymentId)
+        .maybeSingle(),
+
+      supabaseAdmin
+        .from("students")
+        .select("id, first_name, last_name")
+        .eq("id", studentId)
+        .maybeSingle(),
+    ]);
+
+  if (paymentError || !payment) {
+    console.error("[Öğrenci ödeme iptal ön kontrol hatası]", paymentError);
+
+    redirectToCancellationPage(
+      studentId,
+      paymentId,
+      "Ödeme kaydı bulunamadı."
+    );
+  }
+
+  if (studentError || !student) {
+    console.error("[Öğrenci ödeme sahibi alınamadı]", studentError);
+
+    redirectToCancellationPage(
+      studentId,
+      paymentId,
+      "Öğrenci kaydı bulunamadı."
+    );
+  }
+
+  if (payment.student_id !== studentId) {
+    redirectToCancellationPage(
+      studentId,
+      paymentId,
+      "Bu ödeme seçili öğrenciye ait değil."
+    );
+  }
+
+  if (payment.status === "cancelled") {
+    redirectToCancellationPage(
+      studentId,
+      paymentId,
+      "Bu ödeme zaten iptal edilmiş."
+    );
+  }
+
   const { error } = await supabaseAdmin.rpc("cancel_payment", {
     p_payment_id: paymentId,
     p_cancellation_reason: cancellationReason,
   });
 
   if (error) {
-    console.error("Ödeme iptali sırasında hata oluştu:", error);
+    console.error("[Öğrenci ödeme iptal hatası]", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
 
     redirectToCancellationPage(
       studentId,
@@ -53,10 +119,32 @@ export async function cancelPayment(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "payment_cancelled",
+    entityType: "payment",
+    entityId: paymentId,
+    summary: `Öğrenci ödemesi iptal edildi: ${student.first_name} ${
+      student.last_name
+    } · ${formatAmountForAudit(payment.amount)}.`,
+    metadata: {
+      student_id: studentId,
+      payment_type: payment.payment_type,
+      payment_method: payment.payment_method,
+      amount: payment.amount,
+      payment_date: payment.payment_date,
+      for_month: payment.for_month,
+      receipt_number: payment.receipt_number,
+      cancellation_reason: cancellationReason,
+    },
+  });
+
   revalidatePath("/");
+  revalidatePath("/dashboard");
   revalidatePath("/ogrenciler");
   revalidatePath("/odemeler");
   revalidatePath(`/ogrenciler/${studentId}`);
+  revalidatePath("/islem-gecmisi");
 
   redirect(`/ogrenciler/${studentId}?paymentCancelled=1`);
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -23,8 +24,35 @@ function convertMonthToDate(monthValue: string) {
   return `${monthValue}-01`;
 }
 
+function formatAmountForAudit(amount: number) {
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(amount);
+}
+
+function paymentTypeLabel(paymentType: string) {
+  const labels: Record<string, string> = {
+    course_fee: "Kurs aidatı",
+    membership_fee: "Üyelik ödemesi",
+    donation: "Bağış",
+    other: "Diğer ödeme",
+  };
+
+  return labels[paymentType] ?? paymentType;
+}
+
+function paymentMethodLabel(paymentMethod: string) {
+  const labels: Record<string, string> = {
+    cash: "Elden ödeme",
+    manual_bank: "Banka havalesi",
+  };
+
+  return labels[paymentMethod] ?? paymentMethod;
+}
+
 export async function createGeneralPayment(formData: FormData) {
-  await requireAnyRole("admin", "finance");
+  const currentUser = await requireAnyRole("admin", "finance");
 
   const studentId = getTextValue(formData, "studentId");
   const payerName = getTextValue(formData, "payerName");
@@ -80,16 +108,37 @@ export async function createGeneralPayment(formData: FormData) {
     );
   }
 
-  const { error } = await supabaseAdmin.rpc("create_payment", {
-    p_student_id: studentId || null,
-    p_payment_type: paymentType,
-    p_payment_method: paymentMethod,
-    p_amount: amount,
-    p_payment_date: paymentDate,
-    p_for_month: paymentType === "course_fee" ? forMonth : null,
-    p_note: note || null,
-    p_payer_name: payerName || null,
-  });
+  let studentName: string | null = null;
+
+  if (studentId) {
+    const { data: student, error: studentError } = await supabaseAdmin
+      .from("students")
+      .select("first_name, last_name")
+      .eq("id", studentId)
+      .maybeSingle();
+
+    if (studentError) {
+      console.error("[Ödeme öğrencisi alınamadı]", studentError);
+    }
+
+    if (student) {
+      studentName = `${student.first_name} ${student.last_name}`.trim();
+    }
+  }
+
+  const { data: createdPaymentId, error } = await supabaseAdmin.rpc(
+    "create_payment",
+    {
+      p_student_id: studentId || null,
+      p_payment_type: paymentType,
+      p_payment_method: paymentMethod,
+      p_amount: amount,
+      p_payment_date: paymentDate,
+      p_for_month: paymentType === "course_fee" ? forMonth : null,
+      p_note: note || null,
+      p_payer_name: payerName || null,
+    }
+  );
 
   if (error) {
     console.error("Genel ödeme kaydı sırasında hata oluştu:", {
@@ -104,10 +153,37 @@ export async function createGeneralPayment(formData: FormData) {
     );
   }
 
+  const payerLabel =
+    studentName || payerName || "Belirtilmemiş ödeme sahibi";
+
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "payment_created",
+    entityType: "payment",
+    entityId:
+      typeof createdPaymentId === "string" ? createdPaymentId : null,
+    summary: `Yeni ödeme kaydedildi: ${payerLabel} · ${formatAmountForAudit(
+      amount
+    )}.`,
+    metadata: {
+      student_id: studentId || null,
+      payer_name: payerName || null,
+      payment_type: paymentType,
+      payment_type_label: paymentTypeLabel(paymentType),
+      payment_method: paymentMethod,
+      payment_method_label: paymentMethodLabel(paymentMethod),
+      amount,
+      payment_date: paymentDate,
+      for_month: paymentType === "course_fee" ? forMonth : null,
+    },
+  });
+
   revalidatePath("/");
+  revalidatePath("/dashboard");
   revalidatePath("/ogrenciler");
   revalidatePath("/siniflar");
   revalidatePath("/odemeler");
+  revalidatePath("/islem-gecmisi");
 
   if (studentId) {
     revalidatePath(`/ogrenciler/${studentId}`);

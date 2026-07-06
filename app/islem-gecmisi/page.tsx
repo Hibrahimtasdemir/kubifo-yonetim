@@ -38,6 +38,16 @@ function actionLabel(action: string) {
     facility_booking_created: "Rezervasyon oluşturuldu",
     facility_booking_updated: "Rezervasyon güncellendi",
     facility_booking_cancelled: "Rezervasyon iptal edildi",
+    student_deactivated: "Öğrenci pasife alındı",
+    student_restored: "Öğrenci yeniden aktifleştirildi",
+    teacher_deactivated: "Öğretmen pasife alındı",
+    teacher_restored: "Öğretmen yeniden aktifleştirildi",
+    payment_cancelled: "Ödeme iptal edildi",
+    payment_created: "Yeni ödeme kaydedildi",
+    board_position_created: "Yönetim görevi oluşturuldu",
+board_member_created: "Yönetim kurulu üyesi eklendi",
+board_assignment_created: "Yönetim görevi atandı",
+board_assignment_ended: "Yönetim görevi sonlandırıldı",
   };
 
   return labels[action] ?? action;
@@ -48,6 +58,16 @@ function actionClassName(action: string) {
     facility_booking_created: "bg-emerald-100 text-emerald-800",
     facility_booking_updated: "bg-violet-100 text-violet-800",
     facility_booking_cancelled: "bg-red-100 text-red-800",
+    student_deactivated: "bg-amber-100 text-amber-800",
+    student_restored: "bg-emerald-100 text-emerald-800",
+    teacher_deactivated: "bg-amber-100 text-amber-800",
+    teacher_restored: "bg-emerald-100 text-emerald-800",
+    payment_cancelled: "bg-red-100 text-red-800",
+    payment_created: "bg-emerald-100 text-emerald-800",
+    board_position_created: "bg-blue-100 text-blue-800",
+board_member_created: "bg-violet-100 text-violet-800",
+board_assignment_created: "bg-emerald-100 text-emerald-800",
+board_assignment_ended: "bg-red-100 text-red-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -59,7 +79,9 @@ function entityLabel(entityType: string) {
     student: "Öğrenci",
     teacher: "Öğretmen",
     payment: "Ödeme",
-    board_assignment: "Yönetim görevi",
+    board_position: "Yönetim görevi",
+    board_member: "Yönetim kurulu üyesi",
+    board_assignment: "Yönetim görevlendirmesi",
   };
 
   return labels[entityType] ?? entityType;

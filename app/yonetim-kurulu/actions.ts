@@ -4,6 +4,25 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
+
+type BoardPositionLookup = {
+  id: string;
+  title: string;
+};
+
+type BoardMemberLookup = {
+  id: string;
+  full_name: string;
+};
+
+type BoardAssignmentLookup = {
+  id: string;
+  start_date: string;
+  note: string | null;
+  position_id: string;
+  member_id: string;
+};
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -45,7 +64,7 @@ function parseInteger(value: string, fallback: number) {
 }
 
 export async function createBoardPosition(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const title = getTextValue(formData, "title");
   const responsibilities = getTextValue(formData, "responsibilities");
@@ -71,32 +90,50 @@ export async function createBoardPosition(formData: FormData) {
     redirectToBoardPage("Görev seviyesi veya sıralama bilgisi geçerli değil.");
   }
 
-  const { error } = await supabaseAdmin.from("board_positions").insert({
-    title,
-    responsibilities,
-    description: description || null,
-    hierarchy_level: hierarchyLevel,
-    sort_order: sortOrder,
-    is_active: true,
-  });
+  const { data: position, error } = await supabaseAdmin
+    .from("board_positions")
+    .insert({
+      title,
+      responsibilities,
+      description: description || null,
+      hierarchy_level: hierarchyLevel,
+      sort_order: sortOrder,
+      is_active: true,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !position) {
     console.error("[Yönetim görevi oluşturma hatası]", error);
 
-    if (error.code === "23505") {
+    if (error?.code === "23505") {
       redirectToBoardPage("Bu görev unvanı zaten kayıtlı.");
     }
 
     redirectToBoardPage("Görev kaydedilemedi.");
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "board_position_created",
+    entityType: "board_position",
+    entityId: position.id,
+    summary: `Yeni yönetim görevi oluşturuldu: ${title}.`,
+    metadata: {
+      title,
+      hierarchy_level: hierarchyLevel,
+      sort_order: sortOrder,
+    },
+  });
+
   revalidatePath("/yonetim-kurulu");
+  revalidatePath("/islem-gecmisi");
 
   redirectToBoardPageWithSuccess("position-created");
 }
 
 export async function createBoardMember(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const fullName = getTextValue(formData, "fullName");
   const phone = getTextValue(formData, "phone");
@@ -127,26 +164,42 @@ export async function createBoardMember(formData: FormData) {
     redirectToBoardPage("Bu isimde bir yönetim üyesi zaten kayıtlı.");
   }
 
-  const { error } = await supabaseAdmin.from("board_members").insert({
-    full_name: fullName,
-    phone: phone || null,
-    email: email || null,
-    note: note || null,
-    is_active: true,
-  });
+  const { data: member, error } = await supabaseAdmin
+    .from("board_members")
+    .insert({
+      full_name: fullName,
+      phone: phone || null,
+      email: email || null,
+      note: note || null,
+      is_active: true,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !member) {
     console.error("[Yönetim üyesi oluşturma hatası]", error);
     redirectToBoardPage("Yönetim üyesi kaydedilemedi.");
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "board_member_created",
+    entityType: "board_member",
+    entityId: member.id,
+    summary: `Yeni yönetim kurulu üyesi eklendi: ${fullName}.`,
+    metadata: {
+      full_name: fullName,
+    },
+  });
+
   revalidatePath("/yonetim-kurulu");
+  revalidatePath("/islem-gecmisi");
 
   redirectToBoardPageWithSuccess("member-created");
 }
 
 export async function createBoardAssignment(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const positionId = getTextValue(formData, "positionId");
   const memberId = getTextValue(formData, "memberId");
@@ -159,36 +212,79 @@ export async function createBoardAssignment(formData: FormData) {
     );
   }
 
-  const { data: activeAssignment, error: activeAssignmentError } =
-    await supabaseAdmin
+  const [
+    positionResponse,
+    memberResponse,
+    activeAssignmentResponse,
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("board_positions")
+      .select("id, title")
+      .eq("id", positionId)
+      .eq("is_active", true)
+      .maybeSingle(),
+
+    supabaseAdmin
+      .from("board_members")
+      .select("id, full_name")
+      .eq("id", memberId)
+      .eq("is_active", true)
+      .maybeSingle(),
+
+    supabaseAdmin
       .from("board_assignments")
       .select("id")
       .eq("position_id", positionId)
       .is("end_date", null)
-      .maybeSingle();
+      .maybeSingle(),
+  ]);
 
-  if (activeAssignmentError) {
-    console.error("[Aktif görev kontrol hatası]", activeAssignmentError);
+  const position =
+    positionResponse.data as unknown as BoardPositionLookup | null;
+
+  const member =
+    memberResponse.data as unknown as BoardMemberLookup | null;
+
+  if (positionResponse.error || !position) {
+    console.error("[Yönetim görevi kontrol hatası]", positionResponse.error);
+    redirectToBoardPage("Seçilen görev bulunamadı veya aktif değil.");
+  }
+
+  if (memberResponse.error || !member) {
+    console.error("[Yönetim üyesi kontrol hatası]", memberResponse.error);
+    redirectToBoardPage("Seçilen yönetim üyesi bulunamadı veya aktif değil.");
+  }
+
+  if (activeAssignmentResponse.error) {
+    console.error(
+      "[Aktif görev kontrol hatası]",
+      activeAssignmentResponse.error
+    );
+
     redirectToBoardPage("Görev ataması kontrol edilemedi.");
   }
 
-  if (activeAssignment) {
+  if (activeAssignmentResponse.data) {
     redirectToBoardPage(
       "Bu görev için hâlihazırda aktif bir kişi atanmış. Önce mevcut görevi sonlandırmalısın."
     );
   }
 
-  const { error } = await supabaseAdmin.from("board_assignments").insert({
-    position_id: positionId,
-    member_id: memberId,
-    start_date: startDate,
-    note: note || null,
-  });
+  const { data: assignment, error } = await supabaseAdmin
+    .from("board_assignments")
+    .insert({
+      position_id: positionId,
+      member_id: memberId,
+      start_date: startDate,
+      note: note || null,
+    })
+    .select("id")
+    .single();
 
-  if (error) {
+  if (error || !assignment) {
     console.error("[Yönetim görevlendirme hatası]", error);
 
-    if (error.code === "23505") {
+    if (error?.code === "23505") {
       redirectToBoardPage(
         "Bu görev için hâlihazırda aktif bir kişi atanmış."
       );
@@ -197,11 +293,27 @@ export async function createBoardAssignment(formData: FormData) {
     redirectToBoardPage("Görev ataması kaydedilemedi.");
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "board_assignment_created",
+    entityType: "board_assignment",
+    entityId: assignment.id,
+    summary: `Yönetim görevi atandı: ${position.title} — ${member.full_name}.`,
+    metadata: {
+      position_id: positionId,
+      position_title: position.title,
+      member_id: memberId,
+      member_name: member.full_name,
+      start_date: startDate,
+    },
+  });
+
   revalidatePath("/yonetim-kurulu");
+  revalidatePath("/islem-gecmisi");
 
   redirectToBoardPageWithSuccess("assignment-created");
-  
 }
+
 function redirectToEndAssignmentPage(
   assignmentId: string,
   message: string
@@ -214,7 +326,7 @@ function redirectToEndAssignmentPage(
 }
 
 export async function endBoardAssignment(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const assignmentId = getTextValue(formData, "assignmentId");
   const endDate = getTextValue(formData, "endDate");
@@ -227,12 +339,16 @@ export async function endBoardAssignment(formData: FormData) {
     );
   }
 
-  const { data: assignment, error: assignmentError } = await supabaseAdmin
-    .from("board_assignments")
-    .select("id, start_date, note")
-    .eq("id", assignmentId)
-    .is("end_date", null)
-    .maybeSingle();
+  const { data: assignmentData, error: assignmentError } =
+    await supabaseAdmin
+      .from("board_assignments")
+      .select("id, start_date, note, position_id, member_id")
+      .eq("id", assignmentId)
+      .is("end_date", null)
+      .maybeSingle();
+
+  const assignment =
+    assignmentData as unknown as BoardAssignmentLookup | null;
 
   if (assignmentError || !assignment) {
     console.error("[Yönetim görevi sonlandırma kontrol hatası]", {
@@ -252,6 +368,26 @@ export async function endBoardAssignment(formData: FormData) {
     );
   }
 
+  const [positionResponse, memberResponse] = await Promise.all([
+    supabaseAdmin
+      .from("board_positions")
+      .select("id, title")
+      .eq("id", assignment.position_id)
+      .maybeSingle(),
+
+    supabaseAdmin
+      .from("board_members")
+      .select("id, full_name")
+      .eq("id", assignment.member_id)
+      .maybeSingle(),
+  ]);
+
+  const position =
+    positionResponse.data as unknown as BoardPositionLookup | null;
+
+  const member =
+    memberResponse.data as unknown as BoardMemberLookup | null;
+
   const updatedNote = [
     assignment.note?.trim(),
     terminationNote
@@ -261,16 +397,18 @@ export async function endBoardAssignment(formData: FormData) {
     .filter(Boolean)
     .join("\n\n");
 
-  const { error } = await supabaseAdmin
+  const { data: updatedAssignment, error } = await supabaseAdmin
     .from("board_assignments")
     .update({
       end_date: endDate,
       note: updatedNote,
     })
     .eq("id", assignmentId)
-    .is("end_date", null);
+    .is("end_date", null)
+    .select("id")
+    .maybeSingle();
 
-  if (error) {
+  if (error || !updatedAssignment) {
     console.error("[Yönetim görevi sonlandırma hatası]", error);
 
     redirectToEndAssignmentPage(
@@ -279,9 +417,29 @@ export async function endBoardAssignment(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "board_assignment_ended",
+    entityType: "board_assignment",
+    entityId: assignmentId,
+    summary: `Yönetim görevi sonlandırıldı: ${
+      position?.title ?? "Görev"
+    } — ${member?.full_name ?? "Üye"}.`,
+    metadata: {
+      position_id: assignment.position_id,
+      position_title: position?.title ?? null,
+      member_id: assignment.member_id,
+      member_name: member?.full_name ?? null,
+      start_date: assignment.start_date,
+      end_date: endDate,
+      termination_note: terminationNote || null,
+    },
+  });
+
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/yonetim-kurulu");
+  revalidatePath("/islem-gecmisi");
 
   redirect("/yonetim-kurulu?success=assignment-ended");
 }
