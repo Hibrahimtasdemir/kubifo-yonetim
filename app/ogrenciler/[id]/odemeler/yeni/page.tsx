@@ -8,6 +8,7 @@ type Student = {
   id: string;
   first_name: string;
   last_name: string;
+  is_active: boolean;
 };
 
 type NewPaymentPageProps = {
@@ -30,7 +31,7 @@ export default async function NewPaymentPage({
 
   const { data, error } = await supabaseAdmin
     .from("students")
-    .select("id, first_name, last_name")
+    .select("id, first_name, last_name, is_active")
     .eq("id", id)
     .maybeSingle();
 
@@ -40,6 +41,56 @@ export default async function NewPaymentPage({
 
   const student = data as Student;
   const today = new Date().toISOString().slice(0, 10);
+
+  if (!student.is_active) {
+    return (
+      <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+        <div className="mx-auto max-w-3xl">
+          <header className="rounded-2xl bg-white p-6 shadow-sm">
+            <Link
+              href={`/ogrenciler/${student.id}`}
+              className="text-sm font-semibold text-blue-600 hover:underline"
+            >
+              ← Öğrenci detayına dön
+            </Link>
+
+            <p className="mt-5 text-sm font-bold tracking-widest text-amber-700">
+              PASİF ÖĞRENCİ
+            </p>
+
+            <h1 className="mt-2 text-3xl font-bold">
+              Yeni ödeme kaydı oluşturulamaz
+            </h1>
+
+            <p className="mt-3 text-slate-600">
+              <span className="font-semibold">
+                {student.first_name} {student.last_name}
+              </span>{" "}
+              şu anda pasif durumda. Geçmiş ödeme ve makbuz kayıtları
+              korunur; ancak yeni ödeme eklemek için önce öğrenciyi yeniden
+              aktif etmelisin.
+            </p>
+
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <Link
+                href={`/ogrenciler/${student.id}`}
+                className="rounded-xl bg-[#264253] px-5 py-3 text-center font-semibold text-white transition hover:bg-[#1b3140]"
+              >
+                Öğrenci Detayına Dön
+              </Link>
+
+              <Link
+                href="/ogrenciler"
+                className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Öğrenci Listesine Git
+              </Link>
+            </div>
+          </header>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
