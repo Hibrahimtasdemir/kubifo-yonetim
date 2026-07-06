@@ -50,6 +50,7 @@ function actionLabel(action: string) {
     board_assignment_ended: "Yönetim görevi sonlandırıldı",
     user_created: "Yeni kullanıcı oluşturuldu",
     user_updated: "Kullanıcı güncellendi",
+    finance_report_exported: "Finans raporu Excel olarak dışa aktarıldı",
   };
 
   return labels[action] ?? action;
@@ -72,6 +73,7 @@ function actionClassName(action: string) {
     board_assignment_ended: "bg-red-100 text-red-800",
     user_created: "bg-emerald-100 text-emerald-800",
     user_updated: "bg-violet-100 text-violet-800",
+    finance_report_exported: "bg-cyan-100 text-cyan-800",
     
   };
 
@@ -88,6 +90,7 @@ function entityLabel(entityType: string) {
     board_member: "Yönetim kurulu üyesi",
     board_assignment: "Yönetim görevlendirmesi",
     user: "Kullanıcı hesabı",
+    finance_report: "Finans raporu",
   };
 
   return labels[entityType] ?? entityType;

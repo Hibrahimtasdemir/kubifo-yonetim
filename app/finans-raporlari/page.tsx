@@ -33,6 +33,18 @@ type Payment = {
   status: "posted" | "cancelled";
 };
 
+type Guardian = {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  email: string | null;
+};
+
+type GuardianLink = {
+  student_id: string;
+  guardians: Guardian | null;
+};
+
 function getCurrentMonth() {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone: "Europe/Berlin",
@@ -132,6 +144,7 @@ export default async function FinanceReportPage({
     enrollmentsResponse,
     coursePaymentsResponse,
     otherIncomeResponse,
+    guardianLinksResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("enrollments")
@@ -160,27 +173,41 @@ export default async function FinanceReportPage({
       .eq("status", "posted")
       .gte("payment_date", monthStart)
       .lte("payment_date", monthEnd),
+
+    supabaseAdmin
+      .from("student_guardians")
+      .select(
+        "student_id, guardians(first_name, last_name, phone, email)"
+      )
+      .eq("is_primary", true),
   ]);
 
   const databaseError =
     enrollmentsResponse.error ||
     coursePaymentsResponse.error ||
-    otherIncomeResponse.error;
+    otherIncomeResponse.error ||
+    guardianLinksResponse.error;
 
   if (databaseError) {
     console.error("[Finans raporu verileri alınamadı]", {
       enrollmentsError: enrollmentsResponse.error,
       coursePaymentsError: coursePaymentsResponse.error,
       otherIncomeError: otherIncomeResponse.error,
+      guardianLinksError: guardianLinksResponse.error,
     });
   }
 
-  const enrollments = (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
+  const enrollments =
+    (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
+
   const coursePayments =
     (coursePaymentsResponse.data ?? []) as unknown as Payment[];
 
   const otherIncome =
     (otherIncomeResponse.data ?? []) as unknown as Payment[];
+
+  const guardianLinks =
+    (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
 
   const paidAmountByStudentId = new Map<string, number>();
 
@@ -198,12 +225,29 @@ export default async function FinanceReportPage({
     );
   });
 
+  const primaryGuardianByStudentId = new Map<string, Guardian>();
+
+  guardianLinks.forEach((guardianLink) => {
+    if (!guardianLink.guardians) {
+      return;
+    }
+
+    primaryGuardianByStudentId.set(
+      guardianLink.student_id,
+      guardianLink.guardians
+    );
+  });
+
   const reportRows = enrollments
     .filter((enrollment) => enrollment.students)
     .map((enrollment) => {
       const expectedAmount = toNumber(enrollment.monthly_fee);
+
       const paidAmount =
         paidAmountByStudentId.get(enrollment.student_id) ?? 0;
+
+      const guardian =
+        primaryGuardianByStudentId.get(enrollment.student_id) ?? null;
 
       return {
         enrollmentId: enrollment.id,
@@ -211,7 +255,13 @@ export default async function FinanceReportPage({
         studentName: `${enrollment.students!.first_name} ${
           enrollment.students!.last_name
         }`.trim(),
+        studentIsActive: enrollment.students!.is_active,
         className: enrollment.classes?.name ?? "Sınıf belirtilmemiş",
+        guardianName: guardian
+          ? `${guardian.first_name} ${guardian.last_name}`.trim()
+          : "Birincil veli bilgisi yok",
+        guardianPhone: guardian?.phone ?? null,
+        guardianEmail: guardian?.email ?? null,
         expectedAmount,
         paidAmount,
         outstandingAmount: Math.max(expectedAmount - paidAmount, 0),
@@ -224,6 +274,10 @@ export default async function FinanceReportPage({
 
       return first.studentName.localeCompare(second.studentName, "tr");
     });
+
+  const openReportRows = reportRows.filter(
+    (row) => row.outstandingAmount > 0
+  );
 
   const expectedTotal = reportRows.reduce(
     (total, row) => total + row.expectedAmount,
@@ -291,22 +345,29 @@ export default async function FinanceReportPage({
               RAPOR DÖNEMİ
             </label>
 
-            <div className="mt-2 flex gap-2">
-              <input
-                id="month"
-                name="month"
-                type="month"
-                defaultValue={selectedMonth}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-[#264253]"
-              />
+            <div className="mt-2 flex flex-wrap gap-2">
+  <input
+    id="month"
+    name="month"
+    type="month"
+    defaultValue={selectedMonth}
+    className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-[#264253]"
+  />
 
-              <button
-                type="submit"
-                className="rounded-xl bg-[#264253] px-4 py-2 font-bold text-white transition hover:bg-[#1b3140]"
-              >
-                Göster
-              </button>
-            </div>
+  <button
+    type="submit"
+    className="rounded-xl bg-[#264253] px-4 py-2 font-bold text-white transition hover:bg-[#1b3140]"
+  >
+    Göster
+  </button>
+
+  <Link
+    href={`/finans-raporlari/excel?month=${selectedMonth}`}
+    className="rounded-xl bg-emerald-600 px-4 py-2 font-bold text-white transition hover:bg-emerald-700"
+  >
+    Excel’e Aktar
+  </Link>
+</div>
           </form>
         </header>
 
@@ -324,9 +385,11 @@ export default async function FinanceReportPage({
             <p className="text-sm font-medium text-slate-500">
               Beklenen Aidat
             </p>
+
             <p className="mt-3 text-3xl font-bold">
               {formatEuro(expectedTotal)}
             </p>
+
             <p className="mt-2 text-sm text-slate-400">
               {formatMonth(selectedMonth)} dönemi
             </p>
@@ -336,9 +399,11 @@ export default async function FinanceReportPage({
             <p className="text-sm font-medium text-slate-500">
               Tahsil Edilen Aidat
             </p>
+
             <p className="mt-3 text-3xl font-bold text-emerald-700">
               {formatEuro(receivedCourseFeeTotal)}
             </p>
+
             <p className="mt-2 text-sm text-slate-400">
               Kurs aidatı ödemeleri
             </p>
@@ -348,9 +413,11 @@ export default async function FinanceReportPage({
             <p className="text-sm font-medium text-slate-500">
               Açık Kalan Tutar
             </p>
+
             <p className="mt-3 text-3xl font-bold text-red-700">
               {formatEuro(openBalanceTotal)}
             </p>
+
             <p className="mt-2 text-sm text-slate-400">
               Eksik veya yapılmamış aidatlar
             </p>
@@ -360,9 +427,11 @@ export default async function FinanceReportPage({
             <p className="text-sm font-medium text-slate-500">
               Diğer Gelirler
             </p>
+
             <p className="mt-3 text-3xl font-bold text-violet-700">
               {formatEuro(otherIncomeTotal)}
             </p>
+
             <p className="mt-2 text-sm text-slate-400">
               Bağış, üyelik ve diğer ödemeler
             </p>
@@ -374,9 +443,11 @@ export default async function FinanceReportPage({
             <p className="text-sm font-bold tracking-widest text-emerald-700">
               TAM ÖDEME
             </p>
+
             <p className="mt-3 text-3xl font-black text-emerald-800">
               {fullyPaidCount}
             </p>
+
             <p className="mt-2 text-sm text-emerald-800">
               Aidatı tamamen ödenen öğrenci
             </p>
@@ -386,9 +457,11 @@ export default async function FinanceReportPage({
             <p className="text-sm font-bold tracking-widest text-amber-700">
               KISMİ ÖDEME
             </p>
+
             <p className="mt-3 text-3xl font-black text-amber-800">
               {partialPaymentCount}
             </p>
+
             <p className="mt-2 text-sm text-amber-800">
               Eksik ödeme bulunan öğrenci
             </p>
@@ -398,13 +471,176 @@ export default async function FinanceReportPage({
             <p className="text-sm font-bold tracking-widest text-red-700">
               ÖDEME YOK
             </p>
+
             <p className="mt-3 text-3xl font-black text-red-800">
               {unpaidCount}
             </p>
+
             <p className="mt-2 text-sm text-red-800">
               Henüz aidat ödemesi olmayan öğrenci
             </p>
           </article>
+        </section>
+
+        <section className="mb-8 rounded-3xl border border-amber-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-4 border-b border-amber-100 pb-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-sm font-bold tracking-widest text-amber-700">
+                TAKİP GEREKTİREN AİDATLAR
+              </p>
+
+              <h2 className="mt-2 text-2xl font-bold">
+                Açık veya Eksik Ödemesi Olan Öğrenciler
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                {formatMonth(selectedMonth)} dönemi için toplam{" "}
+                <span className="font-bold text-red-700">
+                  {formatEuro(openBalanceTotal)}
+                </span>{" "}
+                açık aidat bulunuyor.
+              </p>
+            </div>
+
+            <div className="rounded-2xl bg-amber-50 px-5 py-3 text-center">
+              <p className="text-xs font-bold tracking-widest text-amber-700">
+                TAKİP EDİLECEK ÖĞRENCİ
+              </p>
+
+              <p className="mt-1 text-2xl font-black text-amber-900">
+                {openReportRows.length}
+              </p>
+            </div>
+          </div>
+
+          {openReportRows.length > 0 ? (
+            <div className="mt-6 overflow-x-auto">
+              <table className="min-w-[1150px] w-full text-left">
+                <thead className="border-b border-slate-200 text-sm text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3 font-bold">Öğrenci</th>
+                    <th className="px-4 py-3 font-bold">Sınıf</th>
+                    <th className="px-4 py-3 font-bold">Veli / İletişim</th>
+                    <th className="px-4 py-3 text-right font-bold">
+                      Beklenen
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold">
+                      Ödenen
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold">
+                      Açık Tutar
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold">İşlem</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {openReportRows.map((row) => (
+                    <tr
+                      key={row.enrollmentId}
+                      className="border-b border-slate-100 last:border-0"
+                    >
+                      <td className="px-4 py-4">
+                        <p className="font-bold text-slate-900">
+                          {row.studentName}
+                        </p>
+
+                        <div className="mt-1">
+                          {row.studentIsActive ? (
+                            <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">
+                              Aktif öğrenci
+                            </span>
+                          ) : (
+                            <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600">
+                              Pasif öğrenci
+                            </span>
+                          )}
+                        </div>
+                      </td>
+
+                      <td className="px-4 py-4 text-slate-600">
+                        {row.className}
+                      </td>
+
+                      <td className="px-4 py-4">
+                        <p className="font-semibold text-slate-800">
+                          {row.guardianName}
+                        </p>
+
+                        {row.guardianPhone ? (
+                          <a
+                            href={`tel:${row.guardianPhone}`}
+                            className="mt-1 block text-sm text-blue-600 hover:underline"
+                          >
+                            {row.guardianPhone}
+                          </a>
+                        ) : (
+                          <p className="mt-1 text-sm text-slate-400">
+                            Telefon bilgisi yok
+                          </p>
+                        )}
+
+                        {row.guardianEmail && (
+                          <a
+                            href={`mailto:${row.guardianEmail}`}
+                            className="mt-1 block text-sm text-blue-600 hover:underline"
+                          >
+                            {row.guardianEmail}
+                          </a>
+                        )}
+                      </td>
+
+                      <td className="px-4 py-4 text-right font-semibold">
+                        {formatEuro(row.expectedAmount)}
+                      </td>
+
+                      <td className="px-4 py-4 text-right font-semibold text-emerald-700">
+                        {formatEuro(row.paidAmount)}
+                      </td>
+
+                      <td className="px-4 py-4 text-right text-lg font-black text-red-700">
+                        {formatEuro(row.outstandingAmount)}
+                      </td>
+
+                      <td className="px-4 py-4 text-right">
+                        <div className="flex flex-col items-end gap-2">
+                          {row.studentIsActive ? (
+                            <Link
+                              href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
+                              className="text-sm font-bold text-emerald-700 hover:underline"
+                            >
+                              Ödeme Gir
+                            </Link>
+                          ) : (
+                            <span className="text-sm font-semibold text-slate-400">
+                              Pasif öğrenci
+                            </span>
+                          )}
+
+                          <Link
+                            href={`/ogrenciler/${row.studentId}`}
+                            className="text-sm font-bold text-blue-600 hover:underline"
+                          >
+                            Öğrenciyi Aç
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50 p-10 text-center">
+              <p className="text-lg font-bold text-emerald-800">
+                Bu dönem için açık aidat bulunmuyor.
+              </p>
+
+              <p className="mt-2 text-sm text-emerald-700">
+                Tüm öğrencilerin aidatları tamamen ödenmiş görünüyor.
+              </p>
+            </div>
+          )}
         </section>
 
         <section className="rounded-3xl bg-white p-6 shadow-sm">

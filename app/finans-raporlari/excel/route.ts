@@ -1,0 +1,583 @@
+import { NextRequest, NextResponse } from "next/server";
+import * as XLSX from "xlsx";
+import { requireAnyRole } from "@/lib/auth";
+import { createAuditLog } from "@/lib/audit";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+type Student = {
+  id: string;
+  first_name: string;
+  last_name: string;
+};
+
+type EnrollmentStudent = Student & {
+  is_active: boolean;
+};
+
+type Enrollment = {
+  id: string;
+  student_id: string;
+  monthly_fee: number | string;
+  start_date: string;
+  end_date: string | null;
+  students: EnrollmentStudent | null;
+  classes: {
+    name: string;
+  } | null;
+};
+
+type Payment = {
+  id: string;
+  student_id: string | null;
+  payer_name: string | null;
+  payment_type: string;
+  payment_method: string;
+  amount: number | string;
+  payment_date: string;
+  for_month: string | null;
+  note: string | null;
+  status: "posted" | "cancelled";
+};
+
+type Guardian = {
+  first_name: string;
+  last_name: string;
+  phone: string;
+  email: string | null;
+};
+
+type GuardianLink = {
+  student_id: string;
+  guardians: Guardian | null;
+};
+
+function getCurrentMonth() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+
+  return `${year}-${month}`;
+}
+
+function isValidMonth(value: string | null) {
+  return Boolean(value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value));
+}
+
+function getMonthBounds(monthValue: string) {
+  const [yearText, monthText] = monthValue.split("-");
+  const year = Number(yearText);
+  const month = Number(monthText);
+
+  const firstDay = new Date(Date.UTC(year, month - 1, 1));
+  const lastDay = new Date(Date.UTC(year, month, 0));
+
+  return {
+    monthStart: firstDay.toISOString().slice(0, 10),
+    monthEnd: lastDay.toISOString().slice(0, 10),
+  };
+}
+
+function formatMonth(monthValue: string) {
+  const [year, month] = monthValue.split("-");
+
+  return new Intl.DateTimeFormat("tr-TR", {
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${year}-${month}-01T12:00:00`));
+}
+
+function formatDate(value: string | null) {
+  if (!value) {
+    return "";
+  }
+
+  const [year, month, day] = value.split("-");
+
+  if (!year || !month || !day) {
+    return value;
+  }
+
+  return `${day}.${month}.${year}`;
+}
+
+function toNumber(value: number | string | null | undefined) {
+  const parsedValue = Number(value ?? 0);
+
+  return Number.isFinite(parsedValue) ? parsedValue : 0;
+}
+
+function paymentStatusLabel(expectedAmount: number, paidAmount: number) {
+  if (paidAmount >= expectedAmount) {
+    return "Tam ödendi";
+  }
+
+  if (paidAmount > 0) {
+    return "Kısmi ödeme";
+  }
+
+  return "Ödeme yok";
+}
+
+function paymentTypeLabel(paymentType: string) {
+  const labels: Record<string, string> = {
+    course_fee: "Kurs aidatı",
+    membership_fee: "Mitgliedschaft",
+    donation: "Bağış",
+    other: "Diğer ödeme",
+  };
+
+  return labels[paymentType] ?? paymentType;
+}
+
+function paymentMethodLabel(paymentMethod: string) {
+  const labels: Record<string, string> = {
+    cash: "Elden ödeme",
+    manual_bank: "Manuel banka ödemesi",
+  };
+
+  return labels[paymentMethod] ?? paymentMethod;
+}
+
+function safeExcelText(value: string | null | undefined) {
+  const text = value?.trim() ?? "";
+
+  return /^[=+\-@]/.test(text) ? `'${text}` : text;
+}
+
+function createTableSheet(
+  headers: string[],
+  rows: Array<Array<string | number>>,
+  columnWidths: number[],
+  currencyColumnIndexes: number[] = []
+) {
+  const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+
+  worksheet["!cols"] = columnWidths.map((width) => ({
+    wch: width,
+  }));
+
+  if (rows.length > 0) {
+    worksheet["!autofilter"] = {
+      ref: `A1:${XLSX.utils.encode_col(headers.length - 1)}${rows.length + 1}`,
+    };
+  }
+
+  for (let rowIndex = 1; rowIndex <= rows.length; rowIndex += 1) {
+    currencyColumnIndexes.forEach((columnIndex) => {
+      const cellAddress = XLSX.utils.encode_cell({
+        r: rowIndex,
+        c: columnIndex,
+      });
+
+      if (worksheet[cellAddress]) {
+        worksheet[cellAddress].z = '#,##0.00 "€"';
+      }
+    });
+  }
+
+  return worksheet;
+}
+
+function setCurrencyFormat(
+  worksheet: XLSX.WorkSheet,
+  cellAddresses: string[]
+) {
+  cellAddresses.forEach((cellAddress) => {
+    if (worksheet[cellAddress]) {
+      worksheet[cellAddress].z = '#,##0.00 "€"';
+    }
+  });
+}
+
+export async function GET(request: NextRequest) {
+  const currentUser = await requireAnyRole("admin", "finance");
+
+  const requestedMonth = request.nextUrl.searchParams.get("month");
+
+  const selectedMonth = isValidMonth(requestedMonth)
+    ? requestedMonth
+    : getCurrentMonth();
+
+  const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
+
+  const [
+    enrollmentsResponse,
+    coursePaymentsResponse,
+    otherIncomeResponse,
+    guardianLinksResponse,
+    studentsResponse,
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("enrollments")
+      .select(
+        "id, student_id, monthly_fee, start_date, end_date, students(id, first_name, last_name, is_active), classes(name)"
+      )
+      .lte("start_date", monthEnd)
+      .or(`end_date.is.null,end_date.gte.${monthStart}`)
+      .order("start_date"),
+
+    supabaseAdmin
+      .from("payments")
+      .select(
+        "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, status"
+      )
+      .eq("payment_type", "course_fee")
+      .eq("for_month", monthStart)
+      .eq("status", "posted")
+      .order("payment_date"),
+
+    supabaseAdmin
+      .from("payments")
+      .select(
+        "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, status"
+      )
+      .in("payment_type", ["membership_fee", "donation", "other"])
+      .eq("status", "posted")
+      .gte("payment_date", monthStart)
+      .lte("payment_date", monthEnd)
+      .order("payment_date"),
+
+    supabaseAdmin
+      .from("student_guardians")
+      .select("student_id, guardians(first_name, last_name, phone, email)")
+      .eq("is_primary", true),
+
+    supabaseAdmin
+      .from("students")
+      .select("id, first_name, last_name"),
+  ]);
+
+  const databaseError =
+    enrollmentsResponse.error ||
+    coursePaymentsResponse.error ||
+    otherIncomeResponse.error ||
+    guardianLinksResponse.error ||
+    studentsResponse.error;
+
+  if (databaseError) {
+    console.error("[Excel finans raporu verileri alınamadı]", {
+      enrollmentsError: enrollmentsResponse.error,
+      coursePaymentsError: coursePaymentsResponse.error,
+      otherIncomeError: otherIncomeResponse.error,
+      guardianLinksError: guardianLinksResponse.error,
+      studentsError: studentsResponse.error,
+    });
+
+    return NextResponse.json(
+      {
+        error:
+          "Finans raporu oluşturulamadı. Lütfen daha sonra tekrar deneyin.",
+      },
+      { status: 500 }
+    );
+  }
+
+  const enrollments =
+    (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
+
+  const coursePayments =
+    (coursePaymentsResponse.data ?? []) as unknown as Payment[];
+
+  const otherIncome =
+    (otherIncomeResponse.data ?? []) as unknown as Payment[];
+
+  const guardianLinks =
+    (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
+
+  const students = (studentsResponse.data ?? []) as Student[];
+
+  const studentNameById = new Map<string, string>();
+
+  students.forEach((student) => {
+    studentNameById.set(
+      student.id,
+      `${student.first_name} ${student.last_name}`.trim()
+    );
+  });
+
+  const primaryGuardianByStudentId = new Map<string, Guardian>();
+
+  guardianLinks.forEach((guardianLink) => {
+    if (guardianLink.guardians) {
+      primaryGuardianByStudentId.set(
+        guardianLink.student_id,
+        guardianLink.guardians
+      );
+    }
+  });
+
+  const paidAmountByStudentId = new Map<string, number>();
+
+  coursePayments.forEach((payment) => {
+    if (!payment.student_id) {
+      return;
+    }
+
+    const currentAmount =
+      paidAmountByStudentId.get(payment.student_id) ?? 0;
+
+    paidAmountByStudentId.set(
+      payment.student_id,
+      currentAmount + toNumber(payment.amount)
+    );
+  });
+
+  const reportRows = enrollments
+    .filter((enrollment) => enrollment.students)
+    .map((enrollment) => {
+      const expectedAmount = toNumber(enrollment.monthly_fee);
+      const paidAmount =
+        paidAmountByStudentId.get(enrollment.student_id) ?? 0;
+
+      const guardian =
+        primaryGuardianByStudentId.get(enrollment.student_id) ?? null;
+
+      return {
+        studentId: enrollment.student_id,
+        studentName: `${enrollment.students!.first_name} ${
+          enrollment.students!.last_name
+        }`.trim(),
+        studentIsActive: enrollment.students!.is_active,
+        className: enrollment.classes?.name ?? "Sınıf belirtilmemiş",
+        guardianName: guardian
+          ? `${guardian.first_name} ${guardian.last_name}`.trim()
+          : "Birincil veli bilgisi yok",
+        guardianPhone: guardian?.phone ?? "",
+        guardianEmail: guardian?.email ?? "",
+        expectedAmount,
+        paidAmount,
+        outstandingAmount: Math.max(expectedAmount - paidAmount, 0),
+      };
+    })
+    .sort((first, second) => {
+      if (second.outstandingAmount !== first.outstandingAmount) {
+        return second.outstandingAmount - first.outstandingAmount;
+      }
+
+      return first.studentName.localeCompare(second.studentName, "tr");
+    });
+
+  const openReportRows = reportRows.filter(
+    (row) => row.outstandingAmount > 0
+  );
+
+  const expectedTotal = reportRows.reduce(
+    (total, row) => total + row.expectedAmount,
+    0
+  );
+
+  const receivedCourseFeeTotal = coursePayments.reduce(
+    (total, payment) => total + toNumber(payment.amount),
+    0
+  );
+
+  const openBalanceTotal = reportRows.reduce(
+    (total, row) => total + row.outstandingAmount,
+    0
+  );
+
+  const fullyPaidCount = reportRows.filter(
+    (row) => row.paidAmount >= row.expectedAmount
+  ).length;
+
+  const partialPaymentCount = reportRows.filter(
+    (row) => row.paidAmount > 0 && row.paidAmount < row.expectedAmount
+  ).length;
+
+  const unpaidCount = reportRows.filter(
+    (row) => row.paidAmount === 0
+  ).length;
+
+  const otherIncomeTotal = otherIncome.reduce(
+    (total, payment) => total + toNumber(payment.amount),
+    0
+  );
+
+  const workbook = XLSX.utils.book_new();
+
+  const summarySheet = XLSX.utils.aoa_to_sheet([
+    ["KuBiFo Finans Raporu"],
+    ["Rapor dönemi", formatMonth(selectedMonth)],
+    [
+      "Oluşturulma zamanı",
+      new Intl.DateTimeFormat("tr-TR", {
+        timeZone: "Europe/Berlin",
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(new Date()),
+    ],
+    [],
+    ["Aidat Özeti", "Tutar"],
+    ["Beklenen aidat", expectedTotal],
+    ["Tahsil edilen kurs aidatı", receivedCourseFeeTotal],
+    ["Açık kalan tutar", openBalanceTotal],
+    ["Diğer gelirler", otherIncomeTotal],
+    [],
+    ["Öğrenci Durumu", "Adet"],
+    ["Tam ödeme", fullyPaidCount],
+    ["Kısmi ödeme", partialPaymentCount],
+    ["Ödeme yok", unpaidCount],
+    ["Takip gerektiren öğrenci", openReportRows.length],
+  ]);
+
+  summarySheet["!cols"] = [{ wch: 34 }, { wch: 26 }];
+
+  setCurrencyFormat(summarySheet, ["B6", "B7", "B8", "B9"]);
+
+  const allAidatsSheet = createTableSheet(
+    [
+      "Öğrenci",
+      "Öğrenci Durumu",
+      "Sınıf",
+      "Beklenen Aidat",
+      "Ödenen Aidat",
+      "Açık Tutar",
+      "Ödeme Durumu",
+    ],
+    reportRows.map((row) => [
+      safeExcelText(row.studentName),
+      row.studentIsActive ? "Aktif" : "Pasif",
+      safeExcelText(row.className),
+      row.expectedAmount,
+      row.paidAmount,
+      row.outstandingAmount,
+      paymentStatusLabel(row.expectedAmount, row.paidAmount),
+    ]),
+    [28, 16, 28, 18, 18, 16, 18],
+    [3, 4, 5]
+  );
+
+  const openAidatsSheet = createTableSheet(
+    [
+      "Öğrenci",
+      "Öğrenci Durumu",
+      "Sınıf",
+      "Veli",
+      "Telefon",
+      "E-posta",
+      "Beklenen Aidat",
+      "Ödenen Aidat",
+      "Açık Tutar",
+      "Ödeme Durumu",
+    ],
+    openReportRows.map((row) => [
+      safeExcelText(row.studentName),
+      row.studentIsActive ? "Aktif" : "Pasif",
+      safeExcelText(row.className),
+      safeExcelText(row.guardianName),
+      safeExcelText(row.guardianPhone),
+      safeExcelText(row.guardianEmail),
+      row.expectedAmount,
+      row.paidAmount,
+      row.outstandingAmount,
+      paymentStatusLabel(row.expectedAmount, row.paidAmount),
+    ]),
+    [28, 16, 26, 28, 20, 32, 18, 18, 16, 18],
+    [6, 7, 8]
+  );
+
+  const coursePaymentsSheet = createTableSheet(
+    [
+      "Ödeme Tarihi",
+      "Öğrenci",
+      "Aidat Ayı",
+      "Ödeme Yöntemi",
+      "Tutar",
+      "Not",
+    ],
+    coursePayments.map((payment) => [
+      formatDate(payment.payment_date),
+      safeExcelText(
+        payment.student_id
+          ? studentNameById.get(payment.student_id) ?? "Öğrenci bulunamadı"
+          : "Öğrenci belirtilmemiş"
+      ),
+      formatDate(payment.for_month),
+      paymentMethodLabel(payment.payment_method),
+      toNumber(payment.amount),
+      safeExcelText(payment.note),
+    ]),
+    [16, 28, 16, 24, 16, 52],
+    [4]
+  );
+
+  const otherIncomeSheet = createTableSheet(
+    [
+      "Ödeme Tarihi",
+      "Ödeme Türü",
+      "Ödeyen Kişi",
+      "Ödeme Yöntemi",
+      "Tutar",
+      "Not",
+    ],
+    otherIncome.map((payment) => [
+      formatDate(payment.payment_date),
+      paymentTypeLabel(payment.payment_type),
+      safeExcelText(
+        payment.payer_name ||
+          (payment.student_id
+            ? studentNameById.get(payment.student_id) ?? ""
+            : "") ||
+          "Belirtilmemiş"
+      ),
+      paymentMethodLabel(payment.payment_method),
+      toNumber(payment.amount),
+      safeExcelText(payment.note),
+    ]),
+    [16, 22, 30, 24, 16, 52],
+    [4]
+  );
+
+  XLSX.utils.book_append_sheet(workbook, summarySheet, "Özet");
+  XLSX.utils.book_append_sheet(workbook, allAidatsSheet, "Tüm Aidatlar");
+  XLSX.utils.book_append_sheet(workbook, openAidatsSheet, "Açık Aidatlar");
+  XLSX.utils.book_append_sheet(
+    workbook,
+    coursePaymentsSheet,
+    "Aidat Ödemeleri"
+  );
+  XLSX.utils.book_append_sheet(workbook, otherIncomeSheet, "Diğer Gelirler");
+
+  const workbookBuffer = XLSX.write(workbook, {
+    bookType: "xlsx",
+    type: "buffer",
+    compression: true,
+  });
+
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "finance_report_exported",
+    entityType: "finance_report",
+    summary: `Finans raporu Excel olarak dışa aktarıldı: ${formatMonth(
+      selectedMonth
+    )}.`,
+    metadata: {
+      report_month: selectedMonth,
+      expected_total: expectedTotal,
+      received_course_fee_total: receivedCourseFeeTotal,
+      open_balance_total: openBalanceTotal,
+      other_income_total: otherIncomeTotal,
+      student_count: reportRows.length,
+      open_student_count: openReportRows.length,
+    },
+  });
+
+  const filename = `kubifo-finans-raporu-${selectedMonth}.xlsx`;
+
+  return new NextResponse(new Uint8Array(workbookBuffer), {
+    headers: {
+      "Content-Type":
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}
