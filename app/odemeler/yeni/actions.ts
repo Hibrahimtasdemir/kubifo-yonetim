@@ -81,7 +81,7 @@ export async function createGeneralPayment(formData: FormData) {
     !paymentMethod ||
     !validPaymentMethods.includes(paymentMethod) ||
     !amountText ||
-    Number.isNaN(amount) ||
+    !Number.isFinite(amount) ||
     amount <= 0 ||
     !paymentDate
   ) {
@@ -113,17 +113,31 @@ export async function createGeneralPayment(formData: FormData) {
   if (studentId) {
     const { data: student, error: studentError } = await supabaseAdmin
       .from("students")
-      .select("first_name, last_name")
+      .select("id, first_name, last_name, is_active")
       .eq("id", studentId)
       .maybeSingle();
 
     if (studentError) {
       console.error("[Ödeme öğrencisi alınamadı]", studentError);
+
+      redirectToPaymentFormWithError(
+        "Öğrenci bilgisi alınamadı. Lütfen tekrar deneyin."
+      );
     }
 
-    if (student) {
-      studentName = `${student.first_name} ${student.last_name}`.trim();
+    if (!student) {
+      redirectToPaymentFormWithError(
+        "Seçilen öğrenci bulunamadı."
+      );
     }
+
+    if (!student.is_active) {
+      redirectToPaymentFormWithError(
+        "Pasif durumdaki öğrenci için yeni ödeme kaydı oluşturulamaz. Önce öğrenciyi yeniden aktif etmelisin."
+      );
+    }
+
+    studentName = `${student.first_name} ${student.last_name}`.trim();
   }
 
   const { data: createdPaymentId, error } = await supabaseAdmin.rpc(
@@ -183,6 +197,7 @@ export async function createGeneralPayment(formData: FormData) {
   revalidatePath("/ogrenciler");
   revalidatePath("/siniflar");
   revalidatePath("/odemeler");
+  revalidatePath("/finans-raporlari");
   revalidatePath("/islem-gecmisi");
 
   if (studentId) {

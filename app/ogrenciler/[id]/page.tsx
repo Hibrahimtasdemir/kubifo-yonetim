@@ -267,14 +267,14 @@ const feeStatusClass =
 >
   🖨️ Kayıt Formu
 </Link>
-  {isAdmin && (
-    <Link
-      href={`/ogrenciler/${student.id}/odemeler/yeni`}
-      className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
-    >
-      + Ödeme Kaydet
-    </Link>
-  )}
+  {isAdmin && student.is_active && (
+  <Link
+    href={`/ogrenciler/${student.id}/odemeler/yeni`}
+    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
+  >
+    + Ödeme Kaydet
+  </Link>
+)}
 
   {isAdmin && (
   <Link
@@ -517,12 +517,18 @@ const feeStatusClass =
       </p>
     </div>
 
-    <Link
-      href={`/ogrenciler/${student.id}/odemeler/yeni`}
-      className="rounded-xl bg-emerald-600 px-4 py-2 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
-    >
-      + Yeni Ödeme
-    </Link>
+    {student.is_active ? (
+  <Link
+    href={`/ogrenciler/${student.id}/odemeler/yeni`}
+    className="rounded-xl bg-emerald-600 px-4 py-2 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
+  >
+    + Yeni Ödeme
+  </Link>
+) : (
+  <span className="rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-bold text-slate-500">
+    Pasif öğrenciye ödeme eklenemez
+  </span>
+)}
   </div>
 
   <div className="mt-6 overflow-x-auto">

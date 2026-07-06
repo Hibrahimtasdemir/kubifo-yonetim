@@ -11,6 +11,19 @@ function getTextValue(formData: FormData, fieldName: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+function isValidDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T12:00:00`);
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
+}
+
 function redirectToEditFormWithError(
   studentId: string,
   message: string
@@ -25,7 +38,6 @@ export async function updateStudentRegistration(formData: FormData) {
 
   const studentId = getTextValue(formData, "studentId");
   const guardianId = getTextValue(formData, "guardianId");
-  const enrollmentId = getTextValue(formData, "enrollmentId");
 
   const studentFirstName = getTextValue(formData, "studentFirstName");
   const studentLastName = getTextValue(formData, "studentLastName");
@@ -39,13 +51,17 @@ export async function updateStudentRegistration(formData: FormData) {
 
   const courseId = getTextValue(formData, "courseId");
   const classId = getTextValue(formData, "classId");
+  const enrollmentStartDate = getTextValue(
+    formData,
+    "enrollmentStartDate"
+  );
+
   const monthlyFeeText = getTextValue(formData, "monthlyFee");
   const monthlyFee = Number(monthlyFeeText.replace(",", "."));
 
   if (
     !studentId ||
     !guardianId ||
-    !enrollmentId ||
     !studentFirstName ||
     !studentLastName ||
     !guardianFirstName ||
@@ -54,7 +70,9 @@ export async function updateStudentRegistration(formData: FormData) {
     !courseId ||
     !classId ||
     !monthlyFeeText ||
-    Number.isNaN(monthlyFee) ||
+    !enrollmentStartDate ||
+    !isValidDate(enrollmentStartDate) ||
+    !Number.isFinite(monthlyFee) ||
     monthlyFee < 0
   ) {
     redirectToEditFormWithError(
@@ -64,11 +82,10 @@ export async function updateStudentRegistration(formData: FormData) {
   }
 
   const { error } = await supabaseAdmin.rpc(
-    "update_student_registration",
+    "update_or_create_student_registration",
     {
       p_student_id: studentId,
       p_guardian_id: guardianId,
-      p_enrollment_id: enrollmentId,
       p_student_first_name: studentFirstName,
       p_student_last_name: studentLastName,
       p_birth_date: birthDate || null,
@@ -80,27 +97,31 @@ export async function updateStudentRegistration(formData: FormData) {
       p_course_id: courseId,
       p_class_id: classId,
       p_monthly_fee: monthlyFee,
+      p_enrollment_start_date: enrollmentStartDate,
     }
   );
 
   if (error) {
-  console.error("Öğrenci güncellenirken hata oluştu:", {
-    code: error.code,
-    message: error.message,
-    details: error.details,
-    hint: error.hint,
-  });
+    console.error("Öğrenci güncellenirken hata oluştu:", {
+      code: error.code,
+      message: error.message,
+      details: error.details,
+      hint: error.hint,
+    });
 
-  redirectToEditFormWithError(
-    studentId,
-    `Kayıt güncellenemedi: ${error.message}`
-  );
-}
+    redirectToEditFormWithError(
+      studentId,
+      `Kayıt güncellenemedi: ${error.message}`
+    );
+  }
 
   revalidatePath("/");
+  revalidatePath("/dashboard");
   revalidatePath("/ogrenciler");
   revalidatePath(`/ogrenciler/${studentId}`);
   revalidatePath(`/ogrenciler/${studentId}/duzenle`);
+  revalidatePath("/siniflar");
+  revalidatePath("/finans-raporlari");
 
   redirect(`/ogrenciler/${studentId}?updated=1`);
 }
