@@ -67,8 +67,11 @@ function getCurrentMonth() {
   return `${year}-${month}`;
 }
 
-function isValidMonth(value: string | null) {
-  return Boolean(value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value));
+function isValidMonth(value: string | null): value is string {
+  return (
+    value !== null &&
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+  );
 }
 
 function getMonthBounds(monthValue: string) {

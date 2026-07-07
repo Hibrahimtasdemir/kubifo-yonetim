@@ -9,11 +9,7 @@ type Student = {
   last_name: string;
 };
 
-type PaymentType =
-  | "course_fee"
-  | "membership_fee"
-  | "donation"
-  | "other";
+type PaymentType = "course_fee" | "membership_fee" | "donation" | "other";
 
 type GeneralPaymentFormFieldsProps = {
   students: Student[];
@@ -29,23 +25,15 @@ export default function GeneralPaymentFormFields({
 
   const isCourseFee = paymentType === "course_fee";
 
-  const paymentTypeHint = isCourseFee
-    ? "Kurs aidatı için öğrenci ve aidat ayı seçmelisin."
-    : paymentType === "membership_fee"
-      ? "Mitgliedschaft ödemesi için ödeyen kişinin adını yazmalısın."
-      : paymentType === "donation"
-        ? "Bağış için ödeyen kişinin adını yazmalısın."
-        : "Diğer tahsilatlar için ödeyen kişinin adını yazmalısın.";
-
   return (
     <>
       <section>
         <h2 className="text-xl font-bold">Ödeme Bilgileri</h2>
 
-        <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">
-          <p className="font-bold">Seçili ödeme türü</p>
-          <p className="mt-1 leading-6">{paymentTypeHint}</p>
-        </div>
+        <p className="mt-1 text-sm text-slate-500">
+          Banka verisi uygulamaya aktarılmaz. Manuel banka ödemesi, yetkili
+          kişinin bankada gördüğü ödemeyi sisteme elle girmesi anlamına gelir.
+        </p>
 
         <div className="mt-6 grid gap-5 md:grid-cols-2">
           <div>
@@ -59,7 +47,6 @@ export default function GeneralPaymentFormFields({
             <select
               id="paymentType"
               name="paymentType"
-              required
               value={paymentType}
               onChange={(event) =>
                 setPaymentType(event.target.value as PaymentType)
@@ -69,7 +56,7 @@ export default function GeneralPaymentFormFields({
               <option value="course_fee">Kurs Aidatı</option>
               <option value="membership_fee">Mitgliedschaft</option>
               <option value="donation">Spende / Bağış</option>
-              <option value="other">Diğer</option>
+              <option value="other">Diğer Ödeme</option>
             </select>
           </div>
 
@@ -94,62 +81,38 @@ export default function GeneralPaymentFormFields({
           </div>
 
           {isCourseFee ? (
-            <>
-              <div>
-                <label
-                  htmlFor="studentId"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Öğrenci *
-                </label>
+            <div>
+              <label
+                htmlFor="studentId"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Öğrenci *
+              </label>
 
-                <select
-                  id="studentId"
-                  name="studentId"
-                  required
-                  defaultValue=""
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-                >
-                  <option value="" disabled>
-                    Öğrenci seçiniz
+              <select
+                id="studentId"
+                name="studentId"
+                required
+                defaultValue=""
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+              >
+                <option value="" disabled>
+                  Öğrenci seçiniz
+                </option>
+
+                {students.map((student) => (
+                  <option key={student.id} value={student.id}>
+                    {student.first_name} {student.last_name}
                   </option>
+                ))}
+              </select>
 
-                  {students.map((student) => (
-                    <option key={student.id} value={student.id}>
-                      {student.first_name} {student.last_name}
-                    </option>
-                  ))}
-                </select>
-
-                <p className="mt-2 text-xs text-slate-500">
-                  Aidatın hangi öğrenciye ait olduğunu seç.
-                </p>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="forMonth"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Aidat Ayı *
-                </label>
-
-                <input
-                  id="forMonth"
-                  name="forMonth"
-                  type="month"
-                  required
-                  defaultValue={today.slice(0, 7)}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-                />
-
-                <p className="mt-2 text-xs text-slate-500">
-                  Örn. Temmuz 2026 aidatı.
-                </p>
-              </div>
-            </>
+              <p className="mt-2 text-xs text-slate-500">
+                Listede yalnızca aktif öğrenciler görünür.
+              </p>
+            </div>
           ) : (
-            <div className="md:col-span-2">
+            <div>
               <label
                 htmlFor="payerName"
                 className="mb-2 block text-sm font-semibold"
@@ -160,15 +123,13 @@ export default function GeneralPaymentFormFields({
               <input
                 id="payerName"
                 name="payerName"
-                type="text"
                 required
                 placeholder="Örn. Ahmet Yılmaz"
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
               />
 
               <p className="mt-2 text-xs text-slate-500">
-                Bu ödeme öğrenci aidatı olmadığı için ödeyen kişinin adını
-                yazmalısın.
+                Mitgliedschaft, bağış ve diğer ödeme türlerinde zorunludur.
               </p>
             </div>
           )}
@@ -188,7 +149,7 @@ export default function GeneralPaymentFormFields({
               min="0.01"
               step="0.01"
               required
-              placeholder="Örn. 50"
+              placeholder="Örn. 40"
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
             />
           </div>
@@ -210,6 +171,29 @@ export default function GeneralPaymentFormFields({
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
             />
           </div>
+
+          {isCourseFee && (
+            <div>
+              <label
+                htmlFor="forMonth"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Aidat Ayı *
+              </label>
+
+              <input
+                id="forMonth"
+                name="forMonth"
+                type="month"
+                required
+                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+              />
+
+              <p className="mt-2 text-xs text-slate-500">
+                Örneğin Temmuz 2026.
+              </p>
+            </div>
+          )}
         </div>
       </section>
 
@@ -242,7 +226,7 @@ export default function GeneralPaymentFormFields({
 
         <button
           type="submit"
-          className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
+          className="rounded-xl bg-emerald-600 px-5 py-3 font-semibold text-white transition hover:bg-emerald-700"
         >
           Ödemeyi Kaydet
         </button>

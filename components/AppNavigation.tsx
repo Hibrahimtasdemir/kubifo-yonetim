@@ -27,15 +27,15 @@ function getNavigationItems(role: AppUserRole): NavigationItem[] {
   if (role === "admin") {
     return [
       { href: "/dashboard", label: "Dashboard" },
-      { href: "/ogrenciler", label: "Öğrenciler" },
+      { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
       { href: "/ogretmenler", label: "Öğretmenler" },
       { href: "/siniflar", label: "Sınıflar" },
+      { href: "/ogrenciler", label: "Öğrenciler" },
       { href: "/yoklama", label: "Yoklama" },
       { href: "/kullanicilar", label: "Kullanıcılar" },
       { href: "/mekan-kullanimi", label: "Mekânlar" },
       { href: "/odemeler", label: "Ödemeler" },
       { href: "/finans-raporlari", label: "Finans Raporu" },
-      { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
       { href: "/islem-gecmisi", label: "İşlem Geçmişi" },
       
     ];

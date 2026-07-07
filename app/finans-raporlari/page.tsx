@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PaymentReminderButton from "@/components/PaymentReminderButton";
 
 type Student = {
   id: string;
@@ -176,9 +177,7 @@ export default async function FinanceReportPage({
 
     supabaseAdmin
       .from("student_guardians")
-      .select(
-        "student_id, guardians(first_name, last_name, phone, email)"
-      )
+      .select("student_id, guardians(first_name, last_name, phone, email)")
       .eq("is_primary", true),
   ]);
 
@@ -257,6 +256,7 @@ export default async function FinanceReportPage({
         }`.trim(),
         studentIsActive: enrollment.students!.is_active,
         className: enrollment.classes?.name ?? "Sınıf belirtilmemiş",
+        hasPrimaryGuardian: Boolean(guardian),
         guardianName: guardian
           ? `${guardian.first_name} ${guardian.last_name}`.trim()
           : "Birincil veli bilgisi yok",
@@ -346,28 +346,28 @@ export default async function FinanceReportPage({
             </label>
 
             <div className="mt-2 flex flex-wrap gap-2">
-  <input
-    id="month"
-    name="month"
-    type="month"
-    defaultValue={selectedMonth}
-    className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-[#264253]"
-  />
+              <input
+                id="month"
+                name="month"
+                type="month"
+                defaultValue={selectedMonth}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-[#264253]"
+              />
 
-  <button
-    type="submit"
-    className="rounded-xl bg-[#264253] px-4 py-2 font-bold text-white transition hover:bg-[#1b3140]"
-  >
-    Göster
-  </button>
+              <button
+                type="submit"
+                className="rounded-xl bg-[#264253] px-4 py-2 font-bold text-white transition hover:bg-[#1b3140]"
+              >
+                Göster
+              </button>
 
-  <Link
-    href={`/finans-raporlari/excel?month=${selectedMonth}`}
-    className="rounded-xl bg-emerald-600 px-4 py-2 font-bold text-white transition hover:bg-emerald-700"
-  >
-    Excel’e Aktar
-  </Link>
-</div>
+              <Link
+                href={`/finans-raporlari/excel?month=${selectedMonth}`}
+                className="rounded-xl bg-emerald-600 px-4 py-2 font-bold text-white transition hover:bg-emerald-700"
+              >
+                Excel’e Aktar
+              </Link>
+            </div>
           </form>
         </header>
 
@@ -604,6 +604,21 @@ export default async function FinanceReportPage({
 
                       <td className="px-4 py-4 text-right">
                         <div className="flex flex-col items-end gap-2">
+                          {row.hasPrimaryGuardian ? (
+                            <PaymentReminderButton
+                              guardianName={row.guardianName}
+                              studentName={row.studentName}
+                              monthValue={selectedMonth}
+                              outstandingAmountText={formatEuro(
+                                row.outstandingAmount
+                              )}
+                            />
+                          ) : (
+                            <span className="text-sm font-semibold text-slate-400">
+                              Veli bilgisi yok
+                            </span>
+                          )}
+
                           {row.studentIsActive ? (
                             <Link
                               href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
