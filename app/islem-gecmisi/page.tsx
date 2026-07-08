@@ -55,9 +55,12 @@ function actionLabel(action: string) {
     expense_cancelled: "Gider iptal edildi",
     finance_opening_balance_saved: "Kasa/Banka başlangıç bakiyesi kaydedildi",
     expense_category_created: "Gider kategorisi oluşturuldu",
-expense_category_updated: "Gider kategorisi güncellendi",
-expense_category_activated: "Gider kategorisi aktif edildi",
-expense_category_deactivated: "Gider kategorisi pasife alındı",
+    expense_category_updated: "Gider kategorisi güncellendi",
+    expense_category_activated: "Gider kategorisi aktif edildi",
+    expense_category_deactivated: "Gider kategorisi pasife alındı",
+    association_member_created: "Yeni üye kaydedildi",
+    association_member_deleted: "Üye kaydı silindi",
+    donor_created: "Yeni bağışçı kaydedildi",
   };
 
   return labels[action] ?? action;
@@ -85,9 +88,12 @@ function actionClassName(action: string) {
     expense_cancelled: "bg-slate-200 text-slate-700",
     finance_opening_balance_saved: "bg-cyan-100 text-cyan-800",
     expense_category_created: "bg-violet-100 text-violet-800",
-expense_category_updated: "bg-blue-100 text-blue-800",
-expense_category_activated: "bg-emerald-100 text-emerald-800",
-expense_category_deactivated: "bg-slate-200 text-slate-700",
+    expense_category_updated: "bg-blue-100 text-blue-800",
+    expense_category_activated: "bg-emerald-100 text-emerald-800",
+    expense_category_deactivated: "bg-slate-200 text-slate-700",
+    association_member_created: "bg-[#edf4f7] text-[#264253]",
+    association_member_deleted: "bg-red-100 text-red-800",
+    donor_created: "bg-violet-100 text-violet-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -107,6 +113,8 @@ function entityLabel(entityType: string) {
     expense: "Gider",
     finance_opening_balance: "Kasa/Banka başlangıç bakiyesi",
     expense_category: "Gider kategorisi",
+    association_member: "Dernek üyesi",
+    donor: "Bağışçı",
   };
 
   return labels[entityType] ?? entityType;

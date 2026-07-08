@@ -28,6 +28,8 @@ function getNavigationItems(role: AppUserRole): NavigationItem[] {
     return [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
+      { href: "/uyeler", label: "Üyeler" },
+      { href: "/bagiscilar", label: "Bağışçılar" },
       { href: "/ogretmenler", label: "Öğretmenler" },
       { href: "/siniflar", label: "Sınıflar" },
       { href: "/ogrenciler", label: "Öğrenciler" },
@@ -47,6 +49,8 @@ function getNavigationItems(role: AppUserRole): NavigationItem[] {
     return [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/ogrenciler", label: "Öğrenciler" },
+      { href: "/uyeler", label: "Üyeler" },
+      { href: "/bagiscilar", label: "Bağışçılar" },
       { href: "/siniflar", label: "Sınıflar" },
       { href: "/odemeler", label: "Ödemeler" },
       { href: "/giderler", label: "Giderler" },

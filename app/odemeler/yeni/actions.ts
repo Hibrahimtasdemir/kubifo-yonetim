@@ -17,11 +17,28 @@ function redirectToPaymentFormWithError(message: string): never {
 }
 
 function convertMonthToDate(monthValue: string) {
+  if (!monthValue) {
+    return null;
+  }
+
   if (!/^\d{4}-\d{2}$/.test(monthValue)) {
     return null;
   }
 
   return `${monthValue}-01`;
+}
+
+function isValidDate(value: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  const date = new Date(`${value}T12:00:00`);
+
+  return (
+    !Number.isNaN(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+  );
 }
 
 function formatAmountForAudit(amount: number) {
@@ -34,7 +51,7 @@ function formatAmountForAudit(amount: number) {
 function paymentTypeLabel(paymentType: string) {
   const labels: Record<string, string> = {
     course_fee: "Kurs aidatı",
-    membership_fee: "Üyelik ödemesi",
+    membership_fee: "Üyelik aidatı",
     donation: "Bağış",
     other: "Diğer ödeme",
   };
@@ -55,6 +72,8 @@ export async function createGeneralPayment(formData: FormData) {
   const currentUser = await requireAnyRole("admin", "finance");
 
   const studentId = getTextValue(formData, "studentId");
+  const associationMemberId = getTextValue(formData, "associationMemberId");
+  const donorId = getTextValue(formData, "donorId");
   const payerName = getTextValue(formData, "payerName");
   const paymentType = getTextValue(formData, "paymentType");
   const paymentMethod = getTextValue(formData, "paymentMethod");
@@ -83,7 +102,8 @@ export async function createGeneralPayment(formData: FormData) {
     !amountText ||
     !Number.isFinite(amount) ||
     amount <= 0 ||
-    !paymentDate
+    !paymentDate ||
+    !isValidDate(paymentDate)
   ) {
     redirectToPaymentFormWithError(
       "Lütfen tüm zorunlu alanları doğru şekilde doldurun."
@@ -102,15 +122,29 @@ export async function createGeneralPayment(formData: FormData) {
     );
   }
 
-  if (paymentType !== "course_fee" && !payerName) {
+  if (paymentType === "membership_fee" && !associationMemberId) {
     redirectToPaymentFormWithError(
-      "Mitgliedschaft, bağış veya diğer ödeme türleri için ödeyen kişinin adını yazmalısın."
+      "Üyelik aidatı için mutlaka bir üye seçmelisin."
+    );
+  }
+
+  if (paymentType === "donation" && !donorId) {
+    redirectToPaymentFormWithError(
+      "Bağış kaydı için mutlaka bir bağışçı seçmelisin."
+    );
+  }
+
+  if (paymentType === "other" && !payerName) {
+    redirectToPaymentFormWithError(
+      "Diğer ödeme türü için ödeyen kişi veya kurum adını yazmalısın."
     );
   }
 
   let studentName: string | null = null;
+  let associationMemberName: string | null = null;
+  let donorName: string | null = null;
 
-  if (studentId) {
+  if (paymentType === "course_fee") {
     const { data: student, error: studentError } = await supabaseAdmin
       .from("students")
       .select("id, first_name, last_name, is_active")
@@ -126,9 +160,7 @@ export async function createGeneralPayment(formData: FormData) {
     }
 
     if (!student) {
-      redirectToPaymentFormWithError(
-        "Seçilen öğrenci bulunamadı."
-      );
+      redirectToPaymentFormWithError("Seçilen öğrenci bulunamadı.");
     }
 
     if (!student.is_active) {
@@ -140,17 +172,79 @@ export async function createGeneralPayment(formData: FormData) {
     studentName = `${student.first_name} ${student.last_name}`.trim();
   }
 
+  if (paymentType === "membership_fee") {
+    const { data: member, error: memberError } = await supabaseAdmin
+      .from("association_members")
+      .select("id, first_name, last_name, member_number, status")
+      .eq("id", associationMemberId)
+      .eq("status", "active")
+      .is("deleted_at", null)
+      .maybeSingle();
+
+    if (memberError) {
+      console.error("[Üyelik aidatı üyesi alınamadı]", memberError);
+
+      redirectToPaymentFormWithError(
+        "Üye bilgisi alınamadı. Lütfen tekrar deneyin."
+      );
+    }
+
+    if (!member) {
+      redirectToPaymentFormWithError(
+        "Seçilen üye bulunamadı veya aktif değil."
+      );
+    }
+
+    associationMemberName = `${member.first_name} ${member.last_name}`.trim();
+  }
+
+  if (paymentType === "donation") {
+    const { data: donor, error: donorError } = await supabaseAdmin
+      .from("donors")
+      .select("id, display_name, donor_type, is_active")
+      .eq("id", donorId)
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .maybeSingle();
+
+    if (donorError) {
+      console.error("[Bağışçı bilgisi alınamadı]", donorError);
+
+      redirectToPaymentFormWithError(
+        "Bağışçı bilgisi alınamadı. Lütfen tekrar deneyin."
+      );
+    }
+
+    if (!donor) {
+      redirectToPaymentFormWithError(
+        "Seçilen bağışçı bulunamadı veya aktif değil."
+      );
+    }
+
+    donorName = donor.display_name;
+  }
+
+  const studentIdForPayment = paymentType === "course_fee" ? studentId : null;
+
+  const associationMemberIdForPayment =
+    paymentType === "membership_fee" ? associationMemberId : null;
+
+  const donorIdForPayment = paymentType === "donation" ? donorId : null;
+
+  const payerNameForPayment =
+    studentName || associationMemberName || donorName || payerName || null;
+
   const { data: createdPaymentId, error } = await supabaseAdmin.rpc(
     "create_payment",
     {
-      p_student_id: studentId || null,
+      p_student_id: studentIdForPayment,
       p_payment_type: paymentType,
       p_payment_method: paymentMethod,
       p_amount: amount,
       p_payment_date: paymentDate,
       p_for_month: paymentType === "course_fee" ? forMonth : null,
       p_note: note || null,
-      p_payer_name: payerName || null,
+      p_payer_name: payerNameForPayment,
     }
   );
 
@@ -167,21 +261,49 @@ export async function createGeneralPayment(formData: FormData) {
     );
   }
 
+  const createdPaymentIdText =
+    typeof createdPaymentId === "string" ? createdPaymentId : null;
+
+  if (
+    createdPaymentIdText &&
+    (associationMemberIdForPayment || donorIdForPayment)
+  ) {
+    const { error: paymentRelationUpdateError } = await supabaseAdmin
+      .from("payments")
+      .update({
+        association_member_id: associationMemberIdForPayment,
+        donor_id: donorIdForPayment,
+      })
+      .eq("id", createdPaymentIdText);
+
+    if (paymentRelationUpdateError) {
+      console.error(
+        "[Ödeme üye/bağışçı bağlantısı güncellenemedi]",
+        paymentRelationUpdateError
+      );
+
+      redirectToPaymentFormWithError(
+        "Ödeme kaydedildi ancak üye/bağışçı bağlantısı eklenemedi. Lütfen geliştirici konsolundaki hatayı kontrol edin."
+      );
+    }
+  }
+
   const payerLabel =
-    studentName || payerName || "Belirtilmemiş ödeme sahibi";
+    payerNameForPayment || "Belirtilmemiş ödeme sahibi";
 
   await createAuditLog({
     actorUserId: currentUser.id,
     action: "payment_created",
     entityType: "payment",
-    entityId:
-      typeof createdPaymentId === "string" ? createdPaymentId : null,
+    entityId: createdPaymentIdText,
     summary: `Yeni ödeme kaydedildi: ${payerLabel} · ${formatAmountForAudit(
       amount
     )}.`,
     metadata: {
-      student_id: studentId || null,
-      payer_name: payerName || null,
+      student_id: studentIdForPayment,
+      association_member_id: associationMemberIdForPayment,
+      donor_id: donorIdForPayment,
+      payer_name: payerNameForPayment,
       payment_type: paymentType,
       payment_type_label: paymentTypeLabel(paymentType),
       payment_method: paymentMethod,
@@ -197,11 +319,14 @@ export async function createGeneralPayment(formData: FormData) {
   revalidatePath("/ogrenciler");
   revalidatePath("/siniflar");
   revalidatePath("/odemeler");
+  revalidatePath("/uyeler");
+  revalidatePath("/bagiscilar");
+  revalidatePath("/kasa-banka");
   revalidatePath("/finans-raporlari");
   revalidatePath("/islem-gecmisi");
 
-  if (studentId) {
-    revalidatePath(`/ogrenciler/${studentId}`);
+  if (studentIdForPayment) {
+    revalidatePath(`/ogrenciler/${studentIdForPayment}`);
   }
 
   redirect("/odemeler?success=1");
