@@ -73,6 +73,29 @@ function getSuccessMessage(success?: string) {
 
   return success ? messages[success] : null;
 }
+function getSupabaseErrorDetails(error: unknown) {
+  if (!error) {
+    return null;
+  }
+
+  if (typeof error !== "object") {
+    return String(error);
+  }
+
+  const typedError = error as {
+    code?: unknown;
+    message?: unknown;
+    details?: unknown;
+    hint?: unknown;
+  };
+
+  return {
+    code: typedError.code ?? null,
+    message: typedError.message ?? null,
+    details: typedError.details ?? null,
+    hint: typedError.hint ?? null,
+  };
+}
 
 export default async function BoardPage({
   searchParams,
@@ -108,16 +131,16 @@ export default async function BoardPage({
     ]);
 
   if (
-    positionsResponse.error ||
-    membersResponse.error ||
-    assignmentsResponse.error
-  ) {
-    console.error("[Yönetim kurulu verileri alınamadı]", {
-      positionsError: positionsResponse.error,
-      membersError: membersResponse.error,
-      assignmentsError: assignmentsResponse.error,
-    });
-  }
+  positionsResponse.error ||
+  membersResponse.error ||
+  assignmentsResponse.error
+) {
+  console.error("[Yönetim kurulu verileri alınamadı]", {
+    positionsError: getSupabaseErrorDetails(positionsResponse.error),
+    membersError: getSupabaseErrorDetails(membersResponse.error),
+    assignmentsError: getSupabaseErrorDetails(assignmentsResponse.error),
+  });
+}
 
   const positions = (positionsResponse.data ?? []) as BoardPosition[];
   const members = (membersResponse.data ?? []) as BoardMember[];

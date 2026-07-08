@@ -34,6 +34,16 @@ type Payment = {
   status: "posted" | "cancelled";
 };
 
+type Expense = {
+  id: string;
+  expense_date: string;
+  amount: number | string;
+  status: "posted" | "cancelled";
+  expense_categories: {
+    name: string;
+  } | null;
+};
+
 type Guardian = {
   first_name: string;
   last_name: string;
@@ -44,6 +54,12 @@ type Guardian = {
 type GuardianLink = {
   student_id: string;
   guardians: Guardian | null;
+};
+
+type FinanceReportPageProps = {
+  searchParams: Promise<{
+    month?: string;
+  }>;
 };
 
 function getCurrentMonth() {
@@ -59,8 +75,11 @@ function getCurrentMonth() {
   return `${year}-${month}`;
 }
 
-function isValidMonth(value: string) {
-  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+function isValidMonth(value: string | undefined): value is string {
+  return (
+    typeof value === "string" &&
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+  );
 }
 
 function getMonthBounds(monthValue: string) {
@@ -86,17 +105,38 @@ function formatMonth(monthValue: string) {
   }).format(new Date(`${year}-${month}-01T12:00:00`));
 }
 
-function formatEuro(amount: number) {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
-}
-
 function toNumber(value: number | string | null | undefined) {
   const numberValue = Number(value ?? 0);
 
   return Number.isFinite(numberValue) ? numberValue : 0;
+}
+
+function toCents(value: number | string | null | undefined) {
+  return Math.round(toNumber(value) * 100);
+}
+
+function fromCents(value: number) {
+  return value / 100;
+}
+
+function formatEuro(amount: number) {
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(fromCents(toCents(amount)));
+}
+
+function formatPercent(amount: number, total: number) {
+  if (total <= 0) {
+    return "%0";
+  }
+
+  return new Intl.NumberFormat("tr-TR", {
+    style: "percent",
+    maximumFractionDigits: 1,
+  }).format(amount / total);
 }
 
 function paymentStatusLabel(expectedAmount: number, paidAmount: number) {
@@ -123,12 +163,6 @@ function paymentStatusClassName(expectedAmount: number, paidAmount: number) {
   return "bg-red-100 text-red-800";
 }
 
-type FinanceReportPageProps = {
-  searchParams: Promise<{
-    month?: string;
-  }>;
-};
-
 export default async function FinanceReportPage({
   searchParams,
 }: FinanceReportPageProps) {
@@ -136,8 +170,7 @@ export default async function FinanceReportPage({
 
   const { month } = await searchParams;
 
-  const selectedMonth =
-    month && isValidMonth(month) ? month : getCurrentMonth();
+  const selectedMonth = isValidMonth(month) ? month : getCurrentMonth();
 
   const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
 
@@ -145,6 +178,8 @@ export default async function FinanceReportPage({
     enrollmentsResponse,
     coursePaymentsResponse,
     otherIncomeResponse,
+    incomePaymentsResponse,
+    expensesResponse,
     guardianLinksResponse,
   ] = await Promise.all([
     supabaseAdmin
@@ -176,6 +211,20 @@ export default async function FinanceReportPage({
       .lte("payment_date", monthEnd),
 
     supabaseAdmin
+      .from("payments")
+      .select("id, amount, payment_date, status")
+      .eq("status", "posted")
+      .gte("payment_date", monthStart)
+      .lte("payment_date", monthEnd),
+
+    supabaseAdmin
+      .from("expenses")
+      .select("id, expense_date, amount, status, expense_categories(name)")
+      .eq("status", "posted")
+      .gte("expense_date", monthStart)
+      .lte("expense_date", monthEnd),
+
+    supabaseAdmin
       .from("student_guardians")
       .select("student_id, guardians(first_name, last_name, phone, email)")
       .eq("is_primary", true),
@@ -185,6 +234,8 @@ export default async function FinanceReportPage({
     enrollmentsResponse.error ||
     coursePaymentsResponse.error ||
     otherIncomeResponse.error ||
+    incomePaymentsResponse.error ||
+    expensesResponse.error ||
     guardianLinksResponse.error;
 
   if (databaseError) {
@@ -192,6 +243,8 @@ export default async function FinanceReportPage({
       enrollmentsError: enrollmentsResponse.error,
       coursePaymentsError: coursePaymentsResponse.error,
       otherIncomeError: otherIncomeResponse.error,
+      incomePaymentsError: incomePaymentsResponse.error,
+      expensesError: expensesResponse.error,
       guardianLinksError: guardianLinksResponse.error,
     });
   }
@@ -204,6 +257,16 @@ export default async function FinanceReportPage({
 
   const otherIncome =
     (otherIncomeResponse.data ?? []) as unknown as Payment[];
+
+  const incomePayments =
+    (incomePaymentsResponse.data ?? []) as Array<{
+      id: string;
+      amount: number | string;
+      payment_date: string;
+      status: "posted" | "cancelled";
+    }>;
+
+  const expenses = (expensesResponse.data ?? []) as unknown as Expense[];
 
   const guardianLinks =
     (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
@@ -220,7 +283,7 @@ export default async function FinanceReportPage({
 
     paidAmountByStudentId.set(
       payment.student_id,
-      currentAmount + toNumber(payment.amount)
+      fromCents(toCents(currentAmount) + toCents(payment.amount))
     );
   });
 
@@ -240,10 +303,11 @@ export default async function FinanceReportPage({
   const reportRows = enrollments
     .filter((enrollment) => enrollment.students)
     .map((enrollment) => {
-      const expectedAmount = toNumber(enrollment.monthly_fee);
+      const expectedAmount = fromCents(toCents(enrollment.monthly_fee));
 
-      const paidAmount =
-        paidAmountByStudentId.get(enrollment.student_id) ?? 0;
+      const paidAmount = fromCents(
+        toCents(paidAmountByStudentId.get(enrollment.student_id) ?? 0)
+      );
 
       const guardian =
         primaryGuardianByStudentId.get(enrollment.student_id) ?? null;
@@ -264,7 +328,9 @@ export default async function FinanceReportPage({
         guardianEmail: guardian?.email ?? null,
         expectedAmount,
         paidAmount,
-        outstandingAmount: Math.max(expectedAmount - paidAmount, 0),
+        outstandingAmount: fromCents(
+          Math.max(toCents(expectedAmount) - toCents(paidAmount), 0)
+        ),
       };
     })
     .sort((first, second) => {
@@ -279,19 +345,25 @@ export default async function FinanceReportPage({
     (row) => row.outstandingAmount > 0
   );
 
-  const expectedTotal = reportRows.reduce(
-    (total, row) => total + row.expectedAmount,
-    0
+  const expectedTotal = fromCents(
+    reportRows.reduce(
+      (total, row) => total + toCents(row.expectedAmount),
+      0
+    )
   );
 
-  const receivedCourseFeeTotal = coursePayments.reduce(
-    (total, payment) => total + toNumber(payment.amount),
-    0
+  const receivedCourseFeeTotal = fromCents(
+    coursePayments.reduce(
+      (total, payment) => total + toCents(payment.amount),
+      0
+    )
   );
 
-  const openBalanceTotal = reportRows.reduce(
-    (total, row) => total + row.outstandingAmount,
-    0
+  const openBalanceTotal = fromCents(
+    reportRows.reduce(
+      (total, row) => total + toCents(row.outstandingAmount),
+      0
+    )
   );
 
   const fullyPaidCount = reportRows.filter(
@@ -306,10 +378,69 @@ export default async function FinanceReportPage({
     (row) => row.paidAmount === 0
   ).length;
 
-  const otherIncomeTotal = otherIncome.reduce(
-    (total, payment) => total + toNumber(payment.amount),
-    0
+  const otherIncomeTotal = fromCents(
+    otherIncome.reduce(
+      (total, payment) => total + toCents(payment.amount),
+      0
+    )
   );
+
+  const totalIncome = fromCents(
+    incomePayments.reduce(
+      (total, payment) => total + toCents(payment.amount),
+      0
+    )
+  );
+
+  const totalExpense = fromCents(
+    expenses.reduce(
+      (total, expense) => total + toCents(expense.amount),
+      0
+    )
+  );
+
+  const netBalance = fromCents(
+    toCents(totalIncome) - toCents(totalExpense)
+  );
+
+  const expenseCategoryMap = new Map<
+    string,
+    {
+      totalAmount: number;
+      count: number;
+    }
+  >();
+
+  expenses.forEach((expense) => {
+    const categoryName =
+      expense.expense_categories?.name ?? "Kategori belirtilmemiş";
+
+    const currentValue = expenseCategoryMap.get(categoryName) ?? {
+      totalAmount: 0,
+      count: 0,
+    };
+
+    expenseCategoryMap.set(categoryName, {
+      totalAmount: fromCents(
+        toCents(currentValue.totalAmount) + toCents(expense.amount)
+      ),
+      count: currentValue.count + 1,
+    });
+  });
+
+  const expenseCategoryRows = Array.from(expenseCategoryMap.entries())
+    .map(([categoryName, value]) => ({
+      categoryName,
+      totalAmount: value.totalAmount,
+      count: value.count,
+    }))
+    .sort((first, second) => {
+      if (second.totalAmount !== first.totalAmount) {
+        return second.totalAmount - first.totalAmount;
+      }
+
+      return first.categoryName.localeCompare(second.categoryName, "tr");
+    });
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -332,8 +463,8 @@ export default async function FinanceReportPage({
             </h1>
 
             <p className="mt-2 max-w-3xl text-slate-500">
-              Seçilen ay için beklenen kurs aidatlarını, tahsil edilen
-              ödemeleri ve açık kalan tutarları takip et.
+              Seçilen ay için aidat, gelir, gider ve net finans durumunu takip
+              et.
             </p>
           </div>
 
@@ -380,6 +511,156 @@ export default async function FinanceReportPage({
           </div>
         )}
 
+        <section className="mb-8">
+          <div className="mb-4">
+            <p className="text-sm font-bold tracking-widest text-[#264253]">
+              DÖNEM FİNANS ÖZETİ
+            </p>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Ödeme ve gider tarihine göre gerçek para giriş-çıkış durumu.
+            </p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            <article className="rounded-2xl bg-emerald-50 p-6">
+              <p className="text-sm font-bold tracking-widest text-emerald-700">
+                TOPLAM GELİR
+              </p>
+
+              <p className="mt-3 text-4xl font-black text-emerald-800">
+                {formatEuro(totalIncome)}
+              </p>
+
+              <p className="mt-2 text-sm text-emerald-800">
+                Bu ay ödeme tarihiyle kaydedilmiş tüm gelirler
+              </p>
+            </article>
+
+            <article className="rounded-2xl bg-red-50 p-6">
+              <p className="text-sm font-bold tracking-widest text-red-700">
+                TOPLAM GİDER
+              </p>
+
+              <p className="mt-3 text-4xl font-black text-red-800">
+                {formatEuro(totalExpense)}
+              </p>
+
+              <p className="mt-2 text-sm text-red-800">
+                İptal edilmemiş gider kayıtları
+              </p>
+
+              <Link
+                href={`/giderler?month=${selectedMonth}`}
+                className="mt-4 inline-block text-sm font-bold text-red-700 hover:underline"
+              >
+                Giderleri Aç →
+              </Link>
+            </article>
+
+            <article
+              className={`rounded-2xl p-6 ${
+                netBalance >= 0 ? "bg-[#edf4f7]" : "bg-amber-50"
+              }`}
+            >
+              <p
+                className={`text-sm font-bold tracking-widest ${
+                  netBalance >= 0 ? "text-[#264253]" : "text-amber-700"
+                }`}
+              >
+                NET DURUM
+              </p>
+
+              <p
+                className={`mt-3 text-4xl font-black ${
+                  netBalance >= 0 ? "text-[#264253]" : "text-amber-800"
+                }`}
+              >
+                {formatEuro(netBalance)}
+              </p>
+
+              <p
+                className={`mt-2 text-sm ${
+                  netBalance >= 0 ? "text-[#264253]" : "text-amber-800"
+                }`}
+              >
+                Gelir − gider
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="mb-8 rounded-3xl bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-sm font-bold tracking-widest text-red-700">
+                GİDER DAĞILIMI
+              </p>
+
+              <h2 className="mt-2 text-2xl font-bold">
+                Gider Kategorilerine Göre Dağılım
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                {formatMonth(selectedMonth)} dönemindeki geçerli giderler.
+              </p>
+            </div>
+
+            <Link
+              href={`/giderler?month=${selectedMonth}`}
+              className="text-sm font-bold text-red-700 hover:underline"
+            >
+              Tüm giderleri gör →
+            </Link>
+          </div>
+
+          {expenseCategoryRows.length > 0 ? (
+            <div className="mt-6 overflow-x-auto">
+              <table className="min-w-[700px] w-full text-left">
+                <thead className="border-b border-slate-200 text-sm text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3 font-bold">Kategori</th>
+                    <th className="px-4 py-3 text-right font-bold">
+                      Gider Kaydı
+                    </th>
+                    <th className="px-4 py-3 text-right font-bold">Pay</th>
+                    <th className="px-4 py-3 text-right font-bold">Tutar</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {expenseCategoryRows.map((row) => (
+                    <tr
+                      key={row.categoryName}
+                      className="border-b border-slate-100 last:border-0"
+                    >
+                      <td className="px-4 py-4 font-semibold">
+                        {row.categoryName}
+                      </td>
+
+                      <td className="px-4 py-4 text-right text-slate-600">
+                        {row.count}
+                      </td>
+
+                      <td className="px-4 py-4 text-right text-slate-600">
+                        {formatPercent(row.totalAmount, totalExpense)}
+                      </td>
+
+                      <td className="px-4 py-4 text-right text-lg font-bold text-red-700">
+                        {formatEuro(row.totalAmount)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-500">
+              Bu dönem için geçerli gider kaydı bulunmuyor.
+            </div>
+          )}
+        </section>
+
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <article className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">
@@ -405,7 +686,7 @@ export default async function FinanceReportPage({
             </p>
 
             <p className="mt-2 text-sm text-slate-400">
-              Kurs aidatı ödemeleri
+              Aidat ayına göre tahsil edilen kurs ücretleri
             </p>
           </article>
 

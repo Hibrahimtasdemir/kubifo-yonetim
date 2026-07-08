@@ -35,9 +35,11 @@ function getNavigationItems(role: AppUserRole): NavigationItem[] {
       { href: "/kullanicilar", label: "Kullanıcılar" },
       { href: "/mekan-kullanimi", label: "Mekânlar" },
       { href: "/odemeler", label: "Ödemeler" },
+      { href: "/giderler", label: "Giderler" },
+      { href: "/giderler/kategoriler", label: "Gider Kategorileri" },
+      { href: "/kasa-banka", label: "Kasa & Banka" },
       { href: "/finans-raporlari", label: "Finans Raporu" },
       { href: "/islem-gecmisi", label: "İşlem Geçmişi" },
-      
     ];
   }
 
@@ -45,8 +47,11 @@ function getNavigationItems(role: AppUserRole): NavigationItem[] {
     return [
       { href: "/dashboard", label: "Dashboard" },
       { href: "/ogrenciler", label: "Öğrenciler" },
-      { href: "/odemeler", label: "Ödemeler" },
       { href: "/siniflar", label: "Sınıflar" },
+      { href: "/odemeler", label: "Ödemeler" },
+      { href: "/giderler", label: "Giderler" },
+      { href: "/kasa-banka", label: "Kasa & Banka" },
+      { href: "/finans-raporlari", label: "Finans Raporu" },
     ];
   }
 

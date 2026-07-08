@@ -12,11 +12,6 @@ if (!supabaseSecretKey) {
   throw new Error("SUPABASE_SECRET_KEY tanımlı değil.");
 }
 
-console.log(
-  "[Supabase] Kullanılan proje URL'si:",
-  JSON.stringify(supabaseUrl)
-);
-
 export const supabaseAdmin = createClient(
   supabaseUrl,
   supabaseSecretKey,
@@ -26,14 +21,32 @@ export const supabaseAdmin = createClient(
       persistSession: false,
       detectSessionInUrl: false,
     },
+
     global: {
       fetch: async (input, init) => {
         const requestUrl =
           input instanceof Request ? input.url : String(input);
 
-        console.log("[Supabase] Gönderilen istek:", requestUrl);
+        const response = await globalThis.fetch(input, init);
 
-        return fetch(input, init);
+        if (!response.ok) {
+          let responseBody = "";
+
+          try {
+            responseBody = await response.clone().text();
+          } catch {
+            responseBody = "Hata cevabı okunamadı.";
+          }
+
+          console.error("[Supabase HTTP Hatası]", {
+            status: response.status,
+            statusText: response.statusText,
+            url: requestUrl,
+            body: responseBody,
+          });
+        }
+
+        return response;
       },
     },
   }

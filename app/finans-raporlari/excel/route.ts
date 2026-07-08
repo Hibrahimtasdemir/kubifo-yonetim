@@ -7,16 +7,8 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-type Student = {
-  id: string;
-  first_name: string;
-  last_name: string;
-};
-
-type EnrollmentStudent = Student & {
-  is_active: boolean;
-};
-
+type Student = { id: string; first_name: string; last_name: string };
+type EnrollmentStudent = Student & { is_active: boolean };
 type Enrollment = {
   id: string;
   student_id: string;
@@ -24,11 +16,8 @@ type Enrollment = {
   start_date: string;
   end_date: string | null;
   students: EnrollmentStudent | null;
-  classes: {
-    name: string;
-  } | null;
+  classes: { name: string } | null;
 };
-
 type Payment = {
   id: string;
   student_id: string | null;
@@ -41,18 +30,32 @@ type Payment = {
   note: string | null;
   status: "posted" | "cancelled";
 };
-
+type IncomePayment = {
+  id: string;
+  amount: number | string;
+  payment_date: string;
+  status: "posted" | "cancelled";
+};
+type Expense = {
+  id: string;
+  expense_date: string;
+  amount: number | string;
+  payment_method: string;
+  payee_name: string;
+  reference_number: string | null;
+  note: string | null;
+  status: "posted" | "cancelled";
+  cancelled_at: string | null;
+  cancellation_reason: string | null;
+  expense_categories: { name: string } | null;
+};
 type Guardian = {
   first_name: string;
   last_name: string;
   phone: string;
   email: string | null;
 };
-
-type GuardianLink = {
-  student_id: string;
-  guardians: Guardian | null;
-};
+type GuardianLink = { student_id: string; guardians: Guardian | null };
 
 function getCurrentMonth() {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -68,17 +71,13 @@ function getCurrentMonth() {
 }
 
 function isValidMonth(value: string | null): value is string {
-  return (
-    value !== null &&
-    /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
-  );
+  return value !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
 
 function getMonthBounds(monthValue: string) {
   const [yearText, monthText] = monthValue.split("-");
   const year = Number(yearText);
   const month = Number(monthText);
-
   const firstDay = new Date(Date.UTC(year, month - 1, 1));
   const lastDay = new Date(Date.UTC(year, month, 0));
 
@@ -98,34 +97,28 @@ function formatMonth(monthValue: string) {
 }
 
 function formatDate(value: string | null) {
-  if (!value) {
-    return "";
-  }
+  if (!value) return "";
 
-  const [year, month, day] = value.split("-");
-
-  if (!year || !month || !day) {
-    return value;
-  }
-
-  return `${day}.${month}.${year}`;
+  const [year, month, day] = value.slice(0, 10).split("-");
+  return year && month && day ? `${day}.${month}.${year}` : value;
 }
 
 function toNumber(value: number | string | null | undefined) {
   const parsedValue = Number(value ?? 0);
-
   return Number.isFinite(parsedValue) ? parsedValue : 0;
 }
 
+function toCents(value: number | string | null | undefined) {
+  return Math.round(toNumber(value) * 100);
+}
+
+function fromCents(value: number) {
+  return value / 100;
+}
+
 function paymentStatusLabel(expectedAmount: number, paidAmount: number) {
-  if (paidAmount >= expectedAmount) {
-    return "Tam ödendi";
-  }
-
-  if (paidAmount > 0) {
-    return "Kısmi ödeme";
-  }
-
+  if (paidAmount >= expectedAmount) return "Tam ödendi";
+  if (paidAmount > 0) return "Kısmi ödeme";
   return "Ödeme yok";
 }
 
@@ -149,9 +142,12 @@ function paymentMethodLabel(paymentMethod: string) {
   return labels[paymentMethod] ?? paymentMethod;
 }
 
+function expenseStatusLabel(status: Expense["status"]) {
+  return status === "posted" ? "Geçerli" : "İptal edildi";
+}
+
 function safeExcelText(value: string | null | undefined) {
   const text = value?.trim() ?? "";
-
   return /^[=+\-@]/.test(text) ? `'${text}` : text;
 }
 
@@ -159,13 +155,12 @@ function createTableSheet(
   headers: string[],
   rows: Array<Array<string | number>>,
   columnWidths: number[],
-  currencyColumnIndexes: number[] = []
+  currencyColumnIndexes: number[] = [],
+  percentColumnIndexes: number[] = []
 ) {
   const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
 
-  worksheet["!cols"] = columnWidths.map((width) => ({
-    wch: width,
-  }));
+  worksheet["!cols"] = columnWidths.map((width) => ({ wch: width }));
 
   if (rows.length > 0) {
     worksheet["!autofilter"] = {
@@ -175,46 +170,39 @@ function createTableSheet(
 
   for (let rowIndex = 1; rowIndex <= rows.length; rowIndex += 1) {
     currencyColumnIndexes.forEach((columnIndex) => {
-      const cellAddress = XLSX.utils.encode_cell({
-        r: rowIndex,
-        c: columnIndex,
-      });
+      const cellAddress = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
+      if (worksheet[cellAddress]) worksheet[cellAddress].z = '#,##0.00 "€"';
+    });
 
-      if (worksheet[cellAddress]) {
-        worksheet[cellAddress].z = '#,##0.00 "€"';
-      }
+    percentColumnIndexes.forEach((columnIndex) => {
+      const cellAddress = XLSX.utils.encode_cell({ r: rowIndex, c: columnIndex });
+      if (worksheet[cellAddress]) worksheet[cellAddress].z = "0.0%";
     });
   }
 
   return worksheet;
 }
 
-function setCurrencyFormat(
-  worksheet: XLSX.WorkSheet,
-  cellAddresses: string[]
-) {
+function setCurrencyFormat(worksheet: XLSX.WorkSheet, cellAddresses: string[]) {
   cellAddresses.forEach((cellAddress) => {
-    if (worksheet[cellAddress]) {
-      worksheet[cellAddress].z = '#,##0.00 "€"';
-    }
+    if (worksheet[cellAddress]) worksheet[cellAddress].z = '#,##0.00 "€"';
   });
 }
 
 export async function GET(request: NextRequest) {
   const currentUser = await requireAnyRole("admin", "finance");
-
   const requestedMonth = request.nextUrl.searchParams.get("month");
-
   const selectedMonth = isValidMonth(requestedMonth)
     ? requestedMonth
     : getCurrentMonth();
-
   const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
 
   const [
     enrollmentsResponse,
     coursePaymentsResponse,
     otherIncomeResponse,
+    incomePaymentsResponse,
+    expensesResponse,
     guardianLinksResponse,
     studentsResponse,
   ] = await Promise.all([
@@ -249,19 +237,36 @@ export async function GET(request: NextRequest) {
       .order("payment_date"),
 
     supabaseAdmin
+      .from("payments")
+      .select("id, amount, payment_date, status")
+      .eq("status", "posted")
+      .gte("payment_date", monthStart)
+      .lte("payment_date", monthEnd),
+
+    supabaseAdmin
+      .from("expenses")
+      .select(
+        "id, expense_date, amount, payment_method, payee_name, reference_number, note, status, cancelled_at, cancellation_reason, expense_categories(name)"
+      )
+      .gte("expense_date", monthStart)
+      .lte("expense_date", monthEnd)
+      .order("expense_date", { ascending: false })
+      .order("created_at", { ascending: false }),
+
+    supabaseAdmin
       .from("student_guardians")
       .select("student_id, guardians(first_name, last_name, phone, email)")
       .eq("is_primary", true),
 
-    supabaseAdmin
-      .from("students")
-      .select("id, first_name, last_name"),
+    supabaseAdmin.from("students").select("id, first_name, last_name"),
   ]);
 
   const databaseError =
     enrollmentsResponse.error ||
     coursePaymentsResponse.error ||
     otherIncomeResponse.error ||
+    incomePaymentsResponse.error ||
+    expensesResponse.error ||
     guardianLinksResponse.error ||
     studentsResponse.error;
 
@@ -270,84 +275,59 @@ export async function GET(request: NextRequest) {
       enrollmentsError: enrollmentsResponse.error,
       coursePaymentsError: coursePaymentsResponse.error,
       otherIncomeError: otherIncomeResponse.error,
+      incomePaymentsError: incomePaymentsResponse.error,
+      expensesError: expensesResponse.error,
       guardianLinksError: guardianLinksResponse.error,
       studentsError: studentsResponse.error,
     });
 
     return NextResponse.json(
-      {
-        error:
-          "Finans raporu oluşturulamadı. Lütfen daha sonra tekrar deneyin.",
-      },
+      { error: "Finans raporu oluşturulamadı. Lütfen daha sonra tekrar deneyin." },
       { status: 500 }
     );
   }
 
-  const enrollments =
-    (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
-
-  const coursePayments =
-    (coursePaymentsResponse.data ?? []) as unknown as Payment[];
-
-  const otherIncome =
-    (otherIncomeResponse.data ?? []) as unknown as Payment[];
-
-  const guardianLinks =
-    (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
-
+  const enrollments = (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
+  const coursePayments = (coursePaymentsResponse.data ?? []) as unknown as Payment[];
+  const otherIncome = (otherIncomeResponse.data ?? []) as unknown as Payment[];
+  const incomePayments = (incomePaymentsResponse.data ?? []) as IncomePayment[];
+  const expenses = (expensesResponse.data ?? []) as unknown as Expense[];
+  const guardianLinks = (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
   const students = (studentsResponse.data ?? []) as Student[];
 
   const studentNameById = new Map<string, string>();
-
   students.forEach((student) => {
-    studentNameById.set(
-      student.id,
-      `${student.first_name} ${student.last_name}`.trim()
-    );
+    studentNameById.set(student.id, `${student.first_name} ${student.last_name}`.trim());
   });
 
   const primaryGuardianByStudentId = new Map<string, Guardian>();
-
   guardianLinks.forEach((guardianLink) => {
     if (guardianLink.guardians) {
-      primaryGuardianByStudentId.set(
-        guardianLink.student_id,
-        guardianLink.guardians
-      );
+      primaryGuardianByStudentId.set(guardianLink.student_id, guardianLink.guardians);
     }
   });
 
-  const paidAmountByStudentId = new Map<string, number>();
-
+  const paidCentsByStudentId = new Map<string, number>();
   coursePayments.forEach((payment) => {
-    if (!payment.student_id) {
-      return;
-    }
-
-    const currentAmount =
-      paidAmountByStudentId.get(payment.student_id) ?? 0;
-
-    paidAmountByStudentId.set(
+    if (!payment.student_id) return;
+    const currentCents = paidCentsByStudentId.get(payment.student_id) ?? 0;
+    paidCentsByStudentId.set(
       payment.student_id,
-      currentAmount + toNumber(payment.amount)
+      currentCents + toCents(payment.amount)
     );
   });
 
   const reportRows = enrollments
     .filter((enrollment) => enrollment.students)
     .map((enrollment) => {
-      const expectedAmount = toNumber(enrollment.monthly_fee);
-      const paidAmount =
-        paidAmountByStudentId.get(enrollment.student_id) ?? 0;
-
-      const guardian =
-        primaryGuardianByStudentId.get(enrollment.student_id) ?? null;
+      const expectedCents = toCents(enrollment.monthly_fee);
+      const paidCents = paidCentsByStudentId.get(enrollment.student_id) ?? 0;
+      const outstandingCents = Math.max(expectedCents - paidCents, 0);
+      const guardian = primaryGuardianByStudentId.get(enrollment.student_id) ?? null;
 
       return {
         studentId: enrollment.student_id,
-        studentName: `${enrollment.students!.first_name} ${
-          enrollment.students!.last_name
-        }`.trim(),
+        studentName: `${enrollment.students!.first_name} ${enrollment.students!.last_name}`.trim(),
         studentIsActive: enrollment.students!.is_active,
         className: enrollment.classes?.name ?? "Sınıf belirtilmemiş",
         guardianName: guardian
@@ -355,54 +335,68 @@ export async function GET(request: NextRequest) {
           : "Birincil veli bilgisi yok",
         guardianPhone: guardian?.phone ?? "",
         guardianEmail: guardian?.email ?? "",
-        expectedAmount,
-        paidAmount,
-        outstandingAmount: Math.max(expectedAmount - paidAmount, 0),
+        expectedAmount: fromCents(expectedCents),
+        paidAmount: fromCents(paidCents),
+        outstandingAmount: fromCents(outstandingCents),
       };
     })
     .sort((first, second) => {
       if (second.outstandingAmount !== first.outstandingAmount) {
         return second.outstandingAmount - first.outstandingAmount;
       }
-
       return first.studentName.localeCompare(second.studentName, "tr");
     });
 
-  const openReportRows = reportRows.filter(
-    (row) => row.outstandingAmount > 0
+  const openReportRows = reportRows.filter((row) => row.outstandingAmount > 0);
+  const expectedTotal = fromCents(
+    reportRows.reduce((total, row) => total + toCents(row.expectedAmount), 0)
   );
-
-  const expectedTotal = reportRows.reduce(
-    (total, row) => total + row.expectedAmount,
-    0
+  const receivedCourseFeeTotal = fromCents(
+    coursePayments.reduce((total, payment) => total + toCents(payment.amount), 0)
   );
-
-  const receivedCourseFeeTotal = coursePayments.reduce(
-    (total, payment) => total + toNumber(payment.amount),
-    0
+  const openBalanceTotal = fromCents(
+    reportRows.reduce((total, row) => total + toCents(row.outstandingAmount), 0)
   );
-
-  const openBalanceTotal = reportRows.reduce(
-    (total, row) => total + row.outstandingAmount,
-    0
-  );
-
-  const fullyPaidCount = reportRows.filter(
-    (row) => row.paidAmount >= row.expectedAmount
-  ).length;
-
+  const fullyPaidCount = reportRows.filter((row) => row.paidAmount >= row.expectedAmount).length;
   const partialPaymentCount = reportRows.filter(
     (row) => row.paidAmount > 0 && row.paidAmount < row.expectedAmount
   ).length;
-
-  const unpaidCount = reportRows.filter(
-    (row) => row.paidAmount === 0
-  ).length;
-
-  const otherIncomeTotal = otherIncome.reduce(
-    (total, payment) => total + toNumber(payment.amount),
-    0
+  const unpaidCount = reportRows.filter((row) => row.paidAmount === 0).length;
+  const otherIncomeTotal = fromCents(
+    otherIncome.reduce((total, payment) => total + toCents(payment.amount), 0)
   );
+  const totalIncome = fromCents(
+    incomePayments.reduce((total, payment) => total + toCents(payment.amount), 0)
+  );
+
+  const postedExpenses = expenses.filter((expense) => expense.status === "posted");
+  const cancelledExpenses = expenses.filter((expense) => expense.status === "cancelled");
+  const totalExpense = fromCents(
+    postedExpenses.reduce((total, expense) => total + toCents(expense.amount), 0)
+  );
+  const netBalance = fromCents(toCents(totalIncome) - toCents(totalExpense));
+
+  const expenseCategoryMap = new Map<string, { totalCents: number; count: number }>();
+  postedExpenses.forEach((expense) => {
+    const categoryName = expense.expense_categories?.name ?? "Kategori belirtilmemiş";
+    const currentValue = expenseCategoryMap.get(categoryName) ?? { totalCents: 0, count: 0 };
+    expenseCategoryMap.set(categoryName, {
+      totalCents: currentValue.totalCents + toCents(expense.amount),
+      count: currentValue.count + 1,
+    });
+  });
+
+  const expenseCategoryRows = Array.from(expenseCategoryMap.entries())
+    .map(([categoryName, value]) => ({
+      categoryName,
+      count: value.count,
+      totalAmount: fromCents(value.totalCents),
+      share: toCents(totalExpense) > 0 ? value.totalCents / toCents(totalExpense) : 0,
+    }))
+    .sort((first, second) => {
+      if (second.totalAmount !== first.totalAmount) return second.totalAmount - first.totalAmount;
+      return first.categoryName.localeCompare(second.categoryName, "tr");
+    });
 
   const workbook = XLSX.utils.book_new();
 
@@ -418,11 +412,20 @@ export async function GET(request: NextRequest) {
       }).format(new Date()),
     ],
     [],
+    ["Dönem Finans Özeti", "Tutar"],
+    ["Toplam gelir", totalIncome],
+    ["Toplam gider", totalExpense],
+    ["Net durum", netBalance],
+    [],
     ["Aidat Özeti", "Tutar"],
     ["Beklenen aidat", expectedTotal],
     ["Tahsil edilen kurs aidatı", receivedCourseFeeTotal],
     ["Açık kalan tutar", openBalanceTotal],
     ["Diğer gelirler", otherIncomeTotal],
+    [],
+    ["Gider Durumu", "Adet"],
+    ["Geçerli gider kaydı", postedExpenses.length],
+    ["İptal edilen gider kaydı", cancelledExpenses.length],
     [],
     ["Öğrenci Durumu", "Adet"],
     ["Tam ödeme", fullyPaidCount],
@@ -431,20 +434,11 @@ export async function GET(request: NextRequest) {
     ["Takip gerektiren öğrenci", openReportRows.length],
   ]);
 
-  summarySheet["!cols"] = [{ wch: 34 }, { wch: 26 }];
-
-  setCurrencyFormat(summarySheet, ["B6", "B7", "B8", "B9"]);
+  summarySheet["!cols"] = [{ wch: 34 }, { wch: 28 }];
+  setCurrencyFormat(summarySheet, ["B6", "B7", "B8", "B11", "B12", "B13", "B14"]);
 
   const allAidatsSheet = createTableSheet(
-    [
-      "Öğrenci",
-      "Öğrenci Durumu",
-      "Sınıf",
-      "Beklenen Aidat",
-      "Ödenen Aidat",
-      "Açık Tutar",
-      "Ödeme Durumu",
-    ],
+    ["Öğrenci", "Öğrenci Durumu", "Sınıf", "Beklenen Aidat", "Ödenen Aidat", "Açık Tutar", "Ödeme Durumu"],
     reportRows.map((row) => [
       safeExcelText(row.studentName),
       row.studentIsActive ? "Aktif" : "Pasif",
@@ -459,18 +453,7 @@ export async function GET(request: NextRequest) {
   );
 
   const openAidatsSheet = createTableSheet(
-    [
-      "Öğrenci",
-      "Öğrenci Durumu",
-      "Sınıf",
-      "Veli",
-      "Telefon",
-      "E-posta",
-      "Beklenen Aidat",
-      "Ödenen Aidat",
-      "Açık Tutar",
-      "Ödeme Durumu",
-    ],
+    ["Öğrenci", "Öğrenci Durumu", "Sınıf", "Veli", "Telefon", "E-posta", "Beklenen Aidat", "Ödenen Aidat", "Açık Tutar", "Ödeme Durumu"],
     openReportRows.map((row) => [
       safeExcelText(row.studentName),
       row.studentIsActive ? "Aktif" : "Pasif",
@@ -488,14 +471,7 @@ export async function GET(request: NextRequest) {
   );
 
   const coursePaymentsSheet = createTableSheet(
-    [
-      "Ödeme Tarihi",
-      "Öğrenci",
-      "Aidat Ayı",
-      "Ödeme Yöntemi",
-      "Tutar",
-      "Not",
-    ],
+    ["Ödeme Tarihi", "Öğrenci", "Aidat Ayı", "Ödeme Yöntemi", "Tutar", "Not"],
     coursePayments.map((payment) => [
       formatDate(payment.payment_date),
       safeExcelText(
@@ -505,7 +481,7 @@ export async function GET(request: NextRequest) {
       ),
       formatDate(payment.for_month),
       paymentMethodLabel(payment.payment_method),
-      toNumber(payment.amount),
+      fromCents(toCents(payment.amount)),
       safeExcelText(payment.note),
     ]),
     [16, 28, 16, 24, 16, 52],
@@ -513,41 +489,61 @@ export async function GET(request: NextRequest) {
   );
 
   const otherIncomeSheet = createTableSheet(
-    [
-      "Ödeme Tarihi",
-      "Ödeme Türü",
-      "Ödeyen Kişi",
-      "Ödeme Yöntemi",
-      "Tutar",
-      "Not",
-    ],
+    ["Ödeme Tarihi", "Ödeme Türü", "Ödeyen Kişi", "Ödeme Yöntemi", "Tutar", "Not"],
     otherIncome.map((payment) => [
       formatDate(payment.payment_date),
       paymentTypeLabel(payment.payment_type),
       safeExcelText(
         payment.payer_name ||
-          (payment.student_id
-            ? studentNameById.get(payment.student_id) ?? ""
-            : "") ||
+          (payment.student_id ? studentNameById.get(payment.student_id) ?? "" : "") ||
           "Belirtilmemiş"
       ),
       paymentMethodLabel(payment.payment_method),
-      toNumber(payment.amount),
+      fromCents(toCents(payment.amount)),
       safeExcelText(payment.note),
     ]),
     [16, 22, 30, 24, 16, 52],
     [4]
   );
 
-  XLSX.utils.book_append_sheet(workbook, summarySheet, "Özet");
+  const expensesSheet = createTableSheet(
+    ["Gider Tarihi", "Kategori", "Ödeme Yapılan", "Ödeme Yöntemi", "Belge No", "Not", "Tutar", "Durum", "İptal Tarihi", "İptal Nedeni"],
+    expenses.map((expense) => [
+      formatDate(expense.expense_date),
+      safeExcelText(expense.expense_categories?.name ?? "Kategori belirtilmemiş"),
+      safeExcelText(expense.payee_name),
+      paymentMethodLabel(expense.payment_method),
+      safeExcelText(expense.reference_number),
+      safeExcelText(expense.note),
+      fromCents(toCents(expense.amount)),
+      expenseStatusLabel(expense.status),
+      formatDate(expense.cancelled_at),
+      safeExcelText(expense.cancellation_reason),
+    ]),
+    [16, 30, 30, 24, 20, 48, 16, 18, 16, 44],
+    [6]
+  );
+
+  const expenseDistributionSheet = createTableSheet(
+    ["Kategori", "Gider Kaydı", "Pay", "Tutar"],
+    expenseCategoryRows.map((row) => [
+      safeExcelText(row.categoryName),
+      row.count,
+      row.share,
+      row.totalAmount,
+    ]),
+    [34, 16, 14, 18],
+    [3],
+    [2]
+  );
+
+  XLSX.utils.book_append_sheet(workbook, summarySheet, "Finans Özeti");
   XLSX.utils.book_append_sheet(workbook, allAidatsSheet, "Tüm Aidatlar");
   XLSX.utils.book_append_sheet(workbook, openAidatsSheet, "Açık Aidatlar");
-  XLSX.utils.book_append_sheet(
-    workbook,
-    coursePaymentsSheet,
-    "Aidat Ödemeleri"
-  );
+  XLSX.utils.book_append_sheet(workbook, coursePaymentsSheet, "Aidat Ödemeleri");
   XLSX.utils.book_append_sheet(workbook, otherIncomeSheet, "Diğer Gelirler");
+  XLSX.utils.book_append_sheet(workbook, expensesSheet, "Giderler");
+  XLSX.utils.book_append_sheet(workbook, expenseDistributionSheet, "Gider Dağılımı");
 
   const workbookBuffer = XLSX.write(workbook, {
     bookType: "xlsx",
@@ -559,15 +555,18 @@ export async function GET(request: NextRequest) {
     actorUserId: currentUser.id,
     action: "finance_report_exported",
     entityType: "finance_report",
-    summary: `Finans raporu Excel olarak dışa aktarıldı: ${formatMonth(
-      selectedMonth
-    )}.`,
+    summary: `Finans raporu Excel olarak dışa aktarıldı: ${formatMonth(selectedMonth)}.`,
     metadata: {
       report_month: selectedMonth,
+      total_income: totalIncome,
+      total_expense: totalExpense,
+      net_balance: netBalance,
       expected_total: expectedTotal,
       received_course_fee_total: receivedCourseFeeTotal,
       open_balance_total: openBalanceTotal,
       other_income_total: otherIncomeTotal,
+      expense_count: postedExpenses.length,
+      cancelled_expense_count: cancelledExpenses.length,
       student_count: reportRows.length,
       open_student_count: openReportRows.length,
     },
@@ -577,8 +576,7 @@ export async function GET(request: NextRequest) {
 
   return new NextResponse(new Uint8Array(workbookBuffer), {
     headers: {
-      "Content-Type":
-        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="${filename}"`,
       "Cache-Control": "no-store",
     },

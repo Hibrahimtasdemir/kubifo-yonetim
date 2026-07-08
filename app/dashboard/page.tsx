@@ -10,7 +10,7 @@ type StudentRow = {
 type EnrollmentRow = {
   student_id: string;
   class_id: string | null;
-  monthly_fee: number;
+  monthly_fee: number | string;
   is_active: boolean;
 };
 
@@ -19,8 +19,71 @@ type PaymentRow = {
   payment_type: string;
   payment_method: string;
   status: string;
-  amount: number;
+  amount: number | string;
   for_month: string | null;
+};
+
+type IncomePaymentRow = {
+  id: string;
+  amount: number | string;
+  payment_method: string;
+  payment_date: string;
+  status: string;
+};
+
+type ExpenseRow = {
+  id: string;
+  amount: number | string;
+  payment_method: string;
+  expense_date: string;
+  status: string;
+};
+
+type FinanceAccount = {
+  id: string;
+  code: "cash" | "manual_bank";
+  name: string;
+  opening_balance: number | string;
+  opening_balance_date: string;
+  sort_order: number;
+  is_active: boolean;
+};
+
+type RecentPayment = {
+  id: string;
+  student_id: string | null;
+  payer_name: string | null;
+  payment_type: string;
+  payment_method: string;
+  amount: number | string;
+  payment_date: string;
+  students: {
+    first_name: string;
+    last_name: string;
+  } | null;
+};
+
+type RecentExpense = {
+  id: string;
+  expense_date: string;
+  amount: number | string;
+  payment_method: string;
+  payee_name: string;
+  expense_categories: {
+    name: string;
+  } | null;
+};
+
+type FacilityBooking = {
+  id: string;
+  usage_date: string;
+  start_time: string;
+  end_time: string;
+  purpose: string;
+  status: "planned" | "confirmed" | "cancelled";
+  facility_areas: {
+    name: string;
+  } | null;
 };
 
 type ClassRoom = {
@@ -57,11 +120,25 @@ type ClassFeeSummary = {
   unpaidCount: number;
 };
 
-function formatEuro(amount: number) {
+function toNumber(value: number | string | null | undefined) {
+  const numberValue = Number(value ?? 0);
+
+  return Number.isFinite(numberValue) ? numberValue : 0;
+}
+
+function toCents(value: number | string | null | undefined) {
+  return Math.round(toNumber(value) * 100);
+}
+
+function fromCents(value: number) {
+  return value / 100;
+}
+
+function formatEuro(amount: number | string) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
-  }).format(amount);
+  }).format(fromCents(toCents(amount)));
 }
 
 function formatTeacherList(teachers: string[]) {
@@ -72,12 +149,36 @@ function formatTeacherList(teachers: string[]) {
   return teachers.join(", ");
 }
 
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
 function getCurrentMonthStart() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const today = getTodayInBerlin();
+  const [year, month] = today.split("-");
 
   return `${year}-${month}-01`;
+}
+
+function getMonthEnd(monthStart: string) {
+  const [yearText, monthText] = monthStart.split("-");
+  const year = Number(yearText);
+  const month = Number(monthText);
+
+  const lastDay = new Date(Date.UTC(year, month, 0));
+
+  return lastDay.toISOString().slice(0, 10);
 }
 
 function formatMonthLabel(dateValue: string) {
@@ -87,6 +188,58 @@ function formatMonthLabel(dateValue: string) {
     month: "long",
     year: "numeric",
   }).format(new Date(Number(year), Number(month) - 1, 1));
+}
+
+function formatDate(value: string) {
+  return new Intl.DateTimeFormat("tr-TR", {
+    dateStyle: "medium",
+  }).format(new Date(`${value.slice(0, 10)}T12:00:00`));
+}
+
+function formatTime(value: string) {
+  return value.slice(0, 5);
+}
+
+function paymentTypeLabel(paymentType: string) {
+  const labels: Record<string, string> = {
+    course_fee: "Kurs aidatı",
+    membership_fee: "Üyelik",
+    donation: "Bağış",
+    other: "Diğer",
+  };
+
+  return labels[paymentType] ?? paymentType;
+}
+
+function paymentMethodLabel(paymentMethod: string) {
+  const labels: Record<string, string> = {
+    cash: "Elden",
+    manual_bank: "Banka",
+  };
+
+  return labels[paymentMethod] ?? paymentMethod;
+}
+
+function bookingStatusLabel(status: FacilityBooking["status"]) {
+  const labels: Record<FacilityBooking["status"], string> = {
+    planned: "Planlandı",
+    confirmed: "Onaylandı",
+    cancelled: "İptal",
+  };
+
+  return labels[status] ?? status;
+}
+
+function bookingStatusClassName(status: FacilityBooking["status"]) {
+  if (status === "confirmed") {
+    return "bg-emerald-100 text-emerald-800";
+  }
+
+  if (status === "planned") {
+    return "bg-amber-100 text-amber-800";
+  }
+
+  return "bg-slate-100 text-slate-600";
 }
 
 function createEmptyClassFeeSummary(): ClassFeeSummary {
@@ -101,10 +254,20 @@ function createEmptyClassFeeSummary(): ClassFeeSummary {
   };
 }
 
+function getRecentPaymentName(payment: RecentPayment) {
+  const studentName = payment.students
+    ? `${payment.students.first_name} ${payment.students.last_name}`.trim()
+    : "";
+
+  return payment.payer_name || studentName || "Belirtilmemiş";
+}
+
 export default async function Home() {
   const currentUser = await requireAnyRole("admin", "finance");
 
+  const today = getTodayInBerlin();
   const currentMonth = getCurrentMonthStart();
+  const currentMonthEnd = getMonthEnd(currentMonth);
 
   const welcomeName =
     currentUser.fullName.trim() ||
@@ -116,10 +279,18 @@ export default async function Home() {
   const [
     studentsResponse,
     enrollmentsResponse,
-    paymentsResponse,
+    courseFeePaymentsResponse,
     classesResponse,
     teachersResponse,
     assignmentsResponse,
+    incomePaymentsResponse,
+    monthExpensesResponse,
+    accountsResponse,
+    allPaymentsResponse,
+    allExpensesResponse,
+    recentPaymentsResponse,
+    recentExpensesResponse,
+    upcomingBookingsResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
@@ -158,15 +329,84 @@ export default async function Home() {
       .from("class_teacher_assignments")
       .select("class_id, teacher_id, assignment_role, is_active")
       .eq("is_active", true),
+
+    supabaseAdmin
+      .from("payments")
+      .select("id, amount, payment_method, payment_date, status")
+      .eq("status", "posted")
+      .gte("payment_date", currentMonth)
+      .lte("payment_date", currentMonthEnd),
+
+    supabaseAdmin
+      .from("expenses")
+      .select("id, amount, payment_method, expense_date, status")
+      .eq("status", "posted")
+      .gte("expense_date", currentMonth)
+      .lte("expense_date", currentMonthEnd),
+
+    supabaseAdmin
+      .from("finance_accounts")
+      .select(
+        "id, code, name, opening_balance, opening_balance_date, sort_order, is_active"
+      )
+      .eq("is_active", true)
+      .order("sort_order"),
+
+    supabaseAdmin
+      .from("payments")
+      .select("id, amount, payment_method, payment_date, status")
+      .eq("status", "posted"),
+
+    supabaseAdmin
+      .from("expenses")
+      .select("id, amount, payment_method, expense_date, status")
+      .eq("status", "posted"),
+
+    supabaseAdmin
+      .from("payments")
+      .select(
+        "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, students(first_name, last_name)"
+      )
+      .eq("status", "posted")
+      .order("payment_date", { ascending: false })
+      .limit(5),
+
+    supabaseAdmin
+      .from("expenses")
+      .select(
+        "id, expense_date, amount, payment_method, payee_name, expense_categories(name)"
+      )
+      .eq("status", "posted")
+      .order("expense_date", { ascending: false })
+      .limit(5),
+
+    supabaseAdmin
+      .from("facility_bookings")
+      .select(
+        "id, usage_date, start_time, end_time, purpose, status, facility_areas(name)"
+      )
+      .in("status", ["planned", "confirmed"])
+      .gte("usage_date", today)
+      .order("usage_date", { ascending: true })
+      .order("start_time", { ascending: true })
+      .limit(5),
   ]);
 
   const databaseError =
     studentsResponse.error ||
     enrollmentsResponse.error ||
-    paymentsResponse.error ||
+    courseFeePaymentsResponse.error ||
     classesResponse.error ||
     teachersResponse.error ||
-    assignmentsResponse.error;
+    assignmentsResponse.error ||
+    incomePaymentsResponse.error ||
+    monthExpensesResponse.error ||
+    accountsResponse.error ||
+    allPaymentsResponse.error ||
+    allExpensesResponse.error ||
+    recentPaymentsResponse.error ||
+    recentExpensesResponse.error ||
+    upcomingBookingsResponse.error;
 
   if (databaseError) {
     console.error(
@@ -175,10 +415,18 @@ export default async function Home() {
         {
           studentsError: studentsResponse.error,
           enrollmentsError: enrollmentsResponse.error,
-          paymentsError: paymentsResponse.error,
+          courseFeePaymentsError: courseFeePaymentsResponse.error,
           classesError: classesResponse.error,
           teachersError: teachersResponse.error,
           assignmentsError: assignmentsResponse.error,
+          incomePaymentsError: incomePaymentsResponse.error,
+          monthExpensesError: monthExpensesResponse.error,
+          accountsError: accountsResponse.error,
+          allPaymentsError: allPaymentsResponse.error,
+          allExpensesError: allExpensesResponse.error,
+          recentPaymentsError: recentPaymentsResponse.error,
+          recentExpensesError: recentExpensesResponse.error,
+          upcomingBookingsError: upcomingBookingsResponse.error,
         },
         null,
         2
@@ -191,7 +439,8 @@ export default async function Home() {
   const enrollments =
     (enrollmentsResponse.data ?? []) as EnrollmentRow[];
 
-  const payments = (paymentsResponse.data ?? []) as PaymentRow[];
+  const courseFeePayments =
+    (courseFeePaymentsResponse.data ?? []) as PaymentRow[];
 
   const classes = (classesResponse.data ?? []) as ClassRoom[];
 
@@ -200,55 +449,77 @@ export default async function Home() {
   const assignments =
     (assignmentsResponse.data ?? []) as ClassTeacherAssignment[];
 
+  const incomePayments =
+    (incomePaymentsResponse.data ?? []) as IncomePaymentRow[];
+
+  const monthExpenses =
+    (monthExpensesResponse.data ?? []) as ExpenseRow[];
+
+  const accounts =
+    (accountsResponse.data ?? []) as FinanceAccount[];
+
+  const allPayments =
+    (allPaymentsResponse.data ?? []) as IncomePaymentRow[];
+
+  const allExpenses =
+    (allExpensesResponse.data ?? []) as ExpenseRow[];
+
+  const recentPayments =
+    (recentPaymentsResponse.data ?? []) as unknown as RecentPayment[];
+
+  const recentExpenses =
+    (recentExpensesResponse.data ?? []) as unknown as RecentExpense[];
+
+  const upcomingBookings =
+    (upcomingBookingsResponse.data ?? []) as unknown as FacilityBooking[];
+
   const teacherById = new Map(
     teachers.map((teacher) => [teacher.id, teacher.display_name])
   );
 
-  const paymentAmountByStudentId = new Map<string, number>();
+  const paymentCentsByStudentId = new Map<string, number>();
 
-  payments.forEach((payment) => {
+  courseFeePayments.forEach((payment) => {
     if (!payment.student_id) {
       return;
     }
 
-    const previousAmount =
-      paymentAmountByStudentId.get(payment.student_id) ?? 0;
+    const previousCents =
+      paymentCentsByStudentId.get(payment.student_id) ?? 0;
 
-    paymentAmountByStudentId.set(
+    paymentCentsByStudentId.set(
       payment.student_id,
-      previousAmount + Number(payment.amount)
+      previousCents + toCents(payment.amount)
     );
   });
 
   const classIdByStudentId = new Map<string, string | null>();
-
   const studentCountByClassId = new Map<string, number>();
-
   const classFeeSummaryById = new Map<string, ClassFeeSummary>();
 
-  let totalExpectedAmount = 0;
-  let totalPaidAmount = 0;
-  let totalOutstandingAmount = 0;
+  let totalExpectedCents = 0;
+  let totalPaidCents = 0;
+  let totalOutstandingCents = 0;
 
   let completedPaymentsCount = 0;
   let partialPaymentsCount = 0;
   let unpaidPaymentsCount = 0;
 
   enrollments.forEach((enrollment) => {
-    const monthlyFee = Number(enrollment.monthly_fee);
-    const paidAmount =
-      paymentAmountByStudentId.get(enrollment.student_id) ?? 0;
+    const monthlyFeeCents = toCents(enrollment.monthly_fee);
+    const paidCents =
+      paymentCentsByStudentId.get(enrollment.student_id) ?? 0;
 
-    const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
+    const outstandingCents = Math.max(monthlyFeeCents - paidCents, 0);
 
     classIdByStudentId.set(enrollment.student_id, enrollment.class_id);
 
-    totalExpectedAmount += monthlyFee;
-    totalPaidAmount += paidAmount;
-    totalOutstandingAmount += outstandingAmount;
+    totalExpectedCents += monthlyFeeCents;
+    totalPaidCents += paidCents;
+    totalOutstandingCents += outstandingCents;
 
-    const paymentCompleted = paidAmount >= monthlyFee;
-    const paymentPartial = paidAmount > 0 && paidAmount < monthlyFee;
+    const paymentCompleted = paidCents >= monthlyFeeCents;
+    const paymentPartial = paidCents > 0 && paidCents < monthlyFeeCents;
 
     if (paymentCompleted) {
       completedPaymentsCount += 1;
@@ -266,9 +537,9 @@ export default async function Home() {
       classFeeSummaryById.get(enrollment.class_id) ??
       createEmptyClassFeeSummary();
 
-    currentSummary.expectedAmount += monthlyFee;
-    currentSummary.paidAmount += paidAmount;
-    currentSummary.outstandingAmount += outstandingAmount;
+    currentSummary.expectedAmount += fromCents(monthlyFeeCents);
+    currentSummary.paidAmount += fromCents(paidCents);
+    currentSummary.outstandingAmount += fromCents(outstandingCents);
     currentSummary.studentCount += 1;
 
     if (paymentCompleted) {
@@ -329,81 +600,145 @@ export default async function Home() {
     return !classId;
   }).length;
 
+  const totalExpectedAmount = fromCents(totalExpectedCents);
+  const totalPaidAmount = fromCents(totalPaidCents);
+  const totalOutstandingAmount = fromCents(totalOutstandingCents);
+
+  const monthIncome = fromCents(
+    incomePayments.reduce(
+      (total, payment) => total + toCents(payment.amount),
+      0
+    )
+  );
+
+  const monthExpense = fromCents(
+    monthExpenses.reduce(
+      (total, expense) => total + toCents(expense.amount),
+      0
+    )
+  );
+
+  const monthNetBalance = fromCents(
+    toCents(monthIncome) - toCents(monthExpense)
+  );
+
+  const accountRows = accounts.map((account) => {
+    const openingBalanceCents = toCents(account.opening_balance);
+
+    const incomeCents = allPayments
+      .filter(
+        (payment) =>
+          payment.payment_method === account.code &&
+          payment.payment_date >= account.opening_balance_date
+      )
+      .reduce((total, payment) => total + toCents(payment.amount), 0);
+
+    const expenseCents = allExpenses
+      .filter(
+        (expense) =>
+          expense.payment_method === account.code &&
+          expense.expense_date >= account.opening_balance_date
+      )
+      .reduce((total, expense) => total + toCents(expense.amount), 0);
+
+    const balanceCents = openingBalanceCents + incomeCents - expenseCents;
+
+    return {
+      code: account.code,
+      name: account.name,
+      balance: fromCents(balanceCents),
+    };
+  });
+
+  const cashBalance =
+    accountRows.find((account) => account.code === "cash")?.balance ?? 0;
+
+  const bankBalance =
+    accountRows.find((account) => account.code === "manual_bank")?.balance ??
+    0;
+
+  const totalRegisteredBalance = fromCents(
+    toCents(cashBalance) + toCents(bankBalance)
+  );
+
+  const openStudentCount = completedPaymentsCount + partialPaymentsCount + unpaidPaymentsCount
+    ? partialPaymentsCount + unpaidPaymentsCount
+    : 0;
+
   const summaryCards = [
-  {
-    title: "Aktif Öğrenci",
-    value: students.length.toString(),
-    description: "Sistemde kayıtlı aktif öğrenciler",
-  },
-  {
-    title: "Aktif Sınıf",
-    value: classes.length.toString(),
-    description: "Cumartesi günü devam eden sınıflar",
-  },
-  ...(isAdmin
-    ? [
-        {
-          title: "Aktif Öğretmen",
-          value: teachers.length.toString(),
-          description: "Sınıflarda görev alan öğretmenler",
-        },
-      ]
-    : []),
-  {
-    title: "Planlanan Aylık Aidat",
-    value: formatEuro(totalExpectedAmount),
-    description: "Aktif öğrenci kayıtlarındaki toplam aidat",
-  },
-];
+    {
+      title: "Aktif Öğrenci",
+      value: students.length.toString(),
+      description: "Sistemde kayıtlı aktif öğrenciler",
+    },
+    {
+      title: "Aktif Sınıf",
+      value: classes.length.toString(),
+      description: "Cumartesi günü devam eden sınıflar",
+    },
+    ...(isAdmin
+      ? [
+          {
+            title: "Aktif Öğretmen",
+            value: teachers.length.toString(),
+            description: "Sınıflarda görev alan öğretmenler",
+          },
+        ]
+      : []),
+    {
+      title: "Planlanan Aylık Aidat",
+      value: formatEuro(totalExpectedAmount),
+      description: "Aktif öğrenci kayıtlarındaki toplam aidat",
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
           <div>
-            <p className="text-sm font-bold tracking-widest text-blue-600">
+            <p className="text-sm font-bold tracking-widest text-[#264253]">
               KUBIFO YÖNETİM SİSTEMİ
             </p>
 
             <h1 className="mt-2 text-3xl font-bold">
-  Hoş geldin, {welcomeName} 👋
-</h1>
+              Hoş geldin, {welcomeName} 👋
+            </h1>
 
             <p className="mt-2 text-slate-500">
-              Öğrenciler, sınıflar, öğretmenler ve ödemeler için genel bakış.
+              Öğrenciler, aidatlar, gelir-gider, kasa/banka ve rezervasyonlar
+              için genel bakış.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
             <Link
-  href="/siniflar"
-  className="rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center font-semibold text-violet-700 transition hover:bg-violet-100"
->
-  Sınıfları Gör
-</Link>
+              href="/finans-raporlari"
+              className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-semibold text-[#264253] transition hover:bg-[#dfecef]"
+            >
+              Finans Raporu
+            </Link>
 
-<Link
-  href="/ogrenciler"
-  className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
->
-  Öğrencileri Gör
-</Link>
+            <Link
+              href="/kasa-banka"
+              className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-center font-semibold text-blue-700 transition hover:bg-blue-100"
+            >
+              Kasa/Banka
+            </Link>
 
-{isAdmin && (
-  <Link
-    href="/ogretmenler"
-    className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-center font-semibold text-emerald-700 transition hover:bg-emerald-100"
-  >
-    Öğretmenleri Gör
-  </Link>
-)}
+            <Link
+              href="/odemeler/yeni"
+              className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-emerald-700"
+            >
+              + Gelir Ekle
+            </Link>
 
-<Link
-  href="/ogrenciler/yeni"
-  className="rounded-xl bg-blue-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
->
-  + Yeni Öğrenci
-</Link>
+            <Link
+              href="/giderler/yeni"
+              className="rounded-xl bg-red-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-red-700"
+            >
+              + Gider Ekle
+            </Link>
           </div>
         </header>
 
@@ -440,6 +775,126 @@ export default async function Home() {
 
         <section className="mb-8">
           <div className="mb-4">
+            <p className="text-sm font-bold tracking-widest text-[#264253]">
+              {formatMonthLabel(currentMonth).toUpperCase()} FİNANS ÖZETİ
+            </p>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Ödeme ve gider tarihine göre bu ayki gerçek gelir-gider durumu.
+            </p>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            <article className="rounded-2xl bg-emerald-50 p-5">
+              <p className="text-sm font-bold tracking-widest text-emerald-700">
+                TOPLAM GELİR
+              </p>
+
+              <p className="mt-3 text-3xl font-black text-emerald-800">
+                {formatEuro(monthIncome)}
+              </p>
+
+              <p className="mt-2 text-sm text-emerald-800">
+                Bu ay kaydedilen tüm geçerli gelirler
+              </p>
+            </article>
+
+            <article className="rounded-2xl bg-red-50 p-5">
+              <p className="text-sm font-bold tracking-widest text-red-700">
+                TOPLAM GİDER
+              </p>
+
+              <p className="mt-3 text-3xl font-black text-red-800">
+                {formatEuro(monthExpense)}
+              </p>
+
+              <p className="mt-2 text-sm text-red-800">
+                Bu ay kaydedilen geçerli giderler
+              </p>
+            </article>
+
+            <article
+              className={`rounded-2xl p-5 ${
+                monthNetBalance >= 0 ? "bg-[#edf4f7]" : "bg-amber-50"
+              }`}
+            >
+              <p
+                className={`text-sm font-bold tracking-widest ${
+                  monthNetBalance >= 0 ? "text-[#264253]" : "text-amber-700"
+                }`}
+              >
+                NET DURUM
+              </p>
+
+              <p
+                className={`mt-3 text-3xl font-black ${
+                  monthNetBalance >= 0
+                    ? "text-[#264253]"
+                    : "text-amber-800"
+                }`}
+              >
+                {formatEuro(monthNetBalance)}
+              </p>
+
+              <p
+                className={`mt-2 text-sm ${
+                  monthNetBalance >= 0
+                    ? "text-[#264253]"
+                    : "text-amber-800"
+                }`}
+              >
+                Gelir − gider
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section className="mb-8 grid gap-5 md:grid-cols-3">
+          <article className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-sm font-bold tracking-widest text-emerald-700">
+              KASA BAKİYESİ
+            </p>
+
+            <p className="mt-3 text-3xl font-black text-emerald-800">
+              {formatEuro(cashBalance)}
+            </p>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Elden gelir ve gider kayıtlarına göre
+            </p>
+          </article>
+
+          <article className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-sm font-bold tracking-widest text-blue-700">
+              BANKA KAYIT BAKİYESİ
+            </p>
+
+            <p className="mt-3 text-3xl font-black text-blue-800">
+              {formatEuro(bankBalance)}
+            </p>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Manuel banka gelir ve gider kayıtlarına göre
+            </p>
+          </article>
+
+          <article className="rounded-2xl bg-white p-5 shadow-sm">
+            <p className="text-sm font-bold tracking-widest text-[#264253]">
+              TOPLAM KAYITLI BAKİYE
+            </p>
+
+            <p className="mt-3 text-3xl font-black text-[#264253]">
+              {formatEuro(totalRegisteredBalance)}
+            </p>
+
+            <p className="mt-2 text-sm text-slate-500">
+              Kasa + banka kayıt bakiyesi
+            </p>
+          </article>
+        </section>
+
+        <section className="mb-8">
+          <div className="mb-4">
             <p className="text-sm font-bold tracking-widest text-blue-600">
               AİDAT DURUMU
             </p>
@@ -454,7 +909,7 @@ export default async function Home() {
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-4">
             <article className="rounded-2xl bg-white p-5 shadow-sm">
               <p className="text-sm font-medium text-slate-500">
                 Bu Ay Kaydedilen Aidat
@@ -479,7 +934,7 @@ export default async function Home() {
               </p>
 
               <p className="mt-2 text-sm text-slate-400">
-                {unpaidPaymentsCount} öğrenci hiç ödeme yapmadı.
+                Takip gerektiren öğrenci sayısı: {openStudentCount}
               </p>
             </article>
 
@@ -496,7 +951,192 @@ export default async function Home() {
                 Öğrencinin ödediği tutar aidatın altında kaldı.
               </p>
             </article>
+
+            <article className="rounded-2xl bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-slate-500">
+                Ödeme Yok
+              </p>
+
+              <p className="mt-3 text-3xl font-bold text-red-700">
+                {unpaidPaymentsCount}
+              </p>
+
+              <p className="mt-2 text-sm text-slate-400">
+                Henüz kurs aidatı kaydı olmayan öğrenciler
+              </p>
+            </article>
           </div>
+        </section>
+
+        <section className="mb-8 grid gap-6 xl:grid-cols-3">
+          <section className="rounded-2xl bg-white p-6 shadow-sm">
+            <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <p className="text-sm font-bold tracking-widest text-emerald-700">
+                  SON GELİRLER
+                </p>
+
+                <h2 className="mt-1 text-xl font-bold">Son 5 ödeme</h2>
+              </div>
+
+              <Link
+                href="/odemeler"
+                className="text-sm font-bold text-emerald-700 hover:underline"
+              >
+                Tümü →
+              </Link>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              {recentPayments.length > 0 ? (
+                recentPayments.map((payment) => (
+                  <article
+                    key={payment.id}
+                    className="rounded-xl border border-slate-100 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="font-bold">
+                          {getRecentPaymentName(payment)}
+                        </p>
+
+                        <p className="mt-1 text-sm text-slate-500">
+                          {paymentTypeLabel(payment.payment_type)} ·{" "}
+                          {paymentMethodLabel(payment.payment_method)}
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-400">
+                          {formatDate(payment.payment_date)}
+                        </p>
+                      </div>
+
+                      <p className="font-black text-emerald-700">
+                        {formatEuro(payment.amount)}
+                      </p>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                  Henüz ödeme kaydı bulunmuyor.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-2xl bg-white p-6 shadow-sm">
+            <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <p className="text-sm font-bold tracking-widest text-red-700">
+                  SON GİDERLER
+                </p>
+
+                <h2 className="mt-1 text-xl font-bold">Son 5 gider</h2>
+              </div>
+
+              <Link
+                href="/giderler"
+                className="text-sm font-bold text-red-700 hover:underline"
+              >
+                Tümü →
+              </Link>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              {recentExpenses.length > 0 ? (
+                recentExpenses.map((expense) => (
+                  <article
+                    key={expense.id}
+                    className="rounded-xl border border-slate-100 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="font-bold">{expense.payee_name}</p>
+
+                        <p className="mt-1 text-sm text-slate-500">
+                          {expense.expense_categories?.name ??
+                            "Kategori belirtilmemiş"}{" "}
+                          · {paymentMethodLabel(expense.payment_method)}
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-400">
+                          {formatDate(expense.expense_date)}
+                        </p>
+                      </div>
+
+                      <p className="font-black text-red-700">
+                        {formatEuro(expense.amount)}
+                      </p>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                  Henüz gider kaydı bulunmuyor.
+                </p>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-2xl bg-white p-6 shadow-sm">
+            <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
+              <div>
+                <p className="text-sm font-bold tracking-widest text-violet-700">
+                  YAKLAŞAN REZERVASYONLAR
+                </p>
+
+                <h2 className="mt-1 text-xl font-bold">Mekân kullanımı</h2>
+              </div>
+
+              <Link
+                href="/mekan-kullanimi/rezervasyonlar"
+                className="text-sm font-bold text-violet-700 hover:underline"
+              >
+                Tümü →
+              </Link>
+            </div>
+
+            <div className="mt-5 space-y-4">
+              {upcomingBookings.length > 0 ? (
+                upcomingBookings.map((booking) => (
+                  <article
+                    key={booking.id}
+                    className="rounded-xl border border-slate-100 p-4"
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <p className="font-bold">
+                          {booking.facility_areas?.name ?? "Mekân"}
+                        </p>
+
+                        <p className="mt-1 text-sm text-slate-500">
+                          {booking.purpose}
+                        </p>
+
+                        <p className="mt-1 text-xs text-slate-400">
+                          {formatDate(booking.usage_date)} ·{" "}
+                          {formatTime(booking.start_time)}–
+                          {formatTime(booking.end_time)}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${bookingStatusClassName(
+                          booking.status
+                        )}`}
+                      >
+                        {bookingStatusLabel(booking.status)}
+                      </span>
+                    </div>
+                  </article>
+                ))
+              ) : (
+                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+                  Yaklaşan rezervasyon bulunmuyor.
+                </p>
+              )}
+            </div>
+          </section>
         </section>
 
         {studentsWithoutClass > 0 && (
@@ -660,9 +1300,10 @@ export default async function Home() {
           <p className="font-bold text-blue-900">Hesaplama mantığı</p>
 
           <p className="mt-1 text-sm leading-6 text-blue-800">
-            Açık aidat, aktif öğrencinin aylık aidat tutarı ile seçili ay için
-            kaydedilmiş kurs aidatı ödemesi arasındaki farktır. İptal edilmiş
-            ödemeler bu hesaba dahil edilmez.
+            Dashboard’da aidat durumu, öğrencinin seçili ay için beklenen kurs
+            aidatı ile aynı ay için kaydedilen kurs aidatı ödemesi arasındaki
+            farka göre hesaplanır. Finans özeti ise ödeme tarihi ve gider
+            tarihine göre gerçek gelir-gider durumunu gösterir.
           </p>
         </section>
       </div>
