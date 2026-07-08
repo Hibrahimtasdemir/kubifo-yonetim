@@ -84,6 +84,14 @@ export async function createGeneralPayment(formData: FormData) {
 
   const amount = Number(amountText.replace(",", "."));
   const forMonth = convertMonthToDate(forMonthText);
+  const paymentTypesWithRelatedMonth = [
+  "course_fee",
+  "membership_fee",
+  "donation",
+];
+
+const requiresRelatedMonth =
+  paymentTypesWithRelatedMonth.includes(paymentType);
 
   const validPaymentTypes = [
     "course_fee",
@@ -116,11 +124,11 @@ export async function createGeneralPayment(formData: FormData) {
     );
   }
 
-  if (paymentType === "course_fee" && !forMonth) {
-    redirectToPaymentFormWithError(
-      "Kurs aidatı için hangi aya ait olduğunu seçmelisin."
-    );
-  }
+ if (requiresRelatedMonth && !forMonth) {
+  redirectToPaymentFormWithError(
+    "Bu ödeme türü için hangi ay/döneme ait olduğunu seçmelisin."
+  );
+}
 
   if (paymentType === "membership_fee" && !associationMemberId) {
     redirectToPaymentFormWithError(
@@ -242,7 +250,7 @@ export async function createGeneralPayment(formData: FormData) {
       p_payment_method: paymentMethod,
       p_amount: amount,
       p_payment_date: paymentDate,
-      p_for_month: paymentType === "course_fee" ? forMonth : null,
+      p_for_month: requiresRelatedMonth ? forMonth : null,
       p_note: note || null,
       p_payer_name: payerNameForPayment,
     }
@@ -265,16 +273,17 @@ export async function createGeneralPayment(formData: FormData) {
     typeof createdPaymentId === "string" ? createdPaymentId : null;
 
   if (
-    createdPaymentIdText &&
-    (associationMemberIdForPayment || donorIdForPayment)
-  ) {
-    const { error: paymentRelationUpdateError } = await supabaseAdmin
-      .from("payments")
-      .update({
-        association_member_id: associationMemberIdForPayment,
-        donor_id: donorIdForPayment,
-      })
-      .eq("id", createdPaymentIdText);
+  createdPaymentIdText &&
+  (associationMemberIdForPayment || donorIdForPayment)
+) {
+  const { error: paymentRelationUpdateError } = await supabaseAdmin
+    .from("payments")
+    .update({
+      association_member_id: associationMemberIdForPayment,
+      donor_id: donorIdForPayment,
+      for_month: requiresRelatedMonth ? forMonth : null,
+    })
+    .eq("id", createdPaymentIdText);
 
     if (paymentRelationUpdateError) {
       console.error(
@@ -310,7 +319,7 @@ export async function createGeneralPayment(formData: FormData) {
       payment_method_label: paymentMethodLabel(paymentMethod),
       amount,
       payment_date: paymentDate,
-      for_month: paymentType === "course_fee" ? forMonth : null,
+      for_month: requiresRelatedMonth ? forMonth : null,
     },
   });
 

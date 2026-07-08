@@ -48,6 +48,13 @@ export default function GeneralPaymentFormFields({
   const isMembershipFee = paymentType === "membership_fee";
   const isDonation = paymentType === "donation";
   const isOther = paymentType === "other";
+  const hasRelatedMonth = isCourseFee || isMembershipFee || isDonation;
+
+const relatedMonthLabel = isDonation ? "Bağış Dönemi / Ayı *" : "Aidat Ayı *";
+
+const relatedMonthHelpText = isDonation
+  ? "Bağışın hangi ay/dönem için kaydedildiğini seç."
+  : "Ödemenin hangi aidat ayına ait olduğunu seç.";
 
   return (
     <>
@@ -277,28 +284,28 @@ export default function GeneralPaymentFormFields({
             />
           </div>
 
-          {isCourseFee && (
-            <div>
-              <label
-                htmlFor="forMonth"
-                className="mb-2 block text-sm font-semibold"
-              >
-                Aidat Ayı *
-              </label>
+       {hasRelatedMonth && (
+  <div>
+    <label
+      htmlFor="forMonth"
+      className="mb-2 block text-sm font-semibold"
+    >
+      {relatedMonthLabel}
+    </label>
 
-              <input
-                id="forMonth"
-                name="forMonth"
-                type="month"
-                required
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-              />
+    <input
+      id="forMonth"
+      name="forMonth"
+      type="month"
+      required
+      className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
+    />
 
-              <p className="mt-2 text-xs text-slate-500">
-                Örneğin Temmuz 2026.
-              </p>
-            </div>
-          )}
+    <p className="mt-2 text-xs text-slate-500">
+      {relatedMonthHelpText}
+    </p>
+  </div>
+)}
         </div>
 
         {isMembershipFee && members.length === 0 && (

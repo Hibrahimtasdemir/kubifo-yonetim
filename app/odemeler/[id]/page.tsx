@@ -8,10 +8,12 @@ import { kubifo } from "@/lib/kubifo";
 type Payment = {
   id: string;
   student_id: string | null;
+  association_member_id: string | null;
+  donor_id: string | null;
   payer_name: string | null;
   payment_type: string;
   payment_method: string;
-  amount: number;
+  amount: number | string;
   payment_date: string;
   for_month: string | null;
   note: string | null;
@@ -27,6 +29,21 @@ type Student = {
   last_name: string;
 };
 
+type AssociationMember = {
+  id: string;
+  member_number: string | null;
+  first_name: string;
+  last_name: string;
+  personal_data_erased: boolean;
+};
+
+type Donor = {
+  id: string;
+  donor_type: "person" | "organization";
+  display_name: string;
+  personal_data_erased: boolean;
+};
+
 type PaymentDetailPageProps = {
   params: Promise<{
     id: string;
@@ -37,11 +54,25 @@ type PaymentDetailPageProps = {
   }>;
 };
 
-function formatEuro(amount: number) {
+function toNumber(value: number | string | null | undefined) {
+  const numberValue = Number(value ?? 0);
+
+  return Number.isFinite(numberValue) ? numberValue : 0;
+}
+
+function toCents(value: number | string | null | undefined) {
+  return Math.round(toNumber(value) * 100);
+}
+
+function fromCents(value: number) {
+  return value / 100;
+}
+
+function formatEuro(amount: number | string) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
-  }).format(amount);
+  }).format(fromCents(toCents(amount)));
 }
 
 function formatDate(dateValue: string) {
@@ -68,7 +99,7 @@ function formatMonthLabel(dateValue: string | null) {
 function paymentTypeLabel(paymentType: string) {
   const labels: Record<string, string> = {
     course_fee: "Kurs Aidatı",
-    membership_fee: "Mitgliedschaft",
+    membership_fee: "Üyelik Aidatı",
     donation: "Spende / Bağış",
     other: "Diğer",
   };
@@ -95,6 +126,94 @@ function paymentStatusLabel(status: string) {
   return status === "posted" ? "Kaydedildi" : "İptal edildi";
 }
 
+function donorTypeLabel(type: Donor["donor_type"]) {
+  return type === "organization" ? "Kurum" : "Kişi";
+}
+
+function getPayerInfo({
+  payment,
+  student,
+  associationMember,
+  donor,
+}: {
+  payment: Payment;
+  student: Student | null;
+  associationMember: AssociationMember | null;
+  donor: Donor | null;
+}) {
+  if (payment.payment_type === "course_fee") {
+    const studentName = student
+      ? `${student.first_name} ${student.last_name}`.trim()
+      : null;
+
+    return {
+      label: "Öğrenci",
+      name: studentName ?? payment.payer_name ?? "Öğrenci bulunamadı",
+      helperText: student ? "Kurs aidatı ödemesi" : "Öğrenci kaydı bulunamadı",
+      profileHref: student ? `/ogrenciler/${student.id}` : null,
+      profileLabel: "Öğrenci Profiline Git",
+    };
+  }
+
+  if (payment.payment_type === "membership_fee") {
+    if (associationMember) {
+      const memberName = associationMember.personal_data_erased
+        ? "Silinmiş Üye"
+        : `${associationMember.first_name} ${associationMember.last_name}`.trim();
+
+      return {
+        label: "Üye",
+        name: memberName,
+        helperText: associationMember.member_number
+          ? `Üye No: ${associationMember.member_number}`
+          : "Üyelik aidatı ödemesi",
+        profileHref: "/uyeler",
+        profileLabel: "Üyelere Git",
+      };
+    }
+
+    return {
+      label: "Üye",
+      name: payment.payer_name ?? "Üye bulunamadı",
+      helperText: "Üye bağlantısı bulunamadı",
+      profileHref: "/uyeler",
+      profileLabel: "Üyelere Git",
+    };
+  }
+
+  if (payment.payment_type === "donation") {
+    if (donor) {
+      return {
+        label: "Bağışçı",
+        name: donor.personal_data_erased
+          ? "Silinmiş Bağışçı"
+          : donor.display_name,
+        helperText: donor.personal_data_erased
+          ? "Kişisel verileri silinmiş bağışçı"
+          : donorTypeLabel(donor.donor_type),
+        profileHref: "/bagiscilar",
+        profileLabel: "Bağışçılara Git",
+      };
+    }
+
+    return {
+      label: "Bağışçı",
+      name: payment.payer_name ?? "Bağışçı bulunamadı",
+      helperText: "Bağışçı bağlantısı bulunamadı",
+      profileHref: "/bagiscilar",
+      profileLabel: "Bağışçılara Git",
+    };
+  }
+
+  return {
+    label: "Ödeyen Kişi / Kurum",
+    name: payment.payer_name ?? "Belirtilmemiş",
+    helperText: "Diğer ödeme",
+    profileHref: null,
+    profileLabel: null,
+  };
+}
+
 export default async function PaymentDetailPage({
   params,
   searchParams,
@@ -107,7 +226,7 @@ export default async function PaymentDetailPage({
   const { data, error } = await supabaseAdmin
     .from("payments")
     .select(
-      "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, receipt_number, status, cancelled_at, cancellation_reason"
+      "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, receipt_number, status, cancelled_at, cancellation_reason"
     )
     .eq("id", id)
     .maybeSingle();
@@ -119,20 +238,57 @@ export default async function PaymentDetailPage({
   const payment = data as Payment;
 
   let student: Student | null = null;
+  let associationMember: AssociationMember | null = null;
+  let donor: Donor | null = null;
 
   if (payment.student_id) {
-    const { data: studentData } = await supabaseAdmin
+    const { data: studentData, error: studentError } = await supabaseAdmin
       .from("students")
       .select("id, first_name, last_name")
       .eq("id", payment.student_id)
       .maybeSingle();
 
+    if (studentError) {
+      console.error("[Makbuz öğrenci bilgisi alınamadı]", studentError);
+    }
+
     student = studentData as Student | null;
   }
 
-  const payerName = student
-    ? `${student.first_name} ${student.last_name}`
-    : payment.payer_name ?? "Belirtilmemiş";
+  if (payment.association_member_id) {
+    const { data: memberData, error: memberError } = await supabaseAdmin
+      .from("association_members")
+      .select("id, member_number, first_name, last_name, personal_data_erased")
+      .eq("id", payment.association_member_id)
+      .maybeSingle();
+
+    if (memberError) {
+      console.error("[Makbuz üye bilgisi alınamadı]", memberError);
+    }
+
+    associationMember = memberData as AssociationMember | null;
+  }
+
+  if (payment.donor_id) {
+    const { data: donorData, error: donorError } = await supabaseAdmin
+      .from("donors")
+      .select("id, donor_type, display_name, personal_data_erased")
+      .eq("id", payment.donor_id)
+      .maybeSingle();
+
+    if (donorError) {
+      console.error("[Makbuz bağışçı bilgisi alınamadı]", donorError);
+    }
+
+    donor = donorData as Donor | null;
+  }
+
+  const payerInfo = getPayerInfo({
+    payment,
+    student,
+    associationMember,
+    donor,
+  });
 
   return (
     <main className="print-page min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -175,6 +331,7 @@ export default async function PaymentDetailPage({
         {cancelled === "1" && (
           <div className="no-print mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
             <p className="font-bold">Ödeme başarıyla iptal edildi.</p>
+
             <p className="mt-1 text-sm">
               Kayıt silinmedi; geçmiş ve denetim için iptal edilmiş durumda
               saklanıyor.
@@ -257,7 +414,7 @@ export default async function PaymentDetailPage({
                 </p>
 
                 <p className="mt-2 text-3xl font-black text-green-700">
-                  {formatEuro(Number(payment.amount))}
+                  {formatEuro(payment.amount)}
                 </p>
               </div>
             </div>
@@ -269,11 +426,15 @@ export default async function PaymentDetailPage({
 
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 p-4">
-                  <p className="text-sm text-slate-500">
-                    Ödeyen Kişi / Öğrenci
-                  </p>
+                  <p className="text-sm text-slate-500">{payerInfo.label}</p>
 
-                  <p className="mt-1 text-lg font-bold">{payerName}</p>
+                  <p className="mt-1 text-lg font-bold">{payerInfo.name}</p>
+
+                  {payerInfo.helperText && (
+                    <p className="mt-1 text-sm text-slate-500">
+                      {payerInfo.helperText}
+                    </p>
+                  )}
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 p-4">
@@ -293,7 +454,7 @@ export default async function PaymentDetailPage({
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 p-4">
-                  <p className="text-sm text-slate-500">Aidat Ayı</p>
+                 <p className="text-sm text-slate-500">Dönem / Ay</p>
 
                   <p className="mt-1 text-lg font-bold">
                     {formatMonthLabel(payment.for_month)}
@@ -366,7 +527,7 @@ export default async function PaymentDetailPage({
             </div>
 
             <div className="no-print mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/odemeler"
                   className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
@@ -374,12 +535,12 @@ export default async function PaymentDetailPage({
                   Ödemelere Dön
                 </Link>
 
-                {student && (
+                {payerInfo.profileHref && payerInfo.profileLabel && (
                   <Link
-                    href={`/ogrenciler/${student.id}`}
+                    href={payerInfo.profileHref}
                     className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
                   >
-                    Öğrenci Profiline Git
+                    {payerInfo.profileLabel}
                   </Link>
                 )}
               </div>
