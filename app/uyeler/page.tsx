@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
 
 type AssociationMember = {
   id: string;
@@ -102,34 +105,19 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Ana sayfaya dön
-            </Link>
-
-            <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-              ÜYELİK YÖNETİMİ
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">Dernek Üyeleri</h1>
-
-            <p className="mt-2 max-w-3xl text-slate-500">
-              Dernek üyelerini, iletişim bilgilerini ve üyelik aidatı
-              beklentilerini takip et.
-            </p>
-          </div>
-
-          <Link
-            href="/uyeler/yeni"
-            className="rounded-xl bg-[#264253] px-5 py-3 text-center font-bold text-white transition hover:bg-[#1b3140]"
-          >
-            + Yeni Üye Ekle
-          </Link>
-        </header>
+       <PageHeader
+  eyebrow="ÜYELİK YÖNETİMİ"
+  title="Dernek Üyeleri"
+  description="Dernek üyelerini, iletişim bilgilerini ve üyelik aidatı beklentilerini takip et."
+  actions={
+    <Link
+      href="/uyeler/yeni"
+      className="rounded-xl bg-[#264253] px-5 py-3 text-center font-bold text-white transition hover:bg-[#1b3140]"
+    >
+      + Yeni Üye Ekle
+    </Link>
+  }
+/>
 
         {successMessage && (
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
@@ -154,59 +142,34 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
         )}
 
         <section className="mb-8 grid gap-5 md:grid-cols-3">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              AKTİF ÜYE
-            </p>
+  <StatCard
+    title="AKTİF ÜYE"
+    value={activeMembers.length}
+    description="Silinmemiş ve aktif üyeler"
+    tone="brand"
+  />
 
-            <p className="mt-3 text-3xl font-black text-[#264253]">
-              {activeMembers.length}
-            </p>
+  <StatCard
+    title="TOPLAM KAYIT"
+    value={members.length}
+    description="Silinmemiş tüm üye kayıtları"
+    tone="slate"
+  />
 
-            <p className="mt-2 text-sm text-slate-400">
-              Silinmemiş ve aktif üyeler
-            </p>
-          </article>
+  <StatCard
+    title="YILLIK BEKLENEN ÜYELİK AİDATI"
+    value={formatEuro(expectedYearlyMembershipFee)}
+    description="Aktif üyelerin yıllık aidat beklentisi"
+    tone="emerald"
+  />
+</section>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              TOPLAM KAYIT
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-slate-900">
-              {members.length}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Silinmemiş tüm üye kayıtları
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              YILLIK BEKLENEN ÜYELİK AİDATI
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-emerald-700">
-              {formatEuro(expectedYearlyMembershipFee)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Aktif üyelerin yıllık aidat beklentisi
-            </p>
-          </article>
-        </section>
-
-        <section className="rounded-3xl bg-white p-6 shadow-sm">
-          <div className="border-b border-slate-200 pb-6">
-            <p className="text-sm font-bold tracking-widest text-[#264253]">
-              ÜYE LİSTESİ
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">Kayıtlı Üyeler</h2>
-          </div>
-
-          {members.length > 0 ? (
+        <SectionCard
+  eyebrow="ÜYE LİSTESİ"
+  title="Kayıtlı Üyeler"
+  description="Silinmemiş aktif ve pasif tüm üye kayıtları."
+>
+  {members.length > 0 ? (
             <div className="mt-6 overflow-x-auto">
               <table className="w-full min-w-[1120px] text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
@@ -233,8 +196,13 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
                       </td>
 
                       <td className="px-4 py-4 font-bold">
-                        {member.first_name} {member.last_name}
-                      </td>
+  <Link
+    href={`/uyeler/${member.id}`}
+    className="text-slate-900 hover:text-blue-600 hover:underline"
+  >
+    {member.first_name} {member.last_name}
+  </Link>
+</td>
 
                       <td className="px-4 py-4 text-sm text-slate-600">
                         {member.phone && <p>{member.phone}</p>}
@@ -270,13 +238,22 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
                       </td>
 
                       <td className="px-4 py-4 text-right">
-                        <Link
-                          href={`/uyeler/${member.id}/sil`}
-                          className="text-sm font-bold text-red-700 hover:underline"
-                        >
-                          Sil
-                        </Link>
-                      </td>
+  <div className="flex flex-col items-end gap-2">
+    <Link
+      href={`/uyeler/${member.id}`}
+      className="text-sm font-bold text-blue-600 hover:underline"
+    >
+      Detay
+    </Link>
+
+    <Link
+      href={`/uyeler/${member.id}/sil`}
+      className="text-sm font-bold text-red-700 hover:underline"
+    >
+      Sil
+    </Link>
+  </div>
+</td>
                     </tr>
                   ))}
                 </tbody>
@@ -287,7 +264,7 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
               Henüz üye kaydı bulunmuyor.
             </div>
           )}
-        </section>
+        </SectionCard>
       </div>
     </main>
   );

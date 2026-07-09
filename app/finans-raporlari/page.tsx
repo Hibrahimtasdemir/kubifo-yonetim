@@ -25,6 +25,8 @@ type Enrollment = {
 type Payment = {
   id: string;
   student_id: string | null;
+  association_member_id: string | null;
+  donor_id: string | null;
   payer_name: string | null;
   payment_type: string;
   payment_method: string;
@@ -32,6 +34,20 @@ type Payment = {
   payment_date: string;
   for_month: string | null;
   status: "posted" | "cancelled";
+};
+type AssociationMember = {
+  id: string;
+  member_number: string | null;
+  first_name: string;
+  last_name: string;
+  personal_data_erased: boolean;
+};
+
+type Donor = {
+  id: string;
+  donor_type: "person" | "organization";
+  display_name: string;
+  personal_data_erased: boolean;
 };
 
 type Expense = {
@@ -104,7 +120,117 @@ function formatMonth(monthValue: string) {
     year: "numeric",
   }).format(new Date(`${year}-${month}-01T12:00:00`));
 }
+function formatDate(dateValue: string) {
+  return new Intl.DateTimeFormat("tr-TR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(new Date(`${dateValue}T12:00:00`));
+}
 
+function formatRelatedMonth(dateValue: string | null) {
+  if (!dateValue) {
+    return "—";
+  }
+
+  return formatMonth(dateValue.slice(0, 7));
+}
+
+function incomePaymentTypeLabel(paymentType: string) {
+  const labels: Record<string, string> = {
+    membership_fee: "Üyelik Aidatı",
+    donation: "Spende / Bağış",
+    other: "Diğer Gelir",
+  };
+
+  return labels[paymentType] ?? paymentType;
+}
+
+function paymentMethodLabel(paymentMethod: string) {
+  const labels: Record<string, string> = {
+    cash: "Elden",
+    manual_bank: "Manuel Banka",
+  };
+
+  return labels[paymentMethod] ?? paymentMethod;
+}
+
+function donorTypeLabel(type: Donor["donor_type"]) {
+  return type === "organization" ? "Kurum" : "Kişi";
+}
+
+function buildMemberName(member: AssociationMember) {
+  if (member.personal_data_erased) {
+    return "Silinmiş Üye";
+  }
+
+  const fullName = `${member.first_name} ${member.last_name}`.trim();
+
+  return member.member_number
+    ? `${fullName} · ${member.member_number}`
+    : fullName;
+}
+
+function getIncomePayerInfo({
+  payment,
+  memberById,
+  donorById,
+}: {
+  payment: Payment;
+  memberById: Map<string, string>;
+  donorById: Map<string, string>;
+}) {
+  if (payment.payment_type === "membership_fee") {
+    const memberName = payment.association_member_id
+      ? memberById.get(payment.association_member_id)
+      : null;
+
+    return {
+      label: "Üye",
+      name: memberName ?? payment.payer_name ?? "Üye bulunamadı",
+    };
+  }
+
+  if (payment.payment_type === "donation") {
+    const donorName = payment.donor_id
+      ? donorById.get(payment.donor_id)
+      : null;
+
+    return {
+      label: "Bağışçı",
+      name: donorName ?? payment.payer_name ?? "Bağışçı bulunamadı",
+    };
+  }
+
+  return {
+    label: "Ödeyen",
+    name: payment.payer_name ?? "Belirtilmemiş",
+  };
+}
+
+function isOtherIncomeInReportPeriod({
+  payment,
+  monthStart,
+  monthEnd,
+}: {
+  payment: Payment;
+  monthStart: string;
+  monthEnd: string;
+}) {
+  if (
+    payment.payment_type === "membership_fee" ||
+    payment.payment_type === "donation"
+  ) {
+    return (
+      payment.for_month === monthStart ||
+      (!payment.for_month &&
+        payment.payment_date >= monthStart &&
+        payment.payment_date <= monthEnd)
+    );
+  }
+
+  return payment.payment_date >= monthStart && payment.payment_date <= monthEnd;
+}
 function toNumber(value: number | string | null | undefined) {
   const numberValue = Number(value ?? 0);
 
@@ -174,14 +300,16 @@ export default async function FinanceReportPage({
 
   const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
 
-  const [
-    enrollmentsResponse,
-    coursePaymentsResponse,
-    otherIncomeResponse,
-    incomePaymentsResponse,
-    expensesResponse,
-    guardianLinksResponse,
-  ] = await Promise.all([
+const [
+  enrollmentsResponse,
+  coursePaymentsResponse,
+  otherIncomeResponse,
+  incomePaymentsResponse,
+  expensesResponse,
+  guardianLinksResponse,
+  membersResponse,
+  donorsResponse,
+] = await Promise.all([
     supabaseAdmin
       .from("enrollments")
       .select(
@@ -201,14 +329,12 @@ export default async function FinanceReportPage({
       .eq("status", "posted"),
 
     supabaseAdmin
-      .from("payments")
-      .select(
-        "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status"
-      )
-      .in("payment_type", ["membership_fee", "donation", "other"])
-      .eq("status", "posted")
-      .gte("payment_date", monthStart)
-      .lte("payment_date", monthEnd),
+  .from("payments")
+  .select(
+    "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status"
+  )
+  .in("payment_type", ["membership_fee", "donation", "other"])
+  .eq("status", "posted"),
 
     supabaseAdmin
       .from("payments")
@@ -228,6 +354,13 @@ export default async function FinanceReportPage({
       .from("student_guardians")
       .select("student_id, guardians(first_name, last_name, phone, email)")
       .eq("is_primary", true),
+      supabaseAdmin
+  .from("association_members")
+  .select("id, member_number, first_name, last_name, personal_data_erased"),
+
+supabaseAdmin
+  .from("donors")
+  .select("id, donor_type, display_name, personal_data_erased"),
   ]);
 
   const databaseError =
@@ -236,17 +369,21 @@ export default async function FinanceReportPage({
     otherIncomeResponse.error ||
     incomePaymentsResponse.error ||
     expensesResponse.error ||
-    guardianLinksResponse.error;
+    guardianLinksResponse.error ||
+    membersResponse.error ||
+    donorsResponse.error;
 
   if (databaseError) {
     console.error("[Finans raporu verileri alınamadı]", {
-      enrollmentsError: enrollmentsResponse.error,
-      coursePaymentsError: coursePaymentsResponse.error,
-      otherIncomeError: otherIncomeResponse.error,
-      incomePaymentsError: incomePaymentsResponse.error,
-      expensesError: expensesResponse.error,
-      guardianLinksError: guardianLinksResponse.error,
-    });
+  enrollmentsError: enrollmentsResponse.error,
+  coursePaymentsError: coursePaymentsResponse.error,
+  otherIncomeError: otherIncomeResponse.error,
+  incomePaymentsError: incomePaymentsResponse.error,
+  expensesError: expensesResponse.error,
+  guardianLinksError: guardianLinksResponse.error,
+  membersError: membersResponse.error,
+  donorsError: donorsResponse.error,
+});
   }
 
   const enrollments =
@@ -255,8 +392,8 @@ export default async function FinanceReportPage({
   const coursePayments =
     (coursePaymentsResponse.data ?? []) as unknown as Payment[];
 
-  const otherIncome =
-    (otherIncomeResponse.data ?? []) as unknown as Payment[];
+  const otherIncomeRaw =
+  (otherIncomeResponse.data ?? []) as unknown as Payment[];
 
   const incomePayments =
     (incomePaymentsResponse.data ?? []) as Array<{
@@ -270,6 +407,32 @@ export default async function FinanceReportPage({
 
   const guardianLinks =
     (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
+
+    const members =
+  (membersResponse.data ?? []) as unknown as AssociationMember[];
+
+const donors = (donorsResponse.data ?? []) as unknown as Donor[];
+
+const memberById = new Map(
+  members.map((member) => [member.id, buildMemberName(member)])
+);
+
+const donorById = new Map(
+  donors.map((donor) => [
+    donor.id,
+    donor.personal_data_erased
+      ? "Silinmiş Bağışçı"
+      : `${donor.display_name} · ${donorTypeLabel(donor.donor_type)}`,
+  ])
+);
+
+const otherIncome = otherIncomeRaw.filter((payment) =>
+  isOtherIncomeInReportPeriod({
+    payment,
+    monthStart,
+    monthEnd,
+  })
+);
 
   const paidAmountByStudentId = new Map<string, number>();
 
@@ -714,11 +877,115 @@ export default async function FinanceReportPage({
             </p>
 
             <p className="mt-2 text-sm text-slate-400">
-              Bağış, üyelik ve diğer ödemeler
-            </p>
+  Seçilen döneme ait üyelik, bağış ve diğer gelirler
+</p>
           </article>
         </section>
+        <section className="mb-8 rounded-3xl bg-white p-6 shadow-sm">
+          <div className="flex flex-col gap-3 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-sm font-bold tracking-widest text-violet-700">
+                ÜYELİK / BAĞIŞ / DİĞER GELİRLER
+              </p>
 
+              <h2 className="mt-2 text-2xl font-bold">
+                {formatMonth(selectedMonth)} Dönemi Diğer Gelirleri
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Üyelik aidatı ve bağışlarda dönem/ay bilgisi; diğer gelirlerde
+                ödeme tarihi dikkate alınır.
+              </p>
+            </div>
+
+            <Link
+              href={`/odemeler?paymentType=membership_fee&month=${selectedMonth}`}
+              className="text-sm font-bold text-violet-700 hover:underline"
+            >
+              Üyelik ödemelerini aç →
+            </Link>
+          </div>
+
+          {otherIncome.length > 0 ? (
+            <div className="mt-6 overflow-x-auto">
+              <table className="min-w-[1000px] w-full text-left">
+                <thead className="border-b border-slate-200 text-sm text-slate-500">
+                  <tr>
+                    <th className="px-4 py-3 font-bold">Dönem / Ay</th>
+                    <th className="px-4 py-3 font-bold">Ödeme Tarihi</th>
+                    <th className="px-4 py-3 font-bold">Tür</th>
+                    <th className="px-4 py-3 font-bold">Kişi / Kurum</th>
+                    <th className="px-4 py-3 font-bold">Yöntem</th>
+                    <th className="px-4 py-3 text-right font-bold">Tutar</th>
+                    <th className="px-4 py-3 text-right font-bold">İşlem</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {otherIncome.map((payment) => {
+                    const payerInfo = getIncomePayerInfo({
+                      payment,
+                      memberById,
+                      donorById,
+                    });
+
+                    return (
+                      <tr
+                        key={payment.id}
+                        className="border-b border-slate-100 last:border-0"
+                      >
+                        <td className="px-4 py-4 font-semibold text-slate-700">
+                          {formatRelatedMonth(payment.for_month)}
+                        </td>
+
+                        <td className="px-4 py-4 text-slate-600">
+                          {formatDate(payment.payment_date)}
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-bold text-violet-800">
+                            {incomePaymentTypeLabel(payment.payment_type)}
+                          </span>
+                        </td>
+
+                        <td className="px-4 py-4">
+                          <p className="font-bold text-slate-900">
+                            {payerInfo.name}
+                          </p>
+
+                          <p className="mt-1 text-xs font-semibold text-slate-400">
+                            {payerInfo.label}
+                          </p>
+                        </td>
+
+                        <td className="px-4 py-4 text-slate-600">
+                          {paymentMethodLabel(payment.payment_method)}
+                        </td>
+
+                        <td className="px-4 py-4 text-right text-lg font-black text-emerald-700">
+                          {formatEuro(toNumber(payment.amount))}
+                        </td>
+
+                        <td className="px-4 py-4 text-right">
+                          <Link
+                            href={`/odemeler/${payment.id}`}
+                            className="text-sm font-bold text-blue-600 hover:underline"
+                          >
+                            Makbuzu Aç
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-500">
+              Bu dönem için üyelik, bağış veya diğer gelir kaydı bulunmuyor.
+            </div>
+          )}
+        </section>
         <section className="mb-8 grid gap-5 md:grid-cols-3">
           <article className="rounded-2xl bg-emerald-50 p-5">
             <p className="text-sm font-bold tracking-widest text-emerald-700">

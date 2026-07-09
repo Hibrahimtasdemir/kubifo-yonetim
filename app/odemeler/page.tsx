@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
+
 
 type PaymentRow = {
   id: string;
@@ -372,7 +377,7 @@ export default async function PaymentsPage({
       .reduce((total, payment) => total + toCents(payment.amount), 0)
   );
 
-  const hasActiveFilter = Boolean(
+    const hasActiveFilter = Boolean(
     selectedMonth ||
       selectedPaymentType ||
       selectedPaymentMethod ||
@@ -380,62 +385,72 @@ export default async function PaymentsPage({
       searchQuery
   );
 
+  const paymentSummaryCards = [
+    {
+      title: "TAHSİLAT",
+      value: formatEuro(totalCollected),
+      description: "İptal edilmemiş ödeme toplamı",
+      tone: "emerald",
+    },
+    {
+      title: "KURS AİDATI",
+      value: formatEuro(courseFeeTotal),
+      description: "Filtredeki kurs aidatı ödemeleri",
+      tone: "blue",
+    },
+    {
+      title: "ÜYELİK AİDATI",
+      value: formatEuro(membershipFeeTotal),
+      description: "Filtredeki üyelik ödemeleri",
+      tone: "violet",
+    },
+    {
+      title: "BAĞIŞ",
+      value: formatEuro(donationTotal),
+      description: "Filtredeki bağış ödemeleri",
+      tone: "emerald",
+    },
+    {
+      title: "ELDEN TAHSİLAT",
+      value: formatEuro(cashTotal),
+      description: "Elden kaydedilmiş ödemeler",
+      tone: "amber",
+    },
+    {
+      title: "MANUEL BANKA",
+      value: formatEuro(manualBankTotal),
+      description: "Bankadan kontrol edilerek kaydedilenler",
+      tone: "brand",
+    },
+  ] as const;
+
   const successMessage = getSuccessMessage(success);
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Dashboard’a dön
-            </Link>
+      <div className="mx-auto max-w-[1500px]">
+        <PageHeader
+  eyebrow="FİNANS YÖNETİMİ"
+  title="Ödemeler"
+  description="Kurs aidatı, üyelik aidatı, bağış ve diğer ödeme kayıtlarını tek ekrandan takip et."
+  actions={
+    <>
+      <Link
+        href="/finans-raporlari"
+        className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
+      >
+        Finans Raporu
+      </Link>
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-blue-600">
-              FİNANS YÖNETİMİ
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">Ödemeler</h1>
-
-            <p className="mt-2 text-slate-500">
-              Kurs aidatı, üyelik aidatı, bağış ve diğer ödeme kayıtlarını tek
-              ekrandan takip et.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
-            <Link
-              href="/ogrenciler"
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Öğrenciler
-            </Link>
-
-            <Link
-              href="/uyeler"
-              className="rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center font-semibold text-violet-700 transition hover:bg-violet-100"
-            >
-              Üyeler
-            </Link>
-
-            <Link
-              href="/bagiscilar"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-center font-semibold text-emerald-700 transition hover:bg-emerald-100"
-            >
-              Bağışçılar
-            </Link>
-
-            <Link
-              href="/odemeler/yeni"
-              className="rounded-xl bg-blue-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-blue-700"
-            >
-              + Yeni Ödeme Kaydet
-            </Link>
-          </div>
-        </header>
+      <Link
+        href="/odemeler/yeni"
+        className="rounded-xl bg-blue-600 px-5 py-3 text-center font-bold text-white transition hover:bg-blue-700"
+      >
+        + Yeni Ödeme Kaydet
+      </Link>
+    </>
+  }
+/>
 
         {successMessage && (
           <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
@@ -456,368 +471,322 @@ export default async function PaymentsPage({
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-6">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Kaydedilen Tahsilat
-            </p>
+        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+  {paymentSummaryCards.map((card) => (
+    <StatCard
+      key={card.title}
+      title={card.title}
+      value={card.value}
+      description={card.description}
+      tone={card.tone}
+    />
+  ))}
+</section>
 
-            <p className="mt-3 text-3xl font-bold text-green-700">
-              {formatEuro(totalCollected)}
-            </p>
+       <SectionCard
+  eyebrow="ÖDEME HAREKETLERİ"
+  title="Tüm Kayıtlar"
+  description={
+    hasActiveFilter
+      ? `Filtreye uygun ${filteredPayments.length} ödeme gösteriliyor.`
+      : `Toplam ${filteredPayments.length} ödeme kaydı gösteriliyor.`
+  }
+>
+ <form
+  action="/odemeler"
+  className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
+>
+  <div className="grid gap-4 xl:grid-cols-[minmax(260px,1.5fr)_minmax(140px,0.8fr)_minmax(160px,0.9fr)_minmax(170px,1fr)_minmax(145px,0.8fr)]">
+    <div className="min-w-0">
+      <label
+        htmlFor="q"
+        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+      >
+        Makbuz veya kişi ara
+      </label>
 
-            <p className="mt-2 text-sm text-slate-400">
-              İptal edilmemiş ödeme toplamı
-            </p>
-          </article>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        defaultValue={q ?? ""}
+        placeholder="Makbuz no, öğrenci, üye veya bağışçı"
+        className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </div>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Kurs Aidatı</p>
+    <div className="min-w-0">
+      <label
+        htmlFor="month"
+        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+      >
+        Ödeme ayı
+      </label>
 
-            <p className="mt-3 text-3xl font-bold text-blue-700">
-              {formatEuro(courseFeeTotal)}
-            </p>
+      <input
+        id="month"
+        name="month"
+        type="month"
+        defaultValue={selectedMonth}
+        className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </div>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Filtredeki kurs aidatı ödemeleri
-            </p>
-          </article>
+    <div className="min-w-0">
+      <label
+        htmlFor="paymentType"
+        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+      >
+        Ödeme türü
+      </label>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Üyelik Aidatı</p>
+      <select
+        id="paymentType"
+        name="paymentType"
+        defaultValue={selectedPaymentType}
+        className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        <option value="">Tüm türler</option>
+        <option value="course_fee">Kurs Aidatı</option>
+        <option value="membership_fee">Üyelik Aidatı</option>
+        <option value="donation">Spende / Bağış</option>
+        <option value="other">Diğer</option>
+      </select>
+    </div>
 
-            <p className="mt-3 text-3xl font-bold text-violet-700">
-              {formatEuro(membershipFeeTotal)}
-            </p>
+    <div className="min-w-0">
+      <label
+        htmlFor="paymentMethod"
+        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+      >
+        Ödeme yöntemi
+      </label>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Filtredeki üyelik ödemeleri
-            </p>
-          </article>
+      <select
+        id="paymentMethod"
+        name="paymentMethod"
+        defaultValue={selectedPaymentMethod}
+        className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        <option value="">Tüm yöntemler</option>
+        <option value="cash">Elden</option>
+        <option value="manual_bank">Manuel Banka</option>
+      </select>
+    </div>
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Bağış</p>
+    <div className="min-w-0">
+      <label
+        htmlFor="paymentStatus"
+        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+      >
+        Durum
+      </label>
 
-            <p className="mt-3 text-3xl font-bold text-emerald-700">
-              {formatEuro(donationTotal)}
-            </p>
+      <select
+        id="paymentStatus"
+        name="paymentStatus"
+        defaultValue={selectedPaymentStatus}
+        className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        <option value="">Tüm durumlar</option>
+        <option value="posted">Kaydedildi</option>
+        <option value="cancelled">İptal edildi</option>
+      </select>
+    </div>
+  </div>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Filtredeki bağış ödemeleri
-            </p>
-          </article>
+  <div className="mt-4 flex justify-end gap-3">
+    {hasActiveFilter && (
+      <Link
+        href="/odemeler"
+        className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+      >
+        Temizle
+      </Link>
+    )}
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Elden Tahsilat</p>
+    <button
+      type="submit"
+      className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-6 text-sm font-bold text-white transition hover:bg-slate-900"
+    >
+      Filtrele
+    </button>
+  </div>
+</form>
 
-            <p className="mt-3 text-3xl font-bold text-amber-700">
-              {formatEuro(cashTotal)}
-            </p>
+  <div className="overflow-x-auto">
+    <table className="w-full min-w-[1250px] border-collapse text-left">
+      <thead>
+        <tr className="border-b border-slate-200 text-sm text-slate-500">
+          <th className="pb-3 font-semibold">Makbuz</th>
+          <th className="pb-3 font-semibold">Kişi / Kurum</th>
+          <th className="pb-3 font-semibold">Tür</th>
+          <th className="pb-3 font-semibold">Yöntem</th>
+          <th className="pb-3 font-semibold">Dönem / Ay</th>
+          <th className="pb-3 font-semibold">Tutar</th>
+          <th className="pb-3 font-semibold">Durum</th>
+          <th className="pb-3 font-semibold">Tarih</th>
+          <th className="pb-3 font-semibold">İşlem</th>
+        </tr>
+      </thead>
 
-            <p className="mt-2 text-sm text-slate-400">
-              Elden kaydedilmiş ödemeler
-            </p>
-          </article>
+      <tbody>
+        {filteredPayments.length > 0 ? (
+          filteredPayments.map((payment) => {
+            const payerInfo = getPayerDisplayInfo({
+              payment,
+              studentById,
+              memberById,
+              donorById,
+            });
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Manuel Banka</p>
-
-            <p className="mt-3 text-3xl font-bold text-violet-700">
-              {formatEuro(manualBankTotal)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Bankadan kontrol edilerek kaydedilenler
-            </p>
-          </article>
-        </section>
-
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-6">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-blue-600">
-                ÖDEME HAREKETLERİ
-              </p>
-
-              <h2 className="mt-1 text-2xl font-bold">Tüm Kayıtlar</h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {hasActiveFilter
-                  ? `Filtreye uygun ${filteredPayments.length} ödeme gösteriliyor.`
-                  : `Toplam ${filteredPayments.length} ödeme kaydı gösteriliyor.`}
-              </p>
-            </div>
-
-            <form
-              action="/odemeler"
-              className="mt-5 flex flex-wrap items-end gap-3"
-            >
-              <div className="min-w-60">
-                <label
-                  htmlFor="q"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Makbuz veya kişi ara
-                </label>
-
-                <input
-                  id="q"
-                  name="q"
-                  type="search"
-                  defaultValue={q ?? ""}
-                  placeholder="Makbuz no, öğrenci, üye veya bağışçı"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <div className="min-w-44">
-                <label
-                  htmlFor="month"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Ödeme ayı
-                </label>
-
-                <input
-                  id="month"
-                  name="month"
-                  type="month"
-                  defaultValue={selectedMonth}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-                />
-              </div>
-
-              <div className="min-w-44">
-                <label
-                  htmlFor="paymentType"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Ödeme türü
-                </label>
-
-                <select
-                  id="paymentType"
-                  name="paymentType"
-                  defaultValue={selectedPaymentType}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-                >
-                  <option value="">Tüm türler</option>
-                  <option value="course_fee">Kurs Aidatı</option>
-                  <option value="membership_fee">Üyelik Aidatı</option>
-                  <option value="donation">Spende / Bağış</option>
-                  <option value="other">Diğer</option>
-                </select>
-              </div>
-
-              <div className="min-w-44">
-                <label
-                  htmlFor="paymentMethod"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Ödeme yöntemi
-                </label>
-
-                <select
-                  id="paymentMethod"
-                  name="paymentMethod"
-                  defaultValue={selectedPaymentMethod}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-                >
-                  <option value="">Tüm yöntemler</option>
-                  <option value="cash">Elden</option>
-                  <option value="manual_bank">Manuel Banka</option>
-                </select>
-              </div>
-
-              <div className="min-w-44">
-                <label
-                  htmlFor="paymentStatus"
-                  className="mb-2 block text-sm font-semibold text-slate-700"
-                >
-                  Durum
-                </label>
-
-                <select
-                  id="paymentStatus"
-                  name="paymentStatus"
-                  defaultValue={selectedPaymentStatus}
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
-                >
-                  <option value="">Tüm durumlar</option>
-                  <option value="posted">Kaydedildi</option>
-                  <option value="cancelled">İptal edildi</option>
-                </select>
-              </div>
-
-              <button
-                type="submit"
-                className="rounded-xl bg-slate-800 px-5 py-3 font-semibold text-white transition hover:bg-slate-900"
+            return (
+              <tr
+                key={payment.id}
+                className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
               >
-                Filtrele
-              </button>
+                <td className="py-4">
+                  <Link
+                    href={`/odemeler/${payment.id}`}
+                    className="font-mono text-sm font-semibold text-blue-600 hover:underline"
+                  >
+                    {payment.receipt_number}
+                  </Link>
+                </td>
 
-              {hasActiveFilter && (
-                <Link
-                  href="/odemeler"
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
-                >
-                  Temizle
-                </Link>
-              )}
-            </form>
-          </div>
+                <td className="py-4">
+                  <p className="font-semibold">{payerInfo.name}</p>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1250px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="pb-3 font-semibold">Makbuz</th>
-                  <th className="pb-3 font-semibold">Kişi / Kurum</th>
-                  <th className="pb-3 font-semibold">Tür</th>
-                  <th className="pb-3 font-semibold">Yöntem</th>
-                  <th className="pb-3 font-semibold">Dönem / Ay</th>
-                  <th className="pb-3 font-semibold">Tutar</th>
-                  <th className="pb-3 font-semibold">Durum</th>
-                  <th className="pb-3 font-semibold">Tarih</th>
-                  <th className="pb-3 font-semibold">İşlem</th>
-                </tr>
-              </thead>
+                  <p className="mt-1 text-xs font-semibold text-slate-400">
+                    {payerInfo.label}
+                  </p>
 
-              <tbody>
-                {filteredPayments.length > 0 ? (
-                  filteredPayments.map((payment) => {
-                    const payerInfo = getPayerDisplayInfo({
-                      payment,
-                      studentById,
-                      memberById,
-                      donorById,
-                    });
+                  {payment.note && (
+                    <p className="mt-1 max-w-56 truncate text-xs text-slate-500">
+                      {payment.note}
+                    </p>
+                  )}
+                </td>
 
-                    return (
-                      <tr
-                        key={payment.id}
-                        className="border-b border-slate-100 last:border-0"
-                      >
-                        <td className="py-4">
-                          <Link
-                            href={`/odemeler/${payment.id}`}
-                            className="font-mono text-sm font-semibold text-blue-600 hover:underline"
-                          >
-                            {payment.receipt_number}
-                          </Link>
-                        </td>
+                <td className="py-4">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${paymentTypeClass(
+                      payment.payment_type
+                    )}`}
+                  >
+                    {paymentTypeLabel(payment.payment_type)}
+                  </span>
+                </td>
 
-                        <td className="py-4">
-                          <p className="font-semibold">{payerInfo.name}</p>
+                <td className="py-4 text-slate-600">
+                  {paymentMethodLabel(payment.payment_method)}
+                </td>
 
-                          <p className="mt-1 text-xs font-semibold text-slate-400">
-                            {payerInfo.label}
-                          </p>
+                <td className="py-4 text-slate-600">
+                  {formatMonthLabel(payment.for_month)}
+                </td>
 
-                          {payment.note && (
-                            <p className="mt-1 max-w-56 truncate text-xs text-slate-500">
-                              {payment.note}
-                            </p>
-                          )}
-                        </td>
+                <td className="py-4 font-bold">
+                  {formatEuro(payment.amount)}
+                </td>
 
-                        <td className="py-4">
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-bold ${paymentTypeClass(
-                              payment.payment_type
-                            )}`}
-                          >
-                            {paymentTypeLabel(payment.payment_type)}
-                          </span>
-                        </td>
+                <td className="py-4">
+                  <span
+                    className={`rounded-full px-3 py-1 text-xs font-bold ${paymentStatusClass(
+                      payment.status
+                    )}`}
+                  >
+                    {paymentStatusLabel(payment.status)}
+                  </span>
 
-                        <td className="py-4 text-slate-600">
-                          {paymentMethodLabel(payment.payment_method)}
-                        </td>
+                  {payment.status === "cancelled" &&
+                    payment.cancellation_reason && (
+                      <p className="mt-2 max-w-48 text-xs text-red-600">
+                        {payment.cancellation_reason}
+                      </p>
+                    )}
+                </td>
 
-                        <td className="py-4 text-slate-600">
-                          {formatMonthLabel(payment.for_month)}
-                        </td>
+                <td className="py-4 text-slate-600">
+                  {formatDate(payment.payment_date)}
+                </td>
 
-                        <td className="py-4 font-bold">
-                          {formatEuro(payment.amount)}
-                        </td>
-
-                        <td className="py-4">
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-bold ${paymentStatusClass(
-                              payment.status
-                            )}`}
-                          >
-                            {paymentStatusLabel(payment.status)}
-                          </span>
-
-                          {payment.status === "cancelled" &&
-                            payment.cancellation_reason && (
-                              <p className="mt-2 max-w-48 text-xs text-red-600">
-                                {payment.cancellation_reason}
-                              </p>
-                            )}
-                        </td>
-
-                        <td className="py-4 text-slate-600">
-                          {formatDate(payment.payment_date)}
-                        </td>
-
-                        <td className="py-4">
-                          <div className="flex flex-col gap-2">
-                            <Link
-                              href={`/odemeler/${payment.id}`}
-                              className="font-semibold text-blue-600 hover:underline"
-                            >
-                              Makbuz Detayı
-                            </Link>
-
-                            {payment.student_id && (
-                              <Link
-                                href={`/ogrenciler/${payment.student_id}`}
-                                className="text-sm font-semibold text-slate-600 hover:underline"
-                              >
-                                Öğrenciye Git
-                              </Link>
-                            )}
-
-                            {payment.association_member_id && (
-                              <Link
-                                href="/uyeler"
-                                className="text-sm font-semibold text-violet-600 hover:underline"
-                              >
-                                Üyeleri Gör
-                              </Link>
-                            )}
-
-                            {payment.donor_id && (
-                              <Link
-                                href="/bagiscilar"
-                                className="text-sm font-semibold text-emerald-600 hover:underline"
-                              >
-                                Bağışçıları Gör
-                              </Link>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={9}
-                      className="py-10 text-center text-slate-500"
+                <td className="py-4">
+                  <div className="flex flex-col gap-2">
+                    <Link
+                      href={`/odemeler/${payment.id}`}
+                      className="font-semibold text-blue-600 hover:underline"
                     >
-                      Bu filtreye uygun ödeme bulunamadı.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
+                      Makbuz Detayı
+                    </Link>
+
+                    {payment.student_id && (
+                      <Link
+                        href={`/ogrenciler/${payment.student_id}`}
+                        className="text-sm font-semibold text-slate-600 hover:underline"
+                      >
+                        Öğrenciye Git
+                      </Link>
+                    )}
+
+                    {payment.association_member_id && (
+                      <Link
+                        href={`/uyeler/${payment.association_member_id}`}
+                        className="text-sm font-semibold text-violet-600 hover:underline"
+                      >
+                        Üye Detayı
+                      </Link>
+                    )}
+
+                    {payment.donor_id && (
+                      <Link
+                        href={`/bagiscilar/${payment.donor_id}`}
+                        className="text-sm font-semibold text-emerald-600 hover:underline"
+                      >
+                        Bağışçı Detayı
+                      </Link>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            );
+          })
+        ) : (
+          <tr>
+            <td colSpan={9} className="py-8">
+              <EmptyState
+                title="Ödeme bulunamadı"
+                description={
+                  hasActiveFilter
+                    ? "Seçili filtrelere uygun ödeme kaydı bulunamadı. Filtreleri temizleyerek tüm ödemeleri tekrar görüntüleyebilirsin."
+                    : "Henüz ödeme kaydı bulunmuyor. İlk ödeme kaydını oluşturarak başlayabilirsin."
+                }
+                action={
+                  hasActiveFilter ? (
+                    <Link
+                      href="/odemeler"
+                      className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                    >
+                      Filtreleri Temizle
+                    </Link>
+                  ) : (
+                    <Link
+                      href="/odemeler/yeni"
+                      className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                    >
+                      + Yeni Ödeme Kaydet
+                    </Link>
+                  )
+                }
+              />
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
+</SectionCard>
+        
       </div>
     </main>
   );

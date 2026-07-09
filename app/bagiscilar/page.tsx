@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
 
 type Donor = {
   id: string;
@@ -75,33 +78,19 @@ export default async function DonorsPage({ searchParams }: DonorsPageProps) {
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Ana sayfaya dön
-            </Link>
-
-            <p className="mt-5 text-sm font-bold tracking-widest text-violet-700">
-              BAĞIŞ YÖNETİMİ
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">Bağışçılar</h1>
-
-            <p className="mt-2 max-w-3xl text-slate-500">
-              Bağış yapan kişi ve kurumları düzenli şekilde takip et.
-            </p>
-          </div>
-
-          <Link
-            href="/bagiscilar/yeni"
-            className="rounded-xl bg-violet-600 px-5 py-3 text-center font-bold text-white transition hover:bg-violet-700"
-          >
-            + Yeni Bağışçı Ekle
-          </Link>
-        </header>
+        <PageHeader
+  eyebrow="BAĞIŞ YÖNETİMİ"
+  title="Bağışçılar"
+  description="Bağış yapan kişi ve kurumları düzenli şekilde takip et."
+  actions={
+    <Link
+      href="/bagiscilar/yeni"
+      className="rounded-xl bg-violet-600 px-5 py-3 text-center font-bold text-white transition hover:bg-violet-700"
+    >
+      + Yeni Bağışçı Ekle
+    </Link>
+  }
+/>
 
         {successMessage && (
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
@@ -125,74 +114,42 @@ export default async function DonorsPage({ searchParams }: DonorsPageProps) {
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 md:grid-cols-4">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              AKTİF BAĞIŞÇI
-            </p>
+        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+  <StatCard
+    title="AKTİF BAĞIŞÇI"
+    value={activeDonors.length}
+    description="Silinmemiş ve aktif bağışçılar"
+    tone="violet"
+  />
 
-            <p className="mt-3 text-3xl font-black text-violet-700">
-              {activeDonors.length}
-            </p>
+  <StatCard
+    title="TOPLAM KAYIT"
+    value={donors.length}
+    description="Silinmemiş tüm bağışçı kayıtları"
+    tone="slate"
+  />
 
-            <p className="mt-2 text-sm text-slate-400">
-              Silinmemiş ve aktif bağışçılar
-            </p>
-          </article>
+  <StatCard
+    title="KİŞİ BAĞIŞÇI"
+    value={personCount}
+    description="Bireysel bağışçı kayıtları"
+    tone="brand"
+  />
 
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              TOPLAM KAYIT
-            </p>
+  <StatCard
+    title="KURUM BAĞIŞÇI"
+    value={organizationCount}
+    description="Kurumsal bağışçı kayıtları"
+    tone="blue"
+  />
+</section>
 
-            <p className="mt-3 text-3xl font-black text-slate-900">
-              {donors.length}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Silinmemiş tüm bağışçı kayıtları
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              KİŞİ BAĞIŞÇI
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-[#264253]">
-              {personCount}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Bireysel bağışçı kayıtları
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              KURUM BAĞIŞÇI
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-[#264253]">
-              {organizationCount}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Kurumsal bağışçı kayıtları
-            </p>
-          </article>
-        </section>
-
-        <section className="rounded-3xl bg-white p-6 shadow-sm">
-          <div className="border-b border-slate-200 pb-6">
-            <p className="text-sm font-bold tracking-widest text-violet-700">
-              BAĞIŞÇI LİSTESİ
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">Kayıtlı Bağışçılar</h2>
-          </div>
-
-          {donors.length > 0 ? (
+        <SectionCard
+  eyebrow="BAĞIŞÇI LİSTESİ"
+  title="Kayıtlı Bağışçılar"
+  description="Silinmemiş aktif ve pasif tüm bağışçı kayıtları."
+>
+  {donors.length > 0 ? (
             <div className="mt-6 overflow-x-auto">
               <table className="w-full min-w-[1050px] text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
@@ -203,61 +160,70 @@ export default async function DonorsPage({ searchParams }: DonorsPageProps) {
                     <th className="px-4 py-3 font-bold">İletişim</th>
                     <th className="px-4 py-3 font-bold">Şehir</th>
                     <th className="px-4 py-3 font-bold">Durum</th>
-                    <th className="px-4 py-3 text-right font-bold">İşlem</th>
+                    <th className="px-4 py-3 text-right font-bold">Bağışçı İşlemleri</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {donors.map((donor) => (
-                    <tr
-                      key={donor.id}
-                      className="border-b border-slate-100 last:border-0"
-                    >
-                      <td className="px-4 py-4 font-bold">
-                        {donor.display_name}
-                      </td>
+  {donors.map((donor) => (
+    <tr
+      key={donor.id}
+      className="border-b border-slate-100 last:border-0"
+    >
+      <td className="px-4 py-4 font-bold">
+        {donor.display_name}
+      </td>
 
-                      <td className="px-4 py-4 text-slate-600">
-                        {donorTypeLabel(donor.donor_type)}
-                      </td>
+      <td className="px-4 py-4 text-slate-600">
+        {donorTypeLabel(donor.donor_type)}
+      </td>
 
-                      <td className="px-4 py-4 text-slate-600">
-                        {donor.contact_person_name ?? "—"}
-                      </td>
+      <td className="px-4 py-4 text-slate-600">
+        {donor.contact_person_name ?? "—"}
+      </td>
 
-                      <td className="px-4 py-4 text-sm text-slate-600">
-                        {donor.phone && <p>{donor.phone}</p>}
-                        {donor.email && <p className="mt-1">{donor.email}</p>}
-                        {!donor.phone && !donor.email && "—"}
-                      </td>
+      <td className="px-4 py-4 text-sm text-slate-600">
+        {donor.phone && <p>{donor.phone}</p>}
+        {donor.email && <p className="mt-1">{donor.email}</p>}
+        {!donor.phone && !donor.email && "—"}
+      </td>
 
-                      <td className="px-4 py-4 text-slate-600">
-                        {donor.city ?? "—"}
-                      </td>
+      <td className="px-4 py-4 text-slate-600">
+        {donor.city ?? "—"}
+      </td>
 
-                      <td className="px-4 py-4">
-                        {donor.is_active ? (
-                          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                            Aktif
-                          </span>
-                        ) : (
-                          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                            Pasif
-                          </span>
-                        )}
-                      </td>
+      <td className="px-4 py-4">
+        {donor.is_active ? (
+          <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
+            Aktif
+          </span>
+        ) : (
+          <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+            Pasif
+          </span>
+        )}
+      </td>
 
-                      <td className="px-4 py-4 text-right">
-                        <Link
-                          href={`/bagiscilar/${donor.id}/sil`}
-                          className="text-sm font-bold text-red-700 hover:underline"
-                        >
-                          Sil
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
+      <td className="px-4 py-4 text-right">
+        <div className="flex flex-col items-end gap-2 whitespace-nowrap">
+          <Link
+            href={`/bagiscilar/${donor.id}`}
+            className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+          >
+            Bağışçı Detayı
+          </Link>
+
+          <Link
+            href={`/bagiscilar/${donor.id}/sil`}
+            className="rounded-lg bg-red-50 px-3 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100"
+          >
+            Bağışçıyı Sil
+          </Link>
+        </div>
+      </td>
+    </tr>
+  ))}
+</tbody>
               </table>
             </div>
           ) : (
@@ -265,7 +231,7 @@ export default async function DonorsPage({ searchParams }: DonorsPageProps) {
               Henüz bağışçı kaydı bulunmuyor.
             </div>
           )}
-        </section>
+        </SectionCard>
       </div>
     </main>
   );

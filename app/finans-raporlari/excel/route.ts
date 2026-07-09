@@ -21,6 +21,8 @@ type Enrollment = {
 type Payment = {
   id: string;
   student_id: string | null;
+  association_member_id: string | null;
+  donor_id: string | null;
   payer_name: string | null;
   payment_type: string;
   payment_method: string;
@@ -30,6 +32,21 @@ type Payment = {
   note: string | null;
   status: "posted" | "cancelled";
 };
+type AssociationMember = {
+  id: string;
+  member_number: string | null;
+  first_name: string;
+  last_name: string;
+  personal_data_erased: boolean;
+};
+
+type Donor = {
+  id: string;
+  donor_type: "person" | "organization";
+  display_name: string;
+  personal_data_erased: boolean;
+};
+
 type IncomePayment = {
   id: string;
   amount: number | string;
@@ -125,9 +142,9 @@ function paymentStatusLabel(expectedAmount: number, paidAmount: number) {
 function paymentTypeLabel(paymentType: string) {
   const labels: Record<string, string> = {
     course_fee: "Kurs aidatı",
-    membership_fee: "Mitgliedschaft",
+    membership_fee: "Üyelik aidatı",
     donation: "Bağış",
-    other: "Diğer ödeme",
+    other: "Diğer gelir",
   };
 
   return labels[paymentType] ?? paymentType;
@@ -188,6 +205,90 @@ function setCurrencyFormat(worksheet: XLSX.WorkSheet, cellAddresses: string[]) {
     if (worksheet[cellAddress]) worksheet[cellAddress].z = '#,##0.00 "€"';
   });
 }
+function formatRelatedMonth(dateValue: string | null) {
+  if (!dateValue) {
+    return "";
+  }
+
+  return formatMonth(dateValue.slice(0, 7));
+}
+
+function donorTypeLabel(type: Donor["donor_type"]) {
+  return type === "organization" ? "Kurum" : "Kişi";
+}
+
+function buildMemberName(member: AssociationMember) {
+  if (member.personal_data_erased) {
+    return "Silinmiş Üye";
+  }
+
+  const fullName = `${member.first_name} ${member.last_name}`.trim();
+
+  return member.member_number
+    ? `${fullName} · ${member.member_number}`
+    : fullName;
+}
+
+function getIncomePayerInfo({
+  payment,
+  memberById,
+  donorById,
+}: {
+  payment: Payment;
+  memberById: Map<string, string>;
+  donorById: Map<string, string>;
+}) {
+  if (payment.payment_type === "membership_fee") {
+    const memberName = payment.association_member_id
+      ? memberById.get(payment.association_member_id)
+      : null;
+
+    return {
+      label: "Üye",
+      name: memberName ?? payment.payer_name ?? "Üye bulunamadı",
+    };
+  }
+
+  if (payment.payment_type === "donation") {
+    const donorName = payment.donor_id
+      ? donorById.get(payment.donor_id)
+      : null;
+
+    return {
+      label: "Bağışçı",
+      name: donorName ?? payment.payer_name ?? "Bağışçı bulunamadı",
+    };
+  }
+
+  return {
+    label: "Ödeyen",
+    name: payment.payer_name ?? "Belirtilmemiş",
+  };
+}
+
+function isOtherIncomeInReportPeriod({
+  payment,
+  monthStart,
+  monthEnd,
+}: {
+  payment: Payment;
+  monthStart: string;
+  monthEnd: string;
+}) {
+  if (
+    payment.payment_type === "membership_fee" ||
+    payment.payment_type === "donation"
+  ) {
+    return (
+      payment.for_month === monthStart ||
+      (!payment.for_month &&
+        payment.payment_date >= monthStart &&
+        payment.payment_date <= monthEnd)
+    );
+  }
+
+  return payment.payment_date >= monthStart && payment.payment_date <= monthEnd;
+}
 
 export async function GET(request: NextRequest) {
   const currentUser = await requireAnyRole("admin", "finance");
@@ -198,14 +299,16 @@ export async function GET(request: NextRequest) {
   const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
 
   const [
-    enrollmentsResponse,
-    coursePaymentsResponse,
-    otherIncomeResponse,
-    incomePaymentsResponse,
-    expensesResponse,
-    guardianLinksResponse,
-    studentsResponse,
-  ] = await Promise.all([
+  enrollmentsResponse,
+  coursePaymentsResponse,
+  otherIncomeResponse,
+  incomePaymentsResponse,
+  expensesResponse,
+  guardianLinksResponse,
+  studentsResponse,
+  membersResponse,
+  donorsResponse,
+] = await Promise.all([
     supabaseAdmin
       .from("enrollments")
       .select(
@@ -215,27 +318,24 @@ export async function GET(request: NextRequest) {
       .or(`end_date.is.null,end_date.gte.${monthStart}`)
       .order("start_date"),
 
-    supabaseAdmin
-      .from("payments")
-      .select(
-        "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, status"
-      )
-      .eq("payment_type", "course_fee")
+   supabaseAdmin
+  .from("payments")
+  .select(
+    "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, status"
+  )
+  .eq("payment_type", "course_fee")
       .eq("for_month", monthStart)
       .eq("status", "posted")
       .order("payment_date"),
 
-    supabaseAdmin
-      .from("payments")
-      .select(
-        "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, status"
-      )
-      .in("payment_type", ["membership_fee", "donation", "other"])
-      .eq("status", "posted")
-      .gte("payment_date", monthStart)
-      .lte("payment_date", monthEnd)
-      .order("payment_date"),
-
+   supabaseAdmin
+  .from("payments")
+  .select(
+    "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, status"
+  )
+  .in("payment_type", ["membership_fee", "donation", "other"])
+  .eq("status", "posted")
+  .order("payment_date"),
     supabaseAdmin
       .from("payments")
       .select("id, amount, payment_date, status")
@@ -259,16 +359,26 @@ export async function GET(request: NextRequest) {
       .eq("is_primary", true),
 
     supabaseAdmin.from("students").select("id, first_name, last_name"),
+
+    supabaseAdmin
+  .from("association_members")
+  .select("id, member_number, first_name, last_name, personal_data_erased"),
+
+supabaseAdmin
+  .from("donors")
+  .select("id, donor_type, display_name, personal_data_erased"),
   ]);
 
-  const databaseError =
-    enrollmentsResponse.error ||
-    coursePaymentsResponse.error ||
-    otherIncomeResponse.error ||
-    incomePaymentsResponse.error ||
-    expensesResponse.error ||
-    guardianLinksResponse.error ||
-    studentsResponse.error;
+ const databaseError =
+  enrollmentsResponse.error ||
+  coursePaymentsResponse.error ||
+  otherIncomeResponse.error ||
+  incomePaymentsResponse.error ||
+  expensesResponse.error ||
+  guardianLinksResponse.error ||
+  studentsResponse.error ||
+  membersResponse.error ||
+  donorsResponse.error;
 
   if (databaseError) {
     console.error("[Excel finans raporu verileri alınamadı]", {
@@ -279,6 +389,8 @@ export async function GET(request: NextRequest) {
       expensesError: expensesResponse.error,
       guardianLinksError: guardianLinksResponse.error,
       studentsError: studentsResponse.error,
+      membersError: membersResponse.error,
+      donorsError: donorsResponse.error,
     });
 
     return NextResponse.json(
@@ -289,16 +401,38 @@ export async function GET(request: NextRequest) {
 
   const enrollments = (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
   const coursePayments = (coursePaymentsResponse.data ?? []) as unknown as Payment[];
-  const otherIncome = (otherIncomeResponse.data ?? []) as unknown as Payment[];
+  const otherIncomeRaw = (otherIncomeResponse.data ?? []) as unknown as Payment[];
   const incomePayments = (incomePaymentsResponse.data ?? []) as IncomePayment[];
   const expenses = (expensesResponse.data ?? []) as unknown as Expense[];
   const guardianLinks = (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
   const students = (studentsResponse.data ?? []) as Student[];
+  const members = (membersResponse.data ?? []) as unknown as AssociationMember[];
+  const donors = (donorsResponse.data ?? []) as unknown as Donor[];
 
   const studentNameById = new Map<string, string>();
   students.forEach((student) => {
     studentNameById.set(student.id, `${student.first_name} ${student.last_name}`.trim());
   });
+  const memberById = new Map(
+  members.map((member) => [member.id, buildMemberName(member)])
+);
+
+const donorById = new Map(
+  donors.map((donor) => [
+    donor.id,
+    donor.personal_data_erased
+      ? "Silinmiş Bağışçı"
+      : `${donor.display_name} · ${donorTypeLabel(donor.donor_type)}`,
+  ])
+);
+
+const otherIncome = otherIncomeRaw.filter((payment) =>
+  isOtherIncomeInReportPeriod({
+    payment,
+    monthStart,
+    monthEnd,
+  })
+);
 
   const primaryGuardianByStudentId = new Map<string, Guardian>();
   guardianLinks.forEach((guardianLink) => {
@@ -488,24 +622,38 @@ export async function GET(request: NextRequest) {
     [4]
   );
 
-  const otherIncomeSheet = createTableSheet(
-    ["Ödeme Tarihi", "Ödeme Türü", "Ödeyen Kişi", "Ödeme Yöntemi", "Tutar", "Not"],
-    otherIncome.map((payment) => [
+ const otherIncomeSheet = createTableSheet(
+  [
+    "Dönem / Ay",
+    "Ödeme Tarihi",
+    "Ödeme Türü",
+    "Kişi / Kurum Türü",
+    "Kişi / Kurum",
+    "Ödeme Yöntemi",
+    "Tutar",
+    "Not",
+  ],
+  otherIncome.map((payment) => {
+    const payerInfo = getIncomePayerInfo({
+      payment,
+      memberById,
+      donorById,
+    });
+
+    return [
+      formatRelatedMonth(payment.for_month),
       formatDate(payment.payment_date),
       paymentTypeLabel(payment.payment_type),
-      safeExcelText(
-        payment.payer_name ||
-          (payment.student_id ? studentNameById.get(payment.student_id) ?? "" : "") ||
-          "Belirtilmemiş"
-      ),
+      payerInfo.label,
+      safeExcelText(payerInfo.name),
       paymentMethodLabel(payment.payment_method),
       fromCents(toCents(payment.amount)),
       safeExcelText(payment.note),
-    ]),
-    [16, 22, 30, 24, 16, 52],
-    [4]
-  );
-
+    ];
+  }),
+  [18, 16, 22, 18, 34, 24, 16, 52],
+  [6]
+);
   const expensesSheet = createTableSheet(
     ["Gider Tarihi", "Kategori", "Ödeme Yapılan", "Ödeme Yöntemi", "Belge No", "Not", "Tutar", "Durum", "İptal Tarihi", "İptal Nedeni"],
     expenses.map((expense) => [

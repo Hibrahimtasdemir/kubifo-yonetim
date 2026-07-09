@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireAnyRole } from "@/lib/auth";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
 
 type StudentRow = {
   id: string;
@@ -664,17 +667,25 @@ export default async function Home() {
   const openStudentCount = completedPaymentsCount + partialPaymentsCount + unpaidPaymentsCount
     ? partialPaymentsCount + unpaidPaymentsCount
     : 0;
+      type SummaryCard = {
+    title: string;
+    value: string;
+    description: string;
+    tone: "slate" | "brand" | "blue" | "emerald" | "red" | "amber" | "violet";
+  };
 
-  const summaryCards = [
+   const summaryCards: SummaryCard[] = [
     {
       title: "Aktif Öğrenci",
       value: students.length.toString(),
       description: "Sistemde kayıtlı aktif öğrenciler",
+      tone: "brand",
     },
     {
       title: "Aktif Sınıf",
       value: classes.length.toString(),
       description: "Cumartesi günü devam eden sınıflar",
+      tone: "blue",
     },
     ...(isAdmin
       ? [
@@ -682,6 +693,7 @@ export default async function Home() {
             title: "Aktif Öğretmen",
             value: teachers.length.toString(),
             description: "Sınıflarda görev alan öğretmenler",
+            tone: "violet" as const,
           },
         ]
       : []),
@@ -689,58 +701,109 @@ export default async function Home() {
       title: "Planlanan Aylık Aidat",
       value: formatEuro(totalExpectedAmount),
       description: "Aktif öğrenci kayıtlarındaki toplam aidat",
+      tone: "emerald",
+    },
+  ];
+    const quickActions = [
+    {
+      href: "/ogrenciler/yeni",
+      title: "+ Öğrenci Kaydı",
+      description: "Yeni öğrenci ekle",
+      className:
+        "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
+    },
+    {
+      href: "/odemeler/yeni",
+      title: "+ Gelir Ekle",
+      description: "Aidat, bağış veya üyelik ödemesi",
+      className:
+        "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+    },
+    {
+      href: "/giderler/yeni",
+      title: "+ Gider Ekle",
+      description: "Yeni gider kaydı oluştur",
+      className:
+        "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
+    },
+    {
+      href: "/finans-raporlari",
+      title: "Finans Raporu",
+      description: "Aylık rapor ve Excel çıktısı",
+      className:
+        "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
+    },
+  ];
+
+  const moduleGroups = [
+    {
+      title: "Eğitim Yönetimi",
+      description: "Öğrenci, sınıf ve eğitim süreçleri",
+      links: [
+        { href: "/ogrenciler", label: "Öğrenciler" },
+        { href: "#siniflar", label: "Sınıf Özeti" },
+      ],
+    },
+    {
+      title: "Finans Yönetimi",
+      description: "Tahsilat, gider, kasa ve raporlar",
+      links: [
+        { href: "/odemeler", label: "Ödemeler" },
+        { href: "/giderler", label: "Giderler" },
+        { href: "/kasa-banka", label: "Kasa / Banka" },
+        { href: "/finans-raporlari", label: "Finans Raporu" },
+      ],
+    },
+    {
+      title: "Dernek Yönetimi",
+      description: "Üye, bağışçı ve yönetim süreçleri",
+      links: [
+        { href: "/uyeler", label: "Üyeler" },
+        { href: "/bagiscilar", label: "Bağışçılar" },
+        { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
+      ],
+    },
+    {
+      title: "Mekân ve Operasyon",
+      description: "Rezervasyon ve kullanım takibi",
+      links: [
+        {
+          href: "/mekan-kullanimi/rezervasyonlar",
+          label: "Mekân Rezervasyonları",
+        },
+      ],
     },
   ];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-sm font-bold tracking-widest text-[#264253]">
-              KUBIFO YÖNETİM SİSTEMİ
-            </p>
+      <div className="mx-auto max-w-[1500px]">
+        <PageHeader
+  eyebrow="KUBIFO YÖNETİM SİSTEMİ"
+  title={
+    <>
+      Hoş geldin, {welcomeName} <span aria-hidden="true">👋</span>
+    </>
+  }
+  description="Öğrenciler, aidatlar, gelir-gider, kasa/banka ve rezervasyonlar için genel bakış."
+  actions={
+    <>
+      <Link
+        href="/odemeler/yeni"
+        className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-bold text-white transition hover:bg-emerald-700"
+      >
+        + Gelir Ekle
+      </Link>
 
-            <h1 className="mt-2 text-3xl font-bold">
-              Hoş geldin, {welcomeName} 👋
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Öğrenciler, aidatlar, gelir-gider, kasa/banka ve rezervasyonlar
-              için genel bakış.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:justify-end">
-            <Link
-              href="/finans-raporlari"
-              className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-semibold text-[#264253] transition hover:bg-[#dfecef]"
-            >
-              Finans Raporu
-            </Link>
-
-            <Link
-              href="/kasa-banka"
-              className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-center font-semibold text-blue-700 transition hover:bg-blue-100"
-            >
-              Kasa/Banka
-            </Link>
-
-            <Link
-              href="/odemeler/yeni"
-              className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-emerald-700"
-            >
-              + Gelir Ekle
-            </Link>
-
-            <Link
-              href="/giderler/yeni"
-              className="rounded-xl bg-red-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-red-700"
-            >
-              + Gider Ekle
-            </Link>
-          </div>
-        </header>
+      <Link
+        href="/finans-raporlari"
+        className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
+      >
+        Finans Raporu
+      </Link>
+    </>
+  }
+/>
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
@@ -753,38 +816,116 @@ export default async function Home() {
         )}
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {summaryCards.map((card) => (
-            <article
-              key={card.title}
-              className="rounded-2xl bg-white p-5 shadow-sm"
-            >
-              <p className="text-sm font-medium text-slate-500">
-                {card.title}
+  {summaryCards.map((card) => (
+    <StatCard
+      key={card.title}
+      title={card.title}
+      value={card.value}
+      description={card.description}
+      tone={card.tone}
+    />
+  ))}
+</section>
+                <section className="mb-8 grid gap-6 xl:grid-cols-[0.9fr_1.4fr]">
+          <div className="rounded-2xl bg-white p-6 shadow-sm">
+            <div className="border-b border-slate-200 pb-5">
+              <p className="text-sm font-bold tracking-widest text-emerald-700">
+                HIZLI İŞLEMLER
               </p>
 
-              <p className="mt-3 text-3xl font-bold text-slate-900">
-                {card.value}
+              <h2 className="mt-2 text-2xl font-bold">
+                En Sık Kullanılanlar
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Günlük işlerde en hızlı ulaşman gereken işlemler.
               </p>
+            </div>
 
-              <p className="mt-2 text-sm text-slate-400">
-                {card.description}
-              </p>
-            </article>
-          ))}
-        </section>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              {quickActions.map((action) => (
+                <Link
+  key={action.href}
+  href={action.href}
+  className={`group/action min-w-0 rounded-2xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${action.className}`}
+>
+  <div className="flex items-start justify-between gap-3">
+    <div>
+      <p className="font-black">{action.title}</p>
 
-        <section className="mb-8">
-          <div className="mb-4">
-            <p className="text-sm font-bold tracking-widest text-[#264253]">
-              {formatMonthLabel(currentMonth).toUpperCase()} FİNANS ÖZETİ
-            </p>
+      <p className="mt-1 text-sm opacity-80">
+        {action.description}
+      </p>
+    </div>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Ödeme ve gider tarihine göre bu ayki gerçek gelir-gider durumu.
-            </p>
+    <span className="mt-0.5 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100">
+      →
+    </span>
+  </div>
+</Link>
+              ))}
+            </div>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="rounded-2xl bg-white p-6 shadow-sm">
+            <div className="border-b border-slate-200 pb-5">
+              <p className="text-sm font-bold tracking-widest text-[#264253]">
+                MODÜL MERKEZİ
+              </p>
+
+              <h2 className="mt-2 text-2xl font-bold">
+                Dernek Operasyonları
+              </h2>
+
+              <p className="mt-2 text-sm text-slate-500">
+                Uygulamanın ana bölümleri gruplandırılmış şekilde.
+              </p>
+            </div>
+
+            <div className="mt-5 grid gap-4 md:grid-cols-2">
+              {moduleGroups.map((group) => (
+               <article
+  key={group.title}
+  className="group/module min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-white hover:shadow-md"
+>
+  <div className="flex items-start justify-between gap-3">
+    <div>
+      <p className="font-black text-slate-900">{group.title}</p>
+
+      <p className="mt-1 text-sm text-slate-500">
+        {group.description}
+      </p>
+    </div>
+
+    <span className="mt-0.5 text-sm font-black text-slate-300 transition group-hover/module:text-[#264253]">
+      ●
+    </span>
+  </div>
+
+  <div className="mt-4 flex flex-wrap gap-2">
+                    {group.links.map((link) => (
+                      <Link
+  key={`${group.title}-${link.href}`}
+  href={link.href}
+  className="rounded-full border border-transparent bg-white px-3 py-2 text-sm font-bold text-[#264253] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-[#edf4f7] hover:shadow"
+>
+  {link.label}
+</Link>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <SectionCard
+  className="mb-8"
+  eyebrow={`${formatMonthLabel(currentMonth).toUpperCase()} FİNANS ÖZETİ`}
+  title="Gelir, Gider ve Net Durum"
+  description="Ödeme ve gider tarihine göre bu ayki gerçek gelir-gider durumu."
+>
+  <div className="grid gap-5 md:grid-cols-3">
             <article className="rounded-2xl bg-emerald-50 p-5">
               <p className="text-sm font-bold tracking-widest text-emerald-700">
                 TOPLAM GELİR
@@ -846,8 +987,8 @@ export default async function Home() {
                 Gelir − gider
               </p>
             </article>
-          </div>
-        </section>
+            </div>
+</SectionCard>
 
         <section className="mb-8 grid gap-5 md:grid-cols-3">
           <article className="rounded-2xl bg-white p-5 shadow-sm">
@@ -992,7 +1133,7 @@ export default async function Home() {
                 recentPayments.map((payment) => (
                   <article
                     key={payment.id}
-                    className="rounded-xl border border-slate-100 p-4"
+                    className="rounded-xl border border-slate-100 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/10 hover:bg-slate-50 hover:shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
@@ -1047,7 +1188,7 @@ export default async function Home() {
                 recentExpenses.map((expense) => (
                   <article
                     key={expense.id}
-                    className="rounded-xl border border-slate-100 p-4"
+                    className="rounded-xl border border-slate-100 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/10 hover:bg-slate-50 hover:shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div>
@@ -1159,7 +1300,10 @@ export default async function Home() {
           </section>
         )}
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
+                <section
+          id="siniflar"
+          className="rounded-2xl bg-white p-6 shadow-sm"
+        >
           <div className="mb-6">
             <p className="text-sm font-bold tracking-widest text-blue-600">
               SINIFLAR
