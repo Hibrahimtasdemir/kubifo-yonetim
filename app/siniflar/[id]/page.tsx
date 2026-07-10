@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireClassViewAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { requireClassAttendanceAccess } from "@/lib/auth";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 type ClassRoom = {
   id: string;
@@ -63,6 +66,22 @@ type ClassDetailPageProps = {
   }>;
 };
 
+type StatCardTone =
+  | "slate"
+  | "brand"
+  | "blue"
+  | "emerald"
+  | "red"
+  | "amber"
+  | "violet";
+
+type SummaryCard = {
+  title: string;
+  value: string;
+  description: string;
+  tone: StatCardTone;
+};
+
 const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
 
 function formatEuro(amount: number) {
@@ -113,16 +132,19 @@ function feeStatusClass(status: FeeStatus) {
   return "bg-red-100 text-red-700";
 }
 
+function formatTeacherList(teachers: string[]) {
+  return teachers.length > 0 ? teachers.join(", ") : "Henüz atanmamış";
+}
+
 export default async function ClassDetailPage({
   params,
 }: ClassDetailPageProps) {
   const { id } = await params;
-  await requireClassAttendanceAccess(id);
-
   const currentUser = await requireClassViewAccess(id);
 
   const isTeacher = currentUser.role === "teacher";
-  const canSeeFinance = currentUser.role === "admin" || currentUser.role === "finance";
+  const canSeeFinance =
+    currentUser.role === "admin" || currentUser.role === "finance";
   const canTakeAttendance =
     currentUser.role === "admin" || currentUser.role === "teacher";
 
@@ -328,60 +350,93 @@ export default async function ClassDetailPage({
     (row) => row.feeStatus !== "paid"
   ).length;
 
+  const summaryCards: SummaryCard[] = canSeeFinance
+    ? [
+        {
+          title: "AKTİF ÖĞRENCİ",
+          value: studentRows.length.toString(),
+          description: "Bu sınıfa kayıtlı aktif öğrenciler",
+          tone: "brand",
+        },
+        {
+          title: "BEKLENEN AİDAT",
+          value: formatEuro(totalExpectedAmount),
+          description: `${formatMonthLabel(currentMonth)} dönemi toplamı`,
+          tone: "blue",
+        },
+        {
+          title: "TAHSİL EDİLEN",
+          value: formatEuro(totalPaidAmount),
+          description: `Aidatı tamamlanan öğrenci: ${paidStudentCount}`,
+          tone: "emerald",
+        },
+        {
+          title: "AÇIK AİDAT",
+          value: formatEuro(totalOutstandingAmount),
+          description: `Açık veya kısmi ödeme: ${openStudentCount}`,
+          tone: totalOutstandingAmount > 0 ? "red" : "emerald",
+        },
+      ]
+    : [
+        {
+          title: "AKTİF ÖĞRENCİ",
+          value: studentRows.length.toString(),
+          description: "Bu sınıfa kayıtlı aktif öğrenciler",
+          tone: "brand",
+        },
+        {
+          title: "YOKLAMA İŞLEMİ",
+          value: canTakeAttendance ? "Hazır" : "Kapalı",
+          description: canTakeAttendance
+            ? "Bu sınıf için yoklama alabilir ve güncelleyebilirsin."
+            : "Bu sınıf için yoklama yetkin bulunmuyor.",
+          tone: canTakeAttendance ? "violet" : "slate",
+        },
+      ];
+
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/siniflar"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Sınıflara dön
-            </Link>
-
-            <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-              SINIF DETAYI
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">{classRoom.name}</h1>
-
-            <p className="mt-2 text-slate-500">
-              {classRoom.academic_year} · {classRoom.meeting_day}{" "}
-              {classRoom.start_time.slice(0, 5)}–
-              {classRoom.end_time.slice(0, 5)}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row">
-            {canTakeAttendance && (
-              <Link
-                href={`/siniflar/${classRoom.id}/yoklama`}
-                className="rounded-xl bg-violet-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-violet-700"
-              >
-                Yoklama Al
-              </Link>
-            )}
-
-            {!isTeacher && (
-              <>
+      <div className="mx-auto max-w-[1500px]">
+        <PageHeader
+          eyebrow="SINIF DETAYI"
+          title={classRoom.name}
+          description={`${classRoom.academic_year} · ${
+            classRoom.meeting_day
+          } ${classRoom.start_time.slice(0, 5)}–${classRoom.end_time.slice(
+            0,
+            5
+          )}`}
+          actions={
+            <div className="flex flex-wrap justify-end gap-2">
+              {canTakeAttendance && (
                 <Link
-                  href={`/ogrenciler?classId=${classRoom.id}`}
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
+                  href={`/siniflar/${classRoom.id}/yoklama`}
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
                 >
-                  Tüm Öğrenciler
+                  Yoklama Al
                 </Link>
+              )}
 
-                <Link
-                  href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-                  className="rounded-xl bg-red-50 px-5 py-3 text-center font-semibold text-red-700 transition hover:bg-red-100"
-                >
-                  Açık Aidatlar
-                </Link>
-              </>
-            )}
-          </div>
-        </header>
+              {!isTeacher && (
+                <>
+                  <Link
+                    href={`/ogrenciler?classId=${classRoom.id}`}
+                    className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                  >
+                    Tüm Öğrenciler
+                  </Link>
+
+                  <Link
+                    href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
+                    className="inline-flex h-11 items-center justify-center rounded-xl bg-red-50 px-4 text-sm font-bold text-red-700 transition hover:bg-red-100"
+                  >
+                    Açık Aidatlar
+                  </Link>
+                </>
+              )}
+            </div>
+          }
+        />
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
@@ -392,101 +447,25 @@ export default async function ClassDetailPage({
           </div>
         )}
 
-        {canSeeFinance ? (
-          <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Aktif Öğrenci
-              </p>
+        <section
+          className={`mb-8 grid gap-5 sm:grid-cols-2 ${
+            canSeeFinance ? "xl:grid-cols-4" : "xl:grid-cols-2"
+          }`}
+        >
+          {summaryCards.map((card) => (
+            <StatCard
+              key={card.title}
+              title={card.title}
+              value={card.value}
+              description={card.description}
+              tone={card.tone}
+            />
+          ))}
+        </section>
 
-              <p className="mt-3 text-3xl font-bold">{studentRows.length}</p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Bu sınıfa kayıtlı öğrenciler
-              </p>
-            </article>
-
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                {formatMonthLabel(currentMonth)} Beklenen
-              </p>
-
-              <p className="mt-3 text-3xl font-bold text-blue-700">
-                {formatEuro(totalExpectedAmount)}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Öğrencilerin aylık aidat toplamı
-              </p>
-            </article>
-
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Bu Ay Tahsil Edilen
-              </p>
-
-              <p className="mt-3 text-3xl font-bold text-green-700">
-                {formatEuro(totalPaidAmount)}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Aidatı tamamlanan öğrenci: {paidStudentCount}
-              </p>
-            </article>
-
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Açık Aidat
-              </p>
-
-              <p className="mt-3 text-3xl font-bold text-red-700">
-                {formatEuro(totalOutstandingAmount)}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Açık veya kısmi ödeme: {openStudentCount}
-              </p>
-            </article>
-          </section>
-        ) : (
-          <section className="mb-8 grid gap-5 sm:grid-cols-2">
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Aktif Öğrenci
-              </p>
-
-              <p className="mt-3 text-3xl font-bold">{studentRows.length}</p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Bu sınıfa kayıtlı öğrenciler
-              </p>
-            </article>
-
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Yoklama İşlemi
-              </p>
-
-              <p className="mt-3 text-xl font-bold text-violet-700">
-                Hazır
-              </p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Bu sınıf için yoklama alabilir ve güncelleyebilirsin.
-              </p>
-            </article>
-          </section>
-        )}
-
-        <section className="mb-8 grid gap-5 lg:grid-cols-2">
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-violet-600">
-              SINIF PROGRAMI
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">Ders Bilgileri</h2>
-
-            <div className="mt-5 space-y-4">
+        <section className="mb-8 grid gap-6 lg:grid-cols-2">
+          <SectionCard eyebrow="SINIF PROGRAMI" title="Ders Bilgileri">
+            <div className="space-y-4">
               <div>
                 <p className="text-sm text-slate-500">Ders Zamanı</p>
 
@@ -496,43 +475,41 @@ export default async function ClassDetailPage({
                 </p>
               </div>
 
-              {classRoom.room && (
-                <div>
-                  <p className="text-sm text-slate-500">Derslik</p>
+              <div>
+                <p className="text-sm text-slate-500">Akademik Yıl</p>
 
-                  <p className="mt-1 font-bold">{classRoom.room}</p>
-                </div>
-              )}
+                <p className="mt-1 font-bold">{classRoom.academic_year}</p>
+              </div>
+
+              <div>
+                <p className="text-sm text-slate-500">Derslik</p>
+
+                <p className="mt-1 font-bold">
+                  {classRoom.room ?? "Belirtilmemiş"}
+                </p>
+              </div>
 
               {classRoom.notes && (
                 <div>
                   <p className="text-sm text-slate-500">Not</p>
 
-                  <p className="mt-1 whitespace-pre-wrap text-slate-700">
+                  <p className="mt-1 whitespace-pre-wrap leading-7 text-slate-700">
                     {classRoom.notes}
                   </p>
                 </div>
               )}
             </div>
-          </article>
+          </SectionCard>
 
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-emerald-600">
-              ÖĞRETMENLER
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">Görev Dağılımı</h2>
-
-            <div className="mt-5 space-y-5">
+          <SectionCard eyebrow="ÖĞRETMENLER" title="Görev Dağılımı">
+            <div className="space-y-5">
               <div>
                 <p className="text-sm text-slate-500">
                   Sorumlu / Temel Dini Bilgiler
                 </p>
 
                 <p className="mt-1 font-bold">
-                  {responsibleTeachers.length > 0
-                    ? responsibleTeachers.join(", ")
-                    : "Henüz atanmamış"}
+                  {formatTeacherList(responsibleTeachers)}
                 </p>
               </div>
 
@@ -540,34 +517,34 @@ export default async function ClassDetailPage({
                 <p className="text-sm text-slate-500">Kur’an Öğretmeni</p>
 
                 <p className="mt-1 font-bold">
-                  {quranTeachers.length > 0
-                    ? quranTeachers.join(", ")
-                    : "Henüz atanmamış"}
+                  {formatTeacherList(quranTeachers)}
                 </p>
               </div>
             </div>
-          </article>
+          </SectionCard>
         </section>
 
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-6">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              ÖĞRENCİ LİSTESİ
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">
-              {classRoom.name} Öğrencileri
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              {isTeacher
-                ? "Sınıfta kayıtlı öğrenciler. Öğrenci finans ve veli bilgileri öğretmen ekranında gösterilmez."
-                : `${formatMonthLabel(
-                    currentMonth
-                  )} aidat durumuyla birlikte gösterilir.`}
-            </p>
-          </div>
-
+        <SectionCard
+          eyebrow="ÖĞRENCİ LİSTESİ"
+          title={`${classRoom.name} Öğrencileri`}
+          description={
+            isTeacher
+              ? "Sınıfta kayıtlı öğrenciler. Öğrenci finans ve veli bilgileri öğretmen ekranında gösterilmez."
+              : `${formatMonthLabel(
+                  currentMonth
+                )} aidat durumuyla birlikte gösterilir.`
+          }
+          actions={
+            canTakeAttendance ? (
+              <Link
+                href={`/siniflar/${classRoom.id}/yoklama`}
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
+              >
+                Yoklama Al
+              </Link>
+            ) : null
+          }
+        >
           <div className="overflow-x-auto">
             {isTeacher ? (
               <table className="w-full min-w-[650px] border-collapse text-left">
@@ -584,7 +561,7 @@ export default async function ClassDetailPage({
                     studentRows.map((row, index) => (
                       <tr
                         key={row.student.id}
-                        className="border-b border-slate-100 last:border-0"
+                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                       >
                         <td className="py-4 text-slate-500">{index + 1}</td>
 
@@ -604,11 +581,11 @@ export default async function ClassDetailPage({
                     ))
                   ) : (
                     <tr>
-                      <td
-                        colSpan={3}
-                        className="py-10 text-center text-slate-500"
-                      >
-                        Bu sınıfa henüz öğrenci atanmamış.
+                      <td colSpan={3} className="py-8">
+                        <EmptyState
+                          title="Öğrenci bulunamadı"
+                          description="Bu sınıfa henüz aktif öğrenci atanmamış."
+                        />
                       </td>
                     </tr>
                   )}
@@ -633,10 +610,15 @@ export default async function ClassDetailPage({
                     studentRows.map((row) => (
                       <tr
                         key={row.student.id}
-                        className="border-b border-slate-100 last:border-0"
+                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                       >
                         <td className="py-4 font-semibold">
-                          {row.student.first_name} {row.student.last_name}
+                          <Link
+                            href={`/ogrenciler/${row.student.id}`}
+                            className="text-slate-900 transition hover:text-blue-600 hover:underline"
+                          >
+                            {row.student.first_name} {row.student.last_name}
+                          </Link>
                         </td>
 
                         <td className="py-4 text-slate-600">
@@ -677,11 +659,19 @@ export default async function ClassDetailPage({
                     ))
                   ) : (
                     <tr>
-                      <td
-                        colSpan={7}
-                        className="py-10 text-center text-slate-500"
-                      >
-                        Bu sınıfa henüz öğrenci atanmamış.
+                      <td colSpan={7} className="py-8">
+                        <EmptyState
+                          title="Öğrenci bulunamadı"
+                          description="Bu sınıfa henüz aktif öğrenci atanmamış."
+                          action={
+                            <Link
+                              href={`/ogrenciler?classId=${classRoom.id}`}
+                              className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                            >
+                              Öğrenci Listesine Git
+                            </Link>
+                          }
+                        />
                       </td>
                     </tr>
                   )}
@@ -689,7 +679,7 @@ export default async function ClassDetailPage({
               </table>
             )}
           </div>
-        </section>
+        </SectionCard>
       </div>
     </main>
   );
