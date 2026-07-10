@@ -29,16 +29,34 @@ export default function SignOutButton({
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleSignOut}
-      disabled={isLoading}
-      className={
-        className ||
-        "rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
-      }
+   <button
+  type="button"
+  onClick={handleSignOut}
+  disabled={isLoading}
+  className={
+    className ||
+    "group inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 px-3 pr-4 text-sm font-black text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-rose-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+  }
+>
+  <span className="grid h-8 w-8 place-items-center rounded-xl bg-white/15 transition group-hover:bg-white/25">
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      className="h-5 w-5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     >
-      {isLoading ? "Çıkış yapılıyor..." : label}
-    </button>
+      <path d="M10 17l5-5-5-5" />
+      <path d="M15 12H3" />
+      <path d="M21 5v14a2 2 0 0 1-2 2h-6" />
+      <path d="M13 3h6a2 2 0 0 1 2 2" />
+    </svg>
+  </span>
+
+  <span>{isLoading ? "Çıkış yapılıyor..." : label}</span>
+</button>
   );
 }

@@ -64,6 +64,9 @@ type ClassDetailPageProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{
+    success?: string;
+  }>;
 };
 
 type StatCardTone =
@@ -138,9 +141,12 @@ function formatTeacherList(teachers: string[]) {
 
 export default async function ClassDetailPage({
   params,
+  searchParams,
 }: ClassDetailPageProps) {
   const { id } = await params;
   const currentUser = await requireClassViewAccess(id);
+  const { success } = await searchParams;
+const isAdmin = currentUser.role === "admin";
 
   const isTeacher = currentUser.role === "teacher";
   const canSeeFinance =
@@ -396,6 +402,7 @@ export default async function ClassDetailPage({
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+     
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow="SINIF DETAYI"
@@ -407,36 +414,53 @@ export default async function ClassDetailPage({
             5
           )}`}
           actions={
-            <div className="flex flex-wrap justify-end gap-2">
-              {canTakeAttendance && (
-                <Link
-                  href={`/siniflar/${classRoom.id}/yoklama`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
-                >
-                  Yoklama Al
-                </Link>
-              )}
+  <div className="flex flex-wrap justify-end gap-2">
+    {canTakeAttendance && (
+      <Link
+        href={`/siniflar/${classRoom.id}/yoklama`}
+        className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
+      >
+        Yoklama Al
+      </Link>
+    )}
 
-              {!isTeacher && (
-                <>
-                  <Link
-                    href={`/ogrenciler?classId=${classRoom.id}`}
-                    className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-                  >
-                    Tüm Öğrenciler
-                  </Link>
+    {isAdmin && (
+      <Link
+        href={`/siniflar/${classRoom.id}/ogretmen-ata`}
+        className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+      >
+        + Öğretmen Ata
+      </Link>
+    )}
 
-                  <Link
-                    href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-                    className="inline-flex h-11 items-center justify-center rounded-xl bg-red-50 px-4 text-sm font-bold text-red-700 transition hover:bg-red-100"
-                  >
-                    Açık Aidatlar
-                  </Link>
-                </>
-              )}
-            </div>
-          }
+    {!isTeacher && (
+      <>
+        <Link
+          href={`/ogrenciler?classId=${classRoom.id}`}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-sky-600 px-4 text-sm font-bold text-white transition hover:bg-sky-700"
+        >
+          Tüm Öğrenciler
+        </Link>
+
+        <Link
+          href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-red-50 px-4 text-sm font-bold text-red-700 transition hover:bg-red-100"
+        >
+          Açık Aidatlar
+        </Link>
+      </>
+    )}
+  </div>
+}
         />
+        {success === "teacher-assigned" && (
+  <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
+    <p className="font-bold">Öğretmen sınıfa başarıyla atandı.</p>
+    <p className="mt-1 text-sm">
+      Görev dağılımı bölümünde yeni atamayı görebilirsin.
+    </p>
+  </div>
+)}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">

@@ -340,9 +340,9 @@ export default function AppNavigation({ user }: AppNavigationProps) {
             </div>
 
             <SignOutButton
-              label="Çıkış"
-              className="rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
-            />
+  label="Çıkış"
+  className="group inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 px-3 pr-4 text-sm font-black text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-rose-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+/>
           </div>
         </div>
 

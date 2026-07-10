@@ -67,6 +67,11 @@ type SummaryCard = {
   description: string;
   tone: SummaryCardTone;
 };
+type ClassesPageProps = {
+  searchParams: Promise<{
+    success?: string;
+  }>;
+};
 
 const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
 
@@ -110,11 +115,15 @@ function createEmptyClassSummary(): ClassSummary {
   };
 }
 
-export default async function ClassesPage() {
+export default async function ClassesPage({
+  searchParams,
+}: ClassesPageProps) {
   const currentUser = await requireAnyRole("admin", "finance", "teacher");
+  const { success } = await searchParams;
 
   const isTeacher = currentUser.role === "teacher";
-  const currentMonth = getCurrentMonthStart();
+const isAdmin = currentUser.role === "admin";
+const currentMonth = getCurrentMonthStart();
 
   let assignedClassIds: string[] = [];
 
@@ -393,17 +402,36 @@ if (!isTeacher) {
       ? "Yalnızca görevli olduğun sınıfları ve yoklama işlemlerini takip edebilirsin."
       : "Sınıf, öğretmen, öğrenci sayısı ve aidat durumunu tek ekrandan takip et."
   }
-  actions={
-    !isTeacher ? (
+ actions={
+  !isTeacher ? (
+    <div className="flex flex-wrap justify-end gap-2">
+      {isAdmin && (
+        <Link
+          href="/siniflar/yeni"
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
+        >
+          + Yeni Sınıf Ekle
+        </Link>
+      )}
+
       <Link
         href="/ogrenciler"
-        className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700"
+        className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
       >
         Öğrenci Listesine Git
       </Link>
-    ) : null
-  }
+    </div>
+  ) : null
+}
 />
+{success === "class-created" && (
+  <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
+    <p className="font-bold">Sınıf başarıyla oluşturuldu.</p>
+    <p className="mt-1 text-sm">
+      Şimdi sınıf detayından öğretmen ataması yapabilirsin.
+    </p>
+  </div>
+)}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">

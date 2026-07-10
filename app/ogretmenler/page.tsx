@@ -99,6 +99,8 @@ function formatDate(dateValue: string | null) {
 
 function getSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
+    "teacher-created":
+      "Öğretmen başarıyla oluşturuldu. Şimdi sınıf detayından görev ataması yapabilirsin.",
     "teacher-deactivated":
       "Öğretmen pasife alındı. Aktif sınıf görevleri ve sistem erişimi kapatıldı.",
     "teacher-restored":
@@ -309,23 +311,30 @@ export default async function TeachersPage({
           eyebrow="ÖĞRETMEN YÖNETİMİ"
           title="Öğretmenler"
           description="Öğretmenlerin sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan takip et."
-          actions={
-            <div className="flex flex-wrap justify-end gap-2">
-              <Link
-                href="/siniflar"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-              >
-                Sınıflara Git
-              </Link>
+         actions={
+  <div className="flex flex-wrap justify-end gap-2">
+    <Link
+      href="/ogretmenler/yeni"
+      className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+    >
+      + Yeni Öğretmen Ekle
+    </Link>
 
-              <Link
-                href="/ogrenciler"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
-              >
-                Öğrenci Listesine Git
-              </Link>
-            </div>
-          }
+    <Link
+      href="/siniflar"
+      className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+    >
+      Sınıflara Git
+    </Link>
+
+    <Link
+      href="/ogrenciler"
+      className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
+    >
+      Öğrenci Listesine Git
+    </Link>
+  </div>
+}
         />
 
         {successMessage && (
