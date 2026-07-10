@@ -52,7 +52,9 @@ function periodLabel(period: AssociationMember["membership_fee_period"]) {
 function getSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "member-created": "Yeni üye başarıyla kaydedildi.",
-    "member-deleted": "Üye kaydı silindi.",
+    "member-deleted": "Üye kaydı tamamen silindi.",
+    "member-archived":
+      "Üye arşive alındı. Finansal geçmişi korundu ve aktif listeden çıkarıldı.",
   };
 
   return success ? messages[success] : null;
@@ -60,7 +62,9 @@ function getSuccessMessage(success?: string) {
 
 function getErrorMessage(error?: string) {
   const messages: Record<string, string> = {
-    "member-not-found": "Silinecek üye kaydı bulunamadı.",
+    "member-not-found": "Üye kaydı bulunamadı.",
+    "member-delete-failed": "Üye silinemedi. Lütfen tekrar dene.",
+    "member-archive-failed": "Üye arşive alınamadı. Lütfen tekrar dene.",
   };
 
   return error
@@ -104,7 +108,7 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
+     <div className="mx-auto max-w-[1500px]">
        <PageHeader
   eyebrow="ÜYELİK YÖNETİMİ"
   title="Dernek Üyeleri"
@@ -247,11 +251,11 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
     </Link>
 
     <Link
-      href={`/uyeler/${member.id}/sil`}
-      className="text-sm font-bold text-red-700 hover:underline"
-    >
-      Sil
-    </Link>
+  href={`/uyeler/${member.id}/sil`}
+  className="text-sm font-bold text-rose-700 hover:underline"
+>
+  Sil / Kontrol Et
+</Link>
   </div>
 </td>
                     </tr>

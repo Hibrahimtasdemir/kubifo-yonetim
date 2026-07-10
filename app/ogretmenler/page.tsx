@@ -105,6 +105,8 @@ function getSuccessMessage(success?: string) {
       "Öğretmen pasife alındı. Aktif sınıf görevleri ve sistem erişimi kapatıldı.",
     "teacher-restored":
       "Öğretmen yeniden aktif hâle getirildi. Sınıf görevi ve kullanıcı erişimi ayrıca tanımlanmalıdır.",
+    "teacher-deleted":
+      "Öğretmen tamamen silindi.",
   };
 
   return success ? messages[success] : null;
@@ -472,6 +474,12 @@ export default async function TeachersPage({
                     >
                       Öğretmeni Pasife Al
                     </Link>
+                    <Link
+  href={`/ogretmenler/${teacher.id}/sil`}
+  className="inline-flex h-11 items-center justify-center rounded-xl bg-rose-700 px-4 text-center text-sm font-bold text-white transition hover:bg-rose-800"
+>
+  Sil / Kontrol Et
+</Link>
                   </div>
                 </article>
               ))}
