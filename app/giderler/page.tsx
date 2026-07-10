@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 type Expense = {
   id: string;
@@ -139,75 +143,77 @@ export default async function ExpensesPage({
       0
     )
   );
+    const expenseSummaryCards = [
+    {
+      title: "TOPLAM GİDER",
+      value: formatEuro(totalExpense),
+      description: `${formatMonth(selectedMonth)} dönemi, iptal edilmemiş giderler`,
+      tone: "red",
+    },
+    {
+      title: "GİDER KAYDI",
+      value: postedExpenses.length.toString(),
+      description: "Seçilen ayda kaydedilen geçerli gider adedi",
+      tone: "slate",
+    },
+  ] as const;
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Ana sayfaya dön
-            </Link>
+      <div className="mx-auto max-w-[1500px]">
+       <PageHeader
+  eyebrow="FİNANS YÖNETİMİ"
+  title="Gider Yönetimi"
+  description="Dernek giderlerini kategori, ödeme yöntemi ve belge bilgileri ile takip et."
+  actions={
+  <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[minmax(260px,1fr)_minmax(220px,0.8fr)] sm:items-stretch">
+    <form
+      method="get"
+      className="flex min-w-[260px] flex-col justify-between rounded-2xl border border-red-100 bg-red-50 p-4"
+    >
+      <label
+        htmlFor="month"
+        className="block text-xs font-black tracking-widest text-red-700"
+      >
+        GİDER DÖNEMİ
+      </label>
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-red-700">
-              FİNANS YÖNETİMİ
-            </p>
+      <div className="mt-3 flex gap-2">
+        <input
+          id="month"
+          name="month"
+          type="month"
+          defaultValue={selectedMonth}
+          className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
+        />
 
-            <h1 className="mt-2 text-3xl font-bold">Gider Yönetimi</h1>
+        <button
+          type="submit"
+          className="h-11 rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+        >
+          Göster
+        </button>
+      </div>
+    </form>
 
-            <p className="mt-2 max-w-3xl text-slate-500">
-              Dernek giderlerini kategori, ödeme yöntemi ve belge bilgileri
-              ile takip et.
-            </p>
-          </div>
+    <div className="flex min-w-[220px] flex-col justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+      <Link
+        href="/giderler/kategoriler"
+        className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-white px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-50"
+      >
+        Kategoriler
+      </Link>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-            <form method="get" className="rounded-2xl bg-[#fff4f3] p-4">
-              <label
-                htmlFor="month"
-                className="block text-xs font-bold tracking-widest text-red-700"
-              >
-                GİDER DÖNEMİ
-              </label>
-
-              <div className="mt-2 flex gap-2">
-                <input
-                  id="month"
-                  name="month"
-                  type="month"
-                  defaultValue={selectedMonth}
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-red-500"
-                />
-
-                <button
-                  type="submit"
-                  className="rounded-xl bg-[#264253] px-4 py-2 font-bold text-white transition hover:bg-[#1b3140]"
-                >
-                  Göster
-                </button>
-              </div>
-            </form>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/giderler/kategoriler"
-                className="rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center font-bold text-violet-700 transition hover:bg-violet-100"
-              >
-                Kategoriler
-              </Link>
-
-              <Link
-                href="/giderler/yeni"
-                className="rounded-xl bg-red-600 px-5 py-3 text-center font-bold text-white transition hover:bg-red-700"
-              >
-                + Yeni Gider Ekle
-              </Link>
-            </div>
-          </div>
-        </header>
+      <Link
+        href="/giderler/yeni"
+        className="inline-flex h-11 items-center justify-center rounded-xl bg-red-600 px-4 text-sm font-bold text-white transition hover:bg-red-700"
+      >
+        + Yeni Gider Ekle
+      </Link>
+    </div>
+  </div>
+}
+/>
 
         {success === "expense-created" && (
           <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
@@ -234,54 +240,24 @@ export default async function ExpensesPage({
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 md:grid-cols-2">
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
-            <div className="flex items-center justify-between">
-              <p className="text-sm font-bold tracking-widest text-slate-500">
-                TOPLAM GİDER
-              </p>
+       <section className="mb-8 grid gap-5 md:grid-cols-2">
+  {expenseSummaryCards.map((card) => (
+    <StatCard
+      key={card.title}
+      title={card.title}
+      value={card.value}
+      description={card.description}
+      tone={card.tone}
+    />
+  ))}
+</section>
 
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-red-100 text-lg font-black text-red-700">
-                €
-              </span>
-            </div>
-
-            <p className="mt-3 text-4xl font-black text-red-700">
-              {formatEuro(totalExpense)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-500">
-              {formatMonth(selectedMonth)} dönemi, iptal edilmemiş giderler
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              GİDER KAYDI
-            </p>
-
-            <p className="mt-3 text-4xl font-black text-slate-900">
-              {postedExpenses.length}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Seçilen ayda kaydedilen geçerli gider adedi
-            </p>
-          </article>
-        </section>
-
-        <section className="rounded-3xl bg-white p-6 shadow-sm">
-          <div className="border-b border-slate-200 pb-6">
-            <p className="text-sm font-bold tracking-widest text-red-700">
-              GİDER LİSTESİ
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">
-              {formatMonth(selectedMonth)} Giderleri
-            </h2>
-          </div>
-
-          {expenses.length > 0 ? (
+        <SectionCard
+  eyebrow="GİDER LİSTESİ"
+  title={`${formatMonth(selectedMonth)} Giderleri`}
+  description="Seçilen döneme ait geçerli ve iptal edilmiş gider kayıtları."
+>
+  {expenses.length > 0 ? (
             <div className="mt-6 overflow-x-auto">
               <table className="min-w-[1260px] w-full text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
@@ -302,7 +278,7 @@ export default async function ExpensesPage({
                   {expenses.map((expense) => (
                     <tr
                       key={expense.id}
-                      className="border-b border-slate-100 last:border-0"
+                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                     >
                       <td className="px-4 py-4 text-slate-700">
                         {formatDate(expense.expense_date)}
@@ -379,11 +355,24 @@ export default async function ExpensesPage({
               </table>
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-              Bu ay için henüz gider kaydı bulunmuyor.
-            </div>
+            <div className="mt-6">
+  <EmptyState
+    title="Gider kaydı bulunamadı"
+    description={`${formatMonth(
+      selectedMonth
+    )} dönemi için henüz gider kaydı bulunmuyor. İlk gider kaydını oluşturarak başlayabilirsin.`}
+    action={
+      <Link
+        href="/giderler/yeni"
+        className="inline-flex rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
+      >
+        + Yeni Gider Ekle
+      </Link>
+    }
+  />
+</div>
           )}
-        </section>
+        </SectionCard>
       </div>
     </main>
   );

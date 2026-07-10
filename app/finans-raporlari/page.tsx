@@ -2,6 +2,10 @@ import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PaymentReminderButton from "@/components/PaymentReminderButton";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 type Student = {
   id: string;
@@ -604,66 +608,124 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
 
       return first.categoryName.localeCompare(second.categoryName, "tr");
     });
+    
+  const financeSummaryCards = [
+    {
+      title: "TOPLAM GELİR",
+      value: formatEuro(totalIncome),
+      description: "Bu ay ödeme tarihiyle kaydedilmiş tüm gelirler",
+      tone: "emerald",
+    },
+    {
+      title: "TOPLAM GİDER",
+      value: formatEuro(totalExpense),
+      description: "İptal edilmemiş gider kayıtları",
+      tone: "red",
+    },
+    {
+      title: "NET DURUM",
+      value: formatEuro(netBalance),
+      description: "Gelir − gider",
+      tone: netBalance >= 0 ? "brand" : "amber",
+    },
+  ] as const;
 
+  const aidatSummaryCards = [
+    {
+      title: "BEKLENEN AİDAT",
+      value: formatEuro(expectedTotal),
+      description: `${formatMonth(selectedMonth)} dönemi`,
+      tone: "slate",
+    },
+    {
+      title: "TAHSİL EDİLEN AİDAT",
+      value: formatEuro(receivedCourseFeeTotal),
+      description: "Aidat ayına göre tahsil edilen kurs ücretleri",
+      tone: "emerald",
+    },
+    {
+      title: "AÇIK KALAN TUTAR",
+      value: formatEuro(openBalanceTotal),
+      description: "Eksik veya yapılmamış aidatlar",
+      tone: "red",
+    },
+    {
+      title: "DİĞER GELİRLER",
+      value: formatEuro(otherIncomeTotal),
+      description: "Üyelik, bağış ve diğer gelirler",
+      tone: "violet",
+    },
+  ] as const;
+
+  const paymentStatusCards = [
+    {
+      title: "TAM ÖDEME",
+      value: fullyPaidCount.toString(),
+      description: "Aidatı tamamen ödenen öğrenci",
+      tone: "emerald",
+    },
+    {
+      title: "KISMİ ÖDEME",
+      value: partialPaymentCount.toString(),
+      description: "Eksik ödeme bulunan öğrenci",
+      tone: "amber",
+    },
+    {
+      title: "ÖDEME YOK",
+      value: unpaidCount.toString(),
+      description: "Henüz aidat ödemesi olmayan öğrenci",
+      tone: "red",
+    },
+  ] as const;
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Ana sayfaya dön
-            </Link>
+      <div className="mx-auto max-w-[1500px]">
+        <PageHeader
+  eyebrow="FİNANS YÖNETİMİ"
+  title="Aidat Takibi ve Finans Raporu"
+  description="Seçilen ay için aidat, gelir, gider ve net finans durumunu takip et."
+  actions={
+    <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[minmax(260px,1fr)_minmax(180px,0.7fr)] sm:items-stretch">
+      <form
+        method="get"
+        className="flex min-w-[260px] flex-col justify-between rounded-2xl border border-[#264253]/10 bg-[#edf4f7] p-4"
+      >
+        <label
+          htmlFor="month"
+          className="block text-xs font-black tracking-widest text-[#264253]"
+        >
+          RAPOR DÖNEMİ
+        </label>
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-              FİNANS YÖNETİMİ
-            </p>
+        <div className="mt-3 flex gap-2">
+          <input
+            id="month"
+            name="month"
+            type="month"
+            defaultValue={selectedMonth}
+            className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
+          />
 
-            <h1 className="mt-2 text-3xl font-bold">
-              Aidat Takibi ve Finans Raporu
-            </h1>
+          <button
+            type="submit"
+            className="h-11 rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+          >
+            Göster
+          </button>
+        </div>
+      </form>
 
-            <p className="mt-2 max-w-3xl text-slate-500">
-              Seçilen ay için aidat, gelir, gider ve net finans durumunu takip
-              et.
-            </p>
-          </div>
-
-          <form method="get" className="rounded-2xl bg-[#edf4f7] p-4">
-            <label
-              htmlFor="month"
-              className="block text-xs font-bold tracking-widest text-[#264253]"
-            >
-              RAPOR DÖNEMİ
-            </label>
-
-            <div className="mt-2 flex flex-wrap gap-2">
-              <input
-                id="month"
-                name="month"
-                type="month"
-                defaultValue={selectedMonth}
-                className="rounded-xl border border-slate-200 bg-white px-3 py-2 outline-none focus:border-[#264253]"
-              />
-
-              <button
-                type="submit"
-                className="rounded-xl bg-[#264253] px-4 py-2 font-bold text-white transition hover:bg-[#1b3140]"
-              >
-                Göster
-              </button>
-
-              <Link
-                href={`/finans-raporlari/excel?month=${selectedMonth}`}
-                className="rounded-xl bg-emerald-600 px-4 py-2 font-bold text-white transition hover:bg-emerald-700"
-              >
-                Excel’e Aktar
-              </Link>
-            </div>
-          </form>
-        </header>
+      <div className="flex min-w-[180px] flex-col justify-center rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
+        <Link
+          href={`/finans-raporlari/excel?month=${selectedMonth}`}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+        >
+          Excel’e Aktar
+        </Link>
+      </div>
+    </div>
+  }
+/>
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
@@ -674,110 +736,48 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
           </div>
         )}
 
-        <section className="mb-8">
-          <div className="mb-4">
-            <p className="text-sm font-bold tracking-widest text-[#264253]">
-              DÖNEM FİNANS ÖZETİ
-            </p>
+        <SectionCard
+  className="mb-8"
+  eyebrow="DÖNEM FİNANS ÖZETİ"
+  title="Gelir, Gider ve Net Durum"
+  description="Ödeme ve gider tarihine göre gerçek para giriş-çıkış durumu."
+  actions={
+    <Link
+      href={`/giderler?month=${selectedMonth}`}
+      className="text-sm font-bold text-red-700 hover:underline"
+    >
+      Giderleri Aç →
+    </Link>
+  }
+>
+  <div className="grid gap-5 md:grid-cols-3">
+    {financeSummaryCards.map((card) => (
+      <StatCard
+        key={card.title}
+        title={card.title}
+        value={card.value}
+        description={card.description}
+        tone={card.tone}
+      />
+    ))}
+  </div>
+</SectionCard>
 
-            <p className="mt-1 text-sm text-slate-500">
-              Ödeme ve gider tarihine göre gerçek para giriş-çıkış durumu.
-            </p>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            <article className="rounded-2xl bg-emerald-50 p-6">
-              <p className="text-sm font-bold tracking-widest text-emerald-700">
-                TOPLAM GELİR
-              </p>
-
-              <p className="mt-3 text-4xl font-black text-emerald-800">
-                {formatEuro(totalIncome)}
-              </p>
-
-              <p className="mt-2 text-sm text-emerald-800">
-                Bu ay ödeme tarihiyle kaydedilmiş tüm gelirler
-              </p>
-            </article>
-
-            <article className="rounded-2xl bg-red-50 p-6">
-              <p className="text-sm font-bold tracking-widest text-red-700">
-                TOPLAM GİDER
-              </p>
-
-              <p className="mt-3 text-4xl font-black text-red-800">
-                {formatEuro(totalExpense)}
-              </p>
-
-              <p className="mt-2 text-sm text-red-800">
-                İptal edilmemiş gider kayıtları
-              </p>
-
-              <Link
-                href={`/giderler?month=${selectedMonth}`}
-                className="mt-4 inline-block text-sm font-bold text-red-700 hover:underline"
-              >
-                Giderleri Aç →
-              </Link>
-            </article>
-
-            <article
-              className={`rounded-2xl p-6 ${
-                netBalance >= 0 ? "bg-[#edf4f7]" : "bg-amber-50"
-              }`}
-            >
-              <p
-                className={`text-sm font-bold tracking-widest ${
-                  netBalance >= 0 ? "text-[#264253]" : "text-amber-700"
-                }`}
-              >
-                NET DURUM
-              </p>
-
-              <p
-                className={`mt-3 text-4xl font-black ${
-                  netBalance >= 0 ? "text-[#264253]" : "text-amber-800"
-                }`}
-              >
-                {formatEuro(netBalance)}
-              </p>
-
-              <p
-                className={`mt-2 text-sm ${
-                  netBalance >= 0 ? "text-[#264253]" : "text-amber-800"
-                }`}
-              >
-                Gelir − gider
-              </p>
-            </article>
-          </div>
-        </section>
-
-        <section className="mb-8 rounded-3xl bg-white p-6 shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-red-700">
-                GİDER DAĞILIMI
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold">
-                Gider Kategorilerine Göre Dağılım
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {formatMonth(selectedMonth)} dönemindeki geçerli giderler.
-              </p>
-            </div>
-
-            <Link
-              href={`/giderler?month=${selectedMonth}`}
-              className="text-sm font-bold text-red-700 hover:underline"
-            >
-              Tüm giderleri gör →
-            </Link>
-          </div>
-
-          {expenseCategoryRows.length > 0 ? (
+        <SectionCard
+  className="mb-8"
+  eyebrow="GİDER DAĞILIMI"
+  title="Gider Kategorilerine Göre Dağılım"
+  description={`${formatMonth(selectedMonth)} dönemindeki geçerli giderler.`}
+  actions={
+    <Link
+      href={`/giderler?month=${selectedMonth}`}
+      className="text-sm font-bold text-red-700 hover:underline"
+    >
+      Tüm giderleri gör →
+    </Link>
+  }
+>
+  {expenseCategoryRows.length > 0 ? (
             <div className="mt-6 overflow-x-auto">
               <table className="min-w-[700px] w-full text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
@@ -795,7 +795,7 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
                   {expenseCategoryRows.map((row) => (
                     <tr
                       key={row.categoryName}
-                      className="border-b border-slate-100 last:border-0"
+                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                     >
                       <td className="px-4 py-4 font-semibold">
                         {row.categoryName}
@@ -818,95 +818,49 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
               </table>
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-slate-500">
-              Bu dönem için geçerli gider kaydı bulunmuyor.
-            </div>
+            <div className="mt-6">
+  <EmptyState
+    title="Gider kaydı bulunamadı"
+    description="Bu dönem için geçerli gider kaydı bulunmuyor."
+    action={
+      <Link
+        href="/giderler/yeni"
+        className="inline-flex rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
+      >
+        + Yeni Gider Ekle
+      </Link>
+    }
+  />
+</div>
           )}
-        </section>
+        </SectionCard>
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Beklenen Aidat
-            </p>
-
-            <p className="mt-3 text-3xl font-bold">
-              {formatEuro(expectedTotal)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              {formatMonth(selectedMonth)} dönemi
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Tahsil Edilen Aidat
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-emerald-700">
-              {formatEuro(receivedCourseFeeTotal)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Aidat ayına göre tahsil edilen kurs ücretleri
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Açık Kalan Tutar
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-red-700">
-              {formatEuro(openBalanceTotal)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Eksik veya yapılmamış aidatlar
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Diğer Gelirler
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-violet-700">
-              {formatEuro(otherIncomeTotal)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-  Seçilen döneme ait üyelik, bağış ve diğer gelirler
-</p>
-          </article>
-        </section>
-        <section className="mb-8 rounded-3xl bg-white p-6 shadow-sm">
-          <div className="flex flex-col gap-3 border-b border-slate-200 pb-6 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-violet-700">
-                ÜYELİK / BAĞIŞ / DİĞER GELİRLER
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold">
-                {formatMonth(selectedMonth)} Dönemi Diğer Gelirleri
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                Üyelik aidatı ve bağışlarda dönem/ay bilgisi; diğer gelirlerde
-                ödeme tarihi dikkate alınır.
-              </p>
-            </div>
-
-            <Link
-              href={`/odemeler?paymentType=membership_fee&month=${selectedMonth}`}
-              className="text-sm font-bold text-violet-700 hover:underline"
-            >
-              Üyelik ödemelerini aç →
-            </Link>
-          </div>
-
-          {otherIncome.length > 0 ? (
+  {aidatSummaryCards.map((card) => (
+    <StatCard
+      key={card.title}
+      title={card.title}
+      value={card.value}
+      description={card.description}
+      tone={card.tone}
+    />
+  ))}
+</section>
+        <SectionCard
+  className="mb-8"
+  eyebrow="ÜYELİK / BAĞIŞ / DİĞER GELİRLER"
+  title={`${formatMonth(selectedMonth)} Dönemi Diğer Gelirleri`}
+  description="Üyelik aidatı ve bağışlarda dönem/ay bilgisi; diğer gelirlerde ödeme tarihi dikkate alınır."
+  actions={
+    <Link
+      href={`/odemeler?paymentType=membership_fee&month=${selectedMonth}`}
+      className="text-sm font-bold text-violet-700 hover:underline"
+    >
+      Üyelik ödemelerini aç →
+    </Link>
+  }
+>
+  {otherIncome.length > 0 ? (
             <div className="mt-6 overflow-x-auto">
               <table className="min-w-[1000px] w-full text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
@@ -932,7 +886,7 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
                     return (
                       <tr
                         key={payment.id}
-                        className="border-b border-slate-100 last:border-0"
+                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                       >
                         <td className="px-4 py-4 font-semibold text-slate-700">
                           {formatRelatedMonth(payment.for_month)}
@@ -985,50 +939,18 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
               Bu dönem için üyelik, bağış veya diğer gelir kaydı bulunmuyor.
             </div>
           )}
-        </section>
-        <section className="mb-8 grid gap-5 md:grid-cols-3">
-          <article className="rounded-2xl bg-emerald-50 p-5">
-            <p className="text-sm font-bold tracking-widest text-emerald-700">
-              TAM ÖDEME
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-emerald-800">
-              {fullyPaidCount}
-            </p>
-
-            <p className="mt-2 text-sm text-emerald-800">
-              Aidatı tamamen ödenen öğrenci
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-amber-50 p-5">
-            <p className="text-sm font-bold tracking-widest text-amber-700">
-              KISMİ ÖDEME
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-amber-800">
-              {partialPaymentCount}
-            </p>
-
-            <p className="mt-2 text-sm text-amber-800">
-              Eksik ödeme bulunan öğrenci
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-red-50 p-5">
-            <p className="text-sm font-bold tracking-widest text-red-700">
-              ÖDEME YOK
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-red-800">
-              {unpaidCount}
-            </p>
-
-            <p className="mt-2 text-sm text-red-800">
-              Henüz aidat ödemesi olmayan öğrenci
-            </p>
-          </article>
-        </section>
+        </SectionCard>
+       <section className="mb-8 grid gap-5 md:grid-cols-3">
+  {paymentStatusCards.map((card) => (
+    <StatCard
+      key={card.title}
+      title={card.title}
+      value={card.value}
+      description={card.description}
+      tone={card.tone}
+    />
+  ))}
+</section>
 
         <section className="mb-8 rounded-3xl border border-amber-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-4 border-b border-amber-100 pb-6 md:flex-row md:items-end md:justify-between">
@@ -1086,7 +1008,7 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
                   {openReportRows.map((row) => (
                     <tr
                       key={row.enrollmentId}
-                      className="border-b border-slate-100 last:border-0"
+                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                     >
                       <td className="px-4 py-4">
                         <p className="font-bold text-slate-900">
@@ -1194,15 +1116,20 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
               </table>
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-dashed border-emerald-300 bg-emerald-50 p-10 text-center">
-              <p className="text-lg font-bold text-emerald-800">
-                Bu dönem için açık aidat bulunmuyor.
-              </p>
-
-              <p className="mt-2 text-sm text-emerald-700">
-                Tüm öğrencilerin aidatları tamamen ödenmiş görünüyor.
-              </p>
-            </div>
+            <div className="mt-6">
+  <EmptyState
+    title="Diğer gelir bulunamadı"
+    description="Bu dönem için üyelik, bağış veya diğer gelir kaydı bulunmuyor."
+    action={
+      <Link
+        href="/odemeler/yeni"
+        className="inline-flex rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
+      >
+        + Gelir Ekle
+      </Link>
+    }
+  />
+</div>
           )}
         </section>
 
@@ -1256,7 +1183,7 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
                   {reportRows.map((row) => (
                     <tr
                       key={row.enrollmentId}
-                      className="border-b border-slate-100 last:border-0"
+                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                     >
                       <td className="px-4 py-4">
                         <p className="font-bold text-slate-900">

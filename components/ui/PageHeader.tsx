@@ -38,10 +38,10 @@ export default function PageHeader({
       </div>
 
       {actions && (
-        <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap md:justify-end">
-          {actions}
-        </div>
-      )}
+  <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center md:justify-end">
+    {actions}
+  </div>
+)}
     </header>
   );
 }

@@ -500,7 +500,7 @@ export default async function PaymentsPage({
     <div className="min-w-0">
       <label
         htmlFor="q"
-        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
         Makbuz veya kişi ara
       </label>
@@ -518,7 +518,7 @@ export default async function PaymentsPage({
     <div className="min-w-0">
       <label
         htmlFor="month"
-        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
         Ödeme ayı
       </label>
@@ -535,7 +535,7 @@ export default async function PaymentsPage({
     <div className="min-w-0">
       <label
         htmlFor="paymentType"
-        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
         Ödeme türü
       </label>
@@ -557,7 +557,7 @@ export default async function PaymentsPage({
     <div className="min-w-0">
       <label
         htmlFor="paymentMethod"
-        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
         Ödeme yöntemi
       </label>
@@ -577,7 +577,7 @@ export default async function PaymentsPage({
     <div className="min-w-0">
       <label
         htmlFor="paymentStatus"
-        className="mb-2 block text-xs font-black tracking-wide text-slate-600"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
         Durum
       </label>
