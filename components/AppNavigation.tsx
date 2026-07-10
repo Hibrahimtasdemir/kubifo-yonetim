@@ -265,9 +265,6 @@ export default function AppNavigation({ user }: AppNavigationProps) {
   const shouldHideNavigation = hiddenRoutes.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
-  useEffect(() => {
-    setOpenGroupTitle(null);
-  }, [pathname]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -358,6 +355,7 @@ export default function AppNavigation({ user }: AppNavigationProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  onClick={() => setOpenGroupTitle(null)}
                   className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
                     active
                       ? "bg-[#264253] text-white shadow-sm"

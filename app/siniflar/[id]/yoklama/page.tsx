@@ -2,6 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { saveClassAttendance } from "./actions";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 type ClassRoom = {
   id: string;
@@ -38,12 +42,26 @@ type ClassAttendancePageProps = {
   }>;
 };
 
-function getToday() {
-  return new Date().toISOString().slice(0, 10);
+function getTodayDate() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
 }
 
-function isValidDate(value: string | undefined) {
-  return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
+function isValidDate(value: string | undefined): value is string {
+  return (
+    typeof value === "string" &&
+    /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value)
+  );
 }
 
 function formatDate(dateValue: string) {
@@ -65,14 +83,30 @@ function statusLabel(status: AttendanceRecord["status"]) {
   return labels[status];
 }
 
+function statusClass(status: AttendanceRecord["status"]) {
+  const classes: Record<AttendanceRecord["status"], string> = {
+    present: "bg-green-100 text-green-700",
+    absent: "bg-red-100 text-red-700",
+    excused: "bg-amber-100 text-amber-700",
+    late: "bg-violet-100 text-violet-700",
+  };
+
+  return classes[status];
+}
+
 export default async function ClassAttendancePage({
   params,
   searchParams,
 }: ClassAttendancePageProps) {
   const { id } = await params;
-  const { date, success, error: formError } = await searchParams;
+  const searchParamsValue = await searchParams;
 
-  const selectedDate = isValidDate(date) ? date : getToday();
+  const selectedDate: string = isValidDate(searchParamsValue.date)
+    ? searchParamsValue.date
+    : getTodayDate();
+
+  const success = searchParamsValue.success;
+  const formError = searchParamsValue.error;
 
   const [
     classResponse,
@@ -139,9 +173,11 @@ export default async function ClassAttendancePage({
     attendanceRecords.map((record) => [record.student_id, record])
   );
 
-  const classStudents = enrollments
-    .map((enrollment) => studentById.get(enrollment.student_id))
-    .filter(Boolean) as Student[];
+  const classStudents = enrollments.flatMap((enrollment) => {
+    const student = studentById.get(enrollment.student_id);
+
+    return student ? [student] : [];
+  });
 
   const sortedStudents = [...classStudents].sort((first, second) =>
     `${first.last_name} ${first.first_name}`.localeCompare(
@@ -152,43 +188,45 @@ export default async function ClassAttendancePage({
 
   const savedAttendanceCount = attendanceRecords.length;
 
+  const presentCount = attendanceRecords.filter(
+    (record) => record.status === "present"
+  ).length;
+
+  const absentCount = attendanceRecords.filter(
+    (record) => record.status === "absent"
+  ).length;
+
+  const excusedOrLateCount = attendanceRecords.filter(
+    (record) => record.status === "excused" || record.status === "late"
+  ).length;
+
+  const missingRecordCount = Math.max(
+    sortedStudents.length - savedAttendanceCount,
+    0
+  );
+
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-6xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href={`/siniflar/${classRoom.id}`}
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Sınıf detayına dön
-            </Link>
+      <div className="mx-auto max-w-[1200px]">
+        <PageHeader
+          eyebrow="YOKLAMA YÖNETİMİ"
+          title={classRoom.name}
+          description={`${classRoom.meeting_day} · ${classRoom.start_time.slice(
+            0,
+            5
+          )}–${classRoom.end_time.slice(0, 5)} sınıf yoklaması.`}
+          actions={
+            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-violet-900">
+              <p className="text-xs font-black tracking-widest">
+                YOKLAMA TARİHİ
+              </p>
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-              YOKLAMA YÖNETİMİ
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">
-              {classRoom.name}
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              {classRoom.meeting_day} ·{" "}
-              {classRoom.start_time.slice(0, 5)}–
-              {classRoom.end_time.slice(0, 5)}
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-violet-50 p-4 text-violet-900">
-            <p className="text-xs font-bold tracking-widest">
-              YOKLAMA TARİHİ
-            </p>
-
-            <p className="mt-1 text-lg font-bold">
-              {formatDate(selectedDate)}
-            </p>
-          </div>
-        </header>
+              <p className="mt-1 text-lg font-black">
+                {formatDate(selectedDate)}
+              </p>
+            </div>
+          }
+        />
 
         {success === "1" && (
           <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
@@ -220,150 +258,178 @@ export default async function ClassAttendancePage({
           </div>
         )}
 
-        <form
-          action={saveClassAttendance}
-          className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
-        >
+        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="SINIF ÖĞRENCİSİ"
+            value={sortedStudents.length.toString()}
+            description="Bu sınıfa aktif olarak atanmış öğrenciler"
+            tone="brand"
+          />
+
+          <StatCard
+            title="KAYITLI YOKLAMA"
+            value={savedAttendanceCount.toString()}
+            description={`${formatDate(selectedDate)} için kaydedilen kayıt`}
+            tone={missingRecordCount > 0 ? "amber" : "emerald"}
+          />
+
+          <StatCard
+            title="GELEN / GELMEYEN"
+            value={`${presentCount} / ${absentCount}`}
+            description="Geldi ve gelmedi olarak işaretlenen öğrenciler"
+            tone={absentCount > 0 ? "red" : "emerald"}
+          />
+
+          <StatCard
+            title="İZİNLİ / GEÇ"
+            value={excusedOrLateCount.toString()}
+            description="İzinli veya geç geldi olarak işaretlenenler"
+            tone={excusedOrLateCount > 0 ? "violet" : "slate"}
+          />
+        </section>
+
+        <form action={saveClassAttendance}>
           <input type="hidden" name="classId" value={classRoom.id} />
 
-          <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-blue-600">
-                SINIF YOKLAMASI
-              </p>
+          <SectionCard
+            eyebrow="SINIF YOKLAMASI"
+            title="Öğrenci Katılım Durumu"
+            description="Varsayılan olarak tüm öğrenciler “Geldi” seçilidir. Sadece farklı durumu olan öğrencileri değiştirmen yeterli."
+            actions={
+              <div className="w-full min-w-[220px]">
+                <label
+                  htmlFor="attendanceDate"
+                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                >
+                  Yoklama tarihi
+                </label>
 
-              <h2 className="mt-2 text-2xl font-bold">
-                Öğrenci Katılım Durumu
-              </h2>
+                <input
+                  id="attendanceDate"
+                  name="attendanceDate"
+                  type="date"
+                  defaultValue={selectedDate}
+                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                />
+              </div>
+            }
+          >
+            {sortedStudents.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[900px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-sm text-slate-500">
+                      <th className="pb-3 font-semibold">Öğrenci</th>
+                      <th className="pb-3 font-semibold">Durum</th>
+                      <th className="pb-3 font-semibold">Not</th>
+                    </tr>
+                  </thead>
 
-              <p className="mt-2 text-sm text-slate-500">
-                Varsayılan olarak tüm öğrenciler “Geldi” seçilidir. Sadece
-                farklı durumu olan öğrencileri değiştirmen yeterli.
-              </p>
-            </div>
+                  <tbody>
+                    {sortedStudents.map((student, index) => {
+                      const previousAttendance = attendanceByStudentId.get(
+                        student.id
+                      );
 
-            <div className="w-full max-w-xs">
-              <label
-                htmlFor="attendanceDate"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Yoklama Tarihi
-              </label>
+                      const status =
+                        previousAttendance?.status ?? "present";
 
-              <input
-                id="attendanceDate"
-                name="attendanceDate"
-                type="date"
-                defaultValue={selectedDate}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
+                      return (
+                        <tr
+                          key={student.id}
+                          className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                        >
+                          <td className="py-4">
+                            <span className="mr-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
+                              {index + 1}
+                            </span>
+
+                            <Link
+                              href={`/ogrenciler/${student.id}`}
+                              className="font-semibold text-slate-900 transition hover:text-blue-600 hover:underline"
+                            >
+                              {student.first_name} {student.last_name}
+                            </Link>
+                          </td>
+
+                          <td className="py-4">
+                            <select
+                              name={`status_${student.id}`}
+                              defaultValue={status}
+                              className={`min-w-36 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100 ${statusClass(
+                                status
+                              )}`}
+                            >
+                              <option value="present">
+                                {statusLabel("present")}
+                              </option>
+                              <option value="absent">
+                                {statusLabel("absent")}
+                              </option>
+                              <option value="excused">
+                                {statusLabel("excused")}
+                              </option>
+                              <option value="late">
+                                {statusLabel("late")}
+                              </option>
+                            </select>
+                          </td>
+
+                          <td className="py-4">
+                            <input
+                              name={`note_${student.id}`}
+                              type="text"
+                              defaultValue={previousAttendance?.note ?? ""}
+                              placeholder="Örn. Veli önceden haber verdi"
+                              className="w-full min-w-72 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <EmptyState
+                title="Öğrenci bulunamadı"
+                description="Bu sınıfa henüz aktif öğrenci atanmadığı için yoklama alınamaz."
+                action={
+                  <Link
+                    href={`/siniflar/${classRoom.id}`}
+                    className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                  >
+                    Sınıf Detayına Dön
+                  </Link>
+                }
               />
+            )}
+
+            <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-slate-500">
+                {savedAttendanceCount > 0
+                  ? `${savedAttendanceCount} öğrencinin bu tarih için daha önce kaydedilmiş yoklaması var.`
+                  : "Bu tarih için henüz yoklama kaydı yok."}
+              </p>
+
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Link
+                  href={`/siniflar/${classRoom.id}`}
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                >
+                  Vazgeç
+                </Link>
+
+                <button
+                  type="submit"
+                  disabled={sortedStudents.length === 0}
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                >
+                  Yoklamayı Kaydet
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[900px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="pb-3 font-semibold">Öğrenci</th>
-                  <th className="pb-3 font-semibold">Durum</th>
-                  <th className="pb-3 font-semibold">Not</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {sortedStudents.length > 0 ? (
-                  sortedStudents.map((student, index) => {
-                    const previousAttendance = attendanceByStudentId.get(
-                      student.id
-                    );
-
-                    const status = previousAttendance?.status ?? "present";
-
-                    return (
-                      <tr
-                        key={student.id}
-                        className="border-b border-slate-100 last:border-0"
-                      >
-                        <td className="py-4">
-                          <span className="mr-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
-                            {index + 1}
-                          </span>
-
-                          <span className="font-semibold">
-                            {student.first_name} {student.last_name}
-                          </span>
-                        </td>
-
-                        <td className="py-4">
-                          <select
-                            name={`status_${student.id}`}
-                            defaultValue={status}
-                            className="min-w-36 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold outline-none focus:border-violet-500"
-                          >
-                            <option value="present">
-                              {statusLabel("present")}
-                            </option>
-                            <option value="absent">
-                              {statusLabel("absent")}
-                            </option>
-                            <option value="excused">
-                              {statusLabel("excused")}
-                            </option>
-                            <option value="late">
-                              {statusLabel("late")}
-                            </option>
-                          </select>
-                        </td>
-
-                        <td className="py-4">
-                          <input
-                            name={`note_${student.id}`}
-                            type="text"
-                            defaultValue={previousAttendance?.note ?? ""}
-                            placeholder="Örn. Veli önceden haber verdi"
-                            className="w-full min-w-72 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-violet-500"
-                          />
-                        </td>
-                      </tr>
-                    );
-                  })
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={3}
-                      className="py-10 text-center text-slate-500"
-                    >
-                      Bu sınıfa henüz öğrenci atanmadı.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-slate-500">
-              {savedAttendanceCount > 0
-                ? `${savedAttendanceCount} öğrencinin bu tarih için daha önce kaydedilmiş yoklaması var.`
-                : "Bu tarih için henüz yoklama kaydı yok."}
-            </p>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Link
-                href={`/siniflar/${classRoom.id}`}
-                className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
-              >
-                Vazgeç
-              </Link>
-
-              <button
-                type="submit"
-                className="rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white transition hover:bg-violet-700"
-              >
-                Yoklamayı Kaydet
-              </button>
-            </div>
-          </div>
+          </SectionCard>
         </form>
       </div>
     </main>

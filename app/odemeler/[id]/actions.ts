@@ -19,17 +19,6 @@ function formatAmountForAudit(amount: number | string | null) {
   }).format(Number(amount ?? 0));
 }
 
-function paymentTypeLabel(paymentType: string) {
-  const labels: Record<string, string> = {
-    course_fee: "Kurs aidatı",
-    membership_fee: "Üyelik ödemesi",
-    donation: "Bağış",
-    other: "Diğer ödeme",
-  };
-
-  return labels[paymentType] ?? paymentType;
-}
-
 export async function cancelPaymentFromOverview(formData: FormData) {
   const currentUser = await requireAnyRole("admin", "finance");
 

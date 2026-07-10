@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 type ClassRoom = {
   id: string;
@@ -55,22 +59,54 @@ type ClassAttendanceSummary = {
   isComplete: boolean;
 };
 
-function getToday() {
-  return new Date().toISOString().slice(0, 10);
+type StatCardTone =
+  | "slate"
+  | "brand"
+  | "blue"
+  | "emerald"
+  | "red"
+  | "amber"
+  | "violet";
+
+type SummaryCard = {
+  title: string;
+  value: string;
+  description: string;
+  tone: StatCardTone;
+};
+
+function getTodayDate() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
 }
 
 function isValidDate(value: string | undefined): value is string {
-  return Boolean(value && /^\d{4}-\d{2}-\d{2}$/.test(value));
+  return (
+    typeof value === "string" &&
+    /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value)
+  );
 }
 
-function isAttendanceFilter(value: string | undefined): value is AttendanceFilter {
-  return [
-    "all",
-    "non_present",
-    "absent",
-    "excused",
-    "late",
-  ].includes(value ?? "");
+function isAttendanceFilter(
+  value: string | undefined
+): value is AttendanceFilter {
+  return (
+    value === "all" ||
+    value === "non_present" ||
+    value === "absent" ||
+    value === "excused" ||
+    value === "late"
+  );
 }
 
 function formatDate(dateValue: string) {
@@ -120,13 +156,21 @@ export default async function AttendanceOverviewPage({
 }: AttendanceOverviewProps) {
   await requireAnyRole("admin");
 
-  const { date, status } = await searchParams;
+  const searchParamsValue = await searchParams;
+  const todayDate = getTodayDate();
 
-  const selectedDate = isValidDate(date) ? date : getToday();
+  const selectedDate: string = isValidDate(searchParamsValue.date)
+    ? searchParamsValue.date
+    : todayDate;
 
-  const selectedStatus: AttendanceFilter = isAttendanceFilter(status)
-    ? status
+  const selectedStatus: AttendanceFilter = isAttendanceFilter(
+    searchParamsValue.status
+  )
+    ? searchParamsValue.status
     : "non_present";
+
+  const hasActiveFilter =
+    selectedDate !== todayDate || selectedStatus !== "non_present";
 
   const [
     classesResponse,
@@ -194,10 +238,18 @@ export default async function AttendanceOverviewPage({
       enrollment
     ): enrollment is Enrollment & {
       class_id: string;
-    } =>
-      Boolean(enrollment.class_id) &&
-      activeStudentIds.has(enrollment.student_id) &&
-      classById.has(enrollment.class_id)
+    } => {
+      const classId = enrollment.class_id;
+
+      if (!classId) {
+        return false;
+      }
+
+      return (
+        activeStudentIds.has(enrollment.student_id) &&
+        classById.has(classId)
+      );
+    }
   );
 
   const studentIdsByClassId = new Map<string, Set<string>>();
@@ -213,8 +265,7 @@ export default async function AttendanceOverviewPage({
 
   const validAttendanceRecords = attendanceRecords.filter(
     (record) =>
-      classById.has(record.class_id) &&
-      studentById.has(record.student_id)
+      classById.has(record.class_id) && studentById.has(record.student_id)
   );
 
   const attendanceStudentIdsByClassId = new Map<string, Set<string>>();
@@ -332,42 +383,52 @@ export default async function AttendanceOverviewPage({
       );
     });
 
+  const attendanceSummaryCards: SummaryCard[] = [
+    {
+      title: "TAMAMLANAN SINIF",
+      value: completedClassCount.toString(),
+      description: "Tüm öğrencileri için kayıt girilmiş sınıflar",
+      tone: "emerald",
+    },
+    {
+      title: "BEKLEYEN SINIF",
+      value: pendingClassCount.toString(),
+      description: "Henüz yoklaması tamamlanmamış sınıflar",
+      tone: pendingClassCount > 0 ? "amber" : "emerald",
+    },
+    {
+      title: "GELMEYEN ÖĞRENCİ",
+      value: absentCount.toString(),
+      description: "Seçili tarihte “Gelmedi” işaretlenen öğrenciler",
+      tone: absentCount > 0 ? "red" : "emerald",
+    },
+    {
+      title: "İZİNLİ / GEÇ GELEN",
+      value: (excusedCount + lateCount).toString(),
+      description: `İzinli: ${excusedCount} · Geç gelen: ${lateCount}`,
+      tone: excusedCount + lateCount > 0 ? "violet" : "slate",
+    },
+  ];
+
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Dashboard’a dön
-            </Link>
+      <div className="mx-auto max-w-[1500px]">
+        <PageHeader
+          eyebrow="GENEL YOKLAMA HAVUZU"
+          title="Günlük Yoklama Özeti"
+          description="Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve yoklama bekleyen sınıfları tek ekrandan takip et."
+          actions={
+            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-violet-900">
+              <p className="text-xs font-black tracking-widest">
+                SEÇİLİ TARİH
+              </p>
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-              GENEL YOKLAMA HAVUZU
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">
-              Günlük Yoklama Özeti
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve
-              yoklama bekleyen sınıfları tek ekrandan takip et.
-            </p>
-          </div>
-
-          <div className="rounded-2xl bg-violet-50 p-4 text-violet-900">
-            <p className="text-xs font-bold tracking-widest">
-              SEÇİLİ TARİH
-            </p>
-
-            <p className="mt-1 text-lg font-bold">
-              {formatDate(selectedDate)}
-            </p>
-          </div>
-        </header>
+              <p className="mt-1 text-lg font-black">
+                {formatDate(selectedDate)}
+              </p>
+            </div>
+          }
+        />
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
@@ -382,171 +443,119 @@ export default async function AttendanceOverviewPage({
         )}
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Yoklaması Tamamlanan Sınıf
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-green-700">
-              {completedClassCount}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Tüm öğrencileri için kayıt girilmiş sınıflar
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Yoklama Bekleyen Sınıf
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-amber-700">
-              {pendingClassCount}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Henüz yoklaması tamamlanmamış sınıflar
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Gelmeyen Öğrenci
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-red-700">
-              {absentCount}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Bugün “Gelmedi” işaretlenen öğrenciler
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              İzinli / Geç Gelen
-            </p>
-
-            <p className="mt-3 text-3xl font-bold text-violet-700">
-              {excusedCount + lateCount}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              İzinli: {excusedCount} · Geç gelen: {lateCount}
-            </p>
-          </article>
+          {attendanceSummaryCards.map((card) => (
+            <StatCard
+              key={card.title}
+              title={card.title}
+              value={card.value}
+              description={card.description}
+              tone={card.tone}
+            />
+          ))}
         </section>
 
-        <section className="mb-8 rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-5">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              FİLTRELER
-            </p>
-
-            <h2 className="mt-1 text-2xl font-bold">
-              Yoklama Kayıtlarını Filtrele
-            </h2>
-          </div>
-
+        <SectionCard
+          className="mb-8"
+          eyebrow="FİLTRELER"
+          title="Yoklama Kayıtlarını Filtrele"
+          description="Tarih ve yoklama durumuna göre günlük kayıt havuzunu daralt."
+        >
           <form
             action="/yoklama"
-            className="flex flex-wrap items-end gap-3"
+            className="rounded-3xl border border-slate-200 bg-slate-50 p-4"
           >
-            <div className="min-w-60">
-              <label
-                htmlFor="date"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(180px,0.8fr)_minmax(260px,1fr)_auto_auto] xl:items-end">
+              <div className="min-w-0">
+                <label
+                  htmlFor="date"
+                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                >
+                  Yoklama tarihi
+                </label>
+
+                <input
+                  id="date"
+                  name="date"
+                  type="date"
+                  defaultValue={selectedDate}
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                />
+              </div>
+
+              <div className="min-w-0">
+                <label
+                  htmlFor="status"
+                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                >
+                  Gösterilecek kayıtlar
+                </label>
+
+                <select
+                  id="status"
+                  name="status"
+                  defaultValue={selectedStatus}
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                >
+                  <option value="non_present">
+                    Gelmedi / İzinli öğrenciler
+                  </option>
+                  <option value="absent">Sadece gelmeyenler</option>
+                  <option value="excused">Sadece izinliler</option>
+                  <option value="late">Sadece geç gelenler</option>
+                  <option value="all">Tüm yoklama kayıtları</option>
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
               >
-                Yoklama Tarihi
-              </label>
+                Göster
+              </button>
 
-              <input
-                id="date"
-                name="date"
-                type="date"
-                defaultValue={selectedDate}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
-              />
-            </div>
-
-            <div className="min-w-60">
-              <label
-                htmlFor="status"
-                className="mb-2 block text-sm font-semibold text-slate-700"
-              >
-                Gösterilecek Kayıtlar
-              </label>
-
-              <select
-                id="status"
-                name="status"
-                defaultValue={selectedStatus}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
-              >
-                <option value="non_present">
-                  Gelmedi / İzinli öğrenciler
-                </option>
-                <option value="absent">Sadece gelmeyenler</option>
-                <option value="excused">Sadece izinliler</option>
-                <option value="late">Sadece geç gelenler</option>
-                <option value="all">Tüm yoklama kayıtları</option>
-              </select>
-            </div>
-
-            <button
-              type="submit"
-              className="rounded-xl bg-violet-600 px-5 py-3 font-semibold text-white transition hover:bg-violet-700"
-            >
-              Göster
-            </button>
-
-            {(date || status) && (
               <Link
                 href="/yoklama"
-                className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
                 Bugüne Dön
               </Link>
+            </div>
+
+            {hasActiveFilter && (
+              <p className="mt-3 text-sm font-semibold text-slate-500">
+                Aktif filtre: {formatDate(selectedDate)} ·{" "}
+                {filterLabel(selectedStatus)}
+              </p>
             )}
           </form>
-        </section>
+        </SectionCard>
 
-        <section className="mb-8 rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-6">
-            <p className="text-sm font-bold tracking-widest text-red-600">
-              YOKLAMA HAVUZU
-            </p>
+        <SectionCard
+          className="mb-8"
+          eyebrow="YOKLAMA HAVUZU"
+          title={filterLabel(selectedStatus)}
+          description={`${formatDate(selectedDate)} tarihi için toplam ${
+            poolRows.length
+          } kayıt gösteriliyor.`}
+        >
+          {poolRows.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[950px] border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-slate-200 text-sm text-slate-500">
+                    <th className="pb-3 font-semibold">Sınıf</th>
+                    <th className="pb-3 font-semibold">Öğrenci</th>
+                    <th className="pb-3 font-semibold">Durum</th>
+                    <th className="pb-3 font-semibold">Not</th>
+                    <th className="pb-3 font-semibold">İşlem</th>
+                  </tr>
+                </thead>
 
-            <h2 className="mt-1 text-2xl font-bold">
-              {filterLabel(selectedStatus)}
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              {formatDate(selectedDate)} tarihi için toplam {poolRows.length}{" "}
-              kayıt gösteriliyor.
-            </p>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[950px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="pb-3 font-semibold">Sınıf</th>
-                  <th className="pb-3 font-semibold">Öğrenci</th>
-                  <th className="pb-3 font-semibold">Durum</th>
-                  <th className="pb-3 font-semibold">Not</th>
-                  <th className="pb-3 font-semibold">İşlem</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {poolRows.length > 0 ? (
-                  poolRows.map(({ record, student, classRoom }) => (
+                <tbody>
+                  {poolRows.map(({ record, student, classRoom }) => (
                     <tr
                       key={`${record.class_id}-${record.student_id}`}
-                      className="border-b border-slate-100 last:border-0"
+                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                     >
                       <td className="py-4">
                         <p className="font-semibold">{classRoom.name}</p>
@@ -594,111 +603,113 @@ export default async function AttendanceOverviewPage({
                         </div>
                       </td>
                     </tr>
-                  ))
-                ) : (
-                  <tr>
-                    <td
-                      colSpan={5}
-                      className="py-10 text-center text-slate-500"
-                    >
-                      Bu filtre için yoklama kaydı bulunamadı.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section className="rounded-2xl bg-white p-6 shadow-sm">
-          <div className="mb-6">
-            <p className="text-sm font-bold tracking-widest text-amber-600">
-              SINIF DURUMU
-            </p>
-
-            <h2 className="mt-1 text-2xl font-bold">
-              Yoklama Tamamlanma Kontrolü
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Her sınıfın aktif öğrenci sayısı ile kaydedilmiş yoklama sayısı
-              karşılaştırılır.
-            </p>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {classSummaries.map((summary) => {
-              const hasStudents = summary.expectedStudentCount > 0;
-
-              const statusText = !hasStudents
-                ? "Öğrenci yok"
-                : summary.isComplete
-                  ? "Yoklama tamamlandı"
-                  : "Yoklama bekliyor";
-
-              const statusStyle = !hasStudents
-                ? "bg-slate-100 text-slate-700"
-                : summary.isComplete
-                  ? "bg-green-100 text-green-700"
-                  : "bg-amber-100 text-amber-700";
-
-              return (
-                <article
-                  key={summary.classRoom.id}
-                  className="rounded-2xl border border-slate-200 p-5"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="text-lg font-bold">
-                        {summary.classRoom.name}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-slate-500">
-                        {summary.classRoom.meeting_day} ·{" "}
-                        {summary.classRoom.start_time.slice(0, 5)}–
-                        {summary.classRoom.end_time.slice(0, 5)}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyle}`}
-                    >
-                      {statusText}
-                    </span>
-                  </div>
-
-                  <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-                    <div className="rounded-xl bg-slate-50 p-3">
-                      <p className="text-slate-500">Öğrenci</p>
-                      <p className="mt-1 text-lg font-bold">
-                        {summary.expectedStudentCount}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-slate-50 p-3">
-                      <p className="text-slate-500">Kaydedilen</p>
-                      <p className="mt-1 text-lg font-bold">
-                        {summary.recordedStudentCount}
-                      </p>
-                    </div>
-                  </div>
-
-                  <p className="mt-4 text-sm text-slate-600">
-                    Gelmedi: {summary.absentCount} · İzinli:{" "}
-                    {summary.excusedCount} · Geç: {summary.lateCount}
-                  </p>
-
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <EmptyState
+              title="Yoklama kaydı bulunamadı"
+              description="Bu filtre için yoklama kaydı bulunamadı. Farklı bir tarih veya durum seçerek tekrar deneyebilirsin."
+              action={
+                hasActiveFilter ? (
                   <Link
-                    href={`/siniflar/${summary.classRoom.id}/yoklama?date=${selectedDate}`}
-                    className="mt-5 block rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-center text-sm font-semibold text-violet-700 transition hover:bg-violet-100"
+                    href="/yoklama"
+                    className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
                   >
-                    Yoklamaya Git
+                    Bugüne Dön
                   </Link>
-                </article>
-              );
-            })}
-          </div>
-        </section>
+                ) : null
+              }
+            />
+          )}
+        </SectionCard>
+
+        <SectionCard
+          eyebrow="SINIF DURUMU"
+          title="Yoklama Tamamlanma Kontrolü"
+          description="Her sınıfın aktif öğrenci sayısı ile kaydedilmiş yoklama sayısı karşılaştırılır."
+        >
+          {classSummaries.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {classSummaries.map((summary) => {
+                const hasStudents = summary.expectedStudentCount > 0;
+
+                const statusText = !hasStudents
+                  ? "Öğrenci yok"
+                  : summary.isComplete
+                    ? "Yoklama tamamlandı"
+                    : "Yoklama bekliyor";
+
+                const statusStyle = !hasStudents
+                  ? "bg-slate-100 text-slate-700"
+                  : summary.isComplete
+                    ? "bg-green-100 text-green-700"
+                    : "bg-amber-100 text-amber-700";
+
+                return (
+                  <article
+                    key={summary.classRoom.id}
+                    className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <h3 className="text-lg font-bold">
+                          {summary.classRoom.name}
+                        </h3>
+
+                        <p className="mt-1 text-sm text-slate-500">
+                          {summary.classRoom.meeting_day} ·{" "}
+                          {summary.classRoom.start_time.slice(0, 5)}–
+                          {summary.classRoom.end_time.slice(0, 5)}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyle}`}
+                      >
+                        {statusText}
+                      </span>
+                    </div>
+
+                    <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                      <div className="rounded-xl bg-slate-50 p-3">
+                        <p className="text-slate-500">Öğrenci</p>
+                        <p className="mt-1 text-lg font-bold">
+                          {summary.expectedStudentCount}
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-slate-50 p-3">
+                        <p className="text-slate-500">Kaydedilen</p>
+                        <p className="mt-1 text-lg font-bold">
+                          {summary.recordedStudentCount}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="mt-4 text-sm text-slate-600">
+                      Gelmedi: {summary.absentCount} · İzinli:{" "}
+                      {summary.excusedCount} · Geç: {summary.lateCount}
+                    </p>
+
+                    <Link
+                      href={`/siniflar/${summary.classRoom.id}/yoklama?date=${selectedDate}`}
+                      className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                    >
+                      Yoklamaya Git
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState
+              title="Sınıf bulunamadı"
+              description="Yoklama kontrolü için aktif sınıf bulunamadı."
+            />
+          )}
+        </SectionCard>
       </div>
     </main>
   );
