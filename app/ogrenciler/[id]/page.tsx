@@ -3,6 +3,10 @@ import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { restoreStudent } from "./pasife-al/actions";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
 
 type Student = {
   id: string;
@@ -234,324 +238,341 @@ const feeStatusClass =
         ? "bg-red-100 text-red-700"
         : "bg-slate-100 text-slate-700";
 
+        type DetailCardTone =
+  | "slate"
+  | "brand"
+  | "blue"
+  | "emerald"
+  | "red"
+  | "amber"
+  | "violet";
+
+const studentFullName = `${student.first_name} ${student.last_name}`.trim();
+
+const currentMonthAidatCards: {
+  title: string;
+  value: string;
+  description: string;
+  tone: DetailCardTone;
+}[] = [
+  {
+    title: "AYLIK AİDAT",
+    value: enrollment ? formatEuro(monthlyFee) : "—",
+    description: enrollment ? "Aktif kurs kaydındaki aylık aidat" : "Aktif kurs kaydı yok",
+    tone: "brand",
+  },
+  {
+    title: "BU AY ÖDENEN",
+    value: formatEuro(paidAmountForCurrentMonth),
+    description: `${formatMonthLabel(currentMonth)} döneminde kaydedilen ödeme`,
+    tone: "emerald",
+  },
+  {
+    title: "AÇIK TUTAR",
+    value: enrollment ? formatEuro(outstandingAmount) : "—",
+    description: enrollment ? "Bu ay için kalan aidat tutarı" : "Aidat hesaplanamadı",
+    tone: outstandingAmount > 0 ? "red" : "emerald",
+  },
+];
+
+const studentInfoCards: {
+  title: string;
+  value: string;
+  description: string;
+  tone: DetailCardTone;
+}[] = [
+  {
+    title: "ÖĞRENCİ DURUMU",
+    value: student.is_active ? "Aktif" : "Pasif",
+    description: student.is_active
+      ? "Öğrenci aktif kayıt listesinde"
+      : "Öğrenci arşivlenmiş durumda",
+    tone: student.is_active ? "emerald" : "slate",
+  },
+  {
+    title: "KURS DURUMU",
+    value: enrollment ? "Aktif kurs var" : "Kurs yok",
+    description: enrollment?.courses?.name ?? "Aktif kurs kaydı bulunamadı",
+    tone: enrollment ? "blue" : "amber",
+  },
+  {
+    title: "ÖDEME KAYDI",
+    value: payments.length.toString(),
+    description: "Bu öğrenciye ait toplam ödeme hareketi",
+    tone: "violet",
+  },
+];
+
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-8 rounded-2xl bg-white p-6 shadow-sm">
-          <Link
-            href="/ogrenciler"
-            className="text-sm font-semibold text-blue-600 hover:underline"
+      <div className="mx-auto max-w-[1200px]">
+        <PageHeader
+  eyebrow="ÖĞRENCİ PROFİLİ"
+  title={studentFullName}
+  description="Öğrenci, veli, kurs, aidat ve ödeme geçmişi bilgileri."
+  actions={
+    <div className="flex flex-wrap justify-end gap-2">
+      <Link
+        href={`/ogrenciler/${student.id}/kayit-formu`}
+        className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+      >
+        Kayıt Formu
+      </Link>
+
+      {isAdmin && student.is_active && (
+        <Link
+          href={`/ogrenciler/${student.id}/odemeler/yeni`}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+        >
+          + Ödeme Kaydet
+        </Link>
+      )}
+
+      {isAdmin && (
+        <Link
+          href={`/ogrenciler/${student.id}/duzenle`}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
+        >
+          Düzenle
+        </Link>
+      )}
+
+      {isAdmin && student.is_active && (
+        <Link
+          href={`/ogrenciler/${student.id}/pasife-al`}
+          className="inline-flex h-11 items-center justify-center rounded-xl bg-red-600 px-4 text-sm font-bold text-white transition hover:bg-red-700"
+        >
+          Pasife Al
+        </Link>
+      )}
+
+      {isAdmin && !student.is_active && (
+        <form action={restoreStudent}>
+          <input type="hidden" name="studentId" value={student.id} />
+
+          <button
+            type="submit"
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
           >
-            ← Öğrenci listesine dön
-          </Link>
-
-          <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-blue-600">
-                ÖĞRENCİ PROFİLİ
-              </p>
-
-              <h1 className="mt-2 text-3xl font-bold">
-                {student.first_name} {student.last_name}
-              </h1>
-
-              <p className="mt-2 text-slate-500">
-                Öğrenci, veli, kurs ve aidat bilgileri.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-  href={`/ogrenciler/${student.id}/kayit-formu`}
-  className="rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
->
-  🖨️ Kayıt Formu
-</Link>
-  {isAdmin && student.is_active && (
-  <Link
-    href={`/ogrenciler/${student.id}/odemeler/yeni`}
-    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
-  >
-    + Ödeme Kaydet
-  </Link>
-)}
-
-  {isAdmin && (
-  <Link
-    href={`/ogrenciler/${student.id}/duzenle`}
-    className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700"
-  >
-    Düzenle
-  </Link>
-)}
-{isAdmin && student.is_active && (
-  <Link
-    href={`/ogrenciler/${student.id}/pasife-al`}
-    className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
-  >
-    Öğrenciyi Pasife Al
-  </Link>
-)}
-
-{isAdmin && !student.is_active && (
-  <form action={restoreStudent}>
-    <input type="hidden" name="studentId" value={student.id} />
-
-    <button
-      type="submit"
-      className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-emerald-700"
-    >
-      Yeniden Aktifleştir
-    </button>
-  </form>
-)}
-
-  <span
-    className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${
-      student.is_active
-        ? "bg-green-100 text-green-700"
-        : "bg-slate-200 text-slate-700"
-    }`}
-  >
-    {student.is_active ? "Aktif öğrenci" : "Pasif öğrenci"}
-  </span>
-</div>
-          </div>
-        </header>
-        {!student.is_active && (
-  <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
-    <p className="text-sm font-bold tracking-widest text-amber-700">
+            Yeniden Aktifleştir
+          </button>
+        </form>
+      )}
+    </div>
+  }
+/>
+<section className="mb-8 grid gap-5 md:grid-cols-3">
+  {studentInfoCards.map((card) => (
+    <StatCard
+      key={card.title}
+      title={card.title}
+      value={card.value}
+      description={card.description}
+      tone={card.tone}
+    />
+  ))}
+</section>
+     {!student.is_active && (
+  <section className="mb-8 rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-950 shadow-sm">
+    <p className="text-sm font-black tracking-widest text-amber-700">
       PASİF ÖĞRENCİ
     </p>
 
-    <p className="mt-2 text-lg font-bold">
+    <p className="mt-2 text-xl font-black">
       Bu öğrenci aktif kayıt listesinden arşivlenmiştir.
     </p>
 
-    <p className="mt-2 text-sm leading-6">
-      Ayrılma tarihi:{" "}
-      <span className="font-bold">{formatDate(student.inactive_at)}</span>
-    </p>
+    <div className="mt-4 grid gap-3 md:grid-cols-2">
+      <div className="rounded-2xl bg-white/60 p-4">
+        <p className="text-sm text-amber-700">Ayrılma tarihi</p>
+        <p className="mt-1 font-bold">{formatDate(student.inactive_at)}</p>
+      </div>
 
-    <p className="mt-1 text-sm leading-6">
-      Neden:{" "}
-      <span className="font-bold">
-        {student.inactive_reason || "Belirtilmemiş"}
-      </span>
-    </p>
+      <div className="rounded-2xl bg-white/60 p-4">
+        <p className="text-sm text-amber-700">Neden</p>
+        <p className="mt-1 font-bold">
+          {student.inactive_reason || "Belirtilmemiş"}
+        </p>
+      </div>
+    </div>
   </section>
 )}
-        <section className="mb-6 rounded-2xl border border-blue-100 bg-white p-6 shadow-sm">
-  <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-    <div>
-      <p className="text-sm font-bold tracking-widest text-blue-600">
-        BU AYKİ AİDAT DURUMU
-      </p>
-
-      <h2 className="mt-1 text-2xl font-bold">
-        {formatMonthLabel(currentMonth)} Aidatı
-      </h2>
-
-      <p className="mt-2 text-sm text-slate-500">
-        Öğrencinin güncel kurs aidatı ve bu ay için kaydedilmiş ödeme durumu.
-      </p>
-    </div>
-
+      <SectionCard
+  className="mb-8"
+  eyebrow="BU AYKİ AİDAT DURUMU"
+  title={`${formatMonthLabel(currentMonth)} Aidatı`}
+  description="Öğrencinin güncel kurs aidatı ve bu ay için kaydedilmiş ödeme durumu."
+  actions={
     <span
-      className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${feeStatusClass}`}
+      className={`inline-flex rounded-full px-4 py-2 text-sm font-bold ${feeStatusClass}`}
     >
       {feeStatus}
     </span>
-  </div>
-
+  }
+>
   {enrollment ? (
-    <div className="mt-6 grid gap-4 sm:grid-cols-3">
-      <div className="rounded-xl bg-slate-50 p-4">
-        <p className="text-sm text-slate-500">Aylık Aidat</p>
-        <p className="mt-2 text-2xl font-bold">
-          {formatEuro(monthlyFee)}
-        </p>
-      </div>
-
-      <div className="rounded-xl bg-green-50 p-4">
-        <p className="text-sm text-green-700">Bu Ay Ödenen</p>
-        <p className="mt-2 text-2xl font-bold text-green-700">
-          {formatEuro(paidAmountForCurrentMonth)}
-        </p>
-      </div>
-
-      <div className="rounded-xl bg-red-50 p-4">
-        <p className="text-sm text-red-700">Açık Tutar</p>
-        <p className="mt-2 text-2xl font-bold text-red-700">
-          {formatEuro(outstandingAmount)}
-        </p>
-      </div>
+    <div className="grid gap-5 sm:grid-cols-3">
+      {currentMonthAidatCards.map((card) => (
+        <StatCard
+          key={card.title}
+          title={card.title}
+          value={card.value}
+          description={card.description}
+          tone={card.tone}
+        />
+      ))}
     </div>
   ) : (
-    <p className="mt-5 rounded-xl bg-slate-50 p-4 text-slate-600">
-      Bu öğrenci için aktif kurs kaydı olmadığı için aidat durumu
-      hesaplanamıyor.
-    </p>
+    <EmptyState
+      title="Aktif kurs kaydı yok"
+      description="Bu öğrenci için aktif kurs kaydı olmadığı için aidat durumu hesaplanamıyor."
+      action={
+        isAdmin ? (
+          <Link
+            href={`/ogrenciler/${student.id}/duzenle`}
+            className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+          >
+            Kurs Kaydı Oluştur
+          </Link>
+        ) : null
+      }
+    />
   )}
-</section>
+</SectionCard>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              ÖĞRENCİ BİLGİLERİ
-            </p>
+       <div className="grid gap-6 lg:grid-cols-2">
+  <SectionCard eyebrow="ÖĞRENCİ BİLGİLERİ" title="Temel Bilgiler">
+    <dl className="space-y-4">
+      <div className="border-b border-slate-100 pb-4">
+        <dt className="text-sm text-slate-500">Ad Soyad</dt>
+        <dd className="mt-1 font-semibold">{studentFullName}</dd>
+      </div>
 
-            <dl className="mt-5 space-y-4">
-              <div className="border-b border-slate-100 pb-4">
-                <dt className="text-sm text-slate-500">Ad Soyad</dt>
-                <dd className="mt-1 font-semibold">
-                  {student.first_name} {student.last_name}
-                </dd>
-              </div>
+      <div className="border-b border-slate-100 pb-4">
+        <dt className="text-sm text-slate-500">Doğum Tarihi</dt>
+        <dd className="mt-1 font-semibold">
+          {formatDate(student.birth_date)}
+        </dd>
+      </div>
 
-              <div className="border-b border-slate-100 pb-4">
-                <dt className="text-sm text-slate-500">Doğum Tarihi</dt>
-                <dd className="mt-1 font-semibold">
-                  {formatDate(student.birth_date)}
-                </dd>
-              </div>
+      <div>
+        <dt className="text-sm text-slate-500">Kayıt Tarihi</dt>
+        <dd className="mt-1 font-semibold">
+          {formatDate(student.created_at)}
+        </dd>
+      </div>
+    </dl>
+  </SectionCard>
 
-              <div>
-                <dt className="text-sm text-slate-500">Kayıt Tarihi</dt>
-                <dd className="mt-1 font-semibold">
-                  {formatDate(student.created_at)}
-                </dd>
-              </div>
-            </dl>
-          </section>
-
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              VELİ BİLGİLERİ
-            </p>
-
-            {guardian ? (
-              <dl className="mt-5 space-y-4">
-                <div className="border-b border-slate-100 pb-4">
-                  <dt className="text-sm text-slate-500">Veli Adı Soyadı</dt>
-                  <dd className="mt-1 font-semibold">
-                    {guardian.first_name} {guardian.last_name}
-                  </dd>
-                </div>
-
-                <div className="border-b border-slate-100 pb-4">
-                  <dt className="text-sm text-slate-500">Telefon</dt>
-                  <dd className="mt-1 font-semibold">{guardian.phone}</dd>
-                </div>
-
-                <div>
-                  <dt className="text-sm text-slate-500">E-posta</dt>
-                  <dd className="mt-1 font-semibold">
-                    {guardian.email ?? "Belirtilmemiş"}
-                  </dd>
-                </div>
-              </dl>
-            ) : (
-              <p className="mt-5 text-slate-500">Veli bilgisi bulunamadı.</p>
-            )}
-          </section>
-
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              KURS VE AİDAT
-            </p>
-
-            {enrollment ? (
-              <dl className="mt-5 space-y-4">
-                <div className="border-b border-slate-100 pb-4">
-                  <dt className="text-sm text-slate-500">Kurs</dt>
-                  <dd className="mt-1 font-semibold">
-                    {enrollment.courses?.name ?? "Kurs bilgisi yok"}
-                  </dd>
-                </div>
-
-                <div className="border-b border-slate-100 pb-4">
-                  <dt className="text-sm text-slate-500">Aylık Aidat</dt>
-                  <dd className="mt-1 font-semibold">
-                    {formatEuro(enrollment.monthly_fee)}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt className="text-sm text-slate-500">
-                    Kurs Başlangıç Tarihi
-                  </dt>
-                  <dd className="mt-1 font-semibold">
-                    {formatDate(enrollment.start_date)}
-                  </dd>
-                </div>
-              </dl>
-            ) : (
-              <p className="mt-5 text-slate-500">
-                Aktif kurs kaydı bulunamadı.
-              </p>
-            )}
-          </section>
-
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              NOTLAR
-            </p>
-
-            <p className="mt-5 whitespace-pre-wrap leading-7 text-slate-700">
-              {student.notes || "Bu öğrenci için ek not bulunmuyor."}
-            </p>
-          </section>
+  <SectionCard eyebrow="VELİ BİLGİLERİ" title="Birincil Veli">
+    {guardian ? (
+      <dl className="space-y-4">
+        <div className="border-b border-slate-100 pb-4">
+          <dt className="text-sm text-slate-500">Veli Adı Soyadı</dt>
+          <dd className="mt-1 font-semibold">
+            {guardian.first_name} {guardian.last_name}
+          </dd>
         </div>
-<section className="mt-6 rounded-2xl bg-white p-6 shadow-sm">
-  <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-    <div>
-      <p className="text-sm font-bold tracking-widest text-blue-600">
-        ÖDEME GEÇMİŞİ
-      </p>
 
-      <h2 className="mt-1 text-2xl font-bold">Kayıtlı Ödemeler</h2>
+        <div className="border-b border-slate-100 pb-4">
+          <dt className="text-sm text-slate-500">Telefon</dt>
+          <dd className="mt-1 font-semibold">{guardian.phone}</dd>
+        </div>
 
-      <p className="mt-1 text-sm text-slate-500">
-        Elden ve manuel banka olarak kaydedilen tüm ödeme hareketleri.
-      </p>
-    </div>
+        <div>
+          <dt className="text-sm text-slate-500">E-posta</dt>
+          <dd className="mt-1 font-semibold">
+            {guardian.email ?? "Belirtilmemiş"}
+          </dd>
+        </div>
+      </dl>
+    ) : (
+      <EmptyState
+        title="Veli bilgisi bulunamadı"
+        description="Bu öğrenci için birincil veli bilgisi kaydedilmemiş."
+      />
+    )}
+  </SectionCard>
 
-    {student.is_active ? (
-  <Link
-    href={`/ogrenciler/${student.id}/odemeler/yeni`}
-    className="rounded-xl bg-emerald-600 px-4 py-2 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
-  >
-    + Yeni Ödeme
-  </Link>
-) : (
-  <span className="rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-bold text-slate-500">
-    Pasif öğrenciye ödeme eklenemez
-  </span>
-)}
-  </div>
+  <SectionCard eyebrow="KURS VE AİDAT" title="Aktif Kurs Bilgisi">
+    {enrollment ? (
+      <dl className="space-y-4">
+        <div className="border-b border-slate-100 pb-4">
+          <dt className="text-sm text-slate-500">Kurs</dt>
+          <dd className="mt-1 font-semibold">
+            {enrollment.courses?.name ?? "Kurs bilgisi yok"}
+          </dd>
+        </div>
 
-  <div className="mt-6 overflow-x-auto">
-    <table className="w-full min-w-[850px] border-collapse text-left">
-      <thead>
-        <tr className="border-b border-slate-200 text-sm text-slate-500">
-          <th className="pb-3 font-semibold">Tarih</th>
-          <th className="pb-3 font-semibold">Tür</th>
-          <th className="pb-3 font-semibold">Yöntem</th>
-          <th className="pb-3 font-semibold">Aidat Ayı</th>
-          <th className="pb-3 font-semibold">Tutar</th>
-          <th className="pb-3 font-semibold">Makbuz No</th>
-          <th className="pb-3 font-semibold">Durum</th>
-          <th className="pb-3 font-semibold">İşlem</th>
-        </tr>
-      </thead>
+        <div className="border-b border-slate-100 pb-4">
+          <dt className="text-sm text-slate-500">Aylık Aidat</dt>
+          <dd className="mt-1 font-semibold">
+            {formatEuro(enrollment.monthly_fee)}
+          </dd>
+        </div>
 
-      <tbody>
-        {payments.length > 0 ? (
-          payments.map((payment) => (
+        <div>
+          <dt className="text-sm text-slate-500">Kurs Başlangıç Tarihi</dt>
+          <dd className="mt-1 font-semibold">
+            {formatDate(enrollment.start_date)}
+          </dd>
+        </div>
+      </dl>
+    ) : (
+      <EmptyState
+        title="Aktif kurs kaydı yok"
+        description="Bu öğrenci için aktif kurs kaydı bulunamadı."
+      />
+    )}
+  </SectionCard>
+
+  <SectionCard eyebrow="NOTLAR" title="Ek Bilgiler">
+    <p className="whitespace-pre-wrap leading-7 text-slate-700">
+      {student.notes || "Bu öğrenci için ek not bulunmuyor."}
+    </p>
+  </SectionCard>
+</div>
+<SectionCard
+  className="mt-8"
+  eyebrow="ÖDEME GEÇMİŞİ"
+  title="Kayıtlı Ödemeler"
+  description="Elden ve manuel banka olarak kaydedilen tüm ödeme hareketleri."
+  actions={
+    student.is_active ? (
+      <Link
+        href={`/ogrenciler/${student.id}/odemeler/yeni`}
+        className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+      >
+        + Yeni Ödeme
+      </Link>
+    ) : (
+      <span className="rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-bold text-slate-500">
+        Pasif öğrenciye ödeme eklenemez
+      </span>
+    )
+  }
+>
+  {payments.length > 0 ? (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[950px] border-collapse text-left">
+        <thead>
+          <tr className="border-b border-slate-200 text-sm text-slate-500">
+            <th className="pb-3 font-semibold">Tarih</th>
+            <th className="pb-3 font-semibold">Tür</th>
+            <th className="pb-3 font-semibold">Yöntem</th>
+            <th className="pb-3 font-semibold">Aidat Ayı</th>
+            <th className="pb-3 font-semibold">Tutar</th>
+            <th className="pb-3 font-semibold">Makbuz No</th>
+            <th className="pb-3 font-semibold">Durum</th>
+            <th className="pb-3 font-semibold">İşlem</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {payments.map((payment) => (
             <tr
               key={payment.id}
-              className="border-b border-slate-100 last:border-0"
+              className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
             >
               <td className="py-4 text-slate-600">
                 {formatPaymentDate(payment.payment_date)}
@@ -569,12 +590,15 @@ const feeStatusClass =
                 {formatPaymentMonth(payment.for_month)}
               </td>
 
-              <td className="py-4 font-bold">
-                {formatEuro(payment.amount)}
-              </td>
+              <td className="py-4 font-bold">{formatEuro(payment.amount)}</td>
 
-              <td className="py-4 font-mono text-sm text-slate-600">
-                {payment.receipt_number}
+              <td className="py-4">
+                <Link
+                  href={`/odemeler/${payment.id}`}
+                  className="font-mono text-sm font-bold text-blue-600 hover:underline"
+                >
+                  {payment.receipt_number}
+                </Link>
               </td>
 
               <td className="py-4">
@@ -588,53 +612,68 @@ const feeStatusClass =
                   {payment.status === "posted" ? "Kaydedildi" : "İptal edildi"}
                 </span>
               </td>
-              <td className="py-4">
-  {payment.status === "posted" ? (
-    <Link
-      href={`/ogrenciler/${student.id}/odemeler/${payment.id}/iptal`}
-      className="font-semibold text-red-600 hover:underline"
-    >
-      İptal Et
-    </Link>
-  ) : (
-    <div>
-      <span className="text-sm font-semibold text-slate-500">
-        İptal edildi
-      </span>
 
-      {payment.cancellation_reason && (
-        <p className="mt-1 max-w-xs text-xs text-slate-500">
-          {payment.cancellation_reason}
-        </p>
-      )}
-    </div>
-  )}
-</td>
+              <td className="py-4">
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href={`/odemeler/${payment.id}`}
+                    className="text-sm font-bold text-blue-600 hover:underline"
+                  >
+                    Makbuzu Aç
+                  </Link>
+
+                  {payment.status === "posted" ? (
+                    <Link
+                      href={`/ogrenciler/${student.id}/odemeler/${payment.id}/iptal`}
+                      className="text-sm font-bold text-red-600 hover:underline"
+                    >
+                      İptal Et
+                    </Link>
+                  ) : (
+                    <div>
+                      <span className="text-sm font-semibold text-slate-500">
+                        İptal edildi
+                      </span>
+
+                      {payment.cancellation_reason && (
+                        <p className="mt-1 max-w-xs text-xs text-slate-500">
+                          {payment.cancellation_reason}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </td>
             </tr>
-            
-          ))
-        ) : (
-          <tr>
-            <td
-              colSpan={8}
-              className="py-10 text-center text-slate-500"
-            >
-              Bu öğrenci için henüz ödeme kaydı bulunmuyor.
-            </td>
-          </tr>
-        )}
-      </tbody>
-    </table>
-  </div>
-</section>
-        <div className="mt-8 flex justify-end">
+          ))}
+        </tbody>
+      </table>
+    </div>
+  ) : (
+    <EmptyState
+      title="Ödeme kaydı bulunamadı"
+      description="Bu öğrenci için henüz ödeme kaydı bulunmuyor."
+      action={
+        student.is_active ? (
           <Link
-            href="/ogrenciler"
-            className="rounded-xl bg-slate-800 px-5 py-3 font-semibold text-white transition hover:bg-slate-900"
+            href={`/ogrenciler/${student.id}/odemeler/yeni`}
+            className="inline-flex rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
           >
-            Öğrenci Listesine Dön
+            + Yeni Ödeme
           </Link>
-        </div>
+        ) : null
+      }
+    />
+  )}
+</SectionCard>
+        <div className="mt-8 flex justify-end">
+  <Link
+    href="/ogrenciler"
+    className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
+  >
+    Öğrenci Listesine Dön
+  </Link>
+</div>
       </div>
     </main>
   );

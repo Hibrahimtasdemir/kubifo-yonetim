@@ -426,113 +426,111 @@ export default async function StudentsPage({
       : `Toplam ${filteredStudents.length} aktif öğrenci gösteriliyor.`
   }
 >
-  <form
-    action="/ogrenciler"
-    className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
-  >
-        <div className="grid gap-4 xl:grid-cols-[minmax(260px,1.4fr)_minmax(190px,1fr)_minmax(210px,1fr)_minmax(210px,1fr)]">
-      <div className="min-w-0">
-        <label
-          htmlFor="q"
-          className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-        >
-          Öğrenci veya veli ara
-        </label>
+ <form
+  action="/ogrenciler"
+  className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
+>
+  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(145px,0.75fr)_minmax(165px,0.85fr)_minmax(190px,0.95fr)_auto_auto] xl:items-end">
+    <div className="min-w-0">
+      <label
+        htmlFor="q"
+        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+      >
+        Öğrenci veya veli ara
+      </label>
 
-        <input
-          id="q"
-          name="q"
-          type="search"
-          defaultValue={q ?? ""}
-          placeholder="Örn. Ali Sami veya Yılmaz"
-          className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        />
-      </div>
-
-      <div className="min-w-0">
-        <label
-          htmlFor="classId"
-          className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-        >
-          Sınıf
-        </label>
-
-        <select
-          id="classId"
-          name="classId"
-          defaultValue={selectedClassId}
-          className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        >
-          <option value="">Tüm sınıflar</option>
-
-          {classes.map((classRoom) => (
-            <option key={classRoom.id} value={classRoom.id}>
-              {classRoom.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="min-w-0">
-        <label
-          htmlFor="teacherId"
-          className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-        >
-          Öğretmen
-        </label>
-
-        <select
-          id="teacherId"
-          name="teacherId"
-          defaultValue={selectedTeacherId}
-          className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        >
-          <option value="">Tüm öğretmenler</option>
-
-          {teachers.map((teacher) => (
-            <option key={teacher.id} value={teacher.id}>
-              {teacher.display_name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="min-w-0">
-        <label
-          htmlFor="onlyOutstanding"
-          className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-        >
-          Aidat durumu
-        </label>
-
-        <select
-          id="onlyOutstanding"
-          name="onlyOutstanding"
-          defaultValue={showOnlyOutstanding ? "1" : ""}
-          className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-        >
-          <option value="">Tüm öğrenciler</option>
-          <option value="1">Sadece açık / kısmi aidatlar</option>
-        </select>
-      </div>
+      <input
+        id="q"
+        name="q"
+        type="search"
+        defaultValue={q ?? ""}
+        placeholder="Örn. Ali Sami"
+        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
     </div>
 
-    <div className="mt-4 flex justify-end gap-3">
-      <Link
-        href="/ogrenciler"
-        className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+    <div className="min-w-0">
+      <label
+        htmlFor="classId"
+        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
       >
-        Temizle
-      </Link>
+        Sınıf
+      </label>
 
-      <button
-        type="submit"
-        className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-6 text-sm font-bold text-white transition hover:bg-slate-900"
+      <select
+        id="classId"
+        name="classId"
+        defaultValue={selectedClassId}
+        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       >
-        Filtrele
-      </button>
+        <option value="">Tüm sınıflar</option>
+
+        {classes.map((classRoom) => (
+          <option key={classRoom.id} value={classRoom.id}>
+            {classRoom.name}
+          </option>
+        ))}
+      </select>
     </div>
-  </form>
+
+    <div className="min-w-0">
+      <label
+        htmlFor="teacherId"
+        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+      >
+        Öğretmen
+      </label>
+
+      <select
+        id="teacherId"
+        name="teacherId"
+        defaultValue={selectedTeacherId}
+        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        <option value="">Tüm öğretmenler</option>
+
+        {teachers.map((teacher) => (
+          <option key={teacher.id} value={teacher.id}>
+            {teacher.display_name}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div className="min-w-0">
+      <label
+        htmlFor="onlyOutstanding"
+        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+      >
+        Aidat durumu
+      </label>
+
+      <select
+        id="onlyOutstanding"
+        name="onlyOutstanding"
+        defaultValue={showOnlyOutstanding ? "1" : ""}
+        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        <option value="">Tüm öğrenciler</option>
+        <option value="1">Sadece açık / kısmi aidatlar</option>
+      </select>
+    </div>
+
+    <button
+      type="submit"
+      className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
+    >
+      Filtrele
+    </button>
+
+    <Link
+      href="/ogrenciler"
+      className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+    >
+      Temizle
+    </Link>
+  </div>
+</form>
           
 
           <div className="overflow-x-auto">
