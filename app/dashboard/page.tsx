@@ -705,75 +705,93 @@ export default async function Home() {
     },
   ];
     const quickActions = [
-    {
-      href: "/ogrenciler/yeni",
-      title: "+ Öğrenci Kaydı",
-      description: "Yeni öğrenci ekle",
-      className:
-        "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
-    },
-    {
-      href: "/odemeler/yeni",
-      title: "+ Gelir Ekle",
-      description: "Aidat, bağış veya üyelik ödemesi",
-      className:
-        "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
-    },
-    {
-      href: "/giderler/yeni",
-      title: "+ Gider Ekle",
-      description: "Yeni gider kaydı oluştur",
-      className:
-        "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
-    },
-    {
-      href: "/finans-raporlari",
-      title: "Finans Raporu",
-      description: "Aylık rapor ve Excel çıktısı",
-      className:
-        "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
-    },
-  ];
+  {
+    href: "/ogrenciler/yeni",
+    title: "+ Öğrenci Kaydı",
+    description: "Yeni öğrenci ekle",
+    className:
+      "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
+  },
+  {
+    href: "/aidat-takip",
+    title: "Aidat Takip",
+    description: "Bu ayki açık ve ödenen aidatlar",
+    className:
+      "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
+  },
+  {
+    href: "/donem-yonetimi",
+    title: "Dönem Yönetimi",
+    description: "Yeni dönem hazırlığını kontrol et",
+    className:
+      "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100",
+  },
+  {
+    href: "/odemeler/yeni",
+    title: "+ Gelir Ekle",
+    description: "Aidat, bağış veya üyelik ödemesi",
+    className:
+      "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+  },
+  {
+    href: "/giderler/yeni",
+    title: "+ Gider Ekle",
+    description: "Yeni gider kaydı oluştur",
+    className:
+      "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
+  },
+  {
+    href: "/finans-raporlari",
+    title: "Finans Raporu",
+    description: "Aylık rapor ve Excel çıktısı",
+    className:
+      "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
+  },
+];
 
-  const moduleGroups = [
-    {
-      title: "Eğitim Yönetimi",
-      description: "Öğrenci, sınıf ve eğitim süreçleri",
-      links: [
-        { href: "/ogrenciler", label: "Öğrenciler" },
-        { href: "#siniflar", label: "Sınıf Özeti" },
-      ],
-    },
-    {
-      title: "Finans Yönetimi",
-      description: "Tahsilat, gider, kasa ve raporlar",
-      links: [
-        { href: "/odemeler", label: "Ödemeler" },
-        { href: "/giderler", label: "Giderler" },
-        { href: "/kasa-banka", label: "Kasa / Banka" },
-        { href: "/finans-raporlari", label: "Finans Raporu" },
-      ],
-    },
-    {
-      title: "Dernek Yönetimi",
-      description: "Üye, bağışçı ve yönetim süreçleri",
-      links: [
-        { href: "/uyeler", label: "Üyeler" },
-        { href: "/bagiscilar", label: "Bağışçılar" },
-        { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
-      ],
-    },
-    {
-      title: "Mekân ve Operasyon",
-      description: "Rezervasyon ve kullanım takibi",
-      links: [
-        {
-          href: "/mekan-kullanimi/rezervasyonlar",
-          label: "Mekân Rezervasyonları",
-        },
-      ],
-    },
-  ];
+ const moduleGroups = [
+  {
+    title: "Eğitim Yönetimi",
+    description: "Öğrenci, sınıf, dönem ve yoklama süreçleri",
+    links: [
+      { href: "/ogrenciler", label: "Öğrenciler" },
+      { href: "/siniflar", label: "Sınıflar" },
+      { href: "/donem-yonetimi", label: "Dönem Yönetimi" },
+      { href: "/yoklama", label: "Yoklama" },
+      { href: "#siniflar", label: "Sınıf Özeti" },
+    ],
+  },
+  {
+    title: "Finans Yönetimi",
+    description: "Aidat takibi, tahsilat, gider, kasa ve raporlar",
+    links: [
+      { href: "/aidat-takip", label: "Aidat Takip" },
+      { href: "/odemeler", label: "Ödemeler" },
+      { href: "/giderler", label: "Giderler" },
+      { href: "/kasa-banka", label: "Kasa / Banka" },
+      { href: "/finans-raporlari", label: "Finans Raporu" },
+    ],
+  },
+  {
+    title: "Dernek Yönetimi",
+    description: "Üye, bağışçı ve yönetim süreçleri",
+    links: [
+      { href: "/uyeler", label: "Üyeler" },
+      { href: "/bagiscilar", label: "Bağışçılar" },
+      { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
+    ],
+  },
+  {
+    title: "Mekân ve Operasyon",
+    description: "Rezervasyon ve kullanım takibi",
+    links: [
+      {
+        href: "/mekan-kullanimi/rezervasyonlar",
+        label: "Mekân Rezervasyonları",
+      },
+    ],
+  },
+];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -1287,8 +1305,8 @@ export default async function Home() {
             </p>
 
             <p className="mt-1 text-sm text-amber-700">
-              Bu öğrencileri “Detay → Düzenle” ekranından uygun sınıfa
-              bağlayabilirsin.
+              Bu öğrencileri “Öğrenci Detayı → Sınıf / Kurs Yönet” ekranından uygun sınıfa
+bağlayabilirsin.
             </p>
 
             <Link
