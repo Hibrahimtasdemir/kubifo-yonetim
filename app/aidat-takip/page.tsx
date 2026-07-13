@@ -34,12 +34,17 @@ type Payment = {
   amount: number | string;
   status: string;
 };
+type ClassFilter = {
+  id: string;
+  name: string;
+};
 
 type FeeStatus = "paid" | "partial" | "unpaid";
 
 type FeeRow = {
   studentId: string;
   studentName: string;
+  classId: string | null;
   className: string;
   courseName: string;
   monthlyFee: number;
@@ -52,6 +57,8 @@ type AidatTakipPageProps = {
   searchParams: Promise<{
     month?: string;
     status?: string;
+    classId?: string;
+    q?: string;
   }>;
 };
 
@@ -143,12 +150,16 @@ export default async function AidatTakipPage({
 }: AidatTakipPageProps) {
   await requireAnyRole("admin", "finance");
 
-  const { month, status } = await searchParams;
+  const { month, status, classId, q } = await searchParams;
 
-  const selectedMonth = normalizeMonth(month);
-  const selectedStatus = isFeeStatus(status) ? status : "";
+const selectedMonth = normalizeMonth(month);
+const selectedStatus: FeeStatus | "" = isFeeStatus(status) ? status : "";
+const selectedClassId = typeof classId === "string" ? classId : "";
+const searchQuery = typeof q === "string" ? q.trim() : "";
+const normalizedSearchQuery = searchQuery.toLocaleLowerCase("tr-TR");
 
-  const [enrollmentsResponse, paymentsResponse] = await Promise.all([
+  const [enrollmentsResponse, paymentsResponse, classesResponse] =
+  await Promise.all([
     supabaseAdmin
       .from("enrollments")
       .select(
@@ -162,21 +173,29 @@ export default async function AidatTakipPage({
       .select("student_id, amount, status")
       .eq("payment_type", "course_fee")
       .eq("for_month", selectedMonth),
+
+          supabaseAdmin
+      .from("classes")
+      .select("id, name")
+      .eq("is_active", true)
+      .order("name"),
   ]);
 
-  const databaseError = enrollmentsResponse.error || paymentsResponse.error;
+  const databaseError = enrollmentsResponse.error || paymentsResponse.error || classesResponse.error;
 
   if (databaseError) {
-    console.error("[Aidat takip sayfası hatası]", {
-      enrollmentsError: enrollmentsResponse.error,
-      paymentsError: paymentsResponse.error,
-    });
-  }
+  console.error("[Aidat takip sayfası hatası]", {
+    enrollmentsError: enrollmentsResponse.error,
+    paymentsError: paymentsResponse.error,
+    classesError: classesResponse.error,
+  });
+}
 
   const enrollments =
     (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
 
   const payments = (paymentsResponse.data ?? []) as Payment[];
+  const classes = (classesResponse.data ?? []) as ClassFilter[];
 
   const paidAmountByStudentId = new Map<string, number>();
 
@@ -195,85 +214,63 @@ export default async function AidatTakipPage({
       );
     });
 
-  const feeRows: FeeRow[] = enrollments
-    .flatMap((enrollment) => {
-      if (!enrollment.students) {
-        return [];
-      }
+ const allRows: FeeRow[] = enrollments
+  .flatMap((enrollment) => {
+    if (!enrollment.students) {
+      return [];
+    }
 
-      const monthlyFee = toNumber(enrollment.monthly_fee);
-      const paidAmount = paidAmountByStudentId.get(enrollment.student_id) ?? 0;
-      const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
+    const monthlyFee = toNumber(enrollment.monthly_fee);
+    const paidAmount = paidAmountByStudentId.get(enrollment.student_id) ?? 0;
+    const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
 
-      let feeStatus: FeeStatus = "unpaid";
+    let feeStatus: FeeStatus = "unpaid";
 
-      if (monthlyFee > 0 && paidAmount >= monthlyFee) {
-        feeStatus = "paid";
-      } else if (paidAmount > 0) {
-        feeStatus = "partial";
-      }
+    if (monthlyFee > 0 && paidAmount >= monthlyFee) {
+      feeStatus = "paid";
+    } else if (paidAmount > 0) {
+      feeStatus = "partial";
+    }
 
-      return [
-        {
-          studentId: enrollment.student_id,
-          studentName:
-            `${enrollment.students.first_name} ${enrollment.students.last_name}`.trim(),
-          className: enrollment.classes?.name ?? "Sınıf yok",
-          courseName: enrollment.courses?.name ?? "Kurs yok",
-          monthlyFee,
-          paidAmount,
-          outstandingAmount,
-          status: feeStatus,
-        },
-      ];
-    })
-    .filter((row) => (selectedStatus ? row.status === selectedStatus : true))
-    .sort((first, second) => {
-      if (first.status !== second.status) {
-        const order: Record<FeeStatus, number> = {
-          unpaid: 1,
-          partial: 2,
-          paid: 3,
-        };
+    return [
+      {
+        studentId: enrollment.student_id,
+        studentName:
+          `${enrollment.students.first_name} ${enrollment.students.last_name}`.trim(),
+        classId: enrollment.class_id,
+        className: enrollment.classes?.name ?? "Sınıf yok",
+        courseName: enrollment.courses?.name ?? "Kurs yok",
+        monthlyFee,
+        paidAmount,
+        outstandingAmount,
+        status: feeStatus,
+      },
+    ];
+  });
 
-        return order[first.status] - order[second.status];
-      }
+const feeRows = allRows
+  .filter((row) => (selectedStatus ? row.status === selectedStatus : true))
+  .filter((row) => (selectedClassId ? row.classId === selectedClassId : true))
+  .filter((row) =>
+    normalizedSearchQuery
+      ? row.studentName
+          .toLocaleLowerCase("tr-TR")
+          .includes(normalizedSearchQuery)
+      : true
+  )
+  .sort((first, second) => {
+    if (first.status !== second.status) {
+      const order: Record<FeeStatus, number> = {
+        unpaid: 1,
+        partial: 2,
+        paid: 3,
+      };
 
-      return first.studentName.localeCompare(second.studentName, "tr-TR");
-    });
+      return order[first.status] - order[second.status];
+    }
 
-  const allRows: FeeRow[] = enrollments
-    .flatMap((enrollment) => {
-      if (!enrollment.students) {
-        return [];
-      }
-
-      const monthlyFee = toNumber(enrollment.monthly_fee);
-      const paidAmount = paidAmountByStudentId.get(enrollment.student_id) ?? 0;
-      const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
-
-      let feeStatus: FeeStatus = "unpaid";
-
-      if (monthlyFee > 0 && paidAmount >= monthlyFee) {
-        feeStatus = "paid";
-      } else if (paidAmount > 0) {
-        feeStatus = "partial";
-      }
-
-      return [
-        {
-          studentId: enrollment.student_id,
-          studentName:
-            `${enrollment.students.first_name} ${enrollment.students.last_name}`.trim(),
-          className: enrollment.classes?.name ?? "Sınıf yok",
-          courseName: enrollment.courses?.name ?? "Kurs yok",
-          monthlyFee,
-          paidAmount,
-          outstandingAmount,
-          status: feeStatus,
-        },
-      ];
-    });
+    return first.studentName.localeCompare(second.studentName, "tr-TR");
+  });
 
   const totalExpectedAmount = allRows.reduce(
     (total, row) => total + row.monthlyFee,
@@ -351,6 +348,25 @@ export default async function AidatTakipPage({
       tone: "red",
     },
   ];
+  function createStatusHref(statusValue: FeeStatus | "") {
+  const params = new URLSearchParams();
+
+  params.set("month", toMonthInputValue(selectedMonth));
+
+  if (statusValue) {
+    params.set("status", statusValue);
+  }
+
+  if (selectedClassId) {
+    params.set("classId", selectedClassId);
+  }
+
+  if (searchQuery) {
+    params.set("q", searchQuery);
+  }
+
+  return `/aidat-takip?${params.toString()}`;
+}
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -416,64 +432,156 @@ export default async function AidatTakipPage({
           title="Aidat Listesi"
           description="Ay ve ödeme durumuna göre öğrencileri filtrele."
         >
-          <form
-            action="/aidat-takip"
-            className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
-          >
-            <div className="grid gap-4 md:grid-cols-[220px_220px_auto_auto] md:items-end">
-              <div>
-                <label
-                  htmlFor="month"
-                  className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-                >
-                  Aidat ayı
-                </label>
+         <div className="mb-5 flex flex-wrap gap-2">
+  <Link
+    href={createStatusHref("")}
+    className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
+      selectedStatus === ""
+        ? "bg-slate-800 text-white"
+        : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+    }`}
+  >
+    Tümü
+  </Link>
 
-                <input
-                  id="month"
-                  name="month"
-                  type="month"
-                  defaultValue={toMonthInputValue(selectedMonth)}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
+  <Link
+    href={createStatusHref("unpaid")}
+    className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
+      selectedStatus === "unpaid"
+        ? "bg-red-700 text-white"
+        : "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+    }`}
+  >
+    Açık Aidatlar
+  </Link>
 
-              <div>
-                <label
-                  htmlFor="status"
-                  className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-                >
-                  Durum
-                </label>
+  <Link
+    href={createStatusHref("partial")}
+    className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
+      selectedStatus === "partial"
+        ? "bg-amber-600 text-white"
+        : "border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
+    }`}
+  >
+    Kısmi Ödeme
+  </Link>
 
-                <select
-                  id="status"
-                  name="status"
-                  defaultValue={selectedStatus}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="">Tüm durumlar</option>
-                  <option value="unpaid">Açık</option>
-                  <option value="partial">Kısmi ödeme</option>
-                  <option value="paid">Ödendi</option>
-                </select>
-              </div>
+  <Link
+    href={createStatusHref("paid")}
+    className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
+      selectedStatus === "paid"
+        ? "bg-emerald-700 text-white"
+        : "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+    }`}
+  >
+    Ödendi
+  </Link>
+</div>
 
-              <button
-                type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
-              >
-                Filtrele
-              </button>
+<form
 
-              <Link
-                href="/aidat-takip"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-              >
-                Temizle
-              </Link>
-            </div>
-          </form>
+  action="/aidat-takip"
+  className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
+>
+  <div className="grid gap-4 xl:grid-cols-[minmax(170px,0.8fr)_minmax(190px,0.9fr)_minmax(190px,0.9fr)_minmax(260px,1.3fr)_auto_auto] xl:items-end">
+    <div>
+      <label
+        htmlFor="month"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+      >
+        Aidat ayı
+      </label>
+
+      <input
+        id="month"
+        name="month"
+        type="month"
+        defaultValue={toMonthInputValue(selectedMonth)}
+        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </div>
+
+    <div>
+      <label
+        htmlFor="classId"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+      >
+        Sınıf
+      </label>
+
+      <select
+        id="classId"
+        name="classId"
+        defaultValue={selectedClassId}
+        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        <option value="">Tüm sınıflar</option>
+
+        {classes.map((classRoom) => (
+          <option key={classRoom.id} value={classRoom.id}>
+            {classRoom.name}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    <div>
+      <label
+        htmlFor="status"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+      >
+        Durum
+      </label>
+
+      <select
+        id="status"
+        name="status"
+        defaultValue={selectedStatus}
+        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      >
+        <option value="">Tüm durumlar</option>
+        <option value="unpaid">Açık</option>
+        <option value="partial">Kısmi ödeme</option>
+        <option value="paid">Ödendi</option>
+      </select>
+    </div>
+
+    <div>
+      <label
+        htmlFor="q"
+        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+      >
+        Öğrenci ara
+      </label>
+
+      <input
+        id="q"
+        name="q"
+        type="search"
+        defaultValue={searchQuery}
+        placeholder="Örn. Ali Sami"
+        className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+      />
+    </div>
+
+    <button
+      type="submit"
+      className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
+    >
+      Filtrele
+    </button>
+
+    <Link
+      href="/aidat-takip"
+      className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+    >
+      Temizle
+    </Link>
+  </div>
+</form>
+<p className="mb-4 text-sm font-semibold text-slate-500">
+  Seçili filtrelerle {feeRows.length} öğrenci listeleniyor.
+</p>
 
           {feeRows.length > 0 ? (
             <div className="overflow-x-auto">
