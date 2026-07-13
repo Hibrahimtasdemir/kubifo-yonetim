@@ -47,6 +47,11 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
         description: "Öğrenci, sınıf ve yoklama",
         items: [
           {
+            href: "/ogretmenler",
+            label: "Öğretmenler",
+            description: "Öğretmen kayıtları",
+          },
+          {
             href: "/ogrenciler",
             label: "Öğrenciler",
             description: "Öğrenci kayıtları ve profiller",
@@ -57,10 +62,10 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
             description: "Sınıf ve ders planları",
           },
           {
-            href: "/ogretmenler",
-            label: "Öğretmenler",
-            description: "Öğretmen kayıtları",
-          },
+            href: "/donem-yonetimi",
+            label: "Dönem Yönetimi",
+            description: "Dönem başlangıç ve bitiş tarihleri",},
+          
           {
             href: "/yoklama",
             label: "Yoklama",
