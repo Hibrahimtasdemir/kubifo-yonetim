@@ -93,6 +93,11 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
             description: "Kasa ve banka bakiyesi",
           },
           {
+  href: "/aidat-takip",
+  label: "Aidat Takip",
+  description: "Üye aidatlarının takibi",
+},
+          {
             href: "/finans-raporlari",
             label: "Finans Raporu",
             description: "Aylık rapor ve Excel çıktısı",
@@ -104,6 +109,11 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
         description: "Üye, bağışçı ve kurul",
         items: [
           {
+            href: "/yonetim-kurulu",
+            label: "Yönetim Kurulu",
+            description: "Kurul üyeleri ve görevleri",
+          },
+          {
             href: "/uyeler",
             label: "Üyeler",
             description: "Dernek üyeleri ve aidatları",
@@ -113,11 +123,7 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
             label: "Bağışçılar",
             description: "Bağışçı kayıtları",
           },
-          {
-            href: "/yonetim-kurulu",
-            label: "Yönetim Kurulu",
-            description: "Kurul üyeleri ve görevleri",
-          },
+          
         ],
       },
       {

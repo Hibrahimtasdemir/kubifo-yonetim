@@ -59,6 +59,9 @@ type StudentDetailPageProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{
+    success?: string;
+  }>;
 };
 
 function formatEuro(amount: number) {
@@ -139,12 +142,14 @@ function formatMonthLabel(dateValue: string) {
 
 export default async function StudentDetailPage({
   params,
+  searchParams,
 }: StudentDetailPageProps) {
   const currentUser = await requireAnyRole("admin", "finance");
 
   const isAdmin = currentUser.role === "admin";
 
   const { id } = await params;
+  const { success } = await searchParams;
 
   const [
   studentResponse,
@@ -336,6 +341,14 @@ const studentInfoCards: {
           Düzenle
         </Link>
       )}
+      {isAdmin && student.is_active && (
+  <Link
+    href={`/ogrenciler/${student.id}/sinif-kurs`}
+    className="inline-flex h-11 items-center justify-center rounded-xl bg-sky-600 px-4 text-sm font-bold text-white transition hover:bg-sky-700"
+  >
+    Sınıf / Kurs Yönet
+  </Link>
+)}
 
       {isAdmin && student.is_active && (
         <Link
@@ -369,6 +382,14 @@ const studentInfoCards: {
     </div>
   }
 />
+{success === "class-course-updated" && (
+  <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
+    <p className="font-bold">Sınıf / kurs kaydı güncellendi.</p>
+    <p className="mt-1 text-sm">
+      Yeni aktif sınıf, kurs ve aidat bilgisi öğrenci profiline yansıtıldı.
+    </p>
+  </div>
+)}
 <section className="mb-8 grid gap-5 md:grid-cols-3">
   {studentInfoCards.map((card) => (
     <StatCard
@@ -437,7 +458,7 @@ const studentInfoCards: {
       action={
         isAdmin ? (
           <Link
-            href={`/ogrenciler/${student.id}/duzenle`}
+            href={`/ogrenciler/${student.id}/sinif-kurs`}
             className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
           >
             Kurs Kaydı Oluştur
