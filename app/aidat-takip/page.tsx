@@ -367,6 +367,25 @@ const feeRows = allRows
 
   return `/aidat-takip?${params.toString()}`;
 }
+function createExcelHref() {
+  const params = new URLSearchParams();
+
+  params.set("month", toMonthInputValue(selectedMonth));
+
+  if (selectedStatus) {
+    params.set("status", selectedStatus);
+  }
+
+  if (selectedClassId) {
+    params.set("classId", selectedClassId);
+  }
+
+  if (searchQuery) {
+    params.set("q", searchQuery);
+  }
+
+  return `/aidat-takip/excel?${params.toString()}`;
+}
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -377,6 +396,12 @@ const feeRows = allRows
           description="Aktif öğrencilerin aylık kurs aidatlarını, tahsil edilen tutarları ve açık kalan aidatları tek ekrandan takip et."
           actions={
             <div className="flex flex-wrap justify-end gap-2">
+              <Link
+  href={createExcelHref()}
+  className="inline-flex h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+>
+  Excel’e Aktar
+</Link>
               <Link
                 href="/odemeler/yeni"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
@@ -390,6 +415,7 @@ const feeRows = allRows
               >
                 Ödeme Hareketleri
               </Link>
+              
             </div>
           }
         />

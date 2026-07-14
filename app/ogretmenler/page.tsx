@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type Teacher = {
   id: string;
@@ -339,18 +340,17 @@ export default async function TeachersPage({
 }
         />
 
-        {successMessage && (
-          <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">{successMessage}</p>
-          </div>
-        )}
+      {successMessage && (
+  <ToastNotification type="success" title={successMessage} />
+)}
 
-        {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">İşlem tamamlanamadı.</p>
-            <p className="mt-1 text-sm">{formError}</p>
-          </div>
-        )}
+{formError && (
+  <ToastNotification
+    type="error"
+    title="İşlem tamamlanamadı."
+    description={formError}
+  />
+)}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">

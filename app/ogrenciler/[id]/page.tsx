@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type Student = {
   id: string;
@@ -139,7 +140,17 @@ function formatMonthLabel(dateValue: string) {
     year: "numeric",
   }).format(new Date(Number(year), Number(month) - 1, 1));
 }
+function getStudentSuccessMessage(success?: string) {
+  const messages: Record<string, string> = {
+    "student-created": "Öğrenci kaydı başarıyla oluşturuldu.",
+    "class-course-updated": "Sınıf / kurs kaydı güncellendi.",
+    "student-deactivated": "Öğrenci pasife alındı.",
+    "student-restored": "Öğrenci yeniden aktifleştirildi.",
+    "student-updated": "Öğrenci bilgileri başarıyla güncellendi.",
+  };
 
+  return success ? messages[success] : null;
+}
 export default async function StudentDetailPage({
   params,
   searchParams,
@@ -150,6 +161,7 @@ export default async function StudentDetailPage({
 
   const { id } = await params;
   const { success } = await searchParams;
+  const successMessage = getStudentSuccessMessage(success);
 
   const [
   studentResponse,
@@ -382,13 +394,20 @@ const studentInfoCards: {
     </div>
   }
 />
-{success === "class-course-updated" && (
-  <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-    <p className="font-bold">Sınıf / kurs kaydı güncellendi.</p>
-    <p className="mt-1 text-sm">
-      Yeni aktif sınıf, kurs ve aidat bilgisi öğrenci profiline yansıtıldı.
-    </p>
-  </div>
+{successMessage && (
+  <ToastNotification
+    type="success"
+    title={successMessage}
+    description={
+      success === "student-created"
+        ? "Öğrenci, veli, kurs ve sınıf bilgileri başarıyla kaydedildi."
+        : success === "student-updated"
+          ? "Öğrenci, veli, kurs, sınıf ve aidat bilgileri güncellendi."
+          : success === "class-course-updated"
+            ? "Yeni aktif sınıf, kurs ve aidat bilgisi öğrenci profiline yansıtıldı."
+            : undefined
+    }
+  />
 )}
 <section className="mb-8 grid gap-5 md:grid-cols-3">
   {studentInfoCards.map((card) => (

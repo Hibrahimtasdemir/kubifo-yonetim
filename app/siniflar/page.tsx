@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type StudentRow = {
   id: string;
@@ -70,6 +71,7 @@ type SummaryCard = {
 type ClassesPageProps = {
   searchParams: Promise<{
     success?: string;
+    error?: string;
   }>;
 };
 
@@ -114,12 +116,27 @@ function createEmptyClassSummary(): ClassSummary {
     unpaidCount: 0,
   };
 }
+function getClassSuccessMessage(success?: string) {
+  const messages: Record<string, string> = {
+    "class-created": "Yeni sınıf başarıyla oluşturuldu.",
+  };
 
-export default async function ClassesPage({
-  searchParams,
-}: ClassesPageProps) {
+  return success ? messages[success] : null;
+}
+
+function getClassErrorMessage(error?: string) {
+  const messages: Record<string, string> = {
+    "class-not-found": "Sınıf bulunamadı.",
+    "class-create-failed": "Sınıf oluşturulamadı. Lütfen tekrar dene.",
+  };
+
+  return error ? messages[error] ?? "İşlem sırasında bir hata oluştu." : null;
+}
+export default async function ClassesPage({ searchParams }: ClassesPageProps) {
   const currentUser = await requireAnyRole("admin", "finance", "teacher");
-  const { success } = await searchParams;
+  const { success, error } = await searchParams;
+const successMessage = getClassSuccessMessage(success);
+const errorMessage = getClassErrorMessage(error);
 
   const isTeacher = currentUser.role === "teacher";
 const isAdmin = currentUser.role === "admin";
@@ -424,6 +441,17 @@ if (!isTeacher) {
   ) : null
 }
 />
+{successMessage && (
+  <ToastNotification type="success" title={successMessage} />
+)}
+
+{errorMessage && (
+  <ToastNotification
+    type="error"
+    title="İşlem tamamlanamadı."
+    description={errorMessage}
+  />
+)}
 {success === "class-created" && (
   <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
     <p className="font-bold">Sınıf başarıyla oluşturuldu.</p>

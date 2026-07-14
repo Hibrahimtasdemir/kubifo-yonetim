@@ -187,5 +187,5 @@ if (missingFields.length > 0) {
   revalidatePath("/ogrenciler");
   revalidatePath("/siniflar");
 
-  redirect(`/ogrenciler/${studentId}?registrationSuccess=1`);
+  redirect(`/ogrenciler/${studentId}?success=student-created`);
 }

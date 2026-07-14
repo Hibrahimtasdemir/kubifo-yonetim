@@ -123,5 +123,5 @@ export async function updateStudentRegistration(formData: FormData) {
   revalidatePath("/siniflar");
   revalidatePath("/finans-raporlari");
 
-  redirect(`/ogrenciler/${studentId}?updated=1`);
+  redirect(`/ogrenciler/${studentId}?success=student-updated`);
 }

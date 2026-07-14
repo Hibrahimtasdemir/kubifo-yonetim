@@ -4,6 +4,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type AssociationMember = {
   id: string;
@@ -123,18 +124,17 @@ export default async function MembersPage({ searchParams }: MembersPageProps) {
   }
 />
 
-        {successMessage && (
-          <div className="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
-            <p className="font-bold">{successMessage}</p>
-          </div>
-        )}
+       {successMessage && (
+  <ToastNotification type="success" title={successMessage} />
+)}
 
-        {errorMessage && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">İşlem tamamlanamadı.</p>
-            <p className="mt-1 text-sm">{errorMessage}</p>
-          </div>
-        )}
+{errorMessage && (
+  <ToastNotification
+    type="error"
+    title="İşlem tamamlanamadı."
+    description={errorMessage}
+  />
+)}
 
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">

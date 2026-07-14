@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type StudentRow = {
   id: string;
@@ -117,7 +118,16 @@ function feeStatusLabel(status: "paid" | "partial" | "unpaid") {
 
   return "Açık";
 }
+function getStudentListSuccessMessage(success?: string) {
+  const messages: Record<string, string> = {
+    "1": "Öğrenci kaydı başarıyla oluşturuldu.",
+    "student-created": "Öğrenci kaydı başarıyla oluşturuldu.",
+    "student-deleted": "Öğrenci kaydı tamamen silindi.",
+    "student-archived": "Öğrenci arşive alındı.",
+  };
 
+  return success ? messages[success] : null;
+}
 export default async function StudentsPage({
   searchParams,
 }: StudentsPageProps) {
@@ -125,6 +135,7 @@ export default async function StudentsPage({
 
   const { success, classId, teacherId, onlyOutstanding, q } =
     await searchParams;
+  const successMessage = getStudentListSuccessMessage(success);
   const searchQuery = q?.trim().toLocaleLowerCase("tr-TR") ?? "";
   const selectedClassId = classId ?? "";
   const selectedTeacherId = teacherId ?? "";
@@ -396,14 +407,17 @@ export default async function StudentsPage({
           ))}
         </section>
 
-        {success === "1" && (
-          <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">Öğrenci kaydı başarıyla oluşturuldu.</p>
-            <p className="mt-1 text-sm">
-              Öğrenci, veli, kurs ve sınıf kaydı veritabanına eklendi.
-            </p>
-          </div>
-        )}
+       {successMessage && (
+  <ToastNotification
+    type="success"
+    title={successMessage}
+    description={
+      success === "1" || success === "student-created"
+        ? "Öğrenci, veli, kurs ve sınıf kaydı veritabanına eklendi."
+        : undefined
+    }
+  />
+)}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">

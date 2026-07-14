@@ -48,25 +48,25 @@ export default async function DeleteStudentPage({
       .eq("id", id)
       .maybeSingle(),
 
-    supabaseAdmin
-      .from("payments")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", id),
+  supabaseAdmin
+  .from("payments")
+  .select("id")
+  .eq("student_id", id),
 
-    supabaseAdmin
-      .from("attendance_records")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", id),
+supabaseAdmin
+  .from("attendance_records")
+  .select("id")
+  .eq("student_id", id),
 
-    supabaseAdmin
-      .from("enrollments")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", id),
+supabaseAdmin
+  .from("enrollments")
+  .select("id")
+  .eq("student_id", id),
 
-    supabaseAdmin
-      .from("student_guardians")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", id),
+supabaseAdmin
+  .from("student_guardians")
+  .select("student_id")
+  .eq("student_id", id),
   ]);
 
   if (studentResponse.error || !studentResponse.data) {
@@ -90,10 +90,10 @@ export default async function DeleteStudentPage({
     });
   }
 
-  const paymentCount = paymentsResponse.count ?? 0;
-  const attendanceCount = attendanceResponse.count ?? 0;
-  const enrollmentCount = enrollmentsResponse.count ?? 0;
-  const guardianLinkCount = guardianLinksResponse.count ?? 0;
+  const paymentCount = paymentsResponse.data?.length ?? 0;
+const attendanceCount = attendanceResponse.data?.length ?? 0;
+const enrollmentCount = enrollmentsResponse.data?.length ?? 0;
+const guardianLinkCount = guardianLinksResponse.data?.length ?? 0;
 
   const canDeletePermanently =
     !databaseError && paymentCount === 0 && attendanceCount === 0;

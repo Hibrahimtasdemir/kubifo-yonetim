@@ -46,14 +46,14 @@ export async function deleteStudentPermanently(formData: FormData) {
         .maybeSingle(),
 
       supabaseAdmin
-        .from("payments")
-        .select("id", { count: "exact", head: true })
-        .eq("student_id", studentId),
+  .from("payments")
+  .select("id")
+  .eq("student_id", studentId),
 
-      supabaseAdmin
-        .from("attendance_records")
-        .select("id", { count: "exact", head: true })
-        .eq("student_id", studentId),
+supabaseAdmin
+  .from("attendance_records")
+  .select("id")
+  .eq("student_id", studentId),
     ]);
 
   if (studentResponse.error || !studentResponse.data) {
@@ -72,8 +72,8 @@ export async function deleteStudentPermanently(formData: FormData) {
     );
   }
 
-  const paymentCount = paymentsResponse.count ?? 0;
-  const attendanceCount = attendanceResponse.count ?? 0;
+const paymentCount = paymentsResponse.data?.length ?? 0;
+const attendanceCount = attendanceResponse.data?.length ?? 0;
 
   if (paymentCount > 0 || attendanceCount > 0) {
     redirectWithError(

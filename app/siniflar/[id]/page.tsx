@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type ClassRoom = {
   id: string;
@@ -138,6 +139,13 @@ function feeStatusClass(status: FeeStatus) {
 function formatTeacherList(teachers: string[]) {
   return teachers.length > 0 ? teachers.join(", ") : "Henüz atanmamış";
 }
+function getClassDetailSuccessMessage(success?: string) {
+  const messages: Record<string, string> = {
+    "teacher-assigned": "Öğretmen sınıfa başarıyla atandı.",
+  };
+
+  return success ? messages[success] : null;
+}
 
 export default async function ClassDetailPage({
   params,
@@ -146,6 +154,7 @@ export default async function ClassDetailPage({
   const { id } = await params;
   const currentUser = await requireClassViewAccess(id);
   const { success } = await searchParams;
+  const successMessage = getClassDetailSuccessMessage(success);
 const isAdmin = currentUser.role === "admin";
 
   const isTeacher = currentUser.role === "teacher";
@@ -453,13 +462,12 @@ const isAdmin = currentUser.role === "admin";
   </div>
 }
         />
-        {success === "teacher-assigned" && (
-  <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-    <p className="font-bold">Öğretmen sınıfa başarıyla atandı.</p>
-    <p className="mt-1 text-sm">
-      Görev dağılımı bölümünde yeni atamayı görebilirsin.
-    </p>
-  </div>
+   {successMessage && (
+  <ToastNotification
+    type="success"
+    title={successMessage}
+    description="Görev dağılımı bölümünde yeni atamayı görebilirsin."
+  />
 )}
 
         {databaseError && (
