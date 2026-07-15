@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 type SubmitButtonVariant =
   | "primary"
+  | "violet"
   | "success"
   | "danger"
   | "warning"
@@ -22,6 +23,8 @@ type SubmitButtonProps = {
 const variantClassNames: Record<SubmitButtonVariant, string> = {
   primary:
     "bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-200",
+  violet:
+    "bg-violet-600 text-white hover:bg-violet-700 focus-visible:ring-violet-200",
   success:
     "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-200",
   danger:

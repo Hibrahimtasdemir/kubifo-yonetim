@@ -17,7 +17,9 @@ function redirectToPaymentFormWithError(
   message: string
 ): never {
   redirect(
-    `/ogrenciler/${studentId}/odemeler/yeni?error=${encodeURIComponent(message)}`
+    `/ogrenciler/${studentId}/odemeler/yeni?error=${encodeURIComponent(
+      message
+    )}`
   );
 }
 
@@ -133,7 +135,8 @@ export async function createStudentPayment(formData: FormData) {
       p_payment_method: paymentMethod,
       p_amount: amount,
       p_payment_date: paymentDate,
-      p_for_month: paymentType === "course_fee" ? forMonth : null,
+      p_for_month:
+        paymentType === "course_fee" ? forMonth : null,
       p_note: note || null,
       p_payer_name: "",
     }
@@ -153,14 +156,17 @@ export async function createStudentPayment(formData: FormData) {
     );
   }
 
-  const studentName = `${student.first_name} ${student.last_name}`.trim();
+  const studentName =
+    `${student.first_name} ${student.last_name}`.trim();
 
   await createAuditLog({
     actorUserId: currentUser.id,
     action: "payment_created",
     entityType: "payment",
     entityId:
-      typeof createdPaymentId === "string" ? createdPaymentId : null,
+      typeof createdPaymentId === "string"
+        ? createdPaymentId
+        : null,
     summary: `Öğrenci ödemesi kaydedildi: ${studentName} · ${formatAmountForAudit(
       amount
     )}.`,
@@ -172,7 +178,8 @@ export async function createStudentPayment(formData: FormData) {
       payment_method_label: paymentMethodLabel(paymentMethod),
       amount,
       payment_date: paymentDate,
-      for_month: paymentType === "course_fee" ? forMonth : null,
+      for_month:
+        paymentType === "course_fee" ? forMonth : null,
     },
   });
 
@@ -184,5 +191,7 @@ export async function createStudentPayment(formData: FormData) {
   revalidatePath(`/ogrenciler/${studentId}`);
   revalidatePath("/islem-gecmisi");
 
-  redirect(`/ogrenciler/${studentId}?paymentSuccess=1`);
+  redirect(
+    `/ogrenciler/${studentId}?success=payment-created`
+  );
 }

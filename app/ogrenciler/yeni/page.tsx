@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import { createStudentRegistration } from "./actions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import SubmitButton from "@/components/ui/SubmitButton";
 
 type Course = {
   id: string;
@@ -604,12 +605,12 @@ export default async function NewStudentPage({
               Vazgeç
             </Link>
 
-            <button
-              type="submit"
-              className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
-            >
-              Kaydı Oluştur
-            </button>
+            <SubmitButton
+  variant="violet"
+  pendingText="Öğrenci kaydı oluşturuluyor..."
+>
+  Kaydı Oluştur
+</SubmitButton>
           </div>
         </form>
       </div>
