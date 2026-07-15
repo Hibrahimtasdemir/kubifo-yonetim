@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import SubmitButton from "@/components/ui/SubmitButton";
 import { createStudentPayment } from "./actions";
 
 type Student = {
@@ -269,12 +270,12 @@ export default async function NewPaymentPage({
               İptal
             </Link>
 
-            <button
-              type="submit"
-              className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
-            >
-              Ödemeyi Kaydet
-            </button>
+            <SubmitButton
+  variant="primary"
+  pendingText="Ödeme kaydediliyor..."
+>
+  Ödemeyi Kaydet
+</SubmitButton>
           </div>
         </form>
       </div>

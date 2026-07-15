@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { cancelPayment } from "./actions";
+import SubmitButton from "@/components/ui/SubmitButton";
 
 type Student = {
   id: string;
@@ -234,12 +235,12 @@ export default async function CancelPaymentPage({
               Vazgeç
             </Link>
 
-            <button
-              type="submit"
-              className="rounded-xl bg-red-600 px-5 py-3 font-semibold text-white transition hover:bg-red-700"
-            >
-              Ödemeyi İptal Et
-            </button>
+            <SubmitButton
+  variant="danger"
+  pendingText="Ödeme iptal ediliyor..."
+>
+  Ödemeyi İptal Et
+</SubmitButton>
           </div>
         </form>
       </div>

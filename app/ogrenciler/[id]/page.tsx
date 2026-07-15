@@ -148,6 +148,8 @@ function getStudentSuccessMessage(success?: string) {
     "student-deactivated": "Öğrenci pasife alındı.",
     "student-archived": "Öğrenci arşive alındı.",
     "student-restored": "Öğrenci yeniden aktifleştirildi.",
+    "payment-created": "Ödeme başarıyla kaydedildi.",
+"payment-cancelled": "Ödeme başarıyla iptal edildi.",
   };
 
   return success ? messages[success] : null;
@@ -409,7 +411,11 @@ const studentInfoCards: {
             ? "Yeni aktif sınıf, kurs ve aidat bilgisi öğrenci profiline yansıtıldı."
             : success === "student-archived"
               ? "Öğrenci aktif listeden çıkarıldı ve geçmiş kayıtları korunarak arşive alındı."
-              : undefined
+              : success === "payment-created"
+                ? "Ödeme hareketi öğrenci hesabına işlendi ve makbuz oluşturuldu."
+                : success === "payment-cancelled"
+                  ? "Ödeme hareketi silinmeden iptal edildi ve finans kayıtlarına yansıtıldı."
+                  : undefined
     }
   />
 )}

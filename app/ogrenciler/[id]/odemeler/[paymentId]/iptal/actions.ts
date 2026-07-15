@@ -143,8 +143,9 @@ export async function cancelPayment(formData: FormData) {
   revalidatePath("/dashboard");
   revalidatePath("/ogrenciler");
   revalidatePath("/odemeler");
+  revalidatePath("/finans-raporlari");
   revalidatePath(`/ogrenciler/${studentId}`);
   revalidatePath("/islem-gecmisi");
 
-  redirect(`/ogrenciler/${studentId}?paymentCancelled=1`);
+  redirect(`/ogrenciler/${studentId}?success=payment-cancelled`);
 }
