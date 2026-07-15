@@ -142,6 +142,8 @@ function formatTeacherList(teachers: string[]) {
 function getClassDetailSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "teacher-assigned": "Öğretmen sınıfa başarıyla atandı.",
+    "class-updated": "Sınıf bilgileri başarıyla güncellendi.",
+    "class-restored": "Sınıf yeniden aktifleştirildi.",
   };
 
   return success ? messages[success] : null;
@@ -457,16 +459,41 @@ const isAdmin = currentUser.role === "admin";
         >
           Açık Aidatlar
         </Link>
+        {isAdmin && (
+  <Link
+    href={`/siniflar/${classRoom.id}/arsivle`}
+    className="inline-flex h-11 items-center justify-center rounded-xl bg-amber-500 px-4 text-sm font-bold text-white transition hover:bg-amber-600"
+  >
+    Arşive Al
+  </Link>
+)}
+        {isAdmin && (
+  <Link
+    href={`/siniflar/${classRoom.id}/duzenle`}
+    className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
+  >
+    Düzenle
+  </Link>
+)}
       </>
     )}
   </div>
 }
         />
-   {successMessage && (
+ {successMessage && (
   <ToastNotification
+    key={success}
     type="success"
     title={successMessage}
-    description="Görev dağılımı bölümünde yeni atamayı görebilirsin."
+    description={
+      success === "teacher-assigned"
+        ? "Görev dağılımı bölümünde yeni atamayı görebilirsin."
+        : success === "class-updated"
+          ? "Sınıfın program, derslik ve temel bilgileri güncellendi."
+          : success === "class-restored"
+            ? "Sınıf yeniden aktif programa alındı. Öğrenci ve öğretmen atamalarını yeniden düzenleyebilirsin."
+          : undefined
+    }
   />
 )}
 

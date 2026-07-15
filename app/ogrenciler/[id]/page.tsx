@@ -143,10 +143,11 @@ function formatMonthLabel(dateValue: string) {
 function getStudentSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "student-created": "Öğrenci kaydı başarıyla oluşturuldu.",
+    "student-updated": "Öğrenci bilgileri başarıyla güncellendi.",
     "class-course-updated": "Sınıf / kurs kaydı güncellendi.",
     "student-deactivated": "Öğrenci pasife alındı.",
+    "student-archived": "Öğrenci arşive alındı.",
     "student-restored": "Öğrenci yeniden aktifleştirildi.",
-    "student-updated": "Öğrenci bilgileri başarıyla güncellendi.",
   };
 
   return success ? messages[success] : null;
@@ -396,6 +397,7 @@ const studentInfoCards: {
 />
 {successMessage && (
   <ToastNotification
+    key={success}
     type="success"
     title={successMessage}
     description={
@@ -405,7 +407,9 @@ const studentInfoCards: {
           ? "Öğrenci, veli, kurs, sınıf ve aidat bilgileri güncellendi."
           : success === "class-course-updated"
             ? "Yeni aktif sınıf, kurs ve aidat bilgisi öğrenci profiline yansıtıldı."
-            : undefined
+            : success === "student-archived"
+              ? "Öğrenci aktif listeden çıkarıldı ve geçmiş kayıtları korunarak arşive alındı."
+              : undefined
     }
   />
 )}

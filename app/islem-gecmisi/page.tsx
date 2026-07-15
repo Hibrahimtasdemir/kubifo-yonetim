@@ -61,6 +61,11 @@ function actionLabel(action: string) {
     association_member_created: "Yeni üye kaydedildi",
     association_member_deleted: "Üye kaydı silindi",
     donor_created: "Yeni bağışçı kaydedildi",
+    class_created: "Yeni sınıf oluşturuldu",
+class_updated: "Sınıf güncellendi",
+class_archived: "Sınıf arşive alındı",
+class_restored: "Sınıf yeniden aktifleştirildi",
+class_deleted: "Sınıf tamamen silindi",
   };
 
   return labels[action] ?? action;
@@ -94,6 +99,11 @@ function actionClassName(action: string) {
     association_member_created: "bg-[#edf4f7] text-[#264253]",
     association_member_deleted: "bg-red-100 text-red-800",
     donor_created: "bg-violet-100 text-violet-800",
+    class_created: "bg-violet-100 text-violet-800",
+class_updated: "bg-blue-100 text-blue-800",
+class_archived: "bg-amber-100 text-amber-800",
+class_restored: "bg-emerald-100 text-emerald-800",
+class_deleted: "bg-red-100 text-red-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -115,6 +125,7 @@ function entityLabel(entityType: string) {
     expense_category: "Gider kategorisi",
     association_member: "Dernek üyesi",
     donor: "Bağışçı",
+    class: "Sınıf",
   };
 
   return labels[entityType] ?? entityType;
@@ -270,8 +281,8 @@ export default async function AuditLogPage() {
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-              Henüz audit kaydı oluşmadı. Yeni bir rezervasyon oluşturduğunda
-              işlem geçmişi burada görünür.
+              Henüz işlem geçmişi kaydı oluşmadı. Sistemde kritik bir işlem
+gerçekleştirildiğinde burada görüntülenecek.
             </div>
           )}
         </section>

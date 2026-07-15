@@ -95,7 +95,7 @@ export async function deactivateStudent(formData: FormData) {
   revalidatePath("/siniflar");
   revalidatePath("/islem-gecmisi");
 
-  redirect(`/ogrenciler/${studentId}`);
+  redirect(`/ogrenciler/${studentId}?success=student-deactivated`);
 }
 
 export async function restoreStudent(formData: FormData) {
@@ -156,5 +156,5 @@ export async function restoreStudent(formData: FormData) {
   revalidatePath("/siniflar");
   revalidatePath("/islem-gecmisi");
 
-  redirect(`/ogrenciler/${studentId}`);
+  redirect(`/ogrenciler/${studentId}?success=student-restored`);
 }

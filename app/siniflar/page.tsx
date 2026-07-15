@@ -119,6 +119,7 @@ function createEmptyClassSummary(): ClassSummary {
 function getClassSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "class-created": "Yeni sınıf başarıyla oluşturuldu.",
+    "class-archived": "Sınıf başarıyla arşive alındı.",
   };
 
   return success ? messages[success] : null;
@@ -430,6 +431,14 @@ if (!isTeacher) {
           + Yeni Sınıf Ekle
         </Link>
       )}
+      {isAdmin && (
+  <Link
+    href="/siniflar/arsiv"
+    className="inline-flex h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-sm font-bold text-amber-700 transition hover:bg-amber-100"
+  >
+    Arşivlenmiş Sınıflar
+  </Link>
+)}
 
       <Link
         href="/ogrenciler"
@@ -442,7 +451,18 @@ if (!isTeacher) {
 }
 />
 {successMessage && (
-  <ToastNotification type="success" title={successMessage} />
+  <ToastNotification
+    key={success}
+    type="success"
+    title={successMessage}
+    description={
+      success === "class-created"
+        ? "Şimdi sınıf detayından öğretmen ataması yapabilirsin."
+        : success === "class-archived"
+          ? "Sınıf aktif programdan kaldırıldı ve bağlı kayıtlar seçimine göre düzenlendi."
+          : undefined
+    }
+  />
 )}
 
 {errorMessage && (
@@ -451,14 +471,6 @@ if (!isTeacher) {
     title="İşlem tamamlanamadı."
     description={errorMessage}
   />
-)}
-{success === "class-created" && (
-  <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-    <p className="font-bold">Sınıf başarıyla oluşturuldu.</p>
-    <p className="mt-1 text-sm">
-      Şimdi sınıf detayından öğretmen ataması yapabilirsin.
-    </p>
-  </div>
 )}
 
         {databaseError && (

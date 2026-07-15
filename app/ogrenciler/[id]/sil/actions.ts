@@ -1,5 +1,5 @@
 "use server";
-
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -122,18 +122,25 @@ const attendanceCount = attendanceResponse.data?.length ?? 0;
     .eq("id", studentId);
 
   if (studentDeleteResponse.error) {
-    console.error("[Öğrenci tamamen silinemedi]", {
-      message: studentDeleteResponse.error.message,
-      code: studentDeleteResponse.error.code,
-    });
+  console.error("[Öğrenci tamamen silinemedi]", {
+    message: studentDeleteResponse.error.message,
+    code: studentDeleteResponse.error.code,
+  });
 
-    redirectWithError(
-      studentId,
-      "Öğrenci tamamen silinemedi. Lütfen tekrar dene."
-    );
-  }
+  redirectWithError(
+    studentId,
+    "Öğrenci tamamen silinemedi. Lütfen tekrar dene."
+  );
+}
 
-  redirect("/ogrenciler?success=student-deleted");
+revalidatePath("/");
+revalidatePath("/dashboard");
+revalidatePath("/ogrenciler");
+revalidatePath(`/ogrenciler/${studentId}`);
+revalidatePath("/siniflar");
+revalidatePath("/islem-gecmisi");
+
+redirect("/ogrenciler?success=student-deleted");
 }
 
 export async function archiveStudentInstead(formData: FormData) {
@@ -171,16 +178,23 @@ export async function archiveStudentInstead(formData: FormData) {
   ]);
 
   if (studentResponse.error || enrollmentsResponse.error) {
-    console.error("[Öğrenci arşivlenemedi]", {
-      studentError: studentResponse.error,
-      enrollmentsError: enrollmentsResponse.error,
-    });
+  console.error("[Öğrenci arşivlenemedi]", {
+    studentError: studentResponse.error,
+    enrollmentsError: enrollmentsResponse.error,
+  });
 
-    redirectWithError(
-      studentId,
-      "Öğrenci pasife alınamadı. Lütfen tekrar dene."
-    );
-  }
+  redirectWithError(
+    studentId,
+    "Öğrenci pasife alınamadı. Lütfen tekrar dene."
+  );
+}
 
-  redirect(`/ogrenciler/${studentId}?success=student-archived`);
+revalidatePath("/");
+revalidatePath("/dashboard");
+revalidatePath("/ogrenciler");
+revalidatePath(`/ogrenciler/${studentId}`);
+revalidatePath("/siniflar");
+revalidatePath("/islem-gecmisi");
+
+redirect(`/ogrenciler/${studentId}?success=student-archived`);
 }

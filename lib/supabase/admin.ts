@@ -23,31 +23,39 @@ export const supabaseAdmin = createClient(
     },
 
     global: {
-      fetch: async (input, init) => {
-        const requestUrl =
-          input instanceof Request ? input.url : String(input);
+  fetch: async (input, init) => {
+    const requestUrl =
+      input instanceof Request ? input.url : String(input);
 
-        const response = await globalThis.fetch(input, init);
+    const requestMethod =
+      input instanceof Request
+        ? input.method
+        : init?.method ?? "GET";
 
-        if (!response.ok) {
-          let responseBody = "";
+    const response = await globalThis.fetch(input, init);
 
-          try {
-            responseBody = await response.clone().text();
-          } catch {
-            responseBody = "Hata cevabı okunamadı.";
-          }
+    if (!response.ok) {
+      let responseBody = "";
 
-          console.error("[Supabase HTTP Hatası]", {
-            status: response.status,
-            statusText: response.statusText,
-            url: requestUrl,
-            body: responseBody,
-          });
-        }
+      try {
+        responseBody = await response.clone().text();
+      } catch {
+        responseBody = "Hata cevabı okunamadı.";
+      }
 
-        return response;
-      },
-    },
+      console.error(
+        [
+          "[Supabase HTTP Hatası]",
+          `Method: ${requestMethod}`,
+          `Status: ${response.status} ${response.statusText}`,
+          `URL: ${requestUrl}`,
+          `Body: ${responseBody}`,
+        ].join("\n")
+      );
+    }
+
+    return response;
+  },
+},
   }
 );
