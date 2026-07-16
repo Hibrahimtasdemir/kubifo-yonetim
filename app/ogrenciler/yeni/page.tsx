@@ -1,14 +1,8 @@
 import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
-import { createStudentRegistration } from "./actions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import SubmitButton from "@/components/ui/SubmitButton";
-
-type Course = {
-  id: string;
-  name: string;
-  default_monthly_fee: number | null;
-};
+import { createStudentRegistration } from "./actions";
 
 type ClassRoom = {
   id: string;
@@ -24,17 +18,6 @@ type NewStudentPageProps = {
   }>;
 };
 
-function formatEuro(amount: number | null) {
-  if (amount === null) {
-    return "—";
-  }
-
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(Number(amount));
-}
-
 function getToday() {
   return new Date().toISOString().slice(0, 10);
 }
@@ -46,32 +29,22 @@ export default async function NewStudentPage({
 
   const { error: formError } = await searchParams;
 
-  const [coursesResponse, classesResponse] = await Promise.all([
-    supabaseAdmin
-      .from("courses")
-      .select("id, name, default_monthly_fee")
-      .eq("is_active", true)
-      .order("name"),
+  const { data, error: classesError } = await supabaseAdmin
+    .from("classes")
+    .select("id, name, meeting_day, start_time, end_time")
+    .eq("is_active", true)
+    .order("name");
 
-    supabaseAdmin
-      .from("classes")
-      .select("id, name, meeting_day, start_time, end_time")
-      .eq("is_active", true)
-      .order("name"),
-  ]);
-
-  const coursesError = coursesResponse.error;
-  const classesError = classesResponse.error;
-
-  if (coursesError || classesError) {
-    console.error("[Yeni öğrenci formu veri hatası]", {
-      coursesError,
-      classesError,
+  if (classesError) {
+    console.error("[Yeni öğrenci formu sınıf verisi hatası]", {
+      code: classesError.code,
+      message: classesError.message,
+      details: classesError.details,
+      hint: classesError.hint,
     });
   }
 
-  const courses = (coursesResponse.data ?? []) as Course[];
-  const classes = (classesResponse.data ?? []) as ClassRoom[];
+  const classes = (data ?? []) as ClassRoom[];
   const today = getToday();
 
   return (
@@ -94,23 +67,18 @@ export default async function NewStudentPage({
           </h1>
 
           <p className="mt-2 max-w-3xl text-slate-500">
-            Öğrenci, veli, okul, kurs ve ücret bilgilerini tek formdan
-            kaydedebilirsin. Banka bilgileri sistemde saklanmaz; sadece
-            yazdırılabilir kayıt formunda boş alan olarak yer alır.
+            Öğrenci, veli, okul ve Kubifo sınıf bilgilerini tek formdan
+            kaydedebilirsin. Öğrenci, Kur’an ve Temel Dini Bilgiler
+            derslerini birlikte içeren hafta sonu eğitim programına
+            otomatik olarak kaydedilir.
           </p>
         </header>
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
             <p className="font-bold">Kayıt oluşturulamadı.</p>
-            <p className="mt-1 text-sm">{formError}</p>
-          </div>
-        )}
 
-        {coursesError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            Kurslar veritabanından alınamadı. Lütfen Supabase bağlantısını
-            kontrol et.
+            <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
 
@@ -214,7 +182,7 @@ export default async function NewStudentPage({
                 <input
                   id="schoolGrade"
                   name="schoolGrade"
-                  placeholder="Örn. 5. Klasse"
+                  placeholder="Örn. 2. Klasse"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                 />
               </div>
@@ -380,177 +348,124 @@ export default async function NewStudentPage({
           <section>
             <div>
               <p className="text-sm font-bold tracking-widest text-emerald-600">
-                03 · EĞİTİM BİLGİLERİ
+                03 · EĞİTİM VE SINIF BİLGİLERİ
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                Kubifo sınıfı ve kurs tercihleri
+                Kubifo hafta sonu eğitim programı
               </h2>
 
-              <p className="mt-2 text-sm text-slate-500">
-                İlk kurs zorunludur ve öğrencinin ana kurs kaydı olarak
-                kullanılır. Diğer üç kurs isteğe bağlıdır.
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                Öğrenci, Kur’an ve Temel Dini Bilgiler derslerini birlikte
+                içeren üç saatlik programa kaydedilir. Yaşa göre otomatik
+                yerleştirme yapılmaz; uygun Kubifo sınıfını manuel olarak
+                seçmelisin.
               </p>
             </div>
 
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="classId"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Kubifo Sınıfı *
-                </label>
+            <div className="mt-6">
+              <label
+                htmlFor="classId"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Kubifo Sınıfı *
+              </label>
 
-                <select
-                  id="classId"
-                  name="classId"
-                  required
-                  defaultValue=""
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-emerald-500"
-                >
-                  <option value="" disabled>
-                    Sınıf seçiniz
+              <select
+                id="classId"
+                name="classId"
+                required
+                defaultValue=""
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-emerald-500"
+              >
+                <option value="" disabled>
+                  Sınıf seçiniz
+                </option>
+
+                {classes.map((classRoom) => (
+                  <option key={classRoom.id} value={classRoom.id}>
+                    {classRoom.name} · {classRoom.meeting_day}{" "}
+                    {classRoom.start_time.slice(0, 5)}–
+                    {classRoom.end_time.slice(0, 5)}
                   </option>
+                ))}
+              </select>
 
-                  {classes.map((classRoom) => (
-                    <option key={classRoom.id} value={classRoom.id}>
-                      {classRoom.name} · {classRoom.meeting_day}{" "}
-                      {classRoom.start_time.slice(0, 5)}–
-                      {classRoom.end_time.slice(0, 5)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              {classes.length === 0 && !classesError && (
+                <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
+                  Henüz aktif sınıf bulunmuyor. Öğrenci kaydetmeden önce bir
+                  sınıf oluşturmalısın.
+                </p>
+              )}
+            </div>
 
-              <div>
-                <label
-                  htmlFor="courseId1"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  1. Kurs *
-                </label>
+            <div className="mt-6 grid gap-4 md:grid-cols-3">
+              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                <p className="text-sm font-bold text-emerald-700">
+                  AYLIK AİDAT
+                </p>
 
-                <select
-                  id="courseId1"
-                  name="courseId1"
-                  required
-                  defaultValue=""
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-emerald-500"
-                >
-                  <option value="" disabled>
-                    Ana kursu seçiniz
-                  </option>
+                <p className="mt-2 text-2xl font-black text-emerald-950">
+                  30,00 €
+                </p>
 
-                  {courses.map((course) => (
-                    <option key={course.id} value={course.id}>
-                      {course.name} · Standart ücret:{" "}
-                      {formatEuro(course.default_monthly_fee)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                <p className="mt-2 text-sm leading-6 text-emerald-800">
+                  Her ay ödenecek normal kurs aidatı.
+                </p>
+              </article>
 
-              {[2, 3, 4].map((position) => (
-                <div key={position}>
-                  <label
-                    htmlFor={`courseId${position}`}
-                    className="mb-2 block text-sm font-semibold"
-                  >
-                    {position}. Kurs
-                  </label>
+              <article className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
+                <p className="text-sm font-bold text-violet-700">
+                  İLK KAYIT ÜCRETİ
+                </p>
 
-                  <select
-                    id={`courseId${position}`}
-                    name={`courseId${position}`}
-                    defaultValue=""
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-emerald-500"
-                  >
-                    <option value="">Ek kurs yok</option>
+                <p className="mt-2 text-2xl font-black text-violet-950">
+                  30,00 €
+                </p>
 
-                    {courses.map((course) => (
-                      <option key={course.id} value={course.id}>
-                        {course.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ))}
+                <p className="mt-2 text-sm leading-6 text-violet-800">
+                  Yeni öğrenciden yalnızca ilk kayıtta bir kez alınır.
+                </p>
+              </article>
+
+              <article className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                <p className="text-sm font-bold text-amber-700">
+                  MATERYAL ÜCRETİ
+                </p>
+
+                <p className="mt-2 text-2xl font-black text-amber-950">
+                  20,00 €
+                </p>
+
+                <p className="mt-2 text-sm leading-6 text-amber-800">
+                  Yeni öğrenciden yalnızca ilk kayıtta bir kez alınır.
+                </p>
+              </article>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-5">
+              <p className="font-bold text-slate-800">
+                İlk kayıt toplamı: 80,00 €
+              </p>
+
+              <p className="mt-2 text-sm leading-6 text-slate-600">
+                Bu toplam 30 € ilk aylık aidat, 30 € bir defalık kayıt ücreti
+                ve 20 € bir defalık materyal ücretinden oluşur. Ödeme
+                tahsilatı ayrıca ödeme ekranından kaydedilir.
+              </p>
             </div>
           </section>
 
           <div className="my-9 border-t border-slate-200" />
 
           <section>
-            <div>
-              <p className="text-sm font-bold tracking-widest text-amber-600">
-                04 · ÜCRET VE ONAY
-              </p>
+            <p className="text-sm font-bold tracking-widest text-amber-600">
+              04 · ONAY VE NOTLAR
+            </p>
 
-              <h2 className="mt-2 text-2xl font-bold">
-                Aidat, kayıt ve materyal bilgileri
-              </h2>
-            </div>
-
-            <div className="mt-6 grid gap-5 md:grid-cols-3">
-              <div>
-                <label
-                  htmlFor="monthlyFee"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Aylık Aidat (€) *
-                </label>
-
-                <input
-                  id="monthlyFee"
-                  name="monthlyFee"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  required
-                  placeholder="Örn. 40"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-amber-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="registrationFee"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Kayıt Ücreti (€)
-                </label>
-
-                <input
-                  id="registrationFee"
-                  name="registrationFee"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  defaultValue="0"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-amber-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="annualMaterialFee"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Yıllık Materyal Ücreti (€)
-                </label>
-
-                <input
-                  id="annualMaterialFee"
-                  name="annualMaterialFee"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  defaultValue="20"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-amber-500"
-                />
-              </div>
-            </div>
+            <h2 className="mt-2 text-2xl font-bold">
+              Veri koruma ve dahili açıklamalar
+            </h2>
 
             <div className="mt-6 rounded-2xl bg-slate-50 p-5">
               <label className="flex cursor-pointer items-start gap-3">
@@ -569,32 +484,30 @@ export default async function NewStudentPage({
 
                   <span className="mt-1 block text-sm leading-6 text-slate-600">
                     Öğrenci ve veli bilgileri yalnızca dernek faaliyetleri,
-                    kurs organizasyonu, iletişim ve üyelik süreçleri için
-                    işlenir. Yazdırılabilir formda SEPA/Lastschrift alanları
-                    yer alır; IBAN ve BIC bilgileri bu uygulamada saklanmaz.
+                    eğitim programı, iletişim ve kayıt süreçleri için işlenir.
+                    Yazdırılabilir formda SEPA/Lastschrift alanları yer alır;
+                    IBAN ve BIC bilgileri bu uygulamada saklanmaz.
                   </span>
                 </span>
               </label>
             </div>
-          </section>
 
-          <div className="my-9 border-t border-slate-200" />
+            <div className="mt-6">
+              <label
+                htmlFor="studentNotes"
+                className="mb-2 block text-sm font-semibold"
+              >
+                Dahili Not
+              </label>
 
-          <section>
-            <label
-              htmlFor="studentNotes"
-              className="mb-2 block text-sm font-semibold"
-            >
-              Dahili Not
-            </label>
-
-            <textarea
-              id="studentNotes"
-              name="studentNotes"
-              rows={4}
-              placeholder="Örn. özel bilgilendirme, sınıf notu veya kayıt açıklaması"
-              className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-            />
+              <textarea
+                id="studentNotes"
+                name="studentNotes"
+                rows={4}
+                placeholder="Örn. özel bilgilendirme, sınıf notu veya kayıt açıklaması"
+                className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
+              />
+            </div>
           </section>
 
           <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
@@ -606,11 +519,12 @@ export default async function NewStudentPage({
             </Link>
 
             <SubmitButton
-  variant="violet"
-  pendingText="Öğrenci kaydı oluşturuluyor..."
->
-  Kaydı Oluştur
-</SubmitButton>
+              variant="violet"
+              pendingText="Öğrenci kaydı oluşturuluyor..."
+              disabled={classes.length === 0}
+            >
+              Kaydı Oluştur
+            </SubmitButton>
           </div>
         </form>
       </div>

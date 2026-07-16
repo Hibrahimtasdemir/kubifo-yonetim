@@ -33,7 +33,7 @@ type AppNavigationProps = {
 
 function getDirectNavigationItems(role: AppUserRole): NavigationItem[] {
   if (role === "admin" || role === "finance") {
-    return [{ href: "/dashboard", label: "Dashboard" }];
+    return [{ href: "/dashboard", label: "DASHBOARD" }];
   }
 
   return [];
@@ -43,7 +43,7 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
   if (role === "admin") {
     return [
       {
-        title: "Eğitim",
+        title: "EĞİTİM",
         description: "Öğrenci, sınıf ve yoklama",
         items: [
           {
@@ -74,7 +74,7 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
         ],
       },
       {
-        title: "Finans",
+        title: "FİNANS",
         description: "Gelir, gider ve raporlar",
         items: [
           {
@@ -110,7 +110,7 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
         ],
       },
       {
-        title: "Dernek",
+        title: "DERNEK",
         description: "Üye, bağışçı ve kurul",
         items: [
           {
@@ -132,7 +132,7 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
         ],
       },
       {
-        title: "Mekân",
+        title: "MEKÂN",
         description: "Rezervasyon ve kullanım",
         items: [
           {
@@ -143,7 +143,7 @@ function getNavigationGroups(role: AppUserRole): NavigationGroup[] {
         ],
       },
       {
-        title: "Sistem",
+        title: "SİSTEM",
         description: "Yetki ve denetim",
         items: [
           {
@@ -358,16 +358,18 @@ export default function AppNavigation({ user }: AppNavigationProps) {
         </div>
 
         <div className="mt-5 border-t border-slate-100 pt-4">
-          <div className="flex flex-wrap items-center gap-2">
-            {directNavigationItems.map((item) => {
-              const active = isActiveRoute(pathname, item.href);
+          <div className="flex flex-wrap items-stretch gap-2">
+         {directNavigationItems.map((item) => {
+  const active =
+    openGroupTitle === null &&
+    isActiveRoute(pathname, item.href);
 
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   onClick={() => setOpenGroupTitle(null)}
-                  className={`rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                  className={`flex min-w-[9rem] flex-1 items-center justify-center rounded-xl px-4 py-2.5 text-sm font-black tracking-wide transition ${
                     active
                       ? "bg-[#264253] text-white shadow-sm"
                       : "bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
@@ -379,21 +381,25 @@ export default function AppNavigation({ user }: AppNavigationProps) {
             })}
 
             {navigationGroups.map((group) => {
-              const active = isGroupActive(pathname, group);
-              const open = openGroupTitle === group.title;
+  const routeActive = isGroupActive(pathname, group);
+  const open = openGroupTitle === group.title;
+
+  const active =
+    open || (openGroupTitle === null && routeActive);
 
               return (
-                <div key={group.title} className="relative min-w-[9rem]">
+                <div
+  key={group.title}
+  className="relative min-w-[9rem] flex-1"
+>
                <button
   type="button"
   onClick={() => setOpenGroupTitle(open ? null : group.title)}
   className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
-    open
-      ? "border-[#264253] bg-[#264253] text-white shadow-sm"
-      : active
-        ? "border-[#264253]/20 bg-[#edf4f7] text-[#264253]"
-        : "border-transparent bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
-  }`}
+  active
+    ? "border-[#264253] bg-[#264253] text-white shadow-sm"
+    : "border-transparent bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
+}`}
   aria-expanded={open}
 >
                     <span>{group.title}</span>

@@ -75,15 +75,68 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
   }
 
   if (!profileData) {
+  const ownerEmail =
+    process.env.KUBIFO_OWNER_EMAIL?.trim().toLowerCase() ?? "";
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (ownerEmail && normalizedEmail === ownerEmail) {
+    const fallbackFullName =
+      typeof claims?.user_metadata === "object" &&
+      claims.user_metadata !== null &&
+      "full_name" in claims.user_metadata &&
+      typeof claims.user_metadata.full_name === "string"
+        ? claims.user_metadata.full_name.trim()
+        : email.split("@")[0];
+
+    const { data: restoredProfile, error: restoreError } =
+      await supabaseAdmin
+        .from("user_profiles")
+        .upsert(
+          {
+            id: userId,
+            full_name: fallbackFullName,
+            role: "admin",
+            teacher_id: null,
+            is_active: true,
+          },
+          {
+            onConflict: "id",
+          }
+        )
+        .select("id, full_name, role, teacher_id, is_active")
+        .single();
+
+    if (restoreError || !restoredProfile) {
+      console.error("[Ana yönetici profili geri yüklenemedi]", {
+        message: restoreError?.message,
+        code: restoreError?.code,
+        details: restoreError?.details,
+        hint: restoreError?.hint,
+      });
+
+      return null;
+    }
+
     return {
-      id: userId,
+      id: restoredProfile.id,
       email,
-      fullName: "",
-      role: "pending",
+      fullName: restoredProfile.full_name,
+      role: "admin",
       teacherId: null,
-      isActive: false,
+      isActive: true,
     };
   }
+
+  return {
+    id: userId,
+    email,
+    fullName: "",
+    role: "pending",
+    teacherId: null,
+    isActive: false,
+  };
+}
 
   const profile = profileData as UserProfileRow;
 

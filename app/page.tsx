@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { KubifoGlobe } from "@/components/ui/KubifoGlobe";
 import Link from "next/link";
 import {
   requireActiveAppUser,
@@ -137,54 +137,59 @@ export default async function WelcomePage() {
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-7xl">
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14283a] via-[#1d3148] to-[#3d1376] p-8 text-white shadow-sm md:p-12">
-  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,255,255,0.12),_transparent_35%)]" />
+       <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#14283a] via-[#1d3148] to-[#3d1376] p-8 text-white shadow-sm md:p-12">
+  <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,_rgba(255,255,255,0.14),_transparent_38%)]" />
 
-  <div className="pointer-events-none absolute -right-16 -bottom-20 hidden rotate-12 opacity-[0.08] lg:block">
-    <Image
-      src="/kubifo-logo.jpg"
-      alt=""
-      width={420}
-      height={420}
-      className="rounded-[4rem]"
-    />
-  </div>
+  <div
+    aria-hidden="true"
+    className="pointer-events-none absolute -left-24 bottom-[-8rem] h-80 w-80 rounded-full bg-[#D9695D]/10 blur-3xl"
+  />
 
-  <div className="relative z-10 max-w-3xl">
-    <div className="inline-flex items-center gap-2 rounded-full border border-violet-200/20 bg-white/10 px-4 py-2 text-xs font-black tracking-[0.16em] text-violet-100">
-      <span className="h-2 w-2 rounded-full bg-emerald-300" />
-      KUBIFO İÇ YÖNETİM ALANI
+  <div className="relative z-10 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_430px]">
+    <div className="max-w-3xl">
+      <div className="inline-flex items-center gap-2 rounded-full border border-violet-200/20 bg-white/10 px-4 py-2 text-xs font-black tracking-[0.16em] text-violet-100">
+        <span className="h-2 w-2 rounded-full bg-emerald-300" />
+
+        KUBIFO İÇ YÖNETİM ALANI
+      </div>
+
+      <h1 className="mt-6 text-4xl font-black tracking-tight md:text-5xl">
+        Hoş geldin, {welcomeName}{" "}
+        <span className="inline-block" aria-hidden="true">
+          👋
+        </span>
+      </h1>
+
+      <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
+        Kubifo dernek yönetim alanına başarıyla giriş yaptın.
+        Başlamak istediğin bölümü aşağıdan seçebilirsin.
+      </p>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur-sm">
+          <p className="text-xs font-bold tracking-widest text-slate-300">
+            KULLANICI ROLÜ
+          </p>
+
+          <p className="mt-1 font-bold text-white">
+            {roleLabel(currentUser.role)}
+          </p>
+        </div>
+
+        <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur-sm">
+          <p className="text-xs font-bold tracking-widest text-slate-300">
+            SİSTEM DURUMU
+          </p>
+
+          <p className="mt-1 font-bold text-emerald-300">
+            Güvenli erişim aktif
+          </p>
+        </div>
+      </div>
     </div>
 
-    <h1 className="mt-6 text-4xl font-black tracking-tight md:text-5xl">
-      Hoş geldin, {welcomeName} <span className="inline-block">👋</span>
-    </h1>
-
-    <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-300">
-      Kubifo dernek yönetim alanına başarıyla giriş yaptın. Başlamak
-      istediğin bölümü aşağıdan seçebilirsin.
-    </p>
-
-    <div className="mt-8 flex flex-wrap gap-3">
-      <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3">
-        <p className="text-xs font-bold tracking-widest text-slate-300">
-          KULLANICI ROLÜ
-        </p>
-
-        <p className="mt-1 font-bold text-white">
-          {roleLabel(currentUser.role)}
-        </p>
-      </div>
-
-      <div className="rounded-2xl border border-white/10 bg-white/10 px-4 py-3">
-        <p className="text-xs font-bold tracking-widest text-slate-300">
-          SİSTEM DURUMU
-        </p>
-
-        <p className="mt-1 font-bold text-emerald-300">
-          Güvenli erişim aktif
-        </p>
-      </div>
+    <div className="hidden lg:block">
+      <KubifoGlobe />
     </div>
   </div>
 </section>
