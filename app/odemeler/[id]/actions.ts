@@ -6,129 +6,275 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
-function getTextValue(formData: FormData, fieldName: string) {
+type PaymentStatus = "posted" | "cancelled";
+
+function getTextValue(
+  formData: FormData,
+  fieldName: string
+) {
   const value = formData.get(fieldName);
 
-  return typeof value === "string" ? value.trim() : "";
+  return typeof value === "string"
+    ? value.trim()
+    : "";
 }
 
-function formatAmountForAudit(amount: number | string | null) {
+function redirectToCancellationForm(
+  paymentId: string,
+  message: string
+): never {
+  redirect(
+    `/odemeler/${paymentId}/iptal?error=${encodeURIComponent(
+      message
+    )}`
+  );
+}
+
+function formatAmountForAudit(
+  amount: number | string | null
+) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
   }).format(Number(amount ?? 0));
 }
 
-export async function cancelPaymentFromOverview(formData: FormData) {
-  const currentUser = await requireAnyRole("admin", "finance");
+export async function cancelPaymentFromOverview(
+  formData: FormData
+) {
+  const currentUser =
+    await requireAnyRole(
+      "admin",
+      "finance"
+    );
 
-  const paymentId = getTextValue(formData, "paymentId");
-  const cancellationReason = getTextValue(
+  const paymentId = getTextValue(
     formData,
-    "cancellationReason"
+    "paymentId"
   );
+
+  const cancellationReason =
+    getTextValue(
+      formData,
+      "cancellationReason"
+    );
+
+  const confirmCancellation =
+    getTextValue(
+      formData,
+      "confirmCancellation"
+    );
 
   if (!paymentId) {
     redirect("/odemeler");
   }
 
-  if (!cancellationReason) {
-    redirect(
-      `/odemeler/${paymentId}/iptal?error=${encodeURIComponent(
-        "İptal sebebini yazmalısın."
-      )}`
+  if (
+    cancellationReason.length < 10
+  ) {
+    redirectToCancellationForm(
+      paymentId,
+      "İptal sebebi en az 10 karakter olmalıdır."
     );
   }
 
-  const { data: payment, error: paymentError } = await supabaseAdmin
+  if (
+    cancellationReason.length > 500
+  ) {
+    redirectToCancellationForm(
+      paymentId,
+      "İptal sebebi en fazla 500 karakter olabilir."
+    );
+  }
+
+  if (confirmCancellation !== "yes") {
+    redirectToCancellationForm(
+      paymentId,
+      "İptal işlemini onaylamak için kontrol kutusunu işaretlemelisin."
+    );
+  }
+
+  const {
+    data: payment,
+    error: paymentError,
+  } = await supabaseAdmin
     .from("payments")
     .select(
-      "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, receipt_number, status"
+      "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, receipt_number, status"
     )
     .eq("id", paymentId)
     .maybeSingle();
 
-  if (paymentError || !payment) {
-    console.error("[Ödeme iptal ön kontrol hatası]", paymentError);
+  if (paymentError) {
+    console.error(
+      "[Ödeme iptal ön kontrol hatası]",
+      paymentError
+    );
+
+    redirectToCancellationForm(
+      paymentId,
+      "Ödeme bilgisi alınamadı. Lütfen tekrar dene."
+    );
+  }
+
+  if (!payment) {
     redirect("/odemeler");
   }
 
-  if (payment.status === "cancelled") {
-    redirect(`/odemeler/${paymentId}?alreadyCancelled=1`);
+  const paymentStatus =
+    payment.status as PaymentStatus;
+
+  if (paymentStatus === "cancelled") {
+    redirect(
+      `/odemeler/${paymentId}?alreadyCancelled=1`
+    );
   }
 
-  let studentName: string | null = null;
+  if (paymentStatus !== "posted") {
+    redirectToCancellationForm(
+      paymentId,
+      "Bu ödeme mevcut durumuyla iptal edilemez."
+    );
+  }
 
-  if (payment.student_id) {
-    const { data: student, error: studentError } = await supabaseAdmin
-      .from("students")
-      .select("first_name, last_name")
-      .eq("id", payment.student_id)
+  const { error: cancellationError } =
+    await supabaseAdmin.rpc(
+      "cancel_payment",
+      {
+        p_payment_id: paymentId,
+        p_cancellation_reason:
+          cancellationReason,
+      }
+    );
+
+  if (cancellationError) {
+    console.error(
+      "[Ödeme iptal işlemi başarısız]",
+      {
+        code: cancellationError.code,
+        message:
+          cancellationError.message,
+        details:
+          cancellationError.details,
+        hint: cancellationError.hint,
+      }
+    );
+
+    const {
+      data: latestPayment,
+      error: latestPaymentError,
+    } = await supabaseAdmin
+      .from("payments")
+      .select("status")
+      .eq("id", paymentId)
       .maybeSingle();
 
-    if (studentError) {
-      console.error("[Ödeme sahibi öğrenci alınamadı]", studentError);
+    if (latestPaymentError) {
+      console.error(
+        "[İptal sonrası ödeme durumu alınamadı]",
+        latestPaymentError
+      );
     }
 
-    if (student) {
-      studentName = `${student.first_name} ${student.last_name}`.trim();
+    if (
+      latestPayment?.status ===
+      "cancelled"
+    ) {
+      redirect(
+        `/odemeler/${paymentId}?alreadyCancelled=1`
+      );
     }
-  }
 
-  const { error } = await supabaseAdmin.rpc("cancel_payment", {
-    p_payment_id: paymentId,
-    p_cancellation_reason: cancellationReason,
-  });
-
-  if (error) {
-    console.error("Ödeme iptal edilirken hata oluştu:", {
-      code: error.code,
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
-    });
-
-    redirect(
-      `/odemeler/${paymentId}/iptal?error=${encodeURIComponent(
-        "Ödeme iptal edilemedi. Lütfen tekrar deneyin."
-      )}`
+    redirectToCancellationForm(
+      paymentId,
+      "Ödeme iptal edilemedi. Lütfen tekrar dene."
     );
   }
 
   const payerLabel =
-    studentName || payment.payer_name?.trim() || "Belirtilmemiş ödeme sahibi";
+    payment.payer_name?.trim() ||
+    "Belirtilmemiş ödeme sahibi";
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "payment_cancelled",
-    entityType: "payment",
-    entityId: paymentId,
-    summary: `Ödeme iptal edildi: ${payerLabel} · ${formatAmountForAudit(
-      payment.amount
-    )}.`,
-    metadata: {
-      student_id: payment.student_id,
-      payer_name: payment.payer_name,
-      payment_type: payment.payment_type,
-      payment_method: payment.payment_method,
-      amount: payment.amount,
-      payment_date: payment.payment_date,
-      for_month: payment.for_month,
-      receipt_number: payment.receipt_number,
-      cancellation_reason: cancellationReason,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "payment_cancelled",
+      entityType: "payment",
+      entityId: paymentId,
+      summary: `Ödeme iptal edildi: ${payerLabel} · ${formatAmountForAudit(
+        payment.amount
+      )}.`,
+      metadata: {
+        student_id:
+          payment.student_id,
+        association_member_id:
+          payment.association_member_id,
+        donor_id: payment.donor_id,
+        payer_name:
+          payment.payer_name,
+        payment_type:
+          payment.payment_type,
+        payment_method:
+          payment.payment_method,
+        amount: payment.amount,
+        payment_date:
+          payment.payment_date,
+        for_month:
+          payment.for_month,
+        receipt_number:
+          payment.receipt_number,
+        cancellation_reason:
+          cancellationReason,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Ödeme iptal audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
 
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/odemeler");
+  revalidatePath(
+    `/odemeler/${paymentId}`
+  );
+  revalidatePath(
+    `/odemeler/${paymentId}/iptal`
+  );
   revalidatePath("/ogrenciler");
   revalidatePath("/siniflar");
+  revalidatePath("/uyeler");
+  revalidatePath("/bagiscilar");
+  revalidatePath("/aidat-takip");
+  revalidatePath("/kasa-banka");
+  revalidatePath(
+    "/finans-raporlari"
+  );
   revalidatePath("/islem-gecmisi");
 
   if (payment.student_id) {
-    revalidatePath(`/ogrenciler/${payment.student_id}`);
+    revalidatePath(
+      `/ogrenciler/${payment.student_id}`
+    );
   }
 
-  redirect(`/odemeler/${paymentId}?cancelled=1`);
+  if (
+    payment.association_member_id
+  ) {
+    revalidatePath(
+      `/uyeler/${payment.association_member_id}`
+    );
+  }
+
+  if (payment.donor_id) {
+    revalidatePath(
+      `/bagiscilar/${payment.donor_id}`
+    );
+  }
+
+  redirect(
+    `/odemeler/${paymentId}?cancelled=1`
+  );
 }

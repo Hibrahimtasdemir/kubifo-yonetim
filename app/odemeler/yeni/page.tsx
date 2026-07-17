@@ -3,6 +3,9 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createGeneralPayment } from "./actions";
 import GeneralPaymentFormFields from "@/components/GeneralPaymentFormFields";
+import PageHeader from "@/components/ui/PageHeader";
+import SectionCard from "@/components/ui/SectionCard";
+import StatusPill from "@/components/ui/StatusPill";
 
 type Student = {
   id: string;
@@ -37,9 +40,15 @@ function getTodayInBerlin() {
     day: "2-digit",
   }).formatToParts(new Date());
 
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
-  const day = parts.find((part) => part.type === "day")?.value;
+  const year = parts.find(
+    (part) => part.type === "year"
+  )?.value;
+  const month = parts.find(
+    (part) => part.type === "month"
+  )?.value;
+  const day = parts.find(
+    (part) => part.type === "day"
+  )?.value;
 
   return `${year}-${month}-${day}`;
 }
@@ -51,99 +60,185 @@ export default async function NewGeneralPaymentPage({
 
   const { error: formError } = await searchParams;
 
-  const [studentsResponse, membersResponse, donorsResponse] =
-    await Promise.all([
-      supabaseAdmin
-        .from("students")
-        .select("id, first_name, last_name")
-        .eq("is_active", true)
-        .order("last_name")
-        .order("first_name"),
+  const [
+    studentsResponse,
+    membersResponse,
+    donorsResponse,
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("students")
+      .select("id, first_name, last_name")
+      .eq("is_active", true)
+      .order("last_name")
+      .order("first_name"),
 
-      supabaseAdmin
-        .from("association_members")
-        .select("id, member_number, first_name, last_name")
-        .eq("status", "active")
-        .is("deleted_at", null)
-        .order("last_name")
-        .order("first_name"),
+    supabaseAdmin
+      .from("association_members")
+      .select(
+        "id, member_number, first_name, last_name"
+      )
+      .eq("status", "active")
+      .is("deleted_at", null)
+      .order("last_name")
+      .order("first_name"),
 
-      supabaseAdmin
-        .from("donors")
-        .select("id, donor_type, display_name")
-        .eq("is_active", true)
-        .is("deleted_at", null)
-        .order("display_name"),
-    ]);
+    supabaseAdmin
+      .from("donors")
+      .select("id, donor_type, display_name")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("display_name"),
+  ]);
 
   const databaseError =
-    studentsResponse.error || membersResponse.error || donorsResponse.error;
+    studentsResponse.error ||
+    membersResponse.error ||
+    donorsResponse.error;
 
   if (databaseError) {
-    console.error("[Genel ödeme formu veri hatası]", {
-      studentsError: studentsResponse.error,
-      membersError: membersResponse.error,
-      donorsError: donorsResponse.error,
-    });
+    console.error(
+      "[Genel ödeme formu veri hatası]",
+      {
+        studentsError: studentsResponse.error,
+        membersError: membersResponse.error,
+        donorsError: donorsResponse.error,
+      }
+    );
   }
 
-  const students = (studentsResponse.data ?? []) as Student[];
-  const members = (membersResponse.data ?? []) as AssociationMember[];
-  const donors = (donorsResponse.data ?? []) as Donor[];
+  const students =
+    (studentsResponse.data ?? []) as Student[];
+  const members =
+    (membersResponse.data ??
+      []) as AssociationMember[];
+  const donors =
+    (donorsResponse.data ?? []) as Donor[];
 
   const today = getTodayInBerlin();
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-8 rounded-2xl bg-white p-6 shadow-sm">
-          <Link
-            href="/odemeler"
-            className="text-sm font-semibold text-blue-600 hover:underline"
-          >
-            ← Ödemelere dön
-          </Link>
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+      <div className="mx-auto max-w-5xl">
+        <PageHeader
+          eyebrow="FİNANS YÖNETİMİ"
+          title="Yeni Ödeme Kaydet"
+          description="Eğitim aidatı, üyelik aidatı, bağış ve diğer gelirleri doğru kişi ve dönemle ilişkilendirerek kaydet."
+          actions={
+            <>
+              <Link
+                href="/odemeler"
+                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+              >
+                Ödemelere Dön
+              </Link>
 
-          <p className="mt-5 text-sm font-bold tracking-widest text-blue-600">
-            FİNANS YÖNETİMİ
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold">Yeni Ödeme Kaydet</h1>
-
-          <p className="mt-2 text-slate-500">
-            Kurs aidatı, üyelik aidatı, bağış veya diğer tahsilatları buradan
-            kaydedebilirsin.
-          </p>
-        </header>
+              <Link
+                href="/finans-raporlari"
+                className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
+              >
+                Finans Raporu
+              </Link>
+            </>
+          }
+        />
 
         {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Ödeme kaydedilemedi.</p>
-            <p className="mt-1 text-sm">{formError}</p>
-          </div>
-        )}
-
-        {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Form verileri alınamadı.</p>
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              Ödeme kaydedilemedi.
+            </p>
             <p className="mt-1 text-sm">
-              Öğrenci, üye veya bağışçı listesi alınırken hata oluştu. VS Code
-              terminalindeki hata mesajını kontrol et.
+              {formError}
             </p>
           </div>
         )}
 
-        <form
-          action={createGeneralPayment}
-          className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
+        {databaseError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              Form verileri alınamadı.
+            </p>
+            <p className="mt-1 text-sm">
+              Öğrenci, üye veya bağışçı listesi
+              alınırken hata oluştu. VS Code
+              terminalindeki mesajı kontrol et.
+            </p>
+          </div>
+        )}
+
+        <div className="mb-6 grid gap-3 sm:grid-cols-3">
+          <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-black tracking-wider text-blue-700">
+                AKTİF ÖĞRENCİ
+              </p>
+              <StatusPill
+                tone={
+                  students.length > 0
+                    ? "info"
+                    : "warning"
+                }
+              >
+                {students.length}
+              </StatusPill>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-black tracking-wider text-violet-700">
+                AKTİF ÜYE
+              </p>
+              <StatusPill
+                tone={
+                  members.length > 0
+                    ? "violet"
+                    : "warning"
+                }
+              >
+                {members.length}
+              </StatusPill>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-black tracking-wider text-emerald-700">
+                AKTİF BAĞIŞÇI
+              </p>
+              <StatusPill
+                tone={
+                  donors.length > 0
+                    ? "success"
+                    : "warning"
+                }
+              >
+                {donors.length}
+              </StatusPill>
+            </div>
+          </div>
+        </div>
+
+        <SectionCard
+          eyebrow="YENİ TAHSİLAT"
+          title="Ödeme Bilgileri"
+          description="Ödeme türünü seçtiğinde ilgili kişi ve dönem alanları otomatik olarak gösterilir."
         >
-          <GeneralPaymentFormFields
-            students={students}
-            members={members}
-            donors={donors}
-            today={today}
-          />
-        </form>
+          <form action={createGeneralPayment}>
+            <GeneralPaymentFormFields
+              students={students}
+              members={members}
+              donors={donors}
+              today={today}
+            />
+          </form>
+        </SectionCard>
       </div>
     </main>
   );
