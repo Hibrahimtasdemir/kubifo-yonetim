@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
@@ -10,79 +14,145 @@ const DEFAULT_MONTHLY_FEE = 30;
 const DEFAULT_REGISTRATION_FEE = 30;
 const DEFAULT_MATERIAL_FEE = 20;
 
-function getTextValue(formData: FormData, fieldName: string) {
+function getTextValue(
+  formData: FormData,
+  fieldName: string
+) {
   const value = formData.get(fieldName);
 
-  return typeof value === "string" ? value.trim() : "";
+  return typeof value === "string"
+    ? value.trim()
+    : "";
 }
 
-function redirectToFormWithError(message: string): never {
-  redirect(`/ogrenciler/yeni?error=${encodeURIComponent(message)}`);
+function redirectToFormWithError(
+  message: string
+): never {
+  redirect(
+    `/ogrenciler/yeni?error=${encodeURIComponent(
+      message
+    )}`
+  );
 }
 
 function isValidDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
     return false;
   }
 
-  const date = new Date(`${value}T12:00:00Z`);
+  const date = new Date(
+    `${value}T12:00:00Z`
+  );
 
   return (
     !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value
+    date.toISOString().slice(0, 10) ===
+      value
   );
 }
 
-export async function createStudentRegistration(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+export async function createStudentRegistration(
+  formData: FormData
+) {
+  const [currentUser, locale, t] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getLocale(),
+      getTranslations("Students.new"),
+    ]);
 
-  const studentFirstName = getTextValue(
-    formData,
-    "studentFirstName"
-  );
-  const studentLastName = getTextValue(
-    formData,
-    "studentLastName"
-  );
-  const birthDate = getTextValue(formData, "birthDate");
-  const schoolName = getTextValue(formData, "schoolName");
-  const schoolGrade = getTextValue(formData, "schoolGrade");
-  const studentNotes = getTextValue(formData, "studentNotes");
+  const listFormatter =
+    new Intl.ListFormat(locale, {
+      style: "long",
+      type: "conjunction",
+    });
 
-  const guardianFirstName = getTextValue(
+  const studentFirstName =
+    getTextValue(
+      formData,
+      "studentFirstName"
+    );
+
+  const studentLastName =
+    getTextValue(
+      formData,
+      "studentLastName"
+    );
+
+  const birthDate = getTextValue(
     formData,
-    "guardianFirstName"
-  );
-  const guardianLastName = getTextValue(
-    formData,
-    "guardianLastName"
-  );
-  const guardianPhone = getTextValue(
-    formData,
-    "guardianPhone"
-  );
-  const guardianEmail = getTextValue(
-    formData,
-    "guardianEmail"
-  );
-  const guardianStreetAddress = getTextValue(
-    formData,
-    "guardianStreetAddress"
-  );
-  const guardianPostalCode = getTextValue(
-    formData,
-    "guardianPostalCode"
-  );
-  const guardianCity = getTextValue(
-    formData,
-    "guardianCity"
+    "birthDate"
   );
 
-  const classId = getTextValue(formData, "classId");
-  const registrationDate = getTextValue(
+  const schoolName = getTextValue(
     formData,
-    "registrationDate"
+    "schoolName"
   );
+
+  const schoolGrade = getTextValue(
+    formData,
+    "schoolGrade"
+  );
+
+  const studentNotes = getTextValue(
+    formData,
+    "studentNotes"
+  );
+
+  const guardianFirstName =
+    getTextValue(
+      formData,
+      "guardianFirstName"
+    );
+
+  const guardianLastName =
+    getTextValue(
+      formData,
+      "guardianLastName"
+    );
+
+  const guardianPhone =
+    getTextValue(
+      formData,
+      "guardianPhone"
+    );
+
+  const guardianEmail =
+    getTextValue(
+      formData,
+      "guardianEmail"
+    );
+
+  const guardianStreetAddress =
+    getTextValue(
+      formData,
+      "guardianStreetAddress"
+    );
+
+  const guardianPostalCode =
+    getTextValue(
+      formData,
+      "guardianPostalCode"
+    );
+
+  const guardianCity =
+    getTextValue(
+      formData,
+      "guardianCity"
+    );
+
+  const classId = getTextValue(
+    formData,
+    "classId"
+  );
+
+  const registrationDate =
+    getTextValue(
+      formData,
+      "registrationDate"
+    );
 
   const gdprConsent =
     formData.get("gdprConsent") === "on";
@@ -90,57 +160,93 @@ export async function createStudentRegistration(formData: FormData) {
   const missingFields: string[] = [];
 
   if (!studentFirstName) {
-    missingFields.push("Öğrenci adı");
+    missingFields.push(
+      t("fields.studentFirstName.label")
+    );
   }
 
   if (!studentLastName) {
-    missingFields.push("Öğrenci soyadı");
+    missingFields.push(
+      t("fields.studentLastName.label")
+    );
   }
 
   if (!guardianFirstName) {
-    missingFields.push("Veli adı");
+    missingFields.push(
+      t("fields.guardianFirstName.label")
+    );
   }
 
   if (!guardianLastName) {
-    missingFields.push("Veli soyadı");
+    missingFields.push(
+      t("fields.guardianLastName.label")
+    );
   }
 
   if (!guardianPhone) {
-    missingFields.push("Telefon numarası");
+    missingFields.push(
+      t("fields.guardianPhone.label")
+    );
   }
 
   if (!guardianStreetAddress) {
-    missingFields.push("Adres");
+    missingFields.push(
+      t(
+        "fields.guardianStreetAddress.label"
+      )
+    );
   }
 
   if (!guardianPostalCode) {
-    missingFields.push("Posta kodu");
+    missingFields.push(
+      t(
+        "fields.guardianPostalCode.label"
+      )
+    );
   }
 
   if (!guardianCity) {
-    missingFields.push("Şehir");
+    missingFields.push(
+      t("fields.guardianCity.label")
+    );
   }
 
   if (!classId) {
-    missingFields.push("Kubifo sınıfı");
+    missingFields.push(
+      t("fields.classId.label")
+    );
   }
 
   if (
     !registrationDate ||
     !isValidDate(registrationDate)
   ) {
-    missingFields.push("Geçerli kayıt tarihi");
+    missingFields.push(
+      t(
+        "serverErrors.validRegistrationDateField"
+      )
+    );
   }
 
   if (missingFields.length > 0) {
     redirectToFormWithError(
-      `Lütfen şu alanları kontrol edin: ${missingFields.join(", ")}.`
+      t("serverErrors.missingFields", {
+        fields:
+          listFormatter.format(
+            missingFields
+          ),
+      })
     );
   }
 
-  if (birthDate && !isValidDate(birthDate)) {
+  if (
+    birthDate &&
+    !isValidDate(birthDate)
+  ) {
     redirectToFormWithError(
-      "Doğum tarihi geçerli değil."
+      t(
+        "serverErrors.invalidBirthDate"
+      )
     );
   }
 
@@ -151,59 +257,72 @@ export async function createStudentRegistration(formData: FormData) {
     )
   ) {
     redirectToFormWithError(
-      "Geçerli bir e-posta adresi girin."
+      t("serverErrors.invalidEmail")
     );
   }
 
   if (!gdprConsent) {
     redirectToFormWithError(
-      "Kayıt için veri koruma bilgilendirmesini onaylamalısın."
+      t("serverErrors.gdprRequired")
     );
   }
 
-  const [programResponse, classResponse] =
-    await Promise.all([
-      supabaseAdmin
-        .from("courses")
-        .select("id, name")
-        .eq("is_active", true)
-        .limit(2),
+  const [
+    programResponse,
+    classResponse,
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("courses")
+      .select("id, name")
+      .eq("is_active", true)
+      .limit(2),
 
-      supabaseAdmin
-        .from("classes")
-        .select("id, name")
-        .eq("id", classId)
-        .eq("is_active", true)
-        .maybeSingle(),
-    ]);
+    supabaseAdmin
+      .from("classes")
+      .select("id, name")
+      .eq("id", classId)
+      .eq("is_active", true)
+      .maybeSingle(),
+  ]);
 
   if (programResponse.error) {
     console.error(
       "[Aktif eğitim programı alınamadı]",
       {
-        code: programResponse.error.code,
-        message: programResponse.error.message,
-        details: programResponse.error.details,
-        hint: programResponse.error.hint,
+        code:
+          programResponse.error.code,
+        message:
+          programResponse.error.message,
+        details:
+          programResponse.error.details,
+        hint:
+          programResponse.error.hint,
       }
     );
 
     redirectToFormWithError(
-      "Eğitim programı alınamadı. Lütfen tekrar deneyin."
+      t(
+        "serverErrors.programLoadFailed"
+      )
     );
   }
 
-  const activePrograms = programResponse.data ?? [];
+  const activePrograms =
+    programResponse.data ?? [];
 
   if (activePrograms.length === 0) {
     redirectToFormWithError(
-      "Aktif eğitim programı bulunamadı."
+      t(
+        "serverErrors.noActiveProgram"
+      )
     );
   }
 
   if (activePrograms.length > 1) {
     redirectToFormWithError(
-      "Birden fazla aktif eğitim programı bulundu. Sistem ayarlarını kontrol edin."
+      t(
+        "serverErrors.multipleActivePrograms"
+      )
     );
   }
 
@@ -211,75 +330,102 @@ export async function createStudentRegistration(formData: FormData) {
     classResponse.error ||
     !classResponse.data
   ) {
-    console.error("[Seçilen sınıf bulunamadı]", {
-      code: classResponse.error?.code,
-      message: classResponse.error?.message,
-      details: classResponse.error?.details,
-      hint: classResponse.error?.hint,
-    });
+    console.error(
+      "[Seçilen sınıf bulunamadı]",
+      {
+        code:
+          classResponse.error?.code,
+        message:
+          classResponse.error?.message,
+        details:
+          classResponse.error?.details,
+        hint:
+          classResponse.error?.hint,
+      }
+    );
 
     redirectToFormWithError(
-      "Seçilen sınıf bulunamadı veya aktif değil."
+      t(
+        "serverErrors.classNotAvailable"
+      )
     );
   }
 
-  const activeProgram = activePrograms[0];
+  const activeProgram =
+    activePrograms[0];
 
-  const { data: studentId, error } =
-    await supabaseAdmin.rpc(
-      "create_student_registration_v2",
-      {
-        p_student_first_name:
-          studentFirstName,
-        p_student_last_name:
-          studentLastName,
-        p_birth_date: birthDate || null,
-        p_student_notes:
-          studentNotes || null,
+  const {
+    data: studentId,
+    error,
+  } = await supabaseAdmin.rpc(
+    "create_student_registration_v2",
+    {
+      p_student_first_name:
+        studentFirstName,
 
-        p_school_name:
-          schoolName || null,
-        p_school_grade:
-          schoolGrade || null,
+      p_student_last_name:
+        studentLastName,
 
-        p_guardian_first_name:
-          guardianFirstName,
-        p_guardian_last_name:
-          guardianLastName,
-        p_guardian_phone:
-          guardianPhone,
-        p_guardian_email:
-          guardianEmail || null,
-        p_guardian_street_address:
-          guardianStreetAddress,
-        p_guardian_postal_code:
-          guardianPostalCode,
-        p_guardian_city:
-          guardianCity,
+      p_birth_date:
+        birthDate || null,
 
-        p_course_id_1:
-          activeProgram.id,
-        p_course_id_2: null,
-        p_course_id_3: null,
-        p_course_id_4: null,
+      p_student_notes:
+        studentNotes || null,
 
-        p_class_id: classId,
-        p_monthly_fee:
-          DEFAULT_MONTHLY_FEE,
-        p_registration_fee:
-          DEFAULT_REGISTRATION_FEE,
+      p_school_name:
+        schoolName || null,
 
-        // Veritabanındaki mevcut kolon adı korunuyor.
-        // Uygulamada bir defalık materyal ücreti olarak kullanılır.
-        p_annual_material_fee:
-          DEFAULT_MATERIAL_FEE,
+      p_school_grade:
+        schoolGrade || null,
 
-        p_gdpr_consent:
-          gdprConsent,
-        p_registration_date:
-          registrationDate,
-      }
-    );
+      p_guardian_first_name:
+        guardianFirstName,
+
+      p_guardian_last_name:
+        guardianLastName,
+
+      p_guardian_phone:
+        guardianPhone,
+
+      p_guardian_email:
+        guardianEmail || null,
+
+      p_guardian_street_address:
+        guardianStreetAddress,
+
+      p_guardian_postal_code:
+        guardianPostalCode,
+
+      p_guardian_city:
+        guardianCity,
+
+      p_course_id_1:
+        activeProgram.id,
+
+      p_course_id_2: null,
+      p_course_id_3: null,
+      p_course_id_4: null,
+
+      p_class_id: classId,
+
+      p_monthly_fee:
+        DEFAULT_MONTHLY_FEE,
+
+      p_registration_fee:
+        DEFAULT_REGISTRATION_FEE,
+
+      // Veritabanındaki mevcut kolon adı korunuyor.
+      // Uygulamada bir defalık materyal ücreti olarak kullanılır.
+      p_annual_material_fee:
+        DEFAULT_MATERIAL_FEE,
+
+      p_gdpr_consent:
+        gdprConsent,
+
+      p_registration_date:
+        registrationDate,
+    }
+  );
 
   if (error || !studentId) {
     console.error(
@@ -293,7 +439,9 @@ export async function createStudentRegistration(formData: FormData) {
     );
 
     redirectToFormWithError(
-      "Kayıt oluşturulamadı. Bilgileri kontrol edip tekrar deneyin."
+      t(
+        "serverErrors.registrationFailed"
+      )
     );
   }
 
@@ -308,14 +456,19 @@ export async function createStudentRegistration(formData: FormData) {
       typeof studentId === "string"
         ? studentId
         : null,
-    summary: `Yeni öğrenci kaydı oluşturuldu: ${studentName}.`,
+    summary:
+      `Yeni öğrenci kaydı oluşturuldu: ${studentName}.`,
     metadata: {
       student_name: studentName,
       class_id: classId,
-      class_name: classResponse.data.name,
-      program_id: activeProgram.id,
-      program_name: activeProgram.name,
-      monthly_fee: DEFAULT_MONTHLY_FEE,
+      class_name:
+        classResponse.data.name,
+      program_id:
+        activeProgram.id,
+      program_name:
+        activeProgram.name,
+      monthly_fee:
+        DEFAULT_MONTHLY_FEE,
       registration_fee:
         DEFAULT_REGISTRATION_FEE,
       material_fee:

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
@@ -70,8 +71,11 @@ function redirectToEditFormWithError(
 export async function updateStudentRegistration(
   formData: FormData
 ) {
-  const currentUser =
-    await requireAnyRole("admin");
+  const [currentUser, t] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getTranslations("Students.edit"),
+    ]);
 
   const studentId = getTextValue(
     formData,
@@ -161,7 +165,9 @@ export async function updateStudentRegistration(
   if (!guardianId) {
     redirectToEditFormWithError(
       studentId,
-      "Birincil veli bağlantısı bulunamadı."
+      t(
+        "serverErrors.primaryGuardianLinkMissing"
+      )
     );
   }
 
@@ -173,7 +179,9 @@ export async function updateStudentRegistration(
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Öğrencinin ad ve soyad bilgilerini doğru şekilde doldurmalısın."
+      t(
+        "serverErrors.invalidStudentName"
+      )
     );
   }
 
@@ -183,7 +191,9 @@ export async function updateStudentRegistration(
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Geçerli bir doğum tarihi girmelisin."
+      t(
+        "serverErrors.invalidBirthDate"
+      )
     );
   }
 
@@ -195,7 +205,9 @@ export async function updateStudentRegistration(
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Velinin ad ve soyad bilgilerini doğru şekilde doldurmalısın."
+      t(
+        "serverErrors.invalidGuardianName"
+      )
     );
   }
 
@@ -205,7 +217,9 @@ export async function updateStudentRegistration(
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Geçerli bir veli telefon numarası girmelisin."
+      t(
+        "serverErrors.invalidGuardianPhone"
+      )
     );
   }
 
@@ -215,21 +229,27 @@ export async function updateStudentRegistration(
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Geçerli bir veli e-posta adresi girmelisin."
+      t(
+        "serverErrors.invalidGuardianEmail"
+      )
     );
   }
 
   if (studentNotes.length > 2000) {
     redirectToEditFormWithError(
       studentId,
-      "Öğrenci notları en fazla 2000 karakter olabilir."
+      t(
+        "serverErrors.notesTooLong"
+      )
     );
   }
 
   if (!courseId || !classId) {
     redirectToEditFormWithError(
       studentId,
-      "Eğitim programı ve sınıf seçmelisin."
+      t(
+        "serverErrors.courseAndClassRequired"
+      )
     );
   }
 
@@ -240,7 +260,9 @@ export async function updateStudentRegistration(
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Aylık eğitim aidatı sıfır veya daha büyük geçerli bir tutar olmalıdır."
+      t(
+        "serverErrors.invalidMonthlyFee"
+      )
     );
   }
 
@@ -325,7 +347,9 @@ export async function updateStudentRegistration(
 
     redirectToEditFormWithError(
       studentId,
-      "Kayıt bilgileri doğrulanamadı. Lütfen tekrar dene."
+      t(
+        "serverErrors.validationFailed"
+      )
     );
   }
 
@@ -339,28 +363,36 @@ export async function updateStudentRegistration(
   if (!student.is_active) {
     redirectToEditFormWithError(
       studentId,
-      "Pasif öğrenci doğrudan düzenlenemez. Önce öğrenciyi yeniden aktifleştirmelisin."
+      t(
+        "serverErrors.inactiveStudent"
+      )
     );
   }
 
   if (!guardianLinkResponse.data) {
     redirectToEditFormWithError(
       studentId,
-      "Seçilen veli bu öğrencinin birincil velisi değil."
+      t(
+        "serverErrors.notPrimaryGuardian"
+      )
     );
   }
 
   if (!courseResponse.data) {
     redirectToEditFormWithError(
       studentId,
-      "Seçilen eğitim programı bulunamadı veya aktif değil."
+      t(
+        "serverErrors.courseNotAvailable"
+      )
     );
   }
 
   if (!classResponse.data) {
     redirectToEditFormWithError(
       studentId,
-      "Seçilen sınıf bulunamadı veya aktif değil."
+      t(
+        "serverErrors.classNotAvailable"
+      )
     );
   }
 
@@ -379,7 +411,9 @@ export async function updateStudentRegistration(
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Geçerli bir eğitim başlangıç tarihi seçmelisin."
+      t(
+        "serverErrors.invalidEnrollmentStartDate"
+      )
     );
   }
 
@@ -426,7 +460,9 @@ export async function updateStudentRegistration(
 
     redirectToEditFormWithError(
       studentId,
-      "Kayıt güncellenemedi. Bilgileri kontrol edip tekrar dene."
+      t(
+        "serverErrors.updateFailed"
+      )
     );
   }
 

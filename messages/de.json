@@ -837,6 +837,142 @@
         "friday": "Freitag",
         "saturday": "Samstag",
         "sunday": "Sonntag"
+      },
+      "serverErrors": {
+        "validRegistrationDateField": "Gültiges Anmeldedatum",
+        "missingFields": "Bitte überprüfe folgende Felder: {fields}.",
+        "invalidBirthDate": "Das Geburtsdatum ist ungültig.",
+        "invalidEmail": "Bitte gib eine gültige E-Mail-Adresse ein.",
+        "gdprRequired": "Für die Anmeldung musst du die Datenschutzhinweise bestätigen.",
+        "programLoadFailed": "Das Bildungsprogramm konnte nicht geladen werden. Bitte versuche es erneut.",
+        "noActiveProgram": "Es wurde kein aktives Bildungsprogramm gefunden.",
+        "multipleActivePrograms": "Es wurden mehrere aktive Bildungsprogramme gefunden. Bitte prüfe die Systemeinstellungen.",
+        "classNotAvailable": "Die ausgewählte Klasse wurde nicht gefunden oder ist nicht aktiv.",
+        "registrationFailed": "Die Anmeldung konnte nicht erstellt werden. Bitte prüfe die Angaben und versuche es erneut."
+      }
+    },
+    "edit": {
+      "header": {
+        "eyebrow": "ANMELDUNG BEARBEITEN",
+        "description": "Schüler-, Erziehungsberechtigten-, Bildungsprogramm-, Klassen- und Monatsbeitragsdaten aktualisieren."
+      },
+      "actions": {
+        "backToProfile": "Zurück zum Schülerprofil",
+        "registrationForm": "Anmeldeformular"
+      },
+      "missingGuardian": {
+        "headerDescription": "Zum Bearbeiten der Schüleranmeldung ist eine primäre erziehungsberechtigte Person erforderlich.",
+        "eyebrow": "UNVOLLSTÄNDIGER DATENSATZ",
+        "title": "Keine primäre erziehungsberechtigte Person gefunden",
+        "description": "Das Bearbeitungsformular kann nicht sicher geöffnet werden, da diesem Schüler keine primäre erziehungsberechtigte Person zugeordnet ist.",
+        "emptyTitle": "Verknüpfung mit einer erziehungsberechtigten Person erforderlich",
+        "emptyDescription": "Zuerst muss die Zuordnung der erziehungsberechtigten Person im Schülerdatensatz korrigiert werden."
+      },
+      "inactiveStudent": {
+        "headerDescription": "Der Schüler muss erneut aktiviert werden, bevor seine Daten geändert werden können.",
+        "eyebrow": "INAKTIVER SCHÜLER",
+        "title": "Dieser Schüler ist derzeit inaktiv",
+        "description": "Zum Schutz der bisherigen Zahlungs-, Anwesenheits- und Bildungsdaten kann ein inaktiver Schüler nicht direkt bearbeitet werden.",
+        "badge": "Erneute Aktivierung erforderlich",
+        "noticeTitle": "Aktiviere den Schüler zuerst über das Schülerprofil.",
+        "noticeDescription": "Anschließend können auf dieser Seite Schüler-, Erziehungsberechtigten-, Klassen- und Bildungsbeitragsdaten aktualisiert werden."
+      },
+      "errors": {
+        "updateTitle": "Die Aktualisierung konnte nicht durchgeführt werden.",
+        "relatedDataTitle": "Einige Formulardaten konnten nicht geladen werden.",
+        "relatedDataDescription": "Möglicherweise fehlen Programm-, Klassen- oder Erziehungsberechtigtendaten. Bitte prüfe die Felder vor dem Speichern."
+      },
+      "enrollmentNotice": {
+        "title": "Keine aktive Bildungsanmeldung vorhanden.",
+        "description": "Beim Speichern wird mit dem ausgewählten Programm, der Klasse, dem Beitrag und dem Startdatum eine neue aktive Bildungsanmeldung erstellt.",
+        "badge": "Neue Anmeldung wird erstellt"
+      },
+      "referenceDataError": {
+        "title": "Das Formular kann derzeit nicht gespeichert werden.",
+        "description": "Es müssen mindestens ein aktives Bildungsprogramm und eine aktive Klasse vorhanden sein."
+      },
+      "steps": {
+        "student": {
+          "eyebrow": "SCHRITT 1",
+          "title": "Schülerdaten",
+          "description": "Grundlegende persönliche Daten und Profildaten des Schülers aktualisieren."
+        },
+        "education": {
+          "eyebrow": "SCHRITT 2",
+          "title": "Bildungs- und Beitragsdaten",
+          "description": "Aktives Programm, Klasse und monatlichen Bildungsbeitrag des Schülers verwalten.",
+          "updateBadge": "Aktive Anmeldung wird aktualisiert",
+          "createBadge": "Neue aktive Anmeldung wird erstellt"
+        },
+        "guardian": {
+          "eyebrow": "SCHRITT 3",
+          "title": "Primäre erziehungsberechtigte Person",
+          "description": "Grundlegende Kontaktdaten der primären erziehungsberechtigten Person aktualisieren."
+        },
+        "notes": {
+          "eyebrow": "SCHRITT 4",
+          "title": "Zusätzliche Notizen",
+          "description": "Kurze interne Hinweise zum Schülerprofil aktualisieren."
+        }
+      },
+      "fields": {
+        "studentFirstName": "Vorname",
+        "studentLastName": "Nachname",
+        "birthDate": "Geburtsdatum",
+        "enrollmentStartDate": "Beginn der Bildungsanmeldung",
+        "course": "Bildungsprogramm",
+        "class": "Klasse",
+        "monthlyFee": "Monatlicher Bildungsbeitrag (€)",
+        "guardianFirstName": "Vorname der erziehungsberechtigten Person",
+        "guardianLastName": "Nachname der erziehungsberechtigten Person",
+        "guardianPhone": "Telefon",
+        "guardianEmail": "E-Mail"
+      },
+      "select": {
+        "coursePlaceholder": "Programm auswählen",
+        "noActiveCourse": "Kein aktives Programm vorhanden",
+        "courseOption": "{name} — Standardbeitrag: {amount}",
+        "classPlaceholder": "Klasse auswählen",
+        "noActiveClass": "Keine aktive Klasse vorhanden"
+      },
+      "placeholders": {
+        "monthlyFee": "z. B. 30,00",
+        "notes": "Zusätzliche Angaben oder wichtige Hinweise zum Schüler"
+      },
+      "help": {
+        "monthlyFee": "Bei einer individuellen Ermäßigung oder Befreiung kann ein vom Standardbeitrag abweichender Betrag eingetragen werden.",
+        "notesLimit": "Maximal 2000 Zeichen."
+      },
+      "weekdays": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      },
+      "submit": {
+        "label": "Änderungen speichern",
+        "pending": "Änderungen werden gespeichert..."
+      },
+      "serverErrors": {
+        "primaryGuardianLinkMissing": "Die Verknüpfung mit der primären erziehungsberechtigten Person wurde nicht gefunden.",
+        "invalidStudentName": "Vor- und Nachname des Schülers müssen korrekt ausgefüllt werden.",
+        "invalidBirthDate": "Bitte gib ein gültiges Geburtsdatum ein.",
+        "invalidGuardianName": "Vor- und Nachname der erziehungsberechtigten Person müssen korrekt ausgefüllt werden.",
+        "invalidGuardianPhone": "Bitte gib eine gültige Telefonnummer der erziehungsberechtigten Person ein.",
+        "invalidGuardianEmail": "Bitte gib eine gültige E-Mail-Adresse der erziehungsberechtigten Person ein.",
+        "notesTooLong": "Die Schülernotizen dürfen höchstens 2000 Zeichen lang sein.",
+        "courseAndClassRequired": "Bitte wähle ein Bildungsprogramm und eine Klasse aus.",
+        "invalidMonthlyFee": "Der monatliche Bildungsbeitrag muss ein gültiger Betrag größer oder gleich null sein.",
+        "validationFailed": "Die Anmeldedaten konnten nicht überprüft werden. Bitte versuche es erneut.",
+        "inactiveStudent": "Ein inaktiver Schüler kann nicht direkt bearbeitet werden. Aktiviere den Schüler zuerst erneut.",
+        "notPrimaryGuardian": "Die ausgewählte Person ist nicht als primäre erziehungsberechtigte Person dieses Schülers hinterlegt.",
+        "courseNotAvailable": "Das ausgewählte Bildungsprogramm wurde nicht gefunden oder ist nicht aktiv.",
+        "classNotAvailable": "Die ausgewählte Klasse wurde nicht gefunden oder ist nicht aktiv.",
+        "invalidEnrollmentStartDate": "Bitte wähle ein gültiges Startdatum für die Bildungsanmeldung.",
+        "updateFailed": "Die Anmeldung konnte nicht aktualisiert werden. Bitte prüfe die Angaben und versuche es erneut."
       }
     }
   }

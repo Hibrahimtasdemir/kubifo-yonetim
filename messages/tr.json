@@ -837,6 +837,142 @@
         "friday": "Cuma",
         "saturday": "Cumartesi",
         "sunday": "Pazar"
+      },
+      "serverErrors": {
+        "validRegistrationDateField": "Geçerli kayıt tarihi",
+        "missingFields": "Lütfen şu alanları kontrol et: {fields}.",
+        "invalidBirthDate": "Doğum tarihi geçerli değil.",
+        "invalidEmail": "Geçerli bir e-posta adresi gir.",
+        "gdprRequired": "Kayıt için veri koruma bilgilendirmesini onaylamalısın.",
+        "programLoadFailed": "Eğitim programı alınamadı. Lütfen tekrar dene.",
+        "noActiveProgram": "Aktif eğitim programı bulunamadı.",
+        "multipleActivePrograms": "Birden fazla aktif eğitim programı bulundu. Sistem ayarlarını kontrol et.",
+        "classNotAvailable": "Seçilen sınıf bulunamadı veya aktif değil.",
+        "registrationFailed": "Kayıt oluşturulamadı. Bilgileri kontrol edip tekrar dene."
+      }
+    },
+    "edit": {
+      "header": {
+        "eyebrow": "KAYIT DÜZENLEME",
+        "description": "Öğrenci, birincil veli, eğitim programı, sınıf ve aylık eğitim aidatı bilgilerini güncelle."
+      },
+      "actions": {
+        "backToProfile": "Öğrenci Profiline Dön",
+        "registrationForm": "Kayıt Formu"
+      },
+      "missingGuardian": {
+        "headerDescription": "Öğrenci kaydını düzenlemek için birincil veli bağlantısı gereklidir.",
+        "eyebrow": "EKSİK KAYIT",
+        "title": "Birincil veli bulunamadı",
+        "description": "Bu öğrenciye bağlı birincil veli kaydı olmadığı için düzenleme formu güvenli biçimde açılamıyor.",
+        "emptyTitle": "Veli bağlantısı gerekli",
+        "emptyDescription": "Önce öğrenci kaydındaki veli bağlantısının düzeltilmesi gerekiyor."
+      },
+      "inactiveStudent": {
+        "headerDescription": "Pasif öğrencinin bilgileri değiştirilmeden önce öğrenci yeniden aktifleştirilmelidir.",
+        "eyebrow": "PASİF ÖĞRENCİ",
+        "title": "Bu öğrenci şu anda pasif",
+        "description": "Geçmiş ödeme, yoklama ve eğitim kayıtlarının bütünlüğünü korumak için pasif öğrenci doğrudan düzenlenemez.",
+        "badge": "Yeniden aktifleştirme gerekli",
+        "noticeTitle": "Öğrenci profilinden yeniden aktifleştirme işlemini tamamla.",
+        "noticeDescription": "Ardından bu düzenleme ekranından öğrenci, veli, sınıf ve eğitim aidatı bilgilerini güncelleyebilirsin."
+      },
+      "errors": {
+        "updateTitle": "Güncelleme yapılamadı.",
+        "relatedDataTitle": "Bazı form verileri alınamadı.",
+        "relatedDataDescription": "Program, sınıf veya veli bilgilerinden biri eksik olabilir. Kaydetmeden önce alanları kontrol et."
+      },
+      "enrollmentNotice": {
+        "title": "Aktif eğitim kaydı bulunmuyor.",
+        "description": "Form kaydedildiğinde seçilen program, sınıf, aidat ve başlangıç tarihiyle yeni aktif eğitim kaydı oluşturulur.",
+        "badge": "Yeni kayıt oluşturulacak"
+      },
+      "referenceDataError": {
+        "title": "Form şu anda kaydedilemez.",
+        "description": "En az bir aktif eğitim programı ve bir aktif sınıf bulunmalıdır."
+      },
+      "steps": {
+        "student": {
+          "eyebrow": "1. ADIM",
+          "title": "Öğrenci Bilgileri",
+          "description": "Öğrencinin temel kimlik ve profil bilgilerini güncelle."
+        },
+        "education": {
+          "eyebrow": "2. ADIM",
+          "title": "Eğitim ve Aidat Bilgileri",
+          "description": "Öğrencinin aktif program, sınıf ve aylık eğitim aidatı kaydını yönet.",
+          "updateBadge": "Aktif kayıt güncellenecek",
+          "createBadge": "Yeni aktif kayıt açılacak"
+        },
+        "guardian": {
+          "eyebrow": "3. ADIM",
+          "title": "Birincil Veli Bilgileri",
+          "description": "Öğrenciyle iletişim için kullanılan temel veli bilgilerini güncelle."
+        },
+        "notes": {
+          "eyebrow": "4. ADIM",
+          "title": "Ek Notlar",
+          "description": "Öğrenci profiline özel, yönetim ekibinin bilmesi gereken kısa notları güncelle."
+        }
+      },
+      "fields": {
+        "studentFirstName": "Ad",
+        "studentLastName": "Soyad",
+        "birthDate": "Doğum Tarihi",
+        "enrollmentStartDate": "Eğitim Başlangıç Tarihi",
+        "course": "Eğitim Programı",
+        "class": "Sınıf",
+        "monthlyFee": "Aylık Eğitim Aidatı (€)",
+        "guardianFirstName": "Veli Adı",
+        "guardianLastName": "Veli Soyadı",
+        "guardianPhone": "Telefon",
+        "guardianEmail": "E-posta"
+      },
+      "select": {
+        "coursePlaceholder": "Program seçiniz",
+        "noActiveCourse": "Aktif program bulunamadı",
+        "courseOption": "{name} — Standart aidat: {amount}",
+        "classPlaceholder": "Sınıf seçiniz",
+        "noActiveClass": "Aktif sınıf bulunamadı"
+      },
+      "placeholders": {
+        "monthlyFee": "Örn. 30,00",
+        "notes": "Öğrenciyle ilgili ek bilgi veya dikkat edilmesi gereken notlar"
+      },
+      "help": {
+        "monthlyFee": "Öğrenciye özel indirim veya muafiyet varsa standart aidattan farklı bir tutar girilebilir.",
+        "notesLimit": "En fazla 2000 karakter."
+      },
+      "weekdays": {
+        "monday": "Pazartesi",
+        "tuesday": "Salı",
+        "wednesday": "Çarşamba",
+        "thursday": "Perşembe",
+        "friday": "Cuma",
+        "saturday": "Cumartesi",
+        "sunday": "Pazar"
+      },
+      "submit": {
+        "label": "Değişiklikleri Kaydet",
+        "pending": "Değişiklikler Kaydediliyor..."
+      },
+      "serverErrors": {
+        "primaryGuardianLinkMissing": "Birincil veli bağlantısı bulunamadı.",
+        "invalidStudentName": "Öğrencinin ad ve soyad bilgilerini doğru şekilde doldurmalısın.",
+        "invalidBirthDate": "Geçerli bir doğum tarihi girmelisin.",
+        "invalidGuardianName": "Velinin ad ve soyad bilgilerini doğru şekilde doldurmalısın.",
+        "invalidGuardianPhone": "Geçerli bir veli telefon numarası girmelisin.",
+        "invalidGuardianEmail": "Geçerli bir veli e-posta adresi girmelisin.",
+        "notesTooLong": "Öğrenci notları en fazla 2000 karakter olabilir.",
+        "courseAndClassRequired": "Eğitim programı ve sınıf seçmelisin.",
+        "invalidMonthlyFee": "Aylık eğitim aidatı sıfır veya daha büyük geçerli bir tutar olmalıdır.",
+        "validationFailed": "Kayıt bilgileri doğrulanamadı. Lütfen tekrar dene.",
+        "inactiveStudent": "Pasif öğrenci doğrudan düzenlenemez. Önce öğrenciyi yeniden aktifleştirmelisin.",
+        "notPrimaryGuardian": "Seçilen veli bu öğrencinin birincil velisi değil.",
+        "courseNotAvailable": "Seçilen eğitim programı bulunamadı veya aktif değil.",
+        "classNotAvailable": "Seçilen sınıf bulunamadı veya aktif değil.",
+        "invalidEnrollmentStartDate": "Geçerli bir eğitim başlangıç tarihi seçmelisin.",
+        "updateFailed": "Kayıt güncellenemedi. Bilgileri kontrol edip tekrar dene."
       }
     }
   }

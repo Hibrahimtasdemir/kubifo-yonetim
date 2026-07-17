@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -69,29 +73,41 @@ function toNumber(
     : 0;
 }
 
+function getNumberLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
 function formatEuro(
-  amount: number | string
+  amount: number | string,
+  locale: string
 ) {
-  return new Intl.NumberFormat("de-DE", {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(toNumber(amount));
 }
 
 function getTodayInBerlin() {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(new Date());
 
   const year = parts.find(
     (part) => part.type === "year"
   )?.value;
+
   const month = parts.find(
     (part) => part.type === "month"
   )?.value;
+
   const day = parts.find(
     (part) => part.type === "day"
   )?.value;
@@ -99,10 +115,62 @@ function getTodayInBerlin() {
   return `${year}-${month}-${day}`;
 }
 
-function classTimeLabel(
-  classRoom: ClassRoom
+function normalizeDay(value: string) {
+  return value
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .replaceAll("ı", "i")
+    .replaceAll("ş", "s")
+    .replaceAll("ç", "c")
+    .replaceAll("ğ", "g")
+    .replaceAll("ü", "u")
+    .replaceAll("ö", "o");
+}
+
+function translateMeetingDay(
+  value: string,
+  labels: Record<string, string>
 ) {
-  return `${classRoom.meeting_day} ${classRoom.start_time.slice(
+  const aliases: Record<
+    string,
+    keyof typeof labels
+  > = {
+    pazartesi: "monday",
+    monday: "monday",
+    montag: "monday",
+    sali: "tuesday",
+    tuesday: "tuesday",
+    dienstag: "tuesday",
+    carsamba: "wednesday",
+    wednesday: "wednesday",
+    mittwoch: "wednesday",
+    persembe: "thursday",
+    thursday: "thursday",
+    donnerstag: "thursday",
+    cuma: "friday",
+    friday: "friday",
+    freitag: "friday",
+    cumartesi: "saturday",
+    saturday: "saturday",
+    samstag: "saturday",
+    pazar: "sunday",
+    sunday: "sunday",
+    sonntag: "sunday",
+  };
+
+  const key = aliases[normalizeDay(value)];
+
+  return key ? labels[key] : value;
+}
+
+function classTimeLabel(
+  classRoom: ClassRoom,
+  weekdayLabels: Record<string, string>
+) {
+  return `${translateMeetingDay(
+    classRoom.meeting_day,
+    weekdayLabels
+  )} ${classRoom.start_time.slice(
     0,
     5
   )}–${classRoom.end_time.slice(0, 5)}`;
@@ -112,9 +180,16 @@ export default async function EditStudentPage({
   params,
   searchParams,
 }: EditStudentPageProps) {
-  await requireAnyRole("admin");
+  const [, locale, t, actions] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getLocale(),
+      getTranslations("Students.edit"),
+      getTranslations("Actions"),
+    ]);
 
   const { id } = await params;
+
   const { error: formError } =
     await searchParams;
 
@@ -262,38 +337,65 @@ export default async function EditStudentPage({
   const studentFullName =
     `${student.first_name} ${student.last_name}`.trim();
 
+  const numberLocale =
+    getNumberLocale(locale);
+
+  const weekdayLabels = {
+    monday: t("weekdays.monday"),
+    tuesday: t("weekdays.tuesday"),
+    wednesday: t("weekdays.wednesday"),
+    thursday: t("weekdays.thursday"),
+    friday: t("weekdays.friday"),
+    saturday: t("weekdays.saturday"),
+    sunday: t("weekdays.sunday"),
+  };
+
   if (!guardianLink || !guardian) {
     return (
       <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
         <div className="mx-auto max-w-4xl">
           <PageHeader
-            eyebrow="KAYIT DÜZENLEME"
+            eyebrow={t("header.eyebrow")}
             title={studentFullName}
-            description="Öğrenci kaydını düzenlemek için birincil veli bağlantısı gereklidir."
+            description={t(
+              "missingGuardian.headerDescription"
+            )}
             actions={
               <Link
                 href={`/ogrenciler/${student.id}`}
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Öğrenci Profiline Dön
+                {t("actions.backToProfile")}
               </Link>
             }
           />
 
           <SectionCard
-            eyebrow="EKSİK KAYIT"
-            title="Birincil veli bulunamadı"
-            description="Bu öğrenciye bağlı birincil veli kaydı olmadığı için düzenleme formu güvenli biçimde açılamıyor."
+            eyebrow={t(
+              "missingGuardian.eyebrow"
+            )}
+            title={t(
+              "missingGuardian.title"
+            )}
+            description={t(
+              "missingGuardian.description"
+            )}
           >
             <EmptyState
-              title="Veli bağlantısı gerekli"
-              description="Önce öğrenci kaydındaki veli bağlantısının düzeltilmesi gerekiyor."
+              title={t(
+                "missingGuardian.emptyTitle"
+              )}
+              description={t(
+                "missingGuardian.emptyDescription"
+              )}
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
                 >
-                  Öğrenci Profiline Dön
+                  {t(
+                    "actions.backToProfile"
+                  )}
                 </Link>
               }
             />
@@ -308,39 +410,50 @@ export default async function EditStudentPage({
       <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
         <div className="mx-auto max-w-4xl">
           <PageHeader
-            eyebrow="KAYIT DÜZENLEME"
+            eyebrow={t("header.eyebrow")}
             title={studentFullName}
-            description="Pasif öğrencinin bilgileri değiştirilmeden önce öğrenci yeniden aktifleştirilmelidir."
+            description={t(
+              "inactiveStudent.headerDescription"
+            )}
             actions={
               <Link
                 href={`/ogrenciler/${student.id}`}
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Öğrenci Profiline Dön
+                {t("actions.backToProfile")}
               </Link>
             }
           />
 
           <SectionCard
-            eyebrow="PASİF ÖĞRENCİ"
-            title="Bu öğrenci şu anda pasif"
-            description="Geçmiş ödeme, yoklama ve eğitim kayıtlarının bütünlüğünü korumak için pasif öğrenci doğrudan düzenlenemez."
+            eyebrow={t(
+              "inactiveStudent.eyebrow"
+            )}
+            title={t(
+              "inactiveStudent.title"
+            )}
+            description={t(
+              "inactiveStudent.description"
+            )}
             actions={
               <StatusPill tone="warning">
-                Yeniden aktifleştirme gerekli
+                {t(
+                  "inactiveStudent.badge"
+                )}
               </StatusPill>
             }
           >
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
               <p className="font-bold">
-                Öğrenci profilinden yeniden
-                aktifleştirme işlemini tamamla.
+                {t(
+                  "inactiveStudent.noticeTitle"
+                )}
               </p>
+
               <p className="mt-2 text-sm leading-6">
-                Ardından bu düzenleme ekranından
-                öğrenci, veli, sınıf ve eğitim
-                aidatı bilgilerini
-                güncelleyebilirsin.
+                {t(
+                  "inactiveStudent.noticeDescription"
+                )}
               </p>
             </div>
           </SectionCard>
@@ -353,23 +466,25 @@ export default async function EditStudentPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="KAYIT DÜZENLEME"
+          eyebrow={t("header.eyebrow")}
           title={studentFullName}
-          description="Öğrenci, birincil veli, eğitim programı, sınıf ve aylık aidat bilgilerini güncelle."
+          description={t(
+            "header.description"
+          )}
           actions={
             <>
               <Link
                 href={`/ogrenciler/${student.id}`}
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Öğrenci Profiline Dön
+                {t("actions.backToProfile")}
               </Link>
 
               <Link
                 href={`/ogrenciler/${student.id}/kayit-formu`}
                 className="rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center font-bold text-violet-700 transition hover:bg-violet-100"
               >
-                Kayıt Formu
+                {t("actions.registrationForm")}
               </Link>
             </>
           }
@@ -381,8 +496,9 @@ export default async function EditStudentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Güncelleme yapılamadı.
+              {t("errors.updateTitle")}
             </p>
+
             <p className="mt-1 text-sm">
               {formError}
             </p>
@@ -395,13 +511,15 @@ export default async function EditStudentPage({
             className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
           >
             <p className="font-bold">
-              Bazı form verileri alınamadı.
+              {t(
+                "errors.relatedDataTitle"
+              )}
             </p>
+
             <p className="mt-1 text-sm">
-              Program, sınıf veya veli
-              bilgilerinden biri eksik olabilir.
-              Kaydetmeden önce alanları kontrol
-              et.
+              {t(
+                "errors.relatedDataDescription"
+              )}
             </p>
           </div>
         )}
@@ -411,18 +529,22 @@ export default async function EditStudentPage({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="font-black">
-                  Aktif eğitim kaydı bulunmuyor.
+                  {t(
+                    "enrollmentNotice.title"
+                  )}
                 </p>
+
                 <p className="mt-2 text-sm leading-6">
-                  Form kaydedildiğinde seçilen
-                  program, sınıf, aidat ve
-                  başlangıç tarihiyle yeni aktif
-                  eğitim kaydı oluşturulur.
+                  {t(
+                    "enrollmentNotice.description"
+                  )}
                 </p>
               </div>
 
               <StatusPill tone="warning">
-                Yeni kayıt oluşturulacak
+                {t(
+                  "enrollmentNotice.badge"
+                )}
               </StatusPill>
             </div>
           </div>
@@ -434,16 +556,22 @@ export default async function EditStudentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900"
           >
             <p className="font-black">
-              Form şu anda kaydedilemez.
+              {t(
+                "referenceDataError.title"
+              )}
             </p>
+
             <p className="mt-2 text-sm leading-6">
-              En az bir aktif eğitim programı ve
-              bir aktif sınıf bulunmalıdır.
+              {t(
+                "referenceDataError.description"
+              )}
             </p>
           </div>
         )}
 
-        <form action={updateStudentRegistration}>
+        <form
+          action={updateStudentRegistration}
+        >
           <input
             type="hidden"
             name="studentId"
@@ -469,9 +597,11 @@ export default async function EditStudentPage({
 
           <div className="space-y-6">
             <SectionCard
-              eyebrow="1. ADIM"
-              title="Öğrenci Bilgileri"
-              description="Öğrencinin temel kimlik ve profil bilgilerini güncelle."
+              eyebrow={t("steps.student.eyebrow")}
+              title={t("steps.student.title")}
+              description={t(
+                "steps.student.description"
+              )}
             >
               <div className="grid gap-5 md:grid-cols-2">
                 <div>
@@ -479,7 +609,10 @@ export default async function EditStudentPage({
                     htmlFor="studentFirstName"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Ad *
+                    {t(
+                      "fields.studentFirstName"
+                    )}{" "}
+                    *
                   </label>
 
                   <input
@@ -500,7 +633,10 @@ export default async function EditStudentPage({
                     htmlFor="studentLastName"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Soyad *
+                    {t(
+                      "fields.studentLastName"
+                    )}{" "}
+                    *
                   </label>
 
                   <input
@@ -521,7 +657,7 @@ export default async function EditStudentPage({
                     htmlFor="birthDate"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Doğum Tarihi
+                    {t("fields.birthDate")}
                   </label>
 
                   <input
@@ -539,9 +675,15 @@ export default async function EditStudentPage({
             </SectionCard>
 
             <SectionCard
-              eyebrow="2. ADIM"
-              title="Eğitim ve Aidat Bilgileri"
-              description="Öğrencinin aktif program, sınıf ve aylık eğitim aidatı kaydını yönet."
+              eyebrow={t(
+                "steps.education.eyebrow"
+              )}
+              title={t(
+                "steps.education.title"
+              )}
+              description={t(
+                "steps.education.description"
+              )}
               actions={
                 <StatusPill
                   tone={
@@ -551,8 +693,12 @@ export default async function EditStudentPage({
                   }
                 >
                   {hasActiveEnrollment
-                    ? "Aktif kayıt güncellenecek"
-                    : "Yeni aktif kayıt açılacak"}
+                    ? t(
+                        "steps.education.updateBadge"
+                      )
+                    : t(
+                        "steps.education.createBadge"
+                      )}
                 </StatusPill>
               }
             >
@@ -562,7 +708,10 @@ export default async function EditStudentPage({
                     htmlFor="enrollmentStartDate"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Eğitim Başlangıç Tarihi *
+                    {t(
+                      "fields.enrollmentStartDate"
+                    )}{" "}
+                    *
                   </label>
 
                   <input
@@ -570,7 +719,9 @@ export default async function EditStudentPage({
                     name="enrollmentStartDate"
                     type="date"
                     required
-                    defaultValue={getTodayInBerlin()}
+                    defaultValue={
+                      getTodayInBerlin()
+                    }
                     className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
@@ -582,14 +733,16 @@ export default async function EditStudentPage({
                     htmlFor="courseId"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Eğitim Programı *
+                    {t("fields.course")} *
                   </label>
 
                   <select
                     id="courseId"
                     name="courseId"
                     required
-                    disabled={courses.length === 0}
+                    disabled={
+                      courses.length === 0
+                    }
                     defaultValue={
                       enrollmentForForm?.course_id ??
                       ""
@@ -598,8 +751,12 @@ export default async function EditStudentPage({
                   >
                     <option value="" disabled>
                       {courses.length > 0
-                        ? "Program seçiniz"
-                        : "Aktif program bulunamadı"}
+                        ? t(
+                            "select.coursePlaceholder"
+                          )
+                        : t(
+                            "select.noActiveCourse"
+                          )}
                     </option>
 
                     {courses.map((course) => (
@@ -607,10 +764,16 @@ export default async function EditStudentPage({
                         key={course.id}
                         value={course.id}
                       >
-                        {course.name} — Standart
-                        aidat:{" "}
-                        {formatEuro(
-                          course.default_monthly_fee
+                        {t(
+                          "select.courseOption",
+                          {
+                            name: course.name,
+                            amount:
+                              formatEuro(
+                                course.default_monthly_fee,
+                                numberLocale
+                              ),
+                          }
                         )}
                       </option>
                     ))}
@@ -622,14 +785,16 @@ export default async function EditStudentPage({
                     htmlFor="classId"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Sınıf *
+                    {t("fields.class")} *
                   </label>
 
                   <select
                     id="classId"
                     name="classId"
                     required
-                    disabled={classes.length === 0}
+                    disabled={
+                      classes.length === 0
+                    }
                     defaultValue={
                       enrollmentForForm?.class_id ??
                       ""
@@ -638,8 +803,12 @@ export default async function EditStudentPage({
                   >
                     <option value="" disabled>
                       {classes.length > 0
-                        ? "Sınıf seçiniz"
-                        : "Aktif sınıf bulunamadı"}
+                        ? t(
+                            "select.classPlaceholder"
+                          )
+                        : t(
+                            "select.noActiveClass"
+                          )}
                     </option>
 
                     {classes.map(
@@ -650,7 +819,8 @@ export default async function EditStudentPage({
                         >
                           {classRoom.name} —{" "}
                           {classTimeLabel(
-                            classRoom
+                            classRoom,
+                            weekdayLabels
                           )}
                         </option>
                       )
@@ -663,7 +833,7 @@ export default async function EditStudentPage({
                     htmlFor="monthlyFee"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Aylık Eğitim Aidatı (€) *
+                    {t("fields.monthlyFee")} *
                   </label>
 
                   <input
@@ -678,24 +848,31 @@ export default async function EditStudentPage({
                       enrollmentForForm?.monthly_fee ??
                       ""
                     }
-                    placeholder="Örn. 30,00"
+                    placeholder={t(
+                      "placeholders.monthlyFee"
+                    )}
                     className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
 
                   <p className="mt-2 text-xs leading-5 text-slate-500">
-                    Öğrenciye özel indirim veya
-                    muafiyet varsa standart
-                    aidattan farklı bir tutar
-                    girilebilir.
+                    {t(
+                      "help.monthlyFee"
+                    )}
                   </p>
                 </div>
               </div>
             </SectionCard>
 
             <SectionCard
-              eyebrow="3. ADIM"
-              title="Birincil Veli Bilgileri"
-              description="Öğrenciyle iletişim için kullanılan temel veli bilgilerini güncelle."
+              eyebrow={t(
+                "steps.guardian.eyebrow"
+              )}
+              title={t(
+                "steps.guardian.title"
+              )}
+              description={t(
+                "steps.guardian.description"
+              )}
             >
               <div className="grid gap-5 md:grid-cols-2">
                 <div>
@@ -703,7 +880,10 @@ export default async function EditStudentPage({
                     htmlFor="guardianFirstName"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Veli Adı *
+                    {t(
+                      "fields.guardianFirstName"
+                    )}{" "}
+                    *
                   </label>
 
                   <input
@@ -724,7 +904,10 @@ export default async function EditStudentPage({
                     htmlFor="guardianLastName"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Veli Soyadı *
+                    {t(
+                      "fields.guardianLastName"
+                    )}{" "}
+                    *
                   </label>
 
                   <input
@@ -745,7 +928,10 @@ export default async function EditStudentPage({
                     htmlFor="guardianPhone"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    Telefon *
+                    {t(
+                      "fields.guardianPhone"
+                    )}{" "}
+                    *
                   </label>
 
                   <input
@@ -767,7 +953,9 @@ export default async function EditStudentPage({
                     htmlFor="guardianEmail"
                     className="mb-2 block text-sm font-bold text-slate-800"
                   >
-                    E-posta
+                    {t(
+                      "fields.guardianEmail"
+                    )}
                   </label>
 
                   <input
@@ -786,9 +974,13 @@ export default async function EditStudentPage({
             </SectionCard>
 
             <SectionCard
-              eyebrow="4. ADIM"
-              title="Ek Notlar"
-              description="Öğrenci profiline özel, yönetim ekibinin bilmesi gereken kısa notları güncelle."
+              eyebrow={t(
+                "steps.notes.eyebrow"
+              )}
+              title={t("steps.notes.title")}
+              description={t(
+                "steps.notes.description"
+              )}
             >
               <textarea
                 id="studentNotes"
@@ -798,12 +990,14 @@ export default async function EditStudentPage({
                 defaultValue={
                   student.notes ?? ""
                 }
-                placeholder="Öğrenciyle ilgili ek bilgi veya dikkat edilmesi gereken notlar"
+                placeholder={t(
+                  "placeholders.notes"
+                )}
                 className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
 
               <p className="mt-2 text-xs text-slate-500">
-                En fazla 2000 karakter.
+                {t("help.notesLimit")}
               </p>
             </SectionCard>
           </div>
@@ -813,7 +1007,7 @@ export default async function EditStudentPage({
               href={`/ogrenciler/${student.id}`}
               className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              İptal
+              {actions("cancel")}
             </Link>
 
             <UpdateStudentRegistrationButton
