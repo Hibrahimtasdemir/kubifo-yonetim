@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireAnyRole } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
@@ -62,7 +66,10 @@ type ClassTeacherAssignment = {
   is_active: boolean;
 };
 
-type FeeStatus = "paid" | "partial" | "unpaid";
+type FeeStatus =
+  | "paid"
+  | "partial"
+  | "unpaid";
 
 type StudentsPageProps = {
   searchParams: Promise<{
@@ -74,31 +81,88 @@ type StudentsPageProps = {
   }>;
 };
 
-function formatEuro(amount: number) {
-  return new Intl.NumberFormat("de-DE", {
+function getNumberLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
+function formatEuro(
+  amount: number,
+  locale: string
+) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(amount);
 }
 
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(new Date());
+
+  const year = parts.find(
+    (part) => part.type === "year"
+  )?.value;
+
+  const month = parts.find(
+    (part) => part.type === "month"
+  )?.value;
+
+  const day = parts.find(
+    (part) => part.type === "day"
+  )?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
 function getCurrentMonthStart() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const [year, month] =
+    getTodayInBerlin().split("-");
 
   return `${year}-${month}-01`;
 }
 
-function formatMonthLabel(dateValue: string) {
-  const [year, month] = dateValue.split("-");
+function formatMonthLabel(
+  dateValue: string,
+  locale: string
+) {
+  const [year, month] =
+    dateValue.split("-");
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
-  }).format(new Date(Number(year), Number(month) - 1, 1));
+  }).format(
+    new Date(
+      Number(year),
+      Number(month) - 1,
+      1
+    )
+  );
 }
 
-function feeStatusTone(status: FeeStatus) {
+function normalizeSearchText(
+  value: string
+) {
+  return value
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replaceAll("ı", "i")
+    .replaceAll("İ", "i")
+    .toLocaleLowerCase("tr-TR");
+}
+
+function feeStatusTone(
+  status: FeeStatus
+) {
   if (status === "paid") {
     return "success" as const;
   }
@@ -110,55 +174,86 @@ function feeStatusTone(status: FeeStatus) {
   return "danger" as const;
 }
 
-function feeStatusLabel(status: FeeStatus) {
-  if (status === "paid") {
-    return "Ödendi";
-  }
-
-  if (status === "partial") {
-    return "Kısmi ödeme";
-  }
-
-  return "Açık";
-}
-
-function studentStatusTone(isActive: boolean) {
+function studentStatusTone(
+  isActive: boolean
+) {
   return isActive
     ? ("success" as const)
     : ("neutral" as const);
 }
 
-function studentStatusLabel(isActive: boolean) {
-  return isActive ? "Aktif" : "Pasif";
-}
-
-function getStudentListSuccessMessage(success?: string) {
-  const messages: Record<string, string> = {
-    "1": "Öğrenci kaydı başarıyla oluşturuldu.",
-    "student-created": "Öğrenci kaydı başarıyla oluşturuldu.",
-    "student-deleted": "Öğrenci kaydı tamamen silindi.",
-    "student-archived": "Öğrenci arşive alındı.",
-  };
-
-  return success ? messages[success] ?? null : null;
-}
-
 export default async function StudentsPage({
   searchParams,
 }: StudentsPageProps) {
-  await requireAnyRole("admin", "finance");
+  const [
+    ,
+    locale,
+    t,
+    common,
+    actions,
+    status,
+  ] = await Promise.all([
+    requireAnyRole("admin", "finance"),
+    getLocale(),
+    getTranslations(
+      "Students.list"
+    ),
+    getTranslations("Common"),
+    getTranslations("Actions"),
+    getTranslations("Status"),
+  ]);
 
-  const { success, classId, teacherId, onlyOutstanding, q } =
-    await searchParams;
+  const {
+    success,
+    classId,
+    teacherId,
+    onlyOutstanding,
+    q,
+  } = await searchParams;
 
-  const successMessage = getStudentListSuccessMessage(success);
+  const numberLocale =
+    getNumberLocale(locale);
+
+  const currentMonth =
+    getCurrentMonthStart();
+
+  const currentMonthLabel =
+    formatMonthLabel(
+      currentMonth,
+      numberLocale
+    );
+
+  const successMessages: Record<
+    string,
+    string
+  > = {
+    "1": t("toast.createdTitle"),
+    "student-created": t(
+      "toast.createdTitle"
+    ),
+    "student-deleted": t(
+      "toast.deletedTitle"
+    ),
+    "student-archived": t(
+      "toast.archivedTitle"
+    ),
+  };
+
+  const successMessage = success
+    ? successMessages[success] ?? null
+    : null;
+
   const searchQuery =
-    q?.trim().toLocaleLowerCase("tr-TR") ?? "";
+    normalizeSearchText(q?.trim() ?? "");
 
-  const selectedClassId = classId ?? "";
-  const selectedTeacherId = teacherId ?? "";
-  const showOnlyOutstanding = onlyOutstanding === "1";
-  const currentMonth = getCurrentMonthStart();
+  const selectedClassId =
+    classId ?? "";
+
+  const selectedTeacherId =
+    teacherId ?? "";
+
+  const showOnlyOutstanding =
+    onlyOutstanding === "1";
 
   const [
     studentsResponse,
@@ -171,7 +266,9 @@ export default async function StudentsPage({
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
-      .select("id, first_name, last_name, is_active")
+      .select(
+        "id, first_name, last_name, is_active"
+      )
       .eq("is_active", true)
       .order("last_name"),
 
@@ -187,9 +284,15 @@ export default async function StudentsPage({
       .select(
         "student_id, payment_type, status, amount, for_month"
       )
-      .eq("payment_type", "course_fee")
+      .eq(
+        "payment_type",
+        "course_fee"
+      )
       .eq("status", "posted")
-      .eq("for_month", currentMonth),
+      .eq(
+        "for_month",
+        currentMonth
+      ),
 
     supabaseAdmin
       .from("student_guardians")
@@ -211,7 +314,9 @@ export default async function StudentsPage({
       .order("display_name"),
 
     supabaseAdmin
-      .from("class_teacher_assignments")
+      .from(
+        "class_teacher_assignments"
+      )
       .select(
         "class_id, teacher_id, assignment_role, is_active"
       )
@@ -228,53 +333,77 @@ export default async function StudentsPage({
     assignmentsResponse.error;
 
   if (databaseError) {
-    console.error("[Öğrenci listesi veritabanı hatası]", {
-      studentsError: studentsResponse.error,
-      enrollmentsError: enrollmentsResponse.error,
-      paymentsError: paymentsResponse.error,
-      guardiansError: guardiansResponse.error,
-      classesError: classesResponse.error,
-      teachersError: teachersResponse.error,
-      assignmentsError: assignmentsResponse.error,
-    });
+    console.error(
+      "[Öğrenci listesi veritabanı hatası]",
+      {
+        studentsError:
+          studentsResponse.error,
+        enrollmentsError:
+          enrollmentsResponse.error,
+        paymentsError:
+          paymentsResponse.error,
+        guardiansError:
+          guardiansResponse.error,
+        classesError:
+          classesResponse.error,
+        teachersError:
+          teachersResponse.error,
+        assignmentsError:
+          assignmentsResponse.error,
+      }
+    );
   }
 
   const studentRows =
-    (studentsResponse.data ?? []) as StudentRow[];
+    (studentsResponse.data ??
+      []) as StudentRow[];
 
   const enrollmentRows =
-    (enrollmentsResponse.data ?? []) as unknown as EnrollmentRow[];
+    (enrollmentsResponse.data ??
+      []) as unknown as EnrollmentRow[];
 
   const paymentRows =
-    (paymentsResponse.data ?? []) as PaymentRow[];
+    (paymentsResponse.data ??
+      []) as PaymentRow[];
 
   const guardianRows =
-    (guardiansResponse.data ?? []) as unknown as GuardianLinkRow[];
+    (guardiansResponse.data ??
+      []) as unknown as GuardianLinkRow[];
 
   const classes =
-    (classesResponse.data ?? []) as ClassRoom[];
+    (classesResponse.data ??
+      []) as ClassRoom[];
 
   const teachers =
-    (teachersResponse.data ?? []) as Teacher[];
+    (teachersResponse.data ??
+      []) as Teacher[];
 
   const assignments =
-    (assignmentsResponse.data ?? []) as ClassTeacherAssignment[];
+    (assignmentsResponse.data ??
+      []) as ClassTeacherAssignment[];
 
-  const enrollmentByStudentId = new Map(
-    enrollmentRows.map((enrollment) => [
-      enrollment.student_id,
-      enrollment,
-    ])
-  );
+  const enrollmentByStudentId =
+    new Map(
+      enrollmentRows.map(
+        (enrollment) => [
+          enrollment.student_id,
+          enrollment,
+        ]
+      )
+    );
 
-  const guardianByStudentId = new Map(
-    guardianRows.map((guardian) => [
-      guardian.student_id,
-      guardian,
-    ])
-  );
+  const guardianByStudentId =
+    new Map(
+      guardianRows.map(
+        (guardian) => [
+          guardian.student_id,
+          guardian,
+        ]
+      )
+    );
 
-  const paymentAmountByStudentId = new Map<string, number>();
+  const paymentAmountByStudentId =
+    new Map<string, number>();
 
   paymentRows.forEach((payment) => {
     if (!payment.student_id) {
@@ -282,97 +411,139 @@ export default async function StudentsPage({
     }
 
     const currentAmount =
-      paymentAmountByStudentId.get(payment.student_id) ?? 0;
+      paymentAmountByStudentId.get(
+        payment.student_id
+      ) ?? 0;
 
     paymentAmountByStudentId.set(
       payment.student_id,
-      currentAmount + Number(payment.amount)
+      currentAmount +
+        Number(payment.amount)
     );
   });
 
-  const classIdsForSelectedTeacher = new Set(
-    assignments
-      .filter(
-        (assignment) =>
-          assignment.teacher_id === selectedTeacherId
-      )
-      .map((assignment) => assignment.class_id)
+  const classIdsForSelectedTeacher =
+    new Set(
+      assignments
+        .filter(
+          (assignment) =>
+            assignment.teacher_id ===
+            selectedTeacherId
+        )
+        .map(
+          (assignment) =>
+            assignment.class_id
+        )
+    );
+
+  const students = studentRows.map(
+    (student) => {
+      const enrollment =
+        enrollmentByStudentId.get(
+          student.id
+        );
+
+      const guardian =
+        guardianByStudentId.get(
+          student.id
+        );
+
+      const monthlyFee =
+        enrollment?.monthly_fee ?? 0;
+
+      const paidAmount =
+        paymentAmountByStudentId.get(
+          student.id
+        ) ?? 0;
+
+      const outstandingAmount =
+        Math.max(
+          monthlyFee - paidAmount,
+          0
+        );
+
+      let feeStatus: FeeStatus =
+        "unpaid";
+
+      if (
+        paidAmount >= monthlyFee &&
+        monthlyFee > 0
+      ) {
+        feeStatus = "paid";
+      } else if (paidAmount > 0) {
+        feeStatus = "partial";
+      }
+
+      return {
+        ...student,
+        classId:
+          enrollment?.class_id ?? "",
+        className:
+          enrollment?.classes?.name ??
+          t(
+            "fallbacks.classUnassigned"
+          ),
+        programName:
+          enrollment?.courses?.name ??
+          t(
+            "fallbacks.programMissing"
+          ),
+        monthlyFee,
+        paidAmount,
+        outstandingAmount,
+        feeStatus,
+        guardianName:
+          guardian?.guardians
+            ? `${guardian.guardians.first_name} ${guardian.guardians.last_name}`
+            : t(
+                "fallbacks.guardianMissing"
+              ),
+      };
+    }
   );
 
-  const students = studentRows.map((student) => {
-    const enrollment = enrollmentByStudentId.get(student.id);
-    const guardian = guardianByStudentId.get(student.id);
+  const filteredStudents =
+    students.filter((student) => {
+      const matchesClass =
+        !selectedClassId ||
+        student.classId ===
+          selectedClassId;
 
-    const monthlyFee = enrollment?.monthly_fee ?? 0;
-    const paidAmount =
-      paymentAmountByStudentId.get(student.id) ?? 0;
+      const matchesTeacher =
+        !selectedTeacherId ||
+        (student.classId &&
+          classIdsForSelectedTeacher.has(
+            student.classId
+          ));
 
-    const outstandingAmount = Math.max(
-      monthlyFee - paidAmount,
-      0
-    );
+      const matchesOutstanding =
+        !showOnlyOutstanding ||
+        student.outstandingAmount > 0;
 
-    let feeStatus: FeeStatus = "unpaid";
+      const searchableText =
+        normalizeSearchText(
+          [
+            student.first_name,
+            student.last_name,
+            student.guardianName,
+            student.className,
+            student.programName,
+          ].join(" ")
+        );
 
-    if (paidAmount >= monthlyFee && monthlyFee > 0) {
-      feeStatus = "paid";
-    } else if (paidAmount > 0) {
-      feeStatus = "partial";
-    }
+      const matchesSearch =
+        !searchQuery ||
+        searchableText.includes(
+          searchQuery
+        );
 
-    return {
-      ...student,
-      classId: enrollment?.class_id ?? "",
-      className:
-        enrollment?.classes?.name ?? "Sınıf atanmamış",
-      programName:
-        enrollment?.courses?.name ??
-        "Eğitim programı bilgisi yok",
-      monthlyFee,
-      paidAmount,
-      outstandingAmount,
-      feeStatus,
-      guardianName: guardian?.guardians
-        ? `${guardian.guardians.first_name} ${guardian.guardians.last_name}`
-        : "Veli bilgisi yok",
-    };
-  });
-
-  const filteredStudents = students.filter((student) => {
-    const matchesClass =
-      !selectedClassId ||
-      student.classId === selectedClassId;
-
-    const matchesTeacher =
-      !selectedTeacherId ||
-      (student.classId &&
-        classIdsForSelectedTeacher.has(student.classId));
-
-    const matchesOutstanding =
-      !showOnlyOutstanding ||
-      student.outstandingAmount > 0;
-
-    const searchableText = [
-      student.first_name,
-      student.last_name,
-      student.guardianName,
-      student.className,
-      student.programName,
-    ]
-      .join(" ")
-      .toLocaleLowerCase("tr-TR");
-
-    const matchesSearch =
-      !searchQuery ||
-      searchableText.includes(searchQuery);
-
-    return (
-      matchesClass &&
-      matchesTeacher &&
-      matchesOutstanding &&
-      matchesSearch
-    );
-  });
+      return (
+        matchesClass &&
+        matchesTeacher &&
+        matchesOutstanding &&
+        matchesSearch
+      );
+    });
 
   const hasActiveFilter = Boolean(
     selectedClassId ||
@@ -381,49 +552,90 @@ export default async function StudentsPage({
       searchQuery
   );
 
-  const studentsWithOutstanding = students.filter(
-    (student) => student.outstandingAmount > 0
-  );
+  const studentsWithOutstanding =
+    students.filter(
+      (student) =>
+        student.outstandingAmount > 0
+    );
 
   const totalOutstandingAmount =
     studentsWithOutstanding.reduce(
       (total, student) =>
-        total + student.outstandingAmount,
+        total +
+        student.outstandingAmount,
       0
     );
 
-  const studentsWithoutClassCount = students.filter(
-    (student) => !student.classId
-  ).length;
+  const studentsWithoutClassCount =
+    students.filter(
+      (student) =>
+        !student.classId
+    ).length;
+
+  const feeStatusLabels: Record<
+    FeeStatus,
+    string
+  > = {
+    paid: status("paid"),
+    partial: status(
+      "partialPayment"
+    ),
+    unpaid: status("outstanding"),
+  };
 
   const studentSummaryCards = [
     {
-      title: "AKTİF ÖĞRENCİ",
-      value: students.length.toString(),
-      description: "Sistemde kayıtlı aktif öğrenciler",
+      title: t(
+        "summary.activeStudents.title"
+      ),
+      value:
+        students.length.toString(),
+      description: t(
+        "summary.activeStudents.description"
+      ),
       tone: "brand",
     },
     {
-      title: "GÖSTERİLEN",
-      value: filteredStudents.length.toString(),
+      title: t(
+        "summary.displayed.title"
+      ),
+      value:
+        filteredStudents.length.toString(),
       description: hasActiveFilter
-        ? "Filtreye uygun öğrenci sayısı"
-        : "Listelenen aktif öğrenci sayısı",
+        ? t(
+            "summary.displayed.filteredDescription"
+          )
+        : t(
+            "summary.displayed.defaultDescription"
+          ),
       tone: "blue",
     },
     {
-      title: "AÇIK AİDAT",
-      value: formatEuro(totalOutstandingAmount),
-      description: `${formatMonthLabel(
-        currentMonth
-      )} dönemi açık tutar`,
+      title: t(
+        "summary.outstanding.title"
+      ),
+      value: formatEuro(
+        totalOutstandingAmount,
+        numberLocale
+      ),
+      description: t(
+        "summary.outstanding.description",
+        {
+          month:
+            currentMonthLabel,
+        }
+      ),
       tone: "red",
     },
     {
-      title: "SINIFSIZ ÖĞRENCİ",
-      value: studentsWithoutClassCount.toString(),
-      description:
-        "Aktif olup sınıfa bağlanmamış öğrenciler",
+      title: t(
+        "summary.withoutClass.title"
+      ),
+      value:
+        studentsWithoutClassCount.toString(),
+      description: t(
+        "summary.withoutClass.description"
+      ),
       tone:
         studentsWithoutClassCount > 0
           ? "amber"
@@ -435,31 +647,43 @@ export default async function StudentsPage({
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="ÖĞRENCİ YÖNETİMİ"
-          title="Öğrenciler"
-          description={`Sınıf, öğretmen, eğitim programı ve ${formatMonthLabel(
-            currentMonth
-          )} aidat durumuna göre öğrenci takibi.`}
+          eyebrow={t(
+            "header.eyebrow"
+          )}
+          title={t("header.title")}
+          description={t(
+            "header.description",
+            {
+              month:
+                currentMonthLabel,
+            }
+          )}
           actions={
             <Link
               href="/ogrenciler/yeni"
               className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700"
             >
-              + Yeni Öğrenci Ekle
+              {actions(
+                "addNewStudent"
+              )}
             </Link>
           }
         />
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {studentSummaryCards.map((card) => (
-            <StatCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              description={card.description}
-              tone={card.tone}
-            />
-          ))}
+          {studentSummaryCards.map(
+            (card) => (
+              <StatCard
+                key={card.title}
+                title={card.title}
+                value={card.value}
+                description={
+                  card.description
+                }
+                tone={card.tone}
+              />
+            )
+          )}
         </section>
 
         {successMessage && (
@@ -468,8 +692,11 @@ export default async function StudentsPage({
             title={successMessage}
             description={
               success === "1" ||
-              success === "student-created"
-                ? "Öğrenci, veli, eğitim programı ve sınıf kaydı veritabanına eklendi."
+              success ===
+                "student-created"
+                ? t(
+                    "toast.createdDescription"
+                  )
                 : undefined
             }
           />
@@ -478,22 +705,40 @@ export default async function StudentsPage({
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
             <p className="font-bold">
-              Öğrenci kayıtları veritabanından alınamadı.
+              {t(
+                "databaseError.title"
+              )}
             </p>
 
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {t(
+                "databaseError.description"
+              )}
             </p>
           </div>
         )}
 
         <SectionCard
-          eyebrow="ÖĞRENCİ LİSTESİ"
-          title="Kayıtlı Öğrenciler"
+          eyebrow={t(
+            "section.eyebrow"
+          )}
+          title={t("section.title")}
           description={
             hasActiveFilter
-              ? `Filtreye uygun ${filteredStudents.length} aktif öğrenci gösteriliyor.`
-              : `Toplam ${filteredStudents.length} aktif öğrenci gösteriliyor.`
+              ? t(
+                  "section.filteredDescription",
+                  {
+                    count:
+                      filteredStudents.length,
+                  }
+                )
+              : t(
+                  "section.defaultDescription",
+                  {
+                    count:
+                      filteredStudents.length,
+                  }
+                )
           }
         >
           <form
@@ -506,7 +751,9 @@ export default async function StudentsPage({
                   htmlFor="q"
                   className="mb-2 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Öğrenci veya veli ara
+                  {t(
+                    "filters.searchLabel"
+                  )}
                 </label>
 
                 <input
@@ -514,7 +761,9 @@ export default async function StudentsPage({
                   name="q"
                   type="search"
                   defaultValue={q ?? ""}
-                  placeholder="Örn. Ali Sami"
+                  placeholder={t(
+                    "filters.searchPlaceholder"
+                  )}
                   className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
@@ -524,25 +773,41 @@ export default async function StudentsPage({
                   htmlFor="classId"
                   className="mb-2 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Sınıf
+                  {t(
+                    "filters.classLabel"
+                  )}
                 </label>
 
                 <select
                   id="classId"
                   name="classId"
-                  defaultValue={selectedClassId}
+                  defaultValue={
+                    selectedClassId
+                  }
                   className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
-                  <option value="">Tüm sınıflar</option>
+                  <option value="">
+                    {t(
+                      "filters.allClasses"
+                    )}
+                  </option>
 
-                  {classes.map((classRoom) => (
-                    <option
-                      key={classRoom.id}
-                      value={classRoom.id}
-                    >
-                      {classRoom.name}
-                    </option>
-                  ))}
+                  {classes.map(
+                    (classRoom) => (
+                      <option
+                        key={
+                          classRoom.id
+                        }
+                        value={
+                          classRoom.id
+                        }
+                      >
+                        {
+                          classRoom.name
+                        }
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
 
@@ -551,27 +816,41 @@ export default async function StudentsPage({
                   htmlFor="teacherId"
                   className="mb-2 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Öğretmen
+                  {t(
+                    "filters.teacherLabel"
+                  )}
                 </label>
 
                 <select
                   id="teacherId"
                   name="teacherId"
-                  defaultValue={selectedTeacherId}
+                  defaultValue={
+                    selectedTeacherId
+                  }
                   className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="">
-                    Tüm öğretmenler
+                    {t(
+                      "filters.allTeachers"
+                    )}
                   </option>
 
-                  {teachers.map((teacher) => (
-                    <option
-                      key={teacher.id}
-                      value={teacher.id}
-                    >
-                      {teacher.display_name}
-                    </option>
-                  ))}
+                  {teachers.map(
+                    (teacher) => (
+                      <option
+                        key={
+                          teacher.id
+                        }
+                        value={
+                          teacher.id
+                        }
+                      >
+                        {
+                          teacher.display_name
+                        }
+                      </option>
+                    )
+                  )}
                 </select>
               </div>
 
@@ -580,23 +859,31 @@ export default async function StudentsPage({
                   htmlFor="onlyOutstanding"
                   className="mb-2 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Aidat durumu
+                  {t(
+                    "filters.feeStatusLabel"
+                  )}
                 </label>
 
                 <select
                   id="onlyOutstanding"
                   name="onlyOutstanding"
                   defaultValue={
-                    showOnlyOutstanding ? "1" : ""
+                    showOnlyOutstanding
+                      ? "1"
+                      : ""
                   }
                   className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="">
-                    Tüm öğrenciler
+                    {t(
+                      "filters.allStudents"
+                    )}
                   </option>
 
                   <option value="1">
-                    Sadece açık / kısmi aidatlar
+                    {t(
+                      "filters.onlyOutstanding"
+                    )}
                   </option>
                 </select>
               </div>
@@ -605,14 +892,14 @@ export default async function StudentsPage({
                 type="submit"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
               >
-                Filtrele
+                {actions("filter")}
               </button>
 
               <Link
                 href="/ogrenciler"
                 className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
-                Temizle
+                {actions("clear")}
               </Link>
             </div>
           </form>
@@ -622,137 +909,200 @@ export default async function StudentsPage({
               <thead>
                 <tr className="border-b border-slate-200 text-sm text-slate-500">
                   <th className="pb-3 font-semibold">
-                    Öğrenci
+                    {t(
+                      "table.student"
+                    )}
                   </th>
 
                   <th className="pb-3 font-semibold">
-                    Veli
+                    {t(
+                      "table.guardian"
+                    )}
                   </th>
 
                   <th className="pb-3 font-semibold">
-                    Sınıf
+                    {t("table.class")}
                   </th>
 
                   <th className="pb-3 font-semibold">
-                    Eğitim Programı
+                    {t(
+                      "table.educationProgram"
+                    )}
                   </th>
 
                   <th className="pb-3 font-semibold">
-                    Aylık Aidat
+                    {t(
+                      "table.monthlyFee"
+                    )}
                   </th>
 
                   <th className="pb-3 font-semibold">
-                    Bu Ay Aidat Durumu
+                    {t(
+                      "table.currentMonthFeeStatus"
+                    )}
                   </th>
 
                   <th className="pb-3 font-semibold">
-                    Kayıt Durumu
+                    {t(
+                      "table.registrationStatus"
+                    )}
                   </th>
 
                   <th className="pb-3 font-semibold">
-                    İşlem
+                    {common("action")}
                   </th>
                 </tr>
               </thead>
 
               <tbody>
-                {filteredStudents.length > 0 ? (
-                  filteredStudents.map((student) => (
-                    <tr
-                      key={student.id}
-                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                    >
-                      <td className="py-4 font-semibold">
-                        <Link
-                          href={`/ogrenciler/${student.id}`}
-                          className="text-slate-900 transition hover:text-blue-600 hover:underline"
-                        >
-                          {student.first_name}{" "}
-                          {student.last_name}
-                        </Link>
-                      </td>
+                {filteredStudents.length >
+                0 ? (
+                  filteredStudents.map(
+                    (student) => (
+                      <tr
+                        key={
+                          student.id
+                        }
+                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                      >
+                        <td className="py-4 font-semibold">
+                          <Link
+                            href={`/ogrenciler/${student.id}`}
+                            className="text-slate-900 transition hover:text-blue-600 hover:underline"
+                          >
+                            {
+                              student.first_name
+                            }{" "}
+                            {
+                              student.last_name
+                            }
+                          </Link>
+                        </td>
 
-                      <td className="py-4 text-slate-600">
-                        {student.guardianName}
-                      </td>
-
-                      <td className="py-4">
-                        <StatusPill
-                          tone={
-                            student.classId
-                              ? "violet"
-                              : "warning"
+                        <td className="py-4 text-slate-600">
+                          {
+                            student.guardianName
                           }
-                        >
-                          {student.className}
-                        </StatusPill>
-                      </td>
+                        </td>
 
-                      <td className="py-4 text-slate-600">
-                        {student.programName}
-                      </td>
+                        <td className="py-4">
+                          <StatusPill
+                            tone={
+                              student.classId
+                                ? "violet"
+                                : "warning"
+                            }
+                          >
+                            {
+                              student.className
+                            }
+                          </StatusPill>
+                        </td>
 
-                      <td className="py-4 font-bold">
-                        {formatEuro(student.monthlyFee)}
-                      </td>
+                        <td className="py-4 text-slate-600">
+                          {
+                            student.programName
+                          }
+                        </td>
 
-                      <td className="py-4">
-                        <StatusPill
-                          tone={feeStatusTone(
-                            student.feeStatus
+                        <td className="py-4 font-bold">
+                          {formatEuro(
+                            student.monthlyFee,
+                            numberLocale
                           )}
-                        >
-                          {feeStatusLabel(
-                            student.feeStatus
-                          )}
-                        </StatusPill>
+                        </td>
 
-                        <p className="mt-2 text-xs text-slate-500">
-                          Ödenen:{" "}
-                          {formatEuro(student.paidAmount)}
-                        </p>
+                        <td className="py-4">
+                          <StatusPill
+                            tone={feeStatusTone(
+                              student.feeStatus
+                            )}
+                          >
+                            {
+                              feeStatusLabels[
+                                student
+                                  .feeStatus
+                              ]
+                            }
+                          </StatusPill>
 
-                        {student.outstandingAmount > 0 && (
-                          <p className="mt-1 text-xs font-semibold text-red-600">
-                            Açık:{" "}
-                            {formatEuro(
-                              student.outstandingAmount
+                          <p className="mt-2 text-xs text-slate-500">
+                            {t(
+                              "table.paidAmount",
+                              {
+                                amount:
+                                  formatEuro(
+                                    student.paidAmount,
+                                    numberLocale
+                                  ),
+                              }
                             )}
                           </p>
-                        )}
-                      </td>
 
-                      <td className="py-4">
-                        <StatusPill
-                          tone={studentStatusTone(
-                            student.is_active
+                          {student.outstandingAmount >
+                            0 && (
+                            <p className="mt-1 text-xs font-semibold text-red-600">
+                              {t(
+                                "table.outstandingAmount",
+                                {
+                                  amount:
+                                    formatEuro(
+                                      student.outstandingAmount,
+                                      numberLocale
+                                    ),
+                                }
+                              )}
+                            </p>
                           )}
-                        >
-                          {studentStatusLabel(
-                            student.is_active
-                          )}
-                        </StatusPill>
-                      </td>
+                        </td>
 
-                      <td className="py-4">
-                        <Link
-                          href={`/ogrenciler/${student.id}`}
-                          className="font-semibold text-blue-600 hover:underline"
-                        >
-                          Detay
-                        </Link>
-                      </td>
-                    </tr>
-                  ))
+                        <td className="py-4">
+                          <StatusPill
+                            tone={studentStatusTone(
+                              student.is_active
+                            )}
+                          >
+                            {student.is_active
+                              ? status(
+                                  "active"
+                                )
+                              : status(
+                                  "inactive"
+                                )}
+                          </StatusPill>
+                        </td>
+
+                        <td className="py-4">
+                          <Link
+                            href={`/ogrenciler/${student.id}`}
+                            className="font-semibold text-blue-600 hover:underline"
+                          >
+                            {actions(
+                              "details"
+                            )}
+                          </Link>
+                        </td>
+                      </tr>
+                    )
+                  )
                 ) : (
                   <tr>
-                    <td colSpan={8} className="py-8">
+                    <td
+                      colSpan={8}
+                      className="py-8"
+                    >
                       <EmptyState
-                        title="Öğrenci bulunamadı"
+                        title={t(
+                          "empty.title"
+                        )}
                         description={
                           hasActiveFilter
-                            ? "Seçili filtrelere uygun aktif öğrenci bulunamadı. Filtreleri temizleyerek tüm öğrencileri tekrar görüntüleyebilirsin."
-                            : "Henüz aktif öğrenci kaydı bulunmuyor. İlk öğrenci kaydını oluşturarak başlayabilirsin."
+                            ? t(
+                                "empty.filteredDescription"
+                              )
+                            : t(
+                                "empty.defaultDescription"
+                              )
                         }
                         action={
                           hasActiveFilter ? (
@@ -760,14 +1110,18 @@ export default async function StudentsPage({
                               href="/ogrenciler"
                               className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
                             >
-                              Filtreleri Temizle
+                              {actions(
+                                "clearFilters"
+                              )}
                             </Link>
                           ) : (
                             <Link
                               href="/ogrenciler/yeni"
                               className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
                             >
-                              + Yeni Öğrenci Ekle
+                              {actions(
+                                "addNewStudent"
+                              )}
                             </Link>
                           )
                         }

@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import {
+  getLocale,
+  getMessages,
+  getTranslations,
+} from "next-intl/server";
 import "./globals.css";
 import AppNavigation from "@/components/AppNavigation";
-import { getCurrentAppUser, roleLabel } from "@/lib/auth";
+import { getCurrentAppUser } from "@/lib/auth";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -14,17 +20,25 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-export const metadata: Metadata = {
-  title: "Kubifo Yönetim",
-  description: "Kubifo dernek yönetim sistemi",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("Metadata");
+
+  return {
+    title: t("title"),
+    description: t("description"),
+  };
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const currentUser = await getCurrentAppUser();
+  const [currentUser, locale, messages] = await Promise.all([
+    getCurrentAppUser(),
+    getLocale(),
+    getMessages(),
+  ]);
 
   const navigationUser =
     currentUser &&
@@ -34,20 +48,25 @@ export default async function RootLayout({
           fullName: currentUser.fullName,
           email: currentUser.email,
           role: currentUser.role,
-          roleLabel: roleLabel(currentUser.role),
         }
       : null;
 
   return (
     <html
-      lang="tr"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <AppNavigation user={navigationUser} />
-        {children}
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone="Europe/Berlin"
+        >
+          <AppNavigation user={navigationUser} />
+          {children}
+        </NextIntlClientProvider>
       </body>
     </html>
   );

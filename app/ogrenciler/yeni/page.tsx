@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import SubmitButton from "@/components/ui/SubmitButton";
@@ -18,34 +22,154 @@ type NewStudentPageProps = {
   }>;
 };
 
-function getToday() {
-  return new Date().toISOString().slice(0, 10);
+function getNumberLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
+function formatEuro(
+  amount: number,
+  locale: string
+) {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "EUR",
+  }).format(amount);
+}
+
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(new Date());
+
+  const year = parts.find(
+    (part) => part.type === "year"
+  )?.value;
+
+  const month = parts.find(
+    (part) => part.type === "month"
+  )?.value;
+
+  const day = parts.find(
+    (part) => part.type === "day"
+  )?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
+function normalizeDay(value: string) {
+  return value
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .replaceAll("ı", "i")
+    .replaceAll("ş", "s")
+    .replaceAll("ç", "c")
+    .replaceAll("ğ", "g")
+    .replaceAll("ü", "u")
+    .replaceAll("ö", "o");
+}
+
+function translateMeetingDay(
+  value: string,
+  labels: Record<string, string>
+) {
+  const aliases: Record<
+    string,
+    keyof typeof labels
+  > = {
+    pazartesi: "monday",
+    monday: "monday",
+    montag: "monday",
+    sali: "tuesday",
+    tuesday: "tuesday",
+    dienstag: "tuesday",
+    carsamba: "wednesday",
+    wednesday: "wednesday",
+    mittwoch: "wednesday",
+    persembe: "thursday",
+    thursday: "thursday",
+    donnerstag: "thursday",
+    cuma: "friday",
+    friday: "friday",
+    freitag: "friday",
+    cumartesi: "saturday",
+    saturday: "saturday",
+    samstag: "saturday",
+    pazar: "sunday",
+    sunday: "sunday",
+    sonntag: "sunday",
+  };
+
+  const key =
+    aliases[normalizeDay(value)];
+
+  return key ? labels[key] : value;
 }
 
 export default async function NewStudentPage({
   searchParams,
 }: NewStudentPageProps) {
-  await requireAnyRole("admin");
+  const [, locale, t, actions] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getLocale(),
+      getTranslations("Students.new"),
+      getTranslations("Actions"),
+    ]);
 
-  const { error: formError } = await searchParams;
+  const { error: formError } =
+    await searchParams;
 
-  const { data, error: classesError } = await supabaseAdmin
+  const {
+    data,
+    error: classesError,
+  } = await supabaseAdmin
     .from("classes")
-    .select("id, name, meeting_day, start_time, end_time")
+    .select(
+      "id, name, meeting_day, start_time, end_time"
+    )
     .eq("is_active", true)
     .order("name");
 
   if (classesError) {
-    console.error("[Yeni öğrenci formu sınıf verisi hatası]", {
-      code: classesError.code,
-      message: classesError.message,
-      details: classesError.details,
-      hint: classesError.hint,
-    });
+    console.error(
+      "[Yeni öğrenci formu sınıf verisi hatası]",
+      {
+        code: classesError.code,
+        message: classesError.message,
+        details: classesError.details,
+        hint: classesError.hint,
+      }
+    );
   }
 
-  const classes = (data ?? []) as ClassRoom[];
-  const today = getToday();
+  const classes =
+    (data ?? []) as ClassRoom[];
+
+  const today =
+    getTodayInBerlin();
+
+  const numberLocale =
+    getNumberLocale(locale);
+
+  const weekdayLabels = {
+    monday: t("weekdays.monday"),
+    tuesday: t("weekdays.tuesday"),
+    wednesday: t(
+      "weekdays.wednesday"
+    ),
+    thursday: t("weekdays.thursday"),
+    friday: t("weekdays.friday"),
+    saturday: t("weekdays.saturday"),
+    sunday: t("weekdays.sunday"),
+  };
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -55,37 +179,43 @@ export default async function NewStudentPage({
             href="/ogrenciler"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Öğrenci listesine dön
+            ← {t("header.backToList")}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-            KAYIT YÖNETİMİ
+            {t("header.eyebrow")}
           </p>
 
           <h1 className="mt-2 text-3xl font-bold">
-            Yeni Öğrenci Kaydı
+            {t("header.title")}
           </h1>
 
           <p className="mt-2 max-w-3xl text-slate-500">
-            Öğrenci, veli, okul ve Kubifo sınıf bilgilerini tek formdan
-            kaydedebilirsin. Öğrenci, Kur’an ve Temel Dini Bilgiler
-            derslerini birlikte içeren hafta sonu eğitim programına
-            otomatik olarak kaydedilir.
+            {t("header.description")}
           </p>
         </header>
 
         {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Kayıt oluşturulamadı.</p>
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              {t("errors.registrationTitle")}
+            </p>
 
-            <p className="mt-1 text-sm">{formError}</p>
+            <p className="mt-1 text-sm">
+              {formError}
+            </p>
           </div>
         )}
 
         {classesError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            Sınıflar veritabanından alınamadı. Lütfen Supabase bağlantısını
-            kontrol et.
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            {t("errors.classes")}
           </div>
         )}
 
@@ -96,11 +226,11 @@ export default async function NewStudentPage({
           <section>
             <div>
               <p className="text-sm font-bold tracking-widest text-violet-600">
-                01 · ÖĞRENCİ BİLGİLERİ
+                {t("studentSection.eyebrow")}
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                Kişisel ve okul bilgileri
+                {t("studentSection.title")}
               </h2>
             </div>
 
@@ -110,14 +240,19 @@ export default async function NewStudentPage({
                   htmlFor="studentFirstName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Ad *
+                  {t(
+                    "fields.studentFirstName.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
                   id="studentFirstName"
                   name="studentFirstName"
                   required
-                  placeholder="Örn. Ali Sami"
+                  placeholder={t(
+                    "fields.studentFirstName.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                 />
               </div>
@@ -127,14 +262,19 @@ export default async function NewStudentPage({
                   htmlFor="studentLastName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Soyad *
+                  {t(
+                    "fields.studentLastName.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
                   id="studentLastName"
                   name="studentLastName"
                   required
-                  placeholder="Örn. Yılmaz"
+                  placeholder={t(
+                    "fields.studentLastName.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                 />
               </div>
@@ -144,7 +284,9 @@ export default async function NewStudentPage({
                   htmlFor="birthDate"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Doğum Tarihi
+                  {t(
+                    "fields.birthDate.label"
+                  )}
                 </label>
 
                 <input
@@ -160,13 +302,17 @@ export default async function NewStudentPage({
                   htmlFor="schoolName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Okul
+                  {t(
+                    "fields.schoolName.label"
+                  )}
                 </label>
 
                 <input
                   id="schoolName"
                   name="schoolName"
-                  placeholder="Örn. Gesamtschule Hennef"
+                  placeholder={t(
+                    "fields.schoolName.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                 />
               </div>
@@ -176,13 +322,17 @@ export default async function NewStudentPage({
                   htmlFor="schoolGrade"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Okuldaki Sınıfı
+                  {t(
+                    "fields.schoolGrade.label"
+                  )}
                 </label>
 
                 <input
                   id="schoolGrade"
                   name="schoolGrade"
-                  placeholder="Örn. 2. Klasse"
+                  placeholder={t(
+                    "fields.schoolGrade.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                 />
               </div>
@@ -192,7 +342,10 @@ export default async function NewStudentPage({
                   htmlFor="registrationDate"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Kayıt Tarihi *
+                  {t(
+                    "fields.registrationDate.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
@@ -212,11 +365,11 @@ export default async function NewStudentPage({
           <section>
             <div>
               <p className="text-sm font-bold tracking-widest text-blue-600">
-                02 · VELİ BİLGİLERİ
+                {t("guardianSection.eyebrow")}
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                İletişim ve adres bilgileri
+                {t("guardianSection.title")}
               </h2>
             </div>
 
@@ -226,14 +379,19 @@ export default async function NewStudentPage({
                   htmlFor="guardianFirstName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Veli Adı *
+                  {t(
+                    "fields.guardianFirstName.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
                   id="guardianFirstName"
                   name="guardianFirstName"
                   required
-                  placeholder="Örn. Mehmet"
+                  placeholder={t(
+                    "fields.guardianFirstName.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500"
                 />
               </div>
@@ -243,14 +401,19 @@ export default async function NewStudentPage({
                   htmlFor="guardianLastName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Veli Soyadı *
+                  {t(
+                    "fields.guardianLastName.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
                   id="guardianLastName"
                   name="guardianLastName"
                   required
-                  placeholder="Örn. Yılmaz"
+                  placeholder={t(
+                    "fields.guardianLastName.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500"
                 />
               </div>
@@ -260,14 +423,19 @@ export default async function NewStudentPage({
                   htmlFor="guardianStreetAddress"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Adres *
+                  {t(
+                    "fields.guardianStreetAddress.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
                   id="guardianStreetAddress"
                   name="guardianStreetAddress"
                   required
-                  placeholder="Örn. Musterstraße 12"
+                  placeholder={t(
+                    "fields.guardianStreetAddress.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500"
                 />
               </div>
@@ -277,14 +445,19 @@ export default async function NewStudentPage({
                   htmlFor="guardianPostalCode"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Posta Kodu *
+                  {t(
+                    "fields.guardianPostalCode.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
                   id="guardianPostalCode"
                   name="guardianPostalCode"
                   required
-                  placeholder="Örn. 53721"
+                  placeholder={t(
+                    "fields.guardianPostalCode.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500"
                 />
               </div>
@@ -294,14 +467,19 @@ export default async function NewStudentPage({
                   htmlFor="guardianCity"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Şehir *
+                  {t(
+                    "fields.guardianCity.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
                   id="guardianCity"
                   name="guardianCity"
                   required
-                  placeholder="Örn. Siegburg"
+                  placeholder={t(
+                    "fields.guardianCity.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500"
                 />
               </div>
@@ -311,7 +489,10 @@ export default async function NewStudentPage({
                   htmlFor="guardianPhone"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Telefon Numarası *
+                  {t(
+                    "fields.guardianPhone.label"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
@@ -319,7 +500,9 @@ export default async function NewStudentPage({
                   name="guardianPhone"
                   type="tel"
                   required
-                  placeholder="Örn. 0151 12345678"
+                  placeholder={t(
+                    "fields.guardianPhone.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500"
                 />
               </div>
@@ -329,14 +512,18 @@ export default async function NewStudentPage({
                   htmlFor="guardianEmail"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  E-posta
+                  {t(
+                    "fields.guardianEmail.label"
+                  )}
                 </label>
 
                 <input
                   id="guardianEmail"
                   name="guardianEmail"
                   type="email"
-                  placeholder="ornek@email.de"
+                  placeholder={t(
+                    "fields.guardianEmail.placeholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-blue-500"
                 />
               </div>
@@ -348,18 +535,17 @@ export default async function NewStudentPage({
           <section>
             <div>
               <p className="text-sm font-bold tracking-widest text-emerald-600">
-                03 · EĞİTİM VE SINIF BİLGİLERİ
+                {t("educationSection.eyebrow")}
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                Kubifo hafta sonu eğitim programı
+                {t("educationSection.title")}
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Öğrenci, Kur’an ve Temel Dini Bilgiler derslerini birlikte
-                içeren üç saatlik programa kaydedilir. Yaşa göre otomatik
-                yerleştirme yapılmaz; uygun Kubifo sınıfını manuel olarak
-                seçmelisin.
+                {t(
+                  "educationSection.description"
+                )}
               </p>
             </div>
 
@@ -368,7 +554,10 @@ export default async function NewStudentPage({
                 htmlFor="classId"
                 className="mb-2 block text-sm font-semibold"
               >
-                Kubifo Sınıfı *
+                {t(
+                  "fields.classId.label"
+                )}{" "}
+                *
               </label>
 
               <select
@@ -378,80 +567,144 @@ export default async function NewStudentPage({
                 defaultValue=""
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-emerald-500"
               >
-                <option value="" disabled>
-                  Sınıf seçiniz
+                <option
+                  value=""
+                  disabled
+                >
+                  {t(
+                    "fields.classId.placeholder"
+                  )}
                 </option>
 
-                {classes.map((classRoom) => (
-                  <option key={classRoom.id} value={classRoom.id}>
-                    {classRoom.name} · {classRoom.meeting_day}{" "}
-                    {classRoom.start_time.slice(0, 5)}–
-                    {classRoom.end_time.slice(0, 5)}
-                  </option>
-                ))}
+                {classes.map(
+                  (classRoom) => (
+                    <option
+                      key={classRoom.id}
+                      value={classRoom.id}
+                    >
+                      {classRoom.name} ·{" "}
+                      {translateMeetingDay(
+                        classRoom.meeting_day,
+                        weekdayLabels
+                      )}{" "}
+                      {classRoom.start_time.slice(
+                        0,
+                        5
+                      )}
+                      –
+                      {classRoom.end_time.slice(
+                        0,
+                        5
+                      )}
+                    </option>
+                  )
+                )}
               </select>
 
-              {classes.length === 0 && !classesError && (
-                <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
-                  Henüz aktif sınıf bulunmuyor. Öğrenci kaydetmeden önce bir
-                  sınıf oluşturmalısın.
-                </p>
-              )}
+              {classes.length === 0 &&
+                !classesError && (
+                  <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
+                    {t(
+                      "educationSection.noClasses"
+                    )}
+                  </p>
+                )}
             </div>
 
             <div className="mt-6 grid gap-4 md:grid-cols-3">
               <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                 <p className="text-sm font-bold text-emerald-700">
-                  AYLIK AİDAT
+                  {t(
+                    "fees.monthly.title"
+                  )}
                 </p>
 
                 <p className="mt-2 text-2xl font-black text-emerald-950">
-                  30,00 €
+                  {formatEuro(
+                    30,
+                    numberLocale
+                  )}
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-emerald-800">
-                  Her ay ödenecek normal kurs aidatı.
+                  {t(
+                    "fees.monthly.description"
+                  )}
                 </p>
               </article>
 
               <article className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
                 <p className="text-sm font-bold text-violet-700">
-                  İLK KAYIT ÜCRETİ
+                  {t(
+                    "fees.registration.title"
+                  )}
                 </p>
 
                 <p className="mt-2 text-2xl font-black text-violet-950">
-                  30,00 €
+                  {formatEuro(
+                    30,
+                    numberLocale
+                  )}
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-violet-800">
-                  Yeni öğrenciden yalnızca ilk kayıtta bir kez alınır.
+                  {t(
+                    "fees.registration.description"
+                  )}
                 </p>
               </article>
 
               <article className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
                 <p className="text-sm font-bold text-amber-700">
-                  MATERYAL ÜCRETİ
+                  {t(
+                    "fees.material.title"
+                  )}
                 </p>
 
                 <p className="mt-2 text-2xl font-black text-amber-950">
-                  20,00 €
+                  {formatEuro(
+                    20,
+                    numberLocale
+                  )}
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-amber-800">
-                  Yeni öğrenciden yalnızca ilk kayıtta bir kez alınır.
+                  {t(
+                    "fees.material.description"
+                  )}
                 </p>
               </article>
             </div>
 
             <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-5">
               <p className="font-bold text-slate-800">
-                İlk kayıt toplamı: 80,00 €
+                {t("fees.total.title", {
+                  amount: formatEuro(
+                    80,
+                    numberLocale
+                  ),
+                })}
               </p>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Bu toplam 30 € ilk aylık aidat, 30 € bir defalık kayıt ücreti
-                ve 20 € bir defalık materyal ücretinden oluşur. Ödeme
-                tahsilatı ayrıca ödeme ekranından kaydedilir.
+                {t(
+                  "fees.total.description",
+                  {
+                    monthly: formatEuro(
+                      30,
+                      numberLocale
+                    ),
+                    registration:
+                      formatEuro(
+                        30,
+                        numberLocale
+                      ),
+                    material: formatEuro(
+                      20,
+                      numberLocale
+                    ),
+                  }
+                )}
               </p>
             </div>
           </section>
@@ -460,11 +713,11 @@ export default async function NewStudentPage({
 
           <section>
             <p className="text-sm font-bold tracking-widest text-amber-600">
-              04 · ONAY VE NOTLAR
+              {t("consentSection.eyebrow")}
             </p>
 
             <h2 className="mt-2 text-2xl font-bold">
-              Veri koruma ve dahili açıklamalar
+              {t("consentSection.title")}
             </h2>
 
             <div className="mt-6 rounded-2xl bg-slate-50 p-5">
@@ -479,14 +732,16 @@ export default async function NewStudentPage({
 
                 <span>
                   <span className="font-bold text-slate-800">
-                    Veri koruma bilgilendirmesini onaylıyorum. *
+                    {t(
+                      "consentSection.consentTitle"
+                    )}{" "}
+                    *
                   </span>
 
                   <span className="mt-1 block text-sm leading-6 text-slate-600">
-                    Öğrenci ve veli bilgileri yalnızca dernek faaliyetleri,
-                    eğitim programı, iletişim ve kayıt süreçleri için işlenir.
-                    Yazdırılabilir formda SEPA/Lastschrift alanları yer alır;
-                    IBAN ve BIC bilgileri bu uygulamada saklanmaz.
+                    {t(
+                      "consentSection.consentDescription"
+                    )}
                   </span>
                 </span>
               </label>
@@ -497,14 +752,18 @@ export default async function NewStudentPage({
                 htmlFor="studentNotes"
                 className="mb-2 block text-sm font-semibold"
               >
-                Dahili Not
+                {t(
+                  "fields.studentNotes.label"
+                )}
               </label>
 
               <textarea
                 id="studentNotes"
                 name="studentNotes"
                 rows={4}
-                placeholder="Örn. özel bilgilendirme, sınıf notu veya kayıt açıklaması"
+                placeholder={t(
+                  "fields.studentNotes.placeholder"
+                )}
                 className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
               />
             </div>
@@ -515,15 +774,19 @@ export default async function NewStudentPage({
               href="/ogrenciler"
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Vazgeç
+              {actions("cancel")}
             </Link>
 
             <SubmitButton
               variant="violet"
-              pendingText="Öğrenci kaydı oluşturuluyor..."
-              disabled={classes.length === 0}
+              pendingText={t(
+                "form.pending"
+              )}
+              disabled={
+                classes.length === 0
+              }
             >
-              Kaydı Oluştur
+              {t("form.submit")}
             </SubmitButton>
           </div>
         </form>

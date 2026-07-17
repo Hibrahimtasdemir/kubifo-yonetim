@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 
@@ -16,7 +20,10 @@ type BookingActivity = {
   title: string;
   description: string;
   meta: string;
-  status: "planned" | "confirmed" | "cancelled";
+  status:
+    | "planned"
+    | "confirmed"
+    | "cancelled";
   href: string;
 };
 
@@ -26,26 +33,20 @@ type ActivityCenterProps = {
   bookings: BookingActivity[];
 };
 
-function formatEuro(amount: number) {
-  return new Intl.NumberFormat("de-DE", {
+function getNumberLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
+function formatEuro(
+  amount: number,
+  locale: string
+) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(amount);
-}
-
-function bookingStatusLabel(
-  status: BookingActivity["status"]
-) {
-  const labels: Record<
-    BookingActivity["status"],
-    string
-  > = {
-    planned: "Planlandı",
-    confirmed: "Onaylandı",
-    cancelled: "İptal",
-  };
-
-  return labels[status];
 }
 
 function bookingStatusTone(
@@ -67,7 +68,10 @@ type ColumnHeaderProps = {
   title: string;
   href: string;
   linkLabel: string;
-  tone: "emerald" | "red" | "violet";
+  tone:
+    | "emerald"
+    | "red"
+    | "violet";
 };
 
 function ColumnHeader({
@@ -107,25 +111,46 @@ function ColumnHeader({
   );
 }
 
-export default function ActivityCenter({
+export default async function ActivityCenter({
   payments,
   expenses,
   bookings,
 }: ActivityCenterProps) {
+  const [locale, t] = await Promise.all([
+    getLocale(),
+    getTranslations(
+      "Dashboard.activityCenter"
+    ),
+  ]);
+
+  const numberLocale =
+    getNumberLocale(locale);
+
+  const bookingStatusLabels: Record<
+    BookingActivity["status"],
+    string
+  > = {
+    planned: t("status.planned"),
+    confirmed: t("status.confirmed"),
+    cancelled: t("status.cancelled"),
+  };
+
   return (
     <SectionCard
       className="mb-8"
-      eyebrow="SON HAREKETLER"
-      title="Faaliyet Merkezi"
-      description="Son gelirleri, giderleri ve yaklaşan mekân rezervasyonlarını tek bölümden takip et."
+      eyebrow={t("eyebrow")}
+      title={t("title")}
+      description={t("description")}
     >
       <div className="grid gap-6 xl:grid-cols-3">
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <ColumnHeader
-            eyebrow="SON GELİRLER"
-            title="Son 5 Ödeme"
+            eyebrow={t(
+              "payments.eyebrow"
+            )}
+            title={t("payments.title")}
             href="/odemeler"
-            linkLabel="Tümü"
+            linkLabel={t("viewAll")}
             tone="emerald"
           />
 
@@ -152,18 +177,25 @@ export default function ActivityCenter({
                   </div>
 
                   <p className="shrink-0 font-black text-emerald-700">
-                    {formatEuro(payment.amount)}
+                    {formatEuro(
+                      payment.amount,
+                      numberLocale
+                    )}
                   </p>
                 </Link>
               ))
             ) : (
               <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
                 <p className="font-bold text-slate-700">
-                  Gelir kaydı bulunmuyor
+                  {t(
+                    "payments.emptyTitle"
+                  )}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Kaydedilen son gelirler burada gösterilir.
+                  {t(
+                    "payments.emptyDescription"
+                  )}
                 </p>
               </div>
             )}
@@ -172,10 +204,12 @@ export default function ActivityCenter({
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <ColumnHeader
-            eyebrow="SON GİDERLER"
-            title="Son 5 Gider"
+            eyebrow={t(
+              "expenses.eyebrow"
+            )}
+            title={t("expenses.title")}
             href="/giderler"
-            linkLabel="Tümü"
+            linkLabel={t("viewAll")}
             tone="red"
           />
 
@@ -202,18 +236,26 @@ export default function ActivityCenter({
                   </div>
 
                   <p className="shrink-0 font-black text-red-700">
-                    −{formatEuro(expense.amount)}
+                    −
+                    {formatEuro(
+                      expense.amount,
+                      numberLocale
+                    )}
                   </p>
                 </Link>
               ))
             ) : (
               <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
                 <p className="font-bold text-slate-700">
-                  Gider kaydı bulunmuyor
+                  {t(
+                    "expenses.emptyTitle"
+                  )}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Kaydedilen son giderler burada gösterilir.
+                  {t(
+                    "expenses.emptyDescription"
+                  )}
                 </p>
               </div>
             )}
@@ -222,10 +264,12 @@ export default function ActivityCenter({
 
         <section className="rounded-2xl border border-slate-200 bg-white p-5">
           <ColumnHeader
-            eyebrow="YAKLAŞAN REZERVASYONLAR"
-            title="Mekân Kullanımı"
+            eyebrow={t(
+              "bookings.eyebrow"
+            )}
+            title={t("bookings.title")}
             href="/mekan-kullanimi/rezervasyonlar"
-            linkLabel="Tümü"
+            linkLabel={t("viewAll")}
             tone="violet"
           />
 
@@ -258,9 +302,11 @@ export default function ActivityCenter({
                       )}
                       className="shrink-0"
                     >
-                      {bookingStatusLabel(
-                        booking.status
-                      )}
+                      {
+                        bookingStatusLabels[
+                          booking.status
+                        ]
+                      }
                     </StatusPill>
                   </div>
                 </Link>
@@ -268,11 +314,15 @@ export default function ActivityCenter({
             ) : (
               <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
                 <p className="font-bold text-slate-700">
-                  Yaklaşan rezervasyon yok
+                  {t(
+                    "bookings.emptyTitle"
+                  )}
                 </p>
 
                 <p className="mt-1 text-sm text-slate-500">
-                  Planlanan mekân kullanımları burada gösterilir.
+                  {t(
+                    "bookings.emptyDescription"
+                  )}
                 </p>
               </div>
             )}

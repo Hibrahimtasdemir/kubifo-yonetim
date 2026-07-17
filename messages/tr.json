@@ -1,0 +1,843 @@
+{
+  "Metadata": {
+    "title": "KUBIFO Yönetim",
+    "description": "KUBIFO dernek yönetim sistemi"
+  },
+  "LanguageSwitcher": {
+    "label": "Uygulama dili",
+    "turkish": "Türkçe",
+    "german": "Almanca",
+    "changing": "Dil değiştiriliyor"
+  },
+  "Navigation": {
+    "logoAlt": "KUBIFO logosu",
+    "tagline": "Gerçek sanat kalıcıdır.",
+    "dashboard": "DASHBOARD",
+    "signOut": "Çıkış",
+    "roles": {
+      "admin": "Yönetici",
+      "finance": "Finans",
+      "teacher": "Öğretmen",
+      "pending": "Onay Bekliyor"
+    },
+    "groups": {
+      "education": {
+        "title": "EĞİTİM",
+        "description": "Öğrenci, sınıf ve yoklama",
+        "financeDescription": "Öğrenci ve sınıf bilgileri",
+        "teacherDescription": "Sınıf ve yoklama işlemleri"
+      },
+      "finance": {
+        "title": "FİNANS",
+        "description": "Gelir, gider ve raporlar"
+      },
+      "association": {
+        "title": "DERNEK",
+        "description": "Üye, bağışçı ve kurul",
+        "financeDescription": "Üye ve bağışçı takibi"
+      },
+      "venue": {
+        "title": "MEKÂN",
+        "description": "Rezervasyon ve kullanım"
+      },
+      "system": {
+        "title": "SİSTEM",
+        "description": "Yetki ve denetim"
+      }
+    },
+    "items": {
+      "teachers": {
+        "label": "Öğretmenler",
+        "description": "Öğretmen kayıtları"
+      },
+      "students": {
+        "label": "Öğrenciler",
+        "description": "Öğrenci kayıtları ve profiller",
+        "financeDescription": "Öğrenci kayıtları"
+      },
+      "classes": {
+        "label": "Sınıflar",
+        "description": "Sınıf ve ders planları",
+        "financeDescription": "Sınıf bilgileri"
+      },
+      "termManagement": {
+        "label": "Dönem Yönetimi",
+        "description": "Dönem başlangıç ve bitiş tarihleri"
+      },
+      "attendance": {
+        "label": "Yoklama",
+        "description": "Haftalık yoklama işlemleri"
+      },
+      "payments": {
+        "label": "Ödemeler",
+        "description": "Aidat, bağış ve diğer gelirler",
+        "financeDescription": "Gelir ve makbuz kayıtları"
+      },
+      "expenses": {
+        "label": "Giderler",
+        "description": "Dernek gider kayıtları",
+        "financeDescription": "Gider kayıtları"
+      },
+      "expenseCategories": {
+        "label": "Gider Kategorileri",
+        "description": "Gider sınıflandırmaları"
+      },
+      "cashBank": {
+        "label": "Kasa & Banka",
+        "description": "Kasa ve banka bakiyesi"
+      },
+      "feeTracking": {
+        "label": "Aidat Takip",
+        "description": "Üye aidatlarının takibi"
+      },
+      "financeReport": {
+        "label": "Finans Raporu",
+        "description": "Aylık rapor ve Excel çıktısı",
+        "financeDescription": "Aylık finans özeti"
+      },
+      "board": {
+        "label": "Yönetim Kurulu",
+        "description": "Kurul üyeleri ve görevleri"
+      },
+      "members": {
+        "label": "Üyeler",
+        "description": "Dernek üyeleri ve aidatları",
+        "financeDescription": "Üyelik aidatı takibi"
+      },
+      "donors": {
+        "label": "Bağışçılar",
+        "description": "Bağışçı kayıtları"
+      },
+      "venues": {
+        "label": "Mekânlar",
+        "description": "Mekân kullanımı ve rezervasyonlar"
+      },
+      "users": {
+        "label": "Kullanıcılar",
+        "description": "Kullanıcı ve rol yönetimi"
+      },
+      "auditLog": {
+        "label": "İşlem Geçmişi",
+        "description": "Denetim ve işlem kayıtları"
+      },
+      "myClasses": {
+        "label": "Sınıflarım",
+        "description": "Sorumlu olunan sınıflar"
+      }
+    }
+  },
+  "Dashboard": {
+    "page": {
+      "fallbackUser": "KUBIFO Kullanıcısı",
+      "header": {
+        "eyebrow": "KUBIFO YÖNETİM SİSTEMİ",
+        "welcome": "Hoş geldin, {name}",
+        "description": "Öğrenciler, aidatlar, gelir-gider, kasa/banka ve rezervasyonlar için genel bakış.",
+        "addIncome": "+ Gelir Ekle",
+        "financeReport": "Finans Raporu"
+      },
+      "databaseError": {
+        "title": "Dashboard verileri alınamadı.",
+        "description": "VS Code terminalindeki hata mesajını kontrol et."
+      },
+      "summaryCards": {
+        "activeStudents": {
+          "title": "Aktif Öğrenci",
+          "description": "Sistemde kayıtlı aktif öğrenciler"
+        },
+        "activeClasses": {
+          "title": "Aktif Sınıf",
+          "description": "Cumartesi günü devam eden sınıflar"
+        },
+        "activeTeachers": {
+          "title": "Aktif Öğretmen",
+          "description": "Sınıflarda görev alan öğretmenler"
+        },
+        "plannedMonthlyFee": {
+          "title": "Planlanan Aylık Aidat",
+          "description": "Aktif öğrenci kayıtlarındaki toplam aidat"
+        }
+      },
+      "quickSection": {
+        "eyebrow": "HIZLI İŞLEMLER",
+        "title": "En Sık Kullanılanlar",
+        "description": "Günlük işlerde en hızlı ulaşman gereken işlemler."
+      },
+      "quickActions": {
+        "newStudent": {
+          "title": "+ Öğrenci Kaydı",
+          "description": "Yeni öğrenci ekle"
+        },
+        "feeTracking": {
+          "title": "Aidat Takip",
+          "description": "Bu ayki açık ve ödenen aidatlar"
+        },
+        "termManagement": {
+          "title": "Dönem Yönetimi",
+          "description": "Yeni dönem hazırlığını kontrol et"
+        },
+        "newIncome": {
+          "title": "+ Gelir Ekle",
+          "description": "Aidat, bağış veya üyelik ödemesi"
+        },
+        "newExpense": {
+          "title": "+ Gider Ekle",
+          "description": "Yeni gider kaydı oluştur"
+        },
+        "financeReport": {
+          "title": "Finans Raporu",
+          "description": "Aylık rapor ve Excel çıktısı"
+        }
+      },
+      "moduleCenter": {
+        "eyebrow": "MODÜL MERKEZİ",
+        "title": "Dernek Operasyonları",
+        "description": "Uygulamanın ana bölümleri gruplandırılmış şekilde."
+      },
+      "modules": {
+        "education": {
+          "title": "Eğitim Yönetimi",
+          "description": "Öğrenci, sınıf, dönem ve yoklama süreçleri"
+        },
+        "finance": {
+          "title": "Finans Yönetimi",
+          "description": "Aidat takibi, tahsilat, gider, kasa ve raporlar"
+        },
+        "association": {
+          "title": "Dernek Yönetimi",
+          "description": "Üye, bağışçı ve yönetim süreçleri"
+        },
+        "operations": {
+          "title": "Mekân ve Operasyon",
+          "description": "Rezervasyon ve kullanım takibi"
+        },
+        "links": {
+          "students": "Öğrenciler",
+          "classes": "Sınıflar",
+          "termManagement": "Dönem Yönetimi",
+          "attendance": "Yoklama",
+          "classOverview": "Sınıf Özeti",
+          "feeTracking": "Aidat Takip",
+          "payments": "Ödemeler",
+          "expenses": "Giderler",
+          "cashBank": "Kasa / Banka",
+          "financeReport": "Finans Raporu",
+          "members": "Üyeler",
+          "donors": "Bağışçılar",
+          "board": "Yönetim Kurulu",
+          "venueBookings": "Mekân Rezervasyonları"
+        }
+      },
+      "financeSummary": {
+        "eyebrow": "{month} FİNANS ÖZETİ",
+        "title": "Gelir, Gider ve Net Durum",
+        "description": "Ödeme ve gider tarihine göre bu ayki gerçek finansal hareketler.",
+        "totalIncome": {
+          "label": "TOPLAM GELİR",
+          "description": "Bu ay kaydedilmiş tüm geçerli gelir hareketleri."
+        },
+        "totalExpense": {
+          "label": "TOPLAM GİDER",
+          "description": "Bu ay kaydedilmiş tüm geçerli gider hareketleri."
+        },
+        "net": {
+          "label": "NET DURUM",
+          "description": "Gelir ve gider hareketleri arasındaki aylık fark."
+        }
+      },
+      "balances": {
+        "cash": {
+          "label": "KASA BAKİYESİ",
+          "description": "Elden gelir ve gider kayıtlarına göre"
+        },
+        "bank": {
+          "label": "BANKA KAYIT BAKİYESİ",
+          "description": "Manuel banka gelir ve gider kayıtlarına göre"
+        },
+        "total": {
+          "label": "TOPLAM KAYITLI BAKİYE",
+          "description": "Kasa + banka kayıt bakiyesi"
+        }
+      },
+      "feeSummary": {
+        "eyebrow": "AİDAT DURUMU",
+        "title": "{month} Eğitim Aidatı Özeti",
+        "description": "Yalnızca eğitim aidatı türünde ve iptal edilmemiş ödemeler hesaplanır.",
+        "collected": {
+          "label": "TAHSİL EDİLEN AİDAT",
+          "description": "{count} öğrencinin aidatı tamamlandı."
+        },
+        "outstanding": {
+          "label": "AÇIK AİDAT",
+          "description": "Takip gerektiren öğrenci sayısı: {count}"
+        },
+        "partial": {
+          "label": "KISMİ ÖDEME",
+          "badge": "Takip",
+          "description": "Ödenen tutarı aylık eğitim aidatının altında kalan öğrenciler."
+        },
+        "unpaid": {
+          "label": "ÖDEME YOK",
+          "badge": "Açık",
+          "description": "Bu ay için henüz eğitim aidatı ödemesi bulunmayan öğrenciler."
+        },
+        "planned": {
+          "label": "PLANLANAN AYLIK AİDAT",
+          "description": "Aktif öğrenci eğitim kayıtlarına göre beklenen toplam tutar.",
+          "action": "Aidat Takibe Git"
+        }
+      },
+      "unassignedStudents": {
+        "title": "{count} öğrenci henüz bir sınıfa atanmamış.",
+        "description": "Bu öğrencileri “Öğrenci Detayı → Sınıf / Eğitim Yönetimi” ekranından uygun sınıfa bağlayabilirsin.",
+        "action": "Öğrenci listesine git"
+      },
+      "calculation": {
+        "title": "Dashboard hesaplama yöntemi",
+        "feeMethod": "Eğitim aidatı durumu, öğrencinin seçili ay için beklenen aidatı ile aynı aya kaydedilen geçerli eğitim aidatı ödemeleri arasındaki farka göre hesaplanır.",
+        "financeMethod": "Aylık finans özeti ödeme ve gider tarihlerine; kasa ve banka bakiyeleri ise ilgili hesabın açılış bakiyesi ile sonrasındaki geçerli hareketlere göre hesaplanır."
+      },
+      "paymentTypes": {
+        "courseFee": "Eğitim aidatı",
+        "membershipFee": "Üyelik",
+        "donation": "Bağış",
+        "other": "Diğer"
+      },
+      "paymentMethods": {
+        "cash": "Elden",
+        "bank": "Banka"
+      },
+      "fallbacks": {
+        "unspecified": "Belirtilmemiş",
+        "categoryUnspecified": "Kategori belirtilmemiş",
+        "venueUsage": "Mekân kullanımı"
+      }
+    },
+    "financeChart": {
+      "eyebrow": "AYLIK KARŞILAŞTIRMA",
+      "title": "Gelir ve Gider Grafiği",
+      "description": "{month} döneminde kaydedilen gerçek hareketler",
+      "positiveNet": "Pozitif Net",
+      "negativeNet": "Negatif Net",
+      "income": "Gelir",
+      "expense": "Gider",
+      "net": "Net",
+      "thousandSuffix": "B €"
+    },
+    "feeChart": {
+      "eyebrow": "ÖDEME DAĞILIMI",
+      "title": "Aidat Tamamlanma Durumu",
+      "description": "{month} dönemindeki aktif öğrenciler",
+      "student": "Öğrenci",
+      "studentCount": "{count} öğrenci",
+      "items": {
+        "paid": {
+          "name": "Ödendi",
+          "description": "Eğitim aidatını tamamlayan"
+        },
+        "partial": {
+          "name": "Kısmi",
+          "description": "Eksik ödeme yapan"
+        },
+        "open": {
+          "name": "Açık",
+          "description": "Henüz ödeme yapmayan"
+        }
+      },
+      "empty": {
+        "title": "Aidat verisi bulunmuyor",
+        "description": "Bu dönem için takip edilecek aktif öğrenci aidatı bulunmuyor."
+      }
+    },
+    "activityCenter": {
+      "eyebrow": "SON HAREKETLER",
+      "title": "Faaliyet Merkezi",
+      "description": "Son gelirleri, giderleri ve yaklaşan mekân rezervasyonlarını tek bölümden takip et.",
+      "viewAll": "Tümü",
+      "status": {
+        "planned": "Planlandı",
+        "confirmed": "Onaylandı",
+        "cancelled": "İptal"
+      },
+      "payments": {
+        "eyebrow": "SON GELİRLER",
+        "title": "Son 5 Ödeme",
+        "emptyTitle": "Gelir kaydı bulunmuyor",
+        "emptyDescription": "Kaydedilen son gelirler burada gösterilir."
+      },
+      "expenses": {
+        "eyebrow": "SON GİDERLER",
+        "title": "Son 5 Gider",
+        "emptyTitle": "Gider kaydı bulunmuyor",
+        "emptyDescription": "Kaydedilen son giderler burada gösterilir."
+      },
+      "bookings": {
+        "eyebrow": "YAKLAŞAN REZERVASYONLAR",
+        "title": "Mekân Kullanımı",
+        "emptyTitle": "Yaklaşan rezervasyon yok",
+        "emptyDescription": "Planlanan mekân kullanımları burada gösterilir."
+      }
+    },
+    "classOverview": {
+      "eyebrow": "SINIFLAR",
+      "title": "Sınıfa Göre Genel Bakış",
+      "description": "Öğrenci, öğretmen ve eğitim aidatı durumunu sınıf bazında incele.",
+      "studentCount": "{count} öğrenci",
+      "lessonTime": "Ders zamanı",
+      "classroom": "Derslik: {room}",
+      "responsibleTeacher": "Sorumlu / TDB",
+      "quranTeacher": "Kur’an öğretmeni",
+      "unassigned": "Atanmamış",
+      "feeStatus": "{month} AİDAT DURUMU",
+      "expected": "Beklenen",
+      "outstanding": "Açık",
+      "paidCount": "Ödendi: {count}",
+      "partialCount": "Kısmi: {count}",
+      "openCount": "Açık: {count}",
+      "classDetails": "Sınıf Detayı",
+      "viewStudents": "Öğrencileri Gör",
+      "weekdays": {
+        "monday": "Pazartesi",
+        "tuesday": "Salı",
+        "wednesday": "Çarşamba",
+        "thursday": "Perşembe",
+        "friday": "Cuma",
+        "saturday": "Cumartesi",
+        "sunday": "Pazar"
+      },
+      "empty": {
+        "title": "Aktif sınıf bulunamadı",
+        "description": "Aktif sınıflar oluşturulduğunda öğrenci ve aidat özetleri burada gösterilir.",
+        "action": "Sınıflara Git"
+      }
+    }
+  },
+  "Common": {
+    "action": "İşlem",
+    "all": "Tümü",
+    "none": "Yok",
+    "unspecified": "Belirtilmemiş",
+    "loading": "Yükleniyor",
+    "yes": "Evet",
+    "no": "Hayır"
+  },
+  "Actions": {
+    "save": "Kaydet",
+    "cancel": "Vazgeç",
+    "edit": "Düzenle",
+    "delete": "Sil",
+    "details": "Detay",
+    "filter": "Filtrele",
+    "clear": "Temizle",
+    "clearFilters": "Filtreleri Temizle",
+    "addNewStudent": "+ Yeni Öğrenci Ekle",
+    "back": "Geri Dön",
+    "continue": "Devam Et",
+    "registrationForm": "Kayıt Formu",
+    "recordPayment": "+ Ödeme Kaydet",
+    "otherActions": "Diğer İşlemler",
+    "manageClassEducation": "Sınıf / Eğitim Yönet",
+    "deactivate": "Pasife Al",
+    "reactivate": "Yeniden Aktifleştir",
+    "deleteCheck": "Sil / Kontrol Et",
+    "createEducationRecord": "Eğitim Kaydı Oluştur",
+    "addGuardian": "Veli Bilgisi Ekle",
+    "newPayment": "+ Yeni Ödeme",
+    "openReceipt": "Makbuzu Aç",
+    "cancelPayment": "İptal Et",
+    "backToStudentList": "Öğrenci Listesine Dön"
+  },
+  "Status": {
+    "active": "Aktif",
+    "inactive": "Pasif",
+    "paid": "Ödendi",
+    "partialPayment": "Kısmi ödeme",
+    "outstanding": "Açık",
+    "planned": "Planlandı",
+    "confirmed": "Onaylandı",
+    "cancelled": "İptal",
+    "valid": "Geçerli"
+  },
+  "Validation": {
+    "required": "Bu alan zorunludur.",
+    "invalidValue": "Girilen değer geçerli değil.",
+    "tryAgain": "Lütfen tekrar dene."
+  },
+  "Toast": {
+    "success": "İşlem başarıyla tamamlandı.",
+    "error": "İşlem tamamlanamadı."
+  },
+  "Students": {
+    "list": {
+      "header": {
+        "eyebrow": "ÖĞRENCİ YÖNETİMİ",
+        "title": "Öğrenciler",
+        "description": "Sınıf, öğretmen, eğitim programı ve {month} aidat durumuna göre öğrenci takibi."
+      },
+      "summary": {
+        "activeStudents": {
+          "title": "AKTİF ÖĞRENCİ",
+          "description": "Sistemde kayıtlı aktif öğrenciler"
+        },
+        "displayed": {
+          "title": "GÖSTERİLEN",
+          "filteredDescription": "Filtreye uygun öğrenci sayısı",
+          "defaultDescription": "Listelenen aktif öğrenci sayısı"
+        },
+        "outstanding": {
+          "title": "AÇIK AİDAT",
+          "description": "{month} dönemi açık tutar"
+        },
+        "withoutClass": {
+          "title": "SINIFSIZ ÖĞRENCİ",
+          "description": "Aktif olup sınıfa bağlanmamış öğrenciler"
+        }
+      },
+      "toast": {
+        "createdTitle": "Öğrenci kaydı başarıyla oluşturuldu.",
+        "createdDescription": "Öğrenci, veli, eğitim programı ve sınıf kaydı veritabanına eklendi.",
+        "deletedTitle": "Öğrenci kaydı tamamen silindi.",
+        "archivedTitle": "Öğrenci arşive alındı."
+      },
+      "databaseError": {
+        "title": "Öğrenci kayıtları veritabanından alınamadı.",
+        "description": "VS Code terminalindeki hata mesajını kontrol et."
+      },
+      "section": {
+        "eyebrow": "ÖĞRENCİ LİSTESİ",
+        "title": "Kayıtlı Öğrenciler",
+        "filteredDescription": "Filtreye uygun {count} aktif öğrenci gösteriliyor.",
+        "defaultDescription": "Toplam {count} aktif öğrenci gösteriliyor."
+      },
+      "filters": {
+        "searchLabel": "Öğrenci veya veli ara",
+        "searchPlaceholder": "Örn. Ali Sami",
+        "classLabel": "Sınıf",
+        "allClasses": "Tüm sınıflar",
+        "teacherLabel": "Öğretmen",
+        "allTeachers": "Tüm öğretmenler",
+        "feeStatusLabel": "Aidat durumu",
+        "allStudents": "Tüm öğrenciler",
+        "onlyOutstanding": "Sadece açık / kısmi aidatlar"
+      },
+      "table": {
+        "student": "Öğrenci",
+        "guardian": "Veli",
+        "class": "Sınıf",
+        "educationProgram": "Eğitim Programı",
+        "monthlyFee": "Aylık Aidat",
+        "currentMonthFeeStatus": "Bu Ay Aidat Durumu",
+        "registrationStatus": "Kayıt Durumu",
+        "paidAmount": "Ödenen: {amount}",
+        "outstandingAmount": "Açık: {amount}"
+      },
+      "fallbacks": {
+        "classUnassigned": "Sınıf atanmamış",
+        "programMissing": "Eğitim programı bilgisi yok",
+        "guardianMissing": "Veli bilgisi yok"
+      },
+      "empty": {
+        "title": "Öğrenci bulunamadı",
+        "filteredDescription": "Seçili filtrelere uygun aktif öğrenci bulunamadı. Filtreleri temizleyerek tüm öğrencileri tekrar görüntüleyebilirsin.",
+        "defaultDescription": "Henüz aktif öğrenci kaydı bulunmuyor. İlk öğrenci kaydını oluşturarak başlayabilirsin."
+      }
+    },
+    "detail": {
+      "header": {
+        "eyebrow": "ÖĞRENCİ PROFİLİ",
+        "description": "Öğrenci, veli, eğitim, aidat ve ödeme geçmişini tek profilden yönet."
+      },
+      "toast": {
+        "studentCreated": {
+          "title": "Öğrenci kaydı başarıyla oluşturuldu.",
+          "description": "Öğrenci, veli, eğitim ve sınıf bilgileri başarıyla kaydedildi."
+        },
+        "studentUpdated": {
+          "title": "Öğrenci bilgileri başarıyla güncellendi.",
+          "description": "Öğrenci, veli, sınıf ve aidat bilgileri güncel profile yansıtıldı."
+        },
+        "educationUpdated": {
+          "title": "Sınıf ve eğitim kaydı güncellendi.",
+          "description": "Aktif sınıf, program ve aidat bilgileri öğrenci profiline yansıtıldı."
+        },
+        "studentDeactivated": {
+          "title": "Öğrenci pasife alındı.",
+          "description": "Geçmiş kayıtları korunarak aktif öğrenci listesinden çıkarıldı."
+        },
+        "studentArchived": {
+          "title": "Öğrenci arşive alındı.",
+          "description": "Öğrencinin geçmiş kayıtları korunmaya devam ediyor."
+        },
+        "studentRestored": {
+          "title": "Öğrenci yeniden aktifleştirildi.",
+          "description": "Öğrenci yeniden aktif kayıt listesine alındı."
+        },
+        "paymentCreated": {
+          "title": "Ödeme başarıyla kaydedildi.",
+          "description": "Ödeme öğrenci hesabına işlendi ve makbuz oluşturuldu."
+        },
+        "paymentCancelled": {
+          "title": "Ödeme başarıyla iptal edildi.",
+          "description": "Kayıt silinmeden iptal edildi ve finans toplamlarından çıkarıldı."
+        }
+      },
+      "relatedDataError": {
+        "title": "Bazı profil bilgileri görüntülenemedi.",
+        "description": "Eğitim, veli veya ödeme bilgilerinden biri alınırken hata oluştu. Terminal mesajını kontrol et."
+      },
+      "summary": {
+        "studentStatus": {
+          "title": "ÖĞRENCİ DURUMU",
+          "activeDescription": "Aktif öğrenci listesinde",
+          "inactiveDescription": "Geçmiş kayıtları korunuyor"
+        },
+        "educationStatus": {
+          "title": "EĞİTİM DURUMU",
+          "activeValue": "Aktif kayıt var",
+          "inactiveValue": "Kayıt yok",
+          "noEnrollmentDescription": "Aktif eğitim kaydı bulunamadı"
+        },
+        "validCollection": {
+          "title": "GEÇERLİ TAHSİLAT",
+          "description": "{validCount} geçerli, {cancelledCount} iptal ödeme"
+        }
+      },
+      "inactiveBanner": {
+        "eyebrow": "PASİF ÖĞRENCİ",
+        "title": "Bu öğrenci aktif kayıt listesinden çıkarılmıştır.",
+        "description": "Geçmiş eğitim, aidat ve ödeme kayıtları korunmaya devam eder.",
+        "badge": "Arşivlenmiş profil",
+        "inactiveDate": "Ayrılma tarihi",
+        "reason": "Neden"
+      },
+      "feeStatus": {
+        "noEnrollment": "Eğitim kaydı yok"
+      },
+      "feeSection": {
+        "eyebrow": "BU AYKİ AİDAT DURUMU",
+        "title": "{month} Aidatı",
+        "description": "Öğrencinin güncel eğitim aidatı ve bu ay için kaydedilmiş geçerli ödeme durumu.",
+        "empty": {
+          "title": "Aktif eğitim kaydı yok",
+          "description": "Bu öğrenci için aktif eğitim kaydı olmadığı için aidat durumu hesaplanamıyor."
+        }
+      },
+      "feeCards": {
+        "monthlyFee": {
+          "title": "AYLIK AİDAT",
+          "description": "Aktif eğitim kaydındaki aylık aidat",
+          "noEnrollment": "Aktif eğitim kaydı yok"
+        },
+        "paidThisMonth": {
+          "title": "BU AY ÖDENEN",
+          "description": "{month} dönemindeki geçerli ödemeler"
+        },
+        "outstanding": {
+          "title": "AÇIK TUTAR",
+          "description": "Bu ay için kalan aidat tutarı",
+          "unavailable": "Aidat hesaplanamadı"
+        }
+      },
+      "studentInfo": {
+        "eyebrow": "ÖĞRENCİ BİLGİLERİ",
+        "title": "Temel Bilgiler",
+        "fullName": "Ad Soyad",
+        "birthDate": "Doğum Tarihi",
+        "registrationDate": "Kayıt Tarihi"
+      },
+      "guardianInfo": {
+        "eyebrow": "VELİ BİLGİLERİ",
+        "title": "Birincil Veli",
+        "fullName": "Veli Adı Soyadı",
+        "phone": "Telefon",
+        "email": "E-posta",
+        "empty": {
+          "title": "Veli bilgisi bulunamadı",
+          "description": "Bu öğrenci için birincil veli bilgisi kaydedilmemiş."
+        }
+      },
+      "educationInfo": {
+        "eyebrow": "EĞİTİM VE AİDAT",
+        "title": "Aktif Eğitim Bilgisi",
+        "program": "Program",
+        "programMissing": "Program bilgisi yok",
+        "monthlyFee": "Aylık Eğitim Aidatı",
+        "startDate": "Başlangıç Tarihi",
+        "empty": {
+          "title": "Aktif eğitim kaydı yok",
+          "description": "Bu öğrenci için aktif sınıf ve eğitim kaydı bulunamadı."
+        }
+      },
+      "notes": {
+        "eyebrow": "NOTLAR",
+        "title": "Ek Bilgiler",
+        "empty": {
+          "title": "Ek not bulunmuyor",
+          "description": "Bu öğrenci profiline henüz ek bir not kaydedilmemiş."
+        }
+      },
+      "payments": {
+        "eyebrow": "ÖDEME GEÇMİŞİ",
+        "title": "Kayıtlı Ödemeler",
+        "description": "Öğrenciye ait geçerli ve iptal edilmiş tüm ödeme hareketleri.",
+        "inactiveBlocked": "Pasif öğrenciye ödeme eklenemez",
+        "paymentDate": "Ödeme tarihi",
+        "feeMonth": "Aidat ayı",
+        "cancellationReason": "İPTAL GEREKÇESİ",
+        "table": {
+          "date": "Tarih",
+          "type": "Tür",
+          "method": "Yöntem",
+          "feeMonth": "Aidat Ayı",
+          "amount": "Tutar",
+          "receiptNumber": "Makbuz No",
+          "status": "Durum"
+        },
+        "empty": {
+          "title": "Ödeme kaydı bulunamadı",
+          "description": "Bu öğrenci için henüz ödeme kaydı bulunmuyor."
+        }
+      },
+      "paymentTypes": {
+        "courseFee": "Eğitim Aidatı",
+        "membershipFee": "Üyelik Aidatı",
+        "donation": "Bağış",
+        "other": "Diğer Gelir"
+      },
+      "paymentMethods": {
+        "cash": "Elden",
+        "bank": "Manuel Banka"
+      },
+      "relationships": {
+        "mother": "Anne",
+        "father": "Baba",
+        "parent": "Veli",
+        "guardian": "Yasal Vasi",
+        "other": "Diğer"
+      }
+    },
+    "new": {
+      "header": {
+        "backToList": "Öğrenci listesine dön",
+        "eyebrow": "KAYIT YÖNETİMİ",
+        "title": "Yeni Öğrenci Kaydı",
+        "description": "Öğrenci, veli, okul ve KUBIFO sınıf bilgilerini tek formdan kaydedebilirsin. Öğrenci, Kur’an ve Temel Dini Bilgiler derslerini birlikte içeren hafta sonu eğitim programına otomatik olarak kaydedilir."
+      },
+      "errors": {
+        "registrationTitle": "Kayıt oluşturulamadı.",
+        "classes": "Sınıflar veritabanından alınamadı. Lütfen Supabase bağlantısını kontrol et."
+      },
+      "studentSection": {
+        "eyebrow": "01 · ÖĞRENCİ BİLGİLERİ",
+        "title": "Kişisel ve okul bilgileri"
+      },
+      "guardianSection": {
+        "eyebrow": "02 · VELİ BİLGİLERİ",
+        "title": "İletişim ve adres bilgileri"
+      },
+      "educationSection": {
+        "eyebrow": "03 · EĞİTİM VE SINIF BİLGİLERİ",
+        "title": "KUBIFO hafta sonu eğitim programı",
+        "description": "Öğrenci, Kur’an ve Temel Dini Bilgiler derslerini birlikte içeren üç saatlik programa kaydedilir. Yaşa göre otomatik yerleştirme yapılmaz; uygun KUBIFO sınıfını manuel olarak seçmelisin.",
+        "noClasses": "Henüz aktif sınıf bulunmuyor. Öğrenci kaydetmeden önce bir sınıf oluşturmalısın."
+      },
+      "consentSection": {
+        "eyebrow": "04 · ONAY VE NOTLAR",
+        "title": "Veri koruma ve dahili açıklamalar",
+        "consentTitle": "Veri koruma bilgilendirmesini onaylıyorum.",
+        "consentDescription": "Öğrenci ve veli bilgileri yalnızca dernek faaliyetleri, eğitim programı, iletişim ve kayıt süreçleri için işlenir. Yazdırılabilir formda SEPA/Lastschrift alanları yer alır; IBAN ve BIC bilgileri bu uygulamada saklanmaz."
+      },
+      "fields": {
+        "studentFirstName": {
+          "label": "Ad",
+          "placeholder": "Örn. Ali Sami"
+        },
+        "studentLastName": {
+          "label": "Soyad",
+          "placeholder": "Örn. Yılmaz"
+        },
+        "birthDate": {
+          "label": "Doğum Tarihi"
+        },
+        "schoolName": {
+          "label": "Okul",
+          "placeholder": "Örn. Gesamtschule Hennef"
+        },
+        "schoolGrade": {
+          "label": "Okuldaki Sınıfı",
+          "placeholder": "Örn. 2. Klasse"
+        },
+        "registrationDate": {
+          "label": "Kayıt Tarihi"
+        },
+        "guardianFirstName": {
+          "label": "Veli Adı",
+          "placeholder": "Örn. Mehmet"
+        },
+        "guardianLastName": {
+          "label": "Veli Soyadı",
+          "placeholder": "Örn. Yılmaz"
+        },
+        "guardianStreetAddress": {
+          "label": "Adres",
+          "placeholder": "Örn. Musterstraße 12"
+        },
+        "guardianPostalCode": {
+          "label": "Posta Kodu",
+          "placeholder": "Örn. 53721"
+        },
+        "guardianCity": {
+          "label": "Şehir",
+          "placeholder": "Örn. Siegburg"
+        },
+        "guardianPhone": {
+          "label": "Telefon Numarası",
+          "placeholder": "Örn. 0151 12345678"
+        },
+        "guardianEmail": {
+          "label": "E-posta",
+          "placeholder": "ornek@email.de"
+        },
+        "classId": {
+          "label": "KUBIFO Sınıfı",
+          "placeholder": "Sınıf seçiniz"
+        },
+        "studentNotes": {
+          "label": "Dahili Not",
+          "placeholder": "Örn. özel bilgilendirme, sınıf notu veya kayıt açıklaması"
+        }
+      },
+      "fees": {
+        "monthly": {
+          "title": "AYLIK EĞİTİM AİDATI",
+          "description": "Her ay ödenecek normal eğitim aidatı."
+        },
+        "registration": {
+          "title": "İLK KAYIT ÜCRETİ",
+          "description": "Yeni öğrenciden yalnızca ilk kayıtta bir kez alınır."
+        },
+        "material": {
+          "title": "MATERYAL ÜCRETİ",
+          "description": "Yeni öğrenciden yalnızca ilk kayıtta bir kez alınır."
+        },
+        "total": {
+          "title": "İlk kayıt toplamı: {amount}",
+          "description": "Bu toplam {monthly} ilk aylık eğitim aidatı, {registration} bir defalık kayıt ücreti ve {material} bir defalık materyal ücretinden oluşur. Ödeme tahsilatı ayrıca ödeme ekranından kaydedilir."
+        }
+      },
+      "form": {
+        "pending": "Öğrenci kaydı oluşturuluyor...",
+        "submit": "Kaydı Oluştur"
+      },
+      "weekdays": {
+        "monday": "Pazartesi",
+        "tuesday": "Salı",
+        "wednesday": "Çarşamba",
+        "thursday": "Perşembe",
+        "friday": "Cuma",
+        "saturday": "Cumartesi",
+        "sunday": "Pazar"
+      }
+    }
+  }
+}

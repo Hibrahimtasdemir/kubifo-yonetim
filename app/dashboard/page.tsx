@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireAnyRole } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
@@ -143,13 +144,19 @@ function fromCents(value: number) {
   return value / 100;
 }
 
-function formatEuro(amount: number | string) {
-  return new Intl.NumberFormat("de-DE", {
+function getNumberLocale(locale: string) {
+  return locale === "de" ? "de-DE" : "tr-TR";
+}
+
+function formatEuroValue(
+  amount: number | string,
+  locale: string
+) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(fromCents(toCents(amount)));
 }
-
 
 function getTodayInBerlin() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -183,43 +190,40 @@ function getMonthEnd(monthStart: string) {
   return lastDay.toISOString().slice(0, 10);
 }
 
-function formatMonthLabel(dateValue: string) {
+function formatMonthLabelValue(
+  dateValue: string,
+  locale: string
+) {
   const [year, month] = dateValue.split("-");
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale, {
     month: "long",
     year: "numeric",
-  }).format(new Date(Number(year), Number(month) - 1, 1));
+  }).format(
+    new Date(Number(year), Number(month) - 1, 1)
+  );
 }
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("tr-TR", {
+function formatDateValue(
+  value: string,
+  locale: string
+) {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "medium",
-  }).format(new Date(`${value.slice(0, 10)}T12:00:00`));
+  }).format(
+    new Date(`${value.slice(0, 10)}T12:00:00`)
+  );
 }
 
 function formatTime(value: string) {
   return value.slice(0, 5);
 }
 
-function paymentTypeLabel(paymentType: string) {
-  const labels: Record<string, string> = {
-    course_fee: "Eğitim aidatı",
-    membership_fee: "Üyelik",
-    donation: "Bağış",
-    other: "Diğer",
-  };
-
-  return labels[paymentType] ?? paymentType;
-}
-
-function paymentMethodLabel(paymentMethod: string) {
-  const labels: Record<string, string> = {
-    cash: "Elden",
-    manual_bank: "Banka",
-  };
-
-  return labels[paymentMethod] ?? paymentMethod;
+function resolveLabel(
+  value: string,
+  labels: Record<string, string>
+) {
+  return labels[value] ?? value;
 }
 
 function createEmptyClassFeeSummary(): ClassFeeSummary {
@@ -234,16 +238,52 @@ function createEmptyClassFeeSummary(): ClassFeeSummary {
   };
 }
 
-function getRecentPaymentName(payment: RecentPayment) {
+function getRecentPaymentName(
+  payment: RecentPayment,
+  fallbackLabel: string
+) {
   const studentName = payment.students
     ? `${payment.students.first_name} ${payment.students.last_name}`.trim()
     : "";
 
-  return payment.payer_name || studentName || "Belirtilmemiş";
+  return payment.payer_name || studentName || fallbackLabel;
 }
 
 export default async function Home() {
-  const currentUser = await requireAnyRole("admin", "finance");
+  const [currentUser, locale, t] = await Promise.all([
+    requireAnyRole("admin", "finance"),
+    getLocale(),
+    getTranslations("Dashboard"),
+  ]);
+
+  const numberLocale = getNumberLocale(locale);
+
+  const formatEuro = (amount: number | string) =>
+    formatEuroValue(amount, numberLocale);
+
+  const formatMonthLabel = (value: string) =>
+    formatMonthLabelValue(value, numberLocale);
+
+  const formatDate = (value: string) =>
+    formatDateValue(value, numberLocale);
+
+  const paymentTypeLabels: Record<string, string> = {
+    course_fee: t("page.paymentTypes.courseFee"),
+    membership_fee: t("page.paymentTypes.membershipFee"),
+    donation: t("page.paymentTypes.donation"),
+    other: t("page.paymentTypes.other"),
+  };
+
+  const paymentMethodLabels: Record<string, string> = {
+    cash: t("page.paymentMethods.cash"),
+    manual_bank: t("page.paymentMethods.bank"),
+  };
+
+  const paymentTypeLabel = (value: string) =>
+    resolveLabel(value, paymentTypeLabels);
+
+  const paymentMethodLabel = (value: string) =>
+    resolveLabel(value, paymentMethodLabels);
 
   const today = getTodayInBerlin();
   const currentMonth = getCurrentMonthStart();
@@ -252,7 +292,7 @@ export default async function Home() {
   const welcomeName =
     currentUser.fullName.trim() ||
     currentUser.email.split("@")[0] ||
-    "Kubifo Kullanıcısı";
+    t("page.fallbackUser");
 
   const isAdmin = currentUser.role === "admin";
 
@@ -636,179 +676,256 @@ export default async function Home() {
   );
 
   const openStudentCount =
-  partialPaymentsCount + unpaidPaymentsCount;
-      type SummaryCard = {
+    partialPaymentsCount + unpaidPaymentsCount;
+
+  type SummaryCard = {
     title: string;
     value: string;
     description: string;
-    tone: "slate" | "brand" | "blue" | "emerald" | "red" | "amber" | "violet";
+    tone:
+      | "slate"
+      | "brand"
+      | "blue"
+      | "emerald"
+      | "red"
+      | "amber"
+      | "violet";
   };
 
-   const summaryCards: SummaryCard[] = [
+  const summaryCards: SummaryCard[] = [
     {
-      title: "Aktif Öğrenci",
+      title: t("page.summaryCards.activeStudents.title"),
       value: students.length.toString(),
-      description: "Sistemde kayıtlı aktif öğrenciler",
+      description: t(
+        "page.summaryCards.activeStudents.description"
+      ),
       tone: "brand",
     },
     {
-      title: "Aktif Sınıf",
+      title: t("page.summaryCards.activeClasses.title"),
       value: classes.length.toString(),
-      description: "Cumartesi günü devam eden sınıflar",
+      description: t(
+        "page.summaryCards.activeClasses.description"
+      ),
       tone: "blue",
     },
     ...(isAdmin
       ? [
           {
-            title: "Aktif Öğretmen",
+            title: t(
+              "page.summaryCards.activeTeachers.title"
+            ),
             value: teachers.length.toString(),
-            description: "Sınıflarda görev alan öğretmenler",
+            description: t(
+              "page.summaryCards.activeTeachers.description"
+            ),
             tone: "violet" as const,
           },
         ]
       : []),
     {
-      title: "Planlanan Aylık Aidat",
+      title: t(
+        "page.summaryCards.plannedMonthlyFee.title"
+      ),
       value: formatEuro(totalExpectedAmount),
-      description: "Aktif öğrenci kayıtlarındaki toplam aidat",
+      description: t(
+        "page.summaryCards.plannedMonthlyFee.description"
+      ),
       tone: "emerald",
     },
   ];
-    const quickActions = [
-  {
-    href: "/ogrenciler/yeni",
-    title: "+ Öğrenci Kaydı",
-    description: "Yeni öğrenci ekle",
-    className:
-      "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
-  },
-  {
-    href: "/aidat-takip",
-    title: "Aidat Takip",
-    description: "Bu ayki açık ve ödenen aidatlar",
-    className:
-      "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
-  },
-  {
-    href: "/donem-yonetimi",
-    title: "Dönem Yönetimi",
-    description: "Yeni dönem hazırlığını kontrol et",
-    className:
-      "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100",
-  },
-  {
-    href: "/odemeler/yeni",
-    title: "+ Gelir Ekle",
-    description: "Aidat, bağış veya üyelik ödemesi",
-    className:
-      "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
-  },
-  {
-    href: "/giderler/yeni",
-    title: "+ Gider Ekle",
-    description: "Yeni gider kaydı oluştur",
-    className:
-      "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
-  },
-  {
-    href: "/finans-raporlari",
-    title: "Finans Raporu",
-    description: "Aylık rapor ve Excel çıktısı",
-    className:
-      "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
-  },
-];
 
- const moduleGroups = [
-  {
-    title: "Eğitim Yönetimi",
-    description: "Öğrenci, sınıf, dönem ve yoklama süreçleri",
-    links: [
-      { href: "/ogrenciler", label: "Öğrenciler" },
-      { href: "/siniflar", label: "Sınıflar" },
-      { href: "/donem-yonetimi", label: "Dönem Yönetimi" },
-      { href: "/yoklama", label: "Yoklama" },
-      { href: "#siniflar", label: "Sınıf Özeti" },
-    ],
-  },
-  {
-    title: "Finans Yönetimi",
-    description: "Aidat takibi, tahsilat, gider, kasa ve raporlar",
-    links: [
-      { href: "/aidat-takip", label: "Aidat Takip" },
-      { href: "/odemeler", label: "Ödemeler" },
-      { href: "/giderler", label: "Giderler" },
-      { href: "/kasa-banka", label: "Kasa / Banka" },
-      { href: "/finans-raporlari", label: "Finans Raporu" },
-    ],
-  },
-  {
-    title: "Dernek Yönetimi",
-    description: "Üye, bağışçı ve yönetim süreçleri",
-    links: [
-      { href: "/uyeler", label: "Üyeler" },
-      { href: "/bagiscilar", label: "Bağışçılar" },
-      { href: "/yonetim-kurulu", label: "Yönetim Kurulu" },
-    ],
-  },
-  {
-    title: "Mekân ve Operasyon",
-    description: "Rezervasyon ve kullanım takibi",
-    links: [
-      {
-        href: "/mekan-kullanimi/rezervasyonlar",
-        label: "Mekân Rezervasyonları",
-      },
-    ],
-  },
-];
-const paymentActivities = recentPayments.map(
-  (payment) => ({
-    id: payment.id,
-    title: getRecentPaymentName(payment),
-    description: `${paymentTypeLabel(
-      payment.payment_type
-    )} · ${paymentMethodLabel(
-      payment.payment_method
-    )}`,
-    meta: formatDate(payment.payment_date),
-    amount: toNumber(payment.amount),
-    href: `/odemeler/${payment.id}`,
-  })
-);
+  const quickActions = [
+    {
+      href: "/ogrenciler/yeni",
+      title: t("page.quickActions.newStudent.title"),
+      description: t(
+        "page.quickActions.newStudent.description"
+      ),
+      className:
+        "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
+    },
+    {
+      href: "/aidat-takip",
+      title: t("page.quickActions.feeTracking.title"),
+      description: t(
+        "page.quickActions.feeTracking.description"
+      ),
+      className:
+        "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
+    },
+    {
+      href: "/donem-yonetimi",
+      title: t("page.quickActions.termManagement.title"),
+      description: t(
+        "page.quickActions.termManagement.description"
+      ),
+      className:
+        "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100",
+    },
+    {
+      href: "/odemeler/yeni",
+      title: t("page.quickActions.newIncome.title"),
+      description: t(
+        "page.quickActions.newIncome.description"
+      ),
+      className:
+        "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+    },
+    {
+      href: "/giderler/yeni",
+      title: t("page.quickActions.newExpense.title"),
+      description: t(
+        "page.quickActions.newExpense.description"
+      ),
+      className:
+        "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
+    },
+    {
+      href: "/finans-raporlari",
+      title: t("page.quickActions.financeReport.title"),
+      description: t(
+        "page.quickActions.financeReport.description"
+      ),
+      className:
+        "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
+    },
+  ];
 
-const expenseActivities = recentExpenses.map(
-  (expense) => ({
-    id: expense.id,
-    title: expense.payee_name,
-    description: `${
-      expense.expense_categories?.name ??
-      "Kategori belirtilmemiş"
-    } · ${paymentMethodLabel(
-      expense.payment_method
-    )}`,
-    meta: formatDate(expense.expense_date),
-    amount: toNumber(expense.amount),
-    href: `/giderler/${expense.id}`,
-  })
-);
+  const moduleGroups = [
+    {
+      title: t("page.modules.education.title"),
+      description: t("page.modules.education.description"),
+      links: [
+        {
+          href: "/ogrenciler",
+          label: t("page.modules.links.students"),
+        },
+        {
+          href: "/siniflar",
+          label: t("page.modules.links.classes"),
+        },
+        {
+          href: "/donem-yonetimi",
+          label: t("page.modules.links.termManagement"),
+        },
+        {
+          href: "/yoklama",
+          label: t("page.modules.links.attendance"),
+        },
+        {
+          href: "#siniflar",
+          label: t("page.modules.links.classOverview"),
+        },
+      ],
+    },
+    {
+      title: t("page.modules.finance.title"),
+      description: t("page.modules.finance.description"),
+      links: [
+        {
+          href: "/aidat-takip",
+          label: t("page.modules.links.feeTracking"),
+        },
+        {
+          href: "/odemeler",
+          label: t("page.modules.links.payments"),
+        },
+        {
+          href: "/giderler",
+          label: t("page.modules.links.expenses"),
+        },
+        {
+          href: "/kasa-banka",
+          label: t("page.modules.links.cashBank"),
+        },
+        {
+          href: "/finans-raporlari",
+          label: t("page.modules.links.financeReport"),
+        },
+      ],
+    },
+    {
+      title: t("page.modules.association.title"),
+      description: t("page.modules.association.description"),
+      links: [
+        {
+          href: "/uyeler",
+          label: t("page.modules.links.members"),
+        },
+        {
+          href: "/bagiscilar",
+          label: t("page.modules.links.donors"),
+        },
+        {
+          href: "/yonetim-kurulu",
+          label: t("page.modules.links.board"),
+        },
+      ],
+    },
+    {
+      title: t("page.modules.operations.title"),
+      description: t("page.modules.operations.description"),
+      links: [
+        {
+          href: "/mekan-kullanimi/rezervasyonlar",
+          label: t("page.modules.links.venueBookings"),
+        },
+      ],
+    },
+  ];
 
-const bookingActivities = upcomingBookings.map(
-  (booking) => ({
-    id: booking.id,
-    title:
-      booking.facility_areas?.name ??
-      "Mekân kullanımı",
-    description: booking.purpose,
-    meta: `${formatDate(
-      booking.usage_date
-    )} · ${formatTime(
-      booking.start_time
-    )}–${formatTime(booking.end_time)}`,
-    status: booking.status,
-    href: "/mekan-kullanimi/rezervasyonlar",
-  })
-);
+  const paymentActivities = recentPayments.map(
+    (payment) => ({
+      id: payment.id,
+      title: getRecentPaymentName(
+        payment,
+        t("page.fallbacks.unspecified")
+      ),
+      description: `${paymentTypeLabel(
+        payment.payment_type
+      )} · ${paymentMethodLabel(
+        payment.payment_method
+      )}`,
+      meta: formatDate(payment.payment_date),
+      amount: toNumber(payment.amount),
+      href: `/odemeler/${payment.id}`,
+    })
+  );
+
+  const expenseActivities = recentExpenses.map(
+    (expense) => ({
+      id: expense.id,
+      title: expense.payee_name,
+      description: `${
+        expense.expense_categories?.name ??
+        t("page.fallbacks.categoryUnspecified")
+      } · ${paymentMethodLabel(
+        expense.payment_method
+      )}`,
+      meta: formatDate(expense.expense_date),
+      amount: toNumber(expense.amount),
+      href: `/giderler/${expense.id}`,
+    })
+  );
+
+  const bookingActivities = upcomingBookings.map(
+    (booking) => ({
+      id: booking.id,
+      title:
+        booking.facility_areas?.name ??
+        t("page.fallbacks.venueUsage"),
+      description: booking.purpose,
+      meta: `${formatDate(
+        booking.usage_date
+      )} · ${formatTime(
+        booking.start_time
+      )}–${formatTime(booking.end_time)}`,
+      status: booking.status,
+      href: "/mekan-kullanimi/rezervasyonlar",
+    })
+  );
+
 const classOverviewRows: DashboardClassOverview[] =
   classes.map((classRoom) => {
     const teacherInfo =
@@ -848,90 +965,98 @@ const classOverviewRows: DashboardClassOverview[] =
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-  eyebrow="KUBIFO YÖNETİM SİSTEMİ"
-  title={
-    <>
-      Hoş geldin, {welcomeName} <span aria-hidden="true">👋</span>
-    </>
-  }
-  description="Öğrenciler, aidatlar, gelir-gider, kasa/banka ve rezervasyonlar için genel bakış."
-  actions={
-    <>
-      <Link
-        href="/odemeler/yeni"
-        className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-bold text-white transition hover:bg-emerald-700"
-      >
-        + Gelir Ekle
-      </Link>
+          eyebrow={t("page.header.eyebrow")}
+          title={
+            <>
+              {t("page.header.welcome", {
+                name: welcomeName,
+              })}{" "}
+              <span aria-hidden="true">👋</span>
+            </>
+          }
+          description={t("page.header.description")}
+          actions={
+            <>
+              <Link
+                href="/odemeler/yeni"
+                className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-bold text-white transition hover:bg-emerald-700"
+              >
+                {t("page.header.addIncome")}
+              </Link>
 
-      <Link
-        href="/finans-raporlari"
-        className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
-      >
-        Finans Raporu
-      </Link>
-    </>
-  }
-/>
+              <Link
+                href="/finans-raporlari"
+                className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
+              >
+                {t("page.header.financeReport")}
+              </Link>
+            </>
+          }
+        />
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Dashboard verileri alınamadı.</p>
+            <p className="font-bold">
+              {t("page.databaseError.title")}
+            </p>
 
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {t("page.databaseError.description")}
             </p>
           </div>
         )}
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-  {summaryCards.map((card) => (
-    <StatCard
-      key={card.title}
-      title={card.title}
-      value={card.value}
-      description={card.description}
-      tone={card.tone}
-    />
-  ))}
-</section>
-                <section className="mb-8 grid gap-6 xl:grid-cols-[0.9fr_1.4fr]">
+          {summaryCards.map((card) => (
+            <StatCard
+              key={card.title}
+              title={card.title}
+              value={card.value}
+              description={card.description}
+              tone={card.tone}
+            />
+          ))}
+        </section>
+
+        <section className="mb-8 grid gap-6 xl:grid-cols-[0.9fr_1.4fr]">
           <div className="rounded-2xl bg-white p-6 shadow-sm">
             <div className="border-b border-slate-200 pb-5">
               <p className="text-sm font-bold tracking-widest text-emerald-700">
-                HIZLI İŞLEMLER
+                {t("page.quickSection.eyebrow")}
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                En Sık Kullanılanlar
+                {t("page.quickSection.title")}
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                Günlük işlerde en hızlı ulaşman gereken işlemler.
+                {t("page.quickSection.description")}
               </p>
             </div>
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {quickActions.map((action) => (
                 <Link
-  key={action.href}
-  href={action.href}
-  className={`group/action min-w-0 rounded-2xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${action.className}`}
->
-  <div className="flex items-start justify-between gap-3">
-    <div>
-      <p className="font-black">{action.title}</p>
+                  key={action.href}
+                  href={action.href}
+                  className={`group/action min-w-0 rounded-2xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${action.className}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-black">
+                        {action.title}
+                      </p>
 
-      <p className="mt-1 text-sm opacity-80">
-        {action.description}
-      </p>
-    </div>
+                      <p className="mt-1 text-sm opacity-80">
+                        {action.description}
+                      </p>
+                    </div>
 
-    <span className="mt-0.5 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100">
-      →
-    </span>
-  </div>
-</Link>
+                    <span className="mt-0.5 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100">
+                      →
+                    </span>
+                  </div>
+                </Link>
               ))}
             </div>
           </div>
@@ -939,47 +1064,49 @@ const classOverviewRows: DashboardClassOverview[] =
           <div className="rounded-2xl bg-white p-6 shadow-sm">
             <div className="border-b border-slate-200 pb-5">
               <p className="text-sm font-bold tracking-widest text-[#264253]">
-                MODÜL MERKEZİ
+                {t("page.moduleCenter.eyebrow")}
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                Dernek Operasyonları
+                {t("page.moduleCenter.title")}
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
-                Uygulamanın ana bölümleri gruplandırılmış şekilde.
+                {t("page.moduleCenter.description")}
               </p>
             </div>
 
             <div className="mt-5 grid gap-4 md:grid-cols-2">
               {moduleGroups.map((group) => (
-               <article
-  key={group.title}
-  className="group/module min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-white hover:shadow-md"
->
-  <div className="flex items-start justify-between gap-3">
-    <div>
-      <p className="font-black text-slate-900">{group.title}</p>
+                <article
+                  key={group.title}
+                  className="group/module min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-white hover:shadow-md"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-black text-slate-900">
+                        {group.title}
+                      </p>
 
-      <p className="mt-1 text-sm text-slate-500">
-        {group.description}
-      </p>
-    </div>
+                      <p className="mt-1 text-sm text-slate-500">
+                        {group.description}
+                      </p>
+                    </div>
 
-    <span className="mt-0.5 text-sm font-black text-slate-300 transition group-hover/module:text-[#264253]">
-      ●
-    </span>
-  </div>
+                    <span className="mt-0.5 text-sm font-black text-slate-300 transition group-hover/module:text-[#264253]">
+                      ●
+                    </span>
+                  </div>
 
-  <div className="mt-4 flex flex-wrap gap-2">
+                  <div className="mt-4 flex flex-wrap gap-2">
                     {group.links.map((link) => (
                       <Link
-  key={`${group.title}-${link.href}`}
-  href={link.href}
-  className="rounded-full border border-transparent bg-white px-3 py-2 text-sm font-bold text-[#264253] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-[#edf4f7] hover:shadow"
->
-  {link.label}
-</Link>
+                        key={`${group.title}-${link.href}`}
+                        href={link.href}
+                        className="rounded-full border border-transparent bg-white px-3 py-2 text-sm font-bold text-[#264253] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-[#edf4f7] hover:shadow"
+                      >
+                        {link.label}
+                      </Link>
                     ))}
                   </div>
                 </article>
@@ -988,133 +1115,151 @@ const classOverviewRows: DashboardClassOverview[] =
           </div>
         </section>
 
-       <SectionCard
-  className="mb-8"
-  eyebrow={`${formatMonthLabel(
-    currentMonth
-  ).toUpperCase()} FİNANS ÖZETİ`}
-  title="Gelir, Gider ve Net Durum"
-  description="Ödeme ve gider tarihine göre bu ayki gerçek finansal hareketler."
->
-  <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
-    <FinanceOverviewChart
-      income={monthIncome}
-      expense={monthExpense}
-      net={monthNetBalance}
-      monthLabel={formatMonthLabel(currentMonth)}
-    />
-
-    <div className="grid gap-4">
-      <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
-              TOPLAM GELİR
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-emerald-800">
-              {formatEuro(monthIncome)}
-            </p>
-          </div>
-
-          <span
-            aria-hidden="true"
-            className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-lg font-black text-emerald-700"
-          >
-            +
-          </span>
-        </div>
-
-        <p className="mt-3 text-sm leading-6 text-emerald-800">
-          Bu ay kaydedilmiş tüm geçerli gelir hareketleri.
-        </p>
-      </article>
-
-      <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-black tracking-[0.16em] text-red-700">
-              TOPLAM GİDER
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-red-800">
-              {formatEuro(monthExpense)}
-            </p>
-          </div>
-
-          <span
-            aria-hidden="true"
-            className="grid h-10 w-10 place-items-center rounded-xl bg-red-100 text-lg font-black text-red-700"
-          >
-            −
-          </span>
-        </div>
-
-        <p className="mt-3 text-sm leading-6 text-red-800">
-          Bu ay kaydedilmiş tüm geçerli gider hareketleri.
-        </p>
-      </article>
-
-      <article
-        className={`rounded-2xl border p-5 ${
-          monthNetBalance >= 0
-            ? "border-[#264253]/20 bg-[#edf4f7]"
-            : "border-amber-200 bg-amber-50"
-        }`}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p
-              className={`text-xs font-black tracking-[0.16em] ${
-                monthNetBalance >= 0
-                  ? "text-[#264253]"
-                  : "text-amber-700"
-              }`}
-            >
-              NET DURUM
-            </p>
-
-            <p
-              className={`mt-3 text-3xl font-black ${
-                monthNetBalance >= 0
-                  ? "text-[#264253]"
-                  : "text-amber-800"
-              }`}
-            >
-              {formatEuro(monthNetBalance)}
-            </p>
-          </div>
-
-          <span
-            aria-hidden="true"
-            className={`grid h-10 w-10 place-items-center rounded-xl text-lg font-black ${
-              monthNetBalance >= 0
-                ? "bg-white text-[#264253]"
-                : "bg-amber-100 text-amber-700"
-            }`}
-          >
-            =
-          </span>
-        </div>
-
-        <p
-          className={`mt-3 text-sm leading-6 ${
-            monthNetBalance >= 0
-              ? "text-[#264253]"
-              : "text-amber-800"
-          }`}
+        <SectionCard
+          className="mb-8"
+          eyebrow={t("page.financeSummary.eyebrow", {
+            month: formatMonthLabel(
+              currentMonth
+            ).toLocaleUpperCase(numberLocale),
+          })}
+          title={t("page.financeSummary.title")}
+          description={t(
+            "page.financeSummary.description"
+          )}
         >
-          Gelir ve gider hareketleri arasındaki aylık fark.
-        </p>
-      </article>
-    </div>
-  </div>
-</SectionCard>
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
+            <FinanceOverviewChart
+              income={monthIncome}
+              expense={monthExpense}
+              net={monthNetBalance}
+              monthLabel={formatMonthLabel(
+                currentMonth
+              )}
+            />
+
+            <div className="grid gap-4">
+              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+                      {t(
+                        "page.financeSummary.totalIncome.label"
+                      )}
+                    </p>
+
+                    <p className="mt-3 text-3xl font-black text-emerald-800">
+                      {formatEuro(monthIncome)}
+                    </p>
+                  </div>
+
+                  <span
+                    aria-hidden="true"
+                    className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-lg font-black text-emerald-700"
+                  >
+                    +
+                  </span>
+                </div>
+
+                <p className="mt-3 text-sm leading-6 text-emerald-800">
+                  {t(
+                    "page.financeSummary.totalIncome.description"
+                  )}
+                </p>
+              </article>
+
+              <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-black tracking-[0.16em] text-red-700">
+                      {t(
+                        "page.financeSummary.totalExpense.label"
+                      )}
+                    </p>
+
+                    <p className="mt-3 text-3xl font-black text-red-800">
+                      {formatEuro(monthExpense)}
+                    </p>
+                  </div>
+
+                  <span
+                    aria-hidden="true"
+                    className="grid h-10 w-10 place-items-center rounded-xl bg-red-100 text-lg font-black text-red-700"
+                  >
+                    −
+                  </span>
+                </div>
+
+                <p className="mt-3 text-sm leading-6 text-red-800">
+                  {t(
+                    "page.financeSummary.totalExpense.description"
+                  )}
+                </p>
+              </article>
+
+              <article
+                className={`rounded-2xl border p-5 ${
+                  monthNetBalance >= 0
+                    ? "border-[#264253]/20 bg-[#edf4f7]"
+                    : "border-amber-200 bg-amber-50"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p
+                      className={`text-xs font-black tracking-[0.16em] ${
+                        monthNetBalance >= 0
+                          ? "text-[#264253]"
+                          : "text-amber-700"
+                      }`}
+                    >
+                      {t(
+                        "page.financeSummary.net.label"
+                      )}
+                    </p>
+
+                    <p
+                      className={`mt-3 text-3xl font-black ${
+                        monthNetBalance >= 0
+                          ? "text-[#264253]"
+                          : "text-amber-800"
+                      }`}
+                    >
+                      {formatEuro(monthNetBalance)}
+                    </p>
+                  </div>
+
+                  <span
+                    aria-hidden="true"
+                    className={`grid h-10 w-10 place-items-center rounded-xl text-lg font-black ${
+                      monthNetBalance >= 0
+                        ? "bg-white text-[#264253]"
+                        : "bg-amber-100 text-amber-700"
+                    }`}
+                  >
+                    =
+                  </span>
+                </div>
+
+                <p
+                  className={`mt-3 text-sm leading-6 ${
+                    monthNetBalance >= 0
+                      ? "text-[#264253]"
+                      : "text-amber-800"
+                  }`}
+                >
+                  {t(
+                    "page.financeSummary.net.description"
+                  )}
+                </p>
+              </article>
+            </div>
+          </div>
+        </SectionCard>
 
         <section className="mb-8 grid gap-5 md:grid-cols-3">
           <article className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm font-bold tracking-widest text-emerald-700">
-              KASA BAKİYESİ
+              {t("page.balances.cash.label")}
             </p>
 
             <p className="mt-3 text-3xl font-black text-emerald-800">
@@ -1122,13 +1267,13 @@ const classOverviewRows: DashboardClassOverview[] =
             </p>
 
             <p className="mt-2 text-sm text-slate-500">
-              Elden gelir ve gider kayıtlarına göre
+              {t("page.balances.cash.description")}
             </p>
           </article>
 
           <article className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm font-bold tracking-widest text-blue-700">
-              BANKA KAYIT BAKİYESİ
+              {t("page.balances.bank.label")}
             </p>
 
             <p className="mt-3 text-3xl font-black text-blue-800">
@@ -1136,13 +1281,13 @@ const classOverviewRows: DashboardClassOverview[] =
             </p>
 
             <p className="mt-2 text-sm text-slate-500">
-              Manuel banka gelir ve gider kayıtlarına göre
+              {t("page.balances.bank.description")}
             </p>
           </article>
 
           <article className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm font-bold tracking-widest text-[#264253]">
-              TOPLAM KAYITLI BAKİYE
+              {t("page.balances.total.label")}
             </p>
 
             <p className="mt-3 text-3xl font-black text-[#264253]">
@@ -1150,191 +1295,241 @@ const classOverviewRows: DashboardClassOverview[] =
             </p>
 
             <p className="mt-2 text-sm text-slate-500">
-              Kasa + banka kayıt bakiyesi
+              {t("page.balances.total.description")}
             </p>
           </article>
         </section>
 
-       <SectionCard
-  className="mb-8"
-  eyebrow="AİDAT DURUMU"
-  title={`${formatMonthLabel(
-    currentMonth
-  )} Eğitim Aidatı Özeti`}
-  description="Yalnızca eğitim aidatı türünde ve iptal edilmemiş ödemeler hesaplanır."
->
-  <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-    <FeeStatusDonutChart
-      completedCount={completedPaymentsCount}
-      partialCount={partialPaymentsCount}
-      unpaidCount={unpaidPaymentsCount}
-      monthLabel={formatMonthLabel(currentMonth)}
-    />
+        <SectionCard
+          className="mb-8"
+          eyebrow={t("page.feeSummary.eyebrow")}
+          title={t("page.feeSummary.title", {
+            month: formatMonthLabel(currentMonth),
+          })}
+          description={t(
+            "page.feeSummary.description"
+          )}
+        >
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <FeeStatusDonutChart
+              completedCount={
+                completedPaymentsCount
+              }
+              partialCount={partialPaymentsCount}
+              unpaidCount={unpaidPaymentsCount}
+              monthLabel={formatMonthLabel(
+                currentMonth
+              )}
+            />
 
-    <div className="grid gap-4 sm:grid-cols-2">
-      <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-        <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
-          TAHSİL EDİLEN AİDAT
-        </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+                <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+                  {t(
+                    "page.feeSummary.collected.label"
+                  )}
+                </p>
 
-        <p className="mt-3 text-3xl font-black text-emerald-800">
-          {formatEuro(totalPaidAmount)}
-        </p>
+                <p className="mt-3 text-3xl font-black text-emerald-800">
+                  {formatEuro(totalPaidAmount)}
+                </p>
 
-        <p className="mt-2 text-sm leading-6 text-emerald-800">
-          {completedPaymentsCount} öğrencinin aidatı
-          tamamlandı.
-        </p>
-      </article>
+                <p className="mt-2 text-sm leading-6 text-emerald-800">
+                  {t(
+                    "page.feeSummary.collected.description",
+                    {
+                      count:
+                        completedPaymentsCount,
+                    }
+                  )}
+                </p>
+              </article>
 
-      <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
-        <p className="text-xs font-black tracking-[0.16em] text-red-700">
-          AÇIK AİDAT
-        </p>
+              <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
+                <p className="text-xs font-black tracking-[0.16em] text-red-700">
+                  {t(
+                    "page.feeSummary.outstanding.label"
+                  )}
+                </p>
 
-        <p className="mt-3 text-3xl font-black text-red-800">
-          {formatEuro(totalOutstandingAmount)}
-        </p>
+                <p className="mt-3 text-3xl font-black text-red-800">
+                  {formatEuro(
+                    totalOutstandingAmount
+                  )}
+                </p>
 
-        <p className="mt-2 text-sm leading-6 text-red-800">
-          Takip gerektiren öğrenci sayısı:{" "}
-          {openStudentCount}
-        </p>
-      </article>
+                <p className="mt-2 text-sm leading-6 text-red-800">
+                  {t(
+                    "page.feeSummary.outstanding.description",
+                    {
+                      count: openStudentCount,
+                    }
+                  )}
+                </p>
+              </article>
 
-      <article className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-black tracking-[0.16em] text-amber-700">
-              KISMİ ÖDEME
-            </p>
+              <article className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-black tracking-[0.16em] text-amber-700">
+                      {t(
+                        "page.feeSummary.partial.label"
+                      )}
+                    </p>
 
-            <p className="mt-3 text-3xl font-black text-amber-800">
-              {partialPaymentsCount}
-            </p>
+                    <p className="mt-3 text-3xl font-black text-amber-800">
+                      {partialPaymentsCount}
+                    </p>
+                  </div>
+
+                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-700">
+                    {t(
+                      "page.feeSummary.partial.badge"
+                    )}
+                  </span>
+                </div>
+
+                <p className="mt-2 text-sm leading-6 text-amber-800">
+                  {t(
+                    "page.feeSummary.partial.description"
+                  )}
+                </p>
+              </article>
+
+              <article className="rounded-2xl border border-red-200 bg-white p-5">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="text-xs font-black tracking-[0.16em] text-red-700">
+                      {t(
+                        "page.feeSummary.unpaid.label"
+                      )}
+                    </p>
+
+                    <p className="mt-3 text-3xl font-black text-red-800">
+                      {unpaidPaymentsCount}
+                    </p>
+                  </div>
+
+                  <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-black text-red-700">
+                    {t(
+                      "page.feeSummary.unpaid.badge"
+                    )}
+                  </span>
+                </div>
+
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  {t(
+                    "page.feeSummary.unpaid.description"
+                  )}
+                </p>
+              </article>
+
+              <article className="rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:col-span-2">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-black tracking-[0.16em] text-blue-700">
+                      {t(
+                        "page.feeSummary.planned.label"
+                      )}
+                    </p>
+
+                    <p className="mt-3 text-3xl font-black text-blue-900">
+                      {formatEuro(
+                        totalExpectedAmount
+                      )}
+                    </p>
+
+                    <p className="mt-2 text-sm text-blue-800">
+                      {t(
+                        "page.feeSummary.planned.description"
+                      )}
+                    </p>
+                  </div>
+
+                  <Link
+                    href="/aidat-takip"
+                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 px-5 text-sm font-bold text-white transition hover:bg-blue-800"
+                  >
+                    {t(
+                      "page.feeSummary.planned.action"
+                    )}{" "}
+                    →
+                  </Link>
+                </div>
+              </article>
+            </div>
           </div>
-
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-700">
-            Takip
-          </span>
-        </div>
-
-        <p className="mt-2 text-sm leading-6 text-amber-800">
-          Ödenen tutarı aylık eğitim aidatının altında
-          kalan öğrenciler.
-        </p>
-      </article>
-
-      <article className="rounded-2xl border border-red-200 bg-white p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-black tracking-[0.16em] text-red-700">
-              ÖDEME YOK
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-red-800">
-              {unpaidPaymentsCount}
-            </p>
-          </div>
-
-          <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-black text-red-700">
-            Açık
-          </span>
-        </div>
-
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Bu ay için henüz eğitim aidatı ödemesi
-          bulunmayan öğrenciler.
-        </p>
-      </article>
-
-      <article className="rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:col-span-2">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p className="text-xs font-black tracking-[0.16em] text-blue-700">
-              PLANLANAN AYLIK AİDAT
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-blue-900">
-              {formatEuro(totalExpectedAmount)}
-            </p>
-
-            <p className="mt-2 text-sm text-blue-800">
-              Aktif öğrenci eğitim kayıtlarına göre beklenen
-              toplam tutar.
-            </p>
-          </div>
-
-          <Link
-            href="/aidat-takip"
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 px-5 text-sm font-bold text-white transition hover:bg-blue-800"
-          >
-            Aidat Takibe Git →
-          </Link>
-        </div>
-      </article>
-    </div>
-  </div>
-</SectionCard>
+        </SectionCard>
 
         <ActivityCenter
-  payments={paymentActivities}
-  expenses={expenseActivities}
-  bookings={bookingActivities}
-/>
+          payments={paymentActivities}
+          expenses={expenseActivities}
+          bookings={bookingActivities}
+        />
 
         {studentsWithoutClass > 0 && (
           <section className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5">
             <p className="font-bold text-amber-800">
-              {studentsWithoutClass} öğrenci henüz bir sınıfa atanmamış.
+              {t(
+                "page.unassignedStudents.title",
+                {
+                  count: studentsWithoutClass,
+                }
+              )}
             </p>
 
             <p className="mt-1 text-sm text-amber-700">
-              Bu öğrencileri “Öğrenci Detayı → Sınıf / Eğitim Yönetimi” ekranından uygun sınıfa bağlayabilirsin.
+              {t(
+                "page.unassignedStudents.description"
+              )}
             </p>
 
             <Link
               href="/ogrenciler"
               className="mt-3 inline-block font-semibold text-amber-800 underline"
             >
-              Öğrenci listesine git
+              {t(
+                "page.unassignedStudents.action"
+              )}
             </Link>
           </section>
         )}
 
-                <ClassOverviewGrid
-  classes={classOverviewRows}
-  monthLabel={formatMonthLabel(currentMonth)}
-/>
+        <ClassOverviewGrid
+          classes={classOverviewRows}
+          monthLabel={formatMonthLabel(
+            currentMonth
+          )}
+        />
 
         <details className="group rounded-2xl border border-blue-100 bg-blue-50">
-  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-blue-900">
-    <span>Dashboard hesaplama yöntemi</span>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-blue-900">
+            <span>
+              {t("page.calculation.title")}
+            </span>
 
-    <span
-      aria-hidden="true"
-      className="grid h-8 w-8 place-items-center rounded-full bg-white text-lg text-blue-700 transition group-open:rotate-45"
-    >
-      +
-    </span>
-  </summary>
+            <span
+              aria-hidden="true"
+              className="grid h-8 w-8 place-items-center rounded-full bg-white text-lg text-blue-700 transition group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
 
-  <div className="border-t border-blue-100 px-5 py-4 text-sm leading-6 text-blue-800">
-    <p>
-      Eğitim aidatı durumu, öğrencinin seçili ay için
-      beklenen aidatı ile aynı aya kaydedilen geçerli
-      eğitim aidatı ödemeleri arasındaki farka göre
-      hesaplanır.
-    </p>
+          <div className="border-t border-blue-100 px-5 py-4 text-sm leading-6 text-blue-800">
+            <p>
+              {t(
+                "page.calculation.feeMethod"
+              )}
+            </p>
 
-    <p className="mt-2">
-      Aylık finans özeti ödeme ve gider tarihlerine;
-      kasa ve banka bakiyeleri ise ilgili hesabın açılış
-      bakiyesi ile sonrasındaki geçerli hareketlere göre
-      hesaplanır.
-    </p>
-  </div>
-</details>
+            <p className="mt-2">
+              {t(
+                "page.calculation.financeMethod"
+              )}
+            </p>
+          </div>
+        </details>
       </div>
     </main>
   );

@@ -7,6 +7,10 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+import {
+  useLocale,
+  useTranslations,
+} from "next-intl";
 
 type FeeStatusDonutChartProps = {
   completedCount: number;
@@ -15,12 +19,17 @@ type FeeStatusDonutChartProps = {
   monthLabel: string;
 };
 
-function calculatePercentage(value: number, total: number) {
+function calculatePercentage(
+  value: number,
+  total: number
+) {
   if (total <= 0) {
     return 0;
   }
 
-  return Math.round((value / total) * 100);
+  return Math.round(
+    (value / total) * 100
+  );
 }
 
 export default function FeeStatusDonutChart({
@@ -29,55 +38,74 @@ export default function FeeStatusDonutChart({
   unpaidCount,
   monthLabel,
 }: FeeStatusDonutChartProps) {
+  const locale = useLocale();
+  const t = useTranslations(
+    "Dashboard.feeChart"
+  );
+
   const chartData = [
     {
-      name: "Ödendi",
+      name: t("items.paid.name"),
       value: completedCount,
       color: "#059669",
-      description: "Eğitim aidatını tamamlayan",
+      description: t(
+        "items.paid.description"
+      ),
     },
     {
-      name: "Kısmi",
+      name: t("items.partial.name"),
       value: partialCount,
       color: "#d97706",
-      description: "Eksik ödeme yapan",
+      description: t(
+        "items.partial.description"
+      ),
     },
     {
-      name: "Açık",
+      name: t("items.open.name"),
       value: unpaidCount,
       color: "#dc2626",
-      description: "Henüz ödeme yapmayan",
+      description: t(
+        "items.open.description"
+      ),
     },
   ];
 
   const totalStudentCount =
-    completedCount + partialCount + unpaidCount;
+    completedCount +
+    partialCount +
+    unpaidCount;
 
   return (
     <div className="rounded-2xl border border-slate-200 bg-white p-5">
       <div>
         <p className="text-xs font-black tracking-[0.16em] text-slate-400">
-          ÖDEME DAĞILIMI
+          {t("eyebrow")}
         </p>
 
         <h3 className="mt-2 text-xl font-black text-slate-900">
-          Aidat Tamamlanma Durumu
+          {t("title")}
         </h3>
 
         <p className="mt-1 text-sm text-slate-500">
-          {monthLabel} dönemindeki aktif öğrenciler
+          {t("description", {
+            month: monthLabel,
+          })}
         </p>
       </div>
 
       {totalStudentCount > 0 ? (
         <>
           <div className="relative mt-5 h-[260px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+            >
               <PieChart>
                 <Tooltip
                   contentStyle={{
                     borderRadius: "14px",
-                    border: "1px solid #e2e8f0",
+                    border:
+                      "1px solid #e2e8f0",
                     backgroundColor:
                       "rgba(255, 255, 255, 0.97)",
                     boxShadow:
@@ -87,11 +115,17 @@ export default function FeeStatusDonutChart({
                     color: "#0f172a",
                     fontWeight: 800,
                   }}
-                  formatter={(value, name) => {
-                    const numericValue = Number(value ?? 0);
+                  formatter={(
+                    value,
+                    name
+                  ) => {
+                    const numericValue =
+                      Number(value ?? 0);
 
                     return [
-                      `${numericValue} öğrenci`,
+                      t("studentCount", {
+                        count: numericValue,
+                      }),
                       String(name),
                     ];
                   }}
@@ -125,7 +159,7 @@ export default function FeeStatusDonutChart({
               </p>
 
               <p className="mt-1 text-xs font-bold uppercase tracking-widest text-slate-400">
-                Öğrenci
+                {t("student")}
               </p>
             </div>
           </div>
@@ -135,13 +169,17 @@ export default function FeeStatusDonutChart({
               <div
                 key={item.name}
                 className="rounded-xl bg-slate-50 p-3"
+                title={
+                  item.description
+                }
               >
                 <div className="flex items-center gap-2">
                   <span
                     aria-hidden="true"
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
                     style={{
-                      backgroundColor: item.color,
+                      backgroundColor:
+                        item.color,
                     }}
                   />
 
@@ -155,11 +193,18 @@ export default function FeeStatusDonutChart({
                 </p>
 
                 <p className="mt-1 text-xs font-semibold text-slate-500">
-                  {calculatePercentage(
-                    item.value,
-                    totalStudentCount
+                  {new Intl.NumberFormat(
+                    locale,
+                    {
+                      style: "percent",
+                      maximumFractionDigits: 0,
+                    }
+                  ).format(
+                    calculatePercentage(
+                      item.value,
+                      totalStudentCount
+                    ) / 100
                   )}
-                  %
                 </p>
               </div>
             ))}
@@ -170,12 +215,11 @@ export default function FeeStatusDonutChart({
           <div className="h-24 w-24 rounded-full border-[18px] border-slate-200" />
 
           <p className="mt-5 font-bold text-slate-700">
-            Aidat verisi bulunmuyor
+            {t("empty.title")}
           </p>
 
           <p className="mt-1 max-w-sm text-sm text-slate-500">
-            Bu dönem için takip edilecek aktif öğrenci aidatı
-            bulunmuyor.
+            {t("empty.description")}
           </p>
         </div>
       )}

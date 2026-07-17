@@ -1,0 +1,843 @@
+{
+  "Metadata": {
+    "title": "KUBIFO Verwaltung",
+    "description": "Verwaltungssystem des KUBIFO Vereins"
+  },
+  "LanguageSwitcher": {
+    "label": "Anwendungssprache",
+    "turkish": "Türkisch",
+    "german": "Deutsch",
+    "changing": "Sprache wird gewechselt"
+  },
+  "Navigation": {
+    "logoAlt": "KUBIFO Logo",
+    "tagline": "Wahre Kunst bleibt unvergänglich.",
+    "dashboard": "DASHBOARD",
+    "signOut": "Abmelden",
+    "roles": {
+      "admin": "Administrator",
+      "finance": "Finanzen",
+      "teacher": "Lehrkraft",
+      "pending": "Freigabe ausstehend"
+    },
+    "groups": {
+      "education": {
+        "title": "BILDUNG",
+        "description": "Schüler, Klassen und Anwesenheit",
+        "financeDescription": "Schüler- und Klasseninformationen",
+        "teacherDescription": "Klassen und Anwesenheit"
+      },
+      "finance": {
+        "title": "FINANZEN",
+        "description": "Einnahmen, Ausgaben und Berichte"
+      },
+      "association": {
+        "title": "VEREIN",
+        "description": "Mitglieder, Spender und Vorstand",
+        "financeDescription": "Mitglieder- und Spenderverwaltung"
+      },
+      "venue": {
+        "title": "RÄUME",
+        "description": "Reservierung und Nutzung"
+      },
+      "system": {
+        "title": "SYSTEM",
+        "description": "Berechtigungen und Prüfung"
+      }
+    },
+    "items": {
+      "teachers": {
+        "label": "Lehrkräfte",
+        "description": "Verwaltung der Lehrkräfte"
+      },
+      "students": {
+        "label": "Schüler",
+        "description": "Schülerdaten und Profile",
+        "financeDescription": "Schülerdaten"
+      },
+      "classes": {
+        "label": "Klassen",
+        "description": "Klassen und Unterrichtsplanung",
+        "financeDescription": "Klasseninformationen"
+      },
+      "termManagement": {
+        "label": "Zeitraumverwaltung",
+        "description": "Beginn und Ende der Unterrichtszeiträume"
+      },
+      "attendance": {
+        "label": "Anwesenheit",
+        "description": "Wöchentliche Anwesenheitserfassung"
+      },
+      "payments": {
+        "label": "Zahlungen",
+        "description": "Beiträge, Spenden und weitere Einnahmen",
+        "financeDescription": "Einnahmen und Belege"
+      },
+      "expenses": {
+        "label": "Ausgaben",
+        "description": "Ausgaben des Vereins",
+        "financeDescription": "Ausgabenverwaltung"
+      },
+      "expenseCategories": {
+        "label": "Ausgabenkategorien",
+        "description": "Kategorisierung der Ausgaben"
+      },
+      "cashBank": {
+        "label": "Kasse & Bank",
+        "description": "Kassen- und Bankbestand"
+      },
+      "feeTracking": {
+        "label": "Beitragsübersicht",
+        "description": "Übersicht der Mitgliedsbeiträge"
+      },
+      "financeReport": {
+        "label": "Finanzbericht",
+        "description": "Monatsbericht und Excel-Export",
+        "financeDescription": "Monatliche Finanzübersicht"
+      },
+      "board": {
+        "label": "Vorstand",
+        "description": "Vorstandsmitglieder und Funktionen"
+      },
+      "members": {
+        "label": "Mitglieder",
+        "description": "Vereinsmitglieder und Beiträge",
+        "financeDescription": "Verwaltung der Mitgliedsbeiträge"
+      },
+      "donors": {
+        "label": "Spender",
+        "description": "Spenderverwaltung"
+      },
+      "venues": {
+        "label": "Räume",
+        "description": "Raumnutzung und Reservierungen"
+      },
+      "users": {
+        "label": "Benutzer",
+        "description": "Benutzer- und Rollenverwaltung"
+      },
+      "auditLog": {
+        "label": "Aktivitätsprotokoll",
+        "description": "Prüf- und Aktivitätsprotokolle"
+      },
+      "myClasses": {
+        "label": "Meine Klassen",
+        "description": "Zugewiesene Klassen"
+      }
+    }
+  },
+  "Dashboard": {
+    "page": {
+      "fallbackUser": "KUBIFO Benutzer",
+      "header": {
+        "eyebrow": "KUBIFO VERWALTUNGSSYSTEM",
+        "welcome": "Willkommen, {name}",
+        "description": "Überblick über Schüler, Beiträge, Einnahmen und Ausgaben, Kasse/Bank und Reservierungen.",
+        "addIncome": "+ Einnahme erfassen",
+        "financeReport": "Finanzbericht"
+      },
+      "databaseError": {
+        "title": "Die Dashboard-Daten konnten nicht geladen werden.",
+        "description": "Prüfe die Fehlermeldung im VS-Code-Terminal."
+      },
+      "summaryCards": {
+        "activeStudents": {
+          "title": "Aktive Schüler",
+          "description": "Aktive Schüler im System"
+        },
+        "activeClasses": {
+          "title": "Aktive Klassen",
+          "description": "Samstags stattfindende Klassen"
+        },
+        "activeTeachers": {
+          "title": "Aktive Lehrkräfte",
+          "description": "Lehrkräfte mit Klassenzuweisung"
+        },
+        "plannedMonthlyFee": {
+          "title": "Geplante Monatsbeiträge",
+          "description": "Gesamtbeitrag der aktiven Schüleranmeldungen"
+        }
+      },
+      "quickSection": {
+        "eyebrow": "SCHNELLZUGRIFF",
+        "title": "Häufig verwendet",
+        "description": "Die wichtigsten Aktionen für den täglichen Betrieb."
+      },
+      "quickActions": {
+        "newStudent": {
+          "title": "+ Schüler aufnehmen",
+          "description": "Neuen Schüler hinzufügen"
+        },
+        "feeTracking": {
+          "title": "Beitragsübersicht",
+          "description": "Offene und bezahlte Beiträge dieses Monats"
+        },
+        "termManagement": {
+          "title": "Zeitraumverwaltung",
+          "description": "Vorbereitung des neuen Zeitraums prüfen"
+        },
+        "newIncome": {
+          "title": "+ Einnahme erfassen",
+          "description": "Beitrag, Spende oder Mitgliedszahlung"
+        },
+        "newExpense": {
+          "title": "+ Ausgabe erfassen",
+          "description": "Neue Ausgabe anlegen"
+        },
+        "financeReport": {
+          "title": "Finanzbericht",
+          "description": "Monatsbericht und Excel-Export"
+        }
+      },
+      "moduleCenter": {
+        "eyebrow": "MODULÜBERSICHT",
+        "title": "Vereinsabläufe",
+        "description": "Die Hauptbereiche der Anwendung nach Themen gruppiert."
+      },
+      "modules": {
+        "education": {
+          "title": "Bildungsverwaltung",
+          "description": "Schüler-, Klassen-, Zeitraum- und Anwesenheitsprozesse"
+        },
+        "finance": {
+          "title": "Finanzverwaltung",
+          "description": "Beiträge, Einnahmen, Ausgaben, Kasse und Berichte"
+        },
+        "association": {
+          "title": "Vereinsverwaltung",
+          "description": "Mitglieder-, Spender- und Vorstandsprozesse"
+        },
+        "operations": {
+          "title": "Räume und Betrieb",
+          "description": "Reservierungen und Nutzungsübersicht"
+        },
+        "links": {
+          "students": "Schüler",
+          "classes": "Klassen",
+          "termManagement": "Zeitraumverwaltung",
+          "attendance": "Anwesenheit",
+          "classOverview": "Klassenübersicht",
+          "feeTracking": "Beitragsübersicht",
+          "payments": "Zahlungen",
+          "expenses": "Ausgaben",
+          "cashBank": "Kasse / Bank",
+          "financeReport": "Finanzbericht",
+          "members": "Mitglieder",
+          "donors": "Spender",
+          "board": "Vorstand",
+          "venueBookings": "Raumreservierungen"
+        }
+      },
+      "financeSummary": {
+        "eyebrow": "{month} FINANZÜBERSICHT",
+        "title": "Einnahmen, Ausgaben und Saldo",
+        "description": "Tatsächliche Finanzbewegungen dieses Monats nach Zahlungs- und Ausgabedatum.",
+        "totalIncome": {
+          "label": "GESAMTEINNAHMEN",
+          "description": "Alle gültigen Einnahmen, die in diesem Monat erfasst wurden."
+        },
+        "totalExpense": {
+          "label": "GESAMTAUSGABEN",
+          "description": "Alle gültigen Ausgaben, die in diesem Monat erfasst wurden."
+        },
+        "net": {
+          "label": "MONATSSALDO",
+          "description": "Monatliche Differenz zwischen Einnahmen und Ausgaben."
+        }
+      },
+      "balances": {
+        "cash": {
+          "label": "KASSENBESTAND",
+          "description": "Auf Grundlage der Bar-Einnahmen und -Ausgaben"
+        },
+        "bank": {
+          "label": "ERFASSTER BANKBESTAND",
+          "description": "Auf Grundlage der manuell erfassten Bankbewegungen"
+        },
+        "total": {
+          "label": "GESAMTER ERFASSTER BESTAND",
+          "description": "Erfasster Kassen- und Bankbestand"
+        }
+      },
+      "feeSummary": {
+        "eyebrow": "BEITRAGSSTATUS",
+        "title": "{month} – Übersicht der Bildungsbeiträge",
+        "description": "Berücksichtigt werden ausschließlich nicht stornierte Zahlungen des Typs Bildungsbeitrag.",
+        "collected": {
+          "label": "EINGEZOGENE BEITRÄGE",
+          "description": "Der Beitrag von {count} Schülern ist vollständig bezahlt."
+        },
+        "outstanding": {
+          "label": "OFFENE BEITRÄGE",
+          "description": "Anzahl der Schüler mit Nachverfolgungsbedarf: {count}"
+        },
+        "partial": {
+          "label": "TEILZAHLUNG",
+          "badge": "Prüfen",
+          "description": "Schüler, deren Zahlung unter dem monatlichen Bildungsbeitrag liegt."
+        },
+        "unpaid": {
+          "label": "KEINE ZAHLUNG",
+          "badge": "Offen",
+          "description": "Schüler ohne erfasste Zahlung des Bildungsbeitrags für diesen Monat."
+        },
+        "planned": {
+          "label": "GEPLANTE MONATSBEITRÄGE",
+          "description": "Erwarteter Gesamtbetrag auf Grundlage der aktiven Schüleranmeldungen.",
+          "action": "Zur Beitragsübersicht"
+        }
+      },
+      "unassignedStudents": {
+        "title": "{count} Schüler sind noch keiner Klasse zugeordnet.",
+        "description": "Du kannst diese Schüler über „Schülerdetails → Klassen-/Bildungsverwaltung“ einer passenden Klasse zuordnen.",
+        "action": "Zur Schülerliste"
+      },
+      "calculation": {
+        "title": "Berechnungsmethode des Dashboards",
+        "feeMethod": "Der Beitragsstatus ergibt sich aus der Differenz zwischen dem erwarteten Beitrag des ausgewählten Monats und den gültigen Bildungsbeitragszahlungen desselben Monats.",
+        "financeMethod": "Die monatliche Finanzübersicht basiert auf Zahlungs- und Ausgabedaten. Kassen- und Bankbestände werden aus dem Eröffnungsbestand des jeweiligen Kontos und den danach erfassten gültigen Bewegungen berechnet."
+      },
+      "paymentTypes": {
+        "courseFee": "Bildungsbeitrag",
+        "membershipFee": "Mitgliedsbeitrag",
+        "donation": "Spende",
+        "other": "Sonstiges"
+      },
+      "paymentMethods": {
+        "cash": "Bar",
+        "bank": "Bank"
+      },
+      "fallbacks": {
+        "unspecified": "Nicht angegeben",
+        "categoryUnspecified": "Kategorie nicht angegeben",
+        "venueUsage": "Raumnutzung"
+      }
+    },
+    "financeChart": {
+      "eyebrow": "MONATLICHER VERGLEICH",
+      "title": "Einnahmen- und Ausgabendiagramm",
+      "description": "Tatsächliche Bewegungen im Zeitraum {month}",
+      "positiveNet": "Positiver Saldo",
+      "negativeNet": "Negativer Saldo",
+      "income": "Einnahmen",
+      "expense": "Ausgaben",
+      "net": "Saldo",
+      "thousandSuffix": "Tsd. €"
+    },
+    "feeChart": {
+      "eyebrow": "ZAHLUNGSVERTEILUNG",
+      "title": "Status der Beitragszahlungen",
+      "description": "Aktive Schüler im Zeitraum {month}",
+      "student": "Schüler",
+      "studentCount": "{count} Schüler",
+      "items": {
+        "paid": {
+          "name": "Bezahlt",
+          "description": "Bildungsbeitrag vollständig bezahlt"
+        },
+        "partial": {
+          "name": "Teilweise",
+          "description": "Unvollständige Zahlung"
+        },
+        "open": {
+          "name": "Offen",
+          "description": "Noch keine Zahlung"
+        }
+      },
+      "empty": {
+        "title": "Keine Beitragsdaten vorhanden",
+        "description": "Für diesen Zeitraum gibt es keine aktiven Schülerbeiträge zur Nachverfolgung."
+      }
+    },
+    "activityCenter": {
+      "eyebrow": "LETZTE AKTIVITÄTEN",
+      "title": "Aktivitätszentrum",
+      "description": "Letzte Einnahmen, Ausgaben und bevorstehende Raumreservierungen in einer Übersicht.",
+      "viewAll": "Alle",
+      "status": {
+        "planned": "Geplant",
+        "confirmed": "Bestätigt",
+        "cancelled": "Storniert"
+      },
+      "payments": {
+        "eyebrow": "LETZTE EINNAHMEN",
+        "title": "Letzte 5 Zahlungen",
+        "emptyTitle": "Keine Einnahmen vorhanden",
+        "emptyDescription": "Die zuletzt erfassten Einnahmen werden hier angezeigt."
+      },
+      "expenses": {
+        "eyebrow": "LETZTE AUSGABEN",
+        "title": "Letzte 5 Ausgaben",
+        "emptyTitle": "Keine Ausgaben vorhanden",
+        "emptyDescription": "Die zuletzt erfassten Ausgaben werden hier angezeigt."
+      },
+      "bookings": {
+        "eyebrow": "BEVORSTEHENDE RESERVIERUNGEN",
+        "title": "Raumnutzung",
+        "emptyTitle": "Keine bevorstehenden Reservierungen",
+        "emptyDescription": "Geplante Raumnutzungen werden hier angezeigt."
+      }
+    },
+    "classOverview": {
+      "eyebrow": "KLASSEN",
+      "title": "Übersicht nach Klassen",
+      "description": "Schüler, Lehrkräfte und Bildungsbeiträge nach Klasse auswerten.",
+      "studentCount": "{count} Schüler",
+      "lessonTime": "Unterrichtszeit",
+      "classroom": "Raum: {room}",
+      "responsibleTeacher": "Verantwortlich / TDB",
+      "quranTeacher": "Koranlehrkraft",
+      "unassigned": "Nicht zugewiesen",
+      "feeStatus": "{month} BEITRAGSSTATUS",
+      "expected": "Erwartet",
+      "outstanding": "Offen",
+      "paidCount": "Bezahlt: {count}",
+      "partialCount": "Teilweise: {count}",
+      "openCount": "Offen: {count}",
+      "classDetails": "Klassendetails",
+      "viewStudents": "Schüler anzeigen",
+      "weekdays": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      },
+      "empty": {
+        "title": "Keine aktive Klasse gefunden",
+        "description": "Sobald aktive Klassen angelegt sind, werden Schüler- und Beitragsübersichten hier angezeigt.",
+        "action": "Zu den Klassen"
+      }
+    }
+  },
+  "Common": {
+    "action": "Aktion",
+    "all": "Alle",
+    "none": "Keine",
+    "unspecified": "Nicht angegeben",
+    "loading": "Wird geladen",
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "Actions": {
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "details": "Details",
+    "filter": "Filtern",
+    "clear": "Zurücksetzen",
+    "clearFilters": "Filter zurücksetzen",
+    "addNewStudent": "+ Neuen Schüler hinzufügen",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "registrationForm": "Anmeldeformular",
+    "recordPayment": "+ Zahlung erfassen",
+    "otherActions": "Weitere Aktionen",
+    "manageClassEducation": "Klasse / Bildung verwalten",
+    "deactivate": "Deaktivieren",
+    "reactivate": "Reaktivieren",
+    "deleteCheck": "Löschen / Prüfen",
+    "createEducationRecord": "Bildungsanmeldung anlegen",
+    "addGuardian": "Erziehungsberechtigten hinzufügen",
+    "newPayment": "+ Neue Zahlung",
+    "openReceipt": "Beleg öffnen",
+    "cancelPayment": "Zahlung stornieren",
+    "backToStudentList": "Zur Schülerliste"
+  },
+  "Status": {
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "paid": "Bezahlt",
+    "partialPayment": "Teilzahlung",
+    "outstanding": "Offen",
+    "planned": "Geplant",
+    "confirmed": "Bestätigt",
+    "cancelled": "Storniert",
+    "valid": "Gültig"
+  },
+  "Validation": {
+    "required": "Dieses Feld ist erforderlich.",
+    "invalidValue": "Der eingegebene Wert ist ungültig.",
+    "tryAgain": "Bitte versuche es erneut."
+  },
+  "Toast": {
+    "success": "Der Vorgang wurde erfolgreich abgeschlossen.",
+    "error": "Der Vorgang konnte nicht abgeschlossen werden."
+  },
+  "Students": {
+    "list": {
+      "header": {
+        "eyebrow": "SCHÜLERVERWALTUNG",
+        "title": "Schüler",
+        "description": "Schülerübersicht nach Klasse, Lehrkraft, Bildungsprogramm und Beitragsstatus für {month}."
+      },
+      "summary": {
+        "activeStudents": {
+          "title": "AKTIVE SCHÜLER",
+          "description": "Aktive Schüler im System"
+        },
+        "displayed": {
+          "title": "ANGEZEIGT",
+          "filteredDescription": "Anzahl der Schüler, die den Filtern entsprechen",
+          "defaultDescription": "Anzahl der aufgelisteten aktiven Schüler"
+        },
+        "outstanding": {
+          "title": "OFFENE BEITRÄGE",
+          "description": "Offener Betrag für {month}"
+        },
+        "withoutClass": {
+          "title": "OHNE KLASSE",
+          "description": "Aktive Schüler ohne Klassenzuordnung"
+        }
+      },
+      "toast": {
+        "createdTitle": "Der Schüler wurde erfolgreich angelegt.",
+        "createdDescription": "Schüler-, Erziehungsberechtigten-, Bildungsprogramm- und Klassendaten wurden gespeichert.",
+        "deletedTitle": "Der Schüler wurde dauerhaft gelöscht.",
+        "archivedTitle": "Der Schüler wurde archiviert."
+      },
+      "databaseError": {
+        "title": "Die Schülerdaten konnten nicht aus der Datenbank geladen werden.",
+        "description": "Prüfe die Fehlermeldung im VS-Code-Terminal."
+      },
+      "section": {
+        "eyebrow": "SCHÜLERLISTE",
+        "title": "Registrierte Schüler",
+        "filteredDescription": "{count} aktive Schüler entsprechen den ausgewählten Filtern.",
+        "defaultDescription": "Insgesamt werden {count} aktive Schüler angezeigt."
+      },
+      "filters": {
+        "searchLabel": "Schüler oder Erziehungsberechtigten suchen",
+        "searchPlaceholder": "z. B. Ali Sami",
+        "classLabel": "Klasse",
+        "allClasses": "Alle Klassen",
+        "teacherLabel": "Lehrkraft",
+        "allTeachers": "Alle Lehrkräfte",
+        "feeStatusLabel": "Beitragsstatus",
+        "allStudents": "Alle Schüler",
+        "onlyOutstanding": "Nur offene Beiträge / Teilzahlungen"
+      },
+      "table": {
+        "student": "Schüler",
+        "guardian": "Erziehungsberechtigter",
+        "class": "Klasse",
+        "educationProgram": "Bildungsprogramm",
+        "monthlyFee": "Monatsbeitrag",
+        "currentMonthFeeStatus": "Beitragsstatus dieses Monats",
+        "registrationStatus": "Anmeldestatus",
+        "paidAmount": "Bezahlt: {amount}",
+        "outstandingAmount": "Offen: {amount}"
+      },
+      "fallbacks": {
+        "classUnassigned": "Keiner Klasse zugeordnet",
+        "programMissing": "Keine Angabe zum Bildungsprogramm",
+        "guardianMissing": "Keine Angabe zum Erziehungsberechtigten"
+      },
+      "empty": {
+        "title": "Keine Schüler gefunden",
+        "filteredDescription": "Für die ausgewählten Filter wurden keine aktiven Schüler gefunden. Setze die Filter zurück, um wieder alle Schüler anzuzeigen.",
+        "defaultDescription": "Es sind noch keine aktiven Schüler registriert. Lege den ersten Schüler an, um zu beginnen."
+      }
+    },
+    "detail": {
+      "header": {
+        "eyebrow": "SCHÜLERPROFIL",
+        "description": "Schüler-, Erziehungsberechtigten-, Bildungs-, Beitrags- und Zahlungsdaten in einem Profil verwalten."
+      },
+      "toast": {
+        "studentCreated": {
+          "title": "Der Schüler wurde erfolgreich angelegt.",
+          "description": "Schüler-, Erziehungsberechtigten-, Bildungs- und Klassendaten wurden erfolgreich gespeichert."
+        },
+        "studentUpdated": {
+          "title": "Die Schülerdaten wurden erfolgreich aktualisiert.",
+          "description": "Schüler-, Erziehungsberechtigten-, Klassen- und Beitragsdaten wurden im Profil aktualisiert."
+        },
+        "educationUpdated": {
+          "title": "Klassen- und Bildungsanmeldung wurden aktualisiert.",
+          "description": "Aktive Klasse, Bildungsprogramm und Beitrag wurden im Schülerprofil aktualisiert."
+        },
+        "studentDeactivated": {
+          "title": "Der Schüler wurde deaktiviert.",
+          "description": "Der Schüler wurde aus der aktiven Liste entfernt; alle bisherigen Daten bleiben erhalten."
+        },
+        "studentArchived": {
+          "title": "Der Schüler wurde archiviert.",
+          "description": "Die bisherigen Daten des Schülers bleiben weiterhin erhalten."
+        },
+        "studentRestored": {
+          "title": "Der Schüler wurde reaktiviert.",
+          "description": "Der Schüler wurde wieder in die Liste der aktiven Schüler aufgenommen."
+        },
+        "paymentCreated": {
+          "title": "Die Zahlung wurde erfolgreich erfasst.",
+          "description": "Die Zahlung wurde dem Schülerkonto zugeordnet und ein Beleg wurde erstellt."
+        },
+        "paymentCancelled": {
+          "title": "Die Zahlung wurde erfolgreich storniert.",
+          "description": "Die Zahlung wurde ohne Löschung storniert und aus den Finanzsummen herausgerechnet."
+        }
+      },
+      "relatedDataError": {
+        "title": "Einige Profildaten konnten nicht angezeigt werden.",
+        "description": "Beim Laden der Bildungs-, Erziehungsberechtigten- oder Zahlungsdaten ist ein Fehler aufgetreten. Prüfe die Meldung im Terminal."
+      },
+      "summary": {
+        "studentStatus": {
+          "title": "SCHÜLERSTATUS",
+          "activeDescription": "In der Liste der aktiven Schüler",
+          "inactiveDescription": "Bisherige Daten bleiben erhalten"
+        },
+        "educationStatus": {
+          "title": "BILDUNGSSTATUS",
+          "activeValue": "Aktive Anmeldung vorhanden",
+          "inactiveValue": "Keine Anmeldung",
+          "noEnrollmentDescription": "Keine aktive Bildungsanmeldung vorhanden"
+        },
+        "validCollection": {
+          "title": "GÜLTIGE EINNAHMEN",
+          "description": "{validCount} gültige, {cancelledCount} stornierte Zahlungen"
+        }
+      },
+      "inactiveBanner": {
+        "eyebrow": "INAKTIVER SCHÜLER",
+        "title": "Dieser Schüler wurde aus der aktiven Liste entfernt.",
+        "description": "Bisherige Bildungs-, Beitrags- und Zahlungsdaten bleiben erhalten.",
+        "badge": "Archiviertes Profil",
+        "inactiveDate": "Austrittsdatum",
+        "reason": "Grund"
+      },
+      "feeStatus": {
+        "noEnrollment": "Keine Bildungsanmeldung"
+      },
+      "feeSection": {
+        "eyebrow": "BEITRAGSSTATUS DIESES MONATS",
+        "title": "Beitrag für {month}",
+        "description": "Aktueller Bildungsbeitrag des Schülers und gültige Zahlungen für diesen Monat.",
+        "empty": {
+          "title": "Keine aktive Bildungsanmeldung",
+          "description": "Der Beitragsstatus kann nicht berechnet werden, weil für diesen Schüler keine aktive Bildungsanmeldung vorhanden ist."
+        }
+      },
+      "feeCards": {
+        "monthlyFee": {
+          "title": "MONATSBEITRAG",
+          "description": "Monatsbeitrag der aktiven Bildungsanmeldung",
+          "noEnrollment": "Keine aktive Bildungsanmeldung"
+        },
+        "paidThisMonth": {
+          "title": "DIESEN MONAT BEZAHLT",
+          "description": "Gültige Zahlungen für {month}"
+        },
+        "outstanding": {
+          "title": "OFFENER BETRAG",
+          "description": "Verbleibender Beitrag für diesen Monat",
+          "unavailable": "Beitrag konnte nicht berechnet werden"
+        }
+      },
+      "studentInfo": {
+        "eyebrow": "SCHÜLERDATEN",
+        "title": "Grunddaten",
+        "fullName": "Vor- und Nachname",
+        "birthDate": "Geburtsdatum",
+        "registrationDate": "Anmeldedatum"
+      },
+      "guardianInfo": {
+        "eyebrow": "ERZIEHUNGSBERECHTIGTE",
+        "title": "Primärer Erziehungsberechtigter",
+        "fullName": "Name",
+        "phone": "Telefon",
+        "email": "E-Mail",
+        "empty": {
+          "title": "Keine Daten zum Erziehungsberechtigten",
+          "description": "Für diesen Schüler wurde kein primärer Erziehungsberechtigter hinterlegt."
+        }
+      },
+      "educationInfo": {
+        "eyebrow": "BILDUNG UND BEITRAG",
+        "title": "Aktive Bildungsanmeldung",
+        "program": "Programm",
+        "programMissing": "Keine Programminformation",
+        "monthlyFee": "Monatlicher Bildungsbeitrag",
+        "startDate": "Beginndatum",
+        "empty": {
+          "title": "Keine aktive Bildungsanmeldung",
+          "description": "Für diesen Schüler wurde keine aktive Klassen- und Bildungsanmeldung gefunden."
+        }
+      },
+      "notes": {
+        "eyebrow": "NOTIZEN",
+        "title": "Zusätzliche Informationen",
+        "empty": {
+          "title": "Keine zusätzlichen Notizen",
+          "description": "Für dieses Schülerprofil wurden noch keine zusätzlichen Notizen hinterlegt."
+        }
+      },
+      "payments": {
+        "eyebrow": "ZAHLUNGSVERLAUF",
+        "title": "Erfasste Zahlungen",
+        "description": "Alle gültigen und stornierten Zahlungen dieses Schülers.",
+        "inactiveBlocked": "Für inaktive Schüler können keine Zahlungen erfasst werden",
+        "paymentDate": "Zahlungsdatum",
+        "feeMonth": "Beitragsmonat",
+        "cancellationReason": "STORNIERUNGSGRUND",
+        "table": {
+          "date": "Datum",
+          "type": "Art",
+          "method": "Zahlungsart",
+          "feeMonth": "Beitragsmonat",
+          "amount": "Betrag",
+          "receiptNumber": "Belegnummer",
+          "status": "Status"
+        },
+        "empty": {
+          "title": "Keine Zahlung gefunden",
+          "description": "Für diesen Schüler wurden noch keine Zahlungen erfasst."
+        }
+      },
+      "paymentTypes": {
+        "courseFee": "Bildungsbeitrag",
+        "membershipFee": "Mitgliedsbeitrag",
+        "donation": "Spende",
+        "other": "Sonstige Einnahme"
+      },
+      "paymentMethods": {
+        "cash": "Bar",
+        "bank": "Manuelle Bankbuchung"
+      },
+      "relationships": {
+        "mother": "Mutter",
+        "father": "Vater",
+        "parent": "Elternteil",
+        "guardian": "Gesetzlicher Vormund",
+        "other": "Sonstiges"
+      }
+    },
+    "new": {
+      "header": {
+        "backToList": "Zur Schülerliste",
+        "eyebrow": "ANMELDEVERWALTUNG",
+        "title": "Neuen Schüler anmelden",
+        "description": "Schüler-, Erziehungsberechtigten-, Schul- und KUBIFO-Klassendaten können in einem Formular erfasst werden. Der Schüler wird automatisch für das Wochenend-Bildungsprogramm mit Koranunterricht und religiöser Grundbildung angemeldet."
+      },
+      "errors": {
+        "registrationTitle": "Die Anmeldung konnte nicht erstellt werden.",
+        "classes": "Die Klassen konnten nicht aus der Datenbank geladen werden. Bitte prüfe die Supabase-Verbindung."
+      },
+      "studentSection": {
+        "eyebrow": "01 · SCHÜLERDATEN",
+        "title": "Persönliche Angaben und Schuldaten"
+      },
+      "guardianSection": {
+        "eyebrow": "02 · DATEN DER ERZIEHUNGSBERECHTIGTEN",
+        "title": "Kontakt- und Adressdaten"
+      },
+      "educationSection": {
+        "eyebrow": "03 · BILDUNGS- UND KLASSENDATEN",
+        "title": "KUBIFO Wochenend-Bildungsprogramm",
+        "description": "Der Schüler wird für das dreistündige Programm mit Koranunterricht und religiöser Grundbildung angemeldet. Eine automatische Einteilung nach Alter erfolgt nicht; die passende KUBIFO-Klasse muss manuell ausgewählt werden.",
+        "noClasses": "Es ist noch keine aktive Klasse vorhanden. Vor der Schüleranmeldung muss zunächst eine Klasse angelegt werden."
+      },
+      "consentSection": {
+        "eyebrow": "04 · EINWILLIGUNG UND NOTIZEN",
+        "title": "Datenschutz und interne Hinweise",
+        "consentTitle": "Ich bestätige die Datenschutzhinweise.",
+        "consentDescription": "Die Daten des Schülers und der Erziehungsberechtigten werden ausschließlich für Vereinsaktivitäten, das Bildungsprogramm, die Kommunikation und die Anmeldung verarbeitet. Das druckbare Formular enthält Felder für SEPA/Lastschrift; IBAN und BIC werden in dieser Anwendung nicht gespeichert."
+      },
+      "fields": {
+        "studentFirstName": {
+          "label": "Vorname",
+          "placeholder": "z. B. Ali Sami"
+        },
+        "studentLastName": {
+          "label": "Nachname",
+          "placeholder": "z. B. Yılmaz"
+        },
+        "birthDate": {
+          "label": "Geburtsdatum"
+        },
+        "schoolName": {
+          "label": "Schule",
+          "placeholder": "z. B. Gesamtschule Hennef"
+        },
+        "schoolGrade": {
+          "label": "Schulklasse",
+          "placeholder": "z. B. 2. Klasse"
+        },
+        "registrationDate": {
+          "label": "Anmeldedatum"
+        },
+        "guardianFirstName": {
+          "label": "Vorname der erziehungsberechtigten Person",
+          "placeholder": "z. B. Mehmet"
+        },
+        "guardianLastName": {
+          "label": "Nachname der erziehungsberechtigten Person",
+          "placeholder": "z. B. Yılmaz"
+        },
+        "guardianStreetAddress": {
+          "label": "Anschrift",
+          "placeholder": "z. B. Musterstraße 12"
+        },
+        "guardianPostalCode": {
+          "label": "Postleitzahl",
+          "placeholder": "z. B. 53721"
+        },
+        "guardianCity": {
+          "label": "Ort",
+          "placeholder": "z. B. Siegburg"
+        },
+        "guardianPhone": {
+          "label": "Telefonnummer",
+          "placeholder": "z. B. 0151 12345678"
+        },
+        "guardianEmail": {
+          "label": "E-Mail",
+          "placeholder": "beispiel@email.de"
+        },
+        "classId": {
+          "label": "KUBIFO-Klasse",
+          "placeholder": "Klasse auswählen"
+        },
+        "studentNotes": {
+          "label": "Interne Notiz",
+          "placeholder": "z. B. besonderer Hinweis, Klassennotiz oder Anmerkung zur Anmeldung"
+        }
+      },
+      "fees": {
+        "monthly": {
+          "title": "MONATLICHER BILDUNGSBEITRAG",
+          "description": "Regulärer Bildungsbeitrag, der monatlich zu zahlen ist."
+        },
+        "registration": {
+          "title": "EINMALIGE ANMELDEGEBÜHR",
+          "description": "Wird bei der ersten Anmeldung eines neuen Schülers einmalig erhoben."
+        },
+        "material": {
+          "title": "MATERIALGEBÜHR",
+          "description": "Wird bei der ersten Anmeldung eines neuen Schülers einmalig erhoben."
+        },
+        "total": {
+          "title": "Gesamtbetrag bei der Erstanmeldung: {amount}",
+          "description": "Der Gesamtbetrag besteht aus {monthly} erstem monatlichen Bildungsbeitrag, {registration} einmaliger Anmeldegebühr und {material} einmaliger Materialgebühr. Die tatsächliche Zahlung wird anschließend separat im Zahlungsbereich erfasst."
+        }
+      },
+      "form": {
+        "pending": "Schüleranmeldung wird erstellt...",
+        "submit": "Anmeldung erstellen"
+      },
+      "weekdays": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      }
+    }
+  }
+}
