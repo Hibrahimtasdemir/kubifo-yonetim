@@ -6,6 +6,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import StatusPill from "@/components/ui/StatusPill";
 
 type StudentRow = {
   id: string;
@@ -61,6 +62,8 @@ type ClassTeacherAssignment = {
   is_active: boolean;
 };
 
+type FeeStatus = "paid" | "partial" | "unpaid";
+
 type StudentsPageProps = {
   searchParams: Promise<{
     success?: string;
@@ -95,19 +98,19 @@ function formatMonthLabel(dateValue: string) {
   }).format(new Date(Number(year), Number(month) - 1, 1));
 }
 
-function feeStatusStyle(status: "paid" | "partial" | "unpaid") {
+function feeStatusTone(status: FeeStatus) {
   if (status === "paid") {
-    return "bg-green-100 text-green-700";
+    return "success" as const;
   }
 
   if (status === "partial") {
-    return "bg-amber-100 text-amber-700";
+    return "warning" as const;
   }
 
-  return "bg-red-100 text-red-700";
+  return "danger" as const;
 }
 
-function feeStatusLabel(status: "paid" | "partial" | "unpaid") {
+function feeStatusLabel(status: FeeStatus) {
   if (status === "paid") {
     return "Ödendi";
   }
@@ -118,6 +121,17 @@ function feeStatusLabel(status: "paid" | "partial" | "unpaid") {
 
   return "Açık";
 }
+
+function studentStatusTone(isActive: boolean) {
+  return isActive
+    ? ("success" as const)
+    : ("neutral" as const);
+}
+
+function studentStatusLabel(isActive: boolean) {
+  return isActive ? "Aktif" : "Pasif";
+}
+
 function getStudentListSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "1": "Öğrenci kaydı başarıyla oluşturuldu.",
@@ -126,8 +140,9 @@ function getStudentListSuccessMessage(success?: string) {
     "student-archived": "Öğrenci arşive alındı.",
   };
 
-  return success ? messages[success] : null;
+  return success ? messages[success] ?? null : null;
 }
+
 export default async function StudentsPage({
   searchParams,
 }: StudentsPageProps) {
@@ -135,8 +150,11 @@ export default async function StudentsPage({
 
   const { success, classId, teacherId, onlyOutstanding, q } =
     await searchParams;
+
   const successMessage = getStudentListSuccessMessage(success);
-  const searchQuery = q?.trim().toLocaleLowerCase("tr-TR") ?? "";
+  const searchQuery =
+    q?.trim().toLocaleLowerCase("tr-TR") ?? "";
+
   const selectedClassId = classId ?? "";
   const selectedTeacherId = teacherId ?? "";
   const showOnlyOutstanding = onlyOutstanding === "1";
@@ -166,14 +184,18 @@ export default async function StudentsPage({
 
     supabaseAdmin
       .from("payments")
-      .select("student_id, payment_type, status, amount, for_month")
+      .select(
+        "student_id, payment_type, status, amount, for_month"
+      )
       .eq("payment_type", "course_fee")
       .eq("status", "posted")
       .eq("for_month", currentMonth),
 
     supabaseAdmin
       .from("student_guardians")
-      .select("student_id, is_primary, guardians(first_name, last_name)")
+      .select(
+        "student_id, is_primary, guardians(first_name, last_name)"
+      )
       .eq("is_primary", true),
 
     supabaseAdmin
@@ -190,7 +212,9 @@ export default async function StudentsPage({
 
     supabaseAdmin
       .from("class_teacher_assignments")
-      .select("class_id, teacher_id, assignment_role, is_active")
+      .select(
+        "class_id, teacher_id, assignment_role, is_active"
+      )
       .eq("is_active", true),
   ]);
 
@@ -215,19 +239,23 @@ export default async function StudentsPage({
     });
   }
 
-  const studentRows = (studentsResponse.data ?? []) as StudentRow[];
+  const studentRows =
+    (studentsResponse.data ?? []) as StudentRow[];
 
   const enrollmentRows =
     (enrollmentsResponse.data ?? []) as unknown as EnrollmentRow[];
 
-  const paymentRows = (paymentsResponse.data ?? []) as PaymentRow[];
+  const paymentRows =
+    (paymentsResponse.data ?? []) as PaymentRow[];
 
   const guardianRows =
     (guardiansResponse.data ?? []) as unknown as GuardianLinkRow[];
 
-  const classes = (classesResponse.data ?? []) as ClassRoom[];
+  const classes =
+    (classesResponse.data ?? []) as ClassRoom[];
 
-  const teachers = (teachersResponse.data ?? []) as Teacher[];
+  const teachers =
+    (teachersResponse.data ?? []) as Teacher[];
 
   const assignments =
     (assignmentsResponse.data ?? []) as ClassTeacherAssignment[];
@@ -240,7 +268,10 @@ export default async function StudentsPage({
   );
 
   const guardianByStudentId = new Map(
-    guardianRows.map((guardian) => [guardian.student_id, guardian])
+    guardianRows.map((guardian) => [
+      guardian.student_id,
+      guardian,
+    ])
   );
 
   const paymentAmountByStudentId = new Map<string, number>();
@@ -261,7 +292,10 @@ export default async function StudentsPage({
 
   const classIdsForSelectedTeacher = new Set(
     assignments
-      .filter((assignment) => assignment.teacher_id === selectedTeacherId)
+      .filter(
+        (assignment) =>
+          assignment.teacher_id === selectedTeacherId
+      )
       .map((assignment) => assignment.class_id)
   );
 
@@ -270,10 +304,15 @@ export default async function StudentsPage({
     const guardian = guardianByStudentId.get(student.id);
 
     const monthlyFee = enrollment?.monthly_fee ?? 0;
-    const paidAmount = paymentAmountByStudentId.get(student.id) ?? 0;
-    const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
+    const paidAmount =
+      paymentAmountByStudentId.get(student.id) ?? 0;
 
-    let feeStatus: "paid" | "partial" | "unpaid" = "unpaid";
+    const outstandingAmount = Math.max(
+      monthlyFee - paidAmount,
+      0
+    );
+
+    let feeStatus: FeeStatus = "unpaid";
 
     if (paidAmount >= monthlyFee && monthlyFee > 0) {
       feeStatus = "paid";
@@ -284,8 +323,11 @@ export default async function StudentsPage({
     return {
       ...student,
       classId: enrollment?.class_id ?? "",
-      className: enrollment?.classes?.name ?? "Sınıf atanmamış",
-      courseName: enrollment?.courses?.name ?? "Kurs bilgisi yok",
+      className:
+        enrollment?.classes?.name ?? "Sınıf atanmamış",
+      programName:
+        enrollment?.courses?.name ??
+        "Eğitim programı bilgisi yok",
       monthlyFee,
       paidAmount,
       outstandingAmount,
@@ -296,9 +338,10 @@ export default async function StudentsPage({
     };
   });
 
-    const filteredStudents = students.filter((student) => {
+  const filteredStudents = students.filter((student) => {
     const matchesClass =
-      !selectedClassId || student.classId === selectedClassId;
+      !selectedClassId ||
+      student.classId === selectedClassId;
 
     const matchesTeacher =
       !selectedTeacherId ||
@@ -306,19 +349,22 @@ export default async function StudentsPage({
         classIdsForSelectedTeacher.has(student.classId));
 
     const matchesOutstanding =
-      !showOnlyOutstanding || student.outstandingAmount > 0;
+      !showOnlyOutstanding ||
+      student.outstandingAmount > 0;
 
     const searchableText = [
       student.first_name,
       student.last_name,
       student.guardianName,
       student.className,
+      student.programName,
     ]
       .join(" ")
       .toLocaleLowerCase("tr-TR");
 
     const matchesSearch =
-      !searchQuery || searchableText.includes(searchQuery);
+      !searchQuery ||
+      searchableText.includes(searchQuery);
 
     return (
       matchesClass &&
@@ -339,10 +385,12 @@ export default async function StudentsPage({
     (student) => student.outstandingAmount > 0
   );
 
-  const totalOutstandingAmount = studentsWithOutstanding.reduce(
-    (total, student) => total + student.outstandingAmount,
-    0
-  );
+  const totalOutstandingAmount =
+    studentsWithOutstanding.reduce(
+      (total, student) =>
+        total + student.outstandingAmount,
+      0
+    );
 
   const studentsWithoutClassCount = students.filter(
     (student) => !student.classId
@@ -366,35 +414,42 @@ export default async function StudentsPage({
     {
       title: "AÇIK AİDAT",
       value: formatEuro(totalOutstandingAmount),
-      description: `${formatMonthLabel(currentMonth)} dönemi açık tutar`,
+      description: `${formatMonthLabel(
+        currentMonth
+      )} dönemi açık tutar`,
       tone: "red",
     },
     {
       title: "SINIFSIZ ÖĞRENCİ",
       value: studentsWithoutClassCount.toString(),
-      description: "Aktif olup sınıfa bağlanmamış öğrenciler",
-      tone: studentsWithoutClassCount > 0 ? "amber" : "emerald",
+      description:
+        "Aktif olup sınıfa bağlanmamış öğrenciler",
+      tone:
+        studentsWithoutClassCount > 0
+          ? "amber"
+          : "emerald",
     },
   ] as const;
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
-       <PageHeader
-  eyebrow="ÖĞRENCİ YÖNETİMİ"
-  title="Öğrenciler"
-  description={`Sınıf, öğretmen, kurs ve ${formatMonthLabel(
-    currentMonth
-  )} aidat durumuna göre öğrenci takibi.`}
-  actions={
-    <Link
-      href="/ogrenciler/yeni"
-      className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700"
-    >
-      + Yeni Öğrenci Ekle
-    </Link>
-  }
-/>
+        <PageHeader
+          eyebrow="ÖĞRENCİ YÖNETİMİ"
+          title="Öğrenciler"
+          description={`Sınıf, öğretmen, eğitim programı ve ${formatMonthLabel(
+            currentMonth
+          )} aidat durumuna göre öğrenci takibi.`}
+          actions={
+            <Link
+              href="/ogrenciler/yeni"
+              className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700"
+            >
+              + Yeni Öğrenci Ekle
+            </Link>
+          }
+        />
+
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {studentSummaryCards.map((card) => (
             <StatCard
@@ -407,17 +462,18 @@ export default async function StudentsPage({
           ))}
         </section>
 
-       {successMessage && (
-  <ToastNotification
-    type="success"
-    title={successMessage}
-    description={
-      success === "1" || success === "student-created"
-        ? "Öğrenci, veli, kurs ve sınıf kaydı veritabanına eklendi."
-        : undefined
-    }
-  />
-)}
+        {successMessage && (
+          <ToastNotification
+            type="success"
+            title={successMessage}
+            description={
+              success === "1" ||
+              success === "student-created"
+                ? "Öğrenci, veli, eğitim programı ve sınıf kaydı veritabanına eklendi."
+                : undefined
+            }
+          />
+        )}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
@@ -431,136 +487,171 @@ export default async function StudentsPage({
           </div>
         )}
 
-     <SectionCard
-  eyebrow="ÖĞRENCİ LİSTESİ"
-  title="Kayıtlı Öğrenciler"
-  description={
-    hasActiveFilter
-      ? `Filtreye uygun ${filteredStudents.length} aktif öğrenci gösteriliyor.`
-      : `Toplam ${filteredStudents.length} aktif öğrenci gösteriliyor.`
-  }
->
- <form
-  action="/ogrenciler"
-  className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
->
-  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(145px,0.75fr)_minmax(165px,0.85fr)_minmax(190px,0.95fr)_auto_auto] xl:items-end">
-    <div className="min-w-0">
-      <label
-        htmlFor="q"
-        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
-      >
-        Öğrenci veya veli ara
-      </label>
+        <SectionCard
+          eyebrow="ÖĞRENCİ LİSTESİ"
+          title="Kayıtlı Öğrenciler"
+          description={
+            hasActiveFilter
+              ? `Filtreye uygun ${filteredStudents.length} aktif öğrenci gösteriliyor.`
+              : `Toplam ${filteredStudents.length} aktif öğrenci gösteriliyor.`
+          }
+        >
+          <form
+            action="/ogrenciler"
+            className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
+          >
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(145px,0.75fr)_minmax(165px,0.85fr)_minmax(190px,0.95fr)_auto_auto] xl:items-end">
+              <div className="min-w-0">
+                <label
+                  htmlFor="q"
+                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                >
+                  Öğrenci veya veli ara
+                </label>
 
-      <input
-        id="q"
-        name="q"
-        type="search"
-        defaultValue={q ?? ""}
-        placeholder="Örn. Ali Sami"
-        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-      />
-    </div>
+                <input
+                  id="q"
+                  name="q"
+                  type="search"
+                  defaultValue={q ?? ""}
+                  placeholder="Örn. Ali Sami"
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+              </div>
 
-    <div className="min-w-0">
-      <label
-        htmlFor="classId"
-        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
-      >
-        Sınıf
-      </label>
+              <div className="min-w-0">
+                <label
+                  htmlFor="classId"
+                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                >
+                  Sınıf
+                </label>
 
-      <select
-        id="classId"
-        name="classId"
-        defaultValue={selectedClassId}
-        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-      >
-        <option value="">Tüm sınıflar</option>
+                <select
+                  id="classId"
+                  name="classId"
+                  defaultValue={selectedClassId}
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="">Tüm sınıflar</option>
 
-        {classes.map((classRoom) => (
-          <option key={classRoom.id} value={classRoom.id}>
-            {classRoom.name}
-          </option>
-        ))}
-      </select>
-    </div>
+                  {classes.map((classRoom) => (
+                    <option
+                      key={classRoom.id}
+                      value={classRoom.id}
+                    >
+                      {classRoom.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-    <div className="min-w-0">
-      <label
-        htmlFor="teacherId"
-        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
-      >
-        Öğretmen
-      </label>
+              <div className="min-w-0">
+                <label
+                  htmlFor="teacherId"
+                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                >
+                  Öğretmen
+                </label>
 
-      <select
-        id="teacherId"
-        name="teacherId"
-        defaultValue={selectedTeacherId}
-        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-      >
-        <option value="">Tüm öğretmenler</option>
+                <select
+                  id="teacherId"
+                  name="teacherId"
+                  defaultValue={selectedTeacherId}
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="">
+                    Tüm öğretmenler
+                  </option>
 
-        {teachers.map((teacher) => (
-          <option key={teacher.id} value={teacher.id}>
-            {teacher.display_name}
-          </option>
-        ))}
-      </select>
-    </div>
+                  {teachers.map((teacher) => (
+                    <option
+                      key={teacher.id}
+                      value={teacher.id}
+                    >
+                      {teacher.display_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-    <div className="min-w-0">
-      <label
-        htmlFor="onlyOutstanding"
-        className="mb-2 block text-sm font-black tracking-wide text-slate-700"
-      >
-        Aidat durumu
-      </label>
+              <div className="min-w-0">
+                <label
+                  htmlFor="onlyOutstanding"
+                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                >
+                  Aidat durumu
+                </label>
 
-      <select
-        id="onlyOutstanding"
-        name="onlyOutstanding"
-        defaultValue={showOnlyOutstanding ? "1" : ""}
-        className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-      >
-        <option value="">Tüm öğrenciler</option>
-        <option value="1">Sadece açık / kısmi aidatlar</option>
-      </select>
-    </div>
+                <select
+                  id="onlyOutstanding"
+                  name="onlyOutstanding"
+                  defaultValue={
+                    showOnlyOutstanding ? "1" : ""
+                  }
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="">
+                    Tüm öğrenciler
+                  </option>
 
-    <button
-      type="submit"
-      className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
-    >
-      Filtrele
-    </button>
+                  <option value="1">
+                    Sadece açık / kısmi aidatlar
+                  </option>
+                </select>
+              </div>
 
-    <Link
-      href="/ogrenciler"
-      className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-    >
-      Temizle
-    </Link>
-  </div>
-</form>
-          
+              <button
+                type="submit"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
+              >
+                Filtrele
+              </button>
+
+              <Link
+                href="/ogrenciler"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+              >
+                Temizle
+              </Link>
+            </div>
+          </form>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1200px] border-collapse text-left">
+            <table className="w-full min-w-[1250px] border-collapse text-left">
               <thead>
                 <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="pb-3 font-semibold">Öğrenci</th>
-                  <th className="pb-3 font-semibold">Veli</th>
-                  <th className="pb-3 font-semibold">Sınıf</th>
-                  <th className="pb-3 font-semibold">Kurs</th>
-                  <th className="pb-3 font-semibold">Aylık Aidat</th>
+                  <th className="pb-3 font-semibold">
+                    Öğrenci
+                  </th>
+
+                  <th className="pb-3 font-semibold">
+                    Veli
+                  </th>
+
+                  <th className="pb-3 font-semibold">
+                    Sınıf
+                  </th>
+
+                  <th className="pb-3 font-semibold">
+                    Eğitim Programı
+                  </th>
+
+                  <th className="pb-3 font-semibold">
+                    Aylık Aidat
+                  </th>
+
                   <th className="pb-3 font-semibold">
                     Bu Ay Aidat Durumu
                   </th>
-                  <th className="pb-3 font-semibold">Kayıt Durumu</th>
-                  <th className="pb-3 font-semibold">İşlem</th>
+
+                  <th className="pb-3 font-semibold">
+                    Kayıt Durumu
+                  </th>
+
+                  <th className="pb-3 font-semibold">
+                    İşlem
+                  </th>
                 </tr>
               </thead>
 
@@ -572,32 +663,33 @@ export default async function StudentsPage({
                       className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                     >
                       <td className="py-4 font-semibold">
-  <Link
-    href={`/ogrenciler/${student.id}`}
-    className="text-slate-900 transition hover:text-blue-600 hover:underline"
-  >
-    {student.first_name} {student.last_name}
-  </Link>
-</td>
+                        <Link
+                          href={`/ogrenciler/${student.id}`}
+                          className="text-slate-900 transition hover:text-blue-600 hover:underline"
+                        >
+                          {student.first_name}{" "}
+                          {student.last_name}
+                        </Link>
+                      </td>
 
                       <td className="py-4 text-slate-600">
                         {student.guardianName}
                       </td>
 
                       <td className="py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${
+                        <StatusPill
+                          tone={
                             student.classId
-                              ? "bg-violet-100 text-violet-700"
-                              : "bg-amber-100 text-amber-700"
-                          }`}
+                              ? "violet"
+                              : "warning"
+                          }
                         >
                           {student.className}
-                        </span>
+                        </StatusPill>
                       </td>
 
                       <td className="py-4 text-slate-600">
-                        {student.courseName}
+                        {student.programName}
                       </td>
 
                       <td className="py-4 font-bold">
@@ -605,29 +697,41 @@ export default async function StudentsPage({
                       </td>
 
                       <td className="py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${feeStatusStyle(
+                        <StatusPill
+                          tone={feeStatusTone(
                             student.feeStatus
-                          )}`}
+                          )}
                         >
-                          {feeStatusLabel(student.feeStatus)}
-                        </span>
+                          {feeStatusLabel(
+                            student.feeStatus
+                          )}
+                        </StatusPill>
 
                         <p className="mt-2 text-xs text-slate-500">
-                          Ödenen: {formatEuro(student.paidAmount)}
+                          Ödenen:{" "}
+                          {formatEuro(student.paidAmount)}
                         </p>
 
                         {student.outstandingAmount > 0 && (
                           <p className="mt-1 text-xs font-semibold text-red-600">
-                            Açık: {formatEuro(student.outstandingAmount)}
+                            Açık:{" "}
+                            {formatEuro(
+                              student.outstandingAmount
+                            )}
                           </p>
                         )}
                       </td>
 
                       <td className="py-4">
-                        <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
-                          Aktif
-                        </span>
+                        <StatusPill
+                          tone={studentStatusTone(
+                            student.is_active
+                          )}
+                        >
+                          {studentStatusLabel(
+                            student.is_active
+                          )}
+                        </StatusPill>
                       </td>
 
                       <td className="py-4">
@@ -642,39 +746,39 @@ export default async function StudentsPage({
                   ))
                 ) : (
                   <tr>
-  <td colSpan={8} className="py-8">
-    <EmptyState
-      title="Öğrenci bulunamadı"
-      description={
-        hasActiveFilter
-          ? "Seçili filtrelere uygun aktif öğrenci bulunamadı. Filtreleri temizleyerek tüm öğrencileri tekrar görüntüleyebilirsin."
-          : "Henüz aktif öğrenci kaydı bulunmuyor. İlk öğrenci kaydını oluşturarak başlayabilirsin."
-      }
-      action={
-        hasActiveFilter ? (
-          <Link
-            href="/ogrenciler"
-            className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
-          >
-            Filtreleri Temizle
-          </Link>
-        ) : (
-          <Link
-            href="/ogrenciler/yeni"
-            className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
-          >
-            + Yeni Öğrenci Ekle
-          </Link>
-        )
-      }
-    />
-  </td>
-</tr>
+                    <td colSpan={8} className="py-8">
+                      <EmptyState
+                        title="Öğrenci bulunamadı"
+                        description={
+                          hasActiveFilter
+                            ? "Seçili filtrelere uygun aktif öğrenci bulunamadı. Filtreleri temizleyerek tüm öğrencileri tekrar görüntüleyebilirsin."
+                            : "Henüz aktif öğrenci kaydı bulunmuyor. İlk öğrenci kaydını oluşturarak başlayabilirsin."
+                        }
+                        action={
+                          hasActiveFilter ? (
+                            <Link
+                              href="/ogrenciler"
+                              className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                            >
+                              Filtreleri Temizle
+                            </Link>
+                          ) : (
+                            <Link
+                              href="/ogrenciler/yeni"
+                              className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                            >
+                              + Yeni Öğrenci Ekle
+                            </Link>
+                          )
+                        }
+                      />
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>
           </div>
-                </SectionCard>
+        </SectionCard>
       </div>
     </main>
   );

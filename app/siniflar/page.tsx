@@ -7,6 +7,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import StatusPill from "@/components/ui/StatusPill";
 
 type StudentRow = {
   id: string;
@@ -53,6 +54,7 @@ type ClassSummary = {
   partialCount: number;
   unpaidCount: number;
 };
+
 type SummaryCardTone =
   | "slate"
   | "brand"
@@ -68,6 +70,7 @@ type SummaryCard = {
   description: string;
   tone: SummaryCardTone;
 };
+
 type ClassesPageProps = {
   searchParams: Promise<{
     success?: string;
@@ -102,7 +105,7 @@ function formatMonthLabel(dateValue: string) {
 }
 
 function formatTeacherList(teachers: string[]) {
-  return teachers.length > 0 ? teachers.join(", ") : "Henüz atanmamış";
+  return teachers.join(", ");
 }
 
 function createEmptyClassSummary(): ClassSummary {
@@ -116,32 +119,52 @@ function createEmptyClassSummary(): ClassSummary {
     unpaidCount: 0,
   };
 }
+
 function getClassSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "class-created": "Yeni sınıf başarıyla oluşturuldu.",
+    "class-updated": "Sınıf bilgileri başarıyla güncellendi.",
     "class-archived": "Sınıf başarıyla arşive alındı.",
+    "class-restored": "Sınıf yeniden aktif hâle getirildi.",
+    "class-deleted": "Sınıf kalıcı olarak silindi.",
   };
 
-  return success ? messages[success] : null;
+  return success ? messages[success] ?? null : null;
 }
 
 function getClassErrorMessage(error?: string) {
   const messages: Record<string, string> = {
     "class-not-found": "Sınıf bulunamadı.",
-    "class-create-failed": "Sınıf oluşturulamadı. Lütfen tekrar dene.",
+    "class-create-failed":
+      "Sınıf oluşturulamadı. Lütfen tekrar dene.",
+    "class-update-failed":
+      "Sınıf güncellenemedi. Lütfen tekrar dene.",
+    "class-archive-failed":
+      "Sınıf arşive alınamadı. Lütfen tekrar dene.",
   };
 
-  return error ? messages[error] ?? "İşlem sırasında bir hata oluştu." : null;
+  return error
+    ? messages[error] ?? "İşlem sırasında bir hata oluştu."
+    : null;
 }
-export default async function ClassesPage({ searchParams }: ClassesPageProps) {
-  const currentUser = await requireAnyRole("admin", "finance", "teacher");
+
+export default async function ClassesPage({
+  searchParams,
+}: ClassesPageProps) {
+  const currentUser = await requireAnyRole(
+    "admin",
+    "finance",
+    "teacher"
+  );
+
   const { success, error } = await searchParams;
-const successMessage = getClassSuccessMessage(success);
-const errorMessage = getClassErrorMessage(error);
+
+  const successMessage = getClassSuccessMessage(success);
+  const errorMessage = getClassErrorMessage(error);
 
   const isTeacher = currentUser.role === "teacher";
-const isAdmin = currentUser.role === "admin";
-const currentMonth = getCurrentMonthStart();
+  const isAdmin = currentUser.role === "admin";
+  const currentMonth = getCurrentMonthStart();
 
   let assignedClassIds: string[] = [];
 
@@ -261,14 +284,22 @@ const currentMonth = getCurrentMonthStart();
   }
 
   const students = (studentsResponse.data ?? []) as StudentRow[];
-  const enrollments = (enrollmentsResponse.data ?? []) as EnrollmentRow[];
+
+  const enrollments =
+    (enrollmentsResponse.data ?? []) as EnrollmentRow[];
+
   const payments = (paymentsResponse.data ?? []) as PaymentRow[];
+
   const classes = (classesResponse.data ?? []) as ClassRoom[];
+
   const teachers = (teachersResponse.data ?? []) as Teacher[];
+
   const assignments =
     (assignmentsResponse.data ?? []) as ClassTeacherAssignment[];
 
-  const activeStudentIds = new Set(students.map((student) => student.id));
+  const activeStudentIds = new Set(
+    students.map((student) => student.id)
+  );
 
   const paymentAmountByStudentId = new Map<string, number>();
 
@@ -289,22 +320,33 @@ const currentMonth = getCurrentMonthStart();
   const summaryByClassId = new Map<string, ClassSummary>();
 
   classes.forEach((classRoom) => {
-    summaryByClassId.set(classRoom.id, createEmptyClassSummary());
+    summaryByClassId.set(
+      classRoom.id,
+      createEmptyClassSummary()
+    );
   });
 
   enrollments.forEach((enrollment) => {
-    if (!enrollment.class_id || !activeStudentIds.has(enrollment.student_id)) {
+    if (
+      !enrollment.class_id ||
+      !activeStudentIds.has(enrollment.student_id)
+    ) {
       return;
     }
 
     const summary =
-      summaryByClassId.get(enrollment.class_id) ?? createEmptyClassSummary();
+      summaryByClassId.get(enrollment.class_id) ??
+      createEmptyClassSummary();
 
     const monthlyFee = Number(enrollment.monthly_fee);
+
     const paidAmount =
       paymentAmountByStudentId.get(enrollment.student_id) ?? 0;
 
-    const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
+    const outstandingAmount = Math.max(
+      monthlyFee - paidAmount,
+      0
+    );
 
     summary.studentCount += 1;
     summary.expectedAmount += monthlyFee;
@@ -325,7 +367,10 @@ const currentMonth = getCurrentMonthStart();
   });
 
   const teacherById = new Map(
-    teachers.map((teacher) => [teacher.id, teacher.display_name])
+    teachers.map((teacher) => [
+      teacher.id,
+      teacher.display_name,
+    ])
   );
 
   const teacherInfoByClassId = new Map<
@@ -337,194 +382,226 @@ const currentMonth = getCurrentMonthStart();
   >();
 
   assignments.forEach((assignment) => {
-    const teacherName = teacherById.get(assignment.teacher_id);
+    const teacherName = teacherById.get(
+      assignment.teacher_id
+    );
 
     if (!teacherName) {
       return;
     }
 
-    const currentInfo = teacherInfoByClassId.get(assignment.class_id) ?? {
-      responsibleTeachers: [],
-      quranTeachers: [],
-    };
+    const currentInfo =
+      teacherInfoByClassId.get(assignment.class_id) ?? {
+        responsibleTeachers: [],
+        quranTeachers: [],
+      };
 
-    if (assignment.assignment_role === "responsible_tdb") {
+    if (
+      assignment.assignment_role === "responsible_tdb"
+    ) {
       currentInfo.responsibleTeachers.push(teacherName);
     }
 
-    if (assignment.assignment_role === "quran_teacher") {
+    if (
+      assignment.assignment_role === "quran_teacher"
+    ) {
       currentInfo.quranTeachers.push(teacherName);
     }
 
-    teacherInfoByClassId.set(assignment.class_id, currentInfo);
+    teacherInfoByClassId.set(
+      assignment.class_id,
+      currentInfo
+    );
   });
 
-  const totalStudents = Array.from(summaryByClassId.values()).reduce(
+  const totalStudents = Array.from(
+    summaryByClassId.values()
+  ).reduce(
     (total, summary) => total + summary.studentCount,
     0
   );
 
-  const totalExpectedAmount = Array.from(summaryByClassId.values()).reduce(
+  const totalExpectedAmount = Array.from(
+    summaryByClassId.values()
+  ).reduce(
     (total, summary) => total + summary.expectedAmount,
     0
   );
 
-  const totalOutstandingAmount = Array.from(summaryByClassId.values()).reduce(
+  const totalOutstandingAmount = Array.from(
+    summaryByClassId.values()
+  ).reduce(
     (total, summary) => total + summary.outstandingAmount,
     0
   );
-    const classSummaryCards: SummaryCard[] = [
-  {
-    title: isTeacher ? "GÖREVLİ SINIF" : "AKTİF SINIF",
-    value: classes.length.toString(),
-    description: isTeacher
-      ? "Size atanmış aktif sınıflar"
-      : "Cumartesi programındaki sınıflar",
-    tone: "brand",
-  },
-  {
-    title: "TOPLAM ÖĞRENCİ",
-    value: totalStudents.toString(),
-    description: isTeacher
-      ? "Görevli olduğunuz sınıflardaki öğrenciler"
-      : "Sınıfa atanmış aktif öğrenciler",
-    tone: "blue",
-  },
-];
 
-if (!isTeacher) {
-  classSummaryCards.push(
+  const classSummaryCards: SummaryCard[] = [
     {
-      title: "BU AY BEKLENEN AİDAT",
-      value: formatEuro(totalExpectedAmount),
-      description: `${formatMonthLabel(currentMonth)} toplamı`,
-      tone: "emerald",
+      title: isTeacher ? "GÖREVLİ SINIF" : "AKTİF SINIF",
+      value: classes.length.toString(),
+      description: isTeacher
+        ? "Size atanmış aktif sınıflar"
+        : "Cumartesi programındaki sınıflar",
+      tone: "brand",
     },
     {
-      title: "BU AY AÇIK AİDAT",
-      value: formatEuro(totalOutstandingAmount),
-      description: "Kısmi ve hiç ödenmeyen aidatlar",
-      tone: totalOutstandingAmount > 0 ? "red" : "emerald",
-    }
-  );
-}
+      title: "TOPLAM ÖĞRENCİ",
+      value: totalStudents.toString(),
+      description: isTeacher
+        ? "Görevli olduğunuz sınıflardaki öğrenciler"
+        : "Sınıfa atanmış aktif öğrenciler",
+      tone: "blue",
+    },
+  ];
+
+  if (!isTeacher) {
+    classSummaryCards.push(
+      {
+        title: "BU AY BEKLENEN AİDAT",
+        value: formatEuro(totalExpectedAmount),
+        description: `${formatMonthLabel(currentMonth)} toplamı`,
+        tone: "emerald",
+      },
+      {
+        title: "BU AY AÇIK AİDAT",
+        value: formatEuro(totalOutstandingAmount),
+        description: "Kısmi ve hiç ödenmeyen aidatlar",
+        tone:
+          totalOutstandingAmount > 0 ? "red" : "emerald",
+      }
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-     <div className="mx-auto max-w-[1500px]">
-       <PageHeader
-  eyebrow="SINIF YÖNETİMİ"
-  title={isTeacher ? "Sınıflarım" : "Sınıflar"}
-  description={
-    isTeacher
-      ? "Yalnızca görevli olduğun sınıfları ve yoklama işlemlerini takip edebilirsin."
-      : "Sınıf, öğretmen, öğrenci sayısı ve aidat durumunu tek ekrandan takip et."
-  }
- actions={
-  !isTeacher ? (
-    <div className="flex flex-wrap justify-end gap-2">
-      {isAdmin && (
-        <Link
-          href="/siniflar/yeni"
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
-        >
-          + Yeni Sınıf Ekle
-        </Link>
-      )}
-      {isAdmin && (
-  <Link
-    href="/siniflar/arsiv"
-    className="inline-flex h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-sm font-bold text-amber-700 transition hover:bg-amber-100"
-  >
-    Arşivlenmiş Sınıflar
-  </Link>
-)}
+      <div className="mx-auto max-w-[1500px]">
+        <PageHeader
+          eyebrow="SINIF YÖNETİMİ"
+          title={isTeacher ? "Sınıflarım" : "Sınıflar"}
+          description={
+            isTeacher
+              ? "Yalnızca görevli olduğun sınıfları ve yoklama işlemlerini takip edebilirsin."
+              : "Sınıf, öğretmen, öğrenci sayısı ve aidat durumunu tek ekrandan takip et."
+          }
+          actions={
+            !isTeacher ? (
+              <div className="flex flex-wrap justify-end gap-2">
+                {isAdmin && (
+                  <Link
+                    href="/siniflar/yeni"
+                    className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
+                  >
+                    + Yeni Sınıf Ekle
+                  </Link>
+                )}
 
-      <Link
-        href="/ogrenciler"
-        className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
-      >
-        Öğrenci Listesine Git
-      </Link>
-    </div>
-  ) : null
-}
-/>
-{successMessage && (
-  <ToastNotification
-    key={success}
-    type="success"
-    title={successMessage}
-    description={
-      success === "class-created"
-        ? "Şimdi sınıf detayından öğretmen ataması yapabilirsin."
-        : success === "class-archived"
-          ? "Sınıf aktif programdan kaldırıldı ve bağlı kayıtlar seçimine göre düzenlendi."
-          : undefined
-    }
-  />
-)}
+                {isAdmin && (
+                  <Link
+                    href="/siniflar/arsiv"
+                    className="inline-flex h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-sm font-bold text-amber-700 transition hover:bg-amber-100"
+                  >
+                    Arşivlenmiş Sınıflar
+                  </Link>
+                )}
 
-{errorMessage && (
-  <ToastNotification
-    type="error"
-    title="İşlem tamamlanamadı."
-    description={errorMessage}
-  />
-)}
+                <Link
+                  href="/ogrenciler"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
+                >
+                  Öğrenci Listesine Git
+                </Link>
+              </div>
+            ) : null
+          }
+        />
+
+        {successMessage && (
+          <ToastNotification
+            key={success}
+            type="success"
+            title={successMessage}
+            description={
+              success === "class-created"
+                ? "Şimdi sınıf detayından öğretmen ataması yapabilirsin."
+                : success === "class-archived"
+                  ? "Sınıf aktif programdan kaldırıldı ve bağlı kayıtlar seçimine göre düzenlendi."
+                  : success === "class-restored"
+                    ? "Sınıf yeniden aktif programa eklendi."
+                    : undefined
+            }
+          />
+        )}
+
+        {errorMessage && (
+          <ToastNotification
+            type="error"
+            title="İşlem tamamlanamadı."
+            description={errorMessage}
+          />
+        )}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Sınıf verileri alınamadı.</p>
+            <p className="font-bold">
+              Sınıf verileri alınamadı.
+            </p>
+
             <p className="mt-1 text-sm">
               VS Code terminalindeki hata mesajını kontrol et.
             </p>
           </div>
         )}
 
-       <section
-  className={`mb-8 grid gap-5 sm:grid-cols-2 ${
-    isTeacher ? "xl:grid-cols-2" : "xl:grid-cols-4"
-  }`}
->
-  {classSummaryCards.map((card) => (
-    <StatCard
-      key={card.title}
-      title={card.title}
-      value={card.value}
-      description={card.description}
-      tone={card.tone}
-    />
-  ))}
-</section>
+        <section
+          className={`mb-8 grid gap-5 sm:grid-cols-2 ${
+            isTeacher
+              ? "xl:grid-cols-2"
+              : "xl:grid-cols-4"
+          }`}
+        >
+          {classSummaryCards.map((card) => (
+            <StatCard
+              key={card.title}
+              title={card.title}
+              value={card.value}
+              description={card.description}
+              tone={card.tone}
+            />
+          ))}
+        </section>
 
-       <SectionCard
-  eyebrow="CUMARTESİ PROGRAMI"
-  title={
-    isTeacher
-      ? "Görevli Olduğum Sınıflar"
-      : `${formatMonthLabel(currentMonth)} Sınıf Durumu`
-  }
-  description={
-    isTeacher
-      ? "Sınıf detayına girerek yoklama alabilir ve önceki yoklamaları kontrol edebilirsin."
-      : "Her kartta sınıf sorumluları, öğrenci sayısı ve aidat özeti bulunur."
-  }
->
-  <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <SectionCard
+          eyebrow="CUMARTESİ PROGRAMI"
+          title={
+            isTeacher
+              ? "Görevli Olduğum Sınıflar"
+              : `${formatMonthLabel(
+                  currentMonth
+                )} Sınıf Durumu`
+          }
+          description={
+            isTeacher
+              ? "Sınıf detayına girerek yoklama alabilir ve önceki yoklamaları kontrol edebilirsin."
+              : "Her kartta sınıf sorumluları, öğrenci sayısı ve aidat özeti bulunur."
+          }
+        >
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {classes.length > 0 ? (
               classes.map((classRoom) => {
                 const summary =
                   summaryByClassId.get(classRoom.id) ??
                   createEmptyClassSummary();
 
-                const teacherInfo = teacherInfoByClassId.get(classRoom.id) ?? {
-                  responsibleTeachers: [],
-                  quranTeachers: [],
-                };
+                const teacherInfo =
+                  teacherInfoByClassId.get(classRoom.id) ?? {
+                    responsibleTeachers: [],
+                    quranTeachers: [],
+                  };
 
                 const responsibleTeachers = Array.from(
-                  new Set(teacherInfo.responsibleTeachers)
+                  new Set(
+                    teacherInfo.responsibleTeachers
+                  )
                 );
 
                 const quranTeachers = Array.from(
@@ -533,9 +610,9 @@ if (!isTeacher) {
 
                 return (
                   <article
-  key={classRoom.id}
-  className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
->
+                    key={classRoom.id}
+                    className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none"
+                  >
                     <div className="flex items-start justify-between gap-4">
                       <div>
                         <p className="text-xs font-bold tracking-widest text-violet-600">
@@ -547,20 +624,32 @@ if (!isTeacher) {
                         </h3>
                       </div>
 
-                      <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
+                      <StatusPill
+                        tone="info"
+                        className="shrink-0 text-sm"
+                      >
                         {summary.studentCount} öğrenci
-                      </span>
+                      </StatusPill>
                     </div>
 
                     <div className="mt-5 space-y-4 text-sm">
                       <div>
-                        <p className="text-slate-500">Ders Zamanı</p>
+                        <p className="text-slate-500">
+                          Ders Zamanı
+                        </p>
 
                         <p className="mt-1 font-semibold">
                           {classRoom.meeting_day}{" "}
-                          {classRoom.start_time.slice(0, 5)}–
+                          {classRoom.start_time.slice(0, 5)}
+                          –
                           {classRoom.end_time.slice(0, 5)}
                         </p>
+
+                        {classRoom.room && (
+                          <p className="mt-1 text-xs text-slate-500">
+                            Derslik: {classRoom.room}
+                          </p>
+                        )}
                       </div>
 
                       <div>
@@ -568,17 +657,39 @@ if (!isTeacher) {
                           Sorumlu / Temel Dini Bilgiler
                         </p>
 
-                        <p className="mt-1 font-semibold">
-                          {formatTeacherList(responsibleTeachers)}
-                        </p>
+                        {responsibleTeachers.length > 0 ? (
+                          <p className="mt-1 font-semibold">
+                            {formatTeacherList(
+                              responsibleTeachers
+                            )}
+                          </p>
+                        ) : (
+                          <div className="mt-2">
+                            <StatusPill tone="warning">
+                              Atanmamış
+                            </StatusPill>
+                          </div>
+                        )}
                       </div>
 
                       <div>
-                        <p className="text-slate-500">Kur’an Öğretmeni</p>
-
-                        <p className="mt-1 font-semibold">
-                          {formatTeacherList(quranTeachers)}
+                        <p className="text-slate-500">
+                          Kur’an Öğretmeni
                         </p>
+
+                        {quranTeachers.length > 0 ? (
+                          <p className="mt-1 font-semibold">
+                            {formatTeacherList(
+                              quranTeachers
+                            )}
+                          </p>
+                        ) : (
+                          <div className="mt-2">
+                            <StatusPill tone="warning">
+                              Atanmamış
+                            </StatusPill>
+                          </div>
+                        )}
                       </div>
 
                       {!isTeacher && (
@@ -594,84 +705,119 @@ if (!isTeacher) {
                               </p>
 
                               <p className="mt-1 font-bold">
-                                {formatEuro(summary.expectedAmount)}
+                                {formatEuro(
+                                  summary.expectedAmount
+                                )}
                               </p>
                             </div>
 
                             <div>
-                              <p className="text-xs text-slate-500">Açık</p>
+                              <p className="text-xs text-slate-500">
+                                Açık
+                              </p>
 
-                              <p className="mt-1 font-bold text-red-600">
-                                {formatEuro(summary.outstandingAmount)}
+                              <p
+                                className={`mt-1 font-bold ${
+                                  summary.outstandingAmount > 0
+                                    ? "text-red-600"
+                                    : "text-emerald-700"
+                                }`}
+                              >
+                                {formatEuro(
+                                  summary.outstandingAmount
+                                )}
                               </p>
                             </div>
                           </div>
 
-                          <p className="mt-3 text-xs text-slate-600">
-                            Tamamlandı: {summary.completedCount} · Kısmi:{" "}
-                            {summary.partialCount} · Açık:{" "}
-                            {summary.unpaidCount}
-                          </p>
+                          <div className="mt-4 flex flex-wrap gap-2">
+                            <StatusPill tone="success">
+                              Tamamlandı:{" "}
+                              {summary.completedCount}
+                            </StatusPill>
+
+                            <StatusPill tone="warning">
+                              Kısmi: {summary.partialCount}
+                            </StatusPill>
+
+                            <StatusPill tone="danger">
+                              Açık: {summary.unpaidCount}
+                            </StatusPill>
+                          </div>
                         </div>
                       )}
                     </div>
 
                     {isTeacher ? (
                       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-  <Link
-    href={`/siniflar/${classRoom.id}`}
-    className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-  >
-    Sınıf Detayı
-  </Link>
+                        <Link
+                          href={`/siniflar/${classRoom.id}`}
+                          className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                        >
+                          Sınıf Detayı
+                        </Link>
 
-  <Link
-    href={`/siniflar/${classRoom.id}/yoklama`}
-    className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-center text-sm font-bold text-white transition hover:bg-violet-700"
-  >
-    Yoklama Al
-  </Link>
-</div>
+                        <Link
+                          href={`/siniflar/${classRoom.id}/yoklama`}
+                          className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-center text-sm font-bold text-white transition hover:bg-violet-700"
+                        >
+                          Yoklama Al
+                        </Link>
+                      </div>
                     ) : (
-                     <div className="mt-6 space-y-3">
-  <Link
-    href={`/siniflar/${classRoom.id}`}
-    className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-4 text-center text-sm font-bold text-white transition hover:bg-violet-700"
-  >
-    Sınıf Detayı →
-  </Link>
+                      <div className="mt-6 space-y-3">
+                        <Link
+                          href={`/siniflar/${classRoom.id}`}
+                          className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-4 text-center text-sm font-bold text-white transition hover:bg-violet-700"
+                        >
+                          Sınıf Detayı →
+                        </Link>
 
-  <div className="grid gap-3 sm:grid-cols-2">
-    <Link
-      href={`/ogrenciler?classId=${classRoom.id}`}
-      className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-    >
-      Öğrencileri Gör
-    </Link>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <Link
+                            href={`/ogrenciler?classId=${classRoom.id}`}
+                            className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                          >
+                            Öğrencileri Gör
+                          </Link>
 
-    <Link
-      href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-      className="inline-flex h-11 items-center justify-center rounded-xl bg-red-50 px-4 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
-    >
-      Açık Aidatları Gör
-    </Link>
-  </div>
-</div>
+                          <Link
+                            href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
+                            className="inline-flex h-11 items-center justify-center rounded-xl bg-red-50 px-4 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+                          >
+                            Açık Aidatları Gör
+                          </Link>
+                        </div>
+                      </div>
                     )}
                   </article>
                 );
               })
             ) : (
               <div className="col-span-full">
-  <EmptyState
-    title={isTeacher ? "Atanmış sınıf bulunamadı" : "Aktif sınıf bulunamadı"}
-    description={
-      isTeacher
-        ? "Henüz size atanmış aktif bir sınıf bulunmuyor."
-        : "Henüz aktif bir sınıf bulunmuyor."
-    }
-  />
-</div>
+                <EmptyState
+                  title={
+                    isTeacher
+                      ? "Atanmış sınıf bulunamadı"
+                      : "Aktif sınıf bulunamadı"
+                  }
+                  description={
+                    isTeacher
+                      ? "Henüz sana atanmış aktif bir sınıf bulunmuyor. Yönetici tarafından sınıf ve öğretmen rolü bağlantısı yapılmalıdır."
+                      : "Henüz aktif bir sınıf bulunmuyor. İlk sınıfı oluşturarak eğitim programını hazırlayabilirsin."
+                  }
+                  action={
+                    !isTeacher && isAdmin ? (
+                      <Link
+                        href="/siniflar/yeni"
+                        className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                      >
+                        + Yeni Sınıf Ekle
+                      </Link>
+                    ) : undefined
+                  }
+                />
+              </div>
             )}
           </div>
         </SectionCard>
