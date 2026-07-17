@@ -4,6 +4,8 @@ import { requireAnyRole } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
+import FinanceOverviewChart from "@/components/dashboard/FinanceOverviewChart";
+import FeeStatusDonutChart from "@/components/dashboard/FeeStatusDonutChart";
 
 type StudentRow = {
   id: string;
@@ -205,7 +207,7 @@ function formatTime(value: string) {
 
 function paymentTypeLabel(paymentType: string) {
   const labels: Record<string, string> = {
-    course_fee: "Kurs aidatı",
+    course_fee: "Eğitim aidatı",
     membership_fee: "Üyelik",
     donation: "Bağış",
     other: "Diğer",
@@ -664,9 +666,8 @@ export default async function Home() {
     toCents(cashBalance) + toCents(bankBalance)
   );
 
-  const openStudentCount = completedPaymentsCount + partialPaymentsCount + unpaidPaymentsCount
-    ? partialPaymentsCount + unpaidPaymentsCount
-    : 0;
+  const openStudentCount =
+  partialPaymentsCount + unpaidPaymentsCount;
       type SummaryCard = {
     title: string;
     value: string;
@@ -937,75 +938,127 @@ export default async function Home() {
           </div>
         </section>
 
-        <SectionCard
+       <SectionCard
   className="mb-8"
-  eyebrow={`${formatMonthLabel(currentMonth).toUpperCase()} FİNANS ÖZETİ`}
+  eyebrow={`${formatMonthLabel(
+    currentMonth
+  ).toUpperCase()} FİNANS ÖZETİ`}
   title="Gelir, Gider ve Net Durum"
-  description="Ödeme ve gider tarihine göre bu ayki gerçek gelir-gider durumu."
+  description="Ödeme ve gider tarihine göre bu ayki gerçek finansal hareketler."
 >
-  <div className="grid gap-5 md:grid-cols-3">
-            <article className="rounded-2xl bg-emerald-50 p-5">
-              <p className="text-sm font-bold tracking-widest text-emerald-700">
-                TOPLAM GELİR
-              </p>
+  <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
+    <FinanceOverviewChart
+      income={monthIncome}
+      expense={monthExpense}
+      net={monthNetBalance}
+      monthLabel={formatMonthLabel(currentMonth)}
+    />
 
-              <p className="mt-3 text-3xl font-black text-emerald-800">
-                {formatEuro(monthIncome)}
-              </p>
+    <div className="grid gap-4">
+      <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+              TOPLAM GELİR
+            </p>
 
-              <p className="mt-2 text-sm text-emerald-800">
-                Bu ay kaydedilen tüm geçerli gelirler
-              </p>
-            </article>
+            <p className="mt-3 text-3xl font-black text-emerald-800">
+              {formatEuro(monthIncome)}
+            </p>
+          </div>
 
-            <article className="rounded-2xl bg-red-50 p-5">
-              <p className="text-sm font-bold tracking-widest text-red-700">
-                TOPLAM GİDER
-              </p>
+          <span
+            aria-hidden="true"
+            className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-lg font-black text-emerald-700"
+          >
+            +
+          </span>
+        </div>
 
-              <p className="mt-3 text-3xl font-black text-red-800">
-                {formatEuro(monthExpense)}
-              </p>
+        <p className="mt-3 text-sm leading-6 text-emerald-800">
+          Bu ay kaydedilmiş tüm geçerli gelir hareketleri.
+        </p>
+      </article>
 
-              <p className="mt-2 text-sm text-red-800">
-                Bu ay kaydedilen geçerli giderler
-              </p>
-            </article>
+      <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-black tracking-[0.16em] text-red-700">
+              TOPLAM GİDER
+            </p>
 
-            <article
-              className={`rounded-2xl p-5 ${
-                monthNetBalance >= 0 ? "bg-[#edf4f7]" : "bg-amber-50"
+            <p className="mt-3 text-3xl font-black text-red-800">
+              {formatEuro(monthExpense)}
+            </p>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="grid h-10 w-10 place-items-center rounded-xl bg-red-100 text-lg font-black text-red-700"
+          >
+            −
+          </span>
+        </div>
+
+        <p className="mt-3 text-sm leading-6 text-red-800">
+          Bu ay kaydedilmiş tüm geçerli gider hareketleri.
+        </p>
+      </article>
+
+      <article
+        className={`rounded-2xl border p-5 ${
+          monthNetBalance >= 0
+            ? "border-[#264253]/20 bg-[#edf4f7]"
+            : "border-amber-200 bg-amber-50"
+        }`}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p
+              className={`text-xs font-black tracking-[0.16em] ${
+                monthNetBalance >= 0
+                  ? "text-[#264253]"
+                  : "text-amber-700"
               }`}
             >
-              <p
-                className={`text-sm font-bold tracking-widest ${
-                  monthNetBalance >= 0 ? "text-[#264253]" : "text-amber-700"
-                }`}
-              >
-                NET DURUM
-              </p>
+              NET DURUM
+            </p>
 
-              <p
-                className={`mt-3 text-3xl font-black ${
-                  monthNetBalance >= 0
-                    ? "text-[#264253]"
-                    : "text-amber-800"
-                }`}
-              >
-                {formatEuro(monthNetBalance)}
-              </p>
+            <p
+              className={`mt-3 text-3xl font-black ${
+                monthNetBalance >= 0
+                  ? "text-[#264253]"
+                  : "text-amber-800"
+              }`}
+            >
+              {formatEuro(monthNetBalance)}
+            </p>
+          </div>
 
-              <p
-                className={`mt-2 text-sm ${
-                  monthNetBalance >= 0
-                    ? "text-[#264253]"
-                    : "text-amber-800"
-                }`}
-              >
-                Gelir − gider
-              </p>
-            </article>
-            </div>
+          <span
+            aria-hidden="true"
+            className={`grid h-10 w-10 place-items-center rounded-xl text-lg font-black ${
+              monthNetBalance >= 0
+                ? "bg-white text-[#264253]"
+                : "bg-amber-100 text-amber-700"
+            }`}
+          >
+            =
+          </span>
+        </div>
+
+        <p
+          className={`mt-3 text-sm leading-6 ${
+            monthNetBalance >= 0
+              ? "text-[#264253]"
+              : "text-amber-800"
+          }`}
+        >
+          Gelir ve gider hareketleri arasındaki aylık fark.
+        </p>
+      </article>
+    </div>
+  </div>
 </SectionCard>
 
         <section className="mb-8 grid gap-5 md:grid-cols-3">
@@ -1052,80 +1105,127 @@ export default async function Home() {
           </article>
         </section>
 
-        <section className="mb-8">
-          <div className="mb-4">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              AİDAT DURUMU
+       <SectionCard
+  className="mb-8"
+  eyebrow="AİDAT DURUMU"
+  title={`${formatMonthLabel(
+    currentMonth
+  )} Eğitim Aidatı Özeti`}
+  description="Yalnızca eğitim aidatı türünde ve iptal edilmemiş ödemeler hesaplanır."
+>
+  <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+    <FeeStatusDonutChart
+      completedCount={completedPaymentsCount}
+      partialCount={partialPaymentsCount}
+      unpaidCount={unpaidPaymentsCount}
+      monthLabel={formatMonthLabel(currentMonth)}
+    />
+
+    <div className="grid gap-4 sm:grid-cols-2">
+      <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+        <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+          TAHSİL EDİLEN AİDAT
+        </p>
+
+        <p className="mt-3 text-3xl font-black text-emerald-800">
+          {formatEuro(totalPaidAmount)}
+        </p>
+
+        <p className="mt-2 text-sm leading-6 text-emerald-800">
+          {completedPaymentsCount} öğrencinin aidatı
+          tamamlandı.
+        </p>
+      </article>
+
+      <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
+        <p className="text-xs font-black tracking-[0.16em] text-red-700">
+          AÇIK AİDAT
+        </p>
+
+        <p className="mt-3 text-3xl font-black text-red-800">
+          {formatEuro(totalOutstandingAmount)}
+        </p>
+
+        <p className="mt-2 text-sm leading-6 text-red-800">
+          Takip gerektiren öğrenci sayısı:{" "}
+          {openStudentCount}
+        </p>
+      </article>
+
+      <article className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-black tracking-[0.16em] text-amber-700">
+              KISMİ ÖDEME
             </p>
 
-            <h2 className="mt-1 text-2xl font-bold">
-              {formatMonthLabel(currentMonth)} Özeti
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-500">
-              Yalnızca “Kurs Aidatı” türünde ve iptal edilmemiş ödemeler
-              hesaplanır.
+            <p className="mt-3 text-3xl font-black text-amber-800">
+              {partialPaymentsCount}
             </p>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-4">
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Bu Ay Kaydedilen Aidat
-              </p>
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-700">
+            Takip
+          </span>
+        </div>
 
-              <p className="mt-3 text-3xl font-bold text-green-700">
-                {formatEuro(totalPaidAmount)}
-              </p>
+        <p className="mt-2 text-sm leading-6 text-amber-800">
+          Ödenen tutarı aylık eğitim aidatının altında
+          kalan öğrenciler.
+        </p>
+      </article>
 
-              <p className="mt-2 text-sm text-slate-400">
-                {completedPaymentsCount} öğrencinin aidatı tamamlandı.
-              </p>
-            </article>
+      <article className="rounded-2xl border border-red-200 bg-white p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-black tracking-[0.16em] text-red-700">
+              ÖDEME YOK
+            </p>
 
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Açık Aidat
-              </p>
-
-              <p className="mt-3 text-3xl font-bold text-red-700">
-                {formatEuro(totalOutstandingAmount)}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Takip gerektiren öğrenci sayısı: {openStudentCount}
-              </p>
-            </article>
-
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Kısmi Ödeme
-              </p>
-
-              <p className="mt-3 text-3xl font-bold text-amber-700">
-                {partialPaymentsCount}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Öğrencinin ödediği tutar aidatın altında kaldı.
-              </p>
-            </article>
-
-            <article className="rounded-2xl bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Ödeme Yok
-              </p>
-
-              <p className="mt-3 text-3xl font-bold text-red-700">
-                {unpaidPaymentsCount}
-              </p>
-
-              <p className="mt-2 text-sm text-slate-400">
-                Henüz kurs aidatı kaydı olmayan öğrenciler
-              </p>
-            </article>
+            <p className="mt-3 text-3xl font-black text-red-800">
+              {unpaidPaymentsCount}
+            </p>
           </div>
-        </section>
+
+          <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-black text-red-700">
+            Açık
+          </span>
+        </div>
+
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Bu ay için henüz eğitim aidatı ödemesi
+          bulunmayan öğrenciler.
+        </p>
+      </article>
+
+      <article className="rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:col-span-2">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-black tracking-[0.16em] text-blue-700">
+              PLANLANAN AYLIK AİDAT
+            </p>
+
+            <p className="mt-3 text-3xl font-black text-blue-900">
+              {formatEuro(totalExpectedAmount)}
+            </p>
+
+            <p className="mt-2 text-sm text-blue-800">
+              Aktif öğrenci eğitim kayıtlarına göre beklenen
+              toplam tutar.
+            </p>
+          </div>
+
+          <Link
+            href="/aidat-takip"
+            className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 px-5 text-sm font-bold text-white transition hover:bg-blue-800"
+          >
+            Aidat Takibe Git →
+          </Link>
+        </div>
+      </article>
+    </div>
+  </div>
+</SectionCard>
 
         <section className="mb-8 grid gap-6 xl:grid-cols-3">
           <section className="rounded-2xl bg-white p-6 shadow-sm">
@@ -1305,8 +1405,7 @@ export default async function Home() {
             </p>
 
             <p className="mt-1 text-sm text-amber-700">
-              Bu öğrencileri “Öğrenci Detayı → Sınıf / Kurs Yönet” ekranından uygun sınıfa
-bağlayabilirsin.
+              Bu öğrencileri “Öğrenci Detayı → Sınıf / Eğitim Yönetimi” ekranından uygun sınıfa bağlayabilirsin.
             </p>
 
             <Link
@@ -1462,11 +1561,12 @@ bağlayabilirsin.
           <p className="font-bold text-blue-900">Hesaplama mantığı</p>
 
           <p className="mt-1 text-sm leading-6 text-blue-800">
-            Dashboard’da aidat durumu, öğrencinin seçili ay için beklenen kurs
-            aidatı ile aynı ay için kaydedilen kurs aidatı ödemesi arasındaki
-            farka göre hesaplanır. Finans özeti ise ödeme tarihi ve gider
-            tarihine göre gerçek gelir-gider durumunu gösterir.
-          </p>
+  Dashboard’da aidat durumu, öğrencinin seçili ay için
+  beklenen eğitim aidatı ile aynı ay için kaydedilen eğitim
+  aidatı ödemesi arasındaki farka göre hesaplanır. Finans
+  özeti ise ödeme ve gider tarihlerine göre gerçek
+  gelir-gider durumunu gösterir.
+</p>
         </section>
       </div>
     </main>
