@@ -47,7 +47,7 @@ type FeeRow = {
   studentName: string;
   classId: string | null;
   className: string;
-  courseName: string;
+  programName: string;
   monthlyFee: number;
   paidAmount: number;
   outstandingAmount: number;
@@ -240,7 +240,8 @@ const normalizedSearchQuery = searchQuery.toLocaleLowerCase("tr-TR");
           `${enrollment.students.first_name} ${enrollment.students.last_name}`.trim(),
         classId: enrollment.class_id,
         className: enrollment.classes?.name ?? "Sınıf yok",
-        courseName: enrollment.courses?.name ?? "Kurs yok",
+        programName:
+  enrollment.courses?.name ?? "Eğitim programı bilgisi yok",
         monthlyFee,
         paidAmount,
         outstandingAmount,
@@ -319,7 +320,7 @@ const feeRows = allRows
     {
       title: "TAKİP EDİLEN ÖĞRENCİ",
       value: allRows.length.toString(),
-      description: "Aktif sınıf/kurs kaydı bulunan öğrenciler",
+      description: "Aktif eğitim kaydı bulunan öğrenciler",
       tone: "blue",
     },
   ];
@@ -394,7 +395,7 @@ function createExcelHref() {
         <PageHeader
           eyebrow="AİDAT TAKİP MERKEZİ"
           title={`${formatMonthLabel(selectedMonth)} Aidat Durumu`}
-          description="Aktif öğrencilerin aylık kurs aidatlarını, tahsil edilen tutarları ve açık kalan aidatları tek ekrandan takip et."
+         description="Aktif öğrencilerin aylık eğitim aidatlarını, tahsil edilen tutarları ve açık kalan aidatları tek ekrandan takip et."
           actions={
             <div className="flex flex-wrap justify-end gap-2">
               <Link
@@ -617,7 +618,9 @@ function createExcelHref() {
                   <tr className="border-b border-slate-200 text-sm text-slate-500">
                     <th className="pb-3 font-semibold">Öğrenci</th>
                     <th className="pb-3 font-semibold">Sınıf</th>
-                    <th className="pb-3 font-semibold">Kurs</th>
+                    <th className="pb-3 font-semibold">
+  Eğitim Programı
+</th>
                     <th className="pb-3 font-semibold">Aylık Aidat</th>
                     <th className="pb-3 font-semibold">Ödenen</th>
                     <th className="pb-3 font-semibold">Açık Tutar</th>
@@ -643,7 +646,9 @@ function createExcelHref() {
 
                       <td className="py-4 text-slate-600">{row.className}</td>
 
-                      <td className="py-4 text-slate-600">{row.courseName}</td>
+                      <td className="py-4 text-slate-600">
+  {row.programName}
+</td>
 
                       <td className="py-4 font-bold">
                         {formatEuro(row.monthlyFee)}
