@@ -4,24 +4,56 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { createAuditLog } from "@/lib/audit";
 
-function getTextValue(formData: FormData, fieldName: string) {
+function getTextValue(
+  formData: FormData,
+  fieldName: string
+) {
   const value = formData.get(fieldName);
 
-  return typeof value === "string" ? value.trim() : "";
+  return typeof value === "string"
+    ? value.trim()
+    : "";
 }
 
 function isValidDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
     return false;
   }
 
-  const date = new Date(`${value}T12:00:00`);
+  const date = new Date(
+    `${value}T12:00:00`
+  );
 
   return (
     !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value
+    date.toISOString().slice(0, 10) ===
+      value
   );
+}
+
+function isValidEmail(value: string) {
+  return (
+    !value ||
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+      value
+    )
+  );
+}
+
+function parseMoney(value: string) {
+  const normalizedValue = value
+    .replace(/\s/g, "")
+    .replace(",", ".");
+
+  const amount = Number(normalizedValue);
+
+  return Number.isFinite(amount)
+    ? Math.round(amount * 100) / 100
+    : Number.NaN;
 }
 
 function redirectToEditFormWithError(
@@ -29,99 +61,433 @@ function redirectToEditFormWithError(
   message: string
 ): never {
   redirect(
-    `/ogrenciler/${studentId}/duzenle?error=${encodeURIComponent(message)}`
+    `/ogrenciler/${studentId}/duzenle?error=${encodeURIComponent(
+      message
+    )}`
   );
 }
 
-export async function updateStudentRegistration(formData: FormData) {
-  await requireAnyRole("admin");
+export async function updateStudentRegistration(
+  formData: FormData
+) {
+  const currentUser =
+    await requireAnyRole("admin");
 
-  const studentId = getTextValue(formData, "studentId");
-  const guardianId = getTextValue(formData, "guardianId");
-
-  const studentFirstName = getTextValue(formData, "studentFirstName");
-  const studentLastName = getTextValue(formData, "studentLastName");
-  const birthDate = getTextValue(formData, "birthDate");
-  const studentNotes = getTextValue(formData, "studentNotes");
-
-  const guardianFirstName = getTextValue(formData, "guardianFirstName");
-  const guardianLastName = getTextValue(formData, "guardianLastName");
-  const guardianPhone = getTextValue(formData, "guardianPhone");
-  const guardianEmail = getTextValue(formData, "guardianEmail");
-
-  const courseId = getTextValue(formData, "courseId");
-  const classId = getTextValue(formData, "classId");
-  const enrollmentStartDate = getTextValue(
+  const studentId = getTextValue(
     formData,
-    "enrollmentStartDate"
+    "studentId"
   );
 
-  const monthlyFeeText = getTextValue(formData, "monthlyFee");
-  const monthlyFee = Number(monthlyFeeText.replace(",", "."));
+  const guardianId = getTextValue(
+    formData,
+    "guardianId"
+  );
+
+  if (!studentId) {
+    redirect("/ogrenciler");
+  }
+
+  const studentFirstName =
+    getTextValue(
+      formData,
+      "studentFirstName"
+    );
+
+  const studentLastName =
+    getTextValue(
+      formData,
+      "studentLastName"
+    );
+
+  const birthDate = getTextValue(
+    formData,
+    "birthDate"
+  );
+
+  const studentNotes = getTextValue(
+    formData,
+    "studentNotes"
+  );
+
+  const guardianFirstName =
+    getTextValue(
+      formData,
+      "guardianFirstName"
+    );
+
+  const guardianLastName =
+    getTextValue(
+      formData,
+      "guardianLastName"
+    );
+
+  const guardianPhone =
+    getTextValue(
+      formData,
+      "guardianPhone"
+    );
+
+  const guardianEmail =
+    getTextValue(
+      formData,
+      "guardianEmail"
+    );
+
+  const courseId = getTextValue(
+    formData,
+    "courseId"
+  );
+
+  const classId = getTextValue(
+    formData,
+    "classId"
+  );
+
+  const submittedEnrollmentStartDate =
+    getTextValue(
+      formData,
+      "enrollmentStartDate"
+    );
+
+  const monthlyFeeText =
+    getTextValue(
+      formData,
+      "monthlyFee"
+    );
+
+  const monthlyFee =
+    parseMoney(monthlyFeeText);
+
+  if (!guardianId) {
+    redirectToEditFormWithError(
+      studentId,
+      "Birincil veli bağlantısı bulunamadı."
+    );
+  }
 
   if (
-    !studentId ||
-    !guardianId ||
     !studentFirstName ||
+    studentFirstName.length > 100 ||
     !studentLastName ||
+    studentLastName.length > 100
+  ) {
+    redirectToEditFormWithError(
+      studentId,
+      "Öğrencinin ad ve soyad bilgilerini doğru şekilde doldurmalısın."
+    );
+  }
+
+  if (
+    birthDate &&
+    !isValidDate(birthDate)
+  ) {
+    redirectToEditFormWithError(
+      studentId,
+      "Geçerli bir doğum tarihi girmelisin."
+    );
+  }
+
+  if (
     !guardianFirstName ||
+    guardianFirstName.length > 100 ||
     !guardianLastName ||
+    guardianLastName.length > 100
+  ) {
+    redirectToEditFormWithError(
+      studentId,
+      "Velinin ad ve soyad bilgilerini doğru şekilde doldurmalısın."
+    );
+  }
+
+  if (
     !guardianPhone ||
-    !courseId ||
-    !classId ||
+    guardianPhone.length > 40
+  ) {
+    redirectToEditFormWithError(
+      studentId,
+      "Geçerli bir veli telefon numarası girmelisin."
+    );
+  }
+
+  if (
+    guardianEmail.length > 254 ||
+    !isValidEmail(guardianEmail)
+  ) {
+    redirectToEditFormWithError(
+      studentId,
+      "Geçerli bir veli e-posta adresi girmelisin."
+    );
+  }
+
+  if (studentNotes.length > 2000) {
+    redirectToEditFormWithError(
+      studentId,
+      "Öğrenci notları en fazla 2000 karakter olabilir."
+    );
+  }
+
+  if (!courseId || !classId) {
+    redirectToEditFormWithError(
+      studentId,
+      "Eğitim programı ve sınıf seçmelisin."
+    );
+  }
+
+  if (
     !monthlyFeeText ||
-    !enrollmentStartDate ||
-    !isValidDate(enrollmentStartDate) ||
     !Number.isFinite(monthlyFee) ||
     monthlyFee < 0
   ) {
     redirectToEditFormWithError(
       studentId,
-      "Lütfen tüm zorunlu alanları doğru şekilde doldurun."
+      "Aylık eğitim aidatı sıfır veya daha büyük geçerli bir tutar olmalıdır."
     );
   }
 
-  const { error } = await supabaseAdmin.rpc(
-    "update_or_create_student_registration",
-    {
-      p_student_id: studentId,
-      p_guardian_id: guardianId,
-      p_student_first_name: studentFirstName,
-      p_student_last_name: studentLastName,
-      p_birth_date: birthDate || null,
-      p_student_notes: studentNotes || null,
-      p_guardian_first_name: guardianFirstName,
-      p_guardian_last_name: guardianLastName,
-      p_guardian_phone: guardianPhone,
-      p_guardian_email: guardianEmail || null,
-      p_course_id: courseId,
-      p_class_id: classId,
-      p_monthly_fee: monthlyFee,
-      p_enrollment_start_date: enrollmentStartDate,
-    }
-  );
+  const [
+    studentResponse,
+    guardianLinkResponse,
+    courseResponse,
+    classResponse,
+    activeEnrollmentResponse,
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("students")
+      .select(
+        "id, first_name, last_name, is_active"
+      )
+      .eq("id", studentId)
+      .maybeSingle(),
 
-  if (error) {
-    console.error("Öğrenci güncellenirken hata oluştu:", {
-      code: error.code,
-      message: error.message,
-      details: error.details,
-      hint: error.hint,
-    });
+    supabaseAdmin
+      .from("student_guardians")
+      .select("guardian_id")
+      .eq("student_id", studentId)
+      .eq("guardian_id", guardianId)
+      .eq("is_primary", true)
+      .maybeSingle(),
+
+    supabaseAdmin
+      .from("courses")
+      .select(
+        "id, name, is_active"
+      )
+      .eq("id", courseId)
+      .eq("is_active", true)
+      .maybeSingle(),
+
+    supabaseAdmin
+      .from("classes")
+      .select(
+        "id, name, is_active"
+      )
+      .eq("id", classId)
+      .eq("is_active", true)
+      .maybeSingle(),
+
+    supabaseAdmin
+      .from("enrollments")
+      .select(
+        "id, start_date, is_active"
+      )
+      .eq("student_id", studentId)
+      .eq("is_active", true)
+      .order("start_date", {
+        ascending: false,
+      })
+      .limit(1)
+      .maybeSingle(),
+  ]);
+
+  const validationError =
+    studentResponse.error ||
+    guardianLinkResponse.error ||
+    courseResponse.error ||
+    classResponse.error ||
+    activeEnrollmentResponse.error;
+
+  if (validationError) {
+    console.error(
+      "[Öğrenci güncelleme ön kontrol hatası]",
+      {
+        studentError:
+          studentResponse.error,
+        guardianLinkError:
+          guardianLinkResponse.error,
+        courseError:
+          courseResponse.error,
+        classError:
+          classResponse.error,
+        activeEnrollmentError:
+          activeEnrollmentResponse.error,
+      }
+    );
 
     redirectToEditFormWithError(
       studentId,
-      `Kayıt güncellenemedi: ${error.message}`
+      "Kayıt bilgileri doğrulanamadı. Lütfen tekrar dene."
+    );
+  }
+
+  const student =
+    studentResponse.data;
+
+  if (!student) {
+    redirect("/ogrenciler");
+  }
+
+  if (!student.is_active) {
+    redirectToEditFormWithError(
+      studentId,
+      "Pasif öğrenci doğrudan düzenlenemez. Önce öğrenciyi yeniden aktifleştirmelisin."
+    );
+  }
+
+  if (!guardianLinkResponse.data) {
+    redirectToEditFormWithError(
+      studentId,
+      "Seçilen veli bu öğrencinin birincil velisi değil."
+    );
+  }
+
+  if (!courseResponse.data) {
+    redirectToEditFormWithError(
+      studentId,
+      "Seçilen eğitim programı bulunamadı veya aktif değil."
+    );
+  }
+
+  if (!classResponse.data) {
+    redirectToEditFormWithError(
+      studentId,
+      "Seçilen sınıf bulunamadı veya aktif değil."
+    );
+  }
+
+  const activeEnrollment =
+    activeEnrollmentResponse.data;
+
+  const effectiveEnrollmentStartDate =
+    activeEnrollment?.start_date ??
+    submittedEnrollmentStartDate;
+
+  if (
+    !effectiveEnrollmentStartDate ||
+    !isValidDate(
+      effectiveEnrollmentStartDate
+    )
+  ) {
+    redirectToEditFormWithError(
+      studentId,
+      "Geçerli bir eğitim başlangıç tarihi seçmelisin."
+    );
+  }
+
+  const { error: updateError } =
+    await supabaseAdmin.rpc(
+      "update_or_create_student_registration",
+      {
+        p_student_id: studentId,
+        p_guardian_id: guardianId,
+        p_student_first_name:
+          studentFirstName,
+        p_student_last_name:
+          studentLastName,
+        p_birth_date:
+          birthDate || null,
+        p_student_notes:
+          studentNotes || null,
+        p_guardian_first_name:
+          guardianFirstName,
+        p_guardian_last_name:
+          guardianLastName,
+        p_guardian_phone:
+          guardianPhone,
+        p_guardian_email:
+          guardianEmail || null,
+        p_course_id: courseId,
+        p_class_id: classId,
+        p_monthly_fee: monthlyFee,
+        p_enrollment_start_date:
+          effectiveEnrollmentStartDate,
+      }
+    );
+
+  if (updateError) {
+    console.error(
+      "[Öğrenci kaydı güncellenemedi]",
+      {
+        code: updateError.code,
+        message: updateError.message,
+        details: updateError.details,
+        hint: updateError.hint,
+      }
+    );
+
+    redirectToEditFormWithError(
+      studentId,
+      "Kayıt güncellenemedi. Bilgileri kontrol edip tekrar dene."
+    );
+  }
+
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action:
+        "student_registration_updated",
+      entityType: "student",
+      entityId: studentId,
+      summary: `Öğrenci kaydı güncellendi: ${studentFirstName} ${studentLastName}.`,
+      metadata: {
+        previous_student_name:
+          `${student.first_name} ${student.last_name}`.trim(),
+        student_name:
+          `${studentFirstName} ${studentLastName}`.trim(),
+        guardian_id: guardianId,
+        guardian_name:
+          `${guardianFirstName} ${guardianLastName}`.trim(),
+        course_id: courseId,
+        course_name:
+          courseResponse.data.name,
+        class_id: classId,
+        class_name:
+          classResponse.data.name,
+        monthly_fee: monthlyFee,
+        enrollment_start_date:
+          effectiveEnrollmentStartDate,
+        created_new_enrollment:
+          !activeEnrollment,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Öğrenci güncelleme audit kaydı oluşturulamadı]",
+      auditError
     );
   }
 
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/ogrenciler");
-  revalidatePath(`/ogrenciler/${studentId}`);
-  revalidatePath(`/ogrenciler/${studentId}/duzenle`);
+  revalidatePath(
+    `/ogrenciler/${studentId}`
+  );
+  revalidatePath(
+    `/ogrenciler/${studentId}/duzenle`
+  );
+  revalidatePath(
+    `/ogrenciler/${studentId}/kayit-formu`
+  );
   revalidatePath("/siniflar");
-  revalidatePath("/finans-raporlari");
+  revalidatePath("/aidat-takip");
+  revalidatePath("/odemeler");
+  revalidatePath("/kasa-banka");
+  revalidatePath(
+    "/finans-raporlari"
+  );
+  revalidatePath("/islem-gecmisi");
 
-  redirect(`/ogrenciler/${studentId}?success=student-updated`);
+  redirect(
+    `/ogrenciler/${studentId}?success=student-updated`
+  );
 }
