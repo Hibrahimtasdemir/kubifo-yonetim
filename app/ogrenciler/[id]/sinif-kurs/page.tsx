@@ -6,6 +6,8 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import EmptyState from "@/components/ui/EmptyState";
+import StatusPill from "@/components/ui/StatusPill";
+import UpdateStudentClassCourseButton from "@/components/UpdateStudentClassCourseButton";
 import { updateStudentClassCourse } from "./actions";
 
 type Student = {
@@ -18,7 +20,10 @@ type Student = {
 type EducationProgram = {
   id: string;
   name: string;
-  default_monthly_fee: number | string | null;
+  default_monthly_fee:
+    | number
+    | string
+    | null;
 };
 
 type ClassRoom = {
@@ -59,15 +64,33 @@ type StudentClassCoursePageProps = {
   }>;
 };
 
-function formatEuro(amount: number | string) {
+function toNumber(
+  value:
+    | number
+    | string
+    | null
+    | undefined
+) {
+  const numberValue = Number(value ?? 0);
+
+  return Number.isFinite(numberValue)
+    ? numberValue
+    : 0;
+}
+
+function formatEuro(
+  amount: number | string
+) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
-  }).format(Number(amount));
+  }).format(toNumber(amount));
 }
 
-function formatDate(date: string | null) {
-  if (!date) {
+function formatDate(
+  dateValue: string | null
+) {
+  if (!dateValue) {
     return "Belirtilmemiş";
   }
 
@@ -75,11 +98,51 @@ function formatDate(date: string | null) {
     day: "2-digit",
     month: "long",
     year: "numeric",
-  }).format(new Date(`${date}T12:00:00`));
+  }).format(
+    new Date(
+      `${dateValue.slice(0, 10)}T12:00:00`
+    )
+  );
 }
 
-function getTodayDate() {
-  return new Date().toISOString().slice(0, 10);
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(new Date());
+
+  const year = parts.find(
+    (part) => part.type === "year"
+  )?.value;
+  const month = parts.find(
+    (part) => part.type === "month"
+  )?.value;
+  const day = parts.find(
+    (part) => part.type === "day"
+  )?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
+function classScheduleLabel(
+  classRoom:
+    | ClassRoom
+    | ActiveEnrollment["classes"]
+    | null
+) {
+  if (!classRoom) {
+    return "Belirtilmemiş";
+  }
+
+  return `${classRoom.meeting_day} ${classRoom.start_time.slice(
+    0,
+    5
+  )}–${classRoom.end_time.slice(0, 5)}`;
 }
 
 export default async function StudentClassCoursePage({
@@ -89,7 +152,8 @@ export default async function StudentClassCoursePage({
   await requireAnyRole("admin");
 
   const { id } = await params;
-  const { error } = await searchParams;
+  const { error: formError } =
+    await searchParams;
 
   const [
     studentResponse,
@@ -99,7 +163,9 @@ export default async function StudentClassCoursePage({
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
-      .select("id, first_name, last_name, is_active")
+      .select(
+        "id, first_name, last_name, is_active"
+      )
       .eq("id", id)
       .maybeSingle(),
 
@@ -110,14 +176,18 @@ export default async function StudentClassCoursePage({
       )
       .eq("student_id", id)
       .eq("is_active", true)
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+      .order("start_date", {
+        ascending: false,
+      })
+      .limit(2),
 
     supabaseAdmin
       .from("courses")
-      .select("id, name, default_monthly_fee")
+      .select(
+        "id, name, default_monthly_fee"
+      )
       .eq("is_active", true)
+      .order("name")
       .limit(2),
 
     supabaseAdmin
@@ -129,22 +199,44 @@ export default async function StudentClassCoursePage({
       .order("name"),
   ]);
 
-  if (studentResponse.error || !studentResponse.data) {
+  if (studentResponse.error) {
+    console.error(
+      "[Öğrenci sınıf yönetimi öğrencisi alınamadı]",
+      studentResponse.error
+    );
+  }
+
+  if (
+    studentResponse.error ||
+    !studentResponse.data
+  ) {
     notFound();
   }
 
-  const student = studentResponse.data as Student;
+  const student =
+    studentResponse.data as Student;
+
+  const activeEnrollments =
+    (enrollmentResponse.data ??
+      []) as unknown as ActiveEnrollment[];
 
   const enrollment =
-    enrollmentResponse.data as unknown as ActiveEnrollment | null;
+    activeEnrollments.length === 1
+      ? activeEnrollments[0]
+      : null;
 
   const activePrograms =
-    (programResponse.data ?? []) as EducationProgram[];
+    (programResponse.data ??
+      []) as EducationProgram[];
 
   const activeProgram =
-    activePrograms.length === 1 ? activePrograms[0] : null;
+    activePrograms.length === 1
+      ? activePrograms[0]
+      : null;
 
-  const classes = (classesResponse.data ?? []) as ClassRoom[];
+  const classes =
+    (classesResponse.data ??
+      []) as ClassRoom[];
 
   const databaseError =
     enrollmentResponse.error ||
@@ -152,69 +244,126 @@ export default async function StudentClassCoursePage({
     classesResponse.error;
 
   if (databaseError) {
-    console.error("[Öğrenci eğitim kaydı sayfası hatası]", {
-      enrollmentError: enrollmentResponse.error,
-      programError: programResponse.error,
-      classesError: classesResponse.error,
-    });
+    console.error(
+      "[Öğrenci eğitim kaydı sayfası hatası]",
+      {
+        enrollmentError:
+          enrollmentResponse.error,
+        programError:
+          programResponse.error,
+        classesError:
+          classesResponse.error,
+      }
+    );
   }
+
+  const enrollmentConfigurationError =
+    !enrollmentResponse.error &&
+    activeEnrollments.length > 1;
+
+  const programConfigurationError =
+    !programResponse.error &&
+    activePrograms.length !== 1;
 
   const studentFullName =
     `${student.first_name} ${student.last_name}`.trim();
 
-  const displayedMonthlyFee = enrollment
-    ? Number(enrollment.monthly_fee)
-    : Number(activeProgram?.default_monthly_fee ?? 30);
+  const displayedMonthlyFee =
+    enrollment
+      ? toNumber(enrollment.monthly_fee)
+      : toNumber(
+          activeProgram?.default_monthly_fee ??
+            30
+        );
 
-  const programConfigurationError =
-    !programResponse.error && activePrograms.length !== 1;
+  const canSubmit =
+    student.is_active &&
+    !databaseError &&
+    !enrollmentConfigurationError &&
+    Boolean(activeProgram) &&
+    classes.length > 0;
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <PageHeader
           eyebrow="ÖĞRENCİ KAYDI"
-          title="Sınıf / Eğitim Kaydı Yönetimi"
-          description={`${studentFullName} için aktif Kubifo sınıfını ve eğitim kaydı başlangıç tarihini yönet.`}
+          title="Sınıf ve Eğitim Kaydı"
+          description={`${studentFullName} için aktif KUBIFO sınıfını ve eğitim kaydı başlangıç tarihini yönet.`}
           actions={
             <Link
               href={`/ogrenciler/${student.id}`}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Öğrenci Detayına Dön
+              Öğrenci Profiline Dön
             </Link>
           }
         />
 
-        {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+        {formError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
             <p className="font-bold">
-              Sınıf / eğitim kaydı güncellenemedi.
+              Sınıf ve eğitim kaydı
+              güncellenemedi.
             </p>
 
-            <p className="mt-1 text-sm">{error}</p>
+            <p className="mt-1 text-sm">
+              {formError}
+            </p>
           </div>
         )}
 
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Veriler alınamadı.</p>
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              Gerekli veriler alınamadı.
+            </p>
 
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              Program, sınıf veya mevcut kayıt
+              sorgularından biri başarısız oldu.
+              Terminal mesajını kontrol et.
+            </p>
+          </div>
+        )}
+
+        {enrollmentConfigurationError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900"
+          >
+            <p className="font-black">
+              Birden fazla aktif eğitim kaydı
+              bulundu.
+            </p>
+
+            <p className="mt-2 text-sm leading-6">
+              Öğrenci başına yalnızca bir aktif
+              eğitim kaydı olmalıdır. Veritabanı
+              kayıtları düzeltilmeden yeni sınıf
+              değişikliği yapılamaz.
             </p>
           </div>
         )}
 
         {programConfigurationError && (
-          <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-            <p className="font-bold">
-              Eğitim programı yapılandırması uygun değil.
+          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
+            <p className="font-black">
+              Eğitim programı yapılandırması
+              uygun değil.
             </p>
 
-            <p className="mt-1 text-sm">
-              Sistemde tam olarak bir aktif eğitim programı bulunmalıdır.
-              Mevcut aktif program sayısı: {activePrograms.length}.
+            <p className="mt-2 text-sm leading-6">
+              Sistemde tam olarak bir aktif
+              eğitim programı bulunmalıdır.
+              Mevcut aktif program sayısı:{" "}
+              {activePrograms.length}.
             </p>
           </div>
         )}
@@ -228,24 +377,39 @@ export default async function StudentClassCoursePage({
                 ? "Aktif öğrenci"
                 : "Pasif öğrenci"
             }
-            tone={student.is_active ? "brand" : "slate"}
+            tone={
+              student.is_active
+                ? "brand"
+                : "slate"
+            }
           />
 
           <StatCard
             title="MEVCUT SINIF"
-            value={enrollment?.classes?.name ?? "Yok"}
+            value={
+              enrollment?.classes?.name ??
+              "Yok"
+            }
             description={
               enrollment
-                ? `Başlangıç: ${formatDate(enrollment.start_date)}`
+                ? `Başlangıç: ${formatDate(
+                    enrollment.start_date
+                  )}`
                 : "Aktif sınıf kaydı bulunmuyor"
             }
-            tone={enrollment ? "blue" : "amber"}
+            tone={
+              enrollment
+                ? "blue"
+                : "amber"
+            }
           />
 
           <StatCard
-            title="AYLIK AİDAT"
-            value={formatEuro(displayedMonthlyFee)}
-            description="Kubifo hafta sonu eğitim programı aidatı"
+            title="AYLIK EĞİTİM AİDATI"
+            value={formatEuro(
+              displayedMonthlyFee
+            )}
+            description="KUBIFO hafta sonu eğitim programı"
             tone="emerald"
           />
         </section>
@@ -254,17 +418,22 @@ export default async function StudentClassCoursePage({
           <SectionCard
             eyebrow="PASİF ÖĞRENCİ"
             title="Sınıf kaydı değiştirilemez"
-            description="Pasif öğrencilerin sınıf ve eğitim kaydı güncellenemez. Önce öğrenci detayından yeniden aktifleştirme yapmalısın."
+            description="Pasif öğrencilerin sınıf ve eğitim kaydı güncellenemez."
+            actions={
+              <StatusPill tone="warning">
+                Yeniden aktifleştirme gerekli
+              </StatusPill>
+            }
           >
             <EmptyState
               title="Öğrenci pasif durumda"
-              description="Yeniden aktifleştirildikten sonra sınıf yönetimi yapılabilir."
+              description="Öğrenci profilinden yeniden aktifleştirme yapıldıktan sonra sınıf yönetimi kullanılabilir."
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
                 >
-                  Öğrenci Detayına Git
+                  Öğrenci Profiline Git
                 </Link>
               }
             />
@@ -274,85 +443,123 @@ export default async function StudentClassCoursePage({
             <SectionCard
               className="mb-8"
               eyebrow="MEVCUT EĞİTİM KAYDI"
-              title="Aktif Program ve Sınıf Bilgisi"
-              description="Öğrenci, Kur’an ve Temel Dini Bilgiler derslerini birlikte içeren tek eğitim programına kayıtlıdır."
+              title="Aktif Program ve Sınıf"
+              description="Kur’an ve Temel Dini Bilgiler, KUBIFO hafta sonu eğitim programı içinde birlikte yürütülür."
+              actions={
+                <StatusPill
+                  tone={
+                    enrollment
+                      ? "success"
+                      : "warning"
+                  }
+                >
+                  {enrollment
+                    ? "Aktif kayıt"
+                    : "Aktif kayıt yok"}
+                </StatusPill>
+              }
             >
               {enrollment ? (
                 <div className="grid gap-4 md:grid-cols-2">
-                  <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
                       EĞİTİM PROGRAMI
                     </p>
 
                     <p className="mt-2 font-bold">
-                      {enrollment.courses?.name ??
+                      {enrollment.courses
+                        ?.name ??
                         activeProgram?.name ??
                         "Program bilgisi yok"}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
                       KUBIFO SINIFI
                     </p>
 
                     <p className="mt-2 font-bold">
-                      {enrollment.classes?.name ??
+                      {enrollment.classes
+                        ?.name ??
                         "Sınıf bilgisi yok"}
                     </p>
+
+                    {enrollment.classes
+                      ?.academic_year && (
+                      <p className="mt-1 text-sm text-slate-500">
+                        {
+                          enrollment.classes
+                            .academic_year
+                        }
+                      </p>
+                    )}
                   </div>
 
-                  <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
                       DERS PROGRAMI
                     </p>
 
                     <p className="mt-2 font-bold">
-                      {enrollment.classes
-                        ? `${enrollment.classes.meeting_day} ${enrollment.classes.start_time.slice(
-                            0,
-                            5
-                          )}–${enrollment.classes.end_time.slice(0, 5)}`
-                        : "Belirtilmemiş"}
+                      {classScheduleLabel(
+                        enrollment.classes
+                      )}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-slate-50 p-4">
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
                       KAYIT BAŞLANGICI
                     </p>
 
                     <p className="mt-2 font-bold">
-                      {formatDate(enrollment.start_date)}
+                      {formatDate(
+                        enrollment.start_date
+                      )}
                     </p>
                   </div>
 
-                  <div className="rounded-2xl bg-slate-50 p-4 md:col-span-2">
-                    <p className="text-xs font-black tracking-widest text-slate-500">
-                      AYLIK AİDAT
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 md:col-span-2">
+                    <p className="text-xs font-black tracking-widest text-emerald-700">
+                      AYLIK EĞİTİM AİDATI
                     </p>
 
-                    <p className="mt-2 font-bold text-emerald-700">
-                      {formatEuro(enrollment.monthly_fee)}
+                    <p className="mt-2 text-xl font-black text-emerald-700">
+                      {formatEuro(
+                        enrollment.monthly_fee
+                      )}
                     </p>
                   </div>
                 </div>
               ) : (
                 <EmptyState
                   title="Aktif eğitim kaydı yok"
-                  description="Aşağıdaki formdan bu öğrenci için yeni bir Kubifo sınıf kaydı oluşturabilirsin."
+                  description="Aşağıdaki formdan öğrenci için yeni bir KUBIFO sınıf kaydı oluşturabilirsin."
                 />
               )}
             </SectionCard>
 
             <SectionCard
               eyebrow="SINIF YÖNETİMİ"
-              title="Kubifo Sınıfını Güncelle"
-              description="Kaydettiğinde mevcut aktif kayıt kapatılır ve seçilen sınıf için yeni aktif eğitim kaydı oluşturulur."
+              title={
+                enrollment
+                  ? "Kubifo Sınıfını Değiştir"
+                  : "Yeni Sınıf Kaydı Oluştur"
+              }
+              description={
+                enrollment
+                  ? "Mevcut aktif kayıt kapanır ve seçilen sınıf için yeni aktif eğitim kaydı oluşturulur."
+                  : "Seçilen sınıf ve başlangıç tarihiyle ilk aktif eğitim kaydı oluşturulur."
+              }
             >
-              {activeProgram && classes.length > 0 ? (
+              {activeProgram &&
+              classes.length > 0 &&
+              !enrollmentConfigurationError ? (
                 <form
-                  action={updateStudentClassCourse}
+                  action={
+                    updateStudentClassCourse
+                  }
                   className="space-y-6"
                 >
                   <input
@@ -371,9 +578,11 @@ export default async function StudentClassCoursePage({
                     </p>
 
                     <p className="mt-2 text-sm leading-6 text-emerald-800">
-                      Kur’an ve Temel Dini Bilgiler dersleri bu programın
-                      birlikte yürütülen iki bölümüdür. Ayrı kurs seçimi
-                      yapılmaz.
+                      Kur’an ve Temel Dini
+                      Bilgiler bu programın
+                      birlikte yürütülen
+                      bölümleridir. Ayrı program
+                      seçimi yapılmaz.
                     </p>
                   </div>
 
@@ -381,42 +590,63 @@ export default async function StudentClassCoursePage({
                     <div>
                       <label
                         htmlFor="classId"
-                        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+                        className="mb-2 block text-sm font-black text-slate-700"
                       >
-                        Kubifo sınıfı
+                        KUBIFO Sınıfı *
                       </label>
 
                       <select
                         id="classId"
                         name="classId"
                         required
-                        defaultValue={enrollment?.class_id ?? ""}
+                        defaultValue={
+                          enrollment?.class_id ??
+                          ""
+                        }
                         className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       >
-                        <option value="" disabled>
+                        <option
+                          value=""
+                          disabled
+                        >
                           Sınıf seç
                         </option>
 
-                        {classes.map((classRoom) => (
-                          <option
-                            key={classRoom.id}
-                            value={classRoom.id}
-                          >
-                            {classRoom.name} ·{" "}
-                            {classRoom.meeting_day}{" "}
-                            {classRoom.start_time.slice(0, 5)}–
-                            {classRoom.end_time.slice(0, 5)}
-                          </option>
-                        ))}
+                        {classes.map(
+                          (classRoom) => (
+                            <option
+                              key={
+                                classRoom.id
+                              }
+                              value={
+                                classRoom.id
+                              }
+                            >
+                              {classRoom.name} ·{" "}
+                              {classScheduleLabel(
+                                classRoom
+                              )}
+                            </option>
+                          )
+                        )}
                       </select>
+
+                      {enrollment && (
+                        <p className="mt-2 text-xs leading-5 text-slate-500">
+                          Mevcut sınıf yeniden
+                          seçilirse yeni kayıt
+                          oluşturulmaz.
+                        </p>
+                      )}
                     </div>
 
                     <div>
                       <label
                         htmlFor="enrollmentStartDate"
-                        className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+                        className="mb-2 block text-sm font-black text-slate-700"
                       >
-                        Yeni kayıt başlangıç tarihi
+                        Yeni Kayıt Başlangıç
+                        Tarihi *
                       </label>
 
                       <input
@@ -424,9 +654,21 @@ export default async function StudentClassCoursePage({
                         name="enrollmentStartDate"
                         type="date"
                         required
-                        defaultValue={getTodayDate()}
+                        min={
+                          enrollment?.start_date
+                        }
+                        max={getTodayInBerlin()}
+                        defaultValue={
+                          getTodayInBerlin()
+                        }
                         className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                       />
+
+                      <p className="mt-2 text-xs leading-5 text-slate-500">
+                        Gelecek tarihli sınıf
+                        değişikliği bu ekrandan
+                        yapılamaz.
+                      </p>
                     </div>
                   </div>
 
@@ -438,7 +680,8 @@ export default async function StudentClassCoursePage({
 
                       <p className="mt-2 text-xl font-black">
                         {formatEuro(
-                          activeProgram.default_monthly_fee ?? 30
+                          activeProgram.default_monthly_fee ??
+                            30
                         )}
                       </p>
                     </div>
@@ -448,7 +691,9 @@ export default async function StudentClassCoursePage({
                         KUR’AN DERSİ
                       </p>
 
-                      <p className="mt-2 font-bold">Programa dâhil</p>
+                      <p className="mt-2 font-bold">
+                        Programa dâhil
+                      </p>
                     </div>
 
                     <div className="rounded-2xl bg-slate-50 p-4">
@@ -456,35 +701,41 @@ export default async function StudentClassCoursePage({
                         TEMEL DİNİ BİLGİLER
                       </p>
 
-                      <p className="mt-2 font-bold">Programa dâhil</p>
+                      <p className="mt-2 font-bold">
+                        Programa dâhil
+                      </p>
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
-                    <p className="font-bold">Bilgi</p>
+                    <p className="font-bold">
+                      Kayıt geçmişi korunur
+                    </p>
 
                     <p className="mt-1">
-                      Bu işlem öğrencinin kişisel veya veli bilgilerini
-                      değiştirmez. Mevcut aktif eğitim kaydı kapatılır ve
-                      seçilen sınıf için yeni bir kayıt oluşturulur.
-                      Öğrencinin eski sınıf kaydı geçmişte korunur.
+                      Bu işlem öğrenci veya veli
+                      bilgilerini değiştirmez.
+                      Mevcut sınıf kaydı seçilen
+                      başlangıç tarihinden bir
+                      gün önce kapatılır ve yeni
+                      kayıt açılır.
                     </p>
                   </div>
 
                   <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
                     <Link
                       href={`/ogrenciler/${student.id}`}
-                      className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                     >
                       Vazgeç
                     </Link>
 
-                    <button
-                      type="submit"
-                      className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-6 text-sm font-black text-white transition hover:bg-blue-700"
-                    >
-                      Sınıf Kaydını Güncelle
-                    </button>
+                    <UpdateStudentClassCourseButton
+                      hasExistingEnrollment={
+                        Boolean(enrollment)
+                      }
+                      disabled={!canSubmit}
+                    />
                   </div>
                 </form>
               ) : (

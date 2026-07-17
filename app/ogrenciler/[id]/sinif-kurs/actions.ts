@@ -8,31 +8,71 @@ import { createAuditLog } from "@/lib/audit";
 
 const FALLBACK_MONTHLY_FEE = 30;
 
-function getTextValue(formData: FormData, fieldName: string) {
+function getTextValue(
+  formData: FormData,
+  fieldName: string
+) {
   const value = formData.get(fieldName);
 
-  return typeof value === "string" ? value.trim() : "";
+  return typeof value === "string"
+    ? value.trim()
+    : "";
 }
 
 function isValidDate(value: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value)
+  ) {
     return false;
   }
 
-  const date = new Date(`${value}T12:00:00Z`);
+  const date = new Date(
+    `${value}T12:00:00Z`
+  );
 
   return (
     !Number.isNaN(date.getTime()) &&
-    date.toISOString().slice(0, 10) === value
+    date.toISOString().slice(0, 10) ===
+      value
   );
 }
 
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(new Date());
+
+  const year = parts.find(
+    (part) => part.type === "year"
+  )?.value;
+  const month = parts.find(
+    (part) => part.type === "month"
+  )?.value;
+  const day = parts.find(
+    (part) => part.type === "day"
+  )?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
 function getPreviousDate(value: string) {
-  const date = new Date(`${value}T12:00:00Z`);
+  const date = new Date(
+    `${value}T12:00:00Z`
+  );
 
-  date.setUTCDate(date.getUTCDate() - 1);
+  date.setUTCDate(
+    date.getUTCDate() - 1
+  );
 
-  return date.toISOString().slice(0, 10);
+  return date
+    .toISOString()
+    .slice(0, 10);
 }
 
 function redirectWithError(
@@ -49,14 +89,24 @@ function redirectWithError(
 export async function updateStudentClassCourse(
   formData: FormData
 ) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser =
+    await requireAnyRole("admin");
 
-  const studentId = getTextValue(formData, "studentId");
-  const classId = getTextValue(formData, "classId");
-  const enrollmentStartDate = getTextValue(
+  const studentId = getTextValue(
     formData,
-    "enrollmentStartDate"
+    "studentId"
   );
+
+  const classId = getTextValue(
+    formData,
+    "classId"
+  );
+
+  const enrollmentStartDate =
+    getTextValue(
+      formData,
+      "enrollmentStartDate"
+    );
 
   if (!studentId) {
     redirect("/ogrenciler");
@@ -69,7 +119,17 @@ export async function updateStudentClassCourse(
   ) {
     redirectWithError(
       studentId,
-      "Lütfen sınıf ve başlangıç tarihini doğru şekilde doldur."
+      "Sınıf ve başlangıç tarihini doğru şekilde doldurmalısın."
+    );
+  }
+
+  if (
+    enrollmentStartDate >
+    getTodayInBerlin()
+  ) {
+    redirectWithError(
+      studentId,
+      "Gelecek tarihli sınıf değişikliği yapılamaz."
     );
   }
 
@@ -77,54 +137,80 @@ export async function updateStudentClassCourse(
     studentResponse,
     classResponse,
     programResponse,
-    activeEnrollmentResponse,
+    activeEnrollmentsResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
-      .select("id, first_name, last_name, is_active")
+      .select(
+        "id, first_name, last_name, is_active"
+      )
       .eq("id", studentId)
       .maybeSingle(),
 
     supabaseAdmin
       .from("classes")
-      .select("id, name, is_active")
+      .select(
+        "id, name, academic_year, meeting_day, start_time, end_time, is_active"
+      )
       .eq("id", classId)
       .eq("is_active", true)
       .maybeSingle(),
 
     supabaseAdmin
       .from("courses")
-      .select("id, name, default_monthly_fee")
+      .select(
+        "id, name, default_monthly_fee"
+      )
       .eq("is_active", true)
+      .order("name")
       .limit(2),
 
     supabaseAdmin
       .from("enrollments")
       .select(
-        "id, course_id, class_id, monthly_fee, start_date"
+        "id, course_id, class_id, monthly_fee, start_date, end_date"
       )
       .eq("student_id", studentId)
       .eq("is_active", true)
-      .order("start_date", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
+      .order("start_date", {
+        ascending: false,
+      })
+      .limit(2),
   ]);
 
-  if (
+  const validationError =
     studentResponse.error ||
-    !studentResponse.data
-  ) {
-    console.error("[Öğrenci bulunamadı]", {
-      code: studentResponse.error?.code,
-      message: studentResponse.error?.message,
-      details: studentResponse.error?.details,
-      hint: studentResponse.error?.hint,
-    });
+    classResponse.error ||
+    programResponse.error ||
+    activeEnrollmentsResponse.error;
 
-    redirect("/ogrenciler?error=student-not-found");
+  if (validationError) {
+    console.error(
+      "[Sınıf güncelleme ön kontrol hatası]",
+      {
+        studentError:
+          studentResponse.error,
+        classError:
+          classResponse.error,
+        programError:
+          programResponse.error,
+        activeEnrollmentError:
+          activeEnrollmentsResponse.error,
+      }
+    );
+
+    redirectWithError(
+      studentId,
+      "Kayıt bilgileri doğrulanamadı. Lütfen tekrar dene."
+    );
   }
 
-  const student = studentResponse.data;
+  const student =
+    studentResponse.data;
+
+  if (!student) {
+    redirect("/ogrenciler");
+  }
 
   if (!student.is_active) {
     redirectWithError(
@@ -133,38 +219,18 @@ export async function updateStudentClassCourse(
     );
   }
 
-  if (
-    classResponse.error ||
-    !classResponse.data
-  ) {
-    console.error("[Seçilen sınıf bulunamadı]", {
-      code: classResponse.error?.code,
-      message: classResponse.error?.message,
-      details: classResponse.error?.details,
-      hint: classResponse.error?.hint,
-    });
+  const selectedClass =
+    classResponse.data;
 
+  if (!selectedClass) {
     redirectWithError(
       studentId,
       "Seçilen sınıf bulunamadı veya pasif durumda."
     );
   }
 
-  if (programResponse.error) {
-    console.error("[Eğitim programı alınamadı]", {
-      code: programResponse.error.code,
-      message: programResponse.error.message,
-      details: programResponse.error.details,
-      hint: programResponse.error.hint,
-    });
-
-    redirectWithError(
-      studentId,
-      "Eğitim programı alınamadı. Lütfen tekrar dene."
-    );
-  }
-
-  const activePrograms = programResponse.data ?? [];
+  const activePrograms =
+    programResponse.data ?? [];
 
   if (activePrograms.length === 0) {
     redirectWithError(
@@ -180,21 +246,18 @@ export async function updateStudentClassCourse(
     );
   }
 
-  if (activeEnrollmentResponse.error) {
-    console.error("[Aktif eğitim kaydı kontrol edilemedi]", {
-      code: activeEnrollmentResponse.error.code,
-      message: activeEnrollmentResponse.error.message,
-      details: activeEnrollmentResponse.error.details,
-      hint: activeEnrollmentResponse.error.hint,
-    });
+  const activeEnrollments =
+    activeEnrollmentsResponse.data ?? [];
 
+  if (activeEnrollments.length > 1) {
     redirectWithError(
       studentId,
-      "Öğrencinin mevcut eğitim kaydı kontrol edilemedi."
+      "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt."
     );
   }
 
-  const activeProgram = activePrograms[0];
+  const activeProgram =
+    activePrograms[0];
 
   const monthlyFeeValue = Number(
     activeProgram.default_monthly_fee ??
@@ -212,7 +275,7 @@ export async function updateStudentClassCourse(
   }
 
   const activeEnrollment =
-    activeEnrollmentResponse.data;
+    activeEnrollments[0] ?? null;
 
   if (
     activeEnrollment &&
@@ -227,8 +290,10 @@ export async function updateStudentClassCourse(
 
   if (
     activeEnrollment &&
-    activeEnrollment.class_id === classId &&
-    activeEnrollment.course_id === activeProgram.id
+    activeEnrollment.class_id ===
+      classId &&
+    activeEnrollment.course_id ===
+      activeProgram.id
   ) {
     redirectWithError(
       studentId,
@@ -236,31 +301,36 @@ export async function updateStudentClassCourse(
     );
   }
 
+  let previousEnrollmentClosed = false;
+
   if (activeEnrollment) {
     const previousEnrollmentEndDate =
-      getPreviousDate(enrollmentStartDate);
+      getPreviousDate(
+        enrollmentStartDate
+      );
 
-    const closeEnrollmentResponse =
-      await supabaseAdmin
-        .from("enrollments")
-        .update({
-          is_active: false,
-          end_date: previousEnrollmentEndDate,
-        })
-        .eq("id", activeEnrollment.id)
-        .eq("is_active", true);
+    const {
+      data: closedEnrollment,
+      error: closeEnrollmentError,
+    } = await supabaseAdmin
+      .from("enrollments")
+      .update({
+        is_active: false,
+        end_date:
+          previousEnrollmentEndDate,
+      })
+      .eq("id", activeEnrollment.id)
+      .eq("is_active", true)
+      .select("id")
+      .maybeSingle();
 
-    if (closeEnrollmentResponse.error) {
+    if (
+      closeEnrollmentError ||
+      !closedEnrollment
+    ) {
       console.error(
         "[Eski eğitim kaydı kapatılamadı]",
-        {
-          code: closeEnrollmentResponse.error.code,
-          message:
-            closeEnrollmentResponse.error.message,
-          details:
-            closeEnrollmentResponse.error.details,
-          hint: closeEnrollmentResponse.error.hint,
-        }
+        closeEnrollmentError
       );
 
       redirectWithError(
@@ -268,92 +338,164 @@ export async function updateStudentClassCourse(
         "Mevcut sınıf kaydı kapatılamadı. Lütfen tekrar dene."
       );
     }
+
+    previousEnrollmentClosed = true;
   }
 
-  const createEnrollmentResponse =
-    await supabaseAdmin
-      .from("enrollments")
-      .insert({
-        student_id: studentId,
-        course_id: activeProgram.id,
-        class_id: classId,
-        monthly_fee: monthlyFeeValue,
-        start_date: enrollmentStartDate,
-        end_date: null,
-        is_active: true,
-      })
-      .select("id")
-      .single();
+  const {
+    data: newEnrollment,
+    error: createEnrollmentError,
+  } = await supabaseAdmin
+    .from("enrollments")
+    .insert({
+      student_id: studentId,
+      course_id: activeProgram.id,
+      class_id: classId,
+      monthly_fee: monthlyFeeValue,
+      start_date:
+        enrollmentStartDate,
+      end_date: null,
+      is_active: true,
+    })
+    .select("id")
+    .single();
 
   if (
-    createEnrollmentResponse.error ||
-    !createEnrollmentResponse.data
+    createEnrollmentError ||
+    !newEnrollment
   ) {
     console.error(
       "[Yeni eğitim kaydı oluşturulamadı]",
       {
-        code: createEnrollmentResponse.error?.code,
+        code:
+          createEnrollmentError?.code,
         message:
-          createEnrollmentResponse.error?.message,
+          createEnrollmentError?.message,
         details:
-          createEnrollmentResponse.error?.details,
-        hint: createEnrollmentResponse.error?.hint,
+          createEnrollmentError?.details,
+        hint:
+          createEnrollmentError?.hint,
       }
     );
 
-    /*
-     * Not:
-     * Mevcut kayıt kapatıldıktan sonra yeni kayıt oluşturulamazsa
-     * öğrencinin aktif kaydı kalmayabilir. İleride bu iki işlemi
-     * tek bir Supabase RPC transaction'ına taşıyacağız.
-     */
+    if (
+      activeEnrollment &&
+      previousEnrollmentClosed
+    ) {
+      const {
+        error: rollbackError,
+      } = await supabaseAdmin
+        .from("enrollments")
+        .update({
+          is_active: true,
+          end_date:
+            activeEnrollment.end_date,
+        })
+        .eq("id", activeEnrollment.id)
+        .eq("is_active", false);
+
+      if (rollbackError) {
+        console.error(
+          "[Eski eğitim kaydı geri açılamadı]",
+          rollbackError
+        );
+
+        redirectWithError(
+          studentId,
+          "Yeni sınıf kaydı oluşturulamadı ve eski kayıt otomatik olarak geri açılamadı. Lütfen kayıtları kontrol et."
+        );
+      }
+    }
+
     redirectWithError(
       studentId,
-      "Yeni sınıf kaydı oluşturulamadı. Lütfen tekrar dene."
+      "Yeni sınıf kaydı oluşturulamadı. Eski aktif kayıt korunarak işlem geri alındı."
     );
   }
 
   const studentFullName =
     `${student.first_name} ${student.last_name}`.trim();
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "student_class_updated",
-    entityType: "student",
-    entityId: studentId,
-    summary: `Öğrencinin sınıf kaydı güncellendi: ${studentFullName} → ${classResponse.data.name}.`,
-    metadata: {
-      student_id: studentId,
-      student_name: studentFullName,
-      previous_enrollment_id:
-        activeEnrollment?.id ?? null,
-      previous_class_id:
-        activeEnrollment?.class_id ?? null,
-      new_enrollment_id:
-        createEnrollmentResponse.data.id,
-      new_class_id: classId,
-      new_class_name:
-        classResponse.data.name,
-      program_id: activeProgram.id,
-      program_name: activeProgram.name,
-      monthly_fee: monthlyFeeValue,
-      enrollment_start_date:
-        enrollmentStartDate,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action:
+        "student_class_updated",
+      entityType: "student",
+      entityId: studentId,
+      summary: `Öğrencinin sınıf kaydı güncellendi: ${studentFullName} → ${selectedClass.name}.`,
+      metadata: {
+        student_id: studentId,
+        student_name:
+          studentFullName,
+        previous_enrollment_id:
+          activeEnrollment?.id ??
+          null,
+        previous_class_id:
+          activeEnrollment?.class_id ??
+          null,
+        previous_course_id:
+          activeEnrollment?.course_id ??
+          null,
+        new_enrollment_id:
+          newEnrollment.id,
+        new_class_id: classId,
+        new_class_name:
+          selectedClass.name,
+        academic_year:
+          selectedClass.academic_year,
+        meeting_day:
+          selectedClass.meeting_day,
+        start_time:
+          selectedClass.start_time,
+        end_time:
+          selectedClass.end_time,
+        program_id:
+          activeProgram.id,
+        program_name:
+          activeProgram.name,
+        monthly_fee:
+          monthlyFeeValue,
+        enrollment_start_date:
+          enrollmentStartDate,
+        created_first_enrollment:
+          !activeEnrollment,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Sınıf değişikliği audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
 
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/ogrenciler");
-  revalidatePath(`/ogrenciler/${studentId}`);
+  revalidatePath(
+    `/ogrenciler/${studentId}`
+  );
+  revalidatePath(
+    `/ogrenciler/${studentId}/duzenle`
+  );
   revalidatePath(
     `/ogrenciler/${studentId}/sinif-kurs`
   );
+  revalidatePath(
+    `/ogrenciler/${studentId}/kayit-formu`
+  );
   revalidatePath("/siniflar");
-  revalidatePath(`/siniflar/${classId}`);
+  revalidatePath(
+    `/siniflar/${classId}`
+  );
   revalidatePath("/aidat-takip");
-  revalidatePath("/donem-yonetimi");
-  revalidatePath("/finans-raporlari");
+  revalidatePath("/odemeler");
+  revalidatePath(
+    "/donem-yonetimi"
+  );
+  revalidatePath(
+    "/finans-raporlari"
+  );
   revalidatePath("/islem-gecmisi");
 
   if (activeEnrollment?.class_id) {
