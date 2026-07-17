@@ -6,6 +6,9 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import MonthlyFinanceTrendChart, {
+  type MonthlyFinanceTrendPoint,
+} from "@/components/finance/MonthlyFinanceTrendChart";
 
 type Student = {
   id: string;
@@ -114,6 +117,47 @@ function getMonthBounds(monthValue: string) {
     monthStart: firstDay.toISOString().slice(0, 10),
     monthEnd: lastDay.toISOString().slice(0, 10),
   };
+}
+function shiftMonth(
+  monthValue: string,
+  offset: number
+) {
+  const [yearText, monthText] = monthValue.split("-");
+
+  const date = new Date(
+    Date.UTC(
+      Number(yearText),
+      Number(monthText) - 1 + offset,
+      1
+    )
+  );
+
+  return date.toISOString().slice(0, 7);
+}
+
+function getTrendMonths(
+  selectedMonth: string,
+  monthCount = 6
+) {
+  return Array.from(
+    { length: monthCount },
+    (_, index) =>
+      shiftMonth(
+        selectedMonth,
+        index - (monthCount - 1)
+      )
+  );
+}
+
+function formatShortMonth(monthValue: string) {
+  const [year, month] = monthValue.split("-");
+
+  return new Intl.DateTimeFormat("tr-TR", {
+    month: "short",
+    year: "2-digit",
+  }).format(
+    new Date(`${year}-${month}-01T12:00:00`)
+  );
 }
 
 function formatMonth(monthValue: string) {
@@ -303,6 +347,12 @@ export default async function FinanceReportPage({
   const selectedMonth = isValidMonth(month) ? month : getCurrentMonth();
 
   const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
+  const trendMonths = getTrendMonths(
+  selectedMonth,
+  6
+);
+
+const trendStart = `${trendMonths[0]}-01`;
 
 const [
   enrollmentsResponse,
@@ -310,6 +360,8 @@ const [
   otherIncomeResponse,
   incomePaymentsResponse,
   expensesResponse,
+  trendIncomeResponse,
+  trendExpensesResponse,
   guardianLinksResponse,
   membersResponse,
   donorsResponse,
@@ -353,7 +405,19 @@ const [
       .eq("status", "posted")
       .gte("expense_date", monthStart)
       .lte("expense_date", monthEnd),
+supabaseAdmin
+  .from("payments")
+  .select("amount, payment_date")
+  .eq("status", "posted")
+  .gte("payment_date", trendStart)
+  .lte("payment_date", monthEnd),
 
+supabaseAdmin
+  .from("expenses")
+  .select("amount, expense_date")
+  .eq("status", "posted")
+  .gte("expense_date", trendStart)
+  .lte("expense_date", monthEnd),
     supabaseAdmin
       .from("student_guardians")
       .select("student_id, guardians(first_name, last_name, phone, email)")
@@ -373,6 +437,8 @@ supabaseAdmin
     otherIncomeResponse.error ||
     incomePaymentsResponse.error ||
     expensesResponse.error ||
+    trendIncomeResponse.error ||
+    trendExpensesResponse.error ||
     guardianLinksResponse.error ||
     membersResponse.error ||
     donorsResponse.error;
@@ -408,6 +474,17 @@ supabaseAdmin
     }>;
 
   const expenses = (expensesResponse.data ?? []) as unknown as Expense[];
+  const trendIncomePayments =
+  (trendIncomeResponse.data ?? []) as Array<{
+    amount: number | string;
+    payment_date: string;
+  }>;
+
+const trendExpenses =
+  (trendExpensesResponse.data ?? []) as Array<{
+    amount: number | string;
+    expense_date: string;
+  }>;
 
   const guardianLinks =
     (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
@@ -569,7 +646,77 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
   const netBalance = fromCents(
     toCents(totalIncome) - toCents(totalExpense)
   );
+const trendTotalsByMonth = new Map<
+  string,
+  {
+    incomeCents: number;
+    expenseCents: number;
+  }
+>(
+  trendMonths.map((monthValue) => [
+    monthValue,
+    {
+      incomeCents: 0,
+      expenseCents: 0,
+    },
+  ])
+);
 
+trendIncomePayments.forEach((payment) => {
+  const monthValue = payment.payment_date.slice(0, 7);
+  const monthTotals =
+    trendTotalsByMonth.get(monthValue);
+
+  if (!monthTotals) {
+    return;
+  }
+
+  monthTotals.incomeCents += toCents(
+    payment.amount
+  );
+});
+
+trendExpenses.forEach((expense) => {
+  const monthValue = expense.expense_date.slice(0, 7);
+  const monthTotals =
+    trendTotalsByMonth.get(monthValue);
+
+  if (!monthTotals) {
+    return;
+  }
+
+  monthTotals.expenseCents += toCents(
+    expense.amount
+  );
+});
+
+const financeTrendData: MonthlyFinanceTrendPoint[] =
+  trendMonths.map((monthValue) => {
+    const monthTotals =
+      trendTotalsByMonth.get(monthValue) ?? {
+        incomeCents: 0,
+        expenseCents: 0,
+      };
+
+    const income = fromCents(
+      monthTotals.incomeCents
+    );
+
+    const expense = fromCents(
+      monthTotals.expenseCents
+    );
+
+    return {
+      month: monthValue,
+      label: formatShortMonth(monthValue),
+      income,
+      expense,
+      net: fromCents(
+        monthTotals.incomeCents -
+          monthTotals.expenseCents
+      ),
+    };
+  });
   const expenseCategoryMap = new Map<
     string,
     {
@@ -740,7 +887,7 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
   className="mb-8"
   eyebrow="DÖNEM FİNANS ÖZETİ"
   title="Gelir, Gider ve Net Durum"
-  description="Ödeme ve gider tarihine göre gerçek para giriş-çıkış durumu."
+  description="Seçilen ay ile önceki beş ayın gerçek para giriş-çıkış durumu."
   actions={
     <Link
       href={`/giderler?month=${selectedMonth}`}
@@ -760,6 +907,12 @@ const otherIncome = otherIncomeRaw.filter((payment) =>
         tone={card.tone}
       />
     ))}
+  </div>
+
+  <div className="mt-6">
+    <MonthlyFinanceTrendChart
+      data={financeTrendData}
+    />
   </div>
 </SectionCard>
 

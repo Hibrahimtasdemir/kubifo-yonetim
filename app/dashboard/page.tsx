@@ -7,6 +7,9 @@ import SectionCard from "@/components/ui/SectionCard";
 import FinanceOverviewChart from "@/components/dashboard/FinanceOverviewChart";
 import FeeStatusDonutChart from "@/components/dashboard/FeeStatusDonutChart";
 import ActivityCenter from "@/components/dashboard/ActivityCenter";
+import ClassOverviewGrid, {
+  type DashboardClassOverview,
+} from "@/components/dashboard/ClassOverviewGrid";
 
 type StudentRow = {
   id: string;
@@ -147,13 +150,6 @@ function formatEuro(amount: number | string) {
   }).format(fromCents(toCents(amount)));
 }
 
-function formatTeacherList(teachers: string[]) {
-  if (teachers.length === 0) {
-    return "Henüz atanmamış";
-  }
-
-  return teachers.join(", ");
-}
 
 function getTodayInBerlin() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -478,7 +474,7 @@ export default async function Home() {
   });
 
   const classIdByStudentId = new Map<string, string | null>();
-  const studentCountByClassId = new Map<string, number>();
+  
   const classFeeSummaryById = new Map<string, ClassFeeSummary>();
 
   let totalExpectedCents = 0;
@@ -536,13 +532,7 @@ export default async function Home() {
 
     classFeeSummaryById.set(enrollment.class_id, currentSummary);
 
-    const currentStudentCount =
-      studentCountByClassId.get(enrollment.class_id) ?? 0;
-
-    studentCountByClassId.set(
-      enrollment.class_id,
-      currentStudentCount + 1
-    );
+    
   });
 
   const teacherInfoByClassId = new Map<
@@ -819,6 +809,41 @@ const bookingActivities = upcomingBookings.map(
     href: "/mekan-kullanimi/rezervasyonlar",
   })
 );
+const classOverviewRows: DashboardClassOverview[] =
+  classes.map((classRoom) => {
+    const teacherInfo =
+      teacherInfoByClassId.get(classRoom.id) ?? {
+        responsibleTeachers: [],
+        quranTeachers: [],
+      };
+
+    const feeSummary =
+      classFeeSummaryById.get(classRoom.id) ??
+      createEmptyClassFeeSummary();
+
+    return {
+      id: classRoom.id,
+      name: classRoom.name,
+      academicYear: classRoom.academic_year,
+      meetingDay: classRoom.meeting_day,
+      startTime: classRoom.start_time.slice(0, 5),
+      endTime: classRoom.end_time.slice(0, 5),
+      room: classRoom.room,
+      studentCount: feeSummary.studentCount,
+      responsibleTeachers: Array.from(
+        new Set(teacherInfo.responsibleTeachers)
+      ),
+      quranTeachers: Array.from(
+        new Set(teacherInfo.quranTeachers)
+      ),
+      expectedAmount: feeSummary.expectedAmount,
+      outstandingAmount:
+        feeSummary.outstandingAmount,
+      completedCount: feeSummary.completedCount,
+      partialCount: feeSummary.partialCount,
+      unpaidCount: feeSummary.unpaidCount,
+    };
+  });
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
@@ -1277,157 +1302,39 @@ const bookingActivities = upcomingBookings.map(
           </section>
         )}
 
-                <section
-          id="siniflar"
-          className="rounded-2xl bg-white p-6 shadow-sm"
-        >
-          <div className="mb-6">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              SINIFLAR
-            </p>
+                <ClassOverviewGrid
+  classes={classOverviewRows}
+  monthLabel={formatMonthLabel(currentMonth)}
+/>
 
-            <h2 className="mt-1 text-2xl font-bold">
-              Sınıfa Göre Genel Bakış
-            </h2>
+        <details className="group rounded-2xl border border-blue-100 bg-blue-50">
+  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-blue-900">
+    <span>Dashboard hesaplama yöntemi</span>
 
-            <p className="mt-2 text-sm text-slate-500">
-              Bir sınıfa tıklayarak o sınıftaki öğrencileri filtrelenmiş
-              şekilde görebilirsin.
-            </p>
-          </div>
+    <span
+      aria-hidden="true"
+      className="grid h-8 w-8 place-items-center rounded-full bg-white text-lg text-blue-700 transition group-open:rotate-45"
+    >
+      +
+    </span>
+  </summary>
 
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {classes.map((classRoom) => {
-              const teacherInfo = teacherInfoByClassId.get(
-                classRoom.id
-              ) ?? {
-                responsibleTeachers: [],
-                quranTeachers: [],
-              };
+  <div className="border-t border-blue-100 px-5 py-4 text-sm leading-6 text-blue-800">
+    <p>
+      Eğitim aidatı durumu, öğrencinin seçili ay için
+      beklenen aidatı ile aynı aya kaydedilen geçerli
+      eğitim aidatı ödemeleri arasındaki farka göre
+      hesaplanır.
+    </p>
 
-              const feeSummary =
-                classFeeSummaryById.get(classRoom.id) ??
-                createEmptyClassFeeSummary();
-
-              const responsibleTeachers = Array.from(
-                new Set(teacherInfo.responsibleTeachers)
-              );
-
-              const quranTeachers = Array.from(
-                new Set(teacherInfo.quranTeachers)
-              );
-
-              return (
-                <Link
-                  key={classRoom.id}
-                  href={`/ogrenciler?classId=${classRoom.id}`}
-                  className="group rounded-2xl border border-slate-200 p-5 transition hover:-translate-y-1 hover:border-blue-300 hover:bg-blue-50 hover:shadow-md"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="text-xs font-bold tracking-widest text-violet-600">
-                        {classRoom.academic_year}
-                      </p>
-
-                      <h3 className="mt-2 text-xl font-bold">
-                        {classRoom.name}
-                      </h3>
-                    </div>
-
-                    <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-bold text-blue-700">
-                      {feeSummary.studentCount} öğrenci
-                    </span>
-                  </div>
-
-                  <div className="mt-5 space-y-4 text-sm">
-                    <div>
-                      <p className="text-slate-500">Ders Zamanı</p>
-
-                      <p className="mt-1 font-semibold">
-                        {classRoom.meeting_day}{" "}
-                        {classRoom.start_time.slice(0, 5)}–
-                        {classRoom.end_time.slice(0, 5)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-slate-500">
-                        Sorumlu / Temel Dini Bilgiler
-                      </p>
-
-                      <p className="mt-1 font-semibold">
-                        {formatTeacherList(responsibleTeachers)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-slate-500">Kur’an Öğretmeni</p>
-
-                      <p className="mt-1 font-semibold">
-                        {formatTeacherList(quranTeachers)}
-                      </p>
-                    </div>
-
-                    <div className="rounded-xl bg-slate-50 p-4">
-                      <p className="text-xs font-bold tracking-widest text-slate-500">
-                        {formatMonthLabel(currentMonth).toUpperCase()} AİDAT
-                        DURUMU
-                      </p>
-
-                      <div className="mt-3 grid grid-cols-2 gap-3">
-                        <div>
-                          <p className="text-xs text-slate-500">Beklenen</p>
-                          <p className="mt-1 font-bold">
-                            {formatEuro(feeSummary.expectedAmount)}
-                          </p>
-                        </div>
-
-                        <div>
-                          <p className="text-xs text-slate-500">Açık</p>
-                          <p className="mt-1 font-bold text-red-600">
-                            {formatEuro(feeSummary.outstandingAmount)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <p className="mt-3 text-xs text-slate-600">
-                        Tamamlandı: {feeSummary.completedCount} · Kısmi:{" "}
-                        {feeSummary.partialCount} · Açık:{" "}
-                        {feeSummary.unpaidCount}
-                      </p>
-                    </div>
-
-                    {classRoom.room && (
-                      <div>
-                        <p className="text-slate-500">Derslik</p>
-
-                        <p className="mt-1 font-semibold">
-                          {classRoom.room}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-
-                  <p className="mt-6 font-semibold text-blue-600 group-hover:underline">
-                    Öğrencileri görüntüle →
-                  </p>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        <section className="mt-8 rounded-2xl border border-blue-100 bg-blue-50 p-5">
-          <p className="font-bold text-blue-900">Hesaplama mantığı</p>
-
-          <p className="mt-1 text-sm leading-6 text-blue-800">
-  Dashboard’da aidat durumu, öğrencinin seçili ay için
-  beklenen eğitim aidatı ile aynı ay için kaydedilen eğitim
-  aidatı ödemesi arasındaki farka göre hesaplanır. Finans
-  özeti ise ödeme ve gider tarihlerine göre gerçek
-  gelir-gider durumunu gösterir.
-</p>
-        </section>
+    <p className="mt-2">
+      Aylık finans özeti ödeme ve gider tarihlerine;
+      kasa ve banka bakiyeleri ise ilgili hesabın açılış
+      bakiyesi ile sonrasındaki geçerli hareketlere göre
+      hesaplanır.
+    </p>
+  </div>
+</details>
       </div>
     </main>
   );
