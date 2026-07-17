@@ -12,6 +12,8 @@ import MonthlyFinanceTrendChart, {
 import ExpenseCategoryBarChart, {
   type ExpenseCategoryChartRow,
 } from "@/components/finance/ExpenseCategoryBarChart";
+import StatusPill from "@/components/ui/StatusPill";
+import FeeStatusDonutChart from "@/components/dashboard/FeeStatusDonutChart";
 
 type Student = {
   id: string;
@@ -328,16 +330,19 @@ function paymentStatusLabel(expectedAmount: number, paidAmount: number) {
   return "Ödeme yok";
 }
 
-function paymentStatusClassName(expectedAmount: number, paidAmount: number) {
-  if (paidAmount >= expectedAmount) {
-    return "bg-emerald-100 text-emerald-800";
+function paymentStatusTone(
+  expectedAmount: number,
+  paidAmount: number
+) {
+  if (paidAmount >= expectedAmount && expectedAmount > 0) {
+    return "success" as const;
   }
 
   if (paidAmount > 0) {
-    return "bg-amber-100 text-amber-800";
+    return "warning" as const;
   }
 
-  return "bg-red-100 text-red-800";
+  return "danger" as const;
 }
 
 export default async function FinanceReportPage({
@@ -781,53 +786,6 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
     },
   ] as const;
 
-  const aidatSummaryCards = [
-    {
-      title: "BEKLENEN AİDAT",
-      value: formatEuro(expectedTotal),
-      description: `${formatMonth(selectedMonth)} dönemi`,
-      tone: "slate",
-    },
-    {
-      title: "TAHSİL EDİLEN AİDAT",
-      value: formatEuro(receivedCourseFeeTotal),
-      description: "Aidat ayına göre tahsil edilen kurs ücretleri",
-      tone: "emerald",
-    },
-    {
-      title: "AÇIK KALAN TUTAR",
-      value: formatEuro(openBalanceTotal),
-      description: "Eksik veya yapılmamış aidatlar",
-      tone: "red",
-    },
-    {
-      title: "DİĞER GELİRLER",
-      value: formatEuro(otherIncomeTotal),
-      description: "Üyelik, bağış ve diğer gelirler",
-      tone: "violet",
-    },
-  ] as const;
-
-  const paymentStatusCards = [
-    {
-      title: "TAM ÖDEME",
-      value: fullyPaidCount.toString(),
-      description: "Aidatı tamamen ödenen öğrenci",
-      tone: "emerald",
-    },
-    {
-      title: "KISMİ ÖDEME",
-      value: partialPaymentCount.toString(),
-      description: "Eksik ödeme bulunan öğrenci",
-      tone: "amber",
-    },
-    {
-      title: "ÖDEME YOK",
-      value: unpaidCount.toString(),
-      description: "Henüz aidat ödemesi olmayan öğrenci",
-      tone: "red",
-    },
-  ] as const;
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
@@ -1037,17 +995,152 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
   )}
 </SectionCard>
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-  {aidatSummaryCards.map((card) => (
-    <StatCard
-      key={card.title}
-      title={card.title}
-      value={card.value}
-      description={card.description}
-      tone={card.tone}
+       <SectionCard
+  className="mb-8"
+  eyebrow="EĞİTİM AİDATI ANALİZİ"
+  title={`${formatMonth(selectedMonth)} Aidat Durumu`}
+  description="Beklenen eğitim aidatını, tahsilatı, açık tutarı ve öğrencilerin ödeme dağılımını birlikte incele."
+  actions={
+    <div className="flex flex-wrap gap-3">
+      <Link
+        href={`/aidat-takip?month=${selectedMonth}`}
+        className="text-sm font-bold text-blue-700 hover:underline"
+      >
+        Aidat takibini aç →
+      </Link>
+
+      <Link
+        href="/odemeler/yeni"
+        className="text-sm font-bold text-emerald-700 hover:underline"
+      >
+        Ödeme kaydet →
+      </Link>
+    </div>
+  }
+>
+  <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+    <FeeStatusDonutChart
+      completedCount={fullyPaidCount}
+      partialCount={partialPaymentCount}
+      unpaidCount={unpaidCount}
+      monthLabel={formatMonth(selectedMonth)}
     />
-  ))}
-</section>
+
+    <div className="grid gap-4 sm:grid-cols-2">
+      <article className="rounded-2xl border border-blue-200 bg-blue-50 p-5">
+        <p className="text-xs font-black tracking-[0.16em] text-blue-700">
+          BEKLENEN EĞİTİM AİDATI
+        </p>
+
+        <p className="mt-3 text-3xl font-black text-blue-900">
+          {formatEuro(expectedTotal)}
+        </p>
+
+        <p className="mt-2 text-sm leading-6 text-blue-800">
+          Aktif eğitim kayıtlarındaki aylık aidatların
+          toplamı.
+        </p>
+      </article>
+
+      <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+        <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+          TAHSİL EDİLEN
+        </p>
+
+        <p className="mt-3 text-3xl font-black text-emerald-800">
+          {formatEuro(receivedCourseFeeTotal)}
+        </p>
+
+        <p className="mt-2 text-sm leading-6 text-emerald-800">
+          Seçilen ay için kaydedilmiş geçerli eğitim
+          aidatı ödemeleri.
+        </p>
+      </article>
+
+      <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-black tracking-[0.16em] text-red-700">
+              AÇIK KALAN TUTAR
+            </p>
+
+            <p className="mt-3 text-3xl font-black text-red-800">
+              {formatEuro(openBalanceTotal)}
+            </p>
+          </div>
+
+          <StatusPill
+            tone={
+              openBalanceTotal > 0
+                ? "danger"
+                : "success"
+            }
+          >
+            {openBalanceTotal > 0
+              ? `${openReportRows.length} öğrenci`
+              : "Tamamlandı"}
+          </StatusPill>
+        </div>
+
+        <p className="mt-2 text-sm leading-6 text-red-800">
+          Kısmi veya hiç ödeme yapılmamış aidatlardan
+          kalan toplam.
+        </p>
+      </article>
+
+      <article className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
+        <p className="text-xs font-black tracking-[0.16em] text-violet-700">
+          DİĞER GELİRLER
+        </p>
+
+        <p className="mt-3 text-3xl font-black text-violet-900">
+          {formatEuro(otherIncomeTotal)}
+        </p>
+
+        <p className="mt-2 text-sm leading-6 text-violet-800">
+          Üyelik aidatı, bağış ve diğer gelir
+          hareketleri.
+        </p>
+      </article>
+
+      <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:col-span-2">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-black tracking-[0.16em] text-slate-500">
+              TAHSİLAT ORANI
+            </p>
+
+            <p className="mt-2 text-3xl font-black text-slate-900">
+              {formatPercent(
+                receivedCourseFeeTotal,
+                expectedTotal
+              )}
+            </p>
+
+            <p className="mt-2 text-sm text-slate-600">
+              Beklenen eğitim aidatının tahsil edilen
+              bölümü.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <StatusPill tone="success">
+              Tam: {fullyPaidCount}
+            </StatusPill>
+
+            <StatusPill tone="warning">
+              Kısmi: {partialPaymentCount}
+            </StatusPill>
+
+            <StatusPill tone="danger">
+              Ödeme yok: {unpaidCount}
+            </StatusPill>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</SectionCard>
         <SectionCard
   className="mb-8"
   eyebrow="ÜYELİK / BAĞIŞ / DİĞER GELİRLER"
@@ -1142,17 +1235,6 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
             </div>
           )}
         </SectionCard>
-       <section className="mb-8 grid gap-5 md:grid-cols-3">
-  {paymentStatusCards.map((card) => (
-    <StatCard
-      key={card.title}
-      title={card.title}
-      value={card.value}
-      description={card.description}
-      tone={card.tone}
-    />
-  ))}
-</section>
 
         <section className="mb-8 rounded-3xl border border-amber-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-4 border-b border-amber-100 pb-6 md:flex-row md:items-end md:justify-between">
@@ -1218,15 +1300,17 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
                         </p>
 
                         <div className="mt-1">
-                          {row.studentIsActive ? (
-                            <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-bold text-emerald-800">
-                              Aktif öğrenci
-                            </span>
-                          ) : (
-                            <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600">
-                              Pasif öğrenci
-                            </span>
-                          )}
+                         <StatusPill
+  tone={
+    row.studentIsActive
+      ? "success"
+      : "neutral"
+  }
+>
+  {row.studentIsActive
+    ? "Aktif öğrenci"
+    : "Pasif öğrenci"}
+</StatusPill>
                         </div>
                       </td>
 
@@ -1319,18 +1403,20 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
             </div>
           ) : (
             <div className="mt-6">
-  <EmptyState
-    title="Diğer gelir bulunamadı"
-    description="Bu dönem için üyelik, bağış veya diğer gelir kaydı bulunmuyor."
-    action={
-      <Link
-        href="/odemeler/yeni"
-        className="inline-flex rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
-      >
-        + Gelir Ekle
-      </Link>
-    }
-  />
+ <EmptyState
+  title="Açık aidat bulunmuyor"
+  description={`${formatMonth(
+    selectedMonth
+  )} döneminde tüm öğrenci aidatları tamamlanmış görünüyor.`}
+  action={
+    <Link
+      href="/aidat-takip"
+      className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-bold text-emerald-700 transition hover:bg-emerald-100"
+    >
+      Aidat Takibine Git
+    </Link>
+  }
+/>
 </div>
           )}
         </section>
@@ -1343,12 +1429,12 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
               </p>
 
               <h2 className="mt-2 text-2xl font-bold">
-                {formatMonth(selectedMonth)} Öğrenci Aidatları
+                {formatMonth(selectedMonth)} Eğitim Aidatları
               </h2>
 
               <p className="mt-2 text-sm text-slate-500">
                 Açık tutar, öğrencinin aylık aidatı ile seçilen ay için
-                kaydedilen kurs aidatı ödemeleri arasındaki farktır.
+                kaydedilen eğitim aidatı ödemeleri arasındaki farktır.
               </p>
             </div>
 
@@ -1410,17 +1496,21 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
                       </td>
 
                       <td className="px-4 py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${paymentStatusClassName(
-                            row.expectedAmount,
-                            row.paidAmount
-                          )}`}
-                        >
-                          {paymentStatusLabel(
-                            row.expectedAmount,
-                            row.paidAmount
-                          )}
-                        </span>
+                       <StatusPill
+  tone={paymentStatusTone(
+    row.expectedAmount,
+    row.paidAmount
+  )}
+  shine={
+    row.paidAmount >= row.expectedAmount &&
+    row.expectedAmount > 0
+  }
+>
+  {paymentStatusLabel(
+    row.expectedAmount,
+    row.paidAmount
+  )}
+</StatusPill>
                       </td>
 
                       <td className="px-4 py-4 text-right">
