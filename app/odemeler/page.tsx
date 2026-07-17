@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import StatusPill from "@/components/ui/StatusPill";
 
 
 type PaymentRow = {
@@ -101,7 +102,7 @@ function formatMonthLabel(dateValue: string | null) {
 
 function paymentTypeLabel(paymentType: string) {
   const labels: Record<string, string> = {
-    course_fee: "Kurs Aidatı",
+    course_fee: "Eğitim Aidatı",
     membership_fee: "Üyelik Aidatı",
     donation: "Spende / Bağış",
     other: "Diğer",
@@ -119,21 +120,19 @@ function paymentMethodLabel(paymentMethod: string) {
   return labels[paymentMethod] ?? paymentMethod;
 }
 
-function paymentTypeClass(paymentType: string) {
-  const classes: Record<string, string> = {
-    course_fee: "bg-blue-100 text-blue-700",
-    membership_fee: "bg-violet-100 text-violet-700",
-    donation: "bg-emerald-100 text-emerald-700",
-    other: "bg-slate-100 text-slate-700",
-  };
+function paymentTypeTone(paymentType: string) {
+  const tones = {
+    course_fee: "info",
+    membership_fee: "violet",
+    donation: "success",
+    other: "neutral",
+  } as const;
 
-  return classes[paymentType] ?? "bg-slate-100 text-slate-700";
+  return tones[paymentType as keyof typeof tones] ?? "neutral";
 }
 
-function paymentStatusClass(status: string) {
-  return status === "posted"
-    ? "bg-green-100 text-green-700"
-    : "bg-red-100 text-red-700";
+function paymentStatusTone(status: string) {
+  return status === "posted" ? ("success" as const) : ("danger" as const);
 }
 
 function paymentStatusLabel(status: string) {
@@ -147,9 +146,10 @@ function donorTypeLabel(type: DonorRow["donor_type"]) {
 function getSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "1": "Ödeme başarıyla kaydedildi.",
+    "payment-created": "Ödeme başarıyla kaydedildi.",
   };
 
-  return success ? messages[success] : null;
+  return success ? messages[success] ?? null : null;
 }
 
 function buildMemberName(member: AssociationMemberRow) {
@@ -393,11 +393,11 @@ export default async function PaymentsPage({
       tone: "emerald",
     },
     {
-      title: "KURS AİDATI",
-      value: formatEuro(courseFeeTotal),
-      description: "Filtredeki kurs aidatı ödemeleri",
-      tone: "blue",
-    },
+  title: "EĞİTİM AİDATI",
+  value: formatEuro(courseFeeTotal),
+  description: "Filtredeki eğitim aidatı ödemeleri",
+  tone: "blue",
+},
     {
       title: "ÜYELİK AİDATI",
       value: formatEuro(membershipFeeTotal),
@@ -432,7 +432,7 @@ export default async function PaymentsPage({
         <PageHeader
   eyebrow="FİNANS YÖNETİMİ"
   title="Ödemeler"
-  description="Kurs aidatı, üyelik aidatı, bağış ve diğer ödeme kayıtlarını tek ekrandan takip et."
+  description="Eğitim aidatı, üyelik aidatı, bağış ve diğer ödeme kayıtlarını tek ekrandan takip et."
   actions={
     <>
       <Link
@@ -547,7 +547,7 @@ export default async function PaymentsPage({
         className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       >
         <option value="">Tüm türler</option>
-        <option value="course_fee">Kurs Aidatı</option>
+        <option value="course_fee">Eğitim Aidatı</option>
         <option value="membership_fee">Üyelik Aidatı</option>
         <option value="donation">Spende / Bağış</option>
         <option value="other">Diğer</option>
@@ -669,13 +669,9 @@ export default async function PaymentsPage({
                 </td>
 
                 <td className="py-4">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${paymentTypeClass(
-                      payment.payment_type
-                    )}`}
-                  >
-                    {paymentTypeLabel(payment.payment_type)}
-                  </span>
+                 <StatusPill tone={paymentTypeTone(payment.payment_type)}>
+  {paymentTypeLabel(payment.payment_type)}
+</StatusPill>
                 </td>
 
                 <td className="py-4 text-slate-600">
@@ -691,13 +687,12 @@ export default async function PaymentsPage({
                 </td>
 
                 <td className="py-4">
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold ${paymentStatusClass(
-                      payment.status
-                    )}`}
-                  >
-                    {paymentStatusLabel(payment.status)}
-                  </span>
+                  <StatusPill
+  tone={paymentStatusTone(payment.status)}
+  shine={payment.status === "posted"}
+>
+  {paymentStatusLabel(payment.status)}
+</StatusPill>
 
                   {payment.status === "cancelled" &&
                     payment.cancellation_reason && (

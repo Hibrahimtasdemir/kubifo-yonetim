@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import StatusPill from "@/components/ui/StatusPill";
 
 type Student = {
   id: string;
@@ -129,16 +130,16 @@ function statusLabel(status: FeeStatus) {
   return "Açık";
 }
 
-function statusClass(status: FeeStatus) {
+function statusTone(status: FeeStatus) {
   if (status === "paid") {
-    return "bg-green-100 text-green-700";
+    return "success" as const;
   }
 
   if (status === "partial") {
-    return "bg-amber-100 text-amber-700";
+    return "warning" as const;
   }
 
-  return "bg-red-100 text-red-700";
+  return "danger" as const;
 }
 
 function isFeeStatus(value: string | undefined): value is FeeStatus {
@@ -657,13 +658,12 @@ function createExcelHref() {
                       </td>
 
                       <td className="py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(
-                            row.status
-                          )}`}
-                        >
-                          {statusLabel(row.status)}
-                        </span>
+                        <StatusPill
+  tone={statusTone(row.status)}
+  shine={row.status === "paid"}
+>
+  {statusLabel(row.status)}
+</StatusPill>
                       </td>
 
                       <td className="py-4">

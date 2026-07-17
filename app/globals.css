@@ -17,6 +17,40 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+@keyframes kubifo-pill-shine {
+  0% {
+    transform: translateX(-180%) skewX(-18deg);
+  }
+
+  45%,
+  100% {
+    transform: translateX(320%) skewX(-18deg);
+  }
+}
+
+.kubifo-shiny-pill::after {
+  position: absolute;
+  top: -35%;
+  bottom: -35%;
+  left: -45%;
+  width: 32%;
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.85),
+    transparent
+  );
+  animation: kubifo-pill-shine 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kubifo-shiny-pill::after {
+    animation: none;
+    display: none;
+  }
+}
 
 .print-only {
   display: none;
