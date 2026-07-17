@@ -4,6 +4,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PrintReceiptButton from "@/components/PrintReceiptButton";
 import { kubifo } from "@/lib/kubifo";
+import StatusPill from "@/components/ui/StatusPill";
 
 type Payment = {
   id: string;
@@ -98,7 +99,7 @@ function formatMonthLabel(dateValue: string | null) {
 
 function paymentTypeLabel(paymentType: string) {
   const labels: Record<string, string> = {
-    course_fee: "Kurs Aidatı",
+    course_fee: "Eğitim Aidatı",
     membership_fee: "Üyelik Aidatı",
     donation: "Spende / Bağış",
     other: "Diğer",
@@ -116,10 +117,21 @@ function paymentMethodLabel(paymentMethod: string) {
   return labels[paymentMethod] ?? paymentMethod;
 }
 
-function paymentStatusClass(status: string) {
+function paymentStatusTone(status: string) {
   return status === "posted"
-    ? "bg-green-100 text-green-700"
-    : "bg-red-100 text-red-700";
+    ? ("success" as const)
+    : ("danger" as const);
+}
+
+function paymentTypeTone(paymentType: string) {
+  const tones = {
+    course_fee: "info",
+    membership_fee: "violet",
+    donation: "success",
+    other: "neutral",
+  } as const;
+
+  return tones[paymentType as keyof typeof tones] ?? "neutral";
 }
 
 function paymentStatusLabel(status: string) {
@@ -149,7 +161,9 @@ function getPayerInfo({
     return {
       label: "Öğrenci",
       name: studentName ?? payment.payer_name ?? "Öğrenci bulunamadı",
-      helperText: student ? "Kurs aidatı ödemesi" : "Öğrenci kaydı bulunamadı",
+      helperText: student
+  ? "Eğitim aidatı ödemesi"
+  : "Öğrenci kaydı bulunamadı",
       profileHref: student ? `/ogrenciler/${student.id}` : null,
       profileLabel: "Öğrenci Profiline Git",
     };
@@ -318,13 +332,13 @@ export default async function PaymentDetailPage({
           <div className="flex flex-col items-start gap-3 md:items-end">
             <PrintReceiptButton />
 
-            <span
-              className={`w-fit rounded-full px-4 py-2 text-sm font-bold ${paymentStatusClass(
-                payment.status
-              )}`}
-            >
-              {paymentStatusLabel(payment.status)}
-            </span>
+            <StatusPill
+  tone={paymentStatusTone(payment.status)}
+  shine={payment.status === "posted"}
+  className="w-fit px-4 py-2 text-sm"
+>
+  {paymentStatusLabel(payment.status)}
+</StatusPill>
           </div>
         </header>
 
@@ -381,13 +395,11 @@ export default async function PaymentDetailPage({
                   {payment.receipt_number}
                 </p>
 
-                <span
-                  className={`mt-3 inline-block rounded-full px-3 py-1 text-xs font-bold ${paymentStatusClass(
-                    payment.status
-                  )}`}
-                >
-                  {paymentStatusLabel(payment.status)}
-                </span>
+                <div className="mt-3 flex sm:justify-end">
+  <StatusPill tone={paymentStatusTone(payment.status)}>
+    {paymentStatusLabel(payment.status)}
+  </StatusPill>
+</div>
               </div>
             </div>
           </div>
@@ -408,15 +420,35 @@ export default async function PaymentDetailPage({
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-green-50 p-5 sm:min-w-[13rem] sm:text-right">
-                <p className="text-sm font-semibold text-green-700">
-                  Tahsil Edilen Tutar
-                </p>
+              <div
+  className={`rounded-2xl p-5 sm:min-w-[13rem] sm:text-right ${
+    payment.status === "posted"
+      ? "bg-green-50"
+      : "border border-red-200 bg-red-50"
+  }`}
+>
+  <p
+    className={`text-sm font-semibold ${
+      payment.status === "posted"
+        ? "text-green-700"
+        : "text-red-700"
+    }`}
+  >
+    {payment.status === "posted"
+      ? "Tahsil Edilen Tutar"
+      : "İptal Edilen Tutar"}
+  </p>
 
-                <p className="mt-2 text-3xl font-black text-green-700">
-                  {formatEuro(payment.amount)}
-                </p>
-              </div>
+  <p
+    className={`mt-2 text-3xl font-black ${
+      payment.status === "posted"
+        ? "text-green-700"
+        : "text-red-700"
+    }`}
+  >
+    {formatEuro(payment.amount)}
+  </p>
+</div>
             </div>
 
             <div className="receipt-avoid-break mt-7">
@@ -438,12 +470,14 @@ export default async function PaymentDetailPage({
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 p-4">
-                  <p className="text-sm text-slate-500">Ödeme Türü</p>
+  <p className="text-sm text-slate-500">Ödeme Türü</p>
 
-                  <p className="mt-1 text-lg font-bold">
-                    {paymentTypeLabel(payment.payment_type)}
-                  </p>
-                </div>
+  <div className="mt-3">
+    <StatusPill tone={paymentTypeTone(payment.payment_type)}>
+      {paymentTypeLabel(payment.payment_type)}
+    </StatusPill>
+  </div>
+</div>
 
                 <div className="rounded-2xl border border-slate-200 p-4">
                   <p className="text-sm text-slate-500">Ödeme Yöntemi</p>
