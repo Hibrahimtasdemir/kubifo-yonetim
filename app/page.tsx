@@ -1,5 +1,5 @@
+import DirectionHoverLink from "@/components/ui/DirectionHoverLink";
 import { KubifoGlobe } from "@/components/ui/KubifoGlobe";
-import Link from "next/link";
 import {
   requireActiveAppUser,
   roleLabel,
@@ -212,10 +212,10 @@ export default async function WelcomePage() {
 
           <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             {cards.map((card) => (
-              <article
-                key={card.href}
-                className={`rounded-3xl border p-6 shadow-sm ${card.style}`}
-              >
+             <article
+  key={card.href}
+  className={`rounded-3xl border p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none ${card.style}`}
+>
                 <p className="text-xs font-black tracking-[0.16em] opacity-70">
                   {card.eyebrow}
                 </p>
@@ -226,12 +226,9 @@ export default async function WelcomePage() {
                   {card.description}
                 </p>
 
-                <Link
-                  href={card.href}
-                  className="mt-7 inline-flex rounded-xl bg-white px-4 py-3 text-sm font-black text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-                >
-                  {card.buttonLabel} →
-                </Link>
+                <DirectionHoverLink href={card.href}>
+  {card.buttonLabel}
+</DirectionHoverLink>
               </article>
             ))}
           </div>
