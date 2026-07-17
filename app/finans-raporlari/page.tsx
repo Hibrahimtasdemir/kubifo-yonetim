@@ -9,6 +9,9 @@ import EmptyState from "@/components/ui/EmptyState";
 import MonthlyFinanceTrendChart, {
   type MonthlyFinanceTrendPoint,
 } from "@/components/finance/MonthlyFinanceTrendChart";
+import ExpenseCategoryBarChart, {
+  type ExpenseCategoryChartRow,
+} from "@/components/finance/ExpenseCategoryBarChart";
 
 type Student = {
   id: string;
@@ -742,7 +745,8 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
     });
   });
 
-  const expenseCategoryRows = Array.from(expenseCategoryMap.entries())
+  const expenseCategoryRows: ExpenseCategoryChartRow[] =
+  Array.from(expenseCategoryMap.entries())
     .map(([categoryName, value]) => ({
       categoryName,
       totalAmount: value.totalAmount,
@@ -916,11 +920,13 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
   </div>
 </SectionCard>
 
-        <SectionCard
+       <SectionCard
   className="mb-8"
   eyebrow="GİDER DAĞILIMI"
   title="Gider Kategorilerine Göre Dağılım"
-  description={`${formatMonth(selectedMonth)} dönemindeki geçerli giderler.`}
+  description={`${formatMonth(
+    selectedMonth
+  )} dönemindeki geçerli giderler.`}
   actions={
     <Link
       href={`/giderler?month=${selectedMonth}`}
@@ -931,62 +937,105 @@ const financeTrendData: MonthlyFinanceTrendPoint[] =
   }
 >
   {expenseCategoryRows.length > 0 ? (
-            <div className="mt-6 overflow-x-auto">
-              <table className="min-w-[700px] w-full text-left">
-                <thead className="border-b border-slate-200 text-sm text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">Kategori</th>
-                    <th className="px-4 py-3 text-right font-bold">
-                      Gider Kaydı
-                    </th>
-                    <th className="px-4 py-3 text-right font-bold">Pay</th>
-                    <th className="px-4 py-3 text-right font-bold">Tutar</th>
+    <div className="mt-6 space-y-6">
+      <ExpenseCategoryBarChart
+        rows={expenseCategoryRows}
+        monthLabel={formatMonth(selectedMonth)}
+      />
+
+      <details className="group overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
+          <div>
+            <p className="font-black text-slate-900">
+              Ayrıntılı Kategori Tablosu
+            </p>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Kayıt sayısı, toplam içindeki pay ve
+              kategori tutarlarını görüntüle.
+            </p>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-lg font-black text-slate-600 transition group-open:rotate-45"
+          >
+            +
+          </span>
+        </summary>
+
+        <div className="border-t border-slate-200">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left">
+              <thead className="border-b border-slate-200 bg-slate-50 text-sm text-slate-500">
+                <tr>
+                  <th className="px-4 py-3 font-bold">
+                    Kategori
+                  </th>
+
+                  <th className="px-4 py-3 text-right font-bold">
+                    Gider Kaydı
+                  </th>
+
+                  <th className="px-4 py-3 text-right font-bold">
+                    Pay
+                  </th>
+
+                  <th className="px-4 py-3 text-right font-bold">
+                    Tutar
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {expenseCategoryRows.map((row) => (
+                  <tr
+                    key={row.categoryName}
+                    className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                  >
+                    <td className="px-4 py-4 font-semibold">
+                      {row.categoryName}
+                    </td>
+
+                    <td className="px-4 py-4 text-right text-slate-600">
+                      {row.count}
+                    </td>
+
+                    <td className="px-4 py-4 text-right text-slate-600">
+                      {formatPercent(
+                        row.totalAmount,
+                        totalExpense
+                      )}
+                    </td>
+
+                    <td className="px-4 py-4 text-right text-lg font-bold text-red-700">
+                      {formatEuro(row.totalAmount)}
+                    </td>
                   </tr>
-                </thead>
-
-                <tbody>
-                  {expenseCategoryRows.map((row) => (
-                    <tr
-                      key={row.categoryName}
-                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                    >
-                      <td className="px-4 py-4 font-semibold">
-                        {row.categoryName}
-                      </td>
-
-                      <td className="px-4 py-4 text-right text-slate-600">
-                        {row.count}
-                      </td>
-
-                      <td className="px-4 py-4 text-right text-slate-600">
-                        {formatPercent(row.totalAmount, totalExpense)}
-                      </td>
-
-                      <td className="px-4 py-4 text-right text-lg font-bold text-red-700">
-                        {formatEuro(row.totalAmount)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="mt-6">
-  <EmptyState
-    title="Gider kaydı bulunamadı"
-    description="Bu dönem için geçerli gider kaydı bulunmuyor."
-    action={
-      <Link
-        href="/giderler/yeni"
-        className="inline-flex rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
-      >
-        + Yeni Gider Ekle
-      </Link>
-    }
-  />
-</div>
-          )}
-        </SectionCard>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+  ) : (
+    <div className="mt-6">
+      <EmptyState
+        title="Gider kaydı bulunamadı"
+        description="Bu dönem için geçerli gider kaydı bulunmuyor."
+        action={
+          <Link
+            href="/giderler/yeni"
+            className="inline-flex rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
+          >
+            + Yeni Gider Ekle
+          </Link>
+        }
+      />
+    </div>
+  )}
+</SectionCard>
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
   {aidatSummaryCards.map((card) => (
