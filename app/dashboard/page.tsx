@@ -6,6 +6,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import FinanceOverviewChart from "@/components/dashboard/FinanceOverviewChart";
 import FeeStatusDonutChart from "@/components/dashboard/FeeStatusDonutChart";
+import ActivityCenter from "@/components/dashboard/ActivityCenter";
 
 type StudentRow = {
   id: string;
@@ -223,28 +224,6 @@ function paymentMethodLabel(paymentMethod: string) {
   };
 
   return labels[paymentMethod] ?? paymentMethod;
-}
-
-function bookingStatusLabel(status: FacilityBooking["status"]) {
-  const labels: Record<FacilityBooking["status"], string> = {
-    planned: "Planlandı",
-    confirmed: "Onaylandı",
-    cancelled: "İptal",
-  };
-
-  return labels[status] ?? status;
-}
-
-function bookingStatusClassName(status: FacilityBooking["status"]) {
-  if (status === "confirmed") {
-    return "bg-emerald-100 text-emerald-800";
-  }
-
-  if (status === "planned") {
-    return "bg-amber-100 text-amber-800";
-  }
-
-  return "bg-slate-100 text-slate-600";
 }
 
 function createEmptyClassFeeSummary(): ClassFeeSummary {
@@ -793,7 +772,53 @@ export default async function Home() {
     ],
   },
 ];
+const paymentActivities = recentPayments.map(
+  (payment) => ({
+    id: payment.id,
+    title: getRecentPaymentName(payment),
+    description: `${paymentTypeLabel(
+      payment.payment_type
+    )} · ${paymentMethodLabel(
+      payment.payment_method
+    )}`,
+    meta: formatDate(payment.payment_date),
+    amount: toNumber(payment.amount),
+    href: `/odemeler/${payment.id}`,
+  })
+);
 
+const expenseActivities = recentExpenses.map(
+  (expense) => ({
+    id: expense.id,
+    title: expense.payee_name,
+    description: `${
+      expense.expense_categories?.name ??
+      "Kategori belirtilmemiş"
+    } · ${paymentMethodLabel(
+      expense.payment_method
+    )}`,
+    meta: formatDate(expense.expense_date),
+    amount: toNumber(expense.amount),
+    href: `/giderler/${expense.id}`,
+  })
+);
+
+const bookingActivities = upcomingBookings.map(
+  (booking) => ({
+    id: booking.id,
+    title:
+      booking.facility_areas?.name ??
+      "Mekân kullanımı",
+    description: booking.purpose,
+    meta: `${formatDate(
+      booking.usage_date
+    )} · ${formatTime(
+      booking.start_time
+    )}–${formatTime(booking.end_time)}`,
+    status: booking.status,
+    href: "/mekan-kullanimi/rezervasyonlar",
+  })
+);
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
@@ -1227,176 +1252,11 @@ export default async function Home() {
   </div>
 </SectionCard>
 
-        <section className="mb-8 grid gap-6 xl:grid-cols-3">
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-              <div>
-                <p className="text-sm font-bold tracking-widest text-emerald-700">
-                  SON GELİRLER
-                </p>
-
-                <h2 className="mt-1 text-xl font-bold">Son 5 ödeme</h2>
-              </div>
-
-              <Link
-                href="/odemeler"
-                className="text-sm font-bold text-emerald-700 hover:underline"
-              >
-                Tümü →
-              </Link>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              {recentPayments.length > 0 ? (
-                recentPayments.map((payment) => (
-                  <article
-                    key={payment.id}
-                    className="rounded-xl border border-slate-100 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/10 hover:bg-slate-50 hover:shadow-sm"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="font-bold">
-                          {getRecentPaymentName(payment)}
-                        </p>
-
-                        <p className="mt-1 text-sm text-slate-500">
-                          {paymentTypeLabel(payment.payment_type)} ·{" "}
-                          {paymentMethodLabel(payment.payment_method)}
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-400">
-                          {formatDate(payment.payment_date)}
-                        </p>
-                      </div>
-
-                      <p className="font-black text-emerald-700">
-                        {formatEuro(payment.amount)}
-                      </p>
-                    </div>
-                  </article>
-                ))
-              ) : (
-                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-                  Henüz ödeme kaydı bulunmuyor.
-                </p>
-              )}
-            </div>
-          </section>
-
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-              <div>
-                <p className="text-sm font-bold tracking-widest text-red-700">
-                  SON GİDERLER
-                </p>
-
-                <h2 className="mt-1 text-xl font-bold">Son 5 gider</h2>
-              </div>
-
-              <Link
-                href="/giderler"
-                className="text-sm font-bold text-red-700 hover:underline"
-              >
-                Tümü →
-              </Link>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              {recentExpenses.length > 0 ? (
-                recentExpenses.map((expense) => (
-                  <article
-                    key={expense.id}
-                    className="rounded-xl border border-slate-100 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/10 hover:bg-slate-50 hover:shadow-sm"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="font-bold">{expense.payee_name}</p>
-
-                        <p className="mt-1 text-sm text-slate-500">
-                          {expense.expense_categories?.name ??
-                            "Kategori belirtilmemiş"}{" "}
-                          · {paymentMethodLabel(expense.payment_method)}
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-400">
-                          {formatDate(expense.expense_date)}
-                        </p>
-                      </div>
-
-                      <p className="font-black text-red-700">
-                        {formatEuro(expense.amount)}
-                      </p>
-                    </div>
-                  </article>
-                ))
-              ) : (
-                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-                  Henüz gider kaydı bulunmuyor.
-                </p>
-              )}
-            </div>
-          </section>
-
-          <section className="rounded-2xl bg-white p-6 shadow-sm">
-            <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-              <div>
-                <p className="text-sm font-bold tracking-widest text-violet-700">
-                  YAKLAŞAN REZERVASYONLAR
-                </p>
-
-                <h2 className="mt-1 text-xl font-bold">Mekân kullanımı</h2>
-              </div>
-
-              <Link
-                href="/mekan-kullanimi/rezervasyonlar"
-                className="text-sm font-bold text-violet-700 hover:underline"
-              >
-                Tümü →
-              </Link>
-            </div>
-
-            <div className="mt-5 space-y-4">
-              {upcomingBookings.length > 0 ? (
-                upcomingBookings.map((booking) => (
-                  <article
-                    key={booking.id}
-                    className="rounded-xl border border-slate-100 p-4"
-                  >
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="font-bold">
-                          {booking.facility_areas?.name ?? "Mekân"}
-                        </p>
-
-                        <p className="mt-1 text-sm text-slate-500">
-                          {booking.purpose}
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-400">
-                          {formatDate(booking.usage_date)} ·{" "}
-                          {formatTime(booking.start_time)}–
-                          {formatTime(booking.end_time)}
-                        </p>
-                      </div>
-
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${bookingStatusClassName(
-                          booking.status
-                        )}`}
-                      >
-                        {bookingStatusLabel(booking.status)}
-                      </span>
-                    </div>
-                  </article>
-                ))
-              ) : (
-                <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
-                  Yaklaşan rezervasyon bulunmuyor.
-                </p>
-              )}
-            </div>
-          </section>
-        </section>
+        <ActivityCenter
+  payments={paymentActivities}
+  expenses={expenseActivities}
+  bookings={bookingActivities}
+/>
 
         {studentsWithoutClass > 0 && (
           <section className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5">
