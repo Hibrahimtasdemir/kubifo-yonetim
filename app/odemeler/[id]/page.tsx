@@ -3,8 +3,12 @@ import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PrintReceiptButton from "@/components/PrintReceiptButton";
-import { kubifo } from "@/lib/kubifo";
+import PageHeader from "@/components/ui/PageHeader";
 import StatusPill from "@/components/ui/StatusPill";
+import { kubifo } from "@/lib/kubifo";
+
+type PaymentStatus = "posted" | "cancelled";
+type PaymentMethod = "cash" | "manual_bank";
 
 type Payment = {
   id: string;
@@ -13,13 +17,13 @@ type Payment = {
   donor_id: string | null;
   payer_name: string | null;
   payment_type: string;
-  payment_method: string;
+  payment_method: PaymentMethod;
   amount: number | string;
   payment_date: string;
   for_month: string | null;
   note: string | null;
   receipt_number: string;
-  status: string;
+  status: PaymentStatus;
   cancelled_at: string | null;
   cancellation_reason: string | null;
 };
@@ -45,6 +49,14 @@ type Donor = {
   personal_data_erased: boolean;
 };
 
+type PayerInfo = {
+  label: string;
+  name: string;
+  helperText: string;
+  profileHref: string | null;
+  profileLabel: string | null;
+};
+
 type PaymentDetailPageProps = {
   params: Promise<{
     id: string;
@@ -55,13 +67,19 @@ type PaymentDetailPageProps = {
   }>;
 };
 
-function toNumber(value: number | string | null | undefined) {
+function toNumber(
+  value: number | string | null | undefined
+) {
   const numberValue = Number(value ?? 0);
 
-  return Number.isFinite(numberValue) ? numberValue : 0;
+  return Number.isFinite(numberValue)
+    ? numberValue
+    : 0;
 }
 
-function toCents(value: number | string | null | undefined) {
+function toCents(
+  value: number | string | null | undefined
+) {
   return Math.round(toNumber(value) * 100);
 }
 
@@ -81,7 +99,9 @@ function formatDate(dateValue: string) {
     day: "2-digit",
     month: "long",
     year: "numeric",
-  }).format(new Date(`${dateValue}T12:00:00`));
+  }).format(
+    new Date(`${dateValue.slice(0, 10)}T12:00:00`)
+  );
 }
 
 function formatMonthLabel(dateValue: string | null) {
@@ -94,7 +114,9 @@ function formatMonthLabel(dateValue: string | null) {
   return new Intl.DateTimeFormat("tr-TR", {
     month: "long",
     year: "numeric",
-  }).format(new Date(Number(year), Number(month) - 1, 1));
+  }).format(
+    new Date(Number(year), Number(month) - 1, 1)
+  );
 }
 
 function paymentTypeLabel(paymentType: string) {
@@ -102,25 +124,33 @@ function paymentTypeLabel(paymentType: string) {
     course_fee: "Eğitim Aidatı",
     membership_fee: "Üyelik Aidatı",
     donation: "Spende / Bağış",
-    other: "Diğer",
+    other: "Diğer Gelir",
   };
 
   return labels[paymentType] ?? paymentType;
 }
 
-function paymentMethodLabel(paymentMethod: string) {
-  const labels: Record<string, string> = {
+function paymentMethodLabel(
+  paymentMethod: PaymentMethod
+) {
+  const labels: Record<PaymentMethod, string> = {
     cash: "Elden",
     manual_bank: "Manuel Banka",
   };
 
-  return labels[paymentMethod] ?? paymentMethod;
+  return labels[paymentMethod];
 }
 
-function paymentStatusTone(status: string) {
+function paymentStatusTone(status: PaymentStatus) {
   return status === "posted"
     ? ("success" as const)
     : ("danger" as const);
+}
+
+function paymentStatusLabel(status: PaymentStatus) {
+  return status === "posted"
+    ? "Geçerli"
+    : "İptal edildi";
 }
 
 function paymentTypeTone(paymentType: string) {
@@ -131,11 +161,18 @@ function paymentTypeTone(paymentType: string) {
     other: "neutral",
   } as const;
 
-  return tones[paymentType as keyof typeof tones] ?? "neutral";
+  return (
+    tones[paymentType as keyof typeof tones] ??
+    "neutral"
+  );
 }
 
-function paymentStatusLabel(status: string) {
-  return status === "posted" ? "Kaydedildi" : "İptal edildi";
+function paymentMethodTone(
+  paymentMethod: PaymentMethod
+) {
+  return paymentMethod === "cash"
+    ? ("warning" as const)
+    : ("info" as const);
 }
 
 function donorTypeLabel(type: Donor["donor_type"]) {
@@ -152,7 +189,7 @@ function getPayerInfo({
   student: Student | null;
   associationMember: AssociationMember | null;
   donor: Donor | null;
-}) {
+}): PayerInfo {
   if (payment.payment_type === "course_fee") {
     const studentName = student
       ? `${student.first_name} ${student.last_name}`.trim()
@@ -160,20 +197,28 @@ function getPayerInfo({
 
     return {
       label: "Öğrenci",
-      name: studentName ?? payment.payer_name ?? "Öğrenci bulunamadı",
+      name:
+        studentName ??
+        payment.payer_name ??
+        "Öğrenci bulunamadı",
       helperText: student
-  ? "Eğitim aidatı ödemesi"
-  : "Öğrenci kaydı bulunamadı",
-      profileHref: student ? `/ogrenciler/${student.id}` : null,
-      profileLabel: "Öğrenci Profiline Git",
+        ? "Eğitim aidatı ödemesi"
+        : "Öğrenci bağlantısı bulunamadı",
+      profileHref: student
+        ? `/ogrenciler/${student.id}`
+        : null,
+      profileLabel: student
+        ? "Öğrenci Profiline Git"
+        : null,
     };
   }
 
   if (payment.payment_type === "membership_fee") {
     if (associationMember) {
-      const memberName = associationMember.personal_data_erased
-        ? "Silinmiş Üye"
-        : `${associationMember.first_name} ${associationMember.last_name}`.trim();
+      const memberName =
+        associationMember.personal_data_erased
+          ? "Silinmiş Üye"
+          : `${associationMember.first_name} ${associationMember.last_name}`.trim();
 
       return {
         label: "Üye",
@@ -181,17 +226,19 @@ function getPayerInfo({
         helperText: associationMember.member_number
           ? `Üye No: ${associationMember.member_number}`
           : "Üyelik aidatı ödemesi",
-        profileHref: "/uyeler",
-        profileLabel: "Üyelere Git",
+        profileHref: `/uyeler/${associationMember.id}`,
+        profileLabel: "Üye Detayına Git",
       };
     }
 
     return {
       label: "Üye",
-      name: payment.payer_name ?? "Üye bulunamadı",
+      name:
+        payment.payer_name ??
+        "Üye bulunamadı",
       helperText: "Üye bağlantısı bulunamadı",
-      profileHref: "/uyeler",
-      profileLabel: "Üyelere Git",
+      profileHref: null,
+      profileLabel: null,
     };
   }
 
@@ -205,24 +252,28 @@ function getPayerInfo({
         helperText: donor.personal_data_erased
           ? "Kişisel verileri silinmiş bağışçı"
           : donorTypeLabel(donor.donor_type),
-        profileHref: "/bagiscilar",
-        profileLabel: "Bağışçılara Git",
+        profileHref: `/bagiscilar/${donor.id}`,
+        profileLabel: "Bağışçı Detayına Git",
       };
     }
 
     return {
       label: "Bağışçı",
-      name: payment.payer_name ?? "Bağışçı bulunamadı",
+      name:
+        payment.payer_name ??
+        "Bağışçı bulunamadı",
       helperText: "Bağışçı bağlantısı bulunamadı",
-      profileHref: "/bagiscilar",
-      profileLabel: "Bağışçılara Git",
+      profileHref: null,
+      profileLabel: null,
     };
   }
 
   return {
     label: "Ödeyen Kişi / Kurum",
-    name: payment.payer_name ?? "Belirtilmemiş",
-    helperText: "Diğer ödeme",
+    name:
+      payment.payer_name ??
+      "Belirtilmemiş",
+    helperText: "Diğer gelir ödemesi",
     profileHref: null,
     profileLabel: null,
   };
@@ -235,7 +286,8 @@ export default async function PaymentDetailPage({
   await requireAnyRole("admin", "finance");
 
   const { id } = await params;
-  const { cancelled, alreadyCancelled } = await searchParams;
+  const { cancelled, alreadyCancelled } =
+    await searchParams;
 
   const { data, error } = await supabaseAdmin
     .from("payments")
@@ -245,57 +297,94 @@ export default async function PaymentDetailPage({
     .eq("id", id)
     .maybeSingle();
 
-  if (error || !data) {
+  if (error) {
+    console.error(
+      "[Makbuz ödeme bilgisi alınamadı]",
+      error
+    );
+  }
+
+  if (!data) {
     notFound();
   }
 
   const payment = data as Payment;
 
-  let student: Student | null = null;
-  let associationMember: AssociationMember | null = null;
-  let donor: Donor | null = null;
+  const [
+    studentResponse,
+    memberResponse,
+    donorResponse,
+  ] = await Promise.all([
+    payment.student_id
+      ? supabaseAdmin
+          .from("students")
+          .select("id, first_name, last_name")
+          .eq("id", payment.student_id)
+          .maybeSingle()
+      : Promise.resolve({
+          data: null,
+          error: null,
+        }),
 
-  if (payment.student_id) {
-    const { data: studentData, error: studentError } = await supabaseAdmin
-      .from("students")
-      .select("id, first_name, last_name")
-      .eq("id", payment.student_id)
-      .maybeSingle();
+    payment.association_member_id
+      ? supabaseAdmin
+          .from("association_members")
+          .select(
+            "id, member_number, first_name, last_name, personal_data_erased"
+          )
+          .eq(
+            "id",
+            payment.association_member_id
+          )
+          .maybeSingle()
+      : Promise.resolve({
+          data: null,
+          error: null,
+        }),
 
-    if (studentError) {
-      console.error("[Makbuz öğrenci bilgisi alınamadı]", studentError);
-    }
+    payment.donor_id
+      ? supabaseAdmin
+          .from("donors")
+          .select(
+            "id, donor_type, display_name, personal_data_erased"
+          )
+          .eq("id", payment.donor_id)
+          .maybeSingle()
+      : Promise.resolve({
+          data: null,
+          error: null,
+        }),
+  ]);
 
-    student = studentData as Student | null;
+  if (studentResponse.error) {
+    console.error(
+      "[Makbuz öğrenci bilgisi alınamadı]",
+      studentResponse.error
+    );
   }
 
-  if (payment.association_member_id) {
-    const { data: memberData, error: memberError } = await supabaseAdmin
-      .from("association_members")
-      .select("id, member_number, first_name, last_name, personal_data_erased")
-      .eq("id", payment.association_member_id)
-      .maybeSingle();
-
-    if (memberError) {
-      console.error("[Makbuz üye bilgisi alınamadı]", memberError);
-    }
-
-    associationMember = memberData as AssociationMember | null;
+  if (memberResponse.error) {
+    console.error(
+      "[Makbuz üye bilgisi alınamadı]",
+      memberResponse.error
+    );
   }
 
-  if (payment.donor_id) {
-    const { data: donorData, error: donorError } = await supabaseAdmin
-      .from("donors")
-      .select("id, donor_type, display_name, personal_data_erased")
-      .eq("id", payment.donor_id)
-      .maybeSingle();
-
-    if (donorError) {
-      console.error("[Makbuz bağışçı bilgisi alınamadı]", donorError);
-    }
-
-    donor = donorData as Donor | null;
+  if (donorResponse.error) {
+    console.error(
+      "[Makbuz bağışçı bilgisi alınamadı]",
+      donorResponse.error
+    );
   }
+
+  const student =
+    studentResponse.data as Student | null;
+
+  const associationMember =
+    memberResponse.data as AssociationMember | null;
+
+  const donor =
+    donorResponse.data as Donor | null;
 
   const payerInfo = getPayerInfo({
     payment,
@@ -304,71 +393,77 @@ export default async function PaymentDetailPage({
     donor,
   });
 
+  const isCancelled =
+    payment.status === "cancelled";
+
   return (
-    <main className="print-page min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="no-print mb-8 flex flex-col gap-5 rounded-2xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/odemeler"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Ödemelere dön
-            </Link>
+    <main className="print-page min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+      <div className="mx-auto max-w-5xl">
+        <div className="no-print">
+          <PageHeader
+            eyebrow="MAKBUZ DETAYI"
+            title={payment.receipt_number}
+            description="Ödeme kaydının bilgilerini incele, yazdır veya işlem geçmişini yönet."
+            actions={
+              <div className="flex flex-wrap items-center gap-3">
+                <PrintReceiptButton />
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-blue-600">
-              MAKBUZ DETAYI
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">
-              {payment.receipt_number}
-            </h1>
-
-            <p className="mt-2 text-slate-500">
-              Ödeme kaydının tüm bilgileri ve işlem geçmişi.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-start gap-3 md:items-end">
-            <PrintReceiptButton />
-
-            <StatusPill
-  tone={paymentStatusTone(payment.status)}
-  shine={payment.status === "posted"}
-  className="w-fit px-4 py-2 text-sm"
->
-  {paymentStatusLabel(payment.status)}
-</StatusPill>
-          </div>
-        </header>
+                <StatusPill
+                  tone={paymentStatusTone(
+                    payment.status
+                  )}
+                  className="px-4 py-2 text-sm"
+                >
+                  {paymentStatusLabel(
+                    payment.status
+                  )}
+                </StatusPill>
+              </div>
+            }
+          />
+        </div>
 
         {cancelled === "1" && (
-          <div className="no-print mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">Ödeme başarıyla iptal edildi.</p>
+          <div
+            role="status"
+            className="no-print mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
+          >
+            <p className="font-bold">
+              Ödeme başarıyla iptal edildi.
+            </p>
 
             <p className="mt-1 text-sm">
-              Kayıt silinmedi; geçmiş ve denetim için iptal edilmiş durumda
-              saklanıyor.
+              Kayıt silinmedi; denetim ve işlem
+              geçmişi için iptal edilmiş durumda
+              korunuyor.
             </p>
           </div>
         )}
 
         {alreadyCancelled === "1" && (
-          <div className="no-print mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
-            <p className="font-bold">Bu ödeme zaten iptal edilmiş.</p>
+          <div
+            role="status"
+            className="no-print mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
+          >
+            <p className="font-bold">
+              Bu ödeme daha önce iptal edilmiş.
+            </p>
           </div>
         )}
 
-        <section className="print-document receipt-shell overflow-hidden rounded-3xl bg-white shadow-sm">
-          <div className="receipt-top border-b border-slate-200 bg-slate-50 p-6 md:p-8">
+        <section
+          aria-label={`Makbuz ${payment.receipt_number}`}
+          className="print-document receipt-shell overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+        >
+          <div className="receipt-top border-b border-slate-200 bg-slate-50 p-5 sm:p-6 md:p-8">
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-2xl font-black text-white">
+              <div className="flex items-start gap-4">
+                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blue-600 text-2xl font-black text-white">
                   K
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold tracking-[0.18em] text-slate-500">
+                  <p className="text-xs font-black tracking-[0.18em] text-slate-500">
                     {kubifo.shortName.toUpperCase()}
                   </p>
 
@@ -376,8 +471,10 @@ export default async function PaymentDetailPage({
                     {kubifo.legalName}
                   </h2>
 
-                  <p className="mt-2 text-sm text-slate-500">
-                    {kubifo.addressLine1} · {kubifo.addressLine2}
+                  <p className="mt-2 text-sm leading-6 text-slate-500">
+                    {kubifo.addressLine1}
+                    <br />
+                    {kubifo.addressLine2}
                   </p>
 
                   <p className="mt-1 text-sm text-slate-500">
@@ -386,112 +483,145 @@ export default async function PaymentDetailPage({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:text-right">
-                <p className="text-xs font-bold tracking-widest text-slate-500">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:min-w-56 sm:text-right">
+                <p className="text-xs font-black tracking-widest text-slate-500">
                   MAKBUZ NUMARASI
                 </p>
 
-                <p className="mt-1 font-mono text-lg font-bold text-slate-900">
+                <p className="mt-2 break-all font-mono text-lg font-black text-slate-900">
                   {payment.receipt_number}
                 </p>
 
                 <div className="mt-3 flex sm:justify-end">
-  <StatusPill tone={paymentStatusTone(payment.status)}>
-    {paymentStatusLabel(payment.status)}
-  </StatusPill>
-</div>
+                  <StatusPill
+                    tone={paymentStatusTone(
+                      payment.status
+                    )}
+                  >
+                    {paymentStatusLabel(
+                      payment.status
+                    )}
+                  </StatusPill>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="p-6 md:p-8">
+          <div className="p-5 sm:p-6 md:p-8">
             <div className="receipt-avoid-break flex flex-col gap-6 border-b border-slate-200 pb-7 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-sm font-bold tracking-widest text-blue-600">
+                <p className="text-sm font-black tracking-widest text-blue-600">
                   ÖDEME MAKBUZU
                 </p>
 
-                <h1 className="mt-2 text-3xl font-bold">
-                  {paymentTypeLabel(payment.payment_type)}
+                <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+                  {paymentTypeLabel(
+                    payment.payment_type
+                  )}
                 </h1>
 
                 <p className="mt-2 text-slate-500">
-                  Ödeme tarihi: {formatDate(payment.payment_date)}
+                  Ödeme tarihi:{" "}
+                  {formatDate(payment.payment_date)}
                 </p>
               </div>
 
               <div
-  className={`rounded-2xl p-5 sm:min-w-[13rem] sm:text-right ${
-    payment.status === "posted"
-      ? "bg-green-50"
-      : "border border-red-200 bg-red-50"
-  }`}
->
-  <p
-    className={`text-sm font-semibold ${
-      payment.status === "posted"
-        ? "text-green-700"
-        : "text-red-700"
-    }`}
-  >
-    {payment.status === "posted"
-      ? "Tahsil Edilen Tutar"
-      : "İptal Edilen Tutar"}
-  </p>
+                className={`rounded-2xl border p-5 sm:min-w-60 sm:text-right ${
+                  isCancelled
+                    ? "border-red-200 bg-red-50"
+                    : "border-emerald-200 bg-emerald-50"
+                }`}
+              >
+                <p
+                  className={`text-sm font-bold ${
+                    isCancelled
+                      ? "text-red-700"
+                      : "text-emerald-700"
+                  }`}
+                >
+                  {isCancelled
+                    ? "İptal Edilen Tutar"
+                    : "Tahsil Edilen Tutar"}
+                </p>
 
-  <p
-    className={`mt-2 text-3xl font-black ${
-      payment.status === "posted"
-        ? "text-green-700"
-        : "text-red-700"
-    }`}
-  >
-    {formatEuro(payment.amount)}
-  </p>
-</div>
+                <p
+                  className={`mt-2 text-3xl font-black ${
+                    isCancelled
+                      ? "text-red-700 line-through"
+                      : "text-emerald-700"
+                  }`}
+                >
+                  {formatEuro(payment.amount)}
+                </p>
+              </div>
             </div>
 
             <div className="receipt-avoid-break mt-7">
-              <p className="text-sm font-bold tracking-widest text-slate-500">
+              <p className="text-sm font-black tracking-widest text-slate-500">
                 ÖDEME BİLGİLERİ
               </p>
 
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 p-4">
-                  <p className="text-sm text-slate-500">{payerInfo.label}</p>
+                  <p className="text-sm text-slate-500">
+                    {payerInfo.label}
+                  </p>
 
-                  <p className="mt-1 text-lg font-bold">{payerInfo.name}</p>
+                  <p className="mt-1 text-lg font-black text-slate-900">
+                    {payerInfo.name}
+                  </p>
 
-                  {payerInfo.helperText && (
-                    <p className="mt-1 text-sm text-slate-500">
-                      {payerInfo.helperText}
-                    </p>
-                  )}
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 p-4">
-  <p className="text-sm text-slate-500">Ödeme Türü</p>
-
-  <div className="mt-3">
-    <StatusPill tone={paymentTypeTone(payment.payment_type)}>
-      {paymentTypeLabel(payment.payment_type)}
-    </StatusPill>
-  </div>
-</div>
-
-                <div className="rounded-2xl border border-slate-200 p-4">
-                  <p className="text-sm text-slate-500">Ödeme Yöntemi</p>
-
-                  <p className="mt-1 text-lg font-bold">
-                    {paymentMethodLabel(payment.payment_method)}
+                  <p className="mt-1 text-sm text-slate-500">
+                    {payerInfo.helperText}
                   </p>
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 p-4">
-                 <p className="text-sm text-slate-500">Dönem / Ay</p>
+                  <p className="text-sm text-slate-500">
+                    Ödeme Türü
+                  </p>
 
-                  <p className="mt-1 text-lg font-bold">
-                    {formatMonthLabel(payment.for_month)}
+                  <div className="mt-3">
+                    <StatusPill
+                      tone={paymentTypeTone(
+                        payment.payment_type
+                      )}
+                    >
+                      {paymentTypeLabel(
+                        payment.payment_type
+                      )}
+                    </StatusPill>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 p-4">
+                  <p className="text-sm text-slate-500">
+                    Ödeme Yöntemi
+                  </p>
+
+                  <div className="mt-3">
+                    <StatusPill
+                      tone={paymentMethodTone(
+                        payment.payment_method
+                      )}
+                    >
+                      {paymentMethodLabel(
+                        payment.payment_method
+                      )}
+                    </StatusPill>
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 p-4">
+                  <p className="text-sm text-slate-500">
+                    Dönem / Ay
+                  </p>
+
+                  <p className="mt-1 text-lg font-black text-slate-900">
+                    {formatMonthLabel(
+                      payment.for_month
+                    )}
                   </p>
                 </div>
               </div>
@@ -499,7 +629,7 @@ export default async function PaymentDetailPage({
 
             {payment.note && (
               <div className="receipt-avoid-break mt-7 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                <p className="text-sm font-bold tracking-widest text-slate-500">
+                <p className="text-sm font-black tracking-widest text-slate-500">
                   AÇIKLAMA / NOT
                 </p>
 
@@ -509,22 +639,29 @@ export default async function PaymentDetailPage({
               </div>
             )}
 
-            {payment.status === "cancelled" && (
+            {isCancelled && (
               <div className="receipt-avoid-break mt-7 rounded-2xl border-2 border-red-300 bg-red-50 p-5 text-red-900">
-                <p className="text-lg font-black tracking-wide">
-                  İPTAL EDİLDİ
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-lg font-black tracking-wide">
+                    İPTAL EDİLDİ
+                  </p>
+
+                  <StatusPill tone="danger">
+                    Finans toplamlarına dâhil değil
+                  </StatusPill>
+                </div>
 
                 {payment.cancelled_at && (
                   <p className="mt-3 text-sm">
                     İptal tarihi:{" "}
-                    {formatDate(payment.cancelled_at.slice(0, 10))}
+                    {formatDate(payment.cancelled_at)}
                   </p>
                 )}
 
                 {payment.cancellation_reason && (
-                  <p className="mt-2 text-sm">
-                    İptal sebebi: {payment.cancellation_reason}
+                  <p className="mt-2 text-sm leading-6">
+                    İptal sebebi:{" "}
+                    {payment.cancellation_reason}
                   </p>
                 )}
               </div>
@@ -553,10 +690,13 @@ export default async function PaymentDetailPage({
             )}
 
             <div className="print-only receipt-footer mt-6 border-t border-slate-300 pt-4 text-center text-xs text-slate-500">
-              <p className="font-semibold">{kubifo.registerInfo}</p>
+              <p className="font-semibold">
+                {kubifo.registerInfo}
+              </p>
 
               <p className="mt-2">
-                Bu makbuz KUBIFO Yönetim Sistemi üzerinden oluşturulmuştur.
+                Bu makbuz KUBIFO Yönetim Sistemi
+                üzerinden oluşturulmuştur.
               </p>
             </div>
 
@@ -564,25 +704,26 @@ export default async function PaymentDetailPage({
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/odemeler"
-                  className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
+                  className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
                 >
                   Ödemelere Dön
                 </Link>
 
-                {payerInfo.profileHref && payerInfo.profileLabel && (
-                  <Link
-                    href={payerInfo.profileHref}
-                    className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
-                  >
-                    {payerInfo.profileLabel}
-                  </Link>
-                )}
+                {payerInfo.profileHref &&
+                  payerInfo.profileLabel && (
+                    <Link
+                      href={payerInfo.profileHref}
+                      className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                    >
+                      {payerInfo.profileLabel}
+                    </Link>
+                  )}
               </div>
 
               {payment.status === "posted" && (
                 <Link
                   href={`/odemeler/${payment.id}/iptal`}
-                  className="rounded-xl bg-red-600 px-5 py-3 text-center font-semibold text-white transition hover:bg-red-700"
+                  className="rounded-xl bg-red-600 px-5 py-3 text-center font-bold text-white transition hover:bg-red-700"
                 >
                   Ödemeyi İptal Et
                 </Link>
