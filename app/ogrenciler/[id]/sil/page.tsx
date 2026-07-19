@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -8,7 +12,10 @@ import StatCard from "@/components/ui/StatCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import DeleteStudentActionButton from "@/components/DeleteStudentActionButton";
-import { archiveStudentInstead, deleteStudentPermanently,} from "./actions";
+import {
+  archiveStudentInstead,
+  deleteStudentPermanently,
+} from "./actions";
 
 type Student = {
   id: string;
@@ -28,14 +35,22 @@ type DeleteStudentPageProps = {
   }>;
 };
 
+function getIntlLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
 function formatDate(
-  dateValue: string | null
+  dateValue: string | null,
+  locale: string,
+  unspecifiedLabel: string
 ) {
   if (!dateValue) {
-    return "Belirtilmemiş";
+    return unspecifiedLabel;
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -50,9 +65,16 @@ export default async function DeleteStudentPage({
   params,
   searchParams,
 }: DeleteStudentPageProps) {
-  await requireAnyRole("admin");
+  const [, locale, t, actions] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getLocale(),
+      getTranslations("Students.delete"),
+      getTranslations("Actions"),
+    ]);
 
   const { id } = await params;
+
   const { error: formError } =
     await searchParams;
 
@@ -195,6 +217,11 @@ export default async function DeleteStudentPage({
     registrationDetailCount +
     courseSelectionCount;
 
+  const otherRelationCount =
+    guardianLinkCount +
+    registrationDetailCount +
+    courseSelectionCount;
+
   const hasProtectedHistory =
     paymentCount > 0 ||
     attendanceCount > 0;
@@ -206,19 +233,24 @@ export default async function DeleteStudentPage({
   const studentName =
     `${student.first_name} ${student.last_name}`.trim();
 
+  const intlLocale =
+    getIntlLocale(locale);
+
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="GÜVENLİ SİLME KONTROLÜ"
+          eyebrow={t("header.eyebrow")}
           title={studentName}
-          description="Kalıcı silmeden önce finansal geçmiş, yoklama ve öğrenciye bağlı diğer kayıtlar kontrol edilir."
+          description={t(
+            "header.description"
+          )}
           actions={
             <Link
               href={`/ogrenciler/${student.id}`}
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Öğrenci Profiline Dön
+              {t("actions.backToProfile")}
             </Link>
           }
         />
@@ -229,8 +261,9 @@ export default async function DeleteStudentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              İşlem tamamlanamadı.
+              {t("errors.formTitle")}
             </p>
+
             <p className="mt-1 text-sm">
               {formError}
             </p>
@@ -243,23 +276,28 @@ export default async function DeleteStudentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900"
           >
             <p className="font-black">
-              Bağlı kayıtlar güvenli biçimde
-              kontrol edilemedi.
+              {t(
+                "errors.databaseTitle"
+              )}
             </p>
+
             <p className="mt-2 text-sm leading-6">
-              Kontrol tamamlanamadığı için
-              kalıcı silme ve arşivleme işlemleri
-              engellendi. Terminal mesajını
-              kontrol et.
+              {t(
+                "errors.databaseDescription"
+              )}
             </p>
           </div>
         )}
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="ÖDEME KAYDI"
+            title={t(
+              "summary.payments.title"
+            )}
             value={paymentCount.toString()}
-            description="Finans ve makbuz geçmişi"
+            description={t(
+              "summary.payments.description"
+            )}
             tone={
               paymentCount > 0
                 ? "red"
@@ -268,9 +306,13 @@ export default async function DeleteStudentPage({
           />
 
           <StatCard
-            title="YOKLAMA KAYDI"
+            title={t(
+              "summary.attendance.title"
+            )}
             value={attendanceCount.toString()}
-            description="Sınıf yoklama geçmişi"
+            description={t(
+              "summary.attendance.description"
+            )}
             tone={
               attendanceCount > 0
                 ? "red"
@@ -279,9 +321,13 @@ export default async function DeleteStudentPage({
           />
 
           <StatCard
-            title="EĞİTİM KAYDI"
+            title={t(
+              "summary.enrollments.title"
+            )}
             value={enrollmentCount.toString()}
-            description="Geçmiş ve aktif sınıf bağlantıları"
+            description={t(
+              "summary.enrollments.description"
+            )}
             tone={
               enrollmentCount > 0
                 ? "amber"
@@ -290,13 +336,13 @@ export default async function DeleteStudentPage({
           />
 
           <StatCard
-            title="DİĞER BAĞLANTILAR"
-            value={(
-              guardianLinkCount +
-              registrationDetailCount +
-              courseSelectionCount
-            ).toString()}
-            description="Veli, kayıt formu ve eğitim seçimleri"
+            title={t(
+              "summary.otherRelations.title"
+            )}
+            value={otherRelationCount.toString()}
+            description={t(
+              "summary.otherRelations.description"
+            )}
             tone={
               removableRelationCount > 0
                 ? "amber"
@@ -307,44 +353,67 @@ export default async function DeleteStudentPage({
 
         {databaseError ? (
           <SectionCard
-            eyebrow="İŞLEM ENGELLENDİ"
-            title="Kayıt kontrolü tamamlanamadı"
-            description="Silme veya arşivleme yapmadan önce tüm bağlı kayıtların doğrulanması gerekir."
+            eyebrow={t(
+              "blocked.eyebrow"
+            )}
+            title={t("blocked.title")}
+            description={t(
+              "blocked.description"
+            )}
           >
             <EmptyState
-              title="Veritabanı kontrolü gerekli"
-              description="Terminaldeki sorgu hatası düzeltildikten sonra bu sayfayı yeniden aç."
+              title={t(
+                "blocked.emptyTitle"
+              )}
+              description={t(
+                "blocked.emptyDescription"
+              )}
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
                 >
-                  Öğrenci Profiline Dön
+                  {t(
+                    "actions.backToProfile"
+                  )}
                 </Link>
               }
             />
           </SectionCard>
         ) : canDeletePermanently ? (
           <SectionCard
-            eyebrow="KALICI SİLME MÜMKÜN"
-            title="Bu öğrenci tamamen silinebilir"
-            description="Ödeme ve yoklama geçmişi bulunmadığı için öğrenci kaydı sistemden kalıcı olarak kaldırılabilir."
+            eyebrow={t(
+              "permanentDelete.eyebrow"
+            )}
+            title={t(
+              "permanentDelete.title"
+            )}
+            description={t(
+              "permanentDelete.description"
+            )}
             actions={
               <StatusPill tone="danger">
-                Geri alınamaz
+                {t(
+                  "permanentDelete.badge"
+                )}
               </StatusPill>
             }
           >
             <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-5 text-red-900">
               <p className="font-black">
-                Dikkat: Bu işlem geri alınamaz.
+                {t(
+                  "permanentDelete.warningTitle"
+                )}
               </p>
+
               <p className="mt-2 text-sm leading-6">
-                Öğrenci kaydıyla birlikte{" "}
-                {removableRelationCount} adet
-                silinebilir veli, eğitim veya
-                kayıt formu bağlantısı da
-                temizlenir.
+                {t(
+                  "permanentDelete.warningDescription",
+                  {
+                    count:
+                      removableRelationCount,
+                  }
+                )}
               </p>
             </div>
 
@@ -371,14 +440,18 @@ export default async function DeleteStudentPage({
 
                 <span>
                   <span className="block font-bold text-slate-900">
-                    Doğru öğrenciyi seçtiğimi
-                    onaylıyorum.
+                    {t(
+                      "permanentDelete.checkboxTitle"
+                    )}
                   </span>
+
                   <span className="mt-1 block text-sm leading-6 text-slate-600">
-                    {studentName} adlı öğrencinin
-                    ve silinebilir tüm bağlı
-                    kayıtlarının kalıcı olarak
-                    kaldırılacağını biliyorum.
+                    {t(
+                      "permanentDelete.checkboxDescription",
+                      {
+                        name: studentName,
+                      }
+                    )}
                   </span>
                 </span>
               </label>
@@ -388,7 +461,15 @@ export default async function DeleteStudentPage({
                   htmlFor="deleteConfirmationText"
                   className="mb-2 block text-sm font-bold text-slate-800"
                 >
-                  Onaylamak için SİL yaz *
+                  {t(
+                    "permanentDelete.confirmationLabel",
+                    {
+                      word: t(
+                        "permanentDelete.confirmationWord"
+                      ),
+                    }
+                  )}{" "}
+                  *
                 </label>
 
                 <input
@@ -396,7 +477,9 @@ export default async function DeleteStudentPage({
                   name="deleteConfirmationText"
                   required
                   autoComplete="off"
-                  placeholder="SİL"
+                  placeholder={t(
+                    "permanentDelete.confirmationWord"
+                  )}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 uppercase outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
                 />
               </div>
@@ -406,7 +489,7 @@ export default async function DeleteStudentPage({
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Vazgeç
+                  {actions("cancel")}
                 </Link>
 
                 <DeleteStudentActionButton mode="delete" />
@@ -415,26 +498,38 @@ export default async function DeleteStudentPage({
           </SectionCard>
         ) : student.is_active ? (
           <SectionCard
-            eyebrow="KALICI SİLME ENGELLENDİ"
-            title="Geçmiş kayıtlar korunmalıdır"
-            description="Ödeme veya yoklama geçmişi bulunan öğrenciler kalıcı olarak silinemez. Bunun yerine öğrenci pasife alınır."
+            eyebrow={t(
+              "archiveInstead.eyebrow"
+            )}
+            title={t(
+              "archiveInstead.title"
+            )}
+            description={t(
+              "archiveInstead.description"
+            )}
             actions={
               <StatusPill tone="warning">
-                Arşivleme gerekli
+                {t(
+                  "archiveInstead.badge"
+                )}
               </StatusPill>
             }
           >
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
               <p className="font-black">
-                Neden kalıcı silinemez?
+                {t(
+                  "archiveInstead.whyTitle"
+                )}
               </p>
+
               <p className="mt-2 text-sm leading-6">
-                Bu öğrenciye ait{" "}
-                {paymentCount} ödeme ve{" "}
-                {attendanceCount} yoklama kaydı
-                bulunuyor. Finansal ve dönemsel
-                geçmişin bütünlüğü için bu
-                kayıtlar korunmalıdır.
+                {t(
+                  "archiveInstead.whyDescription",
+                  {
+                    paymentCount,
+                    attendanceCount,
+                  }
+                )}
               </p>
             </div>
 
@@ -453,7 +548,10 @@ export default async function DeleteStudentPage({
                   htmlFor="inactiveReason"
                   className="mb-2 block text-sm font-bold text-slate-800"
                 >
-                  Pasife Alma Nedeni *
+                  {t(
+                    "archiveInstead.reasonLabel"
+                  )}{" "}
+                  *
                 </label>
 
                 <textarea
@@ -463,13 +561,16 @@ export default async function DeleteStudentPage({
                   required
                   minLength={10}
                   maxLength={500}
-                  defaultValue="Dönem sonu / dernek ilişiği sona erdi."
+                  defaultValue={t(
+                    "archiveInstead.defaultReason"
+                  )}
                   className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-100"
                 />
 
                 <p className="mt-2 text-xs text-slate-500">
-                  En az 10, en fazla 500
-                  karakter.
+                  {t(
+                    "archiveInstead.reasonHelp"
+                  )}
                 </p>
               </div>
 
@@ -484,13 +585,15 @@ export default async function DeleteStudentPage({
 
                 <span>
                   <span className="block font-bold text-slate-900">
-                    Öğrencinin pasife alınmasını
-                    onaylıyorum.
+                    {t(
+                      "archiveInstead.checkboxTitle"
+                    )}
                   </span>
+
                   <span className="mt-1 block text-sm leading-6 text-slate-600">
-                    Geçmiş kayıtlar korunacak ve
-                    aktif eğitim kaydı
-                    sonlandırılacaktır.
+                    {t(
+                      "archiveInstead.checkboxDescription"
+                    )}
                   </span>
                 </span>
               </label>
@@ -500,7 +603,7 @@ export default async function DeleteStudentPage({
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Vazgeç
+                  {actions("cancel")}
                 </Link>
 
                 <DeleteStudentActionButton mode="archive" />
@@ -509,34 +612,54 @@ export default async function DeleteStudentPage({
           </SectionCard>
         ) : (
           <SectionCard
-            eyebrow="ÖĞRENCİ ARŞİVİ"
-            title="Öğrenci zaten pasif durumda"
-            description="Kalıcı silme, öğrencinin korunan ödeme veya yoklama geçmişi nedeniyle kullanılamaz."
+            eyebrow={t(
+              "alreadyInactive.eyebrow"
+            )}
+            title={t(
+              "alreadyInactive.title"
+            )}
+            description={t(
+              "alreadyInactive.description"
+            )}
             actions={
               <StatusPill tone="warning">
-                Pasif öğrenci
+                {t(
+                  "alreadyInactive.badge"
+                )}
               </StatusPill>
             }
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  AYRILMA TARİHİ
+                  {t(
+                    "alreadyInactive.inactiveDateLabel"
+                  )}
                 </p>
+
                 <p className="mt-2 font-bold">
                   {formatDate(
-                    student.inactive_at
+                    student.inactive_at,
+                    intlLocale,
+                    t(
+                      "fallbacks.unspecified"
+                    )
                   )}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  PASİFE ALMA NEDENİ
+                  {t(
+                    "alreadyInactive.reasonLabel"
+                  )}
                 </p>
+
                 <p className="mt-2 font-bold">
                   {student.inactive_reason ||
-                    "Belirtilmemiş"}
+                    t(
+                      "fallbacks.unspecified"
+                    )}
                 </p>
               </div>
             </div>

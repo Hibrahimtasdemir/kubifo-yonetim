@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -54,9 +58,11 @@ function getTodayInBerlin() {
   const year = parts.find(
     (part) => part.type === "year"
   )?.value;
+
   const month = parts.find(
     (part) => part.type === "month"
   )?.value;
+
   const day = parts.find(
     (part) => part.type === "day"
   )?.value;
@@ -64,14 +70,22 @@ function getTodayInBerlin() {
   return `${year}-${month}-${day}`;
 }
 
+function getIntlLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
 function formatDate(
-  dateValue: string | null
+  dateValue: string | null,
+  locale: string,
+  unspecifiedLabel: string
 ) {
   if (!dateValue) {
-    return "Belirtilmemiş";
+    return unspecifiedLabel;
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -83,12 +97,19 @@ function formatDate(
 }
 
 function formatEuro(
-  amount: number | string
+  amount: number | string,
+  locale: string
 ) {
-  return new Intl.NumberFormat("de-DE", {
+  const numberValue = Number(amount ?? 0);
+
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
-  }).format(Number(amount ?? 0));
+  }).format(
+    Number.isFinite(numberValue)
+      ? numberValue
+      : 0
+  );
 }
 
 function laterDate(
@@ -108,9 +129,18 @@ export default async function DeactivateStudentPage({
   params,
   searchParams,
 }: DeactivateStudentPageProps) {
-  await requireAnyRole("admin");
+  const [, locale, t, actions] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getLocale(),
+      getTranslations(
+        "Students.deactivate"
+      ),
+      getTranslations("Actions"),
+    ]);
 
   const { id } = await params;
+
   const { error: formError } =
     await searchParams;
 
@@ -189,53 +219,78 @@ export default async function DeactivateStudentPage({
     !enrollmentResponse.error &&
     !hasMultipleActiveEnrollments;
 
+  const intlLocale =
+    getIntlLocale(locale);
+
   if (!student.is_active) {
     return (
       <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
         <div className="mx-auto max-w-3xl">
           <PageHeader
-            eyebrow="ÖĞRENCİ ARŞİVİ"
+            eyebrow={t(
+              "alreadyInactive.headerEyebrow"
+            )}
             title={studentFullName}
-            description="Bu öğrenci daha önce aktif öğrenci listesinden çıkarılmış."
+            description={t(
+              "alreadyInactive.headerDescription"
+            )}
             actions={
               <Link
                 href={`/ogrenciler/${student.id}`}
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Öğrenci Profiline Dön
+                {t("actions.backToProfile")}
               </Link>
             }
           />
 
           <SectionCard
-            eyebrow="MEVCUT DURUM"
-            title="Öğrenci zaten pasif"
-            description="Aynı öğrenci için yeniden pasife alma işlemi yapılamaz."
+            eyebrow={t(
+              "alreadyInactive.eyebrow"
+            )}
+            title={t(
+              "alreadyInactive.title"
+            )}
+            description={t(
+              "alreadyInactive.description"
+            )}
             actions={
               <StatusPill tone="warning">
-                Pasif öğrenci
+                {t(
+                  "alreadyInactive.badge"
+                )}
               </StatusPill>
             }
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  AYRILMA TARİHİ
+                  {t(
+                    "alreadyInactive.inactiveDateLabel"
+                  )}
                 </p>
+
                 <p className="mt-2 font-bold">
                   {formatDate(
-                    student.inactive_at
+                    student.inactive_at,
+                    intlLocale,
+                    t("fallbacks.unspecified")
                   )}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  PASİFE ALMA NEDENİ
+                  {t(
+                    "alreadyInactive.reasonLabel"
+                  )}
                 </p>
+
                 <p className="mt-2 font-bold">
                   {student.inactive_reason ||
-                    "Belirtilmemiş"}
+                    t(
+                      "fallbacks.unspecified"
+                    )}
                 </p>
               </div>
             </div>
@@ -249,15 +304,20 @@ export default async function DeactivateStudentPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-3xl">
         <PageHeader
-          eyebrow="ÖĞRENCİ ARŞİVLEME"
-          title="Öğrenciyi Pasife Al"
-          description={`${studentFullName} aktif öğrenci listesinden çıkarılır; geçmiş kayıtları silinmeden korunur.`}
+          eyebrow={t("header.eyebrow")}
+          title={t("header.title")}
+          description={t(
+            "header.description",
+            {
+              name: studentFullName,
+            }
+          )}
           actions={
             <Link
               href={`/ogrenciler/${student.id}`}
               className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Öğrenci Profiline Dön
+              {t("actions.backToProfile")}
             </Link>
           }
         />
@@ -268,8 +328,9 @@ export default async function DeactivateStudentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              İşlem tamamlanamadı.
+              {t("errors.formTitle")}
             </p>
+
             <p className="mt-1 text-sm">
               {formError}
             </p>
@@ -282,12 +343,15 @@ export default async function DeactivateStudentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Aktif eğitim kaydı kontrol
-              edilemedi.
+              {t(
+                "errors.enrollmentCheckTitle"
+              )}
             </p>
+
             <p className="mt-1 text-sm">
-              Öğrenciyi pasife almadan önce
-              terminal mesajını kontrol et.
+              {t(
+                "errors.enrollmentCheckDescription"
+              )}
             </p>
           </div>
         )}
@@ -298,46 +362,62 @@ export default async function DeactivateStudentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900"
           >
             <p className="font-black">
-              Birden fazla aktif eğitim kaydı
-              bulundu.
+              {t(
+                "errors.multipleEnrollmentsTitle"
+              )}
             </p>
+
             <p className="mt-2 text-sm leading-6">
-              Öğrenci başına yalnızca bir aktif
-              eğitim kaydı olmalıdır. Kayıtlar
-              düzeltilmeden pasife alma işlemi
-              yapılamaz.
+              {t(
+                "errors.multipleEnrollmentsDescription"
+              )}
             </p>
           </div>
         )}
 
         <SectionCard
           className="mb-6"
-          eyebrow="İŞLEM ÖZETİ"
+          eyebrow={t("summary.eyebrow")}
           title={studentFullName}
-          description="Pasife alma işleminden etkilenecek temel kayıtları kontrol et."
+          description={t(
+            "summary.description"
+          )}
         >
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                ÖĞRENCİ DURUMU
+                {t(
+                  "summary.studentStatusLabel"
+                )}
               </p>
+
               <div className="mt-2">
                 <StatusPill tone="success">
-                  Aktif
+                  {t(
+                    "summary.activeStatus"
+                  )}
                 </StatusPill>
               </div>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                AKTİF EĞİTİM KAYDI
+                {t(
+                  "summary.activeEnrollmentLabel"
+                )}
               </p>
+
               <p className="mt-2 font-bold">
                 {enrollment
                   ? enrollment.courses?.name ??
-                    "Program bilgisi yok"
-                  : "Aktif kayıt yok"}
+                    t(
+                      "fallbacks.programMissing"
+                    )
+                  : t(
+                      "fallbacks.noActiveEnrollment"
+                    )}
               </p>
+
               {enrollment?.classes?.name && (
                 <p className="mt-1 text-sm text-slate-500">
                   {enrollment.classes.name}
@@ -347,12 +427,19 @@ export default async function DeactivateStudentPage({
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                KAYIT BAŞLANGICI
+                {t(
+                  "summary.startDateLabel"
+                )}
               </p>
+
               <p className="mt-2 font-bold">
                 {enrollment
                   ? formatDate(
-                      enrollment.start_date
+                      enrollment.start_date,
+                      intlLocale,
+                      t(
+                        "fallbacks.unspecified"
+                      )
                     )
                   : "—"}
               </p>
@@ -360,12 +447,16 @@ export default async function DeactivateStudentPage({
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                AYLIK EĞİTİM AİDATI
+                {t(
+                  "summary.monthlyFeeLabel"
+                )}
               </p>
+
               <p className="mt-2 font-bold text-emerald-700">
                 {enrollment
                   ? formatEuro(
-                      enrollment.monthly_fee
+                      enrollment.monthly_fee,
+                      intlLocale
                     )
                   : "—"}
               </p>
@@ -375,9 +466,15 @@ export default async function DeactivateStudentPage({
 
         {canSubmit ? (
           <SectionCard
-            eyebrow="PASİFE ALMA ONAYI"
-            title="Ayrılma Bilgilerini Gir"
-            description="Bu işlem geri alınabilir; öğrencinin geçmiş ödeme, yoklama, makbuz ve eğitim kayıtları silinmez."
+            eyebrow={t(
+              "confirmation.eyebrow"
+            )}
+            title={t(
+              "confirmation.title"
+            )}
+            description={t(
+              "confirmation.description"
+            )}
           >
             <form action={deactivateStudent}>
               <input
@@ -388,15 +485,15 @@ export default async function DeactivateStudentPage({
 
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
                 <p className="font-black">
-                  Aktif eğitim kaydı
-                  sonlandırılacaktır.
+                  {t(
+                    "confirmation.warningTitle"
+                  )}
                 </p>
+
                 <p className="mt-2">
-                  Öğrenci aktif listeden çıkarılır
-                  ve varsa aktif eğitim kaydı
-                  ayrılma tarihine göre
-                  kapatılır. Geçmiş bilgiler
-                  korunmaya devam eder.
+                  {t(
+                    "confirmation.warningDescription"
+                  )}
                 </p>
               </div>
 
@@ -405,7 +502,10 @@ export default async function DeactivateStudentPage({
                   htmlFor="inactiveDate"
                   className="mb-2 block text-sm font-bold text-slate-800"
                 >
-                  Ayrılma Tarihi *
+                  {t(
+                    "fields.inactiveDate"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
@@ -420,10 +520,9 @@ export default async function DeactivateStudentPage({
                 />
 
                 <p className="mt-2 text-xs leading-5 text-slate-500">
-                  Tarih öğrenci kayıt tarihinden
-                  ve varsa aktif eğitim kaydının
-                  başlangıcından önce olamaz.
-                  Gelecek tarih seçilemez.
+                  {t(
+                    "fields.inactiveDateHelp"
+                  )}
                 </p>
               </div>
 
@@ -432,7 +531,7 @@ export default async function DeactivateStudentPage({
                   htmlFor="reason"
                   className="mb-2 block text-sm font-bold text-slate-800"
                 >
-                  Pasife Alma Nedeni *
+                  {t("fields.reason")} *
                 </label>
 
                 <textarea
@@ -442,14 +541,16 @@ export default async function DeactivateStudentPage({
                   minLength={10}
                   maxLength={500}
                   rows={5}
-                  placeholder="Örn. Başka şehre taşındı ve programa devam etmeyecek."
+                  placeholder={t(
+                    "fields.reasonPlaceholder"
+                  )}
                   className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
                 />
 
                 <p className="mt-2 text-xs leading-5 text-slate-500">
-                  En az 10, en fazla 500
-                  karakter. Bu gerekçe işlem
-                  geçmişinde saklanır.
+                  {t(
+                    "fields.reasonHelp"
+                  )}
                 </p>
               </div>
 
@@ -464,14 +565,15 @@ export default async function DeactivateStudentPage({
 
                 <span>
                   <span className="block font-bold text-slate-900">
-                    Öğrenci ve ayrılma
-                    bilgilerini kontrol ettim.
+                    {t(
+                      "confirmation.checkboxTitle"
+                    )}
                   </span>
+
                   <span className="mt-1 block text-sm leading-6 text-slate-600">
-                    Öğrencinin aktif listeden
-                    çıkarılmasını ve aktif eğitim
-                    kaydının sonlandırılmasını
-                    onaylıyorum.
+                    {t(
+                      "confirmation.checkboxDescription"
+                    )}
                   </span>
                 </span>
               </label>
@@ -481,7 +583,7 @@ export default async function DeactivateStudentPage({
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Vazgeç
+                  {actions("cancel")}
                 </Link>
 
                 <DeactivateStudentSubmitButton />
@@ -490,19 +592,29 @@ export default async function DeactivateStudentPage({
           </SectionCard>
         ) : (
           <SectionCard
-            eyebrow="İŞLEM ENGELLENDİ"
-            title="Pasife alma şu anda kullanılamıyor"
-            description="Aktif eğitim kayıtları güvenli biçimde doğrulanamadığı için işlem durduruldu."
+            eyebrow={t(
+              "blocked.eyebrow"
+            )}
+            title={t("blocked.title")}
+            description={t(
+              "blocked.description"
+            )}
           >
             <EmptyState
-              title="Önce kayıtları kontrol et"
-              description="Veritabanındaki aktif eğitim kayıtları düzeltildikten sonra bu sayfayı yeniden aç."
+              title={t(
+                "blocked.emptyTitle"
+              )}
+              description={t(
+                "blocked.emptyDescription"
+              )}
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
                 >
-                  Öğrenci Profiline Dön
+                  {t(
+                    "actions.backToProfile"
+                  )}
                 </Link>
               }
             />

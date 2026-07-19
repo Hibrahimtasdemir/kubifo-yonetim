@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
@@ -49,9 +50,11 @@ function getTodayInBerlin() {
   const year = parts.find(
     (part) => part.type === "year"
   )?.value;
+
   const month = parts.find(
     (part) => part.type === "month"
   )?.value;
+
   const day = parts.find(
     (part) => part.type === "day"
   )?.value;
@@ -73,8 +76,13 @@ function redirectToDeactivatePage(
 export async function deactivateStudent(
   formData: FormData
 ) {
-  const currentUser =
-    await requireAnyRole("admin");
+  const [currentUser, t] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getTranslations(
+        "Students.deactivate"
+      ),
+    ]);
 
   const studentId = getTextValue(
     formData,
@@ -107,7 +115,9 @@ export async function deactivateStudent(
   ) {
     redirectToDeactivatePage(
       studentId,
-      "Geçerli bir ayrılma tarihi seçmelisin."
+      t(
+        "serverErrors.invalidInactiveDate"
+      )
     );
   }
 
@@ -117,7 +127,9 @@ export async function deactivateStudent(
   ) {
     redirectToDeactivatePage(
       studentId,
-      "Gelecek tarihli pasife alma işlemi yapılamaz."
+      t(
+        "serverErrors.futureDateNotAllowed"
+      )
     );
   }
 
@@ -127,14 +139,18 @@ export async function deactivateStudent(
   ) {
     redirectToDeactivatePage(
       studentId,
-      "Pasife alma nedeni 10 ile 500 karakter arasında olmalıdır."
+      t(
+        "serverErrors.invalidReasonLength"
+      )
     );
   }
 
   if (confirmDeactivation !== "yes") {
     redirectToDeactivatePage(
       studentId,
-      "Pasife alma işlemini onaylamak için kontrol kutusunu işaretlemelisin."
+      t(
+        "serverErrors.confirmationRequired"
+      )
     );
   }
 
@@ -180,7 +196,9 @@ export async function deactivateStudent(
 
     redirectToDeactivatePage(
       studentId,
-      "Öğrenci ve eğitim kayıtları doğrulanamadı. Lütfen tekrar dene."
+      t(
+        "serverErrors.validationFailed"
+      )
     );
   }
 
@@ -203,7 +221,9 @@ export async function deactivateStudent(
   if (activeEnrollments.length > 1) {
     redirectToDeactivatePage(
       studentId,
-      "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt."
+      t(
+        "serverErrors.multipleActiveEnrollments"
+      )
     );
   }
 
@@ -219,7 +239,9 @@ export async function deactivateStudent(
   ) {
     redirectToDeactivatePage(
       studentId,
-      "Ayrılma tarihi öğrenci kayıt tarihinden önce olamaz."
+      t(
+        "serverErrors.inactiveDateBeforeRegistration"
+      )
     );
   }
 
@@ -230,7 +252,9 @@ export async function deactivateStudent(
   ) {
     redirectToDeactivatePage(
       studentId,
-      "Ayrılma tarihi aktif eğitim kaydının başlangıç tarihinden önce olamaz."
+      t(
+        "serverErrors.inactiveDateBeforeEnrollment"
+      )
     );
   }
 
@@ -287,7 +311,9 @@ export async function deactivateStudent(
 
     redirectToDeactivatePage(
       studentId,
-      "Öğrenci pasife alınamadı. Bilgileri kontrol edip tekrar dene."
+      t(
+        "serverErrors.deactivateFailed"
+      )
     );
   }
 
@@ -338,8 +364,13 @@ export async function deactivateStudent(
 export async function restoreStudent(
   formData: FormData
 ) {
-  const currentUser =
-    await requireAnyRole("admin");
+  const [currentUser, t] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getTranslations(
+        "Students.deactivate"
+      ),
+    ]);
 
   const studentId = getTextValue(
     formData,
@@ -405,7 +436,9 @@ export async function restoreStudent(
 
     redirect(
       `/ogrenciler/${studentId}?error=${encodeURIComponent(
-        "Öğrenci yeniden aktifleştirilemedi."
+        t(
+          "serverErrors.restoreFailed"
+        )
       )}`
     );
   }

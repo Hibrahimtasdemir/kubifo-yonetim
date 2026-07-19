@@ -974,6 +974,307 @@
         "invalidEnrollmentStartDate": "Geçerli bir eğitim başlangıç tarihi seçmelisin.",
         "updateFailed": "Kayıt güncellenemedi. Bilgileri kontrol edip tekrar dene."
       }
+    },
+    "classCourse": {
+      "header": {
+        "eyebrow": "ÖĞRENCİ KAYDI",
+        "title": "Sınıf ve Eğitim Kaydı",
+        "description": "{name} için aktif KUBIFO sınıfını ve eğitim kaydı başlangıç tarihini yönet."
+      },
+      "actions": {
+        "backToProfile": "Öğrenci Profiline Dön",
+        "goToProfile": "Öğrenci Profiline Git",
+        "addNewClass": "+ Yeni Sınıf Ekle"
+      },
+      "errors": {
+        "updateTitle": "Sınıf ve eğitim kaydı güncellenemedi.",
+        "databaseTitle": "Gerekli veriler alınamadı.",
+        "databaseDescription": "Program, sınıf veya mevcut kayıt sorgularından biri başarısız oldu. Terminal mesajını kontrol et.",
+        "multipleEnrollmentsTitle": "Birden fazla aktif eğitim kaydı bulundu.",
+        "multipleEnrollmentsDescription": "Öğrenci başına yalnızca bir aktif eğitim kaydı olmalıdır. Veritabanı kayıtları düzeltilmeden yeni sınıf değişikliği yapılamaz.",
+        "programConfigurationTitle": "Eğitim programı yapılandırması uygun değil.",
+        "programConfigurationDescription": "Sistemde tam olarak bir aktif eğitim programı bulunmalıdır. Mevcut aktif program sayısı: {count}."
+      },
+      "summary": {
+        "student": {
+          "title": "ÖĞRENCİ",
+          "active": "Aktif öğrenci",
+          "inactive": "Pasif öğrenci"
+        },
+        "currentClass": {
+          "title": "MEVCUT SINIF",
+          "startDate": "Başlangıç: {date}",
+          "none": "Aktif sınıf kaydı bulunmuyor"
+        },
+        "monthlyFee": {
+          "title": "AYLIK EĞİTİM AİDATI",
+          "description": "KUBIFO hafta sonu eğitim programı"
+        }
+      },
+      "inactiveStudent": {
+        "eyebrow": "PASİF ÖĞRENCİ",
+        "title": "Sınıf kaydı değiştirilemez",
+        "description": "Pasif öğrencilerin sınıf ve eğitim kaydı güncellenemez.",
+        "badge": "Yeniden aktifleştirme gerekli",
+        "emptyTitle": "Öğrenci pasif durumda",
+        "emptyDescription": "Öğrenci profilinden yeniden aktifleştirme yapıldıktan sonra sınıf yönetimi kullanılabilir."
+      },
+      "currentEnrollment": {
+        "eyebrow": "MEVCUT EĞİTİM KAYDI",
+        "title": "Aktif Program ve Sınıf",
+        "description": "Kur’an ve Temel Dini Bilgiler, KUBIFO hafta sonu eğitim programı içinde birlikte yürütülür.",
+        "activeBadge": "Aktif kayıt",
+        "inactiveBadge": "Aktif kayıt yok",
+        "programLabel": "EĞİTİM PROGRAMI",
+        "classLabel": "KUBIFO SINIFI",
+        "scheduleLabel": "DERS PROGRAMI",
+        "startLabel": "KAYIT BAŞLANGICI",
+        "monthlyFeeLabel": "AYLIK EĞİTİM AİDATI",
+        "emptyTitle": "Aktif eğitim kaydı yok",
+        "emptyDescription": "Aşağıdaki formdan öğrenci için yeni bir KUBIFO sınıf kaydı oluşturabilirsin."
+      },
+      "fallbacks": {
+        "programMissing": "Program bilgisi yok",
+        "classMissing": "Sınıf bilgisi yok"
+      },
+      "management": {
+        "eyebrow": "SINIF YÖNETİMİ",
+        "changeTitle": "KUBIFO Sınıfını Değiştir",
+        "createTitle": "Yeni Sınıf Kaydı Oluştur",
+        "changeDescription": "Mevcut aktif kayıt kapanır ve seçilen sınıf için yeni aktif eğitim kaydı oluşturulur.",
+        "createDescription": "Seçilen sınıf ve başlangıç tarihiyle ilk aktif eğitim kaydı oluşturulur.",
+        "programLabel": "EĞİTİM PROGRAMI",
+        "programDescription": "Kur’an ve Temel Dini Bilgiler bu programın birlikte yürütülen bölümleridir. Ayrı program seçimi yapılmaz."
+      },
+      "fields": {
+        "class": "KUBIFO Sınıfı",
+        "classPlaceholder": "Sınıf seç",
+        "sameClassHelp": "Mevcut sınıf yeniden seçilirse yeni kayıt oluşturulmaz.",
+        "startDate": "Yeni Kayıt Başlangıç Tarihi",
+        "startDateHelp": "Gelecek tarihli sınıf değişikliği bu ekrandan yapılamaz."
+      },
+      "included": {
+        "monthlyFeeTitle": "AYLIK EĞİTİM AİDATI",
+        "quranTitle": "KUR’AN DERSİ",
+        "religiousKnowledgeTitle": "TEMEL DİNİ BİLGİLER",
+        "inProgram": "Programa dâhil"
+      },
+      "historyNotice": {
+        "title": "Kayıt geçmişi korunur",
+        "description": "Bu işlem öğrenci veya veli bilgilerini değiştirmez. Mevcut sınıf kaydı seçilen başlangıç tarihinden bir gün önce kapatılır ve yeni kayıt açılır."
+      },
+      "emptyConfiguration": {
+        "title": "Eğitim programı veya sınıf bulunamadı",
+        "noClassDescription": "Bu işlemi yapabilmek için sistemde en az bir aktif sınıf bulunmalıdır.",
+        "noProgramDescription": "Sistemde tam olarak bir aktif eğitim programı bulunmalıdır."
+      },
+      "weekdays": {
+        "monday": "Pazartesi",
+        "tuesday": "Salı",
+        "wednesday": "Çarşamba",
+        "thursday": "Perşembe",
+        "friday": "Cuma",
+        "saturday": "Cumartesi",
+        "sunday": "Pazar"
+      },
+      "submit": {
+        "update": "Sınıf Kaydını Güncelle",
+        "create": "Eğitim Kaydı Oluştur",
+        "pending": "Kayıt İşleniyor..."
+      },
+      "serverErrors": {
+        "classAndStartDateRequired": "Sınıf ve başlangıç tarihini doğru şekilde doldurmalısın.",
+        "futureDateNotAllowed": "Gelecek tarihli sınıf değişikliği yapılamaz.",
+        "validationFailed": "Kayıt bilgileri doğrulanamadı. Lütfen tekrar dene.",
+        "inactiveStudent": "Pasif öğrenci için sınıf kaydı güncellenemez. Önce öğrenciyi yeniden aktifleştir.",
+        "classNotAvailable": "Seçilen sınıf bulunamadı veya pasif durumda.",
+        "noActiveProgram": "Aktif eğitim programı bulunamadı.",
+        "multipleActivePrograms": "Birden fazla aktif eğitim programı bulundu. Sistem ayarlarını kontrol et.",
+        "multipleActiveEnrollments": "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt.",
+        "invalidMonthlyFee": "Eğitim programının aylık aidat bilgisi geçerli değil.",
+        "startDateBeforeCurrent": "Yeni kayıt başlangıç tarihi mevcut kaydın başlangıç tarihinden önce olamaz.",
+        "alreadyInSelectedClass": "Öğrenci zaten seçilen sınıfta aktif olarak kayıtlı.",
+        "currentEnrollmentCloseFailed": "Mevcut sınıf kaydı kapatılamadı. Lütfen tekrar dene.",
+        "createAndRollbackFailed": "Yeni sınıf kaydı oluşturulamadı ve eski kayıt otomatik olarak geri açılamadı. Lütfen kayıtları kontrol et.",
+        "createFailedRolledBack": "Yeni sınıf kaydı oluşturulamadı. Eski aktif kayıt korunarak işlem geri alındı."
+      }
+    },
+    "deactivate": {
+      "header": {
+        "eyebrow": "ÖĞRENCİ ARŞİVLEME",
+        "title": "Öğrenciyi Pasife Al",
+        "description": "{name} aktif öğrenci listesinden çıkarılır; geçmiş kayıtları silinmeden korunur."
+      },
+      "actions": {
+        "backToProfile": "Öğrenci Profiline Dön"
+      },
+      "alreadyInactive": {
+        "headerEyebrow": "ÖĞRENCİ ARŞİVİ",
+        "headerDescription": "Bu öğrenci daha önce aktif öğrenci listesinden çıkarılmış.",
+        "eyebrow": "MEVCUT DURUM",
+        "title": "Öğrenci zaten pasif",
+        "description": "Aynı öğrenci için yeniden pasife alma işlemi yapılamaz.",
+        "badge": "Pasif öğrenci",
+        "inactiveDateLabel": "AYRILMA TARİHİ",
+        "reasonLabel": "PASİFE ALMA NEDENİ"
+      },
+      "errors": {
+        "formTitle": "İşlem tamamlanamadı.",
+        "enrollmentCheckTitle": "Aktif eğitim kaydı kontrol edilemedi.",
+        "enrollmentCheckDescription": "Öğrenciyi pasife almadan önce terminal mesajını kontrol et.",
+        "multipleEnrollmentsTitle": "Birden fazla aktif eğitim kaydı bulundu.",
+        "multipleEnrollmentsDescription": "Öğrenci başına yalnızca bir aktif eğitim kaydı olmalıdır. Kayıtlar düzeltilmeden pasife alma işlemi yapılamaz."
+      },
+      "summary": {
+        "eyebrow": "İŞLEM ÖZETİ",
+        "description": "Pasife alma işleminden etkilenecek temel kayıtları kontrol et.",
+        "studentStatusLabel": "ÖĞRENCİ DURUMU",
+        "activeStatus": "Aktif",
+        "activeEnrollmentLabel": "AKTİF EĞİTİM KAYDI",
+        "startDateLabel": "KAYIT BAŞLANGICI",
+        "monthlyFeeLabel": "AYLIK EĞİTİM AİDATI"
+      },
+      "fallbacks": {
+        "unspecified": "Belirtilmemiş",
+        "programMissing": "Program bilgisi yok",
+        "noActiveEnrollment": "Aktif kayıt yok"
+      },
+      "confirmation": {
+        "eyebrow": "PASİFE ALMA ONAYI",
+        "title": "Ayrılma Bilgilerini Gir",
+        "description": "Bu işlem geri alınabilir; öğrencinin geçmiş ödeme, yoklama, makbuz ve eğitim kayıtları silinmez.",
+        "warningTitle": "Aktif eğitim kaydı sonlandırılacaktır.",
+        "warningDescription": "Öğrenci aktif listeden çıkarılır ve varsa aktif eğitim kaydı ayrılma tarihine göre kapatılır. Geçmiş bilgiler korunmaya devam eder.",
+        "checkboxTitle": "Öğrenci ve ayrılma bilgilerini kontrol ettim.",
+        "checkboxDescription": "Öğrencinin aktif listeden çıkarılmasını ve aktif eğitim kaydının sonlandırılmasını onaylıyorum."
+      },
+      "fields": {
+        "inactiveDate": "Ayrılma Tarihi",
+        "inactiveDateHelp": "Tarih öğrenci kayıt tarihinden ve varsa aktif eğitim kaydının başlangıcından önce olamaz. Gelecek tarih seçilemez.",
+        "reason": "Pasife Alma Nedeni",
+        "reasonPlaceholder": "Örn. Başka şehre taşındı ve programa devam etmeyecek.",
+        "reasonHelp": "En az 10, en fazla 500 karakter. Bu gerekçe işlem geçmişinde saklanır."
+      },
+      "blocked": {
+        "eyebrow": "İŞLEM ENGELLENDİ",
+        "title": "Pasife alma şu anda kullanılamıyor",
+        "description": "Aktif eğitim kayıtları güvenli biçimde doğrulanamadığı için işlem durduruldu.",
+        "emptyTitle": "Önce kayıtları kontrol et",
+        "emptyDescription": "Veritabanındaki aktif eğitim kayıtları düzeltildikten sonra bu sayfayı yeniden aç."
+      },
+      "submit": {
+        "label": "Öğrenciyi Kesin Olarak Pasife Al",
+        "pending": "Öğrenci Pasife Alınıyor..."
+      },
+      "serverErrors": {
+        "invalidInactiveDate": "Geçerli bir ayrılma tarihi seçmelisin.",
+        "futureDateNotAllowed": "Gelecek tarihli pasife alma işlemi yapılamaz.",
+        "invalidReasonLength": "Pasife alma nedeni 10 ile 500 karakter arasında olmalıdır.",
+        "confirmationRequired": "Pasife alma işlemini onaylamak için kontrol kutusunu işaretlemelisin.",
+        "validationFailed": "Öğrenci ve eğitim kayıtları doğrulanamadı. Lütfen tekrar dene.",
+        "multipleActiveEnrollments": "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt.",
+        "inactiveDateBeforeRegistration": "Ayrılma tarihi öğrenci kayıt tarihinden önce olamaz.",
+        "inactiveDateBeforeEnrollment": "Ayrılma tarihi aktif eğitim kaydının başlangıç tarihinden önce olamaz.",
+        "deactivateFailed": "Öğrenci pasife alınamadı. Bilgileri kontrol edip tekrar dene.",
+        "restoreFailed": "Öğrenci yeniden aktifleştirilemedi."
+      }
+    },
+    "delete": {
+      "header": {
+        "eyebrow": "GÜVENLİ SİLME KONTROLÜ",
+        "description": "Kalıcı silmeden önce finansal geçmiş, yoklama ve öğrenciye bağlı diğer kayıtlar kontrol edilir."
+      },
+      "actions": {
+        "backToProfile": "Öğrenci Profiline Dön"
+      },
+      "errors": {
+        "formTitle": "İşlem tamamlanamadı.",
+        "databaseTitle": "Bağlı kayıtlar güvenli biçimde kontrol edilemedi.",
+        "databaseDescription": "Kontrol tamamlanamadığı için kalıcı silme ve arşivleme işlemleri engellendi. Terminal mesajını kontrol et."
+      },
+      "summary": {
+        "payments": {
+          "title": "ÖDEME KAYDI",
+          "description": "Finans ve makbuz geçmişi"
+        },
+        "attendance": {
+          "title": "YOKLAMA KAYDI",
+          "description": "Sınıf yoklama geçmişi"
+        },
+        "enrollments": {
+          "title": "EĞİTİM KAYDI",
+          "description": "Geçmiş ve aktif sınıf bağlantıları"
+        },
+        "otherRelations": {
+          "title": "DİĞER BAĞLANTILAR",
+          "description": "Veli, kayıt formu ve eğitim seçimleri"
+        }
+      },
+      "blocked": {
+        "eyebrow": "İŞLEM ENGELLENDİ",
+        "title": "Kayıt kontrolü tamamlanamadı",
+        "description": "Silme veya arşivleme yapmadan önce tüm bağlı kayıtların doğrulanması gerekir.",
+        "emptyTitle": "Veritabanı kontrolü gerekli",
+        "emptyDescription": "Terminaldeki sorgu hatası düzeltildikten sonra bu sayfayı yeniden aç."
+      },
+      "permanentDelete": {
+        "eyebrow": "KALICI SİLME MÜMKÜN",
+        "title": "Bu öğrenci tamamen silinebilir",
+        "description": "Ödeme ve yoklama geçmişi bulunmadığı için öğrenci kaydı sistemden kalıcı olarak kaldırılabilir.",
+        "badge": "Geri alınamaz",
+        "warningTitle": "Dikkat: Bu işlem geri alınamaz.",
+        "warningDescription": "Öğrenci kaydıyla birlikte {count} adet silinebilir veli, eğitim veya kayıt formu bağlantısı da temizlenir.",
+        "checkboxTitle": "Doğru öğrenciyi seçtiğimi onaylıyorum.",
+        "checkboxDescription": "{name} adlı öğrencinin ve silinebilir tüm bağlı kayıtlarının kalıcı olarak kaldırılacağını biliyorum.",
+        "confirmationLabel": "Onaylamak için {word} yaz",
+        "confirmationWord": "SİL"
+      },
+      "archiveInstead": {
+        "eyebrow": "KALICI SİLME ENGELLENDİ",
+        "title": "Geçmiş kayıtlar korunmalıdır",
+        "description": "Ödeme veya yoklama geçmişi bulunan öğrenciler kalıcı olarak silinemez. Bunun yerine öğrenci pasife alınır.",
+        "badge": "Arşivleme gerekli",
+        "whyTitle": "Neden kalıcı silinemez?",
+        "whyDescription": "Bu öğrenciye ait {paymentCount} ödeme ve {attendanceCount} yoklama kaydı bulunuyor. Finansal ve dönemsel geçmişin bütünlüğü için bu kayıtlar korunmalıdır.",
+        "reasonLabel": "Pasife Alma Nedeni",
+        "defaultReason": "Dönem sonu / dernek ilişiği sona erdi.",
+        "reasonHelp": "En az 10, en fazla 500 karakter.",
+        "checkboxTitle": "Öğrencinin pasife alınmasını onaylıyorum.",
+        "checkboxDescription": "Geçmiş kayıtlar korunacak ve aktif eğitim kaydı sonlandırılacaktır."
+      },
+      "alreadyInactive": {
+        "eyebrow": "ÖĞRENCİ ARŞİVİ",
+        "title": "Öğrenci zaten pasif durumda",
+        "description": "Kalıcı silme, öğrencinin korunan ödeme veya yoklama geçmişi nedeniyle kullanılamaz.",
+        "badge": "Pasif öğrenci",
+        "inactiveDateLabel": "AYRILMA TARİHİ",
+        "reasonLabel": "PASİFE ALMA NEDENİ"
+      },
+      "fallbacks": {
+        "unspecified": "Belirtilmemiş"
+      },
+      "submit": {
+        "deleteLabel": "Öğrenciyi Kalıcı Olarak Sil",
+        "archiveLabel": "Öğrenciyi Pasife Al",
+        "deletePending": "Öğrenci Siliniyor...",
+        "archivePending": "Öğrenci Pasife Alınıyor..."
+      },
+      "serverErrors": {
+        "deleteConfirmationRequired": "Kalıcı silme için onay kutusunu işaretlemelisin.",
+        "invalidConfirmationWord": "Kalıcı silmeyi onaylamak için {word} yazmalısın.",
+        "relationsValidationFailed": "Öğrencinin bağlı kayıtları doğrulanamadı. Lütfen tekrar dene.",
+        "protectedHistory": "Bu öğrencinin ödeme veya yoklama geçmişi bulunduğu için kalıcı silme yapılamaz.",
+        "courseSelectionsDeleteFailed": "Öğrencinin eğitim seçimleri silinemedi.",
+        "registrationDetailsDeleteFailed": "Öğrencinin kayıt detayları silinemedi.",
+        "guardianLinksDeleteFailed": "Öğrencinin veli bağlantıları silinemedi.",
+        "enrollmentsDeleteFailed": "Öğrencinin eğitim kayıtları silinemedi.",
+        "studentDeleteFailed": "Öğrenci tamamen silinemedi. Bağlı kayıtları kontrol et.",
+        "invalidArchiveReason": "Pasife alma nedeni 10 ile 500 karakter arasında olmalıdır.",
+        "archiveConfirmationRequired": "Pasife alma işlemini onaylamak için kontrol kutusunu işaretlemelisin.",
+        "archiveValidationFailed": "Öğrenci ve eğitim kayıtları doğrulanamadı.",
+        "multipleActiveEnrollments": "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt.",
+        "archiveFailed": "Öğrenci pasife alınamadı. Lütfen tekrar dene."
+      }
     }
   }
 }

@@ -974,6 +974,307 @@
         "invalidEnrollmentStartDate": "Bitte wähle ein gültiges Startdatum für die Bildungsanmeldung.",
         "updateFailed": "Die Anmeldung konnte nicht aktualisiert werden. Bitte prüfe die Angaben und versuche es erneut."
       }
+    },
+    "classCourse": {
+      "header": {
+        "eyebrow": "SCHÜLERANMELDUNG",
+        "title": "Klassen- und Bildungsanmeldung",
+        "description": "Aktive KUBIFO-Klasse und Startdatum der Bildungsanmeldung für {name} verwalten."
+      },
+      "actions": {
+        "backToProfile": "Zurück zum Schülerprofil",
+        "goToProfile": "Zum Schülerprofil",
+        "addNewClass": "+ Neue Klasse hinzufügen"
+      },
+      "errors": {
+        "updateTitle": "Die Klassen- und Bildungsanmeldung konnte nicht aktualisiert werden.",
+        "databaseTitle": "Die erforderlichen Daten konnten nicht geladen werden.",
+        "databaseDescription": "Mindestens eine Abfrage für Programm, Klasse oder bestehende Anmeldung ist fehlgeschlagen. Bitte prüfe die Meldung im Terminal.",
+        "multipleEnrollmentsTitle": "Es wurden mehrere aktive Bildungsanmeldungen gefunden.",
+        "multipleEnrollmentsDescription": "Pro Schüler darf nur eine aktive Bildungsanmeldung bestehen. Eine Klassenänderung ist erst möglich, nachdem die Datenbankeinträge korrigiert wurden.",
+        "programConfigurationTitle": "Die Konfiguration des Bildungsprogramms ist ungültig.",
+        "programConfigurationDescription": "Im System muss genau ein aktives Bildungsprogramm vorhanden sein. Anzahl der derzeit aktiven Programme: {count}."
+      },
+      "summary": {
+        "student": {
+          "title": "SCHÜLER",
+          "active": "Aktiver Schüler",
+          "inactive": "Inaktiver Schüler"
+        },
+        "currentClass": {
+          "title": "AKTUELLE KLASSE",
+          "startDate": "Beginn: {date}",
+          "none": "Keine aktive Klassenzuordnung vorhanden"
+        },
+        "monthlyFee": {
+          "title": "MONATLICHER BILDUNGSBEITRAG",
+          "description": "KUBIFO Wochenend-Bildungsprogramm"
+        }
+      },
+      "inactiveStudent": {
+        "eyebrow": "INAKTIVER SCHÜLER",
+        "title": "Die Klassenzuordnung kann nicht geändert werden",
+        "description": "Klassen- und Bildungsanmeldungen inaktiver Schüler können nicht aktualisiert werden.",
+        "badge": "Erneute Aktivierung erforderlich",
+        "emptyTitle": "Der Schüler ist inaktiv",
+        "emptyDescription": "Die Klassenverwaltung kann verwendet werden, nachdem der Schüler im Profil erneut aktiviert wurde."
+      },
+      "currentEnrollment": {
+        "eyebrow": "AKTUELLE BILDUNGSANMELDUNG",
+        "title": "Aktives Programm und Klasse",
+        "description": "Koranunterricht und religiöse Grundbildung werden gemeinsam im KUBIFO Wochenend-Bildungsprogramm durchgeführt.",
+        "activeBadge": "Aktive Anmeldung",
+        "inactiveBadge": "Keine aktive Anmeldung",
+        "programLabel": "BILDUNGSPROGRAMM",
+        "classLabel": "KUBIFO-KLASSE",
+        "scheduleLabel": "UNTERRICHTSZEIT",
+        "startLabel": "ANMELDEBEGINN",
+        "monthlyFeeLabel": "MONATLICHER BILDUNGSBEITRAG",
+        "emptyTitle": "Keine aktive Bildungsanmeldung",
+        "emptyDescription": "Über das folgende Formular kann eine neue KUBIFO-Klassenzuordnung für den Schüler erstellt werden."
+      },
+      "fallbacks": {
+        "programMissing": "Keine Programminformation vorhanden",
+        "classMissing": "Keine Klasseninformation vorhanden"
+      },
+      "management": {
+        "eyebrow": "KLASSENVERWALTUNG",
+        "changeTitle": "KUBIFO-Klasse wechseln",
+        "createTitle": "Neue Klassenzuordnung erstellen",
+        "changeDescription": "Die bestehende aktive Anmeldung wird beendet und für die ausgewählte Klasse eine neue aktive Bildungsanmeldung erstellt.",
+        "createDescription": "Mit der ausgewählten Klasse und dem Startdatum wird die erste aktive Bildungsanmeldung erstellt.",
+        "programLabel": "BILDUNGSPROGRAMM",
+        "programDescription": "Koranunterricht und religiöse Grundbildung sind gemeinsam Bestandteil dieses Programms. Es wird kein separates Programm ausgewählt."
+      },
+      "fields": {
+        "class": "KUBIFO-Klasse",
+        "classPlaceholder": "Klasse auswählen",
+        "sameClassHelp": "Wird die bestehende Klasse erneut ausgewählt, wird keine neue Anmeldung erstellt.",
+        "startDate": "Beginn der neuen Anmeldung",
+        "startDateHelp": "Eine zukünftige Klassenänderung kann auf dieser Seite nicht geplant werden."
+      },
+      "included": {
+        "monthlyFeeTitle": "MONATLICHER BILDUNGSBEITRAG",
+        "quranTitle": "KORANUNTERRICHT",
+        "religiousKnowledgeTitle": "RELIGIÖSE GRUNDBILDUNG",
+        "inProgram": "Im Programm enthalten"
+      },
+      "historyNotice": {
+        "title": "Der Anmeldeverlauf bleibt erhalten",
+        "description": "Dieser Vorgang ändert keine Schüler- oder Erziehungsberechtigtendaten. Die bestehende Klassenzuordnung wird einen Tag vor dem ausgewählten Startdatum beendet und anschließend eine neue Anmeldung erstellt."
+      },
+      "emptyConfiguration": {
+        "title": "Kein Bildungsprogramm oder keine Klasse vorhanden",
+        "noClassDescription": "Für diesen Vorgang muss mindestens eine aktive Klasse im System vorhanden sein.",
+        "noProgramDescription": "Im System muss genau ein aktives Bildungsprogramm vorhanden sein."
+      },
+      "weekdays": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      },
+      "submit": {
+        "update": "Klassenzuordnung aktualisieren",
+        "create": "Bildungsanmeldung erstellen",
+        "pending": "Anmeldung wird verarbeitet..."
+      },
+      "serverErrors": {
+        "classAndStartDateRequired": "Klasse und Startdatum müssen korrekt ausgefüllt werden.",
+        "futureDateNotAllowed": "Eine Klassenänderung mit einem zukünftigen Datum ist nicht möglich.",
+        "validationFailed": "Die Anmeldedaten konnten nicht überprüft werden. Bitte versuche es erneut.",
+        "inactiveStudent": "Die Klassenzuordnung eines inaktiven Schülers kann nicht aktualisiert werden. Aktiviere den Schüler zuerst erneut.",
+        "classNotAvailable": "Die ausgewählte Klasse wurde nicht gefunden oder ist inaktiv.",
+        "noActiveProgram": "Es wurde kein aktives Bildungsprogramm gefunden.",
+        "multipleActivePrograms": "Es wurden mehrere aktive Bildungsprogramme gefunden. Bitte prüfe die Systemeinstellungen.",
+        "multipleActiveEnrollments": "Für den Schüler wurden mehrere aktive Bildungsanmeldungen gefunden. Bitte korrigiere zunächst die Datensätze.",
+        "invalidMonthlyFee": "Der monatliche Beitrag des Bildungsprogramms ist ungültig.",
+        "startDateBeforeCurrent": "Das Startdatum der neuen Anmeldung darf nicht vor dem Beginn der bestehenden Anmeldung liegen.",
+        "alreadyInSelectedClass": "Der Schüler ist bereits aktiv in der ausgewählten Klasse angemeldet.",
+        "currentEnrollmentCloseFailed": "Die bestehende Klassenzuordnung konnte nicht beendet werden. Bitte versuche es erneut.",
+        "createAndRollbackFailed": "Die neue Klassenzuordnung konnte nicht erstellt und die vorherige Anmeldung nicht automatisch wiederhergestellt werden. Bitte prüfe die Datensätze.",
+        "createFailedRolledBack": "Die neue Klassenzuordnung konnte nicht erstellt werden. Der Vorgang wurde zurückgesetzt und die bisherige aktive Anmeldung beibehalten."
+      }
+    },
+    "deactivate": {
+      "header": {
+        "eyebrow": "SCHÜLER ARCHIVIEREN",
+        "title": "Schüler deaktivieren",
+        "description": "{name} wird aus der Liste der aktiven Schüler entfernt; bisherige Datensätze bleiben vollständig erhalten."
+      },
+      "actions": {
+        "backToProfile": "Zurück zum Schülerprofil"
+      },
+      "alreadyInactive": {
+        "headerEyebrow": "SCHÜLERARCHIV",
+        "headerDescription": "Dieser Schüler wurde bereits aus der Liste der aktiven Schüler entfernt.",
+        "eyebrow": "AKTUELLER STATUS",
+        "title": "Der Schüler ist bereits inaktiv",
+        "description": "Derselbe Schüler kann nicht erneut deaktiviert werden.",
+        "badge": "Inaktiver Schüler",
+        "inactiveDateLabel": "AUSTRITTSDATUM",
+        "reasonLabel": "GRUND DER DEAKTIVIERUNG"
+      },
+      "errors": {
+        "formTitle": "Der Vorgang konnte nicht abgeschlossen werden.",
+        "enrollmentCheckTitle": "Die aktive Bildungsanmeldung konnte nicht geprüft werden.",
+        "enrollmentCheckDescription": "Bitte prüfe die Meldung im Terminal, bevor der Schüler deaktiviert wird.",
+        "multipleEnrollmentsTitle": "Es wurden mehrere aktive Bildungsanmeldungen gefunden.",
+        "multipleEnrollmentsDescription": "Pro Schüler darf nur eine aktive Bildungsanmeldung bestehen. Der Schüler kann erst deaktiviert werden, nachdem die Datensätze korrigiert wurden."
+      },
+      "summary": {
+        "eyebrow": "VORGANGSÜBERSICHT",
+        "description": "Prüfe die wichtigsten Datensätze, die von der Deaktivierung betroffen sind.",
+        "studentStatusLabel": "SCHÜLERSTATUS",
+        "activeStatus": "Aktiv",
+        "activeEnrollmentLabel": "AKTIVE BILDUNGSANMELDUNG",
+        "startDateLabel": "ANMELDEBEGINN",
+        "monthlyFeeLabel": "MONATLICHER BILDUNGSBEITRAG"
+      },
+      "fallbacks": {
+        "unspecified": "Nicht angegeben",
+        "programMissing": "Keine Programminformation vorhanden",
+        "noActiveEnrollment": "Keine aktive Anmeldung"
+      },
+      "confirmation": {
+        "eyebrow": "DEAKTIVIERUNG BESTÄTIGEN",
+        "title": "Austrittsdaten eingeben",
+        "description": "Dieser Vorgang kann rückgängig gemacht werden; bisherige Zahlungs-, Anwesenheits-, Beleg- und Bildungsdaten werden nicht gelöscht.",
+        "warningTitle": "Die aktive Bildungsanmeldung wird beendet.",
+        "warningDescription": "Der Schüler wird aus der aktiven Liste entfernt und eine vorhandene aktive Bildungsanmeldung entsprechend dem Austrittsdatum beendet. Bisherige Daten bleiben erhalten.",
+        "checkboxTitle": "Ich habe die Schüler- und Austrittsdaten geprüft.",
+        "checkboxDescription": "Ich bestätige, dass der Schüler aus der aktiven Liste entfernt und seine aktive Bildungsanmeldung beendet wird."
+      },
+      "fields": {
+        "inactiveDate": "Austrittsdatum",
+        "inactiveDateHelp": "Das Datum darf nicht vor dem Erstellungsdatum des Schülerdatensatzes oder dem Beginn einer aktiven Bildungsanmeldung liegen. Ein zukünftiges Datum ist nicht zulässig.",
+        "reason": "Grund der Deaktivierung",
+        "reasonPlaceholder": "z. B. Umzug in eine andere Stadt und keine weitere Teilnahme am Programm.",
+        "reasonHelp": "Mindestens 10 und höchstens 500 Zeichen. Die Begründung wird im Vorgangsverlauf gespeichert."
+      },
+      "blocked": {
+        "eyebrow": "VORGANG GESPERRT",
+        "title": "Die Deaktivierung ist derzeit nicht möglich",
+        "description": "Der Vorgang wurde gestoppt, da die aktiven Bildungsanmeldungen nicht sicher überprüft werden konnten.",
+        "emptyTitle": "Bitte prüfe zuerst die Datensätze",
+        "emptyDescription": "Öffne diese Seite erneut, nachdem die aktiven Bildungsanmeldungen in der Datenbank korrigiert wurden."
+      },
+      "submit": {
+        "label": "Schüler endgültig deaktivieren",
+        "pending": "Schüler wird deaktiviert..."
+      },
+      "serverErrors": {
+        "invalidInactiveDate": "Bitte wähle ein gültiges Austrittsdatum aus.",
+        "futureDateNotAllowed": "Eine Deaktivierung mit einem zukünftigen Datum ist nicht möglich.",
+        "invalidReasonLength": "Der Grund der Deaktivierung muss zwischen 10 und 500 Zeichen lang sein.",
+        "confirmationRequired": "Bitte markiere das Kontrollkästchen, um die Deaktivierung zu bestätigen.",
+        "validationFailed": "Die Schüler- und Bildungsdaten konnten nicht überprüft werden. Bitte versuche es erneut.",
+        "multipleActiveEnrollments": "Für den Schüler wurden mehrere aktive Bildungsanmeldungen gefunden. Bitte korrigiere zuerst die Datensätze.",
+        "inactiveDateBeforeRegistration": "Das Austrittsdatum darf nicht vor dem Erstellungsdatum des Schülerdatensatzes liegen.",
+        "inactiveDateBeforeEnrollment": "Das Austrittsdatum darf nicht vor dem Beginn der aktiven Bildungsanmeldung liegen.",
+        "deactivateFailed": "Der Schüler konnte nicht deaktiviert werden. Bitte prüfe die Angaben und versuche es erneut.",
+        "restoreFailed": "Der Schüler konnte nicht erneut aktiviert werden."
+      }
+    },
+    "delete": {
+      "header": {
+        "eyebrow": "SICHERE LÖSCHPRÜFUNG",
+        "description": "Vor einer endgültigen Löschung werden Finanzverlauf, Anwesenheit und weitere verknüpfte Schülerdaten geprüft."
+      },
+      "actions": {
+        "backToProfile": "Zurück zum Schülerprofil"
+      },
+      "errors": {
+        "formTitle": "Der Vorgang konnte nicht abgeschlossen werden.",
+        "databaseTitle": "Die verknüpften Datensätze konnten nicht sicher geprüft werden.",
+        "databaseDescription": "Da die Prüfung nicht abgeschlossen werden konnte, wurden endgültiges Löschen und Archivieren gesperrt. Bitte prüfe die Meldung im Terminal."
+      },
+      "summary": {
+        "payments": {
+          "title": "ZAHLUNGEN",
+          "description": "Finanz- und Belegverlauf"
+        },
+        "attendance": {
+          "title": "ANWESENHEIT",
+          "description": "Bisherige Anwesenheitseinträge"
+        },
+        "enrollments": {
+          "title": "BILDUNGSANMELDUNGEN",
+          "description": "Frühere und aktive Klassenzuordnungen"
+        },
+        "otherRelations": {
+          "title": "WEITERE VERKNÜPFUNGEN",
+          "description": "Erziehungsberechtigte, Anmeldeformular und Bildungsauswahl"
+        }
+      },
+      "blocked": {
+        "eyebrow": "VORGANG GESPERRT",
+        "title": "Die Datensatzprüfung konnte nicht abgeschlossen werden",
+        "description": "Vor dem Löschen oder Archivieren müssen alle verknüpften Datensätze überprüft werden.",
+        "emptyTitle": "Datenbankprüfung erforderlich",
+        "emptyDescription": "Öffne diese Seite erneut, nachdem der Abfragefehler im Terminal behoben wurde."
+      },
+      "permanentDelete": {
+        "eyebrow": "ENDGÜLTIGES LÖSCHEN MÖGLICH",
+        "title": "Dieser Schüler kann vollständig gelöscht werden",
+        "description": "Da keine Zahlungs- oder Anwesenheitsdaten vorhanden sind, kann der Schülerdatensatz endgültig aus dem System entfernt werden.",
+        "badge": "Nicht rückgängig zu machen",
+        "warningTitle": "Achtung: Dieser Vorgang kann nicht rückgängig gemacht werden.",
+        "warningDescription": "Zusammen mit dem Schülerdatensatz werden auch {count} löschbare Verknüpfungen zu Erziehungsberechtigten, Bildungsdaten oder Anmeldeformularen entfernt.",
+        "checkboxTitle": "Ich bestätige, dass ich den richtigen Schüler ausgewählt habe.",
+        "checkboxDescription": "Mir ist bekannt, dass der Schüler {name} und alle löschbaren verknüpften Datensätze endgültig entfernt werden.",
+        "confirmationLabel": "Zur Bestätigung {word} eingeben",
+        "confirmationWord": "LÖSCHEN"
+      },
+      "archiveInstead": {
+        "eyebrow": "ENDGÜLTIGES LÖSCHEN GESPERRT",
+        "title": "Bisherige Datensätze müssen erhalten bleiben",
+        "description": "Schüler mit Zahlungs- oder Anwesenheitsverlauf können nicht endgültig gelöscht werden. Stattdessen wird der Schüler deaktiviert.",
+        "badge": "Archivierung erforderlich",
+        "whyTitle": "Warum ist endgültiges Löschen nicht möglich?",
+        "whyDescription": "Für diesen Schüler bestehen {paymentCount} Zahlungs- und {attendanceCount} Anwesenheitseinträge. Zur Wahrung der Finanz- und Zeitraumhistorie müssen diese Datensätze erhalten bleiben.",
+        "reasonLabel": "Grund der Deaktivierung",
+        "defaultReason": "Ende des Zeitraums / Ende der Vereinszugehörigkeit.",
+        "reasonHelp": "Mindestens 10 und höchstens 500 Zeichen.",
+        "checkboxTitle": "Ich bestätige die Deaktivierung des Schülers.",
+        "checkboxDescription": "Bisherige Datensätze bleiben erhalten und die aktive Bildungsanmeldung wird beendet."
+      },
+      "alreadyInactive": {
+        "eyebrow": "SCHÜLERARCHIV",
+        "title": "Der Schüler ist bereits inaktiv",
+        "description": "Eine endgültige Löschung ist aufgrund des geschützten Zahlungs- oder Anwesenheitsverlaufs nicht möglich.",
+        "badge": "Inaktiver Schüler",
+        "inactiveDateLabel": "AUSTRITTSDATUM",
+        "reasonLabel": "GRUND DER DEAKTIVIERUNG"
+      },
+      "fallbacks": {
+        "unspecified": "Nicht angegeben"
+      },
+      "submit": {
+        "deleteLabel": "Schüler endgültig löschen",
+        "archiveLabel": "Schüler deaktivieren",
+        "deletePending": "Schüler wird gelöscht...",
+        "archivePending": "Schüler wird deaktiviert..."
+      },
+      "serverErrors": {
+        "deleteConfirmationRequired": "Für das endgültige Löschen muss das Kontrollkästchen bestätigt werden.",
+        "invalidConfirmationWord": "Gib zur Bestätigung des endgültigen Löschens {word} ein.",
+        "relationsValidationFailed": "Die verknüpften Schülerdaten konnten nicht überprüft werden. Bitte versuche es erneut.",
+        "protectedHistory": "Dieser Schüler kann aufgrund vorhandener Zahlungs- oder Anwesenheitsdaten nicht endgültig gelöscht werden.",
+        "courseSelectionsDeleteFailed": "Die Bildungsauswahl des Schülers konnte nicht gelöscht werden.",
+        "registrationDetailsDeleteFailed": "Die Anmeldedaten des Schülers konnten nicht gelöscht werden.",
+        "guardianLinksDeleteFailed": "Die Verknüpfungen zu den erziehungsberechtigten Personen konnten nicht gelöscht werden.",
+        "enrollmentsDeleteFailed": "Die Bildungsanmeldungen des Schülers konnten nicht gelöscht werden.",
+        "studentDeleteFailed": "Der Schüler konnte nicht vollständig gelöscht werden. Bitte prüfe die verknüpften Datensätze.",
+        "invalidArchiveReason": "Der Grund der Deaktivierung muss zwischen 10 und 500 Zeichen lang sein.",
+        "archiveConfirmationRequired": "Bitte markiere das Kontrollkästchen, um die Deaktivierung zu bestätigen.",
+        "archiveValidationFailed": "Die Schüler- und Bildungsdaten konnten nicht überprüft werden.",
+        "multipleActiveEnrollments": "Für den Schüler wurden mehrere aktive Bildungsanmeldungen gefunden. Bitte korrigiere zuerst die Datensätze.",
+        "archiveFailed": "Der Schüler konnte nicht deaktiviert werden. Bitte versuche es erneut."
+      }
     }
   }
 }

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
@@ -51,9 +52,11 @@ function getTodayInBerlin() {
   const year = parts.find(
     (part) => part.type === "year"
   )?.value;
+
   const month = parts.find(
     (part) => part.type === "month"
   )?.value;
+
   const day = parts.find(
     (part) => part.type === "day"
   )?.value;
@@ -89,8 +92,13 @@ function redirectWithError(
 export async function updateStudentClassCourse(
   formData: FormData
 ) {
-  const currentUser =
-    await requireAnyRole("admin");
+  const [currentUser, t] =
+    await Promise.all([
+      requireAnyRole("admin"),
+      getTranslations(
+        "Students.classCourse"
+      ),
+    ]);
 
   const studentId = getTextValue(
     formData,
@@ -119,7 +127,9 @@ export async function updateStudentClassCourse(
   ) {
     redirectWithError(
       studentId,
-      "Sınıf ve başlangıç tarihini doğru şekilde doldurmalısın."
+      t(
+        "serverErrors.classAndStartDateRequired"
+      )
     );
   }
 
@@ -129,7 +139,9 @@ export async function updateStudentClassCourse(
   ) {
     redirectWithError(
       studentId,
-      "Gelecek tarihli sınıf değişikliği yapılamaz."
+      t(
+        "serverErrors.futureDateNotAllowed"
+      )
     );
   }
 
@@ -201,7 +213,9 @@ export async function updateStudentClassCourse(
 
     redirectWithError(
       studentId,
-      "Kayıt bilgileri doğrulanamadı. Lütfen tekrar dene."
+      t(
+        "serverErrors.validationFailed"
+      )
     );
   }
 
@@ -215,7 +229,9 @@ export async function updateStudentClassCourse(
   if (!student.is_active) {
     redirectWithError(
       studentId,
-      "Pasif öğrenci için sınıf kaydı güncellenemez. Önce öğrenciyi yeniden aktifleştir."
+      t(
+        "serverErrors.inactiveStudent"
+      )
     );
   }
 
@@ -225,7 +241,9 @@ export async function updateStudentClassCourse(
   if (!selectedClass) {
     redirectWithError(
       studentId,
-      "Seçilen sınıf bulunamadı veya pasif durumda."
+      t(
+        "serverErrors.classNotAvailable"
+      )
     );
   }
 
@@ -235,14 +253,18 @@ export async function updateStudentClassCourse(
   if (activePrograms.length === 0) {
     redirectWithError(
       studentId,
-      "Aktif eğitim programı bulunamadı."
+      t(
+        "serverErrors.noActiveProgram"
+      )
     );
   }
 
   if (activePrograms.length > 1) {
     redirectWithError(
       studentId,
-      "Birden fazla aktif eğitim programı bulundu. Sistem ayarlarını kontrol et."
+      t(
+        "serverErrors.multipleActivePrograms"
+      )
     );
   }
 
@@ -252,7 +274,9 @@ export async function updateStudentClassCourse(
   if (activeEnrollments.length > 1) {
     redirectWithError(
       studentId,
-      "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt."
+      t(
+        "serverErrors.multipleActiveEnrollments"
+      )
     );
   }
 
@@ -270,7 +294,9 @@ export async function updateStudentClassCourse(
   ) {
     redirectWithError(
       studentId,
-      "Eğitim programının aylık aidat bilgisi geçerli değil."
+      t(
+        "serverErrors.invalidMonthlyFee"
+      )
     );
   }
 
@@ -284,7 +310,9 @@ export async function updateStudentClassCourse(
   ) {
     redirectWithError(
       studentId,
-      "Yeni kayıt başlangıç tarihi mevcut kaydın başlangıç tarihinden önce olamaz."
+      t(
+        "serverErrors.startDateBeforeCurrent"
+      )
     );
   }
 
@@ -297,7 +325,9 @@ export async function updateStudentClassCourse(
   ) {
     redirectWithError(
       studentId,
-      "Öğrenci zaten seçilen sınıfta aktif olarak kayıtlı."
+      t(
+        "serverErrors.alreadyInSelectedClass"
+      )
     );
   }
 
@@ -335,7 +365,9 @@ export async function updateStudentClassCourse(
 
       redirectWithError(
         studentId,
-        "Mevcut sınıf kaydı kapatılamadı. Lütfen tekrar dene."
+        t(
+          "serverErrors.currentEnrollmentCloseFailed"
+        )
       );
     }
 
@@ -402,14 +434,18 @@ export async function updateStudentClassCourse(
 
         redirectWithError(
           studentId,
-          "Yeni sınıf kaydı oluşturulamadı ve eski kayıt otomatik olarak geri açılamadı. Lütfen kayıtları kontrol et."
+          t(
+            "serverErrors.createAndRollbackFailed"
+          )
         );
       }
     }
 
     redirectWithError(
       studentId,
-      "Yeni sınıf kaydı oluşturulamadı. Eski aktif kayıt korunarak işlem geri alındı."
+      t(
+        "serverErrors.createFailedRolledBack"
+      )
     );
   }
 

@@ -2,6 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
@@ -31,14 +35,22 @@ function getTodayInBerlin() {
   const year = parts.find(
     (part) => part.type === "year"
   )?.value;
+
   const month = parts.find(
     (part) => part.type === "month"
   )?.value;
+
   const day = parts.find(
     (part) => part.type === "day"
   )?.value;
 
   return `${year}-${month}-${day}`;
+}
+
+function getIntlLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
 }
 
 function redirectWithError(
@@ -55,8 +67,15 @@ function redirectWithError(
 export async function deleteStudentPermanently(
   formData: FormData
 ) {
-  const currentUser =
-    await requireAnyRole("admin");
+  const [
+    currentUser,
+    locale,
+    t,
+  ] = await Promise.all([
+    requireAnyRole("admin"),
+    getLocale(),
+    getTranslations("Students.delete"),
+  ]);
 
   const studentId = getStringValue(
     formData,
@@ -73,23 +92,42 @@ export async function deleteStudentPermanently(
       "confirmDelete"
     ) === "yes";
 
+  const intlLocale =
+    getIntlLocale(locale);
+
   const confirmationText =
     getStringValue(
       formData,
       "deleteConfirmationText"
-    ).toLocaleUpperCase("tr-TR");
+    ).toLocaleUpperCase(intlLocale);
+
+  const expectedConfirmationText =
+    t(
+      "permanentDelete.confirmationWord"
+    ).toLocaleUpperCase(intlLocale);
 
   if (!confirmed) {
     redirectWithError(
       studentId,
-      "Kalıcı silme için onay kutusunu işaretlemelisin."
+      t(
+        "serverErrors.deleteConfirmationRequired"
+      )
     );
   }
 
-  if (confirmationText !== "SİL") {
+  if (
+    confirmationText !==
+    expectedConfirmationText
+  ) {
     redirectWithError(
       studentId,
-      "Kalıcı silmeyi onaylamak için SİL yazmalısın."
+      t(
+        "serverErrors.invalidConfirmationWord",
+        {
+          word:
+            expectedConfirmationText,
+        }
+      )
     );
   }
 
@@ -195,7 +233,9 @@ export async function deleteStudentPermanently(
 
     redirectWithError(
       studentId,
-      "Öğrencinin bağlı kayıtları doğrulanamadı. Lütfen tekrar dene."
+      t(
+        "serverErrors.relationsValidationFailed"
+      )
     );
   }
 
@@ -218,7 +258,9 @@ export async function deleteStudentPermanently(
   ) {
     redirectWithError(
       studentId,
-      "Bu öğrencinin ödeme veya yoklama geçmişi bulunduğu için kalıcı silme yapılamaz."
+      t(
+        "serverErrors.protectedHistory"
+      )
     );
   }
 
@@ -240,7 +282,9 @@ export async function deleteStudentPermanently(
 
     redirectWithError(
       studentId,
-      "Öğrencinin eğitim seçimleri silinemedi."
+      t(
+        "serverErrors.courseSelectionsDeleteFailed"
+      )
     );
   }
 
@@ -262,7 +306,9 @@ export async function deleteStudentPermanently(
 
     redirectWithError(
       studentId,
-      "Öğrencinin kayıt detayları silinemedi."
+      t(
+        "serverErrors.registrationDetailsDeleteFailed"
+      )
     );
   }
 
@@ -282,7 +328,9 @@ export async function deleteStudentPermanently(
 
     redirectWithError(
       studentId,
-      "Öğrencinin veli bağlantıları silinemedi."
+      t(
+        "serverErrors.guardianLinksDeleteFailed"
+      )
     );
   }
 
@@ -302,7 +350,9 @@ export async function deleteStudentPermanently(
 
     redirectWithError(
       studentId,
-      "Öğrencinin eğitim kayıtları silinemedi."
+      t(
+        "serverErrors.enrollmentsDeleteFailed"
+      )
     );
   }
 
@@ -327,7 +377,9 @@ export async function deleteStudentPermanently(
 
     redirectWithError(
       studentId,
-      "Öğrenci tamamen silinemedi. Bağlı kayıtları kontrol et."
+      t(
+        "serverErrors.studentDeleteFailed"
+      )
     );
   }
 
@@ -378,8 +430,13 @@ export async function deleteStudentPermanently(
 export async function archiveStudentInstead(
   formData: FormData
 ) {
-  const currentUser =
-    await requireAnyRole("admin");
+  const [
+    currentUser,
+    t,
+  ] = await Promise.all([
+    requireAnyRole("admin"),
+    getTranslations("Students.delete"),
+  ]);
 
   const studentId = getStringValue(
     formData,
@@ -407,14 +464,18 @@ export async function archiveStudentInstead(
   ) {
     redirectWithError(
       studentId,
-      "Pasife alma nedeni 10 ile 500 karakter arasında olmalıdır."
+      t(
+        "serverErrors.invalidArchiveReason"
+      )
     );
   }
 
   if (!confirmed) {
     redirectWithError(
       studentId,
-      "Pasife alma işlemini onaylamak için kontrol kutusunu işaretlemelisin."
+      t(
+        "serverErrors.archiveConfirmationRequired"
+      )
     );
   }
 
@@ -460,7 +521,9 @@ export async function archiveStudentInstead(
 
     redirectWithError(
       studentId,
-      "Öğrenci ve eğitim kayıtları doğrulanamadı."
+      t(
+        "serverErrors.archiveValidationFailed"
+      )
     );
   }
 
@@ -483,7 +546,9 @@ export async function archiveStudentInstead(
   if (activeEnrollments.length > 1) {
     redirectWithError(
       studentId,
-      "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt."
+      t(
+        "serverErrors.multipleActiveEnrollments"
+      )
     );
   }
 
@@ -518,7 +583,9 @@ export async function archiveStudentInstead(
 
     redirectWithError(
       studentId,
-      "Öğrenci pasife alınamadı. Lütfen tekrar dene."
+      t(
+        "serverErrors.archiveFailed"
+      )
     );
   }
 

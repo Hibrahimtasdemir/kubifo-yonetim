@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
 
 export default function DeleteStudentActionButton({
@@ -7,17 +8,21 @@ export default function DeleteStudentActionButton({
 }: {
   mode: "delete" | "archive";
 }) {
+  const t = useTranslations(
+    "Students.delete.submit"
+  );
+
   const { pending } = useFormStatus();
 
   const defaultLabel =
     mode === "delete"
-      ? "Öğrenciyi Kalıcı Olarak Sil"
-      : "Öğrenciyi Pasife Al";
+      ? t("deleteLabel")
+      : t("archiveLabel");
 
   const pendingLabel =
     mode === "delete"
-      ? "Öğrenci Siliniyor..."
-      : "Öğrenci Pasife Alınıyor...";
+      ? t("deletePending")
+      : t("archivePending");
 
   return (
     <button

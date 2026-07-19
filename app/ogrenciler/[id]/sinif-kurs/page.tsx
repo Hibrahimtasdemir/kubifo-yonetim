@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -78,23 +82,32 @@ function toNumber(
     : 0;
 }
 
+function getNumberLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
 function formatEuro(
-  amount: number | string
+  amount: number | string,
+  locale: string
 ) {
-  return new Intl.NumberFormat("de-DE", {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(toNumber(amount));
 }
 
 function formatDate(
-  dateValue: string | null
+  dateValue: string | null,
+  locale: string,
+  unspecifiedLabel: string
 ) {
   if (!dateValue) {
-    return "Belirtilmemiş";
+    return unspecifiedLabel;
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -119,9 +132,11 @@ function getTodayInBerlin() {
   const year = parts.find(
     (part) => part.type === "year"
   )?.value;
+
   const month = parts.find(
     (part) => part.type === "month"
   )?.value;
+
   const day = parts.find(
     (part) => part.type === "day"
   )?.value;
@@ -129,17 +144,70 @@ function getTodayInBerlin() {
   return `${year}-${month}-${day}`;
 }
 
+function normalizeDay(value: string) {
+  return value
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .replaceAll("ı", "i")
+    .replaceAll("ş", "s")
+    .replaceAll("ç", "c")
+    .replaceAll("ğ", "g")
+    .replaceAll("ü", "u")
+    .replaceAll("ö", "o");
+}
+
+function translateMeetingDay(
+  value: string,
+  labels: Record<string, string>
+) {
+  const aliases: Record<
+    string,
+    keyof typeof labels
+  > = {
+    pazartesi: "monday",
+    monday: "monday",
+    montag: "monday",
+    sali: "tuesday",
+    tuesday: "tuesday",
+    dienstag: "tuesday",
+    carsamba: "wednesday",
+    wednesday: "wednesday",
+    mittwoch: "wednesday",
+    persembe: "thursday",
+    thursday: "thursday",
+    donnerstag: "thursday",
+    cuma: "friday",
+    friday: "friday",
+    freitag: "friday",
+    cumartesi: "saturday",
+    saturday: "saturday",
+    samstag: "saturday",
+    pazar: "sunday",
+    sunday: "sunday",
+    sonntag: "sunday",
+  };
+
+  const key = aliases[normalizeDay(value)];
+
+  return key ? labels[key] : value;
+}
+
 function classScheduleLabel(
   classRoom:
     | ClassRoom
     | ActiveEnrollment["classes"]
-    | null
+    | null,
+  weekdayLabels: Record<string, string>,
+  unspecifiedLabel: string
 ) {
   if (!classRoom) {
-    return "Belirtilmemiş";
+    return unspecifiedLabel;
   }
 
-  return `${classRoom.meeting_day} ${classRoom.start_time.slice(
+  return `${translateMeetingDay(
+    classRoom.meeting_day,
+    weekdayLabels
+  )} ${classRoom.start_time.slice(
     0,
     5
   )}–${classRoom.end_time.slice(0, 5)}`;
@@ -149,9 +217,24 @@ export default async function StudentClassCoursePage({
   params,
   searchParams,
 }: StudentClassCoursePageProps) {
-  await requireAnyRole("admin");
+  const [
+    ,
+    locale,
+    t,
+    actions,
+    common,
+  ] = await Promise.all([
+    requireAnyRole("admin"),
+    getLocale(),
+    getTranslations(
+      "Students.classCourse"
+    ),
+    getTranslations("Actions"),
+    getTranslations("Common"),
+  ]);
 
   const { id } = await params;
+
   const { error: formError } =
     await searchParams;
 
@@ -283,19 +366,40 @@ export default async function StudentClassCoursePage({
     Boolean(activeProgram) &&
     classes.length > 0;
 
+  const numberLocale =
+    getNumberLocale(locale);
+
+  const weekdayLabels = {
+    monday: t("weekdays.monday"),
+    tuesday: t("weekdays.tuesday"),
+    wednesday: t("weekdays.wednesday"),
+    thursday: t("weekdays.thursday"),
+    friday: t("weekdays.friday"),
+    saturday: t("weekdays.saturday"),
+    sunday: t("weekdays.sunday"),
+  };
+
+  const unspecifiedLabel =
+    common("unspecified");
+
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="ÖĞRENCİ KAYDI"
-          title="Sınıf ve Eğitim Kaydı"
-          description={`${studentFullName} için aktif KUBIFO sınıfını ve eğitim kaydı başlangıç tarihini yönet.`}
+          eyebrow={t("header.eyebrow")}
+          title={t("header.title")}
+          description={t(
+            "header.description",
+            {
+              name: studentFullName,
+            }
+          )}
           actions={
             <Link
               href={`/ogrenciler/${student.id}`}
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Öğrenci Profiline Dön
+              {t("actions.backToProfile")}
             </Link>
           }
         />
@@ -306,8 +410,7 @@ export default async function StudentClassCoursePage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Sınıf ve eğitim kaydı
-              güncellenemedi.
+              {t("errors.updateTitle")}
             </p>
 
             <p className="mt-1 text-sm">
@@ -322,13 +425,13 @@ export default async function StudentClassCoursePage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Gerekli veriler alınamadı.
+              {t("errors.databaseTitle")}
             </p>
 
             <p className="mt-1 text-sm">
-              Program, sınıf veya mevcut kayıt
-              sorgularından biri başarısız oldu.
-              Terminal mesajını kontrol et.
+              {t(
+                "errors.databaseDescription"
+              )}
             </p>
           </div>
         )}
@@ -339,15 +442,15 @@ export default async function StudentClassCoursePage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900"
           >
             <p className="font-black">
-              Birden fazla aktif eğitim kaydı
-              bulundu.
+              {t(
+                "errors.multipleEnrollmentsTitle"
+              )}
             </p>
 
             <p className="mt-2 text-sm leading-6">
-              Öğrenci başına yalnızca bir aktif
-              eğitim kaydı olmalıdır. Veritabanı
-              kayıtları düzeltilmeden yeni sınıf
-              değişikliği yapılamaz.
+              {t(
+                "errors.multipleEnrollmentsDescription"
+              )}
             </p>
           </div>
         )}
@@ -355,27 +458,35 @@ export default async function StudentClassCoursePage({
         {programConfigurationError && (
           <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
             <p className="font-black">
-              Eğitim programı yapılandırması
-              uygun değil.
+              {t(
+                "errors.programConfigurationTitle"
+              )}
             </p>
 
             <p className="mt-2 text-sm leading-6">
-              Sistemde tam olarak bir aktif
-              eğitim programı bulunmalıdır.
-              Mevcut aktif program sayısı:{" "}
-              {activePrograms.length}.
+              {t(
+                "errors.programConfigurationDescription",
+                {
+                  count:
+                    activePrograms.length,
+                }
+              )}
             </p>
           </div>
         )}
 
         <section className="mb-8 grid gap-5 md:grid-cols-3">
           <StatCard
-            title="ÖĞRENCİ"
+            title={t("summary.student.title")}
             value={studentFullName}
             description={
               student.is_active
-                ? "Aktif öğrenci"
-                : "Pasif öğrenci"
+                ? t(
+                    "summary.student.active"
+                  )
+                : t(
+                    "summary.student.inactive"
+                  )
             }
             tone={
               student.is_active
@@ -385,17 +496,28 @@ export default async function StudentClassCoursePage({
           />
 
           <StatCard
-            title="MEVCUT SINIF"
+            title={t(
+              "summary.currentClass.title"
+            )}
             value={
               enrollment?.classes?.name ??
-              "Yok"
+              common("none")
             }
             description={
               enrollment
-                ? `Başlangıç: ${formatDate(
-                    enrollment.start_date
-                  )}`
-                : "Aktif sınıf kaydı bulunmuyor"
+                ? t(
+                    "summary.currentClass.startDate",
+                    {
+                      date: formatDate(
+                        enrollment.start_date,
+                        numberLocale,
+                        unspecifiedLabel
+                      ),
+                    }
+                  )
+                : t(
+                    "summary.currentClass.none"
+                  )
             }
             tone={
               enrollment
@@ -405,35 +527,54 @@ export default async function StudentClassCoursePage({
           />
 
           <StatCard
-            title="AYLIK EĞİTİM AİDATI"
-            value={formatEuro(
-              displayedMonthlyFee
+            title={t(
+              "summary.monthlyFee.title"
             )}
-            description="KUBIFO hafta sonu eğitim programı"
+            value={formatEuro(
+              displayedMonthlyFee,
+              numberLocale
+            )}
+            description={t(
+              "summary.monthlyFee.description"
+            )}
             tone="emerald"
           />
         </section>
 
         {!student.is_active ? (
           <SectionCard
-            eyebrow="PASİF ÖĞRENCİ"
-            title="Sınıf kaydı değiştirilemez"
-            description="Pasif öğrencilerin sınıf ve eğitim kaydı güncellenemez."
+            eyebrow={t(
+              "inactiveStudent.eyebrow"
+            )}
+            title={t(
+              "inactiveStudent.title"
+            )}
+            description={t(
+              "inactiveStudent.description"
+            )}
             actions={
               <StatusPill tone="warning">
-                Yeniden aktifleştirme gerekli
+                {t(
+                  "inactiveStudent.badge"
+                )}
               </StatusPill>
             }
           >
             <EmptyState
-              title="Öğrenci pasif durumda"
-              description="Öğrenci profilinden yeniden aktifleştirme yapıldıktan sonra sınıf yönetimi kullanılabilir."
+              title={t(
+                "inactiveStudent.emptyTitle"
+              )}
+              description={t(
+                "inactiveStudent.emptyDescription"
+              )}
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
                 >
-                  Öğrenci Profiline Git
+                  {t(
+                    "actions.goToProfile"
+                  )}
                 </Link>
               }
             />
@@ -442,9 +583,15 @@ export default async function StudentClassCoursePage({
           <>
             <SectionCard
               className="mb-8"
-              eyebrow="MEVCUT EĞİTİM KAYDI"
-              title="Aktif Program ve Sınıf"
-              description="Kur’an ve Temel Dini Bilgiler, KUBIFO hafta sonu eğitim programı içinde birlikte yürütülür."
+              eyebrow={t(
+                "currentEnrollment.eyebrow"
+              )}
+              title={t(
+                "currentEnrollment.title"
+              )}
+              description={t(
+                "currentEnrollment.description"
+              )}
               actions={
                 <StatusPill
                   tone={
@@ -454,8 +601,12 @@ export default async function StudentClassCoursePage({
                   }
                 >
                   {enrollment
-                    ? "Aktif kayıt"
-                    : "Aktif kayıt yok"}
+                    ? t(
+                        "currentEnrollment.activeBadge"
+                      )
+                    : t(
+                        "currentEnrollment.inactiveBadge"
+                      )}
                 </StatusPill>
               }
             >
@@ -463,26 +614,34 @@ export default async function StudentClassCoursePage({
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
-                      EĞİTİM PROGRAMI
+                      {t(
+                        "currentEnrollment.programLabel"
+                      )}
                     </p>
 
                     <p className="mt-2 font-bold">
                       {enrollment.courses
                         ?.name ??
                         activeProgram?.name ??
-                        "Program bilgisi yok"}
+                        t(
+                          "fallbacks.programMissing"
+                        )}
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
-                      KUBIFO SINIFI
+                      {t(
+                        "currentEnrollment.classLabel"
+                      )}
                     </p>
 
                     <p className="mt-2 font-bold">
                       {enrollment.classes
                         ?.name ??
-                        "Sınıf bilgisi yok"}
+                        t(
+                          "fallbacks.classMissing"
+                        )}
                     </p>
 
                     {enrollment.classes
@@ -498,59 +657,84 @@ export default async function StudentClassCoursePage({
 
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
-                      DERS PROGRAMI
+                      {t(
+                        "currentEnrollment.scheduleLabel"
+                      )}
                     </p>
 
                     <p className="mt-2 font-bold">
                       {classScheduleLabel(
-                        enrollment.classes
+                        enrollment.classes,
+                        weekdayLabels,
+                        unspecifiedLabel
                       )}
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-widest text-slate-500">
-                      KAYIT BAŞLANGICI
+                      {t(
+                        "currentEnrollment.startLabel"
+                      )}
                     </p>
 
                     <p className="mt-2 font-bold">
                       {formatDate(
-                        enrollment.start_date
+                        enrollment.start_date,
+                        numberLocale,
+                        unspecifiedLabel
                       )}
                     </p>
                   </div>
 
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 md:col-span-2">
                     <p className="text-xs font-black tracking-widest text-emerald-700">
-                      AYLIK EĞİTİM AİDATI
+                      {t(
+                        "currentEnrollment.monthlyFeeLabel"
+                      )}
                     </p>
 
                     <p className="mt-2 text-xl font-black text-emerald-700">
                       {formatEuro(
-                        enrollment.monthly_fee
+                        enrollment.monthly_fee,
+                        numberLocale
                       )}
                     </p>
                   </div>
                 </div>
               ) : (
                 <EmptyState
-                  title="Aktif eğitim kaydı yok"
-                  description="Aşağıdaki formdan öğrenci için yeni bir KUBIFO sınıf kaydı oluşturabilirsin."
+                  title={t(
+                    "currentEnrollment.emptyTitle"
+                  )}
+                  description={t(
+                    "currentEnrollment.emptyDescription"
+                  )}
                 />
               )}
             </SectionCard>
 
             <SectionCard
-              eyebrow="SINIF YÖNETİMİ"
+              eyebrow={t(
+                "management.eyebrow"
+              )}
               title={
                 enrollment
-                  ? "Kubifo Sınıfını Değiştir"
-                  : "Yeni Sınıf Kaydı Oluştur"
+                  ? t(
+                      "management.changeTitle"
+                    )
+                  : t(
+                      "management.createTitle"
+                    )
               }
               description={
                 enrollment
-                  ? "Mevcut aktif kayıt kapanır ve seçilen sınıf için yeni aktif eğitim kaydı oluşturulur."
-                  : "Seçilen sınıf ve başlangıç tarihiyle ilk aktif eğitim kaydı oluşturulur."
+                  ? t(
+                      "management.changeDescription"
+                    )
+                  : t(
+                      "management.createDescription"
+                    )
               }
             >
               {activeProgram &&
@@ -570,7 +754,9 @@ export default async function StudentClassCoursePage({
 
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
                     <p className="text-xs font-black tracking-widest text-emerald-700">
-                      EĞİTİM PROGRAMI
+                      {t(
+                        "management.programLabel"
+                      )}
                     </p>
 
                     <p className="mt-2 text-lg font-black text-emerald-950">
@@ -578,11 +764,9 @@ export default async function StudentClassCoursePage({
                     </p>
 
                     <p className="mt-2 text-sm leading-6 text-emerald-800">
-                      Kur’an ve Temel Dini
-                      Bilgiler bu programın
-                      birlikte yürütülen
-                      bölümleridir. Ayrı program
-                      seçimi yapılmaz.
+                      {t(
+                        "management.programDescription"
+                      )}
                     </p>
                   </div>
 
@@ -592,7 +776,10 @@ export default async function StudentClassCoursePage({
                         htmlFor="classId"
                         className="mb-2 block text-sm font-black text-slate-700"
                       >
-                        KUBIFO Sınıfı *
+                        {t(
+                          "fields.class"
+                        )}{" "}
+                        *
                       </label>
 
                       <select
@@ -609,7 +796,9 @@ export default async function StudentClassCoursePage({
                           value=""
                           disabled
                         >
-                          Sınıf seç
+                          {t(
+                            "fields.classPlaceholder"
+                          )}
                         </option>
 
                         {classes.map(
@@ -624,7 +813,9 @@ export default async function StudentClassCoursePage({
                             >
                               {classRoom.name} ·{" "}
                               {classScheduleLabel(
-                                classRoom
+                                classRoom,
+                                weekdayLabels,
+                                unspecifiedLabel
                               )}
                             </option>
                           )
@@ -633,9 +824,9 @@ export default async function StudentClassCoursePage({
 
                       {enrollment && (
                         <p className="mt-2 text-xs leading-5 text-slate-500">
-                          Mevcut sınıf yeniden
-                          seçilirse yeni kayıt
-                          oluşturulmaz.
+                          {t(
+                            "fields.sameClassHelp"
+                          )}
                         </p>
                       )}
                     </div>
@@ -645,8 +836,10 @@ export default async function StudentClassCoursePage({
                         htmlFor="enrollmentStartDate"
                         className="mb-2 block text-sm font-black text-slate-700"
                       >
-                        Yeni Kayıt Başlangıç
-                        Tarihi *
+                        {t(
+                          "fields.startDate"
+                        )}{" "}
+                        *
                       </label>
 
                       <input
@@ -665,9 +858,9 @@ export default async function StudentClassCoursePage({
                       />
 
                       <p className="mt-2 text-xs leading-5 text-slate-500">
-                        Gelecek tarihli sınıf
-                        değişikliği bu ekrandan
-                        yapılamaz.
+                        {t(
+                          "fields.startDateHelp"
+                        )}
                       </p>
                     </div>
                   </div>
@@ -675,50 +868,60 @@ export default async function StudentClassCoursePage({
                   <div className="grid gap-4 md:grid-cols-3">
                     <div className="rounded-2xl bg-slate-50 p-4">
                       <p className="text-xs font-black tracking-widest text-slate-500">
-                        AYLIK AİDAT
+                        {t(
+                          "included.monthlyFeeTitle"
+                        )}
                       </p>
 
                       <p className="mt-2 text-xl font-black">
                         {formatEuro(
                           activeProgram.default_monthly_fee ??
-                            30
+                            30,
+                          numberLocale
                         )}
                       </p>
                     </div>
 
                     <div className="rounded-2xl bg-slate-50 p-4">
                       <p className="text-xs font-black tracking-widest text-slate-500">
-                        KUR’AN DERSİ
+                        {t(
+                          "included.quranTitle"
+                        )}
                       </p>
 
                       <p className="mt-2 font-bold">
-                        Programa dâhil
+                        {t(
+                          "included.inProgram"
+                        )}
                       </p>
                     </div>
 
                     <div className="rounded-2xl bg-slate-50 p-4">
                       <p className="text-xs font-black tracking-widest text-slate-500">
-                        TEMEL DİNİ BİLGİLER
+                        {t(
+                          "included.religiousKnowledgeTitle"
+                        )}
                       </p>
 
                       <p className="mt-2 font-bold">
-                        Programa dâhil
+                        {t(
+                          "included.inProgram"
+                        )}
                       </p>
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
                     <p className="font-bold">
-                      Kayıt geçmişi korunur
+                      {t(
+                        "historyNotice.title"
+                      )}
                     </p>
 
                     <p className="mt-1">
-                      Bu işlem öğrenci veya veli
-                      bilgilerini değiştirmez.
-                      Mevcut sınıf kaydı seçilen
-                      başlangıç tarihinden bir
-                      gün önce kapatılır ve yeni
-                      kayıt açılır.
+                      {t(
+                        "historyNotice.description"
+                      )}
                     </p>
                   </div>
 
@@ -727,7 +930,7 @@ export default async function StudentClassCoursePage({
                       href={`/ogrenciler/${student.id}`}
                       className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                     >
-                      Vazgeç
+                      {actions("cancel")}
                     </Link>
 
                     <UpdateStudentClassCourseButton
@@ -740,18 +943,26 @@ export default async function StudentClassCoursePage({
                 </form>
               ) : (
                 <EmptyState
-                  title="Eğitim programı veya sınıf bulunamadı"
+                  title={t(
+                    "emptyConfiguration.title"
+                  )}
                   description={
                     activeProgram
-                      ? "Bu işlemi yapabilmek için sistemde en az bir aktif sınıf bulunmalıdır."
-                      : "Sistemde tam olarak bir aktif eğitim programı bulunmalıdır."
+                      ? t(
+                          "emptyConfiguration.noClassDescription"
+                        )
+                      : t(
+                          "emptyConfiguration.noProgramDescription"
+                        )
                   }
                   action={
                     <Link
                       href="/siniflar/yeni"
                       className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
                     >
-                      + Yeni Sınıf Ekle
+                      {t(
+                        "actions.addNewClass"
+                      )}
                     </Link>
                   }
                 />
