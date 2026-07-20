@@ -12,9 +12,9 @@
 -- FAIL    = Release öncesi düzeltilmesi gereken sorun bulundu
 -- SKIPPED = İlgili tablo henüz mevcut değil
 
-begin;
+drop table if exists pg_temp.release_health_results;
 
-create temporary table release_health_results (
+create temporary table pg_temp.release_health_results (
   sort_order integer not null,
   severity text not null,
   check_code text not null,
@@ -22,13 +22,13 @@ create temporary table release_health_results (
   status text not null,
   issue_count bigint not null default 0,
   description text not null
-) on commit drop;
+);
 
 -- ---------------------------------------------------------------------------
 -- 1. PROGRAM VE ÜCRET TARİFESİ
 -- ---------------------------------------------------------------------------
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   10,
   'critical',
@@ -49,7 +49,7 @@ where is_active = true;
 do $$
 begin
   if to_regclass('public.education_fee_plans') is null then
-    insert into release_health_results
+    insert into pg_temp.release_health_results
     values (
       20,
       'critical',
@@ -60,7 +60,7 @@ begin
       'education_fee_plans tablosu bulunamadı.'
     );
 
-    insert into release_health_results
+    insert into pg_temp.release_health_results
     values (
       21,
       'critical',
@@ -72,7 +72,7 @@ begin
     );
   else
     execute $query$
-      insert into release_health_results
+      insert into pg_temp.release_health_results
       select
         20,
         'critical',
@@ -92,7 +92,7 @@ begin
     $query$;
 
     execute $query$
-      insert into release_health_results
+      insert into pg_temp.release_health_results
       select
         21,
         'critical',
@@ -121,7 +121,7 @@ $$;
 -- 2. ÖĞRENCİ VE EĞİTİM KAYDI
 -- ---------------------------------------------------------------------------
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   30,
   'critical',
@@ -142,7 +142,7 @@ from (
   having count(*) > 1
 ) duplicated;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   31,
   'critical',
@@ -159,7 +159,7 @@ from public.enrollments e
 left join public.students s on s.id = e.student_id
 where s.id is null;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   32,
   'critical',
@@ -176,7 +176,7 @@ from public.enrollments
 where monthly_fee is null
    or monthly_fee < 0;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   33,
   'warning',
@@ -199,7 +199,7 @@ where s.is_active = false;
 -- 3. VELİ VE KAYIT DETAYLARI
 -- ---------------------------------------------------------------------------
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   40,
   'critical',
@@ -220,7 +220,7 @@ from (
   having count(*) > 1
 ) duplicated;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   41,
   'warning',
@@ -241,7 +241,7 @@ where not exists (
     and sg.is_primary = true
 );
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   42,
   'critical',
@@ -260,7 +260,7 @@ left join public.guardians g on g.id = sg.guardian_id
 where s.id is null
    or g.id is null;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   43,
   'critical',
@@ -280,7 +280,7 @@ from (
   having count(*) > 1
 ) duplicated;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   44,
   'critical',
@@ -304,7 +304,7 @@ where s.id is null;
 do $$
 begin
   if to_regclass('public.student_sepa_mandates') is null then
-    insert into release_health_results
+    insert into pg_temp.release_health_results
     values
       (
         50,
@@ -344,7 +344,7 @@ begin
       );
   else
     execute $query$
-      insert into release_health_results
+      insert into pg_temp.release_health_results
       select
         50,
         'critical',
@@ -367,7 +367,7 @@ begin
     $query$;
 
     execute $query$
-      insert into release_health_results
+      insert into pg_temp.release_health_results
       select
         51,
         'critical',
@@ -391,7 +391,7 @@ begin
     $query$;
 
     execute $query$
-      insert into release_health_results
+      insert into pg_temp.release_health_results
       select
         52,
         'critical',
@@ -410,7 +410,7 @@ begin
     $query$;
 
     execute $query$
-      insert into release_health_results
+      insert into pg_temp.release_health_results
       select
         53,
         'warning',
@@ -436,7 +436,7 @@ $$;
 -- 5. ÖDEMELER
 -- ---------------------------------------------------------------------------
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   60,
   'critical',
@@ -453,7 +453,7 @@ from public.payments
 where amount is null
    or amount <= 0;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   61,
   'critical',
@@ -470,7 +470,7 @@ from public.payments
 where status is null
    or status not in ('posted', 'cancelled');
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   62,
   'critical',
@@ -491,7 +491,7 @@ where status = 'cancelled'
     or trim(cancellation_reason) = ''
   );
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   63,
   'warning',
@@ -511,7 +511,7 @@ where status = 'posted'
     or nullif(trim(cancellation_reason), '') is not null
   );
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   64,
   'critical',
@@ -533,7 +533,7 @@ where p.student_id is not null
 -- 6. GİDERLER VE KASA/BANKA
 -- ---------------------------------------------------------------------------
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   70,
   'critical',
@@ -550,7 +550,7 @@ from public.expenses
 where amount is null
    or amount <= 0;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   71,
   'critical',
@@ -567,7 +567,7 @@ from public.expenses
 where status is null
    or status not in ('posted', 'cancelled');
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   72,
   'critical',
@@ -588,7 +588,7 @@ where status = 'cancelled'
     or trim(cancellation_reason) = ''
   );
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   73,
   'critical',
@@ -608,7 +608,7 @@ from (
   having count(*) > 1
 ) duplicated;
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   74,
   'critical',
@@ -630,7 +630,7 @@ where fa.code = 'cash'
 -- 7. AUDIT LOG HASSAS VERİ TARAMASI
 -- ---------------------------------------------------------------------------
 
-insert into release_health_results
+insert into pg_temp.release_health_results
 select
   80,
   'critical',
@@ -668,7 +668,7 @@ with overall as (
     count(*) filter (where status = 'FAIL')::bigint as failed_checks,
     count(*) filter (where status = 'WARNING')::bigint as warning_checks,
     count(*) filter (where status = 'SKIPPED')::bigint as skipped_checks
-  from release_health_results
+  from pg_temp.release_health_results
 )
 select
   0 as sort_order,
@@ -695,10 +695,8 @@ select
   status,
   issue_count,
   description
-from release_health_results
+from pg_temp.release_health_results
 
 order by
   sort_order,
   check_code;
-
-rollback;
