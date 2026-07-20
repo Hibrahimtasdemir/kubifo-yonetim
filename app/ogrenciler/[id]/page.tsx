@@ -44,6 +44,24 @@ type GuardianLink = {
   } | null;
 };
 
+type SepaMandate = {
+  id: string;
+  mandate_reference: string;
+  account_holder: string;
+  iban_last4: string;
+  iban_country_code: string;
+  bic: string | null;
+  bank_name: string | null;
+  mandate_place: string;
+  mandate_signed_date: string;
+  collection_day: number;
+  authorization_version: string;
+  is_active: boolean;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+  created_at: string;
+};
+
 type PaymentStatus = "posted" | "cancelled";
 
 type Payment = {
@@ -153,6 +171,41 @@ function paymentStatusTone(status: PaymentStatus) {
   return status === "posted" ? ("success" as const) : ("danger" as const);
 }
 
+function formatMaskedIban(countryCode: string, last4: string) {
+  const safeCountryCode = countryCode.trim().toUpperCase().slice(0, 2);
+  const safeLast4 = last4.trim().toUpperCase().slice(-4);
+
+  if (!safeCountryCode || !safeLast4) {
+    return "••••";
+  }
+
+  return `${safeCountryCode}•• •••• •••• •••• ${safeLast4}`;
+}
+
+function PrinterIcon({
+  className = "h-5 w-5",
+}: {
+  className?: string;
+}) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      <path d="M6 9V3h12v6" />
+      <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+      <path d="M6 14h12v7H6z" />
+      <path d="M18 12h.01" />
+    </svg>
+  );
+}
+
 export default async function StudentDetailPage({
   params,
   searchParams,
@@ -258,11 +311,71 @@ export default async function StudentDetailPage({
   const relationshipLabel = (value: string) =>
     relationshipLabels[value] ?? value;
 
+  const sepaUi =
+    locale === "de"
+      ? {
+          eyebrow: "SEPA-MANDAT",
+          title: "Erfasste Einzugsermächtigung",
+          description:
+            "Sichere Zusammenfassung des erteilten SEPA-Mandats. Diese Anwendung ist nicht mit einer Bank verbunden und löst selbst keine Abbuchung aus.",
+          mandateRecorded: "Mandat erfasst",
+          mandateInactive: "Mandat inaktiv",
+          noBankConnection: "Keine Bankanbindung",
+          accountHolder: "Kontoinhaber",
+          iban: "IBAN",
+          bic: "BIC",
+          bankName: "Kreditinstitut",
+          mandateReference: "Mandatsreferenz",
+          mandateDate: "Datum der Mandatserteilung",
+          mandatePlace: "Ort der Mandatserteilung",
+          collectionDay: "Vorgesehener Einzugstag",
+          collectionDayValue: (day: number) => `Monatlich am ${day}. Tag`,
+          bankProcessing: "Bearbeitung im Banksystem",
+          bankProcessingValue: "Außerhalb der Anwendung",
+          securityTitle: "Datenschutz",
+          securityDescription:
+            "Die vollständige IBAN wird verschlüsselt gespeichert und weder auf dieser Seite noch im Aktivitätsprotokoll angezeigt.",
+          emptyTitle: "Kein SEPA-Mandat vorhanden",
+          emptyDescription:
+            "Für diesen Schüler wurde noch keine SEPA-Einzugsermächtigung erfasst.",
+          revokedAt: "Deaktiviert am",
+          revokedReason: "Grund der Deaktivierung",
+        }
+      : {
+          eyebrow: "SEPA YETKİSİ",
+          title: "Kayıtlı otomatik tahsilat talimatı",
+          description:
+            "Veli tarafından verilen SEPA yetkisinin güvenli özeti. Bu uygulama bankaya bağlı değildir ve kendi başına tahsilat başlatmaz.",
+          mandateRecorded: "Yetki kayıtlı",
+          mandateInactive: "Yetki pasif",
+          noBankConnection: "Banka bağlantısı yok",
+          accountHolder: "Hesap Sahibi",
+          iban: "IBAN",
+          bic: "BIC",
+          bankName: "Banka",
+          mandateReference: "Mandat Referansı",
+          mandateDate: "Talimat Tarihi",
+          mandatePlace: "Talimatın Verildiği Yer",
+          collectionDay: "Planlanan Tahsilat Günü",
+          collectionDayValue: (day: number) => `Her ayın ${day}. günü`,
+          bankProcessing: "Banka Sistemindeki İşlem",
+          bankProcessingValue: "Uygulama dışında yürütülür",
+          securityTitle: "Veri güvenliği",
+          securityDescription:
+            "Tam IBAN şifreli saklanır; bu sayfada veya işlem geçmişinde hiçbir zaman açık biçimde gösterilmez.",
+          emptyTitle: "SEPA talimatı bulunmuyor",
+          emptyDescription:
+            "Bu öğrenci için henüz bir SEPA otomatik tahsilat yetkisi kaydedilmemiş.",
+          revokedAt: "Pasife Alınma Tarihi",
+          revokedReason: "Pasife Alma Nedeni",
+        };
+
   const [
     studentResponse,
     enrollmentResponse,
     guardianResponse,
     paymentsResponse,
+    sepaResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
@@ -304,6 +417,21 @@ export default async function StudentDetailPage({
       .order("created_at", {
         ascending: false,
       }),
+
+    supabaseAdmin
+      .from("student_sepa_mandates")
+      .select(
+        "id, mandate_reference, account_holder, iban_last4, iban_country_code, bic, bank_name, mandate_place, mandate_signed_date, collection_day, authorization_version, is_active, revoked_at, revoked_reason, created_at",
+      )
+      .eq("student_id", id)
+      .order("is_active", {
+        ascending: false,
+      })
+      .order("created_at", {
+        ascending: false,
+      })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   if (studentResponse.error) {
@@ -329,10 +457,15 @@ export default async function StudentDetailPage({
     console.error("[Öğrenci ödemeleri alınamadı]", paymentsResponse.error);
   }
 
+  if (sepaResponse.error) {
+    console.error("[Öğrenci SEPA mandatı alınamadı]", sepaResponse.error);
+  }
+
   const relatedDataError =
     enrollmentResponse.error ||
     guardianResponse.error ||
-    paymentsResponse.error;
+    paymentsResponse.error ||
+    sepaResponse.error;
 
   const student = studentResponse.data as Student;
 
@@ -343,6 +476,15 @@ export default async function StudentDetailPage({
   const guardian = guardianLink?.guardians;
 
   const payments = (paymentsResponse.data ?? []) as Payment[];
+
+  const sepaMandate = sepaResponse.data as SepaMandate | null;
+
+  const maskedIban = sepaMandate
+    ? formatMaskedIban(
+        sepaMandate.iban_country_code,
+        sepaMandate.iban_last4,
+      )
+    : "—";
 
   const currentMonth = getCurrentMonthStartInBerlin();
 
@@ -478,9 +620,13 @@ export default async function StudentDetailPage({
             <div className="flex flex-wrap justify-end gap-2">
               <Link
                 href={`/ogrenciler/${student.id}/kayit-formu`}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                target="_blank"
+                rel="noreferrer"
+                aria-label={actions("registrationForm")}
+                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700 transition hover:border-violet-300 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-500/20"
               >
-                {actions("registrationForm")}
+                <PrinterIcon className="h-4 w-4 shrink-0 transition group-hover:scale-110 motion-reduce:transition-none" />
+                <span>{actions("registrationForm")}</span>
               </Link>
 
               {canCreatePayment && (
@@ -846,6 +992,152 @@ export default async function StudentDetailPage({
             )}
           </SectionCard>
         </div>
+
+        <SectionCard
+          className="mt-8"
+          eyebrow={sepaUi.eyebrow}
+          title={sepaUi.title}
+          description={sepaUi.description}
+          actions={
+            sepaMandate ? (
+              <div className="flex flex-wrap gap-2">
+                <StatusPill
+                  tone={sepaMandate.is_active ? "success" : "neutral"}
+                  shine={sepaMandate.is_active}
+                >
+                  {sepaMandate.is_active
+                    ? sepaUi.mandateRecorded
+                    : sepaUi.mandateInactive}
+                </StatusPill>
+
+                <StatusPill tone="warning">
+                  {sepaUi.noBankConnection}
+                </StatusPill>
+              </div>
+            ) : null
+          }
+        >
+          {sepaMandate ? (
+            <>
+              <dl className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    {sepaUi.accountHolder}
+                  </dt>
+                  <dd className="mt-2 break-words font-black text-slate-900">
+                    {sepaMandate.account_holder}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-blue-700">
+                    {sepaUi.iban}
+                  </dt>
+                  <dd className="mt-2 break-words font-mono text-sm font-black tracking-wide text-blue-950">
+                    {maskedIban}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    {sepaUi.bic}
+                  </dt>
+                  <dd className="mt-2 break-words font-mono font-black text-slate-900">
+                    {sepaMandate.bic || common("unspecified")}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    {sepaUi.bankName}
+                  </dt>
+                  <dd className="mt-2 break-words font-black text-slate-900">
+                    {sepaMandate.bank_name || common("unspecified")}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    {sepaUi.mandateReference}
+                  </dt>
+                  <dd className="mt-2 break-all font-mono text-sm font-black text-slate-900">
+                    {sepaMandate.mandate_reference}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    {sepaUi.mandateDate}
+                  </dt>
+                  <dd className="mt-2 font-black text-slate-900">
+                    {formatLocalizedDate(sepaMandate.mandate_signed_date)}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    {sepaUi.mandatePlace}
+                  </dt>
+                  <dd className="mt-2 break-words font-black text-slate-900">
+                    {sepaMandate.mandate_place}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:col-span-2">
+                  <dt className="text-xs font-black tracking-[0.12em] text-emerald-700">
+                    {sepaUi.collectionDay}
+                  </dt>
+                  <dd className="mt-2 break-words font-black text-emerald-950">
+                    {sepaUi.collectionDayValue(sepaMandate.collection_day)}
+                  </dd>
+                </div>
+
+                <div className="min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:col-span-2">
+                  <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
+                    {sepaUi.bankProcessing}
+                  </dt>
+                  <dd className="mt-2 break-words font-black text-amber-950">
+                    {sepaUi.bankProcessingValue}
+                  </dd>
+                </div>
+              </dl>
+
+              {!sepaMandate.is_active && (
+                <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+                  <div>
+                    <p className="text-xs font-black tracking-[0.12em] text-slate-400">
+                      {sepaUi.revokedAt}
+                    </p>
+                    <p className="mt-2 font-bold text-slate-800">
+                      {formatLocalizedDate(sepaMandate.revoked_at)}
+                    </p>
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-black tracking-[0.12em] text-slate-400">
+                      {sepaUi.revokedReason}
+                    </p>
+                    <p className="mt-2 break-words font-bold text-slate-800">
+                      {sepaMandate.revoked_reason || common("unspecified")}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-950">
+                <p className="font-black">{sepaUi.securityTitle}</p>
+                <p className="mt-1 text-sm leading-6">
+                  {sepaUi.securityDescription}
+                </p>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              title={sepaUi.emptyTitle}
+              description={sepaUi.emptyDescription}
+            />
+          )}
+        </SectionCard>
 
         <SectionCard
           className="mt-8"
