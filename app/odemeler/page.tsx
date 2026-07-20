@@ -7,8 +7,14 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 
-type PaymentStatus = "posted" | "cancelled";
-type PaymentMethod = "cash" | "manual_bank";
+type PaymentStatus =
+  | "posted"
+  | "cancelled";
+
+type PaymentMethod =
+  | "cash"
+  | "manual_bank";
+
 type PaymentType =
   | "course_fee"
   | "membership_fee"
@@ -49,7 +55,9 @@ type AssociationMemberRow = {
 
 type DonorRow = {
   id: string;
-  donor_type: "person" | "organization";
+  donor_type:
+    | "person"
+    | "organization";
   display_name: string;
   personal_data_erased: boolean;
 };
@@ -82,59 +90,159 @@ const PAYMENT_STATUSES: PaymentStatus[] = [
   "cancelled",
 ];
 
-function toNumber(value: number | string | null | undefined) {
-  const numberValue = Number(value ?? 0);
+function toNumber(
+  value:
+    | number
+    | string
+    | null
+    | undefined
+) {
+  const numberValue = Number(
+    value ?? 0
+  );
 
-  return Number.isFinite(numberValue) ? numberValue : 0;
+  return Number.isFinite(numberValue)
+    ? numberValue
+    : 0;
 }
 
-function toCents(value: number | string | null | undefined) {
-  return Math.round(toNumber(value) * 100);
+function toCents(
+  value:
+    | number
+    | string
+    | null
+    | undefined
+) {
+  return Math.round(
+    toNumber(value) * 100
+  );
 }
 
 function fromCents(value: number) {
   return value / 100;
 }
 
-function formatEuro(amount: number | string) {
+function formatEuro(
+  amount: number | string
+) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
-  }).format(fromCents(toCents(amount)));
+  }).format(
+    fromCents(toCents(amount))
+  );
 }
 
-function formatDate(dateValue: string) {
-  return new Intl.DateTimeFormat("tr-TR", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(`${dateValue}T12:00:00`));
+function parseDateValue(
+  dateValue: string
+) {
+  const normalizedValue =
+    dateValue.includes("T")
+      ? dateValue
+      : `${dateValue.slice(
+          0,
+          10
+        )}T12:00:00`;
+
+  const date = new Date(
+    normalizedValue
+  );
+
+  return Number.isNaN(date.getTime())
+    ? null
+    : date;
 }
 
-function formatMonthLabel(dateValue: string | null) {
-  if (!dateValue) {
+function formatDate(
+  dateValue: string
+) {
+  const date =
+    parseDateValue(dateValue);
+
+  if (!date) {
     return "—";
   }
 
-  const [year, month] = dateValue.split("-");
-
-  return new Intl.DateTimeFormat("tr-TR", {
-    month: "long",
-    year: "numeric",
-  }).format(new Date(Number(year), Number(month) - 1, 1));
+  return new Intl.DateTimeFormat(
+    "tr-TR",
+    {
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+    }
+  ).format(date);
 }
 
-function isValidMonth(value: string | undefined): value is string {
+function formatDateTime(
+  dateValue: string | null
+) {
+  if (!dateValue) {
+    return null;
+  }
+
+  const date =
+    parseDateValue(dateValue);
+
+  if (!date) {
+    return null;
+  }
+
+  return new Intl.DateTimeFormat(
+    "tr-TR",
+    {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }
+  ).format(date);
+}
+
+function formatMonthLabel(
+  dateValue: string | null
+) {
+  if (
+    !dateValue ||
+    !/^\d{4}-(0[1-9]|1[0-2])$/.test(
+      dateValue
+    )
+  ) {
+    return "—";
+  }
+
+  const [year, month] =
+    dateValue.split("-");
+
+  return new Intl.DateTimeFormat(
+    "tr-TR",
+    {
+      month: "long",
+      year: "numeric",
+    }
+  ).format(
+    new Date(
+      Number(year),
+      Number(month) - 1,
+      1
+    )
+  );
+}
+
+function isValidMonth(
+  value: string | undefined
+): value is string {
   return (
     typeof value === "string" &&
-    /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(
+      value
+    )
   );
 }
 
 function normalizePaymentType(
   value: string | undefined
 ): PaymentType | "" {
-  return PAYMENT_TYPES.includes(value as PaymentType)
+  return PAYMENT_TYPES.includes(
+    value as PaymentType
+  )
     ? (value as PaymentType)
     : "";
 }
@@ -142,7 +250,9 @@ function normalizePaymentType(
 function normalizePaymentMethod(
   value: string | undefined
 ): PaymentMethod | "" {
-  return PAYMENT_METHODS.includes(value as PaymentMethod)
+  return PAYMENT_METHODS.includes(
+    value as PaymentMethod
+  )
     ? (value as PaymentMethod)
     : "";
 }
@@ -150,32 +260,63 @@ function normalizePaymentMethod(
 function normalizePaymentStatus(
   value: string | undefined
 ): PaymentStatus | "" {
-  return PAYMENT_STATUSES.includes(value as PaymentStatus)
+  return PAYMENT_STATUSES.includes(
+    value as PaymentStatus
+  )
     ? (value as PaymentStatus)
     : "";
 }
 
-function paymentTypeLabel(paymentType: string) {
-  const labels: Record<string, string> = {
+function normalizeSearchValue(
+  value: string
+) {
+  return value
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
+}
+
+function paymentTypeLabel(
+  paymentType: string
+) {
+  const labels: Record<
+    string,
+    string
+  > = {
     course_fee: "Eğitim Aidatı",
-    membership_fee: "Üyelik Aidatı",
+    membership_fee:
+      "Üyelik Aidatı",
     donation: "Spende / Bağış",
     other: "Diğer Gelir",
   };
 
-  return labels[paymentType] ?? paymentType;
+  return (
+    labels[paymentType] ??
+    paymentType
+  );
 }
 
-function paymentMethodLabel(paymentMethod: string) {
-  const labels: Record<string, string> = {
+function paymentMethodLabel(
+  paymentMethod: string
+) {
+  const labels: Record<
+    string,
+    string
+  > = {
     cash: "Elden",
     manual_bank: "Manuel Banka",
   };
 
-  return labels[paymentMethod] ?? paymentMethod;
+  return (
+    labels[paymentMethod] ??
+    paymentMethod
+  );
 }
 
-function paymentTypeTone(paymentType: string) {
+function paymentTypeTone(
+  paymentType: string
+) {
   const tones = {
     course_fee: "info",
     membership_fee: "violet",
@@ -183,48 +324,68 @@ function paymentTypeTone(paymentType: string) {
     other: "neutral",
   } as const;
 
-  return tones[paymentType as keyof typeof tones] ?? "neutral";
+  return (
+    tones[
+      paymentType as keyof typeof tones
+    ] ?? "neutral"
+  );
 }
 
-function paymentMethodTone(paymentMethod: string) {
+function paymentMethodTone(
+  paymentMethod: string
+) {
   return paymentMethod === "cash"
     ? ("warning" as const)
     : ("info" as const);
 }
 
-function paymentStatusTone(status: PaymentStatus) {
+function paymentStatusTone(
+  status: PaymentStatus
+) {
   return status === "posted"
     ? ("success" as const)
     : ("danger" as const);
 }
 
-function paymentStatusLabel(status: PaymentStatus) {
+function paymentStatusLabel(
+  status: PaymentStatus
+) {
   return status === "posted"
     ? "Geçerli"
     : "İptal edildi";
 }
 
-function donorTypeLabel(type: DonorRow["donor_type"]) {
-  return type === "organization" ? "Kurum" : "Kişi";
+function donorTypeLabel(
+  type: DonorRow["donor_type"]
+) {
+  return type === "organization"
+    ? "Kurum"
+    : "Kişi";
 }
 
-function getSuccessMessage(success?: string) {
+function getSuccessMessage(
+  success?: string
+) {
   const messages: Record<
     string,
     {
       title: string;
       description: string;
-      tone: "success" | "warning";
+      tone:
+        | "success"
+        | "warning";
     }
   > = {
     "1": {
-      title: "Ödeme başarıyla kaydedildi.",
+      title:
+        "Ödeme başarıyla kaydedildi.",
       description:
         "Makbuz numarası otomatik oluşturuldu ve ödeme hareketlerine eklendi.",
       tone: "success",
     },
     "payment-created": {
-      title: "Ödeme başarıyla kaydedildi.",
+      title:
+        "Ödeme başarıyla kaydedildi.",
       description:
         "Makbuz numarası otomatik oluşturuldu ve ödeme hareketlerine eklendi.",
       tone: "success",
@@ -237,11 +398,17 @@ function getSuccessMessage(success?: string) {
     },
   };
 
-  return success ? messages[success] ?? null : null;
+  return success
+    ? messages[success] ?? null
+    : null;
 }
 
-function buildMemberName(member: AssociationMemberRow) {
-  if (member.personal_data_erased) {
+function buildMemberName(
+  member: AssociationMemberRow
+) {
+  if (
+    member.personal_data_erased
+  ) {
     return "Silinmiş Üye";
   }
 
@@ -260,14 +427,23 @@ function getPayerDisplayInfo({
   donorById,
 }: {
   payment: PaymentRow;
-  studentById: Map<string, string>;
+  studentById: Map<
+    string,
+    string
+  >;
   memberById: Map<string, string>;
   donorById: Map<string, string>;
 }) {
-  if (payment.payment_type === "course_fee") {
-    const studentName = payment.student_id
-      ? studentById.get(payment.student_id)
-      : null;
+  if (
+    payment.payment_type ===
+    "course_fee"
+  ) {
+    const studentName =
+      payment.student_id
+        ? studentById.get(
+            payment.student_id
+          )
+        : null;
 
     return {
       label: "Öğrenci",
@@ -278,10 +454,16 @@ function getPayerDisplayInfo({
     };
   }
 
-  if (payment.payment_type === "membership_fee") {
-    const memberName = payment.association_member_id
-      ? memberById.get(payment.association_member_id)
-      : null;
+  if (
+    payment.payment_type ===
+    "membership_fee"
+  ) {
+    const memberName =
+      payment.association_member_id
+        ? memberById.get(
+            payment.association_member_id
+          )
+        : null;
 
     return {
       label: "Üye",
@@ -292,10 +474,16 @@ function getPayerDisplayInfo({
     };
   }
 
-  if (payment.payment_type === "donation") {
-    const donorName = payment.donor_id
-      ? donorById.get(payment.donor_id)
-      : null;
+  if (
+    payment.payment_type ===
+    "donation"
+  ) {
+    const donorName =
+      payment.donor_id
+        ? donorById.get(
+            payment.donor_id
+          )
+        : null;
 
     return {
       label: "Bağışçı",
@@ -308,16 +496,21 @@ function getPayerDisplayInfo({
 
   return {
     label: "Ödeyen",
-    name: payment.payer_name ?? "Belirtilmemiş",
+    name:
+      payment.payer_name ??
+      "Belirtilmemiş",
   };
 }
 
-function paymentDetailLinks(payment: PaymentRow) {
+function paymentDetailLinks(
+  payment: PaymentRow
+) {
   const links = [
     {
       href: `/odemeler/${payment.id}`,
       label: "Makbuz Detayı",
-      className: "text-blue-700",
+      className:
+        "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100",
     },
   ];
 
@@ -325,15 +518,19 @@ function paymentDetailLinks(payment: PaymentRow) {
     links.push({
       href: `/ogrenciler/${payment.student_id}`,
       label: "Öğrenciye Git",
-      className: "text-slate-600",
+      className:
+        "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
     });
   }
 
-  if (payment.association_member_id) {
+  if (
+    payment.association_member_id
+  ) {
     links.push({
       href: `/uyeler/${payment.association_member_id}`,
       label: "Üye Detayı",
-      className: "text-violet-700",
+      className:
+        "border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100",
     });
   }
 
@@ -341,7 +538,8 @@ function paymentDetailLinks(payment: PaymentRow) {
     links.push({
       href: `/bagiscilar/${payment.donor_id}`,
       label: "Bağışçı Detayı",
-      className: "text-emerald-700",
+      className:
+        "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
     });
   }
 
@@ -351,7 +549,10 @@ function paymentDetailLinks(payment: PaymentRow) {
 export default async function PaymentsPage({
   searchParams,
 }: PaymentsPageProps) {
-  await requireAnyRole("admin", "finance");
+  await requireAnyRole(
+    "admin",
+    "finance"
+  );
 
   const {
     month,
@@ -362,16 +563,31 @@ export default async function PaymentsPage({
     q,
   } = await searchParams;
 
-  const selectedMonth = isValidMonth(month) ? month : "";
+  const selectedMonth =
+    isValidMonth(month) ? month : "";
+
   const selectedPaymentType =
-    normalizePaymentType(paymentType);
+    normalizePaymentType(
+      paymentType
+    );
+
   const selectedPaymentMethod =
-    normalizePaymentMethod(paymentMethod);
+    normalizePaymentMethod(
+      paymentMethod
+    );
+
   const selectedPaymentStatus =
-    normalizePaymentStatus(paymentStatus);
-  const rawSearchQuery = q?.trim() ?? "";
+    normalizePaymentStatus(
+      paymentStatus
+    );
+
+  const rawSearchQuery =
+    q?.trim() ?? "";
+
   const searchQuery =
-    rawSearchQuery.toLocaleLowerCase("tr-TR");
+    normalizeSearchValue(
+      rawSearchQuery
+    );
 
   const [
     paymentsResponse,
@@ -384,12 +600,18 @@ export default async function PaymentsPage({
       .select(
         "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, note, receipt_number, status, cancelled_at, cancellation_reason"
       )
-      .order("payment_date", { ascending: false })
-      .order("receipt_number", { ascending: false }),
+      .order("payment_date", {
+        ascending: false,
+      })
+      .order("receipt_number", {
+        ascending: false,
+      }),
 
     supabaseAdmin
       .from("students")
-      .select("id, first_name, last_name"),
+      .select(
+        "id, first_name, last_name"
+      ),
 
     supabaseAdmin
       .from("association_members")
@@ -414,22 +636,33 @@ export default async function PaymentsPage({
     console.error(
       "[Ödemeler sayfası veritabanı hatası]",
       {
-        paymentsError: paymentsResponse.error,
-        studentsError: studentsResponse.error,
-        membersError: membersResponse.error,
-        donorsError: donorsResponse.error,
+        paymentsError:
+          paymentsResponse.error,
+        studentsError:
+          studentsResponse.error,
+        membersError:
+          membersResponse.error,
+        donorsError:
+          donorsResponse.error,
       }
     );
   }
 
   const payments =
-    (paymentsResponse.data ?? []) as PaymentRow[];
+    (paymentsResponse.data ??
+      []) as PaymentRow[];
+
   const students =
-    (studentsResponse.data ?? []) as StudentRow[];
+    (studentsResponse.data ??
+      []) as StudentRow[];
+
   const members =
-    (membersResponse.data ?? []) as AssociationMemberRow[];
+    (membersResponse.data ??
+      []) as AssociationMemberRow[];
+
   const donors =
-    (donorsResponse.data ?? []) as DonorRow[];
+    (donorsResponse.data ??
+      []) as DonorRow[];
 
   const studentById = new Map(
     students.map((student) => [
@@ -456,167 +689,211 @@ export default async function PaymentsPage({
     ])
   );
 
-  const filteredPayments = payments.filter((payment) => {
-    const matchesMonth =
-      !selectedMonth ||
-      payment.payment_date.startsWith(selectedMonth);
+  const filteredPayments =
+    payments.filter((payment) => {
+      const matchesMonth =
+        !selectedMonth ||
+        payment.payment_date.startsWith(
+          selectedMonth
+        );
 
-    const matchesType =
-      !selectedPaymentType ||
-      payment.payment_type === selectedPaymentType;
+      const matchesType =
+        !selectedPaymentType ||
+        payment.payment_type ===
+          selectedPaymentType;
 
-    const matchesMethod =
-      !selectedPaymentMethod ||
-      payment.payment_method === selectedPaymentMethod;
+      const matchesMethod =
+        !selectedPaymentMethod ||
+        payment.payment_method ===
+          selectedPaymentMethod;
 
-    const matchesStatus =
-      !selectedPaymentStatus ||
-      payment.status === selectedPaymentStatus;
+      const matchesStatus =
+        !selectedPaymentStatus ||
+        payment.status ===
+          selectedPaymentStatus;
 
-    const payerInfo = getPayerDisplayInfo({
-      payment,
-      studentById,
-      memberById,
-      donorById,
+      const payerInfo =
+        getPayerDisplayInfo({
+          payment,
+          studentById,
+          memberById,
+          donorById,
+        });
+
+      const searchableText =
+        normalizeSearchValue(
+          [
+            payment.receipt_number,
+            payerInfo.name,
+            payerInfo.label,
+            payment.payer_name ?? "",
+            payment.note ?? "",
+            payment.cancellation_reason ??
+              "",
+          ].join(" ")
+        );
+
+      const matchesSearch =
+        !searchQuery ||
+        searchableText.includes(
+          searchQuery
+        );
+
+      return (
+        matchesMonth &&
+        matchesType &&
+        matchesMethod &&
+        matchesStatus &&
+        matchesSearch
+      );
     });
 
-    const searchableText = [
-      payment.receipt_number,
-      payerInfo.name,
-      payerInfo.label,
-      payment.payer_name ?? "",
-      payment.note ?? "",
-      payment.cancellation_reason ?? "",
-    ]
-      .join(" ")
-      .toLocaleLowerCase("tr-TR");
-
-    const matchesSearch =
-      !searchQuery ||
-      searchableText.includes(searchQuery);
-
-    return (
-      matchesMonth &&
-      matchesType &&
-      matchesMethod &&
-      matchesStatus &&
-      matchesSearch
+  const postedPayments =
+    filteredPayments.filter(
+      (payment) =>
+        payment.status === "posted"
     );
-  });
 
-  const postedPayments = filteredPayments.filter(
-    (payment) => payment.status === "posted"
-  );
+  const cancelledPayments =
+    filteredPayments.filter(
+      (payment) =>
+        payment.status ===
+        "cancelled"
+    );
 
-  const cancelledPayments = filteredPayments.filter(
-    (payment) => payment.status === "cancelled"
-  );
-
-  const totalCollected = fromCents(
-    postedPayments.reduce(
-      (total, payment) =>
-        total + toCents(payment.amount),
-      0
-    )
-  );
-
-  const courseFeeTotal = fromCents(
-    postedPayments
-      .filter(
-        (payment) =>
-          payment.payment_type === "course_fee"
-      )
-      .reduce(
+  const totalCollected =
+    fromCents(
+      postedPayments.reduce(
         (total, payment) =>
-          total + toCents(payment.amount),
+          total +
+          toCents(payment.amount),
         0
       )
-  );
+    );
 
-  const membershipFeeTotal = fromCents(
-    postedPayments
-      .filter(
-        (payment) =>
-          payment.payment_type === "membership_fee"
-      )
-      .reduce(
+  const courseFeePayments =
+    postedPayments.filter(
+      (payment) =>
+        payment.payment_type ===
+        "course_fee"
+    );
+
+  const membershipFeePayments =
+    postedPayments.filter(
+      (payment) =>
+        payment.payment_type ===
+        "membership_fee"
+    );
+
+  const donationPayments =
+    postedPayments.filter(
+      (payment) =>
+        payment.payment_type ===
+        "donation"
+    );
+
+  const otherIncomePayments =
+    postedPayments.filter(
+      (payment) =>
+        payment.payment_type ===
+        "other"
+    );
+
+  const courseFeeTotal =
+    fromCents(
+      courseFeePayments.reduce(
         (total, payment) =>
-          total + toCents(payment.amount),
+          total +
+          toCents(payment.amount),
         0
       )
-  );
+    );
 
-  const donationTotal = fromCents(
-    postedPayments
-      .filter(
-        (payment) =>
-          payment.payment_type === "donation"
-      )
-      .reduce(
+  const membershipFeeTotal =
+    fromCents(
+      membershipFeePayments.reduce(
         (total, payment) =>
-          total + toCents(payment.amount),
+          total +
+          toCents(payment.amount),
         0
       )
-  );
+    );
 
-  const otherIncomeTotal = fromCents(
-    postedPayments
-      .filter(
-        (payment) =>
-          payment.payment_type === "other"
-      )
-      .reduce(
+  const donationTotal =
+    fromCents(
+      donationPayments.reduce(
         (total, payment) =>
-          total + toCents(payment.amount),
+          total +
+          toCents(payment.amount),
         0
       )
-  );
+    );
 
-  const cashTotal = fromCents(
-    postedPayments
-      .filter(
-        (payment) =>
-          payment.payment_method === "cash"
-      )
-      .reduce(
+  const otherIncomeTotal =
+    fromCents(
+      otherIncomePayments.reduce(
         (total, payment) =>
-          total + toCents(payment.amount),
+          total +
+          toCents(payment.amount),
         0
       )
-  );
+    );
 
-  const manualBankTotal = fromCents(
-    postedPayments
-      .filter(
-        (payment) =>
-          payment.payment_method === "manual_bank"
-      )
-      .reduce(
-        (total, payment) =>
-          total + toCents(payment.amount),
-        0
-      )
-  );
+  const cashTotal =
+    fromCents(
+      postedPayments
+        .filter(
+          (payment) =>
+            payment.payment_method ===
+            "cash"
+        )
+        .reduce(
+          (total, payment) =>
+            total +
+            toCents(payment.amount),
+          0
+        )
+    );
 
-  const hasActiveFilter = Boolean(
-    selectedMonth ||
-      selectedPaymentType ||
-      selectedPaymentMethod ||
-      selectedPaymentStatus ||
-      searchQuery
-  );
+  const manualBankTotal =
+    fromCents(
+      postedPayments
+        .filter(
+          (payment) =>
+            payment.payment_method ===
+            "manual_bank"
+        )
+        .reduce(
+          (total, payment) =>
+            total +
+            toCents(payment.amount),
+          0
+        )
+    );
+
+  const hasActiveFilter =
+    Boolean(
+      selectedMonth ||
+        selectedPaymentType ||
+        selectedPaymentMethod ||
+        selectedPaymentStatus ||
+        searchQuery
+    );
 
   const paymentSummaryCards = [
     {
       title: "TOPLAM TAHSİLAT",
-      value: formatEuro(totalCollected),
+      value: formatEuro(
+        totalCollected
+      ),
       description:
-        "Filtredeki iptal edilmemiş ödeme toplamı",
+        "Filtredeki geçerli ödemelerin toplamı",
       tone: "emerald",
     },
     {
       title: "GEÇERLİ KAYIT",
-      value: postedPayments.length.toString(),
+      value:
+        postedPayments.length.toString(),
       description: `${filteredPayments.length} sonuç içinde geçerli ödeme`,
       tone: "brand",
     },
@@ -629,7 +906,9 @@ export default async function PaymentsPage({
     },
     {
       title: "MANUEL BANKA",
-      value: formatEuro(manualBankTotal),
+      value: formatEuro(
+        manualBankTotal
+      ),
       description:
         "Banka hareketi kontrol edilerek kaydedilenler",
       tone: "blue",
@@ -640,21 +919,18 @@ export default async function PaymentsPage({
     {
       label: "Eğitim Aidatı",
       amount: courseFeeTotal,
-      count: postedPayments.filter(
-        (payment) =>
-          payment.payment_type === "course_fee"
-      ).length,
+      count:
+        courseFeePayments.length,
       tone: "info" as const,
       className:
         "border-blue-200 bg-blue-50 text-blue-900",
     },
     {
       label: "Üyelik Aidatı",
-      amount: membershipFeeTotal,
-      count: postedPayments.filter(
-        (payment) =>
-          payment.payment_type === "membership_fee"
-      ).length,
+      amount:
+        membershipFeeTotal,
+      count:
+        membershipFeePayments.length,
       tone: "violet" as const,
       className:
         "border-violet-200 bg-violet-50 text-violet-900",
@@ -662,31 +938,29 @@ export default async function PaymentsPage({
     {
       label: "Bağış",
       amount: donationTotal,
-      count: postedPayments.filter(
-        (payment) =>
-          payment.payment_type === "donation"
-      ).length,
+      count:
+        donationPayments.length,
       tone: "success" as const,
       className:
         "border-emerald-200 bg-emerald-50 text-emerald-900",
     },
     {
       label: "Diğer Gelir",
-      amount: otherIncomeTotal,
-      count: postedPayments.filter(
-        (payment) =>
-          payment.payment_type === "other"
-      ).length,
+      amount:
+        otherIncomeTotal,
+      count:
+        otherIncomePayments.length,
       tone: "neutral" as const,
       className:
         "border-slate-200 bg-slate-50 text-slate-900",
     },
   ];
 
-  const successMessage = getSuccessMessage(success);
+  const successMessage =
+    getSuccessMessage(success);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow="FİNANS YÖNETİMİ"
@@ -700,14 +974,14 @@ export default async function PaymentsPage({
                     ? `/finans-raporlari?month=${selectedMonth}`
                     : "/finans-raporlari"
                 }
-                className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
               >
                 Finans Raporu
               </Link>
 
               <Link
                 href="/odemeler/yeni"
-                className="rounded-xl bg-blue-600 px-5 py-3 text-center font-bold text-white transition hover:bg-blue-700"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
               >
                 + Yeni Ödeme Kaydet
               </Link>
@@ -719,7 +993,8 @@ export default async function PaymentsPage({
           <div
             role="status"
             className={`mb-6 rounded-2xl border p-4 ${
-              successMessage.tone === "success"
+              successMessage.tone ===
+              "success"
                 ? "border-emerald-200 bg-emerald-50 text-emerald-800"
                 : "border-amber-200 bg-amber-50 text-amber-900"
             }`}
@@ -727,8 +1002,11 @@ export default async function PaymentsPage({
             <p className="font-bold">
               {successMessage.title}
             </p>
-            <p className="mt-1 text-sm">
-              {successMessage.description}
+
+            <p className="mt-1 text-sm leading-6">
+              {
+                successMessage.description
+              }
             </p>
           </div>
         )}
@@ -741,70 +1019,254 @@ export default async function PaymentsPage({
             <p className="font-bold">
               Ödeme verileri alınamadı.
             </p>
-            <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını
-              kontrol et.
+
+            <p className="mt-1 text-sm leading-6">
+              VS Code terminalindeki hata
+              mesajını kontrol et.
             </p>
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {paymentSummaryCards.map((card) => (
-            <StatCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              description={card.description}
-              tone={card.tone}
-            />
-          ))}
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {paymentSummaryCards.map(
+            (card) => (
+              <StatCard
+                key={card.title}
+                title={card.title}
+                value={card.value}
+                description={
+                  card.description
+                }
+                tone={card.tone}
+              />
+            )
+          )}
         </section>
 
         <SectionCard
-          className="mb-8"
+          className="mb-6"
           eyebrow="TAHSİLAT DAĞILIMI"
           title="Ödeme Türlerine Göre Dağılım"
           description="Aktif filtrelerdeki geçerli ödeme kayıtlarının tür bazında toplamları."
           actions={
-            <div className="flex flex-wrap gap-2">
+            <>
               <StatusPill tone="success">
-                Geçerli: {postedPayments.length}
+                Geçerli:{" "}
+                {postedPayments.length}
               </StatusPill>
 
               <StatusPill
                 tone={
-                  cancelledPayments.length > 0
+                  cancelledPayments.length >
+                  0
                     ? "danger"
                     : "neutral"
                 }
               >
-                İptal: {cancelledPayments.length}
+                İptal:{" "}
+                {
+                  cancelledPayments.length
+                }
               </StatusPill>
-            </div>
+            </>
           }
         >
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {paymentTypeSummaries.map((summary) => (
-              <article
-                key={summary.label}
-                className={`rounded-2xl border p-5 ${summary.className}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="text-xs font-black tracking-[0.14em]">
-                    {summary.label.toUpperCase()}
+          <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {paymentTypeSummaries.map(
+              (summary) => (
+                <article
+                  key={summary.label}
+                  className={`min-w-0 rounded-2xl border p-4 ${summary.className}`}
+                >
+                  <div className="flex min-w-0 items-start justify-between gap-3">
+                    <p className="min-w-0 break-words text-xs font-black tracking-[0.14em]">
+                      {summary.label.toUpperCase()}
+                    </p>
+
+                    <StatusPill
+                      tone={summary.tone}
+                      className="shrink-0"
+                    >
+                      {summary.count} kayıt
+                    </StatusPill>
+                  </div>
+
+                  <p className="mt-3 break-words text-2xl font-black tabular-nums">
+                    {formatEuro(
+                      summary.amount
+                    )}
                   </p>
-
-                  <StatusPill tone={summary.tone}>
-                    {summary.count} kayıt
-                  </StatusPill>
-                </div>
-
-                <p className="mt-4 text-2xl font-black">
-                  {formatEuro(summary.amount)}
-                </p>
-              </article>
-            ))}
+                </article>
+              )
+            )}
           </div>
+        </SectionCard>
+
+        <SectionCard
+          className="mb-6"
+          eyebrow="ARAMA VE FİLTRELEME"
+          title="Ödeme kayıtlarını bul"
+          description="Makbuz numarası, öğrenci, üye, bağışçı, tarih, ödeme türü veya durum bilgisiyle filtrele."
+        >
+          <form
+            action="/odemeler"
+            className="grid min-w-0 gap-3 xl:grid-cols-[minmax(260px,1.5fr)_minmax(145px,0.8fr)_minmax(165px,0.9fr)_minmax(170px,1fr)_minmax(145px,0.8fr)]"
+          >
+            <div className="min-w-0 md:col-span-2 xl:col-span-1">
+              <label
+                htmlFor="q"
+                className="mb-2 block text-sm font-black text-slate-700"
+              >
+                Makbuz veya kişi ara
+              </label>
+
+              <input
+                id="q"
+                name="q"
+                type="search"
+                defaultValue={
+                  rawSearchQuery
+                }
+                placeholder="Makbuz no, öğrenci, üye veya bağışçı"
+                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label
+                htmlFor="month"
+                className="mb-2 block text-sm font-black text-slate-700"
+              >
+                Ödeme ayı
+              </label>
+
+              <input
+                id="month"
+                name="month"
+                type="month"
+                defaultValue={
+                  selectedMonth
+                }
+                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+              />
+            </div>
+
+            <div className="min-w-0">
+              <label
+                htmlFor="paymentType"
+                className="mb-2 block text-sm font-black text-slate-700"
+              >
+                Ödeme türü
+              </label>
+
+              <select
+                id="paymentType"
+                name="paymentType"
+                defaultValue={
+                  selectedPaymentType
+                }
+                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+              >
+                <option value="">
+                  Tüm türler
+                </option>
+
+                <option value="course_fee">
+                  Eğitim Aidatı
+                </option>
+
+                <option value="membership_fee">
+                  Üyelik Aidatı
+                </option>
+
+                <option value="donation">
+                  Spende / Bağış
+                </option>
+
+                <option value="other">
+                  Diğer Gelir
+                </option>
+              </select>
+            </div>
+
+            <div className="min-w-0">
+              <label
+                htmlFor="paymentMethod"
+                className="mb-2 block text-sm font-black text-slate-700"
+              >
+                Ödeme yöntemi
+              </label>
+
+              <select
+                id="paymentMethod"
+                name="paymentMethod"
+                defaultValue={
+                  selectedPaymentMethod
+                }
+                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+              >
+                <option value="">
+                  Tüm yöntemler
+                </option>
+
+                <option value="cash">
+                  Elden
+                </option>
+
+                <option value="manual_bank">
+                  Manuel Banka
+                </option>
+              </select>
+            </div>
+
+            <div className="min-w-0">
+              <label
+                htmlFor="paymentStatus"
+                className="mb-2 block text-sm font-black text-slate-700"
+              >
+                Durum
+              </label>
+
+              <select
+                id="paymentStatus"
+                name="paymentStatus"
+                defaultValue={
+                  selectedPaymentStatus
+                }
+                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
+              >
+                <option value="">
+                  Tüm durumlar
+                </option>
+
+                <option value="posted">
+                  Geçerli
+                </option>
+
+                <option value="cancelled">
+                  İptal edildi
+                </option>
+              </select>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:col-span-5 xl:justify-end">
+              {hasActiveFilter && (
+                <Link
+                  href="/odemeler"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Filtreleri Temizle
+                </Link>
+              )}
+
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-800 px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-900"
+              >
+                Filtrele
+              </button>
+            </div>
+          </form>
         </SectionCard>
 
         <SectionCard
@@ -816,165 +1278,22 @@ export default async function PaymentsPage({
               : `Toplam ${filteredPayments.length} ödeme kaydı gösteriliyor.`
           }
           actions={
-            hasActiveFilter ? (
-              <StatusPill tone="info">
-                Aktif filtre
-              </StatusPill>
-            ) : (
-              <StatusPill tone="neutral">
-                Tüm kayıtlar
-              </StatusPill>
-            )
+            <StatusPill
+              tone={
+                hasActiveFilter
+                  ? "info"
+                  : "neutral"
+              }
+            >
+              {filteredPayments.length} kayıt
+            </StatusPill>
           }
         >
-          <form
-            action="/odemeler"
-            className="mb-6 rounded-2xl border border-slate-200 bg-slate-50 p-4"
-          >
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(260px,1.5fr)_minmax(145px,0.8fr)_minmax(165px,0.9fr)_minmax(170px,1fr)_minmax(145px,0.8fr)]">
-              <div className="min-w-0 md:col-span-2 xl:col-span-1">
-                <label
-                  htmlFor="q"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  Makbuz veya kişi ara
-                </label>
-
-                <input
-                  id="q"
-                  name="q"
-                  type="search"
-                  defaultValue={rawSearchQuery}
-                  placeholder="Makbuz no, öğrenci, üye veya bağışçı"
-                  className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="month"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  Ödeme ayı
-                </label>
-
-                <input
-                  id="month"
-                  name="month"
-                  type="month"
-                  defaultValue={selectedMonth}
-                  className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="paymentType"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  Ödeme türü
-                </label>
-
-                <select
-                  id="paymentType"
-                  name="paymentType"
-                  defaultValue={selectedPaymentType}
-                  className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="">
-                    Tüm türler
-                  </option>
-                  <option value="course_fee">
-                    Eğitim Aidatı
-                  </option>
-                  <option value="membership_fee">
-                    Üyelik Aidatı
-                  </option>
-                  <option value="donation">
-                    Spende / Bağış
-                  </option>
-                  <option value="other">
-                    Diğer Gelir
-                  </option>
-                </select>
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="paymentMethod"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  Ödeme yöntemi
-                </label>
-
-                <select
-                  id="paymentMethod"
-                  name="paymentMethod"
-                  defaultValue={selectedPaymentMethod}
-                  className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="">
-                    Tüm yöntemler
-                  </option>
-                  <option value="cash">
-                    Elden
-                  </option>
-                  <option value="manual_bank">
-                    Manuel Banka
-                  </option>
-                </select>
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="paymentStatus"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  Durum
-                </label>
-
-                <select
-                  id="paymentStatus"
-                  name="paymentStatus"
-                  defaultValue={selectedPaymentStatus}
-                  className="h-12 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                >
-                  <option value="">
-                    Tüm durumlar
-                  </option>
-                  <option value="posted">
-                    Geçerli
-                  </option>
-                  <option value="cancelled">
-                    İptal edildi
-                  </option>
-                </select>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-              {hasActiveFilter && (
-                <Link
-                  href="/odemeler"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-                >
-                  Filtreleri Temizle
-                </Link>
-              )}
-
-              <button
-                type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-6 text-sm font-bold text-white transition hover:bg-slate-900"
-              >
-                Filtrele
-              </button>
-            </div>
-          </form>
-
-          {filteredPayments.length > 0 ? (
-            <>
-              <div className="grid gap-4 lg:hidden">
-                {filteredPayments.map((payment) => {
+          {filteredPayments.length >
+          0 ? (
+            <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+              {filteredPayments.map(
+                (payment) => {
                   const payerInfo =
                     getPayerDisplayInfo({
                       payment,
@@ -983,21 +1302,33 @@ export default async function PaymentsPage({
                       donorById,
                     });
 
+                  const cancelledAt =
+                    formatDateTime(
+                      payment.cancelled_at
+                    );
+
                   return (
                     <article
                       key={payment.id}
-                      className="rounded-2xl border border-slate-200 bg-white p-5"
+                      className={`flex min-w-0 flex-col rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none sm:p-5 ${
+                        payment.status ===
+                        "cancelled"
+                          ? "border-rose-200"
+                          : "border-slate-200 hover:border-blue-200"
+                      }`}
                     >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
+                      <div className="flex min-w-0 items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
                           <Link
                             href={`/odemeler/${payment.id}`}
-                            className="font-mono text-sm font-bold text-blue-700 hover:underline"
+                            className="block break-all font-mono text-xs font-black tracking-wide text-blue-700 transition hover:underline"
                           >
-                            {payment.receipt_number}
+                            {
+                              payment.receipt_number
+                            }
                           </Link>
 
-                          <p className="mt-2 truncate text-lg font-black text-slate-950">
+                          <p className="mt-2 break-words text-lg font-black leading-6 text-slate-950">
                             {payerInfo.name}
                           </p>
 
@@ -1010,6 +1341,11 @@ export default async function PaymentsPage({
                           tone={paymentStatusTone(
                             payment.status
                           )}
+                          shine={
+                            payment.status ===
+                            "posted"
+                          }
+                          className="shrink-0"
                         >
                           {paymentStatusLabel(
                             payment.status
@@ -1017,7 +1353,7 @@ export default async function PaymentsPage({
                         </StatusPill>
                       </div>
 
-                      <div className="mt-4 flex flex-wrap gap-2">
+                      <div className="mt-4 flex min-w-0 flex-wrap gap-2">
                         <StatusPill
                           tone={paymentTypeTone(
                             payment.payment_type
@@ -1039,249 +1375,107 @@ export default async function PaymentsPage({
                         </StatusPill>
                       </div>
 
-                      <div className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4">
-                        <div>
-                          <p className="text-xs font-semibold text-slate-500">
-                            Ödeme tarihi
+                      <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
+                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                            ÖDEME TARİHİ
                           </p>
-                          <p className="mt-1 text-sm font-bold text-slate-800">
+
+                          <p className="mt-2 break-words text-sm font-bold text-slate-800">
                             {formatDate(
                               payment.payment_date
                             )}
                           </p>
                         </div>
 
-                        <div>
-                          <p className="text-xs font-semibold text-slate-500">
-                            Dönem / Ay
+                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                            DÖNEM / AY
                           </p>
-                          <p className="mt-1 text-sm font-bold text-slate-800">
+
+                          <p className="mt-2 break-words text-sm font-bold text-slate-800">
                             {formatMonthLabel(
                               payment.for_month
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
+                            TUTAR
+                          </p>
+
+                          <p
+                            className={`mt-2 break-words text-lg font-black tabular-nums ${
+                              payment.status ===
+                              "posted"
+                                ? "text-emerald-900"
+                                : "text-slate-500 line-through"
+                            }`}
+                          >
+                            {formatEuro(
+                              payment.amount
                             )}
                           </p>
                         </div>
                       </div>
 
                       {payment.note && (
-                        <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
-                          {payment.note}
-                        </p>
+                        <div className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                            NOT
+                          </p>
+
+                          <p className="mt-1 break-words text-sm leading-6 text-slate-600">
+                            {payment.note}
+                          </p>
+                        </div>
                       )}
 
-                      {payment.status === "cancelled" &&
-                        payment.cancellation_reason && (
-                          <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3">
-                            <p className="text-xs font-black text-red-700">
-                              İPTAL GEREKÇESİ
+                      {payment.status ===
+                        "cancelled" &&
+                        (payment.cancellation_reason ||
+                          cancelledAt) && (
+                          <div className="mt-3 min-w-0 rounded-xl border border-rose-200 bg-rose-50 p-3">
+                            <p className="text-[11px] font-black tracking-[0.12em] text-rose-700">
+                              İPTAL BİLGİSİ
                             </p>
-                            <p className="mt-1 text-sm text-red-800">
-                              {
-                                payment.cancellation_reason
-                              }
-                            </p>
+
+                            {payment.cancellation_reason && (
+                              <p className="mt-1 break-words text-sm leading-6 text-rose-800">
+                                {
+                                  payment.cancellation_reason
+                                }
+                              </p>
+                            )}
+
+                            {cancelledAt && (
+                              <p className="mt-1 text-xs font-semibold text-rose-600">
+                                İptal zamanı:{" "}
+                                {cancelledAt}
+                              </p>
+                            )}
                           </div>
                         )}
 
-                      <div className="mt-5 flex items-end justify-between gap-4">
-                        <div>
-                          <p className="text-xs font-semibold text-slate-500">
-                            Tutar
-                          </p>
-                          <p
-                            className={`mt-1 text-2xl font-black ${
-                              payment.status === "posted"
-                                ? "text-emerald-700"
-                                : "text-slate-500 line-through"
-                            }`}
+                      <div className="mt-auto flex min-w-0 flex-wrap gap-2 pt-4">
+                        {paymentDetailLinks(
+                          payment
+                        ).map((link) => (
+                          <Link
+                            key={link.href}
+                            href={link.href}
+                            className={`inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-bold transition sm:flex-none ${link.className}`}
                           >
-                            {formatEuro(payment.amount)}
-                          </p>
-                        </div>
-
-                        <div className="flex flex-col items-end gap-2">
-                          {paymentDetailLinks(
-                            payment
-                          ).map((link) => (
-                            <Link
-                              key={link.href}
-                              href={link.href}
-                              className={`text-sm font-bold hover:underline ${link.className}`}
-                            >
-                              {link.label}
-                            </Link>
-                          ))}
-                        </div>
+                            {link.label}
+                          </Link>
+                        ))}
                       </div>
                     </article>
                   );
-                })}
-              </div>
-
-              <div className="hidden overflow-x-auto lg:block">
-                <table className="w-full min-w-[1250px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-sm text-slate-500">
-                      <th className="px-4 py-3 font-bold">
-                        Makbuz
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        Kişi / Kurum
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        Tür
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        Yöntem
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        Dönem / Ay
-                      </th>
-                      <th className="px-4 py-3 text-right font-bold">
-                        Tutar
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        Durum
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        Tarih
-                      </th>
-                      <th className="px-4 py-3 text-right font-bold">
-                        İşlem
-                      </th>
-                    </tr>
-                  </thead>
-
-                  <tbody>
-                    {filteredPayments.map((payment) => {
-                      const payerInfo =
-                        getPayerDisplayInfo({
-                          payment,
-                          studentById,
-                          memberById,
-                          donorById,
-                        });
-
-                      return (
-                        <tr
-                          key={payment.id}
-                          className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                        >
-                          <td className="px-4 py-4">
-                            <Link
-                              href={`/odemeler/${payment.id}`}
-                              className="font-mono text-sm font-bold text-blue-700 hover:underline"
-                            >
-                              {payment.receipt_number}
-                            </Link>
-                          </td>
-
-                          <td className="px-4 py-4">
-                            <p className="font-bold text-slate-900">
-                              {payerInfo.name}
-                            </p>
-
-                            <p className="mt-1 text-xs font-semibold text-slate-400">
-                              {payerInfo.label}
-                            </p>
-
-                            {payment.note && (
-                              <p className="mt-1 max-w-56 truncate text-xs text-slate-500">
-                                {payment.note}
-                              </p>
-                            )}
-                          </td>
-
-                          <td className="px-4 py-4">
-                            <StatusPill
-                              tone={paymentTypeTone(
-                                payment.payment_type
-                              )}
-                            >
-                              {paymentTypeLabel(
-                                payment.payment_type
-                              )}
-                            </StatusPill>
-                          </td>
-
-                          <td className="px-4 py-4">
-                            <StatusPill
-                              tone={paymentMethodTone(
-                                payment.payment_method
-                              )}
-                            >
-                              {paymentMethodLabel(
-                                payment.payment_method
-                              )}
-                            </StatusPill>
-                          </td>
-
-                          <td className="px-4 py-4 text-slate-600">
-                            {formatMonthLabel(
-                              payment.for_month
-                            )}
-                          </td>
-
-                          <td
-                            className={`px-4 py-4 text-right text-lg font-black ${
-                              payment.status === "posted"
-                                ? "text-emerald-700"
-                                : "text-slate-500 line-through"
-                            }`}
-                          >
-                            {formatEuro(payment.amount)}
-                          </td>
-
-                          <td className="px-4 py-4">
-                            <StatusPill
-                              tone={paymentStatusTone(
-                                payment.status
-                              )}
-                            >
-                              {paymentStatusLabel(
-                                payment.status
-                              )}
-                            </StatusPill>
-
-                            {payment.status ===
-                              "cancelled" &&
-                              payment.cancellation_reason && (
-                                <p className="mt-2 max-w-52 text-xs leading-5 text-red-600">
-                                  {
-                                    payment.cancellation_reason
-                                  }
-                                </p>
-                              )}
-                          </td>
-
-                          <td className="px-4 py-4 text-slate-600">
-                            {formatDate(
-                              payment.payment_date
-                            )}
-                          </td>
-
-                          <td className="px-4 py-4 text-right">
-                            <div className="flex flex-col items-end gap-2">
-                              {paymentDetailLinks(
-                                payment
-                              ).map((link) => (
-                                <Link
-                                  key={link.href}
-                                  href={link.href}
-                                  className={`text-sm font-bold hover:underline ${link.className}`}
-                                >
-                                  {link.label}
-                                </Link>
-                              ))}
-                            </div>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </>
+                }
+              )}
+            </div>
           ) : (
             <EmptyState
               title="Ödeme bulunamadı"
@@ -1294,14 +1488,14 @@ export default async function PaymentsPage({
                 hasActiveFilter ? (
                   <Link
                     href="/odemeler"
-                    className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-50"
                   >
                     Filtreleri Temizle
                   </Link>
                 ) : (
                   <Link
                     href="/odemeler/yeni"
-                    className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
                   >
                     + Yeni Ödeme Kaydet
                   </Link>

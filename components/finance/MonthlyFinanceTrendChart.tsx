@@ -25,92 +25,169 @@ type MonthlyFinanceTrendChartProps = {
   data: MonthlyFinanceTrendPoint[];
 };
 
-function formatEuro(amount: number) {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
+function toSafeNumber(value: number) {
+  return Number.isFinite(value)
+    ? value
+    : 0;
 }
 
-function formatCompactEuro(amount: number) {
-  const absoluteAmount = Math.abs(amount);
+function formatEuro(amount: number) {
+  return new Intl.NumberFormat(
+    "de-DE",
+    {
+      style: "currency",
+      currency: "EUR",
+    }
+  ).format(toSafeNumber(amount));
+}
 
-  if (absoluteAmount >= 1000) {
-    return `${new Intl.NumberFormat("de-DE", {
-      maximumFractionDigits: 1,
-    }).format(amount / 1000)} Tsd. €`;
+function formatCompactEuro(
+  amount: number
+) {
+  const normalizedAmount =
+    toSafeNumber(amount);
+
+  const absoluteAmount =
+    Math.abs(normalizedAmount);
+
+  if (absoluteAmount >= 1_000_000) {
+    return `${new Intl.NumberFormat(
+      "de-DE",
+      {
+        maximumFractionDigits: 1,
+      }
+    ).format(
+      normalizedAmount / 1_000_000
+    )} Mio. €`;
   }
 
-  return `${new Intl.NumberFormat("de-DE", {
-    maximumFractionDigits: 0,
-  }).format(amount)} €`;
+  if (absoluteAmount >= 1000) {
+    return `${new Intl.NumberFormat(
+      "de-DE",
+      {
+        maximumFractionDigits: 1,
+      }
+    ).format(
+      normalizedAmount / 1000
+    )} Tsd. €`;
+  }
+
+  return `${new Intl.NumberFormat(
+    "de-DE",
+    {
+      maximumFractionDigits: 0,
+    }
+  ).format(normalizedAmount)} €`;
 }
 
 export default function MonthlyFinanceTrendChart({
   data,
 }: MonthlyFinanceTrendChartProps) {
-  const periodIncome = data.reduce(
-    (total, row) => total + row.income,
-    0
-  );
+  const normalizedData =
+    data.map((row) => ({
+      ...row,
+      income: toSafeNumber(
+        row.income
+      ),
+      expense: toSafeNumber(
+        row.expense
+      ),
+      net: toSafeNumber(row.net),
+    }));
 
-  const periodExpense = data.reduce(
-    (total, row) => total + row.expense,
-    0
-  );
+  const periodIncome =
+    normalizedData.reduce(
+      (total, row) =>
+        total + row.income,
+      0
+    );
 
-  const periodNet = periodIncome - periodExpense;
+  const periodExpense =
+    normalizedData.reduce(
+      (total, row) =>
+        total + row.expense,
+      0
+    );
 
-  const hasMovement = data.some(
-    (row) =>
-      row.income !== 0 ||
-      row.expense !== 0 ||
-      row.net !== 0
-  );
+  const periodNet =
+    periodIncome - periodExpense;
+
+  const hasMovement =
+    normalizedData.some(
+      (row) =>
+        row.income !== 0 ||
+        row.expense !== 0 ||
+        row.net !== 0
+    );
 
   const periodLabel =
-    data.length > 0
-      ? `${data[0].label} – ${data[data.length - 1].label}`
+    normalizedData.length > 0
+      ? `${normalizedData[0].label} – ${
+          normalizedData[
+            normalizedData.length - 1
+          ].label
+        }`
       : "Son 6 ay";
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="text-xs font-black tracking-[0.16em] text-slate-400">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <p className="break-words text-xs font-black tracking-[0.14em] text-slate-400">
             AYLIK TREND
           </p>
 
-          <h3 className="mt-2 text-xl font-black text-slate-900">
-            Gelir, Gider ve Net Değişim
-          </h3>
+          <div
+            role="heading"
+            aria-level={3}
+            className="mt-2 break-words text-lg font-black leading-6 text-slate-900 sm:text-xl"
+          >
+            Gelir, Gider ve Net
+            Değişim
+          </div>
 
-          <p className="mt-1 text-sm text-slate-500">
-            {periodLabel} finansal hareket karşılaştırması
+          <p className="mt-1 break-words text-sm leading-6 text-slate-500">
+            {periodLabel} finansal
+            hareket karşılaştırması
           </p>
         </div>
 
         <div
-          className={`w-fit rounded-full border px-3 py-1.5 text-xs font-black ${
+          className={`w-fit max-w-full rounded-full border px-3 py-1.5 text-xs font-black ${
             periodNet >= 0
               ? "border-emerald-200 bg-emerald-50 text-emerald-700"
               : "border-amber-200 bg-amber-50 text-amber-700"
           }`}
         >
-          6 aylık net: {formatEuro(periodNet)}
+          <span className="break-words tabular-nums">
+            Dönem neti:{" "}
+            {formatEuro(periodNet)}
+          </span>
         </div>
       </div>
 
+      <p className="sr-only">
+        {periodLabel} döneminde toplam{" "}
+        {formatEuro(periodIncome)} gelir,
+        {formatEuro(periodExpense)} gider
+        ve {formatEuro(periodNet)} net
+        hareket bulunmaktadır.
+      </p>
+
       {hasMovement ? (
-        <div className="mt-6 h-[340px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="mt-5 h-[290px] min-w-0 w-full sm:h-[320px]">
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            minWidth={0}
+          >
             <ComposedChart
-              data={data}
+              data={normalizedData}
               margin={{
-                top: 12,
-                right: 12,
-                left: 4,
-                bottom: 4,
+                top: 10,
+                right: 8,
+                left: 0,
+                bottom: 2,
               }}
             >
               <CartesianGrid
@@ -129,9 +206,11 @@ export default function MonthlyFinanceTrendChart({
                 dataKey="label"
                 axisLine={false}
                 tickLine={false}
+                tickMargin={8}
+                interval={0}
                 tick={{
                   fill: "#64748b",
-                  fontSize: 11,
+                  fontSize: 10,
                   fontWeight: 700,
                 }}
               />
@@ -139,42 +218,55 @@ export default function MonthlyFinanceTrendChart({
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                width={80}
+                tickMargin={6}
+                width={64}
                 tick={{
                   fill: "#94a3b8",
-                  fontSize: 11,
+                  fontSize: 10,
                 }}
                 tickFormatter={(value) =>
-                  formatCompactEuro(Number(value))
+                  formatCompactEuro(
+                    Number(value)
+                  )
                 }
               />
 
               <Tooltip
                 cursor={{
-                  fill: "rgba(148, 163, 184, 0.08)",
+                  fill:
+                    "rgba(148, 163, 184, 0.08)",
                 }}
                 contentStyle={{
                   borderRadius: "14px",
-                  border: "1px solid #e2e8f0",
+                  border:
+                    "1px solid #e2e8f0",
                   backgroundColor:
-                    "rgba(255, 255, 255, 0.97)",
+                    "rgba(255, 255, 255, 0.98)",
                   boxShadow:
                     "0 12px 30px rgba(15, 23, 42, 0.10)",
+                  maxWidth: "260px",
                 }}
                 labelStyle={{
                   color: "#0f172a",
                   fontWeight: 800,
                 }}
-                formatter={(value, name) => [
-                  formatEuro(Number(value ?? 0)),
+                formatter={(
+                  value,
+                  name
+                ) => [
+                  formatEuro(
+                    Number(value ?? 0)
+                  ),
                   String(name),
                 ]}
               />
 
               <Legend
+                verticalAlign="bottom"
+                iconType="circle"
                 wrapperStyle={{
-                  paddingTop: "16px",
-                  fontSize: "12px",
+                  paddingTop: "14px",
+                  fontSize: "11px",
                   fontWeight: 700,
                 }}
               />
@@ -183,8 +275,13 @@ export default function MonthlyFinanceTrendChart({
                 dataKey="income"
                 name="Gelir"
                 fill="#059669"
-                radius={[7, 7, 2, 2]}
-                maxBarSize={42}
+                radius={[
+                  6,
+                  6,
+                  2,
+                  2,
+                ]}
+                maxBarSize={34}
                 isAnimationActive={false}
               />
 
@@ -192,8 +289,13 @@ export default function MonthlyFinanceTrendChart({
                 dataKey="expense"
                 name="Gider"
                 fill="#dc2626"
-                radius={[7, 7, 2, 2]}
-                maxBarSize={42}
+                radius={[
+                  6,
+                  6,
+                  2,
+                  2,
+                ]}
+                maxBarSize={34}
                 isAnimationActive={false}
               />
 
@@ -217,48 +319,54 @@ export default function MonthlyFinanceTrendChart({
           </ResponsiveContainer>
         </div>
       ) : (
-        <div className="mt-6 flex min-h-[300px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
-          <div className="flex h-24 items-end gap-2">
-            <span className="h-10 w-5 rounded-t-md bg-slate-200" />
-            <span className="h-16 w-5 rounded-t-md bg-slate-300" />
-            <span className="h-8 w-5 rounded-t-md bg-slate-200" />
-            <span className="h-20 w-5 rounded-t-md bg-slate-300" />
+        <div className="mt-5 flex min-h-[230px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-6 text-center">
+          <div
+            aria-hidden="true"
+            className="flex h-20 items-end gap-2"
+          >
+            <span className="h-8 w-4 rounded-t-md bg-slate-200" />
+            <span className="h-14 w-4 rounded-t-md bg-slate-300" />
+            <span className="h-7 w-4 rounded-t-md bg-slate-200" />
+            <span className="h-[68px] w-4 rounded-t-md bg-slate-300" />
           </div>
 
-          <p className="mt-5 font-bold text-slate-700">
-            Finansal hareket bulunmuyor
+          <p className="mt-4 font-bold text-slate-700">
+            Finansal hareket
+            bulunmuyor
           </p>
 
-          <p className="mt-1 max-w-md text-sm text-slate-500">
-            Seçilen dönem ve önceki aylarda gelir veya gider
-            hareketi bulunmadığı için grafik oluşturulamadı.
+          <p className="mt-1 max-w-md text-sm leading-6 text-slate-500">
+            Seçilen dönem ve önceki
+            aylarda gelir veya gider
+            hareketi bulunmadığı için
+            grafik oluşturulamadı.
           </p>
         </div>
       )}
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-emerald-50 p-4">
+      <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
+        <div className="min-w-0 rounded-xl bg-emerald-50 p-4">
           <p className="text-xs font-black tracking-wider text-emerald-700">
             DÖNEM GELİRİ
           </p>
 
-          <p className="mt-2 text-lg font-black text-emerald-800">
+          <p className="mt-2 break-words text-lg font-black tabular-nums text-emerald-800">
             {formatEuro(periodIncome)}
           </p>
         </div>
 
-        <div className="rounded-xl bg-red-50 p-4">
+        <div className="min-w-0 rounded-xl bg-red-50 p-4">
           <p className="text-xs font-black tracking-wider text-red-700">
             DÖNEM GİDERİ
           </p>
 
-          <p className="mt-2 text-lg font-black text-red-800">
+          <p className="mt-2 break-words text-lg font-black tabular-nums text-red-800">
             {formatEuro(periodExpense)}
           </p>
         </div>
 
         <div
-          className={`rounded-xl p-4 ${
+          className={`min-w-0 rounded-xl p-4 ${
             periodNet >= 0
               ? "bg-[#edf4f7]"
               : "bg-amber-50"
@@ -275,7 +383,7 @@ export default function MonthlyFinanceTrendChart({
           </p>
 
           <p
-            className={`mt-2 text-lg font-black ${
+            className={`mt-2 break-words text-lg font-black tabular-nums ${
               periodNet >= 0
                 ? "text-[#264253]"
                 : "text-amber-800"
@@ -285,6 +393,6 @@ export default function MonthlyFinanceTrendChart({
           </p>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

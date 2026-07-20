@@ -8,7 +8,9 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 
-type AccountCode = "cash" | "manual_bank";
+type AccountCode =
+  | "cash"
+  | "manual_bank";
 
 type FinanceAccount = {
   id: string;
@@ -60,91 +62,196 @@ type CashBankPageProps = {
   }>;
 };
 
-function getTodayInBerlin() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
+function getBerlinDateParts() {
+  const now = new Date();
 
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
-  const day = parts.find((part) => part.type === "day")?.value;
+  const parts =
+    new Intl.DateTimeFormat(
+      "en-GB",
+      {
+        timeZone: "Europe/Berlin",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }
+    ).formatToParts(now);
+
+  const year =
+    parts.find(
+      (part) =>
+        part.type === "year"
+    )?.value ??
+    String(now.getFullYear());
+
+  const month =
+    parts.find(
+      (part) =>
+        part.type === "month"
+    )?.value ??
+    String(
+      now.getMonth() + 1
+    ).padStart(2, "0");
+
+  const day =
+    parts.find(
+      (part) =>
+        part.type === "day"
+    )?.value ??
+    String(
+      now.getDate()
+    ).padStart(2, "0");
+
+  return {
+    year,
+    month,
+    day,
+  };
+}
+
+function getTodayInBerlin() {
+  const { year, month, day } =
+    getBerlinDateParts();
 
   return `${year}-${month}-${day}`;
 }
 
 function getCurrentMonth() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-  }).formatToParts(new Date());
-
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
+  const { year, month } =
+    getBerlinDateParts();
 
   return `${year}-${month}`;
 }
 
-function isValidMonth(value: string | undefined): value is string {
+function isValidMonth(
+  value: string | undefined
+): value is string {
   return (
     typeof value === "string" &&
-    /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+    /^\d{4}-(0[1-9]|1[0-2])$/.test(
+      value
+    )
   );
 }
 
-function getMonthBounds(monthValue: string) {
-  const [yearText, monthText] = monthValue.split("-");
+function getMonthBounds(
+  monthValue: string
+) {
+  const [yearText, monthText] =
+    monthValue.split("-");
+
   const year = Number(yearText);
   const month = Number(monthText);
 
-  const firstDay = new Date(Date.UTC(year, month - 1, 1));
-  const lastDay = new Date(Date.UTC(year, month, 0));
+  const firstDay = new Date(
+    Date.UTC(
+      year,
+      month - 1,
+      1
+    )
+  );
+
+  const lastDay = new Date(
+    Date.UTC(year, month, 0)
+  );
 
   return {
-    monthStart: firstDay.toISOString().slice(0, 10),
-    monthEnd: lastDay.toISOString().slice(0, 10),
+    monthStart: firstDay
+      .toISOString()
+      .slice(0, 10),
+    monthEnd: lastDay
+      .toISOString()
+      .slice(0, 10),
   };
 }
 
-function formatMonth(monthValue: string) {
-  return new Intl.DateTimeFormat("tr-TR", {
-    month: "long",
-    year: "numeric",
-  }).format(new Date(`${monthValue}-01T12:00:00`));
+function formatMonth(
+  monthValue: string
+) {
+  return new Intl.DateTimeFormat(
+    "tr-TR",
+    {
+      month: "long",
+      year: "numeric",
+    }
+  ).format(
+    new Date(
+      `${monthValue}-01T12:00:00`
+    )
+  );
 }
 
-function formatDate(value: string | null) {
+function formatDate(
+  value: string | null
+) {
   if (!value) {
     return "Tanımlanmadı";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
-    dateStyle: "medium",
-  }).format(new Date(`${value}T12:00:00`));
+  const date = new Date(
+    `${value.slice(
+      0,
+      10
+    )}T12:00:00`
+  );
+
+  if (
+    Number.isNaN(date.getTime())
+  ) {
+    return "Tanımlanmadı";
+  }
+
+  return new Intl.DateTimeFormat(
+    "tr-TR",
+    {
+      dateStyle: "medium",
+    }
+  ).format(date);
 }
 
-function toNumber(value: number | string | null | undefined) {
-  const numberValue = Number(value ?? 0);
+function toNumber(
+  value:
+    | number
+    | string
+    | null
+    | undefined
+) {
+  const numberValue = Number(
+    value ?? 0
+  );
 
-  return Number.isFinite(numberValue) ? numberValue : 0;
+  return Number.isFinite(numberValue)
+    ? numberValue
+    : 0;
 }
 
-function toCents(value: number | string | null | undefined) {
-  return Math.round(toNumber(value) * 100);
+function toCents(
+  value:
+    | number
+    | string
+    | null
+    | undefined
+) {
+  return Math.round(
+    toNumber(value) * 100
+  );
 }
 
 function fromCents(value: number) {
   return value / 100;
 }
 
-function formatEuro(amount: number | string) {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(fromCents(toCents(amount)));
+function formatEuro(
+  amount: number | string
+) {
+  return new Intl.NumberFormat(
+    "de-DE",
+    {
+      style: "currency",
+      currency: "EUR",
+    }
+  ).format(
+    fromCents(toCents(amount))
+  );
 }
 
 function isAfterOpeningDate(
@@ -163,55 +270,102 @@ function isInMonth(
   monthStart: string,
   monthEnd: string
 ) {
-  return movementDate >= monthStart && movementDate <= monthEnd;
+  return (
+    movementDate >= monthStart &&
+    movementDate <= monthEnd
+  );
 }
 
-function accountMovementLabel(code: AccountCode) {
+function accountMovementLabel(
+  code: AccountCode
+) {
   return code === "cash"
     ? "Elden hareketler"
     : "Manuel banka hareketleri";
 }
 
-function accountTone(code: AccountCode) {
-  return code === "cash" ? "success" as const : "info" as const;
+function accountTone(
+  code: AccountCode
+) {
+  return code === "cash"
+    ? ("success" as const)
+    : ("info" as const);
 }
 
-function accountAccentClasses(code: AccountCode) {
+function accountAccentClasses(
+  code: AccountCode
+) {
   if (code === "cash") {
     return {
-      eyebrow: "text-emerald-700",
-      icon: "bg-emerald-100 text-emerald-700",
-      soft: "border-emerald-200 bg-emerald-50",
-      button: "bg-emerald-600 hover:bg-emerald-700",
+      eyebrow:
+        "text-emerald-700",
+      icon:
+        "bg-emerald-100 text-emerald-700",
+      soft:
+        "border-emerald-200 bg-emerald-50",
+      button:
+        "bg-emerald-600 hover:bg-emerald-700",
+      bar: "bg-emerald-500",
     };
   }
 
   return {
     eyebrow: "text-blue-700",
-    icon: "bg-blue-100 text-blue-700",
-    soft: "border-blue-200 bg-blue-50",
-    button: "bg-blue-600 hover:bg-blue-700",
+    icon:
+      "bg-blue-100 text-blue-700",
+    soft:
+      "border-blue-200 bg-blue-50",
+    button:
+      "bg-blue-600 hover:bg-blue-700",
+    bar: "bg-blue-500",
   };
 }
 
-function percentageOfTotal(amount: number, total: number) {
-  if (total <= 0 || amount <= 0) {
+function percentageOfTotal(
+  amount: number,
+  total: number
+) {
+  if (
+    total <= 0 ||
+    amount <= 0
+  ) {
     return 0;
   }
 
-  return Math.min((amount / total) * 100, 100);
+  return Math.min(
+    (amount / total) * 100,
+    100
+  );
 }
 
 export default async function CashBankPage({
   searchParams,
 }: CashBankPageProps) {
-  await requireAnyRole("admin", "finance");
+  await requireAnyRole(
+    "admin",
+    "finance"
+  );
 
-  const { month, success, error: formError } = await searchParams;
+  const {
+    month,
+    success,
+    error: formError,
+  } = await searchParams;
 
-  const selectedMonth = isValidMonth(month) ? month : getCurrentMonth();
-  const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
-  const today = getTodayInBerlin();
+  const selectedMonth =
+    isValidMonth(month)
+      ? month
+      : getCurrentMonth();
+
+  const {
+    monthStart,
+    monthEnd,
+  } = getMonthBounds(
+    selectedMonth
+  );
+
+  const today =
+    getTodayInBerlin();
 
   const [
     accountsResponse,
@@ -221,28 +375,46 @@ export default async function CashBankPage({
   ] = await Promise.all([
     supabaseAdmin
       .from("finance_accounts")
-      .select("id, code, name, description, sort_order")
+      .select(
+        "id, code, name, description, sort_order"
+      )
       .eq("is_active", true)
       .order("sort_order")
       .order("name"),
 
     supabaseAdmin
-      .from("finance_opening_balances")
-      .select("id, account_id, balance_date, amount, note")
-      .order("balance_date", { ascending: false }),
+      .from(
+        "finance_opening_balances"
+      )
+      .select(
+        "id, account_id, balance_date, amount, note"
+      )
+      .order("balance_date", {
+        ascending: false,
+      }),
 
     supabaseAdmin
       .from("payments")
-      .select("id, payment_date, amount, payment_method")
+      .select(
+        "id, payment_date, amount, payment_method"
+      )
       .eq("status", "posted")
-      .in("payment_method", ["cash", "manual_bank"])
+      .in("payment_method", [
+        "cash",
+        "manual_bank",
+      ])
       .order("payment_date"),
 
     supabaseAdmin
       .from("expenses")
-      .select("id, expense_date, amount, payment_method")
+      .select(
+        "id, expense_date, amount, payment_method"
+      )
       .eq("status", "posted")
-      .in("payment_method", ["cash", "manual_bank"])
+      .in("payment_method", [
+        "cash",
+        "manual_bank",
+      ])
       .order("expense_date"),
   ]);
 
@@ -253,274 +425,398 @@ export default async function CashBankPage({
     expensesResponse.error;
 
   if (databaseError) {
-    console.error("[Kasa ve banka verileri alınamadı]", {
-      accountsError: accountsResponse.error,
-      openingBalancesError: openingBalancesResponse.error,
-      paymentsError: paymentsResponse.error,
-      expensesError: expensesResponse.error,
-    });
+    console.error(
+      "[Kasa ve banka verileri alınamadı]",
+      {
+        accountsError:
+          accountsResponse.error,
+        openingBalancesError:
+          openingBalancesResponse.error,
+        paymentsError:
+          paymentsResponse.error,
+        expensesError:
+          expensesResponse.error,
+      }
+    );
   }
 
   const accounts =
-    (accountsResponse.data ?? []) as unknown as FinanceAccount[];
+    (accountsResponse.data ??
+      []) as unknown as FinanceAccount[];
 
   const openingBalances =
-    (openingBalancesResponse.data ?? []) as unknown as OpeningBalance[];
+    (openingBalancesResponse.data ??
+      []) as unknown as OpeningBalance[];
 
   const payments =
-    (paymentsResponse.data ?? []) as unknown as PaymentMovement[];
+    (paymentsResponse.data ??
+      []) as unknown as PaymentMovement[];
 
   const expenses =
-    (expensesResponse.data ?? []) as unknown as ExpenseMovement[];
+    (expensesResponse.data ??
+      []) as unknown as ExpenseMovement[];
 
-  const openingBalanceByAccountId = new Map<string, OpeningBalance>();
+  const openingBalanceByAccountId =
+    new Map<
+      string,
+      OpeningBalance
+    >();
 
-  openingBalances.forEach((openingBalance) => {
-    if (!openingBalanceByAccountId.has(openingBalance.account_id)) {
-      openingBalanceByAccountId.set(
-        openingBalance.account_id,
-        openingBalance
-      );
+  openingBalances.forEach(
+    (openingBalance) => {
+      if (
+        !openingBalanceByAccountId.has(
+          openingBalance.account_id
+        )
+      ) {
+        openingBalanceByAccountId.set(
+          openingBalance.account_id,
+          openingBalance
+        );
+      }
     }
-  });
+  );
 
-  const accountRows: AccountBalanceRow[] = accounts.map((account) => {
-    const openingBalance =
-      openingBalanceByAccountId.get(account.id) ?? null;
+  const accountRows:
+    AccountBalanceRow[] =
+    accounts.map((account) => {
+      const openingBalance =
+        openingBalanceByAccountId.get(
+          account.id
+        ) ?? null;
 
-    const openingDate = openingBalance?.balance_date ?? null;
-    const openingAmount = toNumber(openingBalance?.amount);
+      const openingDate =
+        openingBalance?.balance_date ??
+        null;
 
-    const accountPayments = payments.filter(
-      (payment) =>
-        payment.payment_method === account.code &&
-        payment.payment_date <= today &&
-        isAfterOpeningDate(payment.payment_date, openingDate)
+      const openingAmount =
+        toNumber(
+          openingBalance?.amount
+        );
+
+      const accountPayments =
+        payments.filter(
+          (payment) =>
+            payment.payment_method ===
+              account.code &&
+            payment.payment_date <=
+              today &&
+            isAfterOpeningDate(
+              payment.payment_date,
+              openingDate
+            )
+        );
+
+      const accountExpenses =
+        expenses.filter(
+          (expense) =>
+            expense.payment_method ===
+              account.code &&
+            expense.expense_date <=
+              today &&
+            isAfterOpeningDate(
+              expense.expense_date,
+              openingDate
+            )
+        );
+
+      const totalIncome =
+        fromCents(
+          accountPayments.reduce(
+            (total, payment) =>
+              total +
+              toCents(
+                payment.amount
+              ),
+            0
+          )
+        );
+
+      const totalExpense =
+        fromCents(
+          accountExpenses.reduce(
+            (total, expense) =>
+              total +
+              toCents(
+                expense.amount
+              ),
+            0
+          )
+        );
+
+      const monthlyIncome =
+        fromCents(
+          accountPayments
+            .filter((payment) =>
+              isInMonth(
+                payment.payment_date,
+                monthStart,
+                monthEnd
+              )
+            )
+            .reduce(
+              (
+                total,
+                payment
+              ) =>
+                total +
+                toCents(
+                  payment.amount
+                ),
+              0
+            )
+        );
+
+      const monthlyExpense =
+        fromCents(
+          accountExpenses
+            .filter((expense) =>
+              isInMonth(
+                expense.expense_date,
+                monthStart,
+                monthEnd
+              )
+            )
+            .reduce(
+              (
+                total,
+                expense
+              ) =>
+                total +
+                toCents(
+                  expense.amount
+                ),
+              0
+            )
+        );
+
+      const monthlyNet =
+        fromCents(
+          toCents(
+            monthlyIncome
+          ) -
+            toCents(
+              monthlyExpense
+            )
+        );
+
+      const currentBalance =
+        fromCents(
+          toCents(
+            openingAmount
+          ) +
+            toCents(
+              totalIncome
+            ) -
+            toCents(
+              totalExpense
+            )
+        );
+
+      return {
+        account,
+        openingBalance,
+        openingAmount,
+        totalIncome,
+        totalExpense,
+        monthlyIncome,
+        monthlyExpense,
+        monthlyNet,
+        currentBalance,
+      };
+    });
+
+  const cashRow =
+    accountRows.find(
+      (row) =>
+        row.account.code === "cash"
     );
 
-    const accountExpenses = expenses.filter(
-      (expense) =>
-        expense.payment_method === account.code &&
-        expense.expense_date <= today &&
-        isAfterOpeningDate(expense.expense_date, openingDate)
+  const bankRow =
+    accountRows.find(
+      (row) =>
+        row.account.code ===
+        "manual_bank"
     );
 
-    const totalIncome = fromCents(
-      accountPayments.reduce(
-        (total, payment) => total + toCents(payment.amount),
+  const totalRecordedBalance =
+    fromCents(
+      accountRows.reduce(
+        (total, row) =>
+          total +
+          toCents(
+            row.currentBalance
+          ),
         0
       )
     );
 
-    const totalExpense = fromCents(
-      accountExpenses.reduce(
-        (total, expense) => total + toCents(expense.amount),
+  const monthlyIncomeTotal =
+    fromCents(
+      accountRows.reduce(
+        (total, row) =>
+          total +
+          toCents(
+            row.monthlyIncome
+          ),
         0
       )
     );
 
-    const monthlyIncome = fromCents(
-      accountPayments
-        .filter((payment) =>
-          isInMonth(payment.payment_date, monthStart, monthEnd)
-        )
-        .reduce(
-          (total, payment) => total + toCents(payment.amount),
-          0
+  const monthlyExpenseTotal =
+    fromCents(
+      accountRows.reduce(
+        (total, row) =>
+          total +
+          toCents(
+            row.monthlyExpense
+          ),
+        0
+      )
+    );
+
+  const monthlyNetTotal =
+    fromCents(
+      toCents(
+        monthlyIncomeTotal
+      ) -
+        toCents(
+          monthlyExpenseTotal
         )
     );
 
-    const monthlyExpense = fromCents(
-      accountExpenses
-        .filter((expense) =>
-          isInMonth(expense.expense_date, monthStart, monthEnd)
-        )
-        .reduce(
-          (total, expense) => total + toCents(expense.amount),
-          0
-        )
-    );
+  const configuredAccountCount =
+    accountRows.filter(
+      (row) =>
+        row.openingBalance
+    ).length;
 
-    const monthlyNet = fromCents(
-      toCents(monthlyIncome) - toCents(monthlyExpense)
-    );
+  const negativeBalanceCount =
+    accountRows.filter(
+      (row) =>
+        row.currentBalance < 0
+    ).length;
 
-    const currentBalance = fromCents(
-      toCents(openingAmount) +
-        toCents(totalIncome) -
-        toCents(totalExpense)
-    );
-
-    return {
-      account,
-      openingBalance,
-      openingAmount,
-      totalIncome,
-      totalExpense,
-      monthlyIncome,
-      monthlyExpense,
-      monthlyNet,
-      currentBalance,
-    };
-  });
-
-  const cashRow = accountRows.find(
-    (row) => row.account.code === "cash"
-  );
-
-  const bankRow = accountRows.find(
-    (row) => row.account.code === "manual_bank"
-  );
-
-  const totalRecordedBalance = fromCents(
-    accountRows.reduce(
-      (total, row) => total + toCents(row.currentBalance),
-      0
-    )
-  );
-
-  const monthlyIncomeTotal = fromCents(
-    accountRows.reduce(
-      (total, row) => total + toCents(row.monthlyIncome),
-      0
-    )
-  );
-
-  const monthlyExpenseTotal = fromCents(
-    accountRows.reduce(
-      (total, row) => total + toCents(row.monthlyExpense),
-      0
-    )
-  );
-
-  const monthlyNetTotal = fromCents(
-    toCents(monthlyIncomeTotal) - toCents(monthlyExpenseTotal)
-  );
-
-  const configuredAccountCount = accountRows.filter(
-    (row) => row.openingBalance
-  ).length;
-
-  const negativeBalanceCount = accountRows.filter(
-    (row) => row.currentBalance < 0
-  ).length;
+  const missingOpeningBalanceCount =
+    accountRows.length -
+    configuredAccountCount;
 
   const summaryCards = [
     {
       title: "KASA BAKİYESİ",
-      value: formatEuro(cashRow?.currentBalance ?? 0),
-      description: "Elden gelir ve giderlere göre kayıtlı bakiye",
+      value: formatEuro(
+        cashRow?.currentBalance ?? 0
+      ),
+      description:
+        "Elden gelir ve giderlere göre kayıtlı bakiye",
       tone:
-        (cashRow?.currentBalance ?? 0) >= 0
+        (cashRow?.currentBalance ??
+          0) >= 0
           ? "emerald"
           : "red",
     },
     {
       title: "BANKA BAKİYESİ",
-      value: formatEuro(bankRow?.currentBalance ?? 0),
-      description: "Manuel banka hareketlerine göre kayıtlı bakiye",
+      value: formatEuro(
+        bankRow?.currentBalance ?? 0
+      ),
+      description:
+        "Manuel banka hareketlerine göre kayıtlı bakiye",
       tone:
-        (bankRow?.currentBalance ?? 0) >= 0
+        (bankRow?.currentBalance ??
+          0) >= 0
           ? "brand"
           : "red",
     },
     {
-      title: "TOPLAM KAYITLI BAKİYE",
-      value: formatEuro(totalRecordedBalance),
-      description: "Kasa ve banka hesaplarının toplamı",
-      tone: totalRecordedBalance >= 0 ? "brand" : "red",
+      title:
+        "TOPLAM KAYITLI BAKİYE",
+      value: formatEuro(
+        totalRecordedBalance
+      ),
+      description:
+        "Kasa ve banka hesaplarının toplamı",
+      tone:
+        totalRecordedBalance >= 0
+          ? "brand"
+          : "red",
     },
     {
-      title: "DÖNEM NET HAREKETİ",
-      value: formatEuro(monthlyNetTotal),
-      description: `${formatMonth(selectedMonth)} gelir − gider`,
-      tone: monthlyNetTotal >= 0 ? "violet" : "amber",
+      title:
+        "DÖNEM NET HAREKETİ",
+      value: formatEuro(
+        monthlyNetTotal
+      ),
+      description: `${formatMonth(
+        selectedMonth
+      )} gelir − gider`,
+      tone:
+        monthlyNetTotal >= 0
+          ? "violet"
+          : "amber",
     },
   ] as const;
 
-  const maximumMonthlyMovement = Math.max(
-    ...accountRows.flatMap((row) => [
-      row.monthlyIncome,
-      row.monthlyExpense,
-    ]),
-    0
-  );
+  const maximumMonthlyMovement =
+    Math.max(
+      ...accountRows.flatMap(
+        (row) => [
+          row.monthlyIncome,
+          row.monthlyExpense,
+        ]
+      ),
+      0
+    );
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow="FİNANS YÖNETİMİ"
-          title="Kasa ve Banka Kayıt Bakiyesi"
-          description="Uygulamaya kaydedilen gelir ve gider hareketlerine göre kasa ile manuel banka bakiyelerini takip et."
+          title="Kasa ve Banka"
+          description="Uygulamaya kaydedilen geçerli gelir ve gider hareketlerine göre kasa ile manuel banka bakiyelerini takip et."
           actions={
-            <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[minmax(260px,1fr)_minmax(210px,0.75fr)] sm:items-stretch">
-              <form
-                method="get"
-                className="flex min-w-[260px] flex-col justify-between rounded-2xl border border-[#264253]/10 bg-[#edf4f7] p-4"
+            <>
+              <Link
+                href={`/finans-raporlari?month=${selectedMonth}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                <label
-                  htmlFor="month"
-                  className="block text-xs font-black tracking-widest text-[#264253]"
-                >
-                  DÖNEM HAREKETLERİ
-                </label>
+                Finans Raporu
+              </Link>
 
-                <div className="mt-3 flex gap-2">
-                  <input
-                    id="month"
-                    name="month"
-                    type="month"
-                    defaultValue={selectedMonth}
-                    className="h-11 min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
-                  />
+              <Link
+                href="/odemeler"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+              >
+                Ödemeler
+              </Link>
 
-                  <button
-                    type="submit"
-                    className="h-11 shrink-0 rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1b3140]"
-                  >
-                    Göster
-                  </button>
-                </div>
-              </form>
-
-              <div className="flex min-w-[210px] flex-col justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <Link
-                  href={`/finans-raporlari?month=${selectedMonth}`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-4 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-50"
-                >
-                  Finans Raporu
-                </Link>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href="/odemeler"
-                    className="inline-flex h-10 items-center justify-center rounded-xl bg-emerald-600 px-3 text-center text-xs font-bold text-white transition hover:bg-emerald-700"
-                  >
-                    Ödemeler
-                  </Link>
-
-                  <Link
-                    href={`/giderler?month=${selectedMonth}`}
-                    className="inline-flex h-10 items-center justify-center rounded-xl bg-red-600 px-3 text-center text-xs font-bold text-white transition hover:bg-red-700"
-                  >
-                    Giderler
-                  </Link>
-                </div>
-              </div>
-            </div>
+              <Link
+                href={`/giderler?month=${selectedMonth}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+              >
+                Giderler
+              </Link>
+            </>
           }
         />
 
-        {success === "opening-balance-saved" && (
+        {success ===
+          "opening-balance-saved" && (
           <div
             role="status"
             className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800"
           >
-            <p className="font-bold">Başlangıç bakiyesi kaydedildi.</p>
-            <p className="mt-1 text-sm">
-              Seçilen tarihten sonraki geçerli gelir ve giderler
-              hesaplamaya otomatik olarak dâhil edilir.
+            <p className="font-bold">
+              Başlangıç bakiyesi
+              kaydedildi.
+            </p>
+
+            <p className="mt-1 text-sm leading-6">
+              Seçilen tarihten sonraki
+              geçerli gelir ve giderler
+              hesaplamaya otomatik olarak
+              dâhil edilir.
             </p>
           </div>
         )}
@@ -530,8 +826,13 @@ export default async function CashBankPage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">İşlem tamamlanamadı.</p>
-            <p className="mt-1 text-sm">{formError}</p>
+            <p className="font-bold">
+              İşlem tamamlanamadı.
+            </p>
+
+            <p className="mt-1 break-words text-sm leading-6">
+              {formError}
+            </p>
           </div>
         )}
 
@@ -540,162 +841,337 @@ export default async function CashBankPage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">Kasa ve banka verileri alınamadı.</p>
-            <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+            <p className="font-bold">
+              Kasa ve banka verileri
+              alınamadı.
+            </p>
+
+            <p className="mt-1 text-sm leading-6">
+              VS Code terminalindeki hata
+              mesajını kontrol et.
             </p>
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {summaryCards.map((card) => (
-            <StatCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              description={card.description}
-              tone={card.tone}
-            />
-          ))}
+        {(missingOpeningBalanceCount >
+          0 ||
+          negativeBalanceCount > 0) && (
+          <div className="mb-6 grid gap-3 md:grid-cols-2">
+            {missingOpeningBalanceCount >
+              0 && (
+              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+                <p className="font-bold">
+                  Başlangıç bakiyesi eksik
+                </p>
+
+                <p className="mt-1 text-sm leading-6">
+                  {
+                    missingOpeningBalanceCount
+                  }{" "}
+                  hesap için başlangıç
+                  bakiyesi henüz
+                  tanımlanmadı.
+                </p>
+              </div>
+            )}
+
+            {negativeBalanceCount >
+              0 && (
+              <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">
+                <p className="font-bold">
+                  Negatif bakiye uyarısı
+                </p>
+
+                <p className="mt-1 text-sm leading-6">
+                  {
+                    negativeBalanceCount
+                  }{" "}
+                  hesabın kayıtlı bakiyesi
+                  negatif görünüyor.
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {summaryCards.map(
+            (card) => (
+              <StatCard
+                key={card.title}
+                title={card.title}
+                value={card.value}
+                description={
+                  card.description
+                }
+                tone={card.tone}
+              />
+            )
+          )}
         </section>
 
         <SectionCard
-          className="mb-8"
-          eyebrow="DÖNEM HAREKETLERİ"
-          title={`${formatMonth(selectedMonth)} Hesap Dağılımı`}
-          description="Seçilen dönemde kasa ve banka üzerinden gerçekleşen gelir, gider ve net hareketleri karşılaştır."
+          className="mb-6"
+          eyebrow="DÖNEM SEÇİMİ"
+          title="Aylık hareket görünümü"
+          description="Seçilen ay yalnızca dönem gelir, gider ve net hareket özetlerini değiştirir. Güncel bakiye başlangıç tarihinden bugüne hesaplanır."
           actions={
-            <div className="flex flex-wrap gap-2">
+            <StatusPill tone="info">
+              {formatMonth(
+                selectedMonth
+              )}
+            </StatusPill>
+          }
+        >
+          <form
+            method="get"
+            className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end"
+          >
+            <div className="min-w-0 flex-1">
+              <label
+                htmlFor="month"
+                className="mb-2 block text-sm font-black text-slate-700"
+              >
+                Hareket dönemi
+              </label>
+
+              <input
+                id="month"
+                name="month"
+                type="month"
+                defaultValue={
+                  selectedMonth
+                }
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+            >
+              Dönemi Göster
+            </button>
+          </form>
+        </SectionCard>
+
+        <SectionCard
+          className="mb-6"
+          eyebrow="DÖNEM HAREKETLERİ"
+          title={`${formatMonth(
+            selectedMonth
+          )} Hesap Dağılımı`}
+          description="Kasa ve banka hesaplarının seçilen dönemdeki gelir, gider ve net hareketlerini karşılaştır."
+          actions={
+            <>
               <StatusPill tone="success">
-                Gelir: {formatEuro(monthlyIncomeTotal)}
+                Gelir:{" "}
+                {formatEuro(
+                  monthlyIncomeTotal
+                )}
               </StatusPill>
 
               <StatusPill tone="danger">
-                Gider: {formatEuro(monthlyExpenseTotal)}
+                Gider:{" "}
+                {formatEuro(
+                  monthlyExpenseTotal
+                )}
               </StatusPill>
 
               <StatusPill
-                tone={monthlyNetTotal >= 0 ? "violet" : "warning"}
+                tone={
+                  monthlyNetTotal >= 0
+                    ? "violet"
+                    : "warning"
+                }
               >
-                Net: {formatEuro(monthlyNetTotal)}
+                Net:{" "}
+                {formatEuro(
+                  monthlyNetTotal
+                )}
               </StatusPill>
-            </div>
+            </>
           }
         >
-          {accountRows.length > 0 ? (
-            <div className="grid gap-5 lg:grid-cols-2">
-              {accountRows.map((row) => {
-                const accent = accountAccentClasses(row.account.code);
+          {accountRows.length >
+          0 ? (
+            <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+              {accountRows.map(
+                (row) => {
+                  const accent =
+                    accountAccentClasses(
+                      row.account.code
+                    );
 
-                const incomeWidth = percentageOfTotal(
-                  row.monthlyIncome,
-                  maximumMonthlyMovement
-                );
+                  const incomeWidth =
+                    percentageOfTotal(
+                      row.monthlyIncome,
+                      maximumMonthlyMovement
+                    );
 
-                const expenseWidth = percentageOfTotal(
-                  row.monthlyExpense,
-                  maximumMonthlyMovement
-                );
+                  const expenseWidth =
+                    percentageOfTotal(
+                      row.monthlyExpense,
+                      maximumMonthlyMovement
+                    );
 
-                return (
-                  <article
-                    key={row.account.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <p
-                          className={`text-xs font-black tracking-[0.16em] ${accent.eyebrow}`}
+                  return (
+                    <article
+                      key={
+                        row.account.id
+                      }
+                      className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+                    >
+                      <div className="flex min-w-0 items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className={`break-words text-xs font-black tracking-[0.14em] ${accent.eyebrow}`}
+                          >
+                            {accountMovementLabel(
+                              row.account
+                                .code
+                            ).toUpperCase()}
+                          </p>
+
+                          <h3 className="mt-2 break-words text-xl font-black text-slate-950">
+                            {
+                              row.account
+                                .name
+                            }
+                          </h3>
+                        </div>
+
+                        <StatusPill
+                          tone={
+                            row.monthlyNet >=
+                            0
+                              ? accountTone(
+                                  row
+                                    .account
+                                    .code
+                                )
+                              : "warning"
+                          }
+                          className="shrink-0"
                         >
-                          {accountMovementLabel(row.account.code).toUpperCase()}
-                        </p>
-
-                        <h3 className="mt-2 text-xl font-black text-slate-950">
-                          {row.account.name}
-                        </h3>
+                          Net{" "}
+                          {formatEuro(
+                            row.monthlyNet
+                          )}
+                        </StatusPill>
                       </div>
 
-                      <StatusPill
-                        tone={
-                          row.monthlyNet >= 0
-                            ? accountTone(row.account.code)
-                            : "warning"
-                        }
-                      >
-                        Net {formatEuro(row.monthlyNet)}
-                      </StatusPill>
-                    </div>
+                      <div className="mt-5 space-y-4">
+                        <div>
+                          <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
+                            <span className="font-semibold text-slate-600">
+                              Gelir
+                            </span>
 
-                    <div className="mt-5 space-y-5">
-                      <div>
-                        <div className="flex items-center justify-between gap-4 text-sm">
-                          <span className="font-semibold text-slate-600">
-                            Gelir
-                          </span>
-                          <span className="font-black text-emerald-700">
-                            + {formatEuro(row.monthlyIncome)}
-                          </span>
-                        </div>
+                            <span className="break-words text-right font-black tabular-nums text-emerald-700">
+                              +{" "}
+                              {formatEuro(
+                                row.monthlyIncome
+                              )}
+                            </span>
+                          </div>
 
-                        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
                           <div
-                            className="h-full rounded-full bg-emerald-500"
-                            style={{ width: `${incomeWidth}%` }}
-                          />
+                            className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
+                            role="progressbar"
+                            aria-label={`${row.account.name} dönem geliri`}
+                            aria-valuemin={0}
+                            aria-valuemax={
+                              maximumMonthlyMovement
+                            }
+                            aria-valuenow={
+                              row.monthlyIncome
+                            }
+                          >
+                            <div
+                              className={`h-full rounded-full ${accent.bar}`}
+                              style={{
+                                width: `${incomeWidth}%`,
+                              }}
+                            />
+                          </div>
                         </div>
-                      </div>
 
-                      <div>
-                        <div className="flex items-center justify-between gap-4 text-sm">
-                          <span className="font-semibold text-slate-600">
-                            Gider
-                          </span>
-                          <span className="font-black text-red-700">
-                            − {formatEuro(row.monthlyExpense)}
-                          </span>
-                        </div>
+                        <div>
+                          <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
+                            <span className="font-semibold text-slate-600">
+                              Gider
+                            </span>
 
-                        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100">
+                            <span className="break-words text-right font-black tabular-nums text-red-700">
+                              −{" "}
+                              {formatEuro(
+                                row.monthlyExpense
+                              )}
+                            </span>
+                          </div>
+
                           <div
-                            className="h-full rounded-full bg-red-500"
-                            style={{ width: `${expenseWidth}%` }}
-                          />
+                            className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
+                            role="progressbar"
+                            aria-label={`${row.account.name} dönem gideri`}
+                            aria-valuemin={0}
+                            aria-valuemax={
+                              maximumMonthlyMovement
+                            }
+                            aria-valuenow={
+                              row.monthlyExpense
+                            }
+                          >
+                            <div
+                              className="h-full rounded-full bg-red-500"
+                              style={{
+                                width: `${expenseWidth}%`,
+                              }}
+                            />
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    <div className="mt-5 flex items-end justify-between gap-4 rounded-xl bg-slate-50 p-4">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                          Güncel kayıtlı bakiye
-                        </p>
+                      <div className="mt-5 flex min-w-0 flex-col gap-3 rounded-xl bg-slate-50 p-4 sm:flex-row sm:items-end sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                            Güncel kayıtlı
+                            bakiye
+                          </p>
 
-                        <p
-                          className={`mt-2 text-2xl font-black ${
-                            row.currentBalance >= 0
-                              ? "text-slate-950"
-                              : "text-red-700"
-                          }`}
+                          <p
+                            className={`mt-2 break-words text-2xl font-black tabular-nums ${
+                              row.currentBalance >=
+                              0
+                                ? "text-slate-950"
+                                : "text-red-700"
+                            }`}
+                          >
+                            {formatEuro(
+                              row.currentBalance
+                            )}
+                          </p>
+                        </div>
+
+                        <StatusPill
+                          tone={
+                            row.currentBalance >=
+                            0
+                              ? "success"
+                              : "danger"
+                          }
                         >
-                          {formatEuro(row.currentBalance)}
-                        </p>
+                          {row.currentBalance >=
+                          0
+                            ? "Pozitif bakiye"
+                            : "Negatif bakiye"}
+                        </StatusPill>
                       </div>
-
-                      <StatusPill
-                        tone={
-                          row.currentBalance >= 0
-                            ? "success"
-                            : "danger"
-                        }
-                      >
-                        {row.currentBalance >= 0
-                          ? "Pozitif bakiye"
-                          : "Negatif bakiye"}
-                      </StatusPill>
-                    </div>
-                  </article>
-                );
-              })}
+                    </article>
+                  );
+                }
+              )}
             </div>
           ) : (
             <EmptyState
@@ -710,338 +1186,430 @@ export default async function CashBankPage({
           title="Kasa ve Banka Hesapları"
           description="Başlangıç bakiyesi seçilen tarihin gün sonu bakiyesi kabul edilir. Sistem yalnızca bu tarihten sonraki geçerli hareketleri bakiyeye ekler."
           actions={
-            <div className="flex flex-wrap gap-2">
+            <>
               <StatusPill
                 tone={
-                  configuredAccountCount === accountRows.length &&
+                  configuredAccountCount ===
+                    accountRows.length &&
                   accountRows.length > 0
                     ? "success"
                     : "warning"
                 }
               >
-                Başlangıç bakiyesi: {configuredAccountCount}/{accountRows.length}
+                Başlangıç bakiyesi:{" "}
+                {
+                  configuredAccountCount
+                }
+                /{accountRows.length}
               </StatusPill>
 
-              {negativeBalanceCount > 0 && (
+              {negativeBalanceCount >
+                0 && (
                 <StatusPill tone="danger">
-                  Negatif hesap: {negativeBalanceCount}
+                  Negatif hesap:{" "}
+                  {
+                    negativeBalanceCount
+                  }
                 </StatusPill>
               )}
-            </div>
+            </>
           }
         >
-          {accountRows.length > 0 ? (
-            <div className="grid gap-6 xl:grid-cols-2">
-              {accountRows.map((row) => {
-                const accent = accountAccentClasses(row.account.code);
+          {accountRows.length >
+          0 ? (
+            <div className="grid min-w-0 gap-5 xl:grid-cols-2">
+              {accountRows.map(
+                (row) => {
+                  const accent =
+                    accountAccentClasses(
+                      row.account.code
+                    );
 
-                return (
-                  <article
-                    key={row.account.id}
-                    className="overflow-hidden rounded-3xl border border-slate-200 bg-white"
-                  >
-                    <div className={`border-b p-6 ${accent.soft}`}>
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p
-                            className={`text-xs font-black tracking-[0.16em] ${accent.eyebrow}`}
-                          >
-                            {accountMovementLabel(
-                              row.account.code
-                            ).toUpperCase()}
-                          </p>
-
-                          <h3 className="mt-2 text-2xl font-black text-slate-950">
-                            {row.account.name}
-                          </h3>
-
-                          {row.account.description && (
-                            <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">
-                              {row.account.description}
-                            </p>
-                          )}
-                        </div>
-
-                        <span
-                          className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-black ${accent.icon}`}
-                        >
-                          €
-                        </span>
-                      </div>
-
-                      <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
-                        <div>
-                          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                            Güncel kayıtlı bakiye
-                          </p>
-
-                          <p
-                            className={`mt-2 text-3xl font-black ${
-                              row.currentBalance >= 0
-                                ? "text-slate-950"
-                                : "text-red-700"
-                            }`}
-                          >
-                            {formatEuro(row.currentBalance)}
-                          </p>
-                        </div>
-
-                        <StatusPill
-                          tone={
-                            row.openingBalance
-                              ? "success"
-                              : "warning"
-                          }
-                        >
-                          {row.openingBalance
-                            ? `Başlangıç: ${formatDate(
-                                row.openingBalance.balance_date
-                              )}`
-                            : "Başlangıç tanımsız"}
-                        </StatusPill>
-                      </div>
-                    </div>
-
-                    <div className="p-6">
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-2xl bg-slate-50 p-4">
-                          <p className="text-xs font-black tracking-wider text-slate-500">
-                            BAŞLANGIÇ BAKİYESİ
-                          </p>
-
-                          <p className="mt-2 text-xl font-black text-slate-900">
-                            {formatEuro(row.openingAmount)}
-                          </p>
-
-                          <p className="mt-2 text-xs text-slate-500">
-                            {formatDate(
-                              row.openingBalance?.balance_date ?? null
-                            )}
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl bg-[#edf4f7] p-4">
-                          <p className="text-xs font-black tracking-wider text-[#264253]">
-                            TOPLAM NET HAREKET
-                          </p>
-
-                          <p
-                            className={`mt-2 text-xl font-black ${
-                              row.totalIncome - row.totalExpense >= 0
-                                ? "text-[#264253]"
-                                : "text-red-700"
-                            }`}
-                          >
-                            {formatEuro(
-                              row.totalIncome - row.totalExpense
-                            )}
-                          </p>
-
-                          <p className="mt-2 text-xs text-[#264253]">
-                            Başlangıç tarihinden bugüne
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl bg-emerald-50 p-4">
-                          <p className="text-xs font-black tracking-wider text-emerald-700">
-                            SONRAKİ GELİRLER
-                          </p>
-
-                          <p className="mt-2 text-xl font-black text-emerald-800">
-                            + {formatEuro(row.totalIncome)}
-                          </p>
-
-                          <p className="mt-2 text-xs text-emerald-800">
-                            Başlangıç tarihinden sonraki girişler
-                          </p>
-                        </div>
-
-                        <div className="rounded-2xl bg-red-50 p-4">
-                          <p className="text-xs font-black tracking-wider text-red-700">
-                            SONRAKİ GİDERLER
-                          </p>
-
-                          <p className="mt-2 text-xl font-black text-red-800">
-                            − {formatEuro(row.totalExpense)}
-                          </p>
-
-                          <p className="mt-2 text-xs text-red-800">
-                            Başlangıç tarihinden sonraki çıkışlar
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-4">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <p className="text-xs font-black tracking-[0.14em] text-violet-700">
-                            {formatMonth(selectedMonth).toUpperCase()} DÖNEMİ
-                          </p>
-
-                          <StatusPill
-                            tone={
-                              row.monthlyNet >= 0
-                                ? "violet"
-                                : "warning"
-                            }
-                          >
-                            Net {formatEuro(row.monthlyNet)}
-                          </StatusPill>
-                        </div>
-
-                        <div className="mt-4 grid gap-4 sm:grid-cols-3">
-                          <div>
-                            <p className="text-xs font-semibold text-slate-500">
-                              Gelir
-                            </p>
-                            <p className="mt-1 text-lg font-black text-emerald-700">
-                              + {formatEuro(row.monthlyIncome)}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-xs font-semibold text-slate-500">
-                              Gider
-                            </p>
-                            <p className="mt-1 text-lg font-black text-red-700">
-                              − {formatEuro(row.monthlyExpense)}
-                            </p>
-                          </div>
-
-                          <div>
-                            <p className="text-xs font-semibold text-slate-500">
-                              Net hareket
-                            </p>
+                  return (
+                    <article
+                      key={
+                        row.account.id
+                      }
+                      className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                    >
+                      <div
+                        className={`border-b p-4 sm:p-5 ${accent.soft}`}
+                      >
+                        <div className="flex min-w-0 items-start justify-between gap-3">
+                          <div className="min-w-0 flex-1">
                             <p
-                              className={`mt-1 text-lg font-black ${
-                                row.monthlyNet >= 0
-                                  ? "text-violet-700"
-                                  : "text-amber-700"
-                              }`}
+                              className={`break-words text-xs font-black tracking-[0.14em] ${accent.eyebrow}`}
                             >
-                              {formatEuro(row.monthlyNet)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-
-                      {row.openingBalance?.note && (
-                        <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
-                          <p className="text-xs font-black tracking-wider text-amber-700">
-                            BAŞLANGIÇ NOTU
-                          </p>
-
-                          <p className="mt-2 text-sm leading-6 text-amber-900">
-                            {row.openingBalance.note}
-                          </p>
-                        </div>
-                      )}
-
-                      <details className="group mt-6 overflow-hidden rounded-2xl border border-slate-200">
-                        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 bg-slate-50 px-5 py-4">
-                          <div>
-                            <p className="font-black text-slate-900">
-                              {row.openingBalance
-                                ? "Başlangıç bakiyesini güncelle"
-                                : "Başlangıç bakiyesi tanımla"}
+                              {accountMovementLabel(
+                                row
+                                  .account
+                                  .code
+                              ).toUpperCase()}
                             </p>
 
-                            <p className="mt-1 text-xs text-slate-500">
-                              Kayıtlı bakiyenin temel tarih ve tutarını yönet.
-                            </p>
+                            <h3 className="mt-2 break-words text-xl font-black text-slate-950 sm:text-2xl">
+                              {
+                                row.account
+                                  .name
+                              }
+                            </h3>
+
+                            {row.account
+                              .description && (
+                              <p className="mt-2 break-words text-sm leading-6 text-slate-600">
+                                {
+                                  row
+                                    .account
+                                    .description
+                                }
+                              </p>
+                            )}
                           </div>
 
                           <span
                             aria-hidden="true"
-                            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-lg font-black text-slate-600 transition group-open:rotate-45"
+                            className={`grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-black ${accent.icon}`}
                           >
-                            +
+                            €
                           </span>
-                        </summary>
+                        </div>
 
-                        <form
-                          action={saveOpeningBalance}
-                          className="space-y-5 border-t border-slate-200 p-5"
-                        >
-                          <input
-                            type="hidden"
-                            name="accountId"
-                            value={row.account.id}
-                          />
+                        <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                              Güncel kayıtlı
+                              bakiye
+                            </p>
 
-                          <div>
-                            <label
-                              htmlFor={`balanceDate-${row.account.id}`}
-                              className="mb-2 block text-sm font-bold"
+                            <p
+                              className={`mt-2 break-words text-3xl font-black tabular-nums ${
+                                row.currentBalance >=
+                                0
+                                  ? "text-slate-950"
+                                  : "text-red-700"
+                              }`}
                             >
-                              Bakiye Tarihi *
-                            </label>
-
-                            <input
-                              id={`balanceDate-${row.account.id}`}
-                              name="balanceDate"
-                              type="date"
-                              required
-                              defaultValue={
-                                row.openingBalance?.balance_date ?? today
-                              }
-                              className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
-                            />
-
-                            <p className="mt-2 text-xs leading-5 text-slate-500">
-                              Bu tarih ve öncesindeki hareketlerin başlangıç
-                              bakiyesine dâhil olduğu kabul edilir.
+                              {formatEuro(
+                                row.currentBalance
+                              )}
                             </p>
                           </div>
 
-                          <div>
-                            <label
-                              htmlFor={`amount-${row.account.id}`}
-                              className="mb-2 block text-sm font-bold"
-                            >
-                              Başlangıç Bakiyesi (€) *
-                            </label>
-
-                            <input
-                              id={`amount-${row.account.id}`}
-                              name="amount"
-                              type="number"
-                              step="0.01"
-                              required
-                              defaultValue={String(row.openingAmount)}
-                              className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
-                            />
-                          </div>
-
-                          <div>
-                            <label
-                              htmlFor={`note-${row.account.id}`}
-                              className="mb-2 block text-sm font-bold"
-                            >
-                              Not
-                            </label>
-
-                            <textarea
-                              id={`note-${row.account.id}`}
-                              name="note"
-                              rows={3}
-                              defaultValue={row.openingBalance?.note ?? ""}
-                              placeholder="Örn. Banka ekstresi kapanış bakiyesi."
-                              className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
-                            />
-                          </div>
-
-                          <button
-                            type="submit"
-                            className={`w-full rounded-xl px-5 py-3 font-bold text-white transition ${accent.button}`}
+                          <StatusPill
+                            tone={
+                              row.openingBalance
+                                ? "success"
+                                : "warning"
+                            }
                           >
-                            Başlangıç Bakiyesini Kaydet
-                          </button>
-                        </form>
-                      </details>
-                    </div>
-                  </article>
-                );
-              })}
+                            {row.openingBalance
+                              ? `Başlangıç: ${formatDate(
+                                  row
+                                    .openingBalance
+                                    .balance_date
+                                )}`
+                              : "Başlangıç tanımsız"}
+                          </StatusPill>
+                        </div>
+                      </div>
+
+                      <div className="p-4 sm:p-5">
+                        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+                          <div className="min-w-0 rounded-xl bg-slate-50 p-4">
+                            <p className="text-xs font-black tracking-wider text-slate-500">
+                              BAŞLANGIÇ
+                              BAKİYESİ
+                            </p>
+
+                            <p className="mt-2 break-words text-xl font-black tabular-nums text-slate-900">
+                              {formatEuro(
+                                row.openingAmount
+                              )}
+                            </p>
+
+                            <p className="mt-2 text-xs text-slate-500">
+                              {formatDate(
+                                row
+                                  .openingBalance
+                                  ?.balance_date ??
+                                  null
+                              )}
+                            </p>
+                          </div>
+
+                          <div className="min-w-0 rounded-xl bg-[#edf4f7] p-4">
+                            <p className="text-xs font-black tracking-wider text-[#264253]">
+                              TOPLAM NET
+                              HAREKET
+                            </p>
+
+                            <p
+                              className={`mt-2 break-words text-xl font-black tabular-nums ${
+                                row.totalIncome -
+                                  row.totalExpense >=
+                                0
+                                  ? "text-[#264253]"
+                                  : "text-red-700"
+                              }`}
+                            >
+                              {formatEuro(
+                                row.totalIncome -
+                                  row.totalExpense
+                              )}
+                            </p>
+
+                            <p className="mt-2 text-xs text-[#264253]">
+                              Başlangıç tarihinden
+                              bugüne
+                            </p>
+                          </div>
+
+                          <div className="min-w-0 rounded-xl bg-emerald-50 p-4">
+                            <p className="text-xs font-black tracking-wider text-emerald-700">
+                              SONRAKİ GELİRLER
+                            </p>
+
+                            <p className="mt-2 break-words text-xl font-black tabular-nums text-emerald-800">
+                              +{" "}
+                              {formatEuro(
+                                row.totalIncome
+                              )}
+                            </p>
+                          </div>
+
+                          <div className="min-w-0 rounded-xl bg-red-50 p-4">
+                            <p className="text-xs font-black tracking-wider text-red-700">
+                              SONRAKİ GİDERLER
+                            </p>
+
+                            <p className="mt-2 break-words text-xl font-black tabular-nums text-red-800">
+                              −{" "}
+                              {formatEuro(
+                                row.totalExpense
+                              )}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 min-w-0 rounded-xl border border-slate-200 bg-white p-4">
+                          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <p className="break-words text-xs font-black tracking-[0.14em] text-violet-700">
+                              {formatMonth(
+                                selectedMonth
+                              ).toUpperCase()}{" "}
+                              DÖNEMİ
+                            </p>
+
+                            <StatusPill
+                              tone={
+                                row.monthlyNet >=
+                                0
+                                  ? "violet"
+                                  : "warning"
+                              }
+                            >
+                              Net{" "}
+                              {formatEuro(
+                                row.monthlyNet
+                              )}
+                            </StatusPill>
+                          </div>
+
+                          <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-500">
+                                Gelir
+                              </p>
+
+                              <p className="mt-1 break-words text-lg font-black tabular-nums text-emerald-700">
+                                +{" "}
+                                {formatEuro(
+                                  row.monthlyIncome
+                                )}
+                              </p>
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-500">
+                                Gider
+                              </p>
+
+                              <p className="mt-1 break-words text-lg font-black tabular-nums text-red-700">
+                                −{" "}
+                                {formatEuro(
+                                  row.monthlyExpense
+                                )}
+                              </p>
+                            </div>
+
+                            <div className="min-w-0">
+                              <p className="text-xs font-semibold text-slate-500">
+                                Net hareket
+                              </p>
+
+                              <p
+                                className={`mt-1 break-words text-lg font-black tabular-nums ${
+                                  row.monthlyNet >=
+                                  0
+                                    ? "text-violet-700"
+                                    : "text-amber-700"
+                                }`}
+                              >
+                                {formatEuro(
+                                  row.monthlyNet
+                                )}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+
+                        {row.openingBalance
+                          ?.note && (
+                          <div className="mt-4 min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                            <p className="text-xs font-black tracking-wider text-amber-700">
+                              BAŞLANGIÇ NOTU
+                            </p>
+
+                            <p className="mt-2 break-words text-sm leading-6 text-amber-900">
+                              {
+                                row
+                                  .openingBalance
+                                  .note
+                              }
+                            </p>
+                          </div>
+                        )}
+
+                        <details className="group mt-5 min-w-0 overflow-hidden rounded-xl border border-slate-200">
+                          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 bg-slate-50 px-4 py-4">
+                            <div className="min-w-0">
+                              <p className="break-words font-black text-slate-900">
+                                {row.openingBalance
+                                  ? "Başlangıç bakiyesini güncelle"
+                                  : "Başlangıç bakiyesi tanımla"}
+                              </p>
+
+                              <p className="mt-1 break-words text-xs leading-5 text-slate-500">
+                                Kayıtlı bakiyenin
+                                temel tarih ve
+                                tutarını yönet.
+                              </p>
+                            </div>
+
+                            <span
+                              aria-hidden="true"
+                              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white text-lg font-black text-slate-600 transition group-open:rotate-45 motion-reduce:transition-none"
+                            >
+                              +
+                            </span>
+                          </summary>
+
+                          <form
+                            action={
+                              saveOpeningBalance
+                            }
+                            className="space-y-5 border-t border-slate-200 p-4 sm:p-5"
+                          >
+                            <input
+                              type="hidden"
+                              name="accountId"
+                              value={
+                                row.account
+                                  .id
+                              }
+                            />
+
+                            <div>
+                              <label
+                                htmlFor={`balanceDate-${row.account.id}`}
+                                className="mb-2 block text-sm font-bold"
+                              >
+                                Bakiye Tarihi *
+                              </label>
+
+                              <input
+                                id={`balanceDate-${row.account.id}`}
+                                name="balanceDate"
+                                type="date"
+                                required
+                                defaultValue={
+                                  row
+                                    .openingBalance
+                                    ?.balance_date ??
+                                  today
+                                }
+                                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                              />
+
+                              <p className="mt-2 text-xs leading-5 text-slate-500">
+                                Bu tarih ve
+                                öncesindeki
+                                hareketlerin
+                                başlangıç bakiyesine
+                                dâhil olduğu kabul
+                                edilir.
+                              </p>
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor={`amount-${row.account.id}`}
+                                className="mb-2 block text-sm font-bold"
+                              >
+                                Başlangıç Bakiyesi
+                                (€) *
+                              </label>
+
+                              <input
+                                id={`amount-${row.account.id}`}
+                                name="amount"
+                                type="number"
+                                step="0.01"
+                                required
+                                defaultValue={String(
+                                  row.openingAmount
+                                )}
+                                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                              />
+                            </div>
+
+                            <div>
+                              <label
+                                htmlFor={`note-${row.account.id}`}
+                                className="mb-2 block text-sm font-bold"
+                              >
+                                Not
+                              </label>
+
+                              <textarea
+                                id={`note-${row.account.id}`}
+                                name="note"
+                                rows={3}
+                                defaultValue={
+                                  row
+                                    .openingBalance
+                                    ?.note ??
+                                  ""
+                                }
+                                placeholder="Örn. Banka ekstresi kapanış bakiyesi."
+                                className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                              />
+                            </div>
+
+                            <button
+                              type="submit"
+                              className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-5 py-3 font-bold text-white transition ${accent.button}`}
+                            >
+                              Başlangıç
+                              Bakiyesini Kaydet
+                            </button>
+                          </form>
+                        </details>
+                      </div>
+                    </article>
+                  );
+                }
+              )}
             </div>
           ) : (
             <EmptyState
@@ -1051,13 +1619,15 @@ export default async function CashBankPage({
           )}
         </SectionCard>
 
-        <details className="group mt-8 rounded-2xl border border-blue-100 bg-blue-50">
+        <details className="group mt-6 overflow-hidden rounded-2xl border border-blue-100 bg-blue-50">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-blue-900">
-            <span>Bakiye hesaplama yöntemi</span>
+            <span className="break-words">
+              Bakiye hesaplama yöntemi
+            </span>
 
             <span
               aria-hidden="true"
-              className="grid h-8 w-8 place-items-center rounded-full bg-white text-lg text-blue-700 transition group-open:rotate-45"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-lg text-blue-700 transition group-open:rotate-45 motion-reduce:transition-none"
             >
               +
             </span>
@@ -1065,15 +1635,21 @@ export default async function CashBankPage({
 
           <div className="border-t border-blue-100 px-5 py-4 text-sm leading-6 text-blue-800">
             <p>
-              Güncel kayıtlı bakiye; başlangıç bakiyesi üzerine başlangıç
-              tarihinden sonraki geçerli gelirlerin eklenmesi ve geçerli
-              giderlerin çıkarılmasıyla hesaplanır.
+              Güncel kayıtlı bakiye;
+              başlangıç bakiyesi üzerine
+              başlangıç tarihinden sonraki
+              geçerli gelirlerin eklenmesi
+              ve geçerli giderlerin
+              çıkarılmasıyla hesaplanır.
             </p>
 
             <p className="mt-2">
-              Seçilen dönem yalnızca aylık hareket özetini değiştirir. Güncel
-              bakiye her zaman başlangıç tarihinden bugüne kadar kaydedilmiş
-              hareketleri temel alır.
+              Seçilen dönem yalnızca aylık
+              hareket özetini değiştirir.
+              Güncel bakiye her zaman
+              başlangıç tarihinden bugüne
+              kadar kaydedilmiş hareketleri
+              temel alır.
             </p>
           </div>
         </details>

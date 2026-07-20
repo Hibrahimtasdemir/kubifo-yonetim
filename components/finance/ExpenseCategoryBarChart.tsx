@@ -21,115 +21,230 @@ type ExpenseCategoryBarChartProps = {
   monthLabel: string;
 };
 
-function formatEuro(amount: number) {
-  return new Intl.NumberFormat("de-DE", {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
+const MAXIMUM_VISIBLE_CATEGORY_COUNT = 7;
+const MAXIMUM_AXIS_LABEL_LENGTH = 18;
+
+function toSafeNumber(value: number) {
+  return Number.isFinite(value)
+    ? value
+    : 0;
 }
 
-function formatCompactEuro(amount: number) {
-  const absoluteAmount = Math.abs(amount);
+function formatEuro(amount: number) {
+  return new Intl.NumberFormat(
+    "de-DE",
+    {
+      style: "currency",
+      currency: "EUR",
+    }
+  ).format(toSafeNumber(amount));
+}
 
-  if (absoluteAmount >= 1000) {
-    return `${new Intl.NumberFormat("de-DE", {
-      maximumFractionDigits: 1,
-    }).format(amount / 1000)} Tsd. €`;
+function formatCompactEuro(
+  amount: number
+) {
+  const normalizedAmount =
+    toSafeNumber(amount);
+
+  const absoluteAmount =
+    Math.abs(normalizedAmount);
+
+  if (absoluteAmount >= 1_000_000) {
+    return `${new Intl.NumberFormat(
+      "de-DE",
+      {
+        maximumFractionDigits: 1,
+      }
+    ).format(
+      normalizedAmount / 1_000_000
+    )} Mio. €`;
   }
 
-  return `${new Intl.NumberFormat("de-DE", {
-    maximumFractionDigits: 0,
-  }).format(amount)} €`;
+  if (absoluteAmount >= 1000) {
+    return `${new Intl.NumberFormat(
+      "de-DE",
+      {
+        maximumFractionDigits: 1,
+      }
+    ).format(
+      normalizedAmount / 1000
+    )} Tsd. €`;
+  }
+
+  return `${new Intl.NumberFormat(
+    "de-DE",
+    {
+      maximumFractionDigits: 0,
+    }
+  ).format(normalizedAmount)} €`;
+}
+
+function truncateCategoryLabel(
+  value: string
+) {
+  const normalizedValue =
+    value.trim();
+
+  if (
+    normalizedValue.length <=
+    MAXIMUM_AXIS_LABEL_LENGTH
+  ) {
+    return normalizedValue;
+  }
+
+  return `${normalizedValue.slice(
+    0,
+    MAXIMUM_AXIS_LABEL_LENGTH - 1
+  )}…`;
 }
 
 export default function ExpenseCategoryBarChart({
   rows,
   monthLabel,
 }: ExpenseCategoryBarChartProps) {
-  const maximumVisibleCategoryCount = 7;
-  const visibleRows = rows.slice(
-    0,
-    maximumVisibleCategoryCount
-  );
+  const normalizedRows = rows
+    .map((row) => ({
+      ...row,
+      totalAmount: toSafeNumber(
+        row.totalAmount
+      ),
+      count: Number.isFinite(
+        row.count
+      )
+        ? row.count
+        : 0,
+    }))
+    .filter(
+      (row) =>
+        row.totalAmount >= 0
+    );
 
-  const remainingRows = rows.slice(
-    maximumVisibleCategoryCount
-  );
+  const visibleRows =
+    normalizedRows.slice(
+      0,
+      MAXIMUM_VISIBLE_CATEGORY_COUNT
+    );
 
-  const remainingTotalAmount = remainingRows.reduce(
-    (total, row) => total + row.totalAmount,
-    0
-  );
+  const remainingRows =
+    normalizedRows.slice(
+      MAXIMUM_VISIBLE_CATEGORY_COUNT
+    );
 
-  const remainingCount = remainingRows.reduce(
-    (total, row) => total + row.count,
-    0
-  );
+  const remainingTotalAmount =
+    remainingRows.reduce(
+      (total, row) =>
+        total + row.totalAmount,
+      0
+    );
+
+  const remainingCount =
+    remainingRows.reduce(
+      (total, row) =>
+        total + row.count,
+      0
+    );
 
   const chartData =
     remainingRows.length > 0
       ? [
           ...visibleRows,
           {
-            categoryName: "Diğer kategoriler",
-            totalAmount: remainingTotalAmount,
+            categoryName:
+              "Diğer kategoriler",
+            totalAmount:
+              remainingTotalAmount,
             count: remainingCount,
           },
         ]
       : visibleRows;
 
-  const totalExpense = rows.reduce(
-    (total, row) => total + row.totalAmount,
-    0
-  );
+  const totalExpense =
+    normalizedRows.reduce(
+      (total, row) =>
+        total + row.totalAmount,
+      0
+    );
 
-  const totalExpenseCount = rows.reduce(
-    (total, row) => total + row.count,
-    0
-  );
+  const totalExpenseCount =
+    normalizedRows.reduce(
+      (total, row) =>
+        total + row.count,
+      0
+    );
 
-  const topCategory = rows[0] ?? null;
+  const topCategory =
+    normalizedRows[0] ?? null;
 
   const chartHeight = Math.max(
-    280,
-    chartData.length * 58
+    250,
+    chartData.length * 52
   );
 
+  if (
+    normalizedRows.length === 0
+  ) {
+    return null;
+  }
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <p className="text-xs font-black tracking-[0.16em] text-slate-400">
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+        <div className="min-w-0">
+          <p className="break-words text-xs font-black tracking-[0.14em] text-slate-400">
             KATEGORİ KARŞILAŞTIRMASI
           </p>
 
-          <h3 className="mt-2 text-xl font-black text-slate-900">
-            Giderlerin Kategori Dağılımı
-          </h3>
+          <div
+            role="heading"
+            aria-level={3}
+            className="mt-2 break-words text-lg font-black leading-6 text-slate-900 sm:text-xl"
+          >
+            Giderlerin Kategori
+            Dağılımı
+          </div>
 
-          <p className="mt-1 text-sm text-slate-500">
-            {monthLabel} dönemindeki geçerli gider
-            hareketleri
+          <p className="mt-1 break-words text-sm leading-6 text-slate-500">
+            {monthLabel} dönemindeki
+            geçerli gider hareketleri
           </p>
         </div>
 
-        <div className="w-fit rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-black text-red-700">
-          Toplam: {formatEuro(totalExpense)}
+        <div className="w-fit max-w-full rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-black text-red-700">
+          <span className="break-words tabular-nums">
+            Toplam:{" "}
+            {formatEuro(
+              totalExpense
+            )}
+          </span>
         </div>
       </div>
 
+      <p className="sr-only">
+        {monthLabel} döneminde toplam{" "}
+        {formatEuro(totalExpense)} gider,
+        {totalExpenseCount} kayıt ve{" "}
+        {normalizedRows.length} kategori
+        bulunmaktadır.
+      </p>
+
       <div
-        className="mt-6 w-full"
-        style={{ height: chartHeight }}
+        className="mt-5 min-w-0 w-full"
+        style={{
+          height: chartHeight,
+        }}
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+          minWidth={0}
+        >
           <BarChart
             data={chartData}
             layout="vertical"
             margin={{
               top: 4,
-              right: 24,
-              left: 8,
+              right: 12,
+              left: 0,
               bottom: 4,
             }}
           >
@@ -143,12 +258,15 @@ export default function ExpenseCategoryBarChart({
               type="number"
               axisLine={false}
               tickLine={false}
+              tickMargin={8}
               tick={{
                 fill: "#94a3b8",
-                fontSize: 11,
+                fontSize: 10,
               }}
               tickFormatter={(value) =>
-                formatCompactEuro(Number(value))
+                formatCompactEuro(
+                  Number(value)
+                )
               }
             />
 
@@ -157,34 +275,60 @@ export default function ExpenseCategoryBarChart({
               dataKey="categoryName"
               axisLine={false}
               tickLine={false}
-              width={145}
+              tickMargin={8}
+              width={112}
               tick={{
                 fill: "#475569",
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: 700,
               }}
+              tickFormatter={(
+                value
+              ) =>
+                truncateCategoryLabel(
+                  String(value)
+                )
+              }
             />
 
             <Tooltip
               cursor={{
-                fill: "rgba(148, 163, 184, 0.08)",
+                fill:
+                  "rgba(148, 163, 184, 0.08)",
               }}
               contentStyle={{
                 borderRadius: "14px",
-                border: "1px solid #e2e8f0",
+                border:
+                  "1px solid #e2e8f0",
                 backgroundColor:
-                  "rgba(255, 255, 255, 0.97)",
+                  "rgba(255, 255, 255, 0.98)",
                 boxShadow:
                   "0 12px 30px rgba(15, 23, 42, 0.10)",
+                maxWidth: "280px",
               }}
               labelStyle={{
                 color: "#0f172a",
                 fontWeight: 800,
+                whiteSpace: "normal",
               }}
-              formatter={(value) => [
-                formatEuro(Number(value ?? 0)),
-                "Gider tutarı",
-              ]}
+              formatter={(
+                value,
+                _name,
+                item
+              ) => {
+                const count =
+                  Number(
+                    item.payload?.count ??
+                      0
+                  );
+
+                return [
+                  `${formatEuro(
+                    Number(value ?? 0)
+                  )} · ${count} kayıt`,
+                  "Gider",
+                ];
+              }}
             />
 
             <Bar
@@ -192,59 +336,77 @@ export default function ExpenseCategoryBarChart({
               name="Gider"
               fill="#dc2626"
               radius={[0, 8, 8, 0]}
-              maxBarSize={32}
+              maxBarSize={28}
               isAnimationActive={false}
             />
           </BarChart>
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-red-50 p-4">
+      <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
+        <div className="min-w-0 rounded-xl bg-red-50 p-4">
           <p className="text-xs font-black tracking-wider text-red-700">
             TOPLAM GİDER
           </p>
 
-          <p className="mt-2 text-lg font-black text-red-800">
-            {formatEuro(totalExpense)}
+          <p className="mt-2 break-words text-lg font-black tabular-nums text-red-800">
+            {formatEuro(
+              totalExpense
+            )}
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-4">
+        <div className="min-w-0 rounded-xl bg-slate-50 p-4">
           <p className="text-xs font-black tracking-wider text-slate-500">
             GİDER KAYDI
           </p>
 
-          <p className="mt-2 text-lg font-black text-slate-900">
+          <p className="mt-2 break-words text-lg font-black tabular-nums text-slate-900">
             {totalExpenseCount}
+          </p>
+
+          <p className="mt-1 text-xs font-semibold text-slate-500">
+            {
+              normalizedRows.length
+            }{" "}
+            kategori
           </p>
         </div>
 
-        <div className="rounded-xl bg-amber-50 p-4">
+        <div className="min-w-0 rounded-xl bg-amber-50 p-4">
           <p className="text-xs font-black tracking-wider text-amber-700">
             EN YÜKSEK KATEGORİ
           </p>
 
-          <p className="mt-2 truncate text-lg font-black text-amber-900">
-            {topCategory?.categoryName ?? "—"}
+          <p className="mt-2 break-words text-lg font-black leading-6 text-amber-900">
+            {topCategory
+              ?.categoryName ?? "—"}
           </p>
 
           {topCategory && (
-            <p className="mt-1 text-xs font-semibold text-amber-700">
-              {formatEuro(topCategory.totalAmount)}
+            <p className="mt-1 break-words text-xs font-semibold tabular-nums text-amber-700">
+              {formatEuro(
+                topCategory.totalAmount
+              )}{" "}
+              · {topCategory.count} kayıt
             </p>
           )}
         </div>
       </div>
 
-      {remainingRows.length > 0 && (
-        <p className="mt-4 text-xs leading-5 text-slate-500">
-          Grafikte en yüksek yedi kategori ayrı
-          gösterilir. Kalan {remainingRows.length} kategori
-          “Diğer kategoriler” altında birleştirilmiştir.
-          Ayrıntılı tabloda tüm kategoriler yer alır.
+      {remainingRows.length >
+        0 && (
+        <p className="mt-4 break-words text-xs leading-5 text-slate-500">
+          Grafikte en yüksek yedi
+          kategori ayrı gösterilir.
+          Kalan{" "}
+          {remainingRows.length} kategori
+          “Diğer kategoriler” altında
+          birleştirilmiştir. Ayrıntılı
+          kategori bölümünde tüm kayıtlar
+          ayrı ayrı gösterilir.
         </p>
       )}
-    </div>
+    </section>
   );
 }

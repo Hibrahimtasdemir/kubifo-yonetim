@@ -19,48 +19,146 @@ type Donor = {
   is_active: boolean;
 };
 
+type DonorTypeFilter =
+  | "all"
+  | Donor["donor_type"];
+
+type DonorStatusFilter =
+  | "all"
+  | "active"
+  | "inactive";
+
 type DonorsPageProps = {
   searchParams: Promise<{
     success?: string;
     error?: string;
+    q?: string;
+    type?: string;
+    status?: string;
   }>;
 };
 
-function donorTypeLabel(type: Donor["donor_type"]) {
-  return type === "organization" ? "Kurum" : "Kişi";
+function donorTypeLabel(
+  type: Donor["donor_type"]
+) {
+  return type === "organization"
+    ? "Kurum"
+    : "Kişi";
 }
 
-function donorTypeTone(type: Donor["donor_type"]) {
+function donorTypeTone(
+  type: Donor["donor_type"]
+) {
   return type === "organization"
     ? ("violet" as const)
     : ("info" as const);
 }
 
-function donorStatusLabel(isActive: boolean) {
-  return isActive ? "Aktif" : "Pasif";
+function donorStatusLabel(
+  isActive: boolean
+) {
+  return isActive
+    ? "Aktif"
+    : "Pasif";
 }
 
-function donorStatusTone(isActive: boolean) {
+function donorStatusTone(
+  isActive: boolean
+) {
   return isActive
     ? ("success" as const)
     : ("neutral" as const);
 }
 
-function getSuccessMessage(success?: string) {
-  const messages: Record<string, string> = {
-    "donor-created": "Yeni bağışçı başarıyla kaydedildi.",
-    "donor-deleted": "Bağışçı kaydı silindi.",
-    "donor-updated": "Bağışçı bilgileri başarıyla güncellendi.",
-    "donor-archived": "Bağışçı pasif duruma alındı.",
-    "donor-restored": "Bağışçı yeniden aktif hâle getirildi.",
-  };
-
-  return success ? messages[success] ?? null : null;
+function normalizeSearchValue(
+  value: string
+) {
+  return value
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "");
 }
 
-function getErrorMessage(error?: string) {
+function matchesDonorSearch(
+  donor: Donor,
+  query: string
+) {
+  if (!query) {
+    return true;
+  }
+
+  const searchableValue =
+    normalizeSearchValue(
+      [
+        donor.display_name,
+        donor.contact_person_name,
+        donor.phone,
+        donor.email,
+        donor.city,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    );
+
+  return searchableValue.includes(
+    normalizeSearchValue(query)
+  );
+}
+
+function getTypeFilter(
+  value?: string
+): DonorTypeFilter {
+  if (
+    value === "person" ||
+    value === "organization"
+  ) {
+    return value;
+  }
+
+  return "all";
+}
+
+function getStatusFilter(
+  value?: string
+): DonorStatusFilter {
+  if (
+    value === "active" ||
+    value === "inactive"
+  ) {
+    return value;
+  }
+
+  return "all";
+}
+
+function getSuccessMessage(
+  success?: string
+) {
   const messages: Record<string, string> = {
-    "donor-not-found": "Bağışçı kaydı bulunamadı.",
+    "donor-created":
+      "Yeni bağışçı başarıyla kaydedildi.",
+    "donor-deleted":
+      "Bağışçı kaydı silindi.",
+    "donor-updated":
+      "Bağışçı bilgileri başarıyla güncellendi.",
+    "donor-archived":
+      "Bağışçı pasif duruma alındı.",
+    "donor-restored":
+      "Bağışçı yeniden aktif hâle getirildi.",
+  };
+
+  return success
+    ? messages[success] ?? null
+    : null;
+}
+
+function getErrorMessage(
+  error?: string
+) {
+  const messages: Record<string, string> = {
+    "donor-not-found":
+      "Bağışçı kaydı bulunamadı.",
     "donor-delete-failed":
       "Bağışçı kaydı silinemedi. Lütfen tekrar dene.",
     "donor-update-failed":
@@ -68,58 +166,122 @@ function getErrorMessage(error?: string) {
   };
 
   return error
-    ? messages[error] ?? "İşlem sırasında bir hata oluştu."
+    ? messages[error] ??
+        "İşlem sırasında bir hata oluştu."
     : null;
 }
 
 export default async function DonorsPage({
   searchParams,
 }: DonorsPageProps) {
-  await requireAnyRole("admin", "finance");
-
-  const { success, error: pageError } = await searchParams;
-
-  const { data, error } = await supabaseAdmin
-    .from("donors")
-    .select(
-      "id, donor_type, display_name, contact_person_name, phone, email, city, is_active"
-    )
-    .is("deleted_at", null)
-    .order("is_active", { ascending: false })
-    .order("display_name");
-
-  if (error) {
-    console.error("[Bağışçılar alınamadı]", error);
-  }
-
-  const donors = (data ?? []) as Donor[];
-
-  const activeDonors = donors.filter(
-    (donor) => donor.is_active
+  await requireAnyRole(
+    "admin",
+    "finance"
   );
 
-  const organizationCount = donors.filter(
-    (donor) => donor.donor_type === "organization"
-  ).length;
+  const {
+    success,
+    error: pageError,
+    q,
+    type,
+    status,
+  } = await searchParams;
 
-  const personCount = donors.filter(
-    (donor) => donor.donor_type === "person"
-  ).length;
+  const query = q?.trim() ?? "";
+  const typeFilter =
+    getTypeFilter(type);
+  const statusFilter =
+    getStatusFilter(status);
 
-  const successMessage = getSuccessMessage(success);
-  const errorMessage = getErrorMessage(pageError);
+  const { data, error } =
+    await supabaseAdmin
+      .from("donors")
+      .select(
+        "id, donor_type, display_name, contact_person_name, phone, email, city, is_active"
+      )
+      .is("deleted_at", null)
+      .order("is_active", {
+        ascending: false,
+      })
+      .order("display_name");
+
+  if (error) {
+    console.error(
+      "[Bağışçılar alınamadı]",
+      error
+    );
+  }
+
+  const donors =
+    (data ?? []) as Donor[];
+
+  const activeDonors =
+    donors.filter(
+      (donor) => donor.is_active
+    );
+
+  const inactiveDonors =
+    donors.filter(
+      (donor) => !donor.is_active
+    );
+
+  const organizationCount =
+    donors.filter(
+      (donor) =>
+        donor.donor_type ===
+        "organization"
+    ).length;
+
+  const personCount =
+    donors.filter(
+      (donor) =>
+        donor.donor_type === "person"
+    ).length;
+
+  const filteredDonors =
+    donors.filter((donor) => {
+      const typeMatches =
+        typeFilter === "all" ||
+        donor.donor_type === typeFilter;
+
+      const statusMatches =
+        statusFilter === "all" ||
+        (statusFilter === "active"
+          ? donor.is_active
+          : !donor.is_active);
+
+      return (
+        typeMatches &&
+        statusMatches &&
+        matchesDonorSearch(
+          donor,
+          query
+        )
+      );
+    });
+
+  const successMessage =
+    getSuccessMessage(success);
+
+  const errorMessage =
+    getErrorMessage(pageError);
+
+  const hasActiveFilters =
+    Boolean(query) ||
+    typeFilter !== "all" ||
+    statusFilter !== "all";
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow="BAĞIŞ YÖNETİMİ"
           title="Bağışçılar"
-          description="Bağış yapan kişi ve kurumları düzenli şekilde takip et."
+          description="Bağış yapan kişi ve kurumların iletişim, tür ve aktiflik bilgilerini tek ekrandan yönet."
           actions={
             <Link
               href="/bagiscilar/yeni"
-              className="rounded-xl bg-violet-600 px-5 py-3 text-center font-bold text-white transition hover:bg-violet-700"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-violet-700"
             >
               + Yeni Bağışçı Ekle
             </Link>
@@ -142,30 +304,34 @@ export default async function DonorsPage({
         )}
 
         {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
             <p className="font-bold">
               Bağışçılar alınamadı.
             </p>
 
-            <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+            <p className="mt-1 text-sm leading-6">
+              VS Code terminalindeki hata
+              mesajını kontrol et.
             </p>
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             title="AKTİF BAĞIŞÇI"
             value={activeDonors.length}
-            description="Silinmemiş ve aktif bağışçılar"
+            description="Aktif kişi ve kurum kayıtları"
             tone="violet"
           />
 
           <StatCard
-            title="TOPLAM KAYIT"
-            value={donors.length}
-            description="Silinmemiş tüm bağışçı kayıtları"
-            tone="slate"
+            title="PASİF BAĞIŞÇI"
+            value={inactiveDonors.length}
+            description="Geçmişi korunan pasif kayıtlar"
+            tone="amber"
           />
 
           <StatCard
@@ -184,145 +350,274 @@ export default async function DonorsPage({
         </section>
 
         <SectionCard
+          className="mb-6"
+          eyebrow="ARAMA VE FİLTRELEME"
+          title="Bağışçı kayıtlarını bul"
+          description="Bağışçı adı, irtibat kişisi, telefon, e-posta veya şehir bilgisiyle arama yap."
+        >
+          <form
+            method="get"
+            className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1fr)_190px_190px_auto]"
+          >
+            <div className="min-w-0">
+              <label
+                htmlFor="donor-search"
+                className="sr-only"
+              >
+                Bağışçı ara
+              </label>
+
+              <input
+                id="donor-search"
+                name="q"
+                type="search"
+                defaultValue={query}
+                placeholder="Bağışçı, irtibat kişisi, telefon, e-posta veya şehir"
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="donor-type"
+                className="sr-only"
+              >
+                Bağışçı türü
+              </label>
+
+              <select
+                id="donor-type"
+                name="type"
+                defaultValue={typeFilter}
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+              >
+                <option value="all">
+                  Tüm türler
+                </option>
+
+                <option value="person">
+                  Kişi
+                </option>
+
+                <option value="organization">
+                  Kurum
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="donor-status"
+                className="sr-only"
+              >
+                Bağışçı durumu
+              </label>
+
+              <select
+                id="donor-status"
+                name="status"
+                defaultValue={statusFilter}
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+              >
+                <option value="all">
+                  Tüm durumlar
+                </option>
+
+                <option value="active">
+                  Aktif bağışçılar
+                </option>
+
+                <option value="inactive">
+                  Pasif bağışçılar
+                </option>
+              </select>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:justify-end">
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+              >
+                Filtrele
+              </button>
+
+              {hasActiveFilters && (
+                <Link
+                  href="/bagiscilar"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                >
+                  Temizle
+                </Link>
+              )}
+            </div>
+          </form>
+        </SectionCard>
+
+        <SectionCard
           eyebrow="BAĞIŞÇI LİSTESİ"
           title="Kayıtlı Bağışçılar"
-          description="Silinmemiş aktif ve pasif tüm bağışçı kayıtları."
+          description={
+            hasActiveFilters
+              ? `${filteredDonors.length} kayıt filtreye uyuyor.`
+              : "Arşivlenmemiş aktif ve pasif tüm bağışçı kayıtları."
+          }
+          actions={
+            <StatusPill tone="violet">
+              {filteredDonors.length} kayıt
+            </StatusPill>
+          }
         >
-          {donors.length > 0 ? (
-            <div className="mt-6 overflow-x-auto">
-              <table className="w-full min-w-[1050px] text-left">
-                <thead className="border-b border-slate-200 text-sm text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">
-                      Bağışçı
-                    </th>
+          {filteredDonors.length >
+          0 ? (
+            <div className="grid min-w-0 gap-4 md:grid-cols-2 2xl:grid-cols-3">
+              {filteredDonors.map(
+                (donor) => (
+                  <article
+                    key={donor.id}
+                    className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md motion-reduce:transform-none sm:p-5"
+                  >
+                    <div className="flex min-w-0 items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <StatusPill
+                            tone={donorTypeTone(
+                              donor.donor_type
+                            )}
+                          >
+                            {donorTypeLabel(
+                              donor.donor_type
+                            )}
+                          </StatusPill>
+                        </div>
 
-                    <th className="px-4 py-3 font-bold">
-                      Tür
-                    </th>
-
-                    <th className="px-4 py-3 font-bold">
-                      İrtibat Kişisi
-                    </th>
-
-                    <th className="px-4 py-3 font-bold">
-                      İletişim
-                    </th>
-
-                    <th className="px-4 py-3 font-bold">
-                      Şehir
-                    </th>
-
-                    <th className="px-4 py-3 font-bold">
-                      Durum
-                    </th>
-
-                    <th className="px-4 py-3 text-right font-bold">
-                      Bağışçı İşlemleri
-                    </th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {donors.map((donor) => (
-                    <tr
-                      key={donor.id}
-                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                    >
-                      <td className="px-4 py-4 font-bold">
                         <Link
                           href={`/bagiscilar/${donor.id}`}
-                          className="text-slate-900 transition hover:text-blue-600 hover:underline"
+                          className="mt-2 block break-words text-lg font-black leading-6 text-slate-950 transition hover:text-violet-700"
                         >
                           {donor.display_name}
                         </Link>
-                      </td>
 
-                      <td className="px-4 py-4">
-                        <StatusPill
-                          tone={donorTypeTone(
-                            donor.donor_type
-                          )}
-                        >
-                          {donorTypeLabel(
-                            donor.donor_type
-                          )}
-                        </StatusPill>
-                      </td>
-
-                      <td className="px-4 py-4 text-slate-600">
-                        {donor.contact_person_name ?? "—"}
-                      </td>
-
-                      <td className="px-4 py-4 text-sm text-slate-600">
-                        {donor.phone && (
-                          <p>{donor.phone}</p>
-                        )}
-
-                        {donor.email && (
-                          <p className="mt-1">
-                            {donor.email}
+                        {donor.contact_person_name && (
+                          <p className="mt-1 break-words text-sm text-slate-500">
+                            İrtibat:{" "}
+                            <span className="font-bold text-slate-700">
+                              {
+                                donor.contact_person_name
+                              }
+                            </span>
                           </p>
                         )}
+                      </div>
 
-                        {!donor.phone &&
-                          !donor.email &&
-                          "—"}
-                      </td>
+                      <StatusPill
+                        tone={donorStatusTone(
+                          donor.is_active
+                        )}
+                        shine={
+                          donor.is_active
+                        }
+                        className="shrink-0"
+                      >
+                        {donorStatusLabel(
+                          donor.is_active
+                        )}
+                      </StatusPill>
+                    </div>
 
-                      <td className="px-4 py-4 text-slate-600">
-                        {donor.city ?? "—"}
-                      </td>
+                    <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+                      <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                        <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                          İLETİŞİM
+                        </dt>
 
-                      <td className="px-4 py-4">
-                        <StatusPill
-                          tone={donorStatusTone(
-                            donor.is_active
+                        <dd className="mt-2 min-w-0 text-sm">
+                          {donor.phone && (
+                            <a
+                              href={`tel:${donor.phone}`}
+                              className="block break-words font-bold text-violet-700 hover:underline"
+                            >
+                              {donor.phone}
+                            </a>
                           )}
-                        >
-                          {donorStatusLabel(
-                            donor.is_active
+
+                          {donor.email && (
+                            <a
+                              href={`mailto:${donor.email}`}
+                              className="mt-1 block break-all text-slate-600 hover:text-violet-700 hover:underline"
+                            >
+                              {donor.email}
+                            </a>
                           )}
-                        </StatusPill>
-                      </td>
 
-                      <td className="px-4 py-4 text-right">
-                        <div className="flex flex-col items-end gap-2 whitespace-nowrap">
-                          <Link
-                            href={`/bagiscilar/${donor.id}`}
-                            className="rounded-lg bg-blue-50 px-3 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
-                          >
-                            Bağışçı Detayı
-                          </Link>
+                          {!donor.phone &&
+                            !donor.email && (
+                              <span className="text-slate-400">
+                                —
+                              </span>
+                            )}
+                        </dd>
+                      </div>
 
-                          <Link
-                            href={`/bagiscilar/${donor.id}/sil`}
-                            className="rounded-lg bg-red-50 px-3 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100"
-                          >
-                            Bağışçıyı Sil
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                        <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                          ŞEHİR
+                        </dt>
+
+                        <dd className="mt-2 break-words text-sm font-bold text-slate-800">
+                          {donor.city ?? "—"}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
+                      <Link
+                        href={`/bagiscilar/${donor.id}`}
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-violet-700"
+                      >
+                        Bağışçı Detayı
+                      </Link>
+
+                      <Link
+                        href={`/bagiscilar/${donor.id}/sil`}
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
+                      >
+                        Sil / Kontrol Et
+                      </Link>
+                    </div>
+                  </article>
+                )
+              )}
             </div>
           ) : (
-            <div className="mt-6">
-              <EmptyState
-                title="Henüz bağışçı kaydı bulunmuyor"
-                description="İlk kişi veya kurum bağışçısını ekleyerek bağışçı takibini başlatabilirsin."
-                action={
+            <EmptyState
+              title={
+                hasActiveFilters
+                  ? "Filtreye uygun bağışçı bulunamadı"
+                  : "Henüz bağışçı kaydı bulunmuyor"
+              }
+              description={
+                hasActiveFilters
+                  ? "Arama metnini, bağışçı türünü veya durum filtresini değiştirerek tekrar deneyebilirsin."
+                  : "İlk kişi veya kurum bağışçısını ekleyerek bağışçı takibini başlatabilirsin."
+              }
+              action={
+                hasActiveFilters ? (
+                  <Link
+                    href="/bagiscilar"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-50"
+                  >
+                    Filtreleri Temizle
+                  </Link>
+                ) : (
                   <Link
                     href="/bagiscilar/yeni"
-                    className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
                   >
                     + Yeni Bağışçı Ekle
                   </Link>
-                }
-              />
-            </div>
+                )
+              }
+            />
           )}
         </SectionCard>
       </div>

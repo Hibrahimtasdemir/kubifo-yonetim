@@ -103,7 +103,11 @@ type GuardianLink = {
   guardians: Guardian | null;
 };
 
-type FeePaymentStatus = "paid" | "partial" | "unpaid" | "not_set";
+type FeePaymentStatus =
+  | "paid"
+  | "partial"
+  | "unpaid"
+  | "not_set";
 
 type FinanceReportPageProps = {
   searchParams: Promise<{
@@ -112,16 +116,23 @@ type FinanceReportPageProps = {
 };
 
 function getCurrentMonth() {
+  const now = new Date();
+
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Europe/Berlin",
     year: "numeric",
     month: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(now);
 
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
+  const year =
+    parts.find((part) => part.type === "year")?.value ??
+    String(now.getFullYear());
 
-  return year && month ? `${year}-${month}` : new Date().toISOString().slice(0, 7);
+  const month =
+    parts.find((part) => part.type === "month")?.value ??
+    String(now.getMonth() + 1).padStart(2, "0");
+
+  return `${year}-${month}`;
 }
 
 function isValidMonth(value: string | undefined): value is string {
@@ -149,7 +160,11 @@ function shiftMonth(monthValue: string, offset: number) {
   const [yearText, monthText] = monthValue.split("-");
 
   const date = new Date(
-    Date.UTC(Number(yearText), Number(monthText) - 1 + offset, 1)
+    Date.UTC(
+      Number(yearText),
+      Number(monthText) - 1 + offset,
+      1
+    )
   );
 
   return date.toISOString().slice(0, 7);
@@ -180,11 +195,17 @@ function formatMonth(monthValue: string) {
 }
 
 function formatDate(dateValue: string) {
+  const date = new Date(`${dateValue.slice(0, 10)}T12:00:00`);
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
   return new Intl.DateTimeFormat("tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
-  }).format(new Date(`${dateValue.slice(0, 10)}T12:00:00`));
+  }).format(date);
 }
 
 function formatRelatedMonth(dateValue: string | null) {
@@ -256,6 +277,12 @@ function paymentMethodLabel(paymentMethod: string) {
   return labels[paymentMethod] ?? paymentMethod;
 }
 
+function paymentMethodTone(paymentMethod: string) {
+  return paymentMethod === "cash"
+    ? ("warning" as const)
+    : ("info" as const);
+}
+
 function donorTypeLabel(type: Donor["donor_type"]) {
   return type === "organization" ? "Kurum" : "Kişi";
 }
@@ -265,7 +292,8 @@ function buildMemberName(member: AssociationMember) {
     return "Silinmiş Üye";
   }
 
-  const fullName = `${member.first_name} ${member.last_name}`.trim();
+  const fullName =
+    `${member.first_name} ${member.last_name}`.trim();
 
   return member.member_number
     ? `${fullName} · ${member.member_number}`
@@ -288,7 +316,10 @@ function getIncomePayerInfo({
 
     return {
       label: "Üye",
-      name: memberName ?? payment.payer_name ?? "Üye bulunamadı",
+      name:
+        memberName ??
+        payment.payer_name ??
+        "Üye bulunamadı",
     };
   }
 
@@ -299,7 +330,10 @@ function getIncomePayerInfo({
 
     return {
       label: "Bağışçı",
-      name: donorName ?? payment.payer_name ?? "Bağışçı bulunamadı",
+      name:
+        donorName ??
+        payment.payer_name ??
+        "Bağışçı bulunamadı",
     };
   }
 
@@ -330,7 +364,10 @@ function isOtherIncomeInReportPeriod({
     );
   }
 
-  return payment.payment_date >= monthStart && payment.payment_date <= monthEnd;
+  return (
+    payment.payment_date >= monthStart &&
+    payment.payment_date <= monthEnd
+  );
 }
 
 function getFeePaymentStatus(
@@ -380,8 +417,13 @@ export default async function FinanceReportPage({
   await requireAnyRole("admin", "finance");
 
   const { month } = await searchParams;
-  const selectedMonth = isValidMonth(month) ? month : getCurrentMonth();
-  const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
+  const selectedMonth = isValidMonth(month)
+    ? month
+    : getCurrentMonth();
+
+  const { monthStart, monthEnd } =
+    getMonthBounds(selectedMonth);
+
   const trendMonths = getTrendMonths(selectedMonth, 6);
   const trendStart = `${trendMonths[0]}-01`;
 
@@ -430,7 +472,11 @@ export default async function FinanceReportPage({
       .select(
         "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status"
       )
-      .in("payment_type", ["membership_fee", "donation", "other"])
+      .in("payment_type", [
+        "membership_fee",
+        "donation",
+        "other",
+      ])
       .eq("status", "posted")
       .gte("payment_date", monthStart)
       .lte("payment_date", monthEnd),
@@ -444,7 +490,9 @@ export default async function FinanceReportPage({
 
     supabaseAdmin
       .from("expenses")
-      .select("id, expense_date, amount, status, expense_categories(name)")
+      .select(
+        "id, expense_date, amount, status, expense_categories(name)"
+      )
       .eq("status", "posted")
       .gte("expense_date", monthStart)
       .lte("expense_date", monthEnd),
@@ -465,7 +513,9 @@ export default async function FinanceReportPage({
 
     supabaseAdmin
       .from("student_guardians")
-      .select("student_id, guardians(first_name, last_name, phone, email)")
+      .select(
+        "student_id, guardians(first_name, last_name, phone, email)"
+      )
       .eq("is_primary", true),
 
     supabaseAdmin
@@ -476,7 +526,9 @@ export default async function FinanceReportPage({
 
     supabaseAdmin
       .from("donors")
-      .select("id, donor_type, display_name, personal_data_erased"),
+      .select(
+        "id, donor_type, display_name, personal_data_erased"
+      ),
   ]);
 
   const databaseError =
@@ -538,10 +590,14 @@ export default async function FinanceReportPage({
   const members =
     (membersResponse.data ?? []) as unknown as AssociationMember[];
 
-  const donors = (donorsResponse.data ?? []) as unknown as Donor[];
+  const donors =
+    (donorsResponse.data ?? []) as unknown as Donor[];
 
   const memberById = new Map(
-    members.map((member) => [member.id, buildMemberName(member)])
+    members.map((member) => [
+      member.id,
+      buildMemberName(member),
+    ])
   );
 
   const donorById = new Map(
@@ -549,15 +605,19 @@ export default async function FinanceReportPage({
       donor.id,
       donor.personal_data_erased
         ? "Silinmiş Bağışçı"
-        : `${donor.display_name} · ${donorTypeLabel(donor.donor_type)}`,
+        : `${donor.display_name} · ${donorTypeLabel(
+            donor.donor_type
+          )}`,
     ])
   );
 
   const otherIncomeById = new Map<string, Payment>();
 
-  [...periodLinkedIncome, ...datedOtherIncome].forEach((payment) => {
-    otherIncomeById.set(payment.id, payment);
-  });
+  [...periodLinkedIncome, ...datedOtherIncome].forEach(
+    (payment) => {
+      otherIncomeById.set(payment.id, payment);
+    }
+  );
 
   const otherIncome = Array.from(otherIncomeById.values())
     .filter((payment) =>
@@ -568,9 +628,8 @@ export default async function FinanceReportPage({
       })
     )
     .sort((first, second) => {
-      const dateComparison = second.payment_date.localeCompare(
-        first.payment_date
-      );
+      const dateComparison =
+        second.payment_date.localeCompare(first.payment_date);
 
       return dateComparison !== 0
         ? dateComparison
@@ -593,7 +652,8 @@ export default async function FinanceReportPage({
     );
   });
 
-  const primaryGuardianByStudentId = new Map<string, Guardian>();
+  const primaryGuardianByStudentId =
+    new Map<string, Guardian>();
 
   guardianLinks.forEach((guardianLink) => {
     if (guardianLink.guardians) {
@@ -604,37 +664,54 @@ export default async function FinanceReportPage({
     }
   });
 
-  const latestEnrollmentByStudentId = new Map<string, Enrollment>();
+  const latestEnrollmentByStudentId =
+    new Map<string, Enrollment>();
 
   enrollments.forEach((enrollment) => {
     if (!enrollment.students) {
       return;
     }
 
-    const currentEnrollment = latestEnrollmentByStudentId.get(
-      enrollment.student_id
-    );
+    const currentEnrollment =
+      latestEnrollmentByStudentId.get(enrollment.student_id);
 
     if (
       !currentEnrollment ||
       enrollment.start_date > currentEnrollment.start_date
     ) {
-      latestEnrollmentByStudentId.set(enrollment.student_id, enrollment);
+      latestEnrollmentByStudentId.set(
+        enrollment.student_id,
+        enrollment
+      );
     }
   });
 
-  const reportRows = Array.from(latestEnrollmentByStudentId.values())
+  const reportRows = Array.from(
+    latestEnrollmentByStudentId.values()
+  )
     .map((enrollment) => {
       const student = enrollment.students!;
-      const expectedAmount = fromCents(toCents(enrollment.monthly_fee));
+      const expectedAmount = fromCents(
+        toCents(enrollment.monthly_fee)
+      );
+
       const paidAmount = fromCents(
-        toCents(paidAmountByStudentId.get(enrollment.student_id) ?? 0)
+        toCents(
+          paidAmountByStudentId.get(enrollment.student_id) ?? 0
+        )
       );
+
       const guardian =
-        primaryGuardianByStudentId.get(enrollment.student_id) ?? null;
+        primaryGuardianByStudentId.get(enrollment.student_id) ??
+        null;
+
       const outstandingAmount = fromCents(
-        Math.max(toCents(expectedAmount) - toCents(paidAmount), 0)
+        Math.max(
+          toCents(expectedAmount) - toCents(paidAmount),
+          0
+        )
       );
+
       const paymentStatus = getFeePaymentStatus(
         expectedAmount,
         paidAmount
@@ -643,9 +720,11 @@ export default async function FinanceReportPage({
       return {
         enrollmentId: enrollment.id,
         studentId: enrollment.student_id,
-        studentName: `${student.first_name} ${student.last_name}`.trim(),
+        studentName:
+          `${student.first_name} ${student.last_name}`.trim(),
         studentIsActive: student.is_active,
-        className: enrollment.classes?.name ?? "Sınıf belirtilmemiş",
+        className:
+          enrollment.classes?.name ?? "Sınıf belirtilmemiş",
         hasPrimaryGuardian: Boolean(guardian),
         guardianName: guardian
           ? `${guardian.first_name} ${guardian.last_name}`.trim()
@@ -659,11 +738,18 @@ export default async function FinanceReportPage({
       };
     })
     .sort((first, second) => {
-      if (second.outstandingAmount !== first.outstandingAmount) {
-        return second.outstandingAmount - first.outstandingAmount;
+      if (
+        second.outstandingAmount !== first.outstandingAmount
+      ) {
+        return (
+          second.outstandingAmount - first.outstandingAmount
+        );
       }
 
-      return first.studentName.localeCompare(second.studentName, "tr-TR");
+      return first.studentName.localeCompare(
+        second.studentName,
+        "tr-TR"
+      );
     });
 
   const openReportRows = reportRows.filter(
@@ -728,7 +814,9 @@ export default async function FinanceReportPage({
     )
   );
 
-  const netBalance = fromCents(toCents(totalIncome) - toCents(totalExpense));
+  const netBalance = fromCents(
+    toCents(totalIncome) - toCents(totalExpense)
+  );
 
   const trendTotalsByMonth = new Map<
     string,
@@ -764,8 +852,8 @@ export default async function FinanceReportPage({
     }
   });
 
-  const financeTrendData: MonthlyFinanceTrendPoint[] = trendMonths.map(
-    (monthValue) => {
+  const financeTrendData: MonthlyFinanceTrendPoint[] =
+    trendMonths.map((monthValue) => {
       const monthTotals = trendTotalsByMonth.get(monthValue) ?? {
         incomeCents: 0,
         expenseCents: 0,
@@ -780,8 +868,7 @@ export default async function FinanceReportPage({
           monthTotals.incomeCents - monthTotals.expenseCents
         ),
       };
-    }
-  );
+    });
 
   const expenseCategoryMap = new Map<
     string,
@@ -793,47 +880,55 @@ export default async function FinanceReportPage({
 
   expenses.forEach((expense) => {
     const categoryName =
-      expense.expense_categories?.name ?? "Kategori belirtilmemiş";
-    const currentValue = expenseCategoryMap.get(categoryName) ?? {
-      totalAmount: 0,
-      count: 0,
-    };
+      expense.expense_categories?.name ??
+      "Kategori belirtilmemiş";
+
+    const currentValue =
+      expenseCategoryMap.get(categoryName) ?? {
+        totalAmount: 0,
+        count: 0,
+      };
 
     expenseCategoryMap.set(categoryName, {
       totalAmount: fromCents(
-        toCents(currentValue.totalAmount) + toCents(expense.amount)
+        toCents(currentValue.totalAmount) +
+          toCents(expense.amount)
       ),
       count: currentValue.count + 1,
     });
   });
 
-  const expenseCategoryRows: ExpenseCategoryChartRow[] = Array.from(
-    expenseCategoryMap.entries()
-  )
-    .map(([categoryName, value]) => ({
-      categoryName,
-      totalAmount: value.totalAmount,
-      count: value.count,
-    }))
-    .sort((first, second) => {
-      if (second.totalAmount !== first.totalAmount) {
-        return second.totalAmount - first.totalAmount;
-      }
+  const expenseCategoryRows: ExpenseCategoryChartRow[] =
+    Array.from(expenseCategoryMap.entries())
+      .map(([categoryName, value]) => ({
+        categoryName,
+        totalAmount: value.totalAmount,
+        count: value.count,
+      }))
+      .sort((first, second) => {
+        if (second.totalAmount !== first.totalAmount) {
+          return second.totalAmount - first.totalAmount;
+        }
 
-      return first.categoryName.localeCompare(second.categoryName, "tr-TR");
-    });
+        return first.categoryName.localeCompare(
+          second.categoryName,
+          "tr-TR"
+        );
+      });
 
   const financeSummaryCards = [
     {
       title: "TOPLAM GELİR",
       value: formatEuro(totalIncome),
-      description: "Bu ay ödeme tarihiyle kaydedilmiş tüm gelirler",
+      description:
+        "Bu ay ödeme tarihiyle kaydedilmiş tüm gelirler",
       tone: "emerald",
     },
     {
       title: "TOPLAM GİDER",
       value: formatEuro(totalExpense),
-      description: "Bu ay kaydedilmiş geçerli giderler",
+      description:
+        "Bu ay kaydedilmiş geçerli giderler",
       tone: "red",
     },
     {
@@ -844,82 +939,112 @@ export default async function FinanceReportPage({
     },
   ] as const;
 
+  const selectedMonthLabel = formatMonth(selectedMonth);
+
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow="FİNANS YÖNETİMİ"
-          title="Aidat Takibi ve Finans Raporu"
-          description={`${formatMonth(
-            selectedMonth
-          )} dönemi için eğitim aidatı, gelir, gider ve net finans durumunu incele.`}
+          title="Aidat ve Finans Raporu"
+          description={`${selectedMonthLabel} dönemi için eğitim aidatı, gelir, gider ve net finans durumunu birlikte incele.`}
           actions={
-            <div className="grid w-full gap-3 sm:w-auto sm:grid-cols-[minmax(260px,1fr)_minmax(180px,0.7fr)] sm:items-stretch">
-              <form
-                method="get"
-                className="flex min-w-[260px] flex-col justify-between rounded-2xl border border-[#264253]/10 bg-[#edf4f7] p-4"
+            <>
+              <Link
+                href={`/finans-raporlari/excel?month=${selectedMonth}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
               >
-                <label
-                  htmlFor="month"
-                  className="block text-xs font-black tracking-widest text-[#264253]"
-                >
-                  RAPOR DÖNEMİ
-                </label>
+                Excel’e Aktar
+              </Link>
 
-                <div className="mt-3 flex gap-2">
-                  <input
-                    id="month"
-                    name="month"
-                    type="month"
-                    defaultValue={selectedMonth}
-                    className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
-                  />
+              <Link
+                href={`/kasa-banka?month=${selectedMonth}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+              >
+                Kasa ve Banka
+              </Link>
 
-                  <button
-                    type="submit"
-                    className="h-11 rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1b3140]"
-                  >
-                    Göster
-                  </button>
-                </div>
-              </form>
-
-              <div className="flex min-w-[180px] flex-col justify-center rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-                <Link
-                  href={`/finans-raporlari/excel?month=${selectedMonth}`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
-                >
-                  Excel’e Aktar
-                </Link>
-              </div>
-            </div>
+              <Link
+                href="/odemeler"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+              >
+                Ödemeler
+              </Link>
+            </>
           }
         />
 
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Finans raporu alınamadı.</p>
-            <p className="mt-1 text-sm">
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              Finans raporu alınamadı.
+            </p>
+
+            <p className="mt-1 text-sm leading-6">
               VS Code terminalindeki hata mesajını kontrol et.
             </p>
           </div>
         )}
 
         <SectionCard
-          className="mb-8"
+          className="mb-6"
+          eyebrow="RAPOR DÖNEMİ"
+          title="Aylık rapor görünümü"
+          description="Seçilen dönem; aidat, gelir, gider, kategori dağılımı ve grafik hesaplamalarının tamamını günceller."
+          actions={
+            <StatusPill tone="info">
+              {selectedMonthLabel}
+            </StatusPill>
+          }
+        >
+          <form
+            method="get"
+            className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end"
+          >
+            <div className="min-w-0 flex-1">
+              <label
+                htmlFor="month"
+                className="mb-2 block text-sm font-black text-slate-700"
+              >
+                Rapor ayı
+              </label>
+
+              <input
+                id="month"
+                name="month"
+                type="month"
+                defaultValue={selectedMonth}
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+            >
+              Raporu Göster
+            </button>
+          </form>
+        </SectionCard>
+
+        <SectionCard
+          className="mb-6"
           eyebrow="DÖNEM FİNANS ÖZETİ"
           title="Gelir, Gider ve Net Durum"
-          description="Seçilen ay ile önceki beş ayın gerçek para giriş-çıkış durumu."
+          description="Seçilen ayın gerçek para giriş-çıkışı ve önceki beş ayla karşılaştırmalı finans eğilimi."
           actions={
             <Link
               href={`/giderler?month=${selectedMonth}`}
-              className="text-sm font-bold text-red-700 hover:underline"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100"
             >
-              Giderleri Aç →
+              Giderleri Aç
             </Link>
           }
         >
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid min-w-0 gap-4 md:grid-cols-3">
             {financeSummaryCards.map((card) => (
               <StatCard
                 key={card.title}
@@ -931,107 +1056,94 @@ export default async function FinanceReportPage({
             ))}
           </div>
 
-          <div className="mt-6">
+          <div className="mt-5 min-w-0">
             <MonthlyFinanceTrendChart data={financeTrendData} />
           </div>
         </SectionCard>
 
         <SectionCard
-          className="mb-8"
+          className="mb-6"
           eyebrow="GİDER DAĞILIMI"
           title="Gider Kategorilerine Göre Dağılım"
-          description={`${formatMonth(
-            selectedMonth
-          )} dönemindeki geçerli giderler.`}
+          description={`${selectedMonthLabel} dönemindeki geçerli giderlerin kategori bazında dağılımı.`}
           actions={
             <Link
               href={`/giderler?month=${selectedMonth}`}
-              className="text-sm font-bold text-red-700 hover:underline"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100"
             >
-              Tüm giderleri gör →
+              Tüm Giderler
             </Link>
           }
         >
           {expenseCategoryRows.length > 0 ? (
-            <div className="space-y-6">
+            <div className="min-w-0 space-y-5">
               <ExpenseCategoryBarChart
                 rows={expenseCategoryRows}
-                monthLabel={formatMonth(selectedMonth)}
+                monthLabel={selectedMonthLabel}
               />
 
-              <details className="group overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
-                  <div>
-                    <p className="font-black text-slate-900">
-                      Ayrıntılı Kategori Tablosu
+              <details className="group min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 sm:px-5">
+                  <div className="min-w-0">
+                    <p className="break-words font-black text-slate-900">
+                      Ayrıntılı Kategori Dağılımı
                     </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      Kayıt sayısı, toplam içindeki pay ve kategori tutarları.
+
+                    <p className="mt-1 break-words text-sm leading-6 text-slate-500">
+                      Kayıt sayısı, toplam gider içindeki pay ve kategori tutarları.
                     </p>
                   </div>
 
                   <span
                     aria-hidden="true"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-lg font-black text-slate-600 transition group-open:rotate-45"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-100 text-lg font-black text-slate-600 transition group-open:rotate-45 motion-reduce:transition-none"
                   >
                     +
                   </span>
                 </summary>
 
-                <div className="border-t border-slate-200">
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[700px] text-left">
-                      <thead className="border-b border-slate-200 bg-slate-50 text-sm text-slate-500">
-                        <tr>
-                          <th className="px-4 py-3 font-bold">Kategori</th>
-                          <th className="px-4 py-3 text-right font-bold">
-                            Gider Kaydı
-                          </th>
-                          <th className="px-4 py-3 text-right font-bold">
-                            Pay
-                          </th>
-                          <th className="px-4 py-3 text-right font-bold">
-                            Tutar
-                          </th>
-                        </tr>
-                      </thead>
+                <div className="grid min-w-0 gap-3 border-t border-slate-200 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {expenseCategoryRows.map((row) => (
+                    <article
+                      key={row.categoryName}
+                      className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4"
+                    >
+                      <p className="break-words font-black text-slate-900">
+                        {row.categoryName}
+                      </p>
 
-                      <tbody>
-                        {expenseCategoryRows.map((row) => (
-                          <tr
-                            key={row.categoryName}
-                            className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                          >
-                            <td className="px-4 py-4 font-semibold">
-                              {row.categoryName}
-                            </td>
-                            <td className="px-4 py-4 text-right text-slate-600">
-                              {row.count}
-                            </td>
-                            <td className="px-4 py-4 text-right text-slate-600">
-                              {formatPercent(row.totalAmount, totalExpense)}
-                            </td>
-                            <td className="px-4 py-4 text-right text-lg font-bold text-red-700">
-                              {formatEuro(row.totalAmount)}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                      <div className="mt-3 flex min-w-0 items-end justify-between gap-3">
+                        <div>
+                          <p className="text-xs font-semibold text-slate-500">
+                            {row.count} gider kaydı
+                          </p>
+
+                          <p className="mt-1 text-xs font-bold text-slate-600">
+                            Pay:{" "}
+                            {formatPercent(
+                              row.totalAmount,
+                              totalExpense
+                            )}
+                          </p>
+                        </div>
+
+                        <p className="break-words text-right text-lg font-black tabular-nums text-red-700">
+                          {formatEuro(row.totalAmount)}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
                 </div>
               </details>
             </div>
           ) : (
             <EmptyState
               title="Gider kaydı bulunamadı"
-              description={`${formatMonth(
-                selectedMonth
-              )} döneminde geçerli gider kaydı bulunmuyor.`}
+              description={`${selectedMonthLabel} döneminde geçerli gider kaydı bulunmuyor.`}
               action={
                 <Link
                   href="/giderler/yeni"
-                  className="inline-flex rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
                 >
                   + Yeni Gider Ekle
                 </Link>
@@ -1041,73 +1153,85 @@ export default async function FinanceReportPage({
         </SectionCard>
 
         <SectionCard
-          className="mb-8"
+          className="mb-6"
           eyebrow="EĞİTİM AİDATI ANALİZİ"
-          title={`${formatMonth(selectedMonth)} Aidat Durumu`}
-          description="Beklenen eğitim aidatını, tahsilatı, açık tutarı ve ödeme dağılımını birlikte incele."
+          title={`${selectedMonthLabel} Aidat Durumu`}
+          description="Beklenen eğitim aidatını, tahsilatı, açık tutarı ve öğrenci ödeme dağılımını birlikte incele."
           actions={
-            <div className="flex flex-wrap gap-3">
+            <>
               <Link
                 href={`/aidat-takip?month=${selectedMonth}`}
-                className="text-sm font-bold text-blue-700 hover:underline"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                Aidat takibini aç →
+                Aidat Takibi
               </Link>
+
               <Link
                 href="/odemeler/yeni"
-                className="text-sm font-bold text-emerald-700 hover:underline"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
               >
-                Ödeme kaydet →
+                Ödeme Kaydet
               </Link>
-            </div>
+            </>
           }
         >
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <FeeStatusDonutChart
               completedCount={fullyPaidCount}
               partialCount={partialPaymentCount}
               unpaidCount={unpaidCount}
-              monthLabel={formatMonth(selectedMonth)}
+              monthLabel={selectedMonthLabel}
             />
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <article className="rounded-2xl border border-blue-200 bg-blue-50 p-5">
-                <p className="text-xs font-black tracking-[0.16em] text-blue-700">
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+              <article className="min-w-0 rounded-2xl border border-blue-200 bg-blue-50 p-4">
+                <p className="text-xs font-black tracking-[0.14em] text-blue-700">
                   BEKLENEN EĞİTİM AİDATI
                 </p>
-                <p className="mt-3 text-3xl font-black text-blue-900">
+
+                <p className="mt-3 break-words text-2xl font-black tabular-nums text-blue-900 sm:text-3xl">
                   {formatEuro(expectedTotal)}
                 </p>
+
                 <p className="mt-2 text-sm leading-6 text-blue-800">
                   Aktif dönem kayıtlarındaki aylık aidatların toplamı.
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-                <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+              <article className="min-w-0 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <p className="text-xs font-black tracking-[0.14em] text-emerald-700">
                   TAHSİL EDİLEN
                 </p>
-                <p className="mt-3 text-3xl font-black text-emerald-800">
+
+                <p className="mt-3 break-words text-2xl font-black tabular-nums text-emerald-800 sm:text-3xl">
                   {formatEuro(receivedCourseFeeTotal)}
                 </p>
+
                 <p className="mt-2 text-sm leading-6 text-emerald-800">
                   Seçilen ay için kaydedilmiş geçerli eğitim aidatı ödemeleri.
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-black tracking-[0.16em] text-red-700">
+              <article className="min-w-0 rounded-2xl border border-red-200 bg-red-50 p-4">
+                <div className="flex min-w-0 items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black tracking-[0.14em] text-red-700">
                       AÇIK KALAN TUTAR
                     </p>
-                    <p className="mt-3 text-3xl font-black text-red-800">
+
+                    <p className="mt-3 break-words text-2xl font-black tabular-nums text-red-800 sm:text-3xl">
                       {formatEuro(openBalanceTotal)}
                     </p>
                   </div>
 
                   <StatusPill
-                    tone={openBalanceTotal > 0 ? "danger" : "success"}
+                    tone={
+                      openBalanceTotal > 0
+                        ? "danger"
+                        : "success"
+                    }
+                    shine={openBalanceTotal <= 0}
+                    className="shrink-0"
                   >
                     {openBalanceTotal > 0
                       ? `${openReportRows.length} öğrenci`
@@ -1120,45 +1244,56 @@ export default async function FinanceReportPage({
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-violet-200 bg-violet-50 p-5">
-                <p className="text-xs font-black tracking-[0.16em] text-violet-700">
+              <article className="min-w-0 rounded-2xl border border-violet-200 bg-violet-50 p-4">
+                <p className="text-xs font-black tracking-[0.14em] text-violet-700">
                   DİĞER GELİRLER
                 </p>
-                <p className="mt-3 text-3xl font-black text-violet-900">
+
+                <p className="mt-3 break-words text-2xl font-black tabular-nums text-violet-900 sm:text-3xl">
                   {formatEuro(otherIncomeTotal)}
                 </p>
+
                 <p className="mt-2 text-sm leading-6 text-violet-800">
                   Üyelik aidatı, bağış ve diğer gelir hareketleri.
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:col-span-2">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-xs font-black tracking-[0.16em] text-slate-500">
+              <article className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
+                <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black tracking-[0.14em] text-slate-500">
                       TAHSİLAT ORANI
                     </p>
-                    <p className="mt-2 text-3xl font-black text-slate-900">
-                      {formatPercent(receivedCourseFeeTotal, expectedTotal)}
+
+                    <p className="mt-2 break-words text-3xl font-black tabular-nums text-slate-900">
+                      {formatPercent(
+                        receivedCourseFeeTotal,
+                        expectedTotal
+                      )}
                     </p>
-                    <p className="mt-2 text-sm text-slate-600">
+
+                    <p className="mt-2 text-sm leading-6 text-slate-600">
                       Beklenen eğitim aidatının tahsil edilen bölümü.
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex min-w-0 flex-wrap gap-2">
                     <StatusPill tone="success">
                       Tam: {fullyPaidCount}
                     </StatusPill>
+
                     <StatusPill tone="warning">
                       Kısmi: {partialPaymentCount}
                     </StatusPill>
+
                     <StatusPill tone="danger">
                       Ödeme yok: {unpaidCount}
                     </StatusPill>
+
                     {unconfiguredFeeCount > 0 && (
                       <StatusPill tone="neutral">
-                        Aidat tanımsız: {unconfiguredFeeCount}
+                        Aidat tanımsız:{" "}
+                        {unconfiguredFeeCount}
                       </StatusPill>
                     )}
                   </div>
@@ -1168,390 +1303,455 @@ export default async function FinanceReportPage({
           </div>
         </SectionCard>
 
-        <CollapsibleReportBlock
-          eyebrow="ÜYELİK / BAĞIŞ / DİĞER GELİRLER"
-          title={`${formatMonth(selectedMonth)} Dönemi Diğer Gelirleri`}
-          description="Üyelik aidatı ve bağışlarda dönem bilgisi; diğer gelirlerde ödeme tarihi dikkate alınır."
-          summaryValue={formatEuro(otherIncomeTotal)}
-          summaryLabel="Toplam diğer gelir"
-          tone="violet"
-          actions={
-            <>
-              <Link
-                href={`/odemeler?paymentType=membership_fee&month=${selectedMonth}`}
-                className="text-sm font-bold text-violet-700 hover:underline"
-              >
-                Üyelik ödemelerini aç →
-              </Link>
-              <Link
-                href="/odemeler/yeni"
-                className="text-sm font-bold text-emerald-700 hover:underline"
-              >
-                Yeni gelir ekle →
-              </Link>
-            </>
-          }
-        >
-          {otherIncome.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] text-left">
-                <thead className="border-b border-slate-200 text-sm text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">Dönem / Ay</th>
-                    <th className="px-4 py-3 font-bold">Ödeme Tarihi</th>
-                    <th className="px-4 py-3 font-bold">Tür</th>
-                    <th className="px-4 py-3 font-bold">Kişi / Kurum</th>
-                    <th className="px-4 py-3 font-bold">Yöntem</th>
-                    <th className="px-4 py-3 text-right font-bold">Tutar</th>
-                    <th className="px-4 py-3 text-right font-bold">İşlem</th>
-                  </tr>
-                </thead>
+        <div className="space-y-6">
+          <CollapsibleReportBlock
+            eyebrow="ÜYELİK / BAĞIŞ / DİĞER GELİRLER"
+            title={`${selectedMonthLabel} Dönemi Diğer Gelirleri`}
+            description="Üyelik aidatı ve bağışlarda dönem bilgisi; diğer gelirlerde ödeme tarihi dikkate alınır."
+            summaryValue={formatEuro(otherIncomeTotal)}
+            summaryLabel="Toplam diğer gelir"
+            tone="violet"
+            actions={
+              <>
+                <Link
+                  href={`/odemeler?paymentType=membership_fee&month=${selectedMonth}`}
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                >
+                  Üyelik Ödemeleri
+                </Link>
 
-                <tbody>
-                  {otherIncome.map((payment) => {
-                    const payerInfo = getIncomePayerInfo({
-                      payment,
-                      memberById,
-                      donorById,
-                    });
+                <Link
+                  href="/odemeler/yeni"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                >
+                  Yeni Gelir
+                </Link>
+              </>
+            }
+          >
+            {otherIncome.length > 0 ? (
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {otherIncome.map((payment) => {
+                  const payerInfo = getIncomePayerInfo({
+                    payment,
+                    memberById,
+                    donorById,
+                  });
 
-                    return (
-                      <tr
-                        key={payment.id}
-                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                      >
-                        <td className="px-4 py-4 font-semibold text-slate-700">
-                          {formatRelatedMonth(payment.for_month)}
-                        </td>
-                        <td className="px-4 py-4 text-slate-600">
-                          {formatDate(payment.payment_date)}
-                        </td>
-                        <td className="px-4 py-4">
-                          <StatusPill
-                            tone={incomeTypeTone(payment.payment_type)}
-                          >
-                            {incomePaymentTypeLabel(payment.payment_type)}
-                          </StatusPill>
-                        </td>
-                        <td className="px-4 py-4">
-                          <p className="font-bold text-slate-900">
+                  return (
+                    <article
+                      key={payment.id}
+                      className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md motion-reduce:transform-none"
+                    >
+                      <div className="flex min-w-0 items-start justify-between gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-lg font-black leading-6 text-slate-950">
                             {payerInfo.name}
                           </p>
+
                           <p className="mt-1 text-xs font-semibold text-slate-400">
                             {payerInfo.label}
                           </p>
-                        </td>
-                        <td className="px-4 py-4 text-slate-600">
-                          {paymentMethodLabel(payment.payment_method)}
-                        </td>
-                        <td className="px-4 py-4 text-right text-lg font-black text-emerald-700">
-                          {formatEuro(toNumber(payment.amount))}
-                        </td>
-                        <td className="px-4 py-4 text-right">
-                          <Link
-                            href={`/odemeler/${payment.id}`}
-                            className="text-sm font-bold text-blue-600 hover:underline"
-                          >
-                            Makbuzu Aç
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <EmptyState
-              title="Diğer gelir bulunamadı"
-              description={`${formatMonth(
-                selectedMonth
-              )} döneminde üyelik aidatı, bağış veya diğer gelir kaydı bulunmuyor.`}
-              action={
-                <Link
-                  href="/odemeler/yeni"
-                  className="inline-flex rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
-                >
-                  + Gelir Ekle
-                </Link>
-              }
-            />
-          )}
-        </CollapsibleReportBlock>
+                        </div>
 
-        <CollapsibleReportBlock
-          eyebrow="TAKİP GEREKTİREN AİDATLAR"
-          title="Açık veya Eksik Ödemesi Olan Öğrenciler"
-          description={
-            <>
-              {formatMonth(selectedMonth)} döneminde{" "}
-              <span className="font-bold text-red-700">
-                {openReportRows.length} öğrenci
-              </span>{" "}
-              için toplam{" "}
-              <span className="font-bold text-red-700">
-                {formatEuro(openBalanceTotal)}
-              </span>{" "}
-              açık eğitim aidatı bulunuyor.
-            </>
-          }
-          summaryValue={formatEuro(openBalanceTotal)}
-          summaryLabel="Açık tutar"
-          tone={openBalanceTotal > 0 ? "amber" : "emerald"}
-          defaultOpen={openReportRows.length > 0}
-          actions={
-            <Link
-              href={`/aidat-takip?month=${selectedMonth}`}
-              className="text-sm font-bold text-amber-700 hover:underline"
-            >
-              Aidat takibini aç →
-            </Link>
-          }
-        >
-          {openReportRows.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1150px] text-left">
-                <thead className="border-b border-slate-200 text-sm text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">Öğrenci</th>
-                    <th className="px-4 py-3 font-bold">Sınıf</th>
-                    <th className="px-4 py-3 font-bold">Veli / İletişim</th>
-                    <th className="px-4 py-3 text-right font-bold">
-                      Beklenen
-                    </th>
-                    <th className="px-4 py-3 text-right font-bold">Ödenen</th>
-                    <th className="px-4 py-3 text-right font-bold">
-                      Açık Tutar
-                    </th>
-                    <th className="px-4 py-3 text-right font-bold">İşlem</th>
-                  </tr>
-                </thead>
+                        <StatusPill
+                          tone={incomeTypeTone(
+                            payment.payment_type
+                          )}
+                          className="shrink-0"
+                        >
+                          {incomePaymentTypeLabel(
+                            payment.payment_type
+                          )}
+                        </StatusPill>
+                      </div>
 
-                <tbody>
-                  {openReportRows.map((row) => (
-                    <tr
-                      key={row.enrollmentId}
-                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                    >
-                      <td className="px-4 py-4">
-                        <p className="font-bold text-slate-900">
+                      <div className="mt-4 flex min-w-0 flex-wrap gap-2">
+                        <StatusPill
+                          tone={paymentMethodTone(
+                            payment.payment_method
+                          )}
+                        >
+                          {paymentMethodLabel(
+                            payment.payment_method
+                          )}
+                        </StatusPill>
+
+                        <StatusPill tone="neutral">
+                          Dönem:{" "}
+                          {formatRelatedMonth(payment.for_month)}
+                        </StatusPill>
+                      </div>
+
+                      <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                            ÖDEME TARİHİ
+                          </p>
+
+                          <p className="mt-2 break-words text-sm font-bold text-slate-800">
+                            {formatDate(payment.payment_date)}
+                          </p>
+                        </div>
+
+                        <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
+                            TUTAR
+                          </p>
+
+                          <p className="mt-2 break-words text-lg font-black tabular-nums text-emerald-900">
+                            {formatEuro(
+                              toNumber(payment.amount)
+                            )}
+                          </p>
+                        </div>
+                      </div>
+
+                      <Link
+                        href={`/odemeler/${payment.id}`}
+                        className="mt-auto inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                      >
+                        Makbuzu Aç
+                      </Link>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <EmptyState
+                title="Diğer gelir bulunamadı"
+                description={`${selectedMonthLabel} döneminde üyelik aidatı, bağış veya diğer gelir kaydı bulunmuyor.`}
+                action={
+                  <Link
+                    href="/odemeler/yeni"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
+                  >
+                    + Gelir Ekle
+                  </Link>
+                }
+              />
+            )}
+          </CollapsibleReportBlock>
+
+          <CollapsibleReportBlock
+            eyebrow="TAKİP GEREKTİREN AİDATLAR"
+            title="Açık veya Eksik Ödemesi Olan Öğrenciler"
+            description={
+              <>
+                {selectedMonthLabel} döneminde{" "}
+                <span className="font-bold text-red-700">
+                  {openReportRows.length} öğrenci
+                </span>{" "}
+                için toplam{" "}
+                <span className="font-bold text-red-700">
+                  {formatEuro(openBalanceTotal)}
+                </span>{" "}
+                açık eğitim aidatı bulunuyor.
+              </>
+            }
+            summaryValue={formatEuro(openBalanceTotal)}
+            summaryLabel="Açık tutar"
+            tone={openBalanceTotal > 0 ? "amber" : "emerald"}
+            defaultOpen={openReportRows.length > 0}
+            actions={
+              <Link
+                href={`/aidat-takip?month=${selectedMonth}`}
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-bold text-amber-700 transition hover:bg-amber-100"
+              >
+                Aidat Takibi
+              </Link>
+            }
+          >
+            {openReportRows.length > 0 ? (
+              <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+                {openReportRows.map((row) => (
+                  <article
+                    key={row.enrollmentId}
+                    className="flex min-w-0 flex-col rounded-2xl border border-red-200 bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none sm:p-5"
+                  >
+                    <div className="flex min-w-0 items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-lg font-black leading-6 text-slate-950">
                           {row.studentName}
                         </p>
-                        <div className="mt-2">
-                          <StatusPill
-                            tone={row.studentIsActive ? "success" : "neutral"}
-                          >
-                            {row.studentIsActive
-                              ? "Aktif öğrenci"
-                              : "Pasif öğrenci"}
-                          </StatusPill>
-                        </div>
-                      </td>
-                      <td className="px-4 py-4 text-slate-600">
-                        {row.className}
-                      </td>
-                      <td className="px-4 py-4">
-                        <p className="font-semibold text-slate-800">
-                          {row.guardianName}
+
+                        <p className="mt-1 break-words text-sm font-semibold text-slate-500">
+                          {row.className}
+                        </p>
+                      </div>
+
+                      <StatusPill
+                        tone={paymentStatusTone(row.paymentStatus)}
+                        className="shrink-0"
+                      >
+                        {paymentStatusLabel(row.paymentStatus)}
+                      </StatusPill>
+                    </div>
+
+                    <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
+                      <div className="min-w-0 rounded-xl bg-blue-50 p-3">
+                        <p className="text-[11px] font-black tracking-[0.12em] text-blue-700">
+                          BEKLENEN
                         </p>
 
+                        <p className="mt-2 break-words text-lg font-black tabular-nums text-blue-900">
+                          {formatEuro(row.expectedAmount)}
+                        </p>
+                      </div>
+
+                      <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
+                        <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
+                          ÖDENEN
+                        </p>
+
+                        <p className="mt-2 break-words text-lg font-black tabular-nums text-emerald-900">
+                          {formatEuro(row.paidAmount)}
+                        </p>
+                      </div>
+
+                      <div className="min-w-0 rounded-xl bg-red-50 p-3">
+                        <p className="text-[11px] font-black tracking-[0.12em] text-red-700">
+                          AÇIK TUTAR
+                        </p>
+
+                        <p className="mt-2 break-words text-lg font-black tabular-nums text-red-900">
+                          {formatEuro(row.outstandingAmount)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                            BİRİNCİL VELİ
+                          </p>
+
+                          <p className="mt-1 break-words text-sm font-bold text-slate-800">
+                            {row.guardianName}
+                          </p>
+                        </div>
+
+                        <StatusPill
+                          tone={
+                            row.studentIsActive
+                              ? "success"
+                              : "neutral"
+                          }
+                        >
+                          {row.studentIsActive
+                            ? "Aktif öğrenci"
+                            : "Pasif öğrenci"}
+                        </StatusPill>
+                      </div>
+
+                      <div className="mt-2 flex min-w-0 flex-wrap gap-x-4 gap-y-1 text-sm">
                         {row.guardianPhone ? (
                           <a
                             href={`tel:${row.guardianPhone}`}
-                            className="mt-1 block text-sm text-blue-600 hover:underline"
+                            className="break-words font-bold text-blue-700 hover:underline"
                           >
                             {row.guardianPhone}
                           </a>
                         ) : (
-                          <p className="mt-1 text-sm text-slate-400">
+                          <span className="text-slate-400">
                             Telefon bilgisi yok
-                          </p>
+                          </span>
                         )}
 
                         {row.guardianEmail && (
                           <a
                             href={`mailto:${row.guardianEmail}`}
-                            className="mt-1 block text-sm text-blue-600 hover:underline"
+                            className="break-all text-blue-700 hover:underline"
                           >
                             {row.guardianEmail}
                           </a>
                         )}
-                      </td>
-                      <td className="px-4 py-4 text-right font-semibold">
-                        {formatEuro(row.expectedAmount)}
-                      </td>
-                      <td className="px-4 py-4 text-right font-semibold text-emerald-700">
-                        {formatEuro(row.paidAmount)}
-                      </td>
-                      <td className="px-4 py-4 text-right text-lg font-black text-red-700">
-                        {formatEuro(row.outstandingAmount)}
-                      </td>
-                      <td className="px-4 py-4 text-right">
-                        <div className="flex flex-col items-end gap-2">
-                          {row.hasPrimaryGuardian ? (
-                            <PaymentReminderButton
-                              guardianName={row.guardianName}
-                              studentName={row.studentName}
-                              monthValue={selectedMonth}
-                              outstandingAmountText={formatEuro(
-                                row.outstandingAmount
-                              )}
-                            />
-                          ) : (
-                            <span className="text-sm font-semibold text-slate-400">
-                              Veli bilgisi yok
-                            </span>
-                          )}
+                      </div>
+                    </div>
 
-                          {row.studentIsActive ? (
-                            <Link
-                              href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
-                              className="text-sm font-bold text-emerald-700 hover:underline"
-                            >
-                              Ödeme Gir
-                            </Link>
-                          ) : (
-                            <span className="text-sm font-semibold text-slate-400">
-                              Pasif öğrenci
-                            </span>
+                    <div className="mt-auto flex min-w-0 flex-col gap-2 pt-4 sm:flex-row sm:flex-wrap">
+                      {row.hasPrimaryGuardian ? (
+                        <PaymentReminderButton
+                          guardianName={row.guardianName}
+                          studentName={row.studentName}
+                          monthValue={selectedMonth}
+                          outstandingAmountText={formatEuro(
+                            row.outstandingAmount
                           )}
+                        />
+                      ) : (
+                        <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400">
+                          Veli bilgisi yok
+                        </span>
+                      )}
 
-                          <Link
-                            href={`/ogrenciler/${row.studentId}`}
-                            className="text-sm font-bold text-blue-600 hover:underline"
-                          >
-                            Öğrenciyi Aç
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <EmptyState
-              title="Açık aidat bulunmuyor"
-              description={`${formatMonth(
-                selectedMonth
-              )} döneminde tüm tanımlı öğrenci aidatları tamamlanmış görünüyor.`}
-              action={
+                      {row.studentIsActive ? (
+                        <Link
+                          href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
+                          className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100 sm:flex-none"
+                        >
+                          Ödeme Gir
+                        </Link>
+                      ) : (
+                        <span className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400 sm:flex-none">
+                          Pasif öğrenci
+                        </span>
+                      )}
+
+                      <Link
+                        href={`/ogrenciler/${row.studentId}`}
+                        className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:flex-none"
+                      >
+                        Öğrenciyi Aç
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                title="Açık aidat bulunmuyor"
+                description={`${selectedMonthLabel} döneminde tüm tanımlı öğrenci aidatları tamamlanmış görünüyor.`}
+                action={
+                  <Link
+                    href={`/aidat-takip?month=${selectedMonth}`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-bold text-emerald-700 transition hover:bg-emerald-100"
+                  >
+                    Aidat Takibine Git
+                  </Link>
+                }
+              />
+            )}
+          </CollapsibleReportBlock>
+
+          <CollapsibleReportBlock
+            eyebrow="AYRINTILI AİDAT RAPORU"
+            title={`${selectedMonthLabel} Eğitim Aidatları`}
+            description="Tüm öğrencilerin beklenen, ödenen ve açık eğitim aidatı durumları."
+            summaryValue={reportRows.length}
+            summaryLabel="Öğrenci kaydı"
+            tone="blue"
+            actions={
+              <>
                 <Link
-                  href="/aidat-takip"
-                  className="inline-flex rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-bold text-emerald-700 transition hover:bg-emerald-100"
+                  href="/odemeler/yeni"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
                 >
-                  Aidat Takibine Git
+                  Yeni Ödeme
                 </Link>
-              }
-            />
-          )}
-        </CollapsibleReportBlock>
 
-        <CollapsibleReportBlock
-          eyebrow="AYRINTILI AİDAT RAPORU"
-          title={`${formatMonth(selectedMonth)} Eğitim Aidatları`}
-          description="Tüm öğrencilerin beklenen, ödenen ve açık eğitim aidatı durumları."
-          summaryValue={reportRows.length}
-          summaryLabel="Öğrenci kaydı"
-          tone="blue"
-          actions={
-            <>
-              <Link
-                href="/odemeler/yeni"
-                className="text-sm font-bold text-emerald-700 hover:underline"
-              >
-                Yeni ödeme ekle →
-              </Link>
-              <Link
-                href={`/aidat-takip?month=${selectedMonth}`}
-                className="text-sm font-bold text-blue-700 hover:underline"
-              >
-                Aidat takibini aç →
-              </Link>
-            </>
-          }
-        >
-          {reportRows.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[950px] text-left">
-                <thead className="border-b border-slate-200 text-sm text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">Öğrenci</th>
-                    <th className="px-4 py-3 font-bold">Sınıf</th>
-                    <th className="px-4 py-3 text-right font-bold">
-                      Beklenen
-                    </th>
-                    <th className="px-4 py-3 text-right font-bold">Ödenen</th>
-                    <th className="px-4 py-3 text-right font-bold">
-                      Açık Tutar
-                    </th>
-                    <th className="px-4 py-3 font-bold">Durum</th>
-                    <th className="px-4 py-3 text-right font-bold">İşlem</th>
-                  </tr>
-                </thead>
+                <Link
+                  href={`/aidat-takip?month=${selectedMonth}`}
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                >
+                  Aidat Takibi
+                </Link>
+              </>
+            }
+          >
+            {reportRows.length > 0 ? (
+              <div className="grid min-w-0 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {reportRows.map((row) => (
+                  <article
+                    key={row.enrollmentId}
+                    className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md motion-reduce:transform-none"
+                  >
+                    <div className="flex min-w-0 items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-black text-slate-950">
+                          {row.studentName}
+                        </p>
 
-                <tbody>
-                  {reportRows.map((row) => (
-                    <tr
-                      key={row.enrollmentId}
-                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                    >
-                      <td className="px-4 py-4 font-bold text-slate-900">
-                        {row.studentName}
-                      </td>
-                      <td className="px-4 py-4 text-slate-600">
-                        {row.className}
-                      </td>
-                      <td className="px-4 py-4 text-right font-semibold">
-                        {formatEuro(row.expectedAmount)}
-                      </td>
-                      <td className="px-4 py-4 text-right font-semibold text-emerald-700">
-                        {formatEuro(row.paidAmount)}
-                      </td>
-                      <td
-                        className={`px-4 py-4 text-right font-bold ${
+                        <p className="mt-1 break-words text-sm text-slate-500">
+                          {row.className}
+                        </p>
+                      </div>
+
+                      <StatusPill
+                        tone={paymentStatusTone(row.paymentStatus)}
+                        shine={row.paymentStatus === "paid"}
+                        className="shrink-0"
+                      >
+                        {paymentStatusLabel(row.paymentStatus)}
+                      </StatusPill>
+                    </div>
+
+                    <div className="mt-4 grid min-w-0 grid-cols-3 gap-2">
+                      <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                        <p className="text-[10px] font-black tracking-[0.1em] text-slate-400">
+                          BEKLENEN
+                        </p>
+
+                        <p className="mt-2 break-words text-sm font-black tabular-nums text-slate-900">
+                          {formatEuro(row.expectedAmount)}
+                        </p>
+                      </div>
+
+                      <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
+                        <p className="text-[10px] font-black tracking-[0.1em] text-emerald-700">
+                          ÖDENEN
+                        </p>
+
+                        <p className="mt-2 break-words text-sm font-black tabular-nums text-emerald-900">
+                          {formatEuro(row.paidAmount)}
+                        </p>
+                      </div>
+
+                      <div
+                        className={`min-w-0 rounded-xl p-3 ${
                           row.outstandingAmount > 0
-                            ? "text-red-700"
-                            : "text-emerald-700"
+                            ? "bg-red-50"
+                            : "bg-emerald-50"
                         }`}
                       >
-                        {formatEuro(row.outstandingAmount)}
-                      </td>
-                      <td className="px-4 py-4">
-                        <StatusPill tone={paymentStatusTone(row.paymentStatus)}>
-                          {paymentStatusLabel(row.paymentStatus)}
-                        </StatusPill>
-                      </td>
-                      <td className="px-4 py-4 text-right">
-                        <Link
-                          href={`/ogrenciler/${row.studentId}`}
-                          className="text-sm font-bold text-blue-600 hover:underline"
+                        <p
+                          className={`text-[10px] font-black tracking-[0.1em] ${
+                            row.outstandingAmount > 0
+                              ? "text-red-700"
+                              : "text-emerald-700"
+                          }`}
                         >
-                          Öğrenciyi Aç
-                        </Link>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <EmptyState
-              title="Eğitim aidatı kaydı bulunamadı"
-              description={`${formatMonth(
-                selectedMonth
-              )} döneminde raporlanacak aktif eğitim kaydı bulunmuyor.`}
-              action={
-                <Link
-                  href="/ogrenciler"
-                  className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
-                >
-                  Öğrencileri Gör
-                </Link>
-              }
-            />
-          )}
-        </CollapsibleReportBlock>
+                          AÇIK
+                        </p>
+
+                        <p
+                          className={`mt-2 break-words text-sm font-black tabular-nums ${
+                            row.outstandingAmount > 0
+                              ? "text-red-900"
+                              : "text-emerald-900"
+                          }`}
+                        >
+                          {formatEuro(row.outstandingAmount)}
+                        </p>
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/ogrenciler/${row.studentId}`}
+                      className="mt-auto inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                    >
+                      Öğrenciyi Aç
+                    </Link>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                title="Eğitim aidatı kaydı bulunamadı"
+                description={`${selectedMonthLabel} döneminde raporlanacak aktif eğitim kaydı bulunmuyor.`}
+                action={
+                  <Link
+                    href="/ogrenciler"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                  >
+                    Öğrencileri Gör
+                  </Link>
+                }
+              />
+            )}
+          </CollapsibleReportBlock>
+        </div>
       </div>
     </main>
   );
