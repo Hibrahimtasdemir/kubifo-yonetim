@@ -2,6 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
+import StatusPill from "@/components/ui/StatusPill";
 
 type AssociationMember = {
   id: string;
@@ -10,11 +15,16 @@ type AssociationMember = {
   last_name: string;
   phone: string | null;
   email: string | null;
+  street_address: string | null;
+  postal_code: string | null;
   city: string | null;
   joined_date: string;
   membership_fee_amount: number | string;
   membership_fee_period: "monthly" | "yearly";
   status: "active" | "inactive";
+  inactive_at: string | null;
+  inactive_reason: string | null;
+  note: string | null;
 };
 
 type Payment = {
@@ -37,13 +47,19 @@ type MemberDetailPageProps = {
   }>;
 };
 
-function toNumber(value: number | string | null | undefined) {
+function toNumber(
+  value: number | string | null | undefined
+) {
   const numberValue = Number(value ?? 0);
 
-  return Number.isFinite(numberValue) ? numberValue : 0;
+  return Number.isFinite(numberValue)
+    ? numberValue
+    : 0;
 }
 
-function toCents(value: number | string | null | undefined) {
+function toCents(
+  value: number | string | null | undefined
+) {
   return Math.round(toNumber(value) * 100);
 }
 
@@ -51,88 +67,236 @@ function fromCents(value: number) {
   return value / 100;
 }
 
-function formatEuro(amount: number | string) {
+function formatEuro(
+  amount: number | string
+) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
   }).format(fromCents(toCents(amount)));
 }
 
-function formatDate(value: string | null) {
+function formatDate(
+  value: string | null
+) {
   if (!value) {
+    return "—";
+  }
+
+  const date = new Date(
+    `${value.slice(0, 10)}T12:00:00`
+  );
+
+  if (Number.isNaN(date.getTime())) {
     return "—";
   }
 
   return new Intl.DateTimeFormat("tr-TR", {
     dateStyle: "medium",
-  }).format(new Date(`${value.slice(0, 10)}T12:00:00`));
+  }).format(date);
 }
 
-function formatMonthLabel(value: string | null) {
+function formatMonthLabel(
+  value: string | null
+) {
   if (!value) {
     return "—";
   }
 
   const monthValue = value.slice(0, 7);
-  const [year, month] = monthValue.split("-");
+  const [year, month] =
+    monthValue.split("-");
+
+  const numericYear = Number(year);
+  const numericMonth = Number(month);
+
+  if (
+    !Number.isInteger(numericYear) ||
+    !Number.isInteger(numericMonth) ||
+    numericMonth < 1 ||
+    numericMonth > 12
+  ) {
+    return "—";
+  }
 
   return new Intl.DateTimeFormat("tr-TR", {
     month: "long",
     year: "numeric",
-  }).format(new Date(Number(year), Number(month) - 1, 1));
+  }).format(
+    new Date(
+      numericYear,
+      numericMonth - 1,
+      1
+    )
+  );
 }
 
-function periodLabel(period: AssociationMember["membership_fee_period"]) {
-  return period === "monthly" ? "Aylık" : "Yıllık";
+function periodLabel(
+  period:
+    AssociationMember["membership_fee_period"]
+) {
+  return period === "monthly"
+    ? "Aylık"
+    : "Yıllık";
 }
 
-function memberStatusLabel(status: AssociationMember["status"]) {
-  return status === "active" ? "Aktif" : "Pasif";
-}
-
-function memberStatusClass(status: AssociationMember["status"]) {
-  return status === "active"
-    ? "bg-emerald-100 text-emerald-800"
-    : "bg-slate-100 text-slate-700";
-}
-
-function paymentMethodLabel(paymentMethod: string) {
+function paymentMethodLabel(
+  paymentMethod: string
+) {
   const labels: Record<string, string> = {
     cash: "Elden",
     manual_bank: "Manuel Banka",
   };
 
-  return labels[paymentMethod] ?? paymentMethod;
+  return (
+    labels[paymentMethod] ??
+    paymentMethod
+  );
 }
 
-function paymentStatusLabel(status: Payment["status"]) {
-  return status === "posted" ? "Kaydedildi" : "İptal edildi";
+function getCurrentPeriodInBerlin() {
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+    }
+  ).formatToParts(new Date());
+
+  const year = Number(
+    parts.find(
+      (part) => part.type === "year"
+    )?.value
+  );
+
+  const month = Number(
+    parts.find(
+      (part) => part.type === "month"
+    )?.value
+  );
+
+  return {
+    year,
+    month,
+  };
 }
 
-function paymentStatusClass(status: Payment["status"]) {
-  return status === "posted"
-    ? "bg-emerald-100 text-emerald-800"
-    : "bg-red-100 text-red-800";
+function getExpectedFeeToDate(
+  member: AssociationMember,
+  currentYear: number,
+  currentMonth: number
+) {
+  const amount = toNumber(
+    member.membership_fee_amount
+  );
+
+  const joinedDate =
+    member.joined_date.slice(0, 10);
+
+  const [joinedYearText, joinedMonthText] =
+    joinedDate.split("-");
+
+  const joinedYear = Number(
+    joinedYearText
+  );
+
+  const joinedMonth = Number(
+    joinedMonthText
+  );
+
+  if (
+    !Number.isInteger(joinedYear) ||
+    !Number.isInteger(joinedMonth) ||
+    joinedYear > currentYear
+  ) {
+    return 0;
+  }
+
+  if (
+    member.membership_fee_period ===
+    "yearly"
+  ) {
+    return amount;
+  }
+
+  const firstDueMonth =
+    joinedYear === currentYear
+      ? joinedMonth
+      : 1;
+
+  const dueMonthCount = Math.max(
+    currentMonth - firstDueMonth + 1,
+    0
+  );
+
+  return amount * dueMonthCount;
 }
 
-function getExpectedYearlyFee(member: AssociationMember) {
-  const amount = toNumber(member.membership_fee_amount);
+function getExpectedFullYearFee(
+  member: AssociationMember
+) {
+  const amount = toNumber(
+    member.membership_fee_amount
+  );
 
-  return member.membership_fee_period === "monthly" ? amount * 12 : amount;
+  return member.membership_fee_period ===
+    "monthly"
+    ? amount * 12
+    : amount;
+}
+
+function isPaymentForYear(
+  payment: Payment,
+  year: number
+) {
+  const relatedYear =
+    payment.for_month?.slice(0, 4);
+
+  if (relatedYear) {
+    return relatedYear === String(year);
+  }
+
+  return (
+    payment.payment_date.slice(0, 4) ===
+    String(year)
+  );
+}
+
+function getAddress(
+  member: AssociationMember
+) {
+  const cityLine = [
+    member.postal_code,
+    member.city,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return [
+    member.street_address,
+    cityLine,
+  ].filter(Boolean);
 }
 
 export default async function MemberDetailPage({
   params,
 }: MemberDetailPageProps) {
-  await requireAnyRole("admin", "finance");
+  await requireAnyRole(
+    "admin",
+    "finance"
+  );
 
   const { id } = await params;
 
-  const [memberResponse, paymentsResponse] = await Promise.all([
+  const [
+    memberResponse,
+    paymentsResponse,
+  ] = await Promise.all([
     supabaseAdmin
       .from("association_members")
       .select(
-        "id, member_number, first_name, last_name, phone, email, city, joined_date, membership_fee_amount, membership_fee_period, status"
+        "id, member_number, first_name, last_name, phone, email, street_address, postal_code, city, joined_date, membership_fee_amount, membership_fee_period, status, inactive_at, inactive_reason, note"
       )
       .eq("id", id)
       .is("deleted_at", null)
@@ -143,309 +307,716 @@ export default async function MemberDetailPage({
       .select(
         "id, receipt_number, payment_type, payment_method, amount, payment_date, for_month, status, cancelled_at, cancellation_reason, note"
       )
-      .eq("association_member_id", id)
-      .order("payment_date", { ascending: false })
-      .order("receipt_number", { ascending: false }),
+      .eq(
+        "association_member_id",
+        id
+      )
+      .eq(
+        "payment_type",
+        "membership_fee"
+      )
+      .order("payment_date", {
+        ascending: false,
+      })
+      .order("receipt_number", {
+        ascending: false,
+      }),
   ]);
 
-  if (memberResponse.error || !memberResponse.data) {
+  if (
+    memberResponse.error ||
+    !memberResponse.data
+  ) {
     notFound();
   }
 
   if (paymentsResponse.error) {
-    console.error("[Üye ödeme geçmişi alınamadı]", paymentsResponse.error);
+    console.error(
+      "[Üye ödeme geçmişi alınamadı]",
+      paymentsResponse.error
+    );
   }
 
-  const member = memberResponse.data as AssociationMember;
-  const payments = (paymentsResponse.data ?? []) as Payment[];
+  const member =
+    memberResponse.data as AssociationMember;
 
-  const postedPayments = payments.filter((payment) => payment.status === "posted");
+  const payments =
+    (paymentsResponse.data ??
+      []) as Payment[];
 
-  const totalPaid = fromCents(
-    postedPayments.reduce(
-      (total, payment) => total + toCents(payment.amount),
-      0
-    )
-  );
+  const postedPayments =
+    payments.filter(
+      (payment) =>
+        payment.status === "posted"
+    );
 
-  const lastPayment = postedPayments[0] ?? null;
+  const cancelledPaymentCount =
+    payments.filter(
+      (payment) =>
+        payment.status === "cancelled"
+    ).length;
 
-  const memberFullName = `${member.first_name} ${member.last_name}`.trim();
-  const expectedYearlyFee = getExpectedYearlyFee(member);
+  const {
+    year: currentYear,
+    month: currentMonth,
+  } = getCurrentPeriodInBerlin();
+
+  const currentYearPayments =
+    postedPayments.filter(
+      (payment) =>
+        isPaymentForYear(
+          payment,
+          currentYear
+        )
+    );
+
+  const currentYearPaid =
+    fromCents(
+      currentYearPayments.reduce(
+        (total, payment) =>
+          total +
+          toCents(payment.amount),
+        0
+      )
+    );
+
+  const lifetimePaid =
+    fromCents(
+      postedPayments.reduce(
+        (total, payment) =>
+          total +
+          toCents(payment.amount),
+        0
+      )
+    );
+
+  const expectedFeeToDate =
+    getExpectedFeeToDate(
+      member,
+      currentYear,
+      currentMonth
+    );
+
+  const expectedFullYearFee =
+    getExpectedFullYearFee(member);
+
+  const balance =
+    fromCents(
+      toCents(expectedFeeToDate) -
+        toCents(currentYearPaid)
+    );
+
+  const balanceAbsolute =
+    Math.abs(balance);
+
+  const balanceTone =
+    balance > 0
+      ? "amber"
+      : "emerald";
+
+  const balanceDescription =
+    balance > 0
+      ? "Bugüne kadar beklenen aidata göre eksik"
+      : balance < 0
+        ? "Bugüne kadar beklenen aidata göre fazla ödeme"
+        : "Bugüne kadar aidat dengede";
+
+  const lastPayment =
+    postedPayments[0] ?? null;
+
+  const memberFullName =
+    `${member.first_name} ${member.last_name}`.trim();
+
+  const addressLines =
+    getAddress(member);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/uyeler"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Üyelere dön
-            </Link>
+        <PageHeader
+          eyebrow="ÜYE DETAYI"
+          title={
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="min-w-0 break-words">
+                {memberFullName}
+              </span>
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-              ÜYE DETAYI
+              <StatusPill
+                tone={
+                  member.status ===
+                  "active"
+                    ? "success"
+                    : "neutral"
+                }
+              >
+                {member.status === "active"
+                  ? "Aktif"
+                  : "Pasif"}
+              </StatusPill>
+            </div>
+          }
+          description={
+            <>
+              Üye bilgileri, aidat planı ve
+              ödeme geçmişi tek ekranda
+              yönetilir.
+              {member.member_number && (
+                <span className="mt-1 block font-semibold text-slate-700">
+                  Üye No:{" "}
+                  {member.member_number}
+                </span>
+              )}
+            </>
+          }
+          actions={
+            <>
+              <Link
+                href="/uyeler"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              >
+                Üyelere Dön
+              </Link>
+
+              {member.status ===
+                "active" && (
+                <Link
+                  href="/odemeler/yeni"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
+                >
+                  + Üyelik Ödemesi Kaydet
+                </Link>
+              )}
+
+              <Link
+                href={`/uyeler/${member.id}/sil`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+              >
+                Sil / Kontrol Et
+              </Link>
+            </>
+          }
+        />
+
+        {paymentsResponse.error && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950"
+          >
+            <p className="font-black">
+              Ödeme geçmişi tam olarak
+              görüntülenemedi.
             </p>
 
-            <div className="mt-2 flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-bold">{memberFullName}</h1>
+            <p className="mt-2 text-sm leading-6">
+              Üye bilgileri açıldı ancak
+              ödeme sorgusunda hata oluştu.
+              Terminal mesajını kontrol et.
+            </p>
+          </div>
+        )}
 
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-bold ${memberStatusClass(
-                  member.status
-                )}`}
-              >
-                {memberStatusLabel(member.status)}
-              </span>
+        {member.status ===
+          "inactive" && (
+          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="font-black">
+                  Bu üye pasif durumda.
+                </p>
+
+                <p className="mt-2 text-sm leading-6">
+                  Yeni üyelik ödemesi
+                  kaydedilmeden önce üyenin
+                  durumu kontrol edilmelidir.
+                </p>
+              </div>
+
+              <StatusPill tone="warning">
+                Pasif Üye
+              </StatusPill>
             </div>
 
-            <p className="mt-2 max-w-3xl text-slate-500">
-              Üye bilgileri, üyelik aidatı beklentisi ve ödeme geçmişi.
-            </p>
+            {(member.inactive_at ||
+              member.inactive_reason) && (
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="rounded-xl border border-amber-200 bg-white/70 p-4">
+                  <p className="text-xs font-black tracking-wider text-amber-800">
+                    PASİFE ALINMA TARİHİ
+                  </p>
+
+                  <p className="mt-2 font-bold">
+                    {formatDate(
+                      member.inactive_at
+                    )}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-amber-200 bg-white/70 p-4">
+                  <p className="text-xs font-black tracking-wider text-amber-800">
+                    PASİFE ALMA NEDENİ
+                  </p>
+
+                  <p className="mt-2 font-bold">
+                    {member.inactive_reason ??
+                      "—"}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
+        )}
 
-          <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
-            <Link
-              href="/odemeler/yeni"
-              className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-bold text-white transition hover:bg-emerald-700"
-            >
-              + Üyelik Ödemesi Kaydet
-            </Link>
+        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="AİDAT PLANI"
+            value={formatEuro(
+              member.membership_fee_amount
+            )}
+            description={`${periodLabel(
+              member.membership_fee_period
+            )} üyelik aidatı`}
+            tone="brand"
+          />
 
-            <Link
-              href={`/uyeler/${member.id}/sil`}
-              className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-center font-bold text-red-700 transition hover:bg-red-100"
-            >
-              Üyeyi Sil
-            </Link>
-          </div>
-        </header>
+          <StatCard
+            title={`${currentYear} ÖDENEN`}
+            value={formatEuro(
+              currentYearPaid
+            )}
+            description={`${currentYearPayments.length} geçerli üyelik aidatı kaydı`}
+            tone="blue"
+          />
 
-        <section className="mb-8 grid gap-5 md:grid-cols-4">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              ÜYE NO
-            </p>
+          <StatCard
+            title="BUGÜNE KADAR BEKLENEN"
+            value={formatEuro(
+              expectedFeeToDate
+            )}
+            description={`Üyelik başlangıcı ve ${currentMonth}. ay sonuna göre`}
+            tone="slate"
+          />
 
-            <p className="mt-3 text-2xl font-black text-[#264253]">
-              {member.member_number ?? "—"}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Dernek içi üye numarası
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              AİDAT
-            </p>
-
-            <p className="mt-3 text-2xl font-black text-emerald-700">
-              {formatEuro(member.membership_fee_amount)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              {periodLabel(member.membership_fee_period)} üyelik aidatı
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              TOPLAM ÖDENEN
-            </p>
-
-            <p className="mt-3 text-2xl font-black text-blue-700">
-              {formatEuro(totalPaid)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Geçerli üyelik aidatı ödemeleri
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-slate-500">
-              SON ÖDEME
-            </p>
-
-            <p className="mt-3 text-2xl font-black text-slate-900">
-              {lastPayment ? formatDate(lastPayment.payment_date) : "—"}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-400">
-              Son geçerli ödeme tarihi
-            </p>
-          </article>
+          <StatCard
+            title="AİDAT BAKİYESİ"
+            value={formatEuro(
+              balanceAbsolute
+            )}
+            description={
+              balanceDescription
+            }
+            tone={balanceTone}
+          />
         </section>
 
-        <section className="mb-8 grid gap-6 lg:grid-cols-[1fr_1.2fr]">
-          <article className="rounded-3xl bg-white p-6 shadow-sm">
-            <div className="border-b border-slate-200 pb-5">
-              <p className="text-sm font-bold tracking-widest text-[#264253]">
-                ÜYE BİLGİLERİ
-              </p>
+        <section className="mb-8 grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
+          <SectionCard
+            eyebrow="ÜYE BİLGİLERİ"
+            title="İletişim ve üyelik bilgileri"
+            description="Üyenin temel iletişim bilgileri ve aidat planı."
+          >
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-wider text-slate-500">
+                  AD SOYAD
+                </dt>
 
-              <h2 className="mt-2 text-2xl font-bold">Temel Bilgiler</h2>
-            </div>
-
-            <dl className="mt-6 grid gap-4">
-              <div className="rounded-2xl border border-slate-200 p-4">
-                <dt className="text-sm text-slate-500">Ad Soyad</dt>
-                <dd className="mt-1 font-bold">{memberFullName}</dd>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 p-4">
-                <dt className="text-sm text-slate-500">Telefon</dt>
-                <dd className="mt-1 font-bold">{member.phone ?? "—"}</dd>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 p-4">
-                <dt className="text-sm text-slate-500">E-posta</dt>
-                <dd className="mt-1 font-bold">{member.email ?? "—"}</dd>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 p-4">
-                <dt className="text-sm text-slate-500">Şehir</dt>
-                <dd className="mt-1 font-bold">{member.city ?? "—"}</dd>
-              </div>
-
-              <div className="rounded-2xl border border-slate-200 p-4">
-                <dt className="text-sm text-slate-500">Üyelik Başlangıcı</dt>
-                <dd className="mt-1 font-bold">
-                  {formatDate(member.joined_date)}
+                <dd className="mt-2 break-words font-bold text-slate-900">
+                  {memberFullName}
                 </dd>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 p-4">
-                <dt className="text-sm text-slate-500">
-                  Yıllık Beklenen Aidat
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-wider text-slate-500">
+                  ÜYE NUMARASI
                 </dt>
-                <dd className="mt-1 font-bold text-emerald-700">
-                  {formatEuro(expectedYearlyFee)}
+
+                <dd className="mt-2 break-words font-mono font-bold text-slate-900">
+                  {member.member_number ??
+                    "—"}
+                </dd>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-wider text-slate-500">
+                  TELEFON
+                </dt>
+
+                <dd className="mt-2 break-words font-bold text-slate-900">
+                  {member.phone ? (
+                    <a
+                      href={`tel:${member.phone}`}
+                      className="text-blue-700 hover:underline"
+                    >
+                      {member.phone}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                </dd>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-wider text-slate-500">
+                  E-POSTA
+                </dt>
+
+                <dd className="mt-2 break-all font-bold text-slate-900">
+                  {member.email ? (
+                    <a
+                      href={`mailto:${member.email}`}
+                      className="text-blue-700 hover:underline"
+                    >
+                      {member.email}
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                </dd>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
+                <dt className="text-xs font-black tracking-wider text-slate-500">
+                  ADRES
+                </dt>
+
+                <dd className="mt-2 font-bold leading-6 text-slate-900">
+                  {addressLines.length >
+                  0
+                    ? addressLines.map(
+                        (line) => (
+                          <span
+                            key={line}
+                            className="block"
+                          >
+                            {line}
+                          </span>
+                        )
+                      )
+                    : "—"}
+                </dd>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-wider text-slate-500">
+                  ÜYELİK BAŞLANGICI
+                </dt>
+
+                <dd className="mt-2 font-bold text-slate-900">
+                  {formatDate(
+                    member.joined_date
+                  )}
+                </dd>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-wider text-slate-500">
+                  YILLIK AİDAT PLANI
+                </dt>
+
+                <dd className="mt-2 font-bold text-emerald-700">
+                  {formatEuro(
+                    expectedFullYearFee
+                  )}
                 </dd>
               </div>
             </dl>
-          </article>
 
-          <article className="rounded-3xl bg-white p-6 shadow-sm">
-            <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-sm font-bold tracking-widest text-blue-700">
-                  ÖDEME GEÇMİŞİ
+            {member.note && (
+              <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+                <p className="text-xs font-black tracking-wider text-blue-700">
+                  ÜYE NOTU
                 </p>
 
-                <h2 className="mt-2 text-2xl font-bold">
-                  Üyelik Aidatı Ödemeleri
-                </h2>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-blue-950">
+                  {member.note}
+                </p>
+              </div>
+            )}
+          </SectionCard>
+
+          <SectionCard
+            eyebrow="AİDAT ÖZETİ"
+            title={`${currentYear} üyelik aidatı durumu`}
+            description="Sadece geçerli üyelik aidatı ödemeleri hesaba katılır."
+          >
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-slate-200 p-5">
+                <p className="text-xs font-black tracking-wider text-slate-500">
+                  SON GEÇERLİ ÖDEME
+                </p>
+
+                <p className="mt-3 text-xl font-black text-slate-950">
+                  {lastPayment
+                    ? formatDate(
+                        lastPayment.payment_date
+                      )
+                    : "—"}
+                </p>
 
                 <p className="mt-2 text-sm text-slate-500">
-                  Bu üyeye bağlı tüm ödeme kayıtları.
+                  {lastPayment
+                    ? `${formatEuro(
+                        lastPayment.amount
+                      )} · ${lastPayment.receipt_number}`
+                    : "Henüz geçerli ödeme bulunmuyor."}
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-blue-50 px-4 py-3 text-center">
-                <p className="text-xs font-bold tracking-widest text-blue-700">
-                  KAYIT
+              <div className="rounded-2xl border border-slate-200 p-5">
+                <p className="text-xs font-black tracking-wider text-slate-500">
+                  TÜM ZAMANLARDA ÖDENEN
                 </p>
 
-                <p className="mt-1 text-2xl font-black text-blue-900">
-                  {payments.length}
+                <p className="mt-3 text-xl font-black text-blue-800">
+                  {formatEuro(
+                    lifetimePaid
+                  )}
+                </p>
+
+                <p className="mt-2 text-sm text-slate-500">
+                  {postedPayments.length} geçerli kayıt
+                  {cancelledPaymentCount >
+                    0 &&
+                    ` · ${cancelledPaymentCount} iptal`}
                 </p>
               </div>
             </div>
 
-            {payments.length > 0 ? (
-              <div className="mt-6 overflow-x-auto">
-                <table className="w-full min-w-[780px] text-left">
-                  <thead className="border-b border-slate-200 text-sm text-slate-500">
-                    <tr>
-                      <th className="px-4 py-3 font-bold">Makbuz</th>
-                      <th className="px-4 py-3 font-bold">Dönem / Ay</th>
-                      <th className="px-4 py-3 font-bold">Ödeme Tarihi</th>
-                      <th className="px-4 py-3 font-bold">Yöntem</th>
-                      <th className="px-4 py-3 text-right font-bold">Tutar</th>
-                      <th className="px-4 py-3 font-bold">Durum</th>
-                      <th className="px-4 py-3 text-right font-bold">İşlem</th>
-                    </tr>
-                  </thead>
+            <div
+              className={`mt-5 rounded-2xl border p-5 ${
+                balance > 0
+                  ? "border-amber-200 bg-amber-50 text-amber-950"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-950"
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <p className="font-black">
+                    {balance > 0
+                      ? "Aidat bakiyesi bulunuyor"
+                      : balance < 0
+                        ? "Fazla ödeme bulunuyor"
+                        : "Aidat dengede"}
+                  </p>
 
-                  <tbody>
-                    {payments.map((payment) => (
-                      <tr
-                        key={payment.id}
-                        className="border-b border-slate-100 last:border-0"
-                      >
-                        <td className="px-4 py-4">
+                  <p className="mt-2 text-sm leading-6">
+                    {balance > 0
+                      ? `${currentYear} yılı için bugüne kadar beklenen aidattan ${formatEuro(
+                          balanceAbsolute
+                        )} eksik ödeme bulunuyor.`
+                      : balance < 0
+                        ? `${currentYear} yılı için bugüne kadar beklenen aidattan ${formatEuro(
+                            balanceAbsolute
+                          )} fazla ödeme bulunuyor.`
+                        : `${currentYear} yılı için bugüne kadar beklenen aidat tamamen karşılanmış.`}
+                  </p>
+                </div>
+
+                <StatusPill
+                  tone={
+                    balance > 0
+                      ? "warning"
+                      : "success"
+                  }
+                >
+                  {balance > 0
+                    ? "Eksik"
+                    : balance < 0
+                      ? "Fazla"
+                      : "Tamamlandı"}
+                </StatusPill>
+              </div>
+            </div>
+
+            <p className="mt-4 text-xs leading-5 text-slate-500">
+              Hesaplama takvim yılı,
+              üyelik başlangıç tarihi ve
+              aidat periyodu temel alınarak
+              yapılır. İptal edilmiş
+              ödemeler toplama dahil edilmez.
+            </p>
+          </SectionCard>
+        </section>
+
+        <SectionCard
+          eyebrow="ÖDEME GEÇMİŞİ"
+          title="Üyelik aidatı ödemeleri"
+          description="Bu üyeye bağlı geçerli ve iptal edilmiş üyelik aidatı kayıtları."
+          actions={
+            <div className="rounded-2xl bg-blue-50 px-4 py-3 text-center">
+              <p className="text-xs font-black tracking-widest text-blue-700">
+                KAYIT
+              </p>
+
+              <p className="mt-1 text-2xl font-black text-blue-900">
+                {payments.length}
+              </p>
+            </div>
+          }
+        >
+          {payments.length > 0 ? (
+            <div className="grid gap-4">
+              {payments.map(
+                (payment) => (
+                  <article
+                    key={payment.id}
+                    className={`rounded-2xl border p-5 ${
+                      payment.status ===
+                      "cancelled"
+                        ? "border-red-200 bg-red-50/50"
+                        : "border-slate-200 bg-white"
+                    }`}
+                  >
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-3">
                           <Link
                             href={`/odemeler/${payment.id}`}
-                            className="font-mono text-sm font-bold text-blue-600 hover:underline"
+                            className="break-all font-mono text-sm font-black text-blue-700 hover:underline"
                           >
                             {payment.receipt_number}
                           </Link>
 
-                          {payment.note && (
-                            <p className="mt-1 max-w-48 truncate text-xs text-slate-500">
-                              {payment.note}
-                            </p>
+                          <StatusPill
+                            tone={
+                              payment.status ===
+                              "posted"
+                                ? "success"
+                                : "danger"
+                            }
+                          >
+                            {payment.status ===
+                            "posted"
+                              ? "Kaydedildi"
+                              : "İptal edildi"}
+                          </StatusPill>
+                        </div>
+
+                        {payment.note && (
+                          <p className="mt-2 max-w-2xl whitespace-pre-wrap text-sm leading-6 text-slate-500">
+                            {payment.note}
+                          </p>
+                        )}
+                      </div>
+
+                      <p
+                        className={`shrink-0 text-2xl font-black ${
+                          payment.status ===
+                          "posted"
+                            ? "text-emerald-700"
+                            : "text-red-700 line-through"
+                        }`}
+                      >
+                        {formatEuro(
+                          payment.amount
+                        )}
+                      </p>
+                    </div>
+
+                    <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="rounded-xl bg-slate-50 p-3">
+                        <dt className="text-xs font-black tracking-wider text-slate-500">
+                          DÖNEM / AY
+                        </dt>
+
+                        <dd className="mt-2 font-bold text-slate-900">
+                          {formatMonthLabel(
+                            payment.for_month
                           )}
-                        </td>
+                        </dd>
+                      </div>
 
-                        <td className="px-4 py-4 text-slate-700">
-                          {formatMonthLabel(payment.for_month)}
-                        </td>
+                      <div className="rounded-xl bg-slate-50 p-3">
+                        <dt className="text-xs font-black tracking-wider text-slate-500">
+                          ÖDEME TARİHİ
+                        </dt>
 
-                        <td className="px-4 py-4 text-slate-700">
-                          {formatDate(payment.payment_date)}
-                        </td>
+                        <dd className="mt-2 font-bold text-slate-900">
+                          {formatDate(
+                            payment.payment_date
+                          )}
+                        </dd>
+                      </div>
 
-                        <td className="px-4 py-4 text-slate-700">
-                          {paymentMethodLabel(payment.payment_method)}
-                        </td>
+                      <div className="rounded-xl bg-slate-50 p-3">
+                        <dt className="text-xs font-black tracking-wider text-slate-500">
+                          YÖNTEM
+                        </dt>
 
-                        <td className="px-4 py-4 text-right font-black text-emerald-700">
-                          {formatEuro(payment.amount)}
-                        </td>
+                        <dd className="mt-2 font-bold text-slate-900">
+                          {paymentMethodLabel(
+                            payment.payment_method
+                          )}
+                        </dd>
+                      </div>
 
-                        <td className="px-4 py-4">
-                          <span
-                            className={`rounded-full px-3 py-1 text-xs font-bold ${paymentStatusClass(
-                              payment.status
-                            )}`}
-                          >
-                            {paymentStatusLabel(payment.status)}
-                          </span>
+                      <div className="rounded-xl bg-slate-50 p-3">
+                        <dt className="text-xs font-black tracking-wider text-slate-500">
+                          DURUM
+                        </dt>
 
-                          {payment.status === "cancelled" &&
-                            payment.cancellation_reason && (
-                              <p className="mt-2 max-w-52 text-xs text-red-600">
-                                {payment.cancellation_reason}
-                              </p>
+                        <dd className="mt-2 font-bold text-slate-900">
+                          {payment.status ===
+                          "posted"
+                            ? "Geçerli ödeme"
+                            : "İptal edilmiş ödeme"}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {payment.status ===
+                      "cancelled" && (
+                      <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
+                        <p className="text-xs font-black tracking-wider">
+                          İPTAL BİLGİSİ
+                        </p>
+
+                        <p className="mt-2 text-sm leading-6">
+                          {payment.cancellation_reason ??
+                            "İptal sebebi belirtilmemiş."}
+                        </p>
+
+                        {payment.cancelled_at && (
+                          <p className="mt-2 text-xs text-red-700">
+                            İptal tarihi:{" "}
+                            {formatDate(
+                              payment.cancelled_at
                             )}
-                        </td>
+                          </p>
+                        )}
+                      </div>
+                    )}
 
-                        <td className="px-4 py-4 text-right">
-                          <Link
-                            href={`/odemeler/${payment.id}`}
-                            className="text-sm font-bold text-blue-600 hover:underline"
-                          >
-                            Makbuzu Aç
-                          </Link>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : (
-              <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-                Bu üyeye ait henüz ödeme kaydı bulunmuyor.
-              </div>
-            )}
-          </article>
-        </section>
+                    <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
+                      <Link
+                        href={`/odemeler/${payment.id}`}
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                      >
+                        Makbuzu Aç
+                      </Link>
+                    </div>
+                  </article>
+                )
+              )}
+            </div>
+          ) : (
+            <EmptyState
+              title="Henüz üyelik aidatı ödemesi bulunmuyor"
+              description="Bu üyeye ait ilk üyelik aidatı kaydı oluşturulduğunda burada görüntülenecektir."
+              action={
+                member.status ===
+                "active" ? (
+                  <Link
+                    href="/odemeler/yeni"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                  >
+                    İlk Üyelik Ödemesini Kaydet
+                  </Link>
+                ) : undefined
+              }
+            />
+          )}
+        </SectionCard>
       </div>
     </main>
   );

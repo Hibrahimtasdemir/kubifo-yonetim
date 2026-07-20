@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -21,27 +22,67 @@ type NewPaymentPageProps = {
   }>;
 };
 
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat(
+    "en-CA",
+    {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }
+  ).formatToParts(new Date());
+
+  const year = parts.find(
+    (part) => part.type === "year"
+  )?.value;
+
+  const month = parts.find(
+    (part) => part.type === "month"
+  )?.value;
+
+  const day = parts.find(
+    (part) => part.type === "day"
+  )?.value;
+
+  return `${year}-${month}-${day}`;
+}
+
 export default async function NewPaymentPage({
   params,
   searchParams,
 }: NewPaymentPageProps) {
-  await requireAnyRole("admin", "finance");
+  const [, t] = await Promise.all([
+    requireAnyRole("admin", "finance"),
+    getTranslations(
+      "Students.paymentNew"
+    ),
+  ]);
 
   const { id } = await params;
-  const { error: formError } = await searchParams;
 
-  const { data, error } = await supabaseAdmin
-    .from("students")
-    .select("id, first_name, last_name, is_active")
-    .eq("id", id)
-    .maybeSingle();
+  const { error: formError } =
+    await searchParams;
+
+  const { data, error } =
+    await supabaseAdmin
+      .from("students")
+      .select(
+        "id, first_name, last_name, is_active"
+      )
+      .eq("id", id)
+      .maybeSingle();
 
   if (error || !data) {
     notFound();
   }
 
   const student = data as Student;
-  const today = new Date().toISOString().slice(0, 10);
+
+  const studentFullName =
+    `${student.first_name} ${student.last_name}`.trim();
+
+  const today = getTodayInBerlin();
 
   if (!student.is_active) {
     return (
@@ -52,24 +93,33 @@ export default async function NewPaymentPage({
               href={`/ogrenciler/${student.id}`}
               className="text-sm font-semibold text-blue-600 hover:underline"
             >
-              ← Öğrenci detayına dön
+              ← {t("actions.backToDetail")}
             </Link>
 
             <p className="mt-5 text-sm font-bold tracking-widest text-amber-700">
-              PASİF ÖĞRENCİ
+              {t(
+                "inactiveStudent.eyebrow"
+              )}
             </p>
 
             <h1 className="mt-2 text-3xl font-bold">
-              Yeni ödeme kaydı oluşturulamaz
+              {t(
+                "inactiveStudent.title"
+              )}
             </h1>
 
             <p className="mt-3 text-slate-600">
-              <span className="font-semibold">
-                {student.first_name} {student.last_name}
-              </span>{" "}
-              şu anda pasif durumda. Geçmiş ödeme ve makbuz kayıtları
-              korunur; ancak yeni ödeme eklemek için önce öğrenciyi yeniden
-              aktif etmelisin.
+              {t.rich(
+                "inactiveStudent.description",
+                {
+                  name: studentFullName,
+                  strong: (chunks) => (
+                    <span className="font-semibold">
+                      {chunks}
+                    </span>
+                  ),
+                }
+              )}
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -77,14 +127,18 @@ export default async function NewPaymentPage({
                 href={`/ogrenciler/${student.id}`}
                 className="rounded-xl bg-[#264253] px-5 py-3 text-center font-semibold text-white transition hover:bg-[#1b3140]"
               >
-                Öğrenci Detayına Dön
+                {t(
+                  "actions.backToDetail"
+                )}
               </Link>
 
               <Link
                 href="/ogrenciler"
                 className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                Öğrenci Listesine Git
+                {t(
+                  "actions.goToStudentList"
+                )}
               </Link>
             </div>
           </header>
@@ -101,27 +155,37 @@ export default async function NewPaymentPage({
             href={`/ogrenciler/${student.id}`}
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Öğrenci detayına dön
+            ← {t("actions.backToDetail")}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-blue-600">
-            ÖDEME KAYDI
+            {t("header.eyebrow")}
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Yeni Ödeme Ekle</h1>
+          <h1 className="mt-2 text-3xl font-bold">
+            {t("header.title")}
+          </h1>
 
           <p className="mt-2 text-slate-500">
-            Öğrenci:{" "}
+            {t("header.studentLabel")}:{" "}
             <span className="font-semibold text-slate-700">
-              {student.first_name} {student.last_name}
+              {studentFullName}
             </span>
           </p>
         </header>
 
         {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Ödeme kaydedilemedi.</p>
-            <p className="mt-1 text-sm">{formError}</p>
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              {t("errors.formTitle")}
+            </p>
+
+            <p className="mt-1 text-sm">
+              {formError}
+            </p>
           </div>
         )}
 
@@ -129,15 +193,19 @@ export default async function NewPaymentPage({
           action={createStudentPayment}
           className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
         >
-          <input type="hidden" name="studentId" value={student.id} />
+          <input
+            type="hidden"
+            name="studentId"
+            value={student.id}
+          />
 
           <section>
-            <h2 className="text-xl font-bold">Ödeme Bilgileri</h2>
+            <h2 className="text-xl font-bold">
+              {t("form.title")}
+            </h2>
 
             <p className="mt-1 text-sm text-slate-500">
-              Banka verisi uygulamaya aktarılmaz. Manuel banka ödemesi,
-              yetkili kişinin bankada gördüğü ödemeyi sisteme elle girmesi
-              anlamına gelir.
+              {t("form.description")}
             </p>
 
             <div className="mt-6 grid gap-5 md:grid-cols-2">
@@ -146,7 +214,10 @@ export default async function NewPaymentPage({
                   htmlFor="paymentType"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Ödeme Türü *
+                  {t(
+                    "form.paymentTypeLabel"
+                  )}{" "}
+                  *
                 </label>
 
                 <select
@@ -156,10 +227,29 @@ export default async function NewPaymentPage({
                   defaultValue="course_fee"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                 >
-                  <option value="course_fee">Kurs Aidatı</option>
-                  <option value="membership_fee">Mitgliedschaft</option>
-                  <option value="donation">Spende / Bağış</option>
-                  <option value="other">Diğer</option>
+                  <option value="course_fee">
+                    {t(
+                      "form.paymentTypes.courseFee"
+                    )}
+                  </option>
+
+                  <option value="membership_fee">
+                    {t(
+                      "form.paymentTypes.membershipFee"
+                    )}
+                  </option>
+
+                  <option value="donation">
+                    {t(
+                      "form.paymentTypes.donation"
+                    )}
+                  </option>
+
+                  <option value="other">
+                    {t(
+                      "form.paymentTypes.other"
+                    )}
+                  </option>
                 </select>
               </div>
 
@@ -168,7 +258,10 @@ export default async function NewPaymentPage({
                   htmlFor="paymentMethod"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Ödeme Yöntemi *
+                  {t(
+                    "form.paymentMethodLabel"
+                  )}{" "}
+                  *
                 </label>
 
                 <select
@@ -178,8 +271,17 @@ export default async function NewPaymentPage({
                   defaultValue="cash"
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                 >
-                  <option value="cash">Elden</option>
-                  <option value="manual_bank">Manuel Banka Ödemesi</option>
+                  <option value="cash">
+                    {t(
+                      "form.paymentMethods.cash"
+                    )}
+                  </option>
+
+                  <option value="manual_bank">
+                    {t(
+                      "form.paymentMethods.manualBank"
+                    )}
+                  </option>
                 </select>
               </div>
 
@@ -188,7 +290,7 @@ export default async function NewPaymentPage({
                   htmlFor="amount"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Tutar (€) *
+                  {t("form.amountLabel")} *
                 </label>
 
                 <input
@@ -198,7 +300,9 @@ export default async function NewPaymentPage({
                   min="0.01"
                   step="0.01"
                   required
-                  placeholder="Örn. 40"
+                  placeholder={t(
+                    "form.amountPlaceholder"
+                  )}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                 />
               </div>
@@ -208,7 +312,10 @@ export default async function NewPaymentPage({
                   htmlFor="paymentDate"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Ödeme Tarihi *
+                  {t(
+                    "form.paymentDateLabel"
+                  )}{" "}
+                  *
                 </label>
 
                 <input
@@ -226,7 +333,7 @@ export default async function NewPaymentPage({
                   htmlFor="forMonth"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Aidat Ayı
+                  {t("form.forMonthLabel")}
                 </label>
 
                 <input
@@ -237,7 +344,7 @@ export default async function NewPaymentPage({
                 />
 
                 <p className="mt-2 text-xs text-slate-500">
-                  Kurs aidatı seçildiyse zorunludur. Örneğin Temmuz 2026.
+                  {t("form.forMonthHelp")}
                 </p>
               </div>
             </div>
@@ -250,14 +357,16 @@ export default async function NewPaymentPage({
               htmlFor="note"
               className="mb-2 block text-sm font-semibold"
             >
-              Not
+              {t("form.noteLabel")}
             </label>
 
             <textarea
               id="note"
               name="note"
               rows={4}
-              placeholder="Örn. Temmuz aidatı elden teslim alındı."
+              placeholder={t(
+                "form.notePlaceholder"
+              )}
               className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
             />
           </section>
@@ -267,15 +376,17 @@ export default async function NewPaymentPage({
               href={`/ogrenciler/${student.id}`}
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
             >
-              İptal
+              {t("actions.cancel")}
             </Link>
 
             <SubmitButton
-  variant="primary"
-  pendingText="Ödeme kaydediliyor..."
->
-  Ödemeyi Kaydet
-</SubmitButton>
+              variant="primary"
+              pendingText={t(
+                "submit.pending"
+              )}
+            >
+              {t("submit.label")}
+            </SubmitButton>
           </div>
         </form>
       </div>

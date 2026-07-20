@@ -124,6 +124,10 @@
         "label": "Meine Klassen",
         "description": "Zugewiesene Klassen"
       }
+    },
+    "mobileMenu": {
+      "open": "Menü öffnen",
+      "close": "Menü schließen"
     }
   },
   "Dashboard": {
@@ -1274,6 +1278,222 @@
         "archiveValidationFailed": "Die Schüler- und Bildungsdaten konnten nicht überprüft werden.",
         "multipleActiveEnrollments": "Für den Schüler wurden mehrere aktive Bildungsanmeldungen gefunden. Bitte korrigiere zuerst die Datensätze.",
         "archiveFailed": "Der Schüler konnte nicht deaktiviert werden. Bitte versuche es erneut."
+      }
+    },
+    "registrationForm": {
+      "header": {
+        "eyebrow": "SCHÜLERANMELDUNG",
+        "description": "Druckbares Anmeldeformular zur Prüfung der Schüler- und Erziehungsberechtigtendaten sowie für Bankangaben und Unterschriften."
+      },
+      "actions": {
+        "backToProfile": "Zurück zum Schülerprofil"
+      },
+      "errors": {
+        "relatedDataTitle": "Einige Anmeldedaten konnten nicht angezeigt werden.",
+        "relatedDataDescription": "Drucke das Dokument erst, nachdem die fehlenden Angaben geprüft wurden. Weitere Einzelheiten können der Terminalmeldung entnommen werden."
+      },
+      "missingInformation": {
+        "title": "Das Dokument kann gedruckt werden, einige Angaben fehlen jedoch.",
+        "description": "Folgende Angaben sollten vor dem Drucken im Schülerprofil ergänzt werden:",
+        "badge": "{count} fehlen",
+        "birthDate": "Geburtsdatum des Schülers",
+        "primaryGuardian": "Daten der primären erziehungsberechtigten Person",
+        "activeEnrollment": "Aktive Klassen- und Bildungsanmeldung",
+        "registrationDetails": "Anmeldedetails",
+        "guardianAddress": "Adresse der erziehungsberechtigten Person"
+      },
+      "document": {
+        "logoAlt": "KUBIFO-Logo",
+        "registrationDateLabel": "ANMELDEDATUM",
+        "studentNumberLabel": "Schülernummer",
+        "formEyebrow": "SCHÜLERANMELDEFORMULAR",
+        "introduction": "Dieses Dokument wurde zur Prüfung und Unterzeichnung der Schüler- und Erziehungsberechtigtendaten für das KUBIFO-Wochenendbildungsprogramm erstellt."
+      },
+      "studentSection": {
+        "title": "SCHÜLERDATEN",
+        "fullName": "Vor- und Nachname",
+        "birthDate": "Geburtsdatum",
+        "school": "Schule",
+        "schoolGrade": "Klassenstufe"
+      },
+      "guardianSection": {
+        "title": "DATEN DER ERZIEHUNGSBERECHTIGTEN PERSON",
+        "fullName": "Vor- und Nachname",
+        "phone": "Telefon",
+        "address": "Adresse",
+        "email": "E-Mail",
+        "notFound": "Keine Daten einer erziehungsberechtigten Person gefunden."
+      },
+      "relationships": {
+        "mother": "Mutter",
+        "father": "Vater",
+        "parent": "Elternteil",
+        "guardian": "Gesetzliche Vertretung",
+        "other": "Sonstige"
+      },
+      "educationSection": {
+        "title": "BILDUNGS- UND KLASSENDATEN",
+        "program": "Programm",
+        "defaultProgram": "KUBIFO-Wochenendbildungsprogramm",
+        "className": "KUBIFO-Klasse",
+        "classTime": "Unterrichtszeit",
+        "selectedAreas": "Angemeldete Bildungsbereiche"
+      },
+      "weekdays": {
+        "monday": "Montag",
+        "tuesday": "Dienstag",
+        "wednesday": "Mittwoch",
+        "thursday": "Donnerstag",
+        "friday": "Freitag",
+        "saturday": "Samstag",
+        "sunday": "Sonntag"
+      },
+      "feesSection": {
+        "title": "GEBÜHRENÜBERSICHT",
+        "monthlyFee": "Monatlicher Bildungsbeitrag",
+        "registrationFee": "Einmalige Anmeldegebühr",
+        "materialFee": "Materialgebühr",
+        "initialTotal": "Gesamtbetrag bei Anmeldung",
+        "description": "Der Gesamtbetrag bei Anmeldung setzt sich aus dem monatlichen Bildungsbeitrag, der Anmeldegebühr und der Materialgebühr zusammen."
+      },
+      "privacySection": {
+        "title": "Datenschutzeinwilligung",
+        "consentRecorded": "Einwilligung erfasst",
+        "consentMissing": "Einwilligung fehlt",
+        "description": "Die Schüler- und Erziehungsberechtigtendaten werden zur Organisation des Bildungsangebots, zur Kommunikation und zur Durchführung der Vereinsaktivitäten verarbeitet. Eine ausführliche Datenschutzinformation wird gesondert bereitgestellt.",
+        "consentDate": "Datum der Einwilligung"
+      },
+      "sepaSection": {
+        "title": "SEPA-BANKVERBINDUNG",
+        "description": "Diese Bankdaten werden nicht in der Anwendung gespeichert. Die erforderlichen Felder werden von der erziehungsberechtigten Person auf dem ausgedruckten Dokument handschriftlich ausgefüllt.",
+        "bankName": "Name der Bank",
+        "accountHolder": "Kontoinhaber/in",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "mandateReference": "Mandatsreferenz",
+        "creditorId": "Gläubiger-Identifikationsnummer",
+        "note": "Der endgültige Text der SEPA-Ermächtigung ist entsprechend dem vom Verein freigegebenen Formular zu ergänzen."
+      },
+      "signatureSection": {
+        "guardian": "Ort, Datum / Name und Unterschrift der erziehungsberechtigten Person",
+        "kubifo": "KUBIFO-Verantwortliche/r / Unterschrift"
+      },
+      "footer": {
+        "generated": "Dieses Dokument wurde über das KUBIFO-Verwaltungssystem erstellt."
+      },
+      "fallbacks": {
+        "unspecified": "Nicht angegeben"
+      },
+      "print": {
+        "label": "Drucken / Als PDF speichern"
+      }
+    },
+    "paymentNew": {
+      "header": {
+        "eyebrow": "ZAHLUNGSERFASSUNG",
+        "title": "Neue Zahlung erfassen",
+        "studentLabel": "Schüler"
+      },
+      "actions": {
+        "backToDetail": "Zurück zu den Schülerdetails",
+        "goToStudentList": "Zur Schülerliste",
+        "cancel": "Abbrechen"
+      },
+      "inactiveStudent": {
+        "eyebrow": "INAKTIVER SCHÜLER",
+        "title": "Es kann keine neue Zahlung erfasst werden",
+        "description": "<strong>{name}</strong> ist derzeit inaktiv. Bisherige Zahlungs- und Belegdaten bleiben erhalten. Für eine neue Zahlung muss der Schüler zuerst wieder aktiviert werden."
+      },
+      "errors": {
+        "formTitle": "Die Zahlung konnte nicht gespeichert werden."
+      },
+      "form": {
+        "title": "Zahlungsdaten",
+        "description": "Bankdaten werden nicht in die Anwendung übertragen. Bei einer manuellen Bankzahlung trägt eine berechtigte Person die auf dem Bankkonto sichtbare Zahlung manuell in das System ein.",
+        "paymentTypeLabel": "Zahlungsart",
+        "paymentTypes": {
+          "courseFee": "Bildungsbeitrag",
+          "membershipFee": "Mitgliedsbeitrag",
+          "donation": "Spende",
+          "other": "Sonstige"
+        },
+        "paymentMethodLabel": "Zahlungsweg",
+        "paymentMethods": {
+          "cash": "Barzahlung",
+          "manualBank": "Manuelle Bankzahlung"
+        },
+        "amountLabel": "Betrag (€)",
+        "amountPlaceholder": "z. B. 40",
+        "paymentDateLabel": "Zahlungsdatum",
+        "forMonthLabel": "Beitragsmonat",
+        "forMonthHelp": "Bei einem Bildungsbeitrag ist der Monat erforderlich, zum Beispiel Juli 2026.",
+        "noteLabel": "Notiz",
+        "notePlaceholder": "z. B. Bildungsbeitrag für Juli wurde bar entgegengenommen."
+      },
+      "submit": {
+        "label": "Zahlung speichern",
+        "pending": "Zahlung wird gespeichert..."
+      },
+      "serverErrors": {
+        "invalidRequiredFields": "Bitte fülle alle Pflichtfelder korrekt aus.",
+        "forMonthRequired": "Für den Bildungsbeitrag muss der zugehörige Monat ausgewählt werden.",
+        "studentNotFound": "Der Schülerdatensatz wurde nicht gefunden.",
+        "inactiveStudent": "Für einen inaktiven Schüler kann keine neue Zahlung erfasst werden. Aktiviere den Schüler zuerst erneut.",
+        "createFailed": "Die Zahlung konnte nicht gespeichert werden. Bitte prüfe die Angaben und versuche es erneut."
+      }
+    },
+    "paymentCancel": {
+      "header": {
+        "eyebrow": "ZAHLUNG STORNIEREN",
+        "title": "Zahlung stornieren",
+        "description": "Dieser Vorgang löscht die Zahlung nicht. Der Eintrag bleibt im Zahlungsverlauf mit dem Status „Storniert“ erhalten."
+      },
+      "actions": {
+        "backToDetail": "Zurück zu den Schülerdetails",
+        "cancel": "Abbrechen"
+      },
+      "alreadyCancelled": {
+        "title": "Diese Zahlung wurde bereits storniert",
+        "description": "Derselbe Zahlungseintrag kann nicht ein zweites Mal storniert werden."
+      },
+      "errors": {
+        "formTitle": "Die Stornierung konnte nicht durchgeführt werden."
+      },
+      "summary": {
+        "title": "Zu stornierende Zahlung",
+        "student": "Schüler",
+        "receiptNumber": "Belegnummer",
+        "paymentType": "Zahlungsart",
+        "paymentMethod": "Zahlungsweg",
+        "amount": "Betrag",
+        "paymentDate": "Zahlungsdatum"
+      },
+      "paymentTypes": {
+        "courseFee": "Bildungsbeitrag",
+        "membershipFee": "Mitgliedsbeitrag",
+        "donation": "Spende",
+        "other": "Sonstige"
+      },
+      "paymentMethods": {
+        "cash": "Barzahlung",
+        "manualBank": "Manuelle Bankzahlung"
+      },
+      "form": {
+        "reasonLabel": "Stornierungsgrund",
+        "reasonPlaceholder": "z. B. Die Zahlung wurde versehentlich doppelt erfasst.",
+        "reasonHelp": "Diese Begründung wird später im Zahlungsverlauf angezeigt."
+      },
+      "submit": {
+        "label": "Zahlung stornieren",
+        "pending": "Zahlung wird storniert..."
+      },
+      "serverErrors": {
+        "reasonRequired": "Bitte gib einen Stornierungsgrund ein.",
+        "paymentNotFound": "Der Zahlungseintrag wurde nicht gefunden.",
+        "studentNotFound": "Der Schülerdatensatz wurde nicht gefunden.",
+        "paymentDoesNotBelongToStudent": "Diese Zahlung gehört nicht zum ausgewählten Schüler.",
+        "alreadyCancelled": "Diese Zahlung wurde bereits storniert.",
+        "cancelFailed": "Die Zahlung konnte nicht storniert werden. Bitte versuche es erneut."
       }
     }
   }

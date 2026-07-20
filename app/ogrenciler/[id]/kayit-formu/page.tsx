@@ -1,5 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -67,7 +71,11 @@ type StudentRegistrationFormPageProps = {
 };
 
 function toNumber(
-  value: number | string | null | undefined
+  value:
+    | number
+    | string
+    | null
+    | undefined
 ) {
   const numberValue = Number(value ?? 0);
 
@@ -76,23 +84,32 @@ function toNumber(
     : 0;
 }
 
+function getIntlLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
 function formatDate(
-  dateValue: string | null | undefined
+  dateValue: string | null | undefined,
+  locale: string,
+  unspecifiedLabel: string
 ) {
   if (!dateValue) {
-    return "Belirtilmemiş";
+    return unspecifiedLabel;
   }
 
   const datePart = dateValue.slice(0, 10);
+
   const date = new Date(
     `${datePart}T12:00:00`
   );
 
   if (Number.isNaN(date.getTime())) {
-    return "Belirtilmemiş";
+    return unspecifiedLabel;
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -104,22 +121,73 @@ function formatEuro(
     | number
     | string
     | null
-    | undefined
+    | undefined,
+  locale: string
 ) {
-  return new Intl.NumberFormat("de-DE", {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(toNumber(amount));
 }
 
+function translateWeekday(
+  value: string,
+  labels: Record<string, string>
+) {
+  const normalized = value
+    .trim()
+    .toLocaleLowerCase("tr-TR");
+
+  const aliases: Record<string, string> = {
+    pazartesi: "monday",
+    monday: "monday",
+    montag: "monday",
+    salı: "tuesday",
+    sali: "tuesday",
+    tuesday: "tuesday",
+    dienstag: "tuesday",
+    çarşamba: "wednesday",
+    carsamba: "wednesday",
+    wednesday: "wednesday",
+    mittwoch: "wednesday",
+    perşembe: "thursday",
+    persembe: "thursday",
+    thursday: "thursday",
+    donnerstag: "thursday",
+    cuma: "friday",
+    friday: "friday",
+    freitag: "friday",
+    cumartesi: "saturday",
+    saturday: "saturday",
+    samstag: "saturday",
+    pazar: "sunday",
+    sunday: "sunday",
+    sonntag: "sunday",
+  };
+
+  const canonical =
+    aliases[normalized];
+
+  return canonical
+    ? labels[canonical]
+    : value;
+}
+
 function formatClassTime(
-  classRoom: Enrollment["classes"]
+  classRoom: Enrollment["classes"],
+  weekdayLabels: Record<string, string>,
+  unspecifiedLabel: string
 ) {
   if (!classRoom) {
-    return "Belirtilmemiş";
+    return unspecifiedLabel;
   }
 
-  return `${classRoom.meeting_day} ${classRoom.start_time.slice(
+  const meetingDay = translateWeekday(
+    classRoom.meeting_day,
+    weekdayLabels
+  );
+
+  return `${meetingDay} ${classRoom.start_time.slice(
     0,
     5
   )}–${classRoom.end_time.slice(0, 5)}`;
@@ -131,17 +199,10 @@ function valueOrDash(
   return value?.trim() || "—";
 }
 
-function relationshipLabel(
-  relationship: string
+function getRelationshipLabel(
+  relationship: string,
+  labels: Record<string, string>
 ) {
-  const labels: Record<string, string> = {
-    mother: "Anne",
-    father: "Baba",
-    parent: "Veli",
-    guardian: "Yasal Vasi",
-    other: "Diğer",
-  };
-
   return (
     labels[relationship] ??
     relationship
@@ -151,7 +212,17 @@ function relationshipLabel(
 export default async function StudentRegistrationFormPage({
   params,
 }: StudentRegistrationFormPageProps) {
-  await requireAnyRole("admin", "finance");
+  const [, locale, t] =
+    await Promise.all([
+      requireAnyRole(
+        "admin",
+        "finance"
+      ),
+      getLocale(),
+      getTranslations(
+        "Students.registrationForm"
+      ),
+    ]);
 
   const { id } = await params;
 
@@ -314,43 +385,102 @@ export default async function StudentRegistrationFormPage({
 
   const missingInformation = [
     !student.birth_date
-      ? "Öğrencinin doğum tarihi"
+      ? t(
+          "missingInformation.birthDate"
+        )
       : null,
     !guardian
-      ? "Birincil veli bilgisi"
+      ? t(
+          "missingInformation.primaryGuardian"
+        )
       : null,
     !enrollment
-      ? "Aktif sınıf ve eğitim kaydı"
+      ? t(
+          "missingInformation.activeEnrollment"
+        )
       : null,
     !registrationDetails
-      ? "Kayıt detayları"
+      ? t(
+          "missingInformation.registrationDetails"
+        )
       : null,
     guardian &&
     (!guardian.street_address ||
       !guardian.postal_code ||
       !guardian.city)
-      ? "Veli adresi"
+      ? t(
+          "missingInformation.guardianAddress"
+        )
       : null,
   ].filter(
     (item): item is string =>
       Boolean(item)
   );
 
+  const intlLocale =
+    getIntlLocale(locale);
+
+  const missingInformationText =
+    new Intl.ListFormat(intlLocale, {
+      style: "long",
+      type: "conjunction",
+    }).format(missingInformation);
+
+  const relationshipLabels = {
+    mother: t(
+      "relationships.mother"
+    ),
+    father: t(
+      "relationships.father"
+    ),
+    parent: t(
+      "relationships.parent"
+    ),
+    guardian: t(
+      "relationships.guardian"
+    ),
+    other: t(
+      "relationships.other"
+    ),
+  };
+
+  const weekdayLabels = {
+    monday: t("weekdays.monday"),
+    tuesday: t("weekdays.tuesday"),
+    wednesday: t(
+      "weekdays.wednesday"
+    ),
+    thursday: t(
+      "weekdays.thursday"
+    ),
+    friday: t("weekdays.friday"),
+    saturday: t(
+      "weekdays.saturday"
+    ),
+    sunday: t("weekdays.sunday"),
+  };
+
   return (
     <main className="print-page min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <div className="no-print">
           <PageHeader
-            eyebrow="ÖĞRENCİ KAYIT BELGESİ"
+            eyebrow={t(
+              "header.eyebrow"
+            )}
             title={studentFullName}
-            description="Öğrenci ve veli bilgilerinin kontrolü, banka bilgileri ve imza işlemleri için yazdırılabilir kayıt belgesi."
+            description={t(
+              "header.description"
+            )}
             actions={
               <>
                 <Link
                   href={`/ogrenciler/${student.id}`}
                   className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Öğrenci Profiline Dön
+                  {t(
+                    "actions.backToProfile"
+                  )}
                 </Link>
 
                 <PrintStudentRegistrationButton />
@@ -365,40 +495,50 @@ export default async function StudentRegistrationFormPage({
             className="no-print mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
           >
             <p className="font-bold">
-              Bazı kayıt bilgileri
-              görüntülenemedi.
+              {t(
+                "errors.relatedDataTitle"
+              )}
             </p>
+
             <p className="mt-1 text-sm">
-              Eksik alanları kontrol etmeden
-              belgeyi yazdırma. Terminal
-              mesajında ayrıntılar bulunabilir.
+              {t(
+                "errors.relatedDataDescription"
+              )}
             </p>
           </div>
         )}
 
-        {missingInformation.length > 0 && (
+        {missingInformation.length >
+          0 && (
           <div className="no-print mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="font-black">
-                  Belge yazdırılabilir, ancak
-                  bazı bilgiler eksik.
+                  {t(
+                    "missingInformation.title"
+                  )}
                 </p>
 
                 <p className="mt-1 text-sm">
-                  Yazdırmadan önce öğrenci
-                  profilinden tamamlanması
-                  önerilen alanlar:
+                  {t(
+                    "missingInformation.description"
+                  )}
                 </p>
               </div>
 
               <StatusPill tone="warning">
-                {missingInformation.length} eksik
+                {t(
+                  "missingInformation.badge",
+                  {
+                    count:
+                      missingInformation.length,
+                  }
+                )}
               </StatusPill>
             </div>
 
             <p className="mt-3 text-sm leading-6">
-              {missingInformation.join(" · ")}
+              {missingInformationText}
             </p>
           </div>
         )}
@@ -409,7 +549,7 @@ export default async function StudentRegistrationFormPage({
               <div className="flex items-start gap-4">
                 <Image
                   src="/kubifo-logo.jpg"
-                  alt="KUBIFO logosu"
+                  alt={t("document.logoAlt")}
                   width={72}
                   height={72}
                   priority
@@ -440,18 +580,27 @@ export default async function StudentRegistrationFormPage({
 
               <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:min-w-56 sm:text-right">
                 <p className="text-xs font-black tracking-widest text-slate-500">
-                  KAYIT TARİHİ
+                  {t(
+                    "document.registrationDateLabel"
+                  )}
                 </p>
 
                 <p className="mt-2 text-lg font-black text-slate-900">
                   {formatDate(
-                    registrationDate
+                    registrationDate,
+                    intlLocale,
+                    t(
+                      "fallbacks.unspecified"
+                    )
                   )}
                 </p>
 
                 <p className="mt-3 text-xs font-semibold text-slate-500">
-                  Öğrenci No
+                  {t(
+                    "document.studentNumberLabel"
+                  )}
                 </p>
+
                 <p className="mt-1 break-all font-mono text-xs text-slate-700">
                   {student.id}
                 </p>
@@ -462,7 +611,9 @@ export default async function StudentRegistrationFormPage({
           <div className="p-5 sm:p-6 md:p-8">
             <section className="registration-section border-b border-slate-200 pb-5">
               <p className="text-sm font-black tracking-widest text-blue-600">
-                ÖĞRENCİ KAYIT FORMU
+                {t(
+                  "document.formEyebrow"
+                )}
               </p>
 
               <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
@@ -470,25 +621,28 @@ export default async function StudentRegistrationFormPage({
               </h1>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Bu belge, KUBIFO hafta sonu
-                eğitim programı için öğrenci ve
-                veli bilgilerinin kontrolü ile
-                imzalanması amacıyla
-                hazırlanmıştır.
+                {t(
+                  "document.introduction"
+                )}
               </p>
             </section>
 
             <section className="registration-section mt-5 grid gap-5 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 p-5">
                 <p className="text-sm font-black tracking-widest text-slate-500">
-                  ÖĞRENCİ BİLGİLERİ
+                  {t(
+                    "studentSection.title"
+                  )}
                 </p>
 
                 <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                   <div>
                     <dt className="text-sm text-slate-500">
-                      Ad Soyad
+                      {t(
+                        "studentSection.fullName"
+                      )}
                     </dt>
+
                     <dd className="mt-1 font-bold">
                       {studentFullName}
                     </dd>
@@ -496,19 +650,29 @@ export default async function StudentRegistrationFormPage({
 
                   <div>
                     <dt className="text-sm text-slate-500">
-                      Doğum Tarihi
+                      {t(
+                        "studentSection.birthDate"
+                      )}
                     </dt>
+
                     <dd className="mt-1 font-bold">
                       {formatDate(
-                        student.birth_date
+                        student.birth_date,
+                        intlLocale,
+                        t(
+                          "fallbacks.unspecified"
+                        )
                       )}
                     </dd>
                   </div>
 
                   <div>
                     <dt className="text-sm text-slate-500">
-                      Okul
+                      {t(
+                        "studentSection.school"
+                      )}
                     </dt>
+
                     <dd className="mt-1 font-bold">
                       {valueOrDash(
                         registrationDetails?.school_name
@@ -518,8 +682,11 @@ export default async function StudentRegistrationFormPage({
 
                   <div>
                     <dt className="text-sm text-slate-500">
-                      Okuldaki Sınıfı
+                      {t(
+                        "studentSection.schoolGrade"
+                      )}
                     </dt>
+
                     <dd className="mt-1 font-bold">
                       {valueOrDash(
                         registrationDetails?.school_grade
@@ -532,13 +699,16 @@ export default async function StudentRegistrationFormPage({
               <div className="rounded-2xl border border-slate-200 p-5">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-black tracking-widest text-slate-500">
-                    VELİ BİLGİLERİ
+                    {t(
+                      "guardianSection.title"
+                    )}
                   </p>
 
                   {guardianLink && (
                     <StatusPill tone="neutral">
-                      {relationshipLabel(
-                        guardianLink.relationship
+                      {getRelationshipLabel(
+                        guardianLink.relationship,
+                        relationshipLabels
                       )}
                     </StatusPill>
                   )}
@@ -548,8 +718,11 @@ export default async function StudentRegistrationFormPage({
                   <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                     <div>
                       <dt className="text-sm text-slate-500">
-                        Veli Adı Soyadı
+                        {t(
+                          "guardianSection.fullName"
+                        )}
                       </dt>
+
                       <dd className="mt-1 font-bold">
                         {guardian.first_name}{" "}
                         {guardian.last_name}
@@ -558,8 +731,11 @@ export default async function StudentRegistrationFormPage({
 
                     <div>
                       <dt className="text-sm text-slate-500">
-                        Telefon
+                        {t(
+                          "guardianSection.phone"
+                        )}
                       </dt>
+
                       <dd className="mt-1 font-bold">
                         {valueOrDash(
                           guardian.phone
@@ -569,8 +745,11 @@ export default async function StudentRegistrationFormPage({
 
                     <div className="sm:col-span-2">
                       <dt className="text-sm text-slate-500">
-                        Adres
+                        {t(
+                          "guardianSection.address"
+                        )}
                       </dt>
+
                       <dd className="mt-1 font-bold">
                         {valueOrDash(
                           guardian.street_address
@@ -587,8 +766,11 @@ export default async function StudentRegistrationFormPage({
 
                     <div className="sm:col-span-2">
                       <dt className="text-sm text-slate-500">
-                        E-posta
+                        {t(
+                          "guardianSection.email"
+                        )}
                       </dt>
+
                       <dd className="mt-1 break-all font-bold">
                         {valueOrDash(
                           guardian.email
@@ -598,7 +780,9 @@ export default async function StudentRegistrationFormPage({
                   </dl>
                 ) : (
                   <p className="mt-4 text-sm text-slate-500">
-                    Veli bilgisi bulunamadı.
+                    {t(
+                      "guardianSection.notFound"
+                    )}
                   </p>
                 )}
               </div>
@@ -606,47 +790,69 @@ export default async function StudentRegistrationFormPage({
 
             <section className="registration-section mt-5 rounded-2xl border border-slate-200 p-5">
               <p className="text-sm font-black tracking-widest text-slate-500">
-                EĞİTİM VE SINIF BİLGİLERİ
+                {t(
+                  "educationSection.title"
+                )}
               </p>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <div>
                   <p className="text-sm text-slate-500">
-                    Program
+                    {t(
+                      "educationSection.program"
+                    )}
                   </p>
+
                   <p className="mt-1 font-bold">
                     {enrollment?.courses?.name ??
-                      "KUBIFO Hafta Sonu Eğitim Programı"}
+                      t(
+                        "educationSection.defaultProgram"
+                      )}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-sm text-slate-500">
-                    KUBIFO Sınıfı
+                    {t(
+                      "educationSection.className"
+                    )}
                   </p>
+
                   <p className="mt-1 font-bold">
                     {enrollment?.classes?.name ??
-                      "Belirtilmemiş"}
+                      t(
+                        "fallbacks.unspecified"
+                      )}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-sm text-slate-500">
-                    Ders Zamanı
+                    {t(
+                      "educationSection.classTime"
+                    )}
                   </p>
+
                   <p className="mt-1 font-bold">
                     {formatClassTime(
                       enrollment?.classes ??
-                        null
+                        null,
+                      weekdayLabels,
+                      t(
+                        "fallbacks.unspecified"
+                      )
                     )}
                   </p>
                 </div>
               </div>
 
-              {uniqueCourseNames.length > 0 && (
+              {uniqueCourseNames.length >
+                0 && (
                 <div className="mt-5 border-t border-slate-200 pt-4">
                   <p className="text-sm text-slate-500">
-                    Kayıtlı eğitim alanları
+                    {t(
+                      "educationSection.selectedAreas"
+                    )}
                   </p>
 
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -667,60 +873,82 @@ export default async function StudentRegistrationFormPage({
 
             <section className="registration-section mt-5 rounded-2xl border border-slate-200 p-5">
               <p className="text-sm font-black tracking-widest text-slate-500">
-                ÜCRET BİLGİLERİ
+                {t("feesSection.title")}
               </p>
 
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-xl bg-slate-50 p-4">
                   <p className="text-sm text-slate-500">
-                    Aylık Eğitim Aidatı
+                    {t(
+                      "feesSection.monthlyFee"
+                    )}
                   </p>
-                  <p className="mt-1 text-lg font-black text-slate-900">
-                    {formatEuro(monthlyFee)}
-                  </p>
-                </div>
 
-                <div className="rounded-xl bg-slate-50 p-4">
-                  <p className="text-sm text-slate-500">
-                    İlk Kayıt Ücreti
-                  </p>
                   <p className="mt-1 text-lg font-black text-slate-900">
                     {formatEuro(
-                      registrationFee
+                      monthlyFee,
+                      intlLocale
                     )}
                   </p>
                 </div>
 
                 <div className="rounded-xl bg-slate-50 p-4">
                   <p className="text-sm text-slate-500">
-                    Materyal Ücreti
+                    {t(
+                      "feesSection.registrationFee"
+                    )}
                   </p>
+
                   <p className="mt-1 text-lg font-black text-slate-900">
-                    {formatEuro(materialFee)}
+                    {formatEuro(
+                      registrationFee,
+                      intlLocale
+                    )}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-slate-50 p-4">
+                  <p className="text-sm text-slate-500">
+                    {t(
+                      "feesSection.materialFee"
+                    )}
+                  </p>
+
+                  <p className="mt-1 text-lg font-black text-slate-900">
+                    {formatEuro(
+                      materialFee,
+                      intlLocale
+                    )}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
                   <p className="text-sm font-bold text-emerald-700">
-                    İlk Kayıt Toplamı
+                    {t(
+                      "feesSection.initialTotal"
+                    )}
                   </p>
+
                   <p className="mt-1 text-xl font-black text-emerald-700">
-                    {formatEuro(initialTotal)}
+                    {formatEuro(
+                      initialTotal,
+                      intlLocale
+                    )}
                   </p>
                 </div>
               </div>
 
               <p className="mt-3 text-xs leading-5 text-slate-500">
-                İlk kayıt toplamı; aylık eğitim
-                aidatı, kayıt ücreti ve materyal
-                ücretinin toplamıdır.
+                {t(
+                  "feesSection.description"
+                )}
               </p>
             </section>
 
             <section className="registration-section mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-5 text-sm leading-6 text-blue-950">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="font-black">
-                  Veri Koruma Kaydı
+                  {t("privacySection.title")}
                 </p>
 
                 <StatusPill
@@ -731,91 +959,105 @@ export default async function StudentRegistrationFormPage({
                   }
                 >
                   {registrationDetails?.gdpr_consent
-                    ? "Onay kayıtlı"
-                    : "Onay bilgisi eksik"}
+                    ? t(
+                        "privacySection.consentRecorded"
+                      )
+                    : t(
+                        "privacySection.consentMissing"
+                      )}
                 </StatusPill>
               </div>
 
               <p className="mt-3">
-                Öğrenci ve veli bilgileri,
-                eğitim organizasyonu, iletişim ve
-                dernek faaliyetlerinin
-                yürütülmesi amacıyla işlenir.
-                Ayrıntılı veri koruma
-                bilgilendirmesi veliye ayrıca
-                sunulur.
+                {t(
+                  "privacySection.description"
+                )}
               </p>
 
               <p className="mt-3 font-semibold">
-                Onay tarihi:{" "}
+                {t(
+                  "privacySection.consentDate"
+                )}
+                :{" "}
                 {registrationDetails?.gdpr_consent
                   ? formatDate(
-                      registrationDetails.gdpr_consent_date
+                      registrationDetails.gdpr_consent_date,
+                      intlLocale,
+                      t(
+                        "fallbacks.unspecified"
+                      )
                     )
-                  : "Belirtilmemiş"}
+                  : t(
+                      "fallbacks.unspecified"
+                    )}
               </p>
             </section>
 
             <section className="registration-section mt-5 rounded-2xl border border-slate-200 p-5">
               <p className="text-sm font-black tracking-widest text-slate-500">
-                SEPA BANKA BİLGİLERİ
+                {t("sepaSection.title")}
               </p>
 
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Bu banka bilgileri uygulamada
-                saklanmaz. Veli, yazdırılan belge
-                üzerinde gerekli alanları elle
-                doldurur.
+                {t(
+                  "sepaSection.description"
+                )}
               </p>
 
               <div className="mt-5 grid gap-5 sm:grid-cols-2">
                 <div>
                   <p className="text-sm text-slate-500">
-                    Banka Adı
+                    {t(
+                      "sepaSection.bankName"
+                    )}
                   </p>
                   <div className="mt-7 border-b border-slate-500" />
                 </div>
 
                 <div>
                   <p className="text-sm text-slate-500">
-                    Hesap Sahibi
+                    {t(
+                      "sepaSection.accountHolder"
+                    )}
                   </p>
                   <div className="mt-7 border-b border-slate-500" />
                 </div>
 
                 <div>
                   <p className="text-sm text-slate-500">
-                    IBAN
+                    {t("sepaSection.iban")}
                   </p>
                   <div className="mt-7 border-b border-slate-500" />
                 </div>
 
                 <div>
                   <p className="text-sm text-slate-500">
-                    BIC
+                    {t("sepaSection.bic")}
                   </p>
                   <div className="mt-7 border-b border-slate-500" />
                 </div>
 
                 <div>
                   <p className="text-sm text-slate-500">
-                    Mandat Referansı
+                    {t(
+                      "sepaSection.mandateReference"
+                    )}
                   </p>
                   <div className="mt-7 border-b border-slate-500" />
                 </div>
 
                 <div>
                   <p className="text-sm text-slate-500">
-                    Alacaklı Kimlik Numarası
+                    {t(
+                      "sepaSection.creditorId"
+                    )}
                   </p>
                   <div className="mt-7 border-b border-slate-500" />
                 </div>
               </div>
 
               <p className="mt-5 text-xs leading-5 text-slate-500">
-                Nihai SEPA yetkilendirme metni,
-                derneğin onaylı matbu belgesine
-                göre tamamlanmalıdır.
+                {t("sepaSection.note")}
               </p>
             </section>
 
@@ -825,8 +1067,9 @@ export default async function StudentRegistrationFormPage({
                   <div className="registration-signature-line" />
 
                   <p className="mt-3 text-sm font-semibold text-slate-700">
-                    Yer, Tarih / Veli Adı Soyadı
-                    ve İmzası
+                    {t(
+                      "signatureSection.guardian"
+                    )}
                   </p>
                 </div>
 
@@ -834,7 +1077,9 @@ export default async function StudentRegistrationFormPage({
                   <div className="registration-signature-line" />
 
                   <p className="mt-3 text-sm font-semibold text-slate-700">
-                    KUBIFO Yetkilisi / İmzası
+                    {t(
+                      "signatureSection.kubifo"
+                    )}
                   </p>
                 </div>
               </div>
@@ -846,8 +1091,7 @@ export default async function StudentRegistrationFormPage({
               </p>
 
               <p className="mt-2">
-                Bu belge KUBIFO Yönetim Sistemi
-                üzerinden oluşturulmuştur.
+                {t("footer.generated")}
               </p>
             </footer>
           </div>

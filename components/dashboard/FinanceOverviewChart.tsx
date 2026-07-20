@@ -1,10 +1,12 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
+  ReferenceLine,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -18,27 +20,87 @@ type FinanceOverviewChartProps = {
   monthLabel: string;
 };
 
-function formatEuro(value: number) {
-  return new Intl.NumberFormat("de-DE", {
+type SupportedLocale = "tr" | "de";
+
+const labelsByLocale = {
+  tr: {
+    eyebrow: "AYLIK KARŞILAŞTIRMA",
+    title: "Gelir ve Gider Grafiği",
+    descriptionSuffix:
+      "döneminde kaydedilen gerçek hareketler",
+    positiveNet: "Pozitif Net",
+    negativeNet: "Negatif Net",
+    balancedNet: "Dengede",
+    income: "Gelir",
+    expense: "Gider",
+    net: "Net",
+  },
+  de: {
+    eyebrow: "MONATLICHER VERGLEICH",
+    title: "Einnahmen- und Ausgabendiagramm",
+    descriptionSuffix:
+      "erfasste tatsächliche Finanzbewegungen",
+    positiveNet: "Positiver Saldo",
+    negativeNet: "Negativer Saldo",
+    balancedNet: "Ausgeglichen",
+    income: "Einnahmen",
+    expense: "Ausgaben",
+    net: "Saldo",
+  },
+} satisfies Record<
+  SupportedLocale,
+  Record<string, string>
+>;
+
+function getSupportedLocale(
+  locale: string
+): SupportedLocale {
+  return locale === "de" ? "de" : "tr";
+}
+
+function getNumberLocale(
+  locale: SupportedLocale
+) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
+function formatEuro(
+  value: number,
+  locale: string
+) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(value);
 }
 
-function formatCompactEuro(value: number) {
-  const absoluteValue = Math.abs(value);
+function formatCompactEuro(
+  value: number,
+  locale: string
+) {
+  return new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: "EUR",
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
 
-  if (absoluteValue >= 1000) {
-    const formattedValue = new Intl.NumberFormat("de-DE", {
-      maximumFractionDigits: 1,
-    }).format(value / 1000);
-
-    return `${formattedValue} Tsd. €`;
+function getNetStatusLabel(
+  net: number,
+  labels: (typeof labelsByLocale)[SupportedLocale]
+) {
+  if (net > 0) {
+    return labels.positiveNet;
   }
 
-  return new Intl.NumberFormat("de-DE", {
-    maximumFractionDigits: 0,
-  }).format(value);
+  if (net < 0) {
+    return labels.negativeNet;
+  }
+
+  return labels.balancedNet;
 }
 
 export default function FinanceOverviewChart({
@@ -47,60 +109,87 @@ export default function FinanceOverviewChart({
   net,
   monthLabel,
 }: FinanceOverviewChartProps) {
+  const locale = getSupportedLocale(
+    useLocale()
+  );
+
+  const numberLocale =
+    getNumberLocale(locale);
+
+  const labels = labelsByLocale[locale];
+
   const chartData = [
     {
-      name: "Gelir",
+      name: labels.income,
       amount: income,
       color: "#059669",
     },
     {
-      name: "Gider",
+      name: labels.expense,
       amount: expense,
       color: "#dc2626",
     },
     {
-      name: "Net",
+      name: labels.net,
       amount: net,
-      color: net >= 0 ? "#264253" : "#d97706",
+      color:
+        net >= 0
+          ? "#264253"
+          : "#d97706",
     },
   ];
 
+  const netStatusLabel =
+    getNetStatusLabel(net, labels);
+
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-xs font-black tracking-[0.16em] text-slate-400">
-            AYLIK KARŞILAŞTIRMA
+    <div
+      className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+      aria-label={`${labels.title}: ${monthLabel}`}
+    >
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-xs font-black tracking-[0.14em] text-slate-400">
+            {labels.eyebrow}
           </p>
 
-          <h3 className="mt-2 text-xl font-black text-slate-900">
-            Gelir ve Gider Grafiği
+          <h3 className="mt-2 break-words text-lg font-black tracking-tight text-slate-950">
+            {labels.title}
           </h3>
 
-          <p className="mt-1 text-sm text-slate-500">
-            {monthLabel} döneminde kaydedilen gerçek hareketler
+          <p className="mt-1 break-words text-sm leading-6 text-slate-500">
+            {monthLabel}{" "}
+            {labels.descriptionSuffix}
           </p>
         </div>
 
         <div
-          className={`w-fit rounded-full border px-3 py-1 text-xs font-black ${
-            net >= 0
+          className={`w-fit shrink-0 rounded-full border px-3 py-1 text-xs font-black ${
+            net > 0
               ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-              : "border-amber-200 bg-amber-50 text-amber-700"
+              : net < 0
+                ? "border-amber-200 bg-amber-50 text-amber-700"
+                : "border-slate-200 bg-slate-50 text-slate-700"
           }`}
         >
-          {net >= 0 ? "Pozitif Net" : "Negatif Net"}
+          {netStatusLabel}
         </div>
       </div>
 
-      <div className="mt-6 h-[280px] w-full">
-        <ResponsiveContainer width="100%" height="100%">
+      <div
+        className="mt-4 h-[230px] w-full min-w-0 sm:h-[250px]"
+        aria-hidden="true"
+      >
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+        >
           <BarChart
             data={chartData}
             margin={{
-              top: 10,
-              right: 10,
-              left: 4,
+              top: 8,
+              right: 4,
+              left: -12,
               bottom: 0,
             }}
           >
@@ -108,6 +197,12 @@ export default function FinanceOverviewChart({
               vertical={false}
               strokeDasharray="4 4"
               stroke="#e2e8f0"
+            />
+
+            <ReferenceLine
+              y={0}
+              stroke="#cbd5e1"
+              strokeWidth={1}
             />
 
             <XAxis
@@ -124,24 +219,30 @@ export default function FinanceOverviewChart({
             <YAxis
               axisLine={false}
               tickLine={false}
-              width={75}
+              width={72}
               tick={{
                 fill: "#94a3b8",
-                fontSize: 11,
+                fontSize: 10,
               }}
               tickFormatter={(value) =>
-                formatCompactEuro(Number(value))
+                formatCompactEuro(
+                  Number(value),
+                  numberLocale
+                )
               }
             />
 
             <Tooltip
               cursor={{
-                fill: "rgba(148, 163, 184, 0.10)",
+                fill:
+                  "rgba(148, 163, 184, 0.10)",
               }}
               contentStyle={{
                 borderRadius: "14px",
-                border: "1px solid #e2e8f0",
-                backgroundColor: "rgba(255, 255, 255, 0.96)",
+                border:
+                  "1px solid #e2e8f0",
+                backgroundColor:
+                  "rgba(255, 255, 255, 0.97)",
                 boxShadow:
                   "0 12px 30px rgba(15, 23, 42, 0.10)",
               }}
@@ -150,15 +251,18 @@ export default function FinanceOverviewChart({
                 fontWeight: 800,
               }}
               formatter={(value) => [
-                formatEuro(Number(value ?? 0)),
+                formatEuro(
+                  Number(value ?? 0),
+                  numberLocale
+                ),
                 monthLabel,
               ]}
             />
 
             <Bar
               dataKey="amount"
-              radius={[9, 9, 3, 3]}
-              maxBarSize={82}
+              radius={[8, 8, 3, 3]}
+              maxBarSize={72}
               isAnimationActive={false}
             >
               {chartData.map((item) => (
@@ -172,11 +276,11 @@ export default function FinanceOverviewChart({
         </ResponsiveContainer>
       </div>
 
-      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+      <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-3">
         {chartData.map((item) => (
           <div
             key={item.name}
-            className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2"
+            className="flex min-w-0 items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5"
           >
             <span
               aria-hidden="true"
@@ -187,12 +291,22 @@ export default function FinanceOverviewChart({
             />
 
             <div className="min-w-0">
-              <p className="text-xs font-bold text-slate-500">
+              <p className="text-[11px] font-bold text-slate-500">
                 {item.name}
               </p>
 
-              <p className="truncate text-sm font-black text-slate-900">
-                {formatEuro(item.amount)}
+              <p
+                className={`break-words text-sm font-black tabular-nums ${
+                  item.name === labels.net &&
+                  item.amount < 0
+                    ? "text-amber-700"
+                    : "text-slate-900"
+                }`}
+              >
+                {formatEuro(
+                  item.amount,
+                  numberLocale
+                )}
               </p>
             </div>
           </div>

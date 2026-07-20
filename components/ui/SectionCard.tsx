@@ -19,37 +19,58 @@ export default function SectionCard({
   className = "",
   contentClassName = "",
 }: SectionCardProps) {
-  const hasHeader = eyebrow || title || description || actions;
+  const hasHeader = Boolean(
+    eyebrow ||
+      title ||
+      description ||
+      actions
+  );
 
   return (
-    <section className={`rounded-3xl bg-white p-6 shadow-sm ${className}`}>
+    <section
+      className={`min-w-0 overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 ${className}`}
+    >
       {hasHeader && (
-        <div className="flex flex-col gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-end md:justify-between">
-          <div className="min-w-0">
+        <div className="flex min-w-0 flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+          <div className="min-w-0 flex-1">
             {eyebrow && (
-              <p className="text-sm font-black tracking-widest text-[#264253]">
+              <p className="break-words text-xs font-black tracking-[0.16em] text-[#264253] sm:text-sm">
                 {eyebrow}
               </p>
             )}
 
             {title && (
-              <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+              <div
+                role="heading"
+                aria-level={2}
+                className={`min-w-0 break-words text-xl font-black leading-tight tracking-tight text-slate-950 sm:text-2xl ${
+                  eyebrow ? "mt-2" : ""
+                }`}
+              >
                 {title}
-              </h2>
+              </div>
             )}
 
             {description && (
-              <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">
+              <div className="mt-2 max-w-4xl break-words text-sm leading-6 text-slate-500">
                 {description}
-              </p>
+              </div>
             )}
           </div>
 
-          {actions && <div className="shrink-0">{actions}</div>}
+          {actions && (
+            <div className="flex w-full min-w-0 shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center lg:max-w-[44%] lg:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+              {actions}
+            </div>
+          )}
         </div>
       )}
 
-      <div className={hasHeader ? `mt-6 ${contentClassName}` : contentClassName}>
+      <div
+        className={`min-w-0 ${
+          hasHeader ? "mt-5 sm:mt-6" : ""
+        } ${contentClassName}`}
+      >
         {children}
       </div>
     </section>

@@ -33,6 +33,11 @@ type ActivityCenterProps = {
   bookings: BookingActivity[];
 };
 
+type ActivityTone =
+  | "emerald"
+  | "red"
+  | "violet";
+
 function getNumberLocale(locale: string) {
   return locale === "de"
     ? "de-DE"
@@ -63,15 +68,58 @@ function bookingStatusTone(
   return "neutral" as const;
 }
 
+function getToneClasses(
+  tone: ActivityTone
+) {
+  const classes = {
+    emerald: {
+      eyebrow: "text-emerald-700",
+      count:
+        "border-emerald-200 bg-emerald-50 text-emerald-800",
+      item:
+        "hover:border-emerald-200 hover:bg-emerald-50/50",
+      title:
+        "group-hover/item:text-emerald-800",
+      amount: "text-emerald-700",
+      viewAll:
+        "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+    },
+    red: {
+      eyebrow: "text-red-700",
+      count:
+        "border-red-200 bg-red-50 text-red-800",
+      item:
+        "hover:border-red-200 hover:bg-red-50/50",
+      title:
+        "group-hover/item:text-red-800",
+      amount: "text-red-700",
+      viewAll:
+        "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
+    },
+    violet: {
+      eyebrow: "text-violet-700",
+      count:
+        "border-violet-200 bg-violet-50 text-violet-800",
+      item:
+        "hover:border-violet-200 hover:bg-violet-50/50",
+      title:
+        "group-hover/item:text-violet-800",
+      amount: "text-violet-700",
+      viewAll:
+        "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100",
+    },
+  };
+
+  return classes[tone];
+}
+
 type ColumnHeaderProps = {
   eyebrow: string;
   title: string;
   href: string;
   linkLabel: string;
-  tone:
-    | "emerald"
-    | "red"
-    | "violet";
+  count: number;
+  tone: ActivityTone;
 };
 
 function ColumnHeader({
@@ -79,35 +127,235 @@ function ColumnHeader({
   title,
   href,
   linkLabel,
+  count,
   tone,
 }: ColumnHeaderProps) {
-  const eyebrowClassName = {
-    emerald: "text-emerald-700",
-    red: "text-red-700",
-    violet: "text-violet-700",
-  }[tone];
+  const toneClasses =
+    getToneClasses(tone);
 
   return (
-    <div className="flex items-end justify-between gap-4 border-b border-slate-200 pb-4">
-      <div>
-        <p
-          className={`text-xs font-black tracking-[0.16em] ${eyebrowClassName}`}
-        >
-          {eyebrow}
-        </p>
+    <div className="flex min-w-0 items-start justify-between gap-3 border-b border-slate-200 pb-4">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <p
+            className={`text-xs font-black tracking-[0.14em] ${toneClasses.eyebrow}`}
+          >
+            {eyebrow}
+          </p>
 
-        <h3 className="mt-2 text-xl font-black text-slate-900">
+          <span
+            className={`inline-flex min-w-7 items-center justify-center rounded-full border px-2 py-0.5 text-[11px] font-black ${toneClasses.count}`}
+          >
+            {count}
+          </span>
+        </div>
+
+        <h3 className="mt-2 break-words text-lg font-black tracking-tight text-slate-950">
           {title}
         </h3>
       </div>
 
       <Link
         href={href}
-        className={`shrink-0 text-sm font-bold ${eyebrowClassName} hover:underline`}
+        className={`inline-flex min-h-9 shrink-0 items-center justify-center rounded-xl border px-3 py-2 text-xs font-black transition ${toneClasses.viewAll}`}
       >
-        {linkLabel} →
+        {linkLabel}
+        <span
+          aria-hidden="true"
+          className="ml-1"
+        >
+          →
+        </span>
       </Link>
     </div>
+  );
+}
+
+type FinanceActivityColumnProps = {
+  eyebrow: string;
+  title: string;
+  href: string;
+  linkLabel: string;
+  activities: FinanceActivity[];
+  emptyTitle: string;
+  emptyDescription: string;
+  tone: "emerald" | "red";
+  numberLocale: string;
+  showNegative?: boolean;
+};
+
+function FinanceActivityColumn({
+  eyebrow,
+  title,
+  href,
+  linkLabel,
+  activities,
+  emptyTitle,
+  emptyDescription,
+  tone,
+  numberLocale,
+  showNegative = false,
+}: FinanceActivityColumnProps) {
+  const toneClasses =
+    getToneClasses(tone);
+
+  return (
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <ColumnHeader
+        eyebrow={eyebrow}
+        title={title}
+        href={href}
+        linkLabel={linkLabel}
+        count={activities.length}
+        tone={tone}
+      />
+
+      {activities.length > 0 ? (
+        <div className="mt-3 divide-y divide-slate-100">
+          {activities.map(
+            (activity) => (
+              <Link
+                key={activity.id}
+                href={activity.href}
+                className={`group/item flex min-w-0 items-start justify-between gap-3 rounded-xl px-2 py-3 transition motion-reduce:transform-none ${toneClasses.item}`}
+              >
+                <div className="min-w-0 flex-1">
+                  <p
+                    className={`break-words text-sm font-black leading-5 text-slate-900 transition ${toneClasses.title}`}
+                  >
+                    {activity.title}
+                  </p>
+
+                  <p className="mt-1 break-words text-xs leading-5 text-slate-500">
+                    {activity.description}
+                  </p>
+
+                  <p className="mt-1 text-[11px] font-semibold text-slate-400">
+                    {activity.meta}
+                  </p>
+                </div>
+
+                <p
+                  className={`shrink-0 whitespace-nowrap text-sm font-black tabular-nums ${toneClasses.amount}`}
+                >
+                  {showNegative && "−"}
+                  {formatEuro(
+                    activity.amount,
+                    numberLocale
+                  )}
+                </p>
+              </Link>
+            )
+          )}
+        </div>
+      ) : (
+        <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
+          <p className="font-bold text-slate-700">
+            {emptyTitle}
+          </p>
+
+          <p className="mt-1 text-sm leading-6 text-slate-500">
+            {emptyDescription}
+          </p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+type BookingActivityColumnProps = {
+  eyebrow: string;
+  title: string;
+  href: string;
+  linkLabel: string;
+  bookings: BookingActivity[];
+  emptyTitle: string;
+  emptyDescription: string;
+  statusLabels: Record<
+    BookingActivity["status"],
+    string
+  >;
+};
+
+function BookingActivityColumn({
+  eyebrow,
+  title,
+  href,
+  linkLabel,
+  bookings,
+  emptyTitle,
+  emptyDescription,
+  statusLabels,
+}: BookingActivityColumnProps) {
+  const toneClasses =
+    getToneClasses("violet");
+
+  return (
+    <section className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+      <ColumnHeader
+        eyebrow={eyebrow}
+        title={title}
+        href={href}
+        linkLabel={linkLabel}
+        count={bookings.length}
+        tone="violet"
+      />
+
+      {bookings.length > 0 ? (
+        <div className="mt-3 divide-y divide-slate-100">
+          {bookings.map(
+            (booking) => (
+              <Link
+                key={booking.id}
+                href={booking.href}
+                className={`group/item block min-w-0 rounded-xl px-2 py-3 transition motion-reduce:transform-none ${toneClasses.item}`}
+              >
+                <div className="flex min-w-0 items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`break-words text-sm font-black leading-5 text-slate-900 transition ${toneClasses.title}`}
+                    >
+                      {booking.title}
+                    </p>
+
+                    <p className="mt-1 break-words text-xs leading-5 text-slate-500">
+                      {booking.description}
+                    </p>
+
+                    <p className="mt-1 text-[11px] font-semibold text-slate-400">
+                      {booking.meta}
+                    </p>
+                  </div>
+
+                  <StatusPill
+                    tone={bookingStatusTone(
+                      booking.status
+                    )}
+                    className="shrink-0"
+                  >
+                    {
+                      statusLabels[
+                        booking.status
+                      ]
+                    }
+                  </StatusPill>
+                </div>
+              </Link>
+            )
+          )}
+        </div>
+      ) : (
+        <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
+          <p className="font-bold text-slate-700">
+            {emptyTitle}
+          </p>
+
+          <p className="mt-1 text-sm leading-6 text-slate-500">
+            {emptyDescription}
+          </p>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -116,12 +364,13 @@ export default async function ActivityCenter({
   expenses,
   bookings,
 }: ActivityCenterProps) {
-  const [locale, t] = await Promise.all([
-    getLocale(),
-    getTranslations(
-      "Dashboard.activityCenter"
-    ),
-  ]);
+  const [locale, t] =
+    await Promise.all([
+      getLocale(),
+      getTranslations(
+        "Dashboard.activityCenter"
+      ),
+    ]);
 
   const numberLocale =
     getNumberLocale(locale);
@@ -131,203 +380,77 @@ export default async function ActivityCenter({
     string
   > = {
     planned: t("status.planned"),
-    confirmed: t("status.confirmed"),
-    cancelled: t("status.cancelled"),
+    confirmed: t(
+      "status.confirmed"
+    ),
+    cancelled: t(
+      "status.cancelled"
+    ),
   };
 
   return (
     <SectionCard
-      className="mb-8"
+      className="mb-6 overflow-hidden"
       eyebrow={t("eyebrow")}
       title={t("title")}
       description={t("description")}
     >
-      <div className="grid gap-6 xl:grid-cols-3">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <ColumnHeader
-            eyebrow={t(
-              "payments.eyebrow"
-            )}
-            title={t("payments.title")}
-            href="/odemeler"
-            linkLabel={t("viewAll")}
-            tone="emerald"
-          />
+      <div className="grid min-w-0 gap-4 xl:grid-cols-3">
+        <FinanceActivityColumn
+          eyebrow={t(
+            "payments.eyebrow"
+          )}
+          title={t("payments.title")}
+          href="/odemeler"
+          linkLabel={t("viewAll")}
+          activities={payments}
+          emptyTitle={t(
+            "payments.emptyTitle"
+          )}
+          emptyDescription={t(
+            "payments.emptyDescription"
+          )}
+          tone="emerald"
+          numberLocale={numberLocale}
+        />
 
-          <div className="mt-4 space-y-3">
-            {payments.length > 0 ? (
-              payments.map((payment) => (
-                <Link
-                  key={payment.id}
-                  href={payment.href}
-                  className="group flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-4 transition hover:-translate-y-0.5 hover:border-emerald-200 hover:bg-emerald-50/40 hover:shadow-sm motion-reduce:transform-none"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-bold text-slate-900 group-hover:text-emerald-800">
-                      {payment.title}
-                    </p>
+        <FinanceActivityColumn
+          eyebrow={t(
+            "expenses.eyebrow"
+          )}
+          title={t("expenses.title")}
+          href="/giderler"
+          linkLabel={t("viewAll")}
+          activities={expenses}
+          emptyTitle={t(
+            "expenses.emptyTitle"
+          )}
+          emptyDescription={t(
+            "expenses.emptyDescription"
+          )}
+          tone="red"
+          numberLocale={numberLocale}
+          showNegative
+        />
 
-                    <p className="mt-1 text-sm text-slate-500">
-                      {payment.description}
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-400">
-                      {payment.meta}
-                    </p>
-                  </div>
-
-                  <p className="shrink-0 font-black text-emerald-700">
-                    {formatEuro(
-                      payment.amount,
-                      numberLocale
-                    )}
-                  </p>
-                </Link>
-              ))
-            ) : (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-                <p className="font-bold text-slate-700">
-                  {t(
-                    "payments.emptyTitle"
-                  )}
-                </p>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  {t(
-                    "payments.emptyDescription"
-                  )}
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <ColumnHeader
-            eyebrow={t(
-              "expenses.eyebrow"
-            )}
-            title={t("expenses.title")}
-            href="/giderler"
-            linkLabel={t("viewAll")}
-            tone="red"
-          />
-
-          <div className="mt-4 space-y-3">
-            {expenses.length > 0 ? (
-              expenses.map((expense) => (
-                <Link
-                  key={expense.id}
-                  href={expense.href}
-                  className="group flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-4 transition hover:-translate-y-0.5 hover:border-red-200 hover:bg-red-50/40 hover:shadow-sm motion-reduce:transform-none"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-bold text-slate-900 group-hover:text-red-800">
-                      {expense.title}
-                    </p>
-
-                    <p className="mt-1 text-sm text-slate-500">
-                      {expense.description}
-                    </p>
-
-                    <p className="mt-1 text-xs text-slate-400">
-                      {expense.meta}
-                    </p>
-                  </div>
-
-                  <p className="shrink-0 font-black text-red-700">
-                    −
-                    {formatEuro(
-                      expense.amount,
-                      numberLocale
-                    )}
-                  </p>
-                </Link>
-              ))
-            ) : (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-                <p className="font-bold text-slate-700">
-                  {t(
-                    "expenses.emptyTitle"
-                  )}
-                </p>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  {t(
-                    "expenses.emptyDescription"
-                  )}
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-slate-200 bg-white p-5">
-          <ColumnHeader
-            eyebrow={t(
-              "bookings.eyebrow"
-            )}
-            title={t("bookings.title")}
-            href="/mekan-kullanimi/rezervasyonlar"
-            linkLabel={t("viewAll")}
-            tone="violet"
-          />
-
-          <div className="mt-4 space-y-3">
-            {bookings.length > 0 ? (
-              bookings.map((booking) => (
-                <Link
-                  key={booking.id}
-                  href={booking.href}
-                  className="group block rounded-xl border border-slate-100 p-4 transition hover:-translate-y-0.5 hover:border-violet-200 hover:bg-violet-50/40 hover:shadow-sm motion-reduce:transform-none"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="truncate font-bold text-slate-900 group-hover:text-violet-800">
-                        {booking.title}
-                      </p>
-
-                      <p className="mt-1 text-sm text-slate-500">
-                        {booking.description}
-                      </p>
-
-                      <p className="mt-1 text-xs text-slate-400">
-                        {booking.meta}
-                      </p>
-                    </div>
-
-                    <StatusPill
-                      tone={bookingStatusTone(
-                        booking.status
-                      )}
-                      className="shrink-0"
-                    >
-                      {
-                        bookingStatusLabels[
-                          booking.status
-                        ]
-                      }
-                    </StatusPill>
-                  </div>
-                </Link>
-              ))
-            ) : (
-              <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-5 text-center">
-                <p className="font-bold text-slate-700">
-                  {t(
-                    "bookings.emptyTitle"
-                  )}
-                </p>
-
-                <p className="mt-1 text-sm text-slate-500">
-                  {t(
-                    "bookings.emptyDescription"
-                  )}
-                </p>
-              </div>
-            )}
-          </div>
-        </section>
+        <BookingActivityColumn
+          eyebrow={t(
+            "bookings.eyebrow"
+          )}
+          title={t("bookings.title")}
+          href="/mekan-kullanimi/rezervasyonlar"
+          linkLabel={t("viewAll")}
+          bookings={bookings}
+          emptyTitle={t(
+            "bookings.emptyTitle"
+          )}
+          emptyDescription={t(
+            "bookings.emptyDescription"
+          )}
+          statusLabels={
+            bookingStatusLabels
+          }
+        />
       </div>
     </SectionCard>
   );

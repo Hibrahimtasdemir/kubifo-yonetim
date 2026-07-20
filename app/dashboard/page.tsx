@@ -389,7 +389,7 @@ export default async function Home() {
       )
       .eq("status", "posted")
       .order("payment_date", { ascending: false })
-      .limit(5),
+      .limit(3),
 
     supabaseAdmin
       .from("expenses")
@@ -398,7 +398,7 @@ export default async function Home() {
       )
       .eq("status", "posted")
       .order("expense_date", { ascending: false })
-      .limit(5),
+      .limit(3),
 
     supabaseAdmin
       .from("facility_bookings")
@@ -409,7 +409,7 @@ export default async function Home() {
       .gte("usage_date", today)
       .order("usage_date", { ascending: true })
       .order("start_time", { ascending: true })
-      .limit(5),
+      .limit(3),
   ]);
 
   const databaseError =
@@ -514,7 +514,7 @@ export default async function Home() {
   });
 
   const classIdByStudentId = new Map<string, string | null>();
-  
+
   const classFeeSummaryById = new Map<string, ClassFeeSummary>();
 
   let totalExpectedCents = 0;
@@ -571,8 +571,6 @@ export default async function Home() {
     }
 
     classFeeSummaryById.set(enrollment.class_id, currentSummary);
-
-    
   });
 
   const teacherInfoByClassId = new Map<
@@ -926,8 +924,8 @@ export default async function Home() {
     })
   );
 
-const classOverviewRows: DashboardClassOverview[] =
-  classes.map((classRoom) => {
+  const classOverviewRows: DashboardClassOverview[] =
+    classes.map((classRoom) => {
     const teacherInfo =
       teacherInfoByClassId.get(classRoom.id) ?? {
         responsibleTeachers: [],
@@ -938,33 +936,35 @@ const classOverviewRows: DashboardClassOverview[] =
       classFeeSummaryById.get(classRoom.id) ??
       createEmptyClassFeeSummary();
 
-    return {
-      id: classRoom.id,
-      name: classRoom.name,
-      academicYear: classRoom.academic_year,
-      meetingDay: classRoom.meeting_day,
-      startTime: classRoom.start_time.slice(0, 5),
-      endTime: classRoom.end_time.slice(0, 5),
-      room: classRoom.room,
-      studentCount: feeSummary.studentCount,
-      responsibleTeachers: Array.from(
-        new Set(teacherInfo.responsibleTeachers)
-      ),
-      quranTeachers: Array.from(
-        new Set(teacherInfo.quranTeachers)
-      ),
-      expectedAmount: feeSummary.expectedAmount,
-      outstandingAmount:
-        feeSummary.outstandingAmount,
-      completedCount: feeSummary.completedCount,
-      partialCount: feeSummary.partialCount,
-      unpaidCount: feeSummary.unpaidCount,
-    };
-  });
+      return {
+        id: classRoom.id,
+        name: classRoom.name,
+        academicYear: classRoom.academic_year,
+        meetingDay: classRoom.meeting_day,
+        startTime: classRoom.start_time.slice(0, 5),
+        endTime: classRoom.end_time.slice(0, 5),
+        room: classRoom.room,
+        studentCount: feeSummary.studentCount,
+        responsibleTeachers: Array.from(
+          new Set(teacherInfo.responsibleTeachers)
+        ),
+        quranTeachers: Array.from(
+          new Set(teacherInfo.quranTeachers)
+        ),
+        expectedAmount: feeSummary.expectedAmount,
+        outstandingAmount:
+          feeSummary.outstandingAmount,
+        completedCount: feeSummary.completedCount,
+        partialCount: feeSummary.partialCount,
+        unpaidCount: feeSummary.unpaidCount,
+      };
+    });
+
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-[1500px]">
+    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1440px]">
         <PageHeader
+          className="mb-6"
           eyebrow={t("page.header.eyebrow")}
           title={
             <>
@@ -979,14 +979,14 @@ const classOverviewRows: DashboardClassOverview[] =
             <>
               <Link
                 href="/odemeler/yeni"
-                className="rounded-xl bg-emerald-600 px-5 py-3 text-center font-bold text-white transition hover:bg-emerald-700"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
               >
                 {t("page.header.addIncome")}
               </Link>
 
               <Link
                 href="/finans-raporlari"
-                className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
               >
                 {t("page.header.financeReport")}
               </Link>
@@ -995,18 +995,29 @@ const classOverviewRows: DashboardClassOverview[] =
         />
 
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
             <p className="font-bold">
               {t("page.databaseError.title")}
             </p>
 
-            <p className="mt-1 text-sm">
-              {t("page.databaseError.description")}
+            <p className="mt-1 text-sm leading-6">
+              {t(
+                "page.databaseError.description"
+              )}
             </p>
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        <section
+          className={`mb-6 grid gap-4 sm:grid-cols-2 ${
+            summaryCards.length === 4
+              ? "xl:grid-cols-4"
+              : "xl:grid-cols-3"
+          }`}
+        >
           {summaryCards.map((card) => (
             <StatCard
               key={card.title}
@@ -1014,45 +1025,45 @@ const classOverviewRows: DashboardClassOverview[] =
               value={card.value}
               description={card.description}
               tone={card.tone}
+              className="min-w-0 p-5"
             />
           ))}
         </section>
 
-        <section className="mb-8 grid gap-6 xl:grid-cols-[0.9fr_1.4fr]">
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <div className="border-b border-slate-200 pb-5">
-              <p className="text-sm font-bold tracking-widest text-emerald-700">
-                {t("page.quickSection.eyebrow")}
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold">
-                {t("page.quickSection.title")}
-              </h2>
-
-              <p className="mt-2 text-sm text-slate-500">
-                {t("page.quickSection.description")}
-              </p>
-            </div>
-
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        <SectionCard
+          className="mb-6 overflow-hidden"
+          eyebrow={t(
+            "page.quickSection.eyebrow"
+          )}
+          title={t("page.quickSection.title")}
+          description={t(
+            "page.quickSection.description"
+          )}
+          contentClassName="grid gap-6 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]"
+        >
+          <div className="min-w-0">
+            <div className="grid gap-3 sm:grid-cols-2">
               {quickActions.map((action) => (
                 <Link
                   key={action.href}
                   href={action.href}
-                  className={`group/action min-w-0 rounded-2xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${action.className}`}
+                  className={`group/action min-w-0 rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none ${action.className}`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-black">
+                    <div className="min-w-0">
+                      <p className="break-words font-black leading-5">
                         {action.title}
                       </p>
 
-                      <p className="mt-1 text-sm opacity-80">
+                      <p className="mt-1 text-xs leading-5 opacity-80">
                         {action.description}
                       </p>
                     </div>
 
-                    <span className="mt-0.5 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100">
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100"
+                    >
                       →
                     </span>
                   </div>
@@ -1061,152 +1072,176 @@ const classOverviewRows: DashboardClassOverview[] =
             </div>
           </div>
 
-          <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <div className="border-b border-slate-200 pb-5">
-              <p className="text-sm font-bold tracking-widest text-[#264253]">
-                {t("page.moduleCenter.eyebrow")}
+          <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <div className="border-b border-slate-200 pb-4">
+              <p className="text-xs font-black tracking-[0.16em] text-[#264253]">
+                {t(
+                  "page.moduleCenter.eyebrow"
+                )}
               </p>
 
-              <h2 className="mt-2 text-2xl font-bold">
+              <h3 className="mt-2 text-xl font-black tracking-tight text-slate-950">
                 {t("page.moduleCenter.title")}
-              </h2>
+              </h3>
 
-              <p className="mt-2 text-sm text-slate-500">
-                {t("page.moduleCenter.description")}
+              <p className="mt-1 text-sm leading-6 text-slate-500">
+                {t(
+                  "page.moduleCenter.description"
+                )}
               </p>
             </div>
 
-            <div className="mt-5 grid gap-4 md:grid-cols-2">
-              {moduleGroups.map((group) => (
-                <article
-                  key={group.title}
-                  className="group/module min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-white hover:shadow-md"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="font-black text-slate-900">
-                        {group.title}
-                      </p>
+            <div className="divide-y divide-slate-200">
+              {moduleGroups.map(
+                (group, groupIndex) => (
+                  <article
+                    key={group.title}
+                    className="min-w-0 py-4 first:pt-4 last:pb-0"
+                  >
+                    <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                      <div className="min-w-0 lg:max-w-64">
+                        <div className="flex items-center gap-2">
+                          <span
+                            aria-hidden="true"
+                            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+                              [
+                                "bg-blue-500",
+                                "bg-emerald-500",
+                                "bg-violet-500",
+                                "bg-amber-500",
+                              ][groupIndex] ??
+                              "bg-slate-400"
+                            }`}
+                          />
 
-                      <p className="mt-1 text-sm text-slate-500">
-                        {group.description}
-                      </p>
+                          <p className="font-black text-slate-900">
+                            {group.title}
+                          </p>
+                        </div>
+
+                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                          {group.description}
+                        </p>
+                      </div>
+
+                      <div className="flex min-w-0 flex-wrap gap-2 lg:justify-end">
+                        {group.links.map(
+                          (link) => (
+                            <Link
+                              key={`${group.title}-${link.href}`}
+                              href={link.href}
+                              className="inline-flex min-h-9 items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/20 hover:bg-[#edf4f7]"
+                            >
+                              {link.label}
+                            </Link>
+                          )
+                        )}
+                      </div>
                     </div>
-
-                    <span className="mt-0.5 text-sm font-black text-slate-300 transition group-hover/module:text-[#264253]">
-                      ●
-                    </span>
-                  </div>
-
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {group.links.map((link) => (
-                      <Link
-                        key={`${group.title}-${link.href}`}
-                        href={link.href}
-                        className="rounded-full border border-transparent bg-white px-3 py-2 text-sm font-bold text-[#264253] shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#264253]/20 hover:bg-[#edf4f7] hover:shadow"
-                      >
-                        {link.label}
-                      </Link>
-                    ))}
-                  </div>
-                </article>
-              ))}
+                  </article>
+                )
+              )}
             </div>
           </div>
-        </section>
+        </SectionCard>
 
         <SectionCard
-          className="mb-8"
-          eyebrow={t("page.financeSummary.eyebrow", {
-            month: formatMonthLabel(
-              currentMonth
-            ).toLocaleUpperCase(numberLocale),
-          })}
+          className="mb-6 overflow-hidden"
+          eyebrow={t(
+            "page.financeSummary.eyebrow",
+            {
+              month: formatMonthLabel(
+                currentMonth
+              ).toLocaleUpperCase(
+                numberLocale
+              ),
+            }
+          )}
           title={t("page.financeSummary.title")}
           description={t(
             "page.financeSummary.description"
           )}
-        >
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.65fr)]">
-            <FinanceOverviewChart
-              income={monthIncome}
-              expense={monthExpense}
-              net={monthNetBalance}
-              monthLabel={formatMonthLabel(
-                currentMonth
+          actions={
+            <Link
+              href="/kasa-banka"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#264253] transition hover:bg-slate-50"
+            >
+              {t(
+                "page.modules.links.cashBank"
               )}
-            />
+            </Link>
+          }
+        >
+          <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1.28fr)_minmax(280px,0.72fr)]">
+            <div className="min-w-0">
+              <FinanceOverviewChart
+                income={monthIncome}
+                expense={monthExpense}
+                net={monthNetBalance}
+                monthLabel={formatMonthLabel(
+                  currentMonth
+                )}
+              />
+            </div>
 
-            <div className="grid gap-4">
-              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
+            <div className="grid min-w-0 gap-3">
+              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                 <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black tracking-[0.14em] text-emerald-700">
                       {t(
                         "page.financeSummary.totalIncome.label"
                       )}
                     </p>
 
-                    <p className="mt-3 text-3xl font-black text-emerald-800">
+                    <p className="mt-2 break-words text-2xl font-black tabular-nums text-emerald-800">
                       {formatEuro(monthIncome)}
                     </p>
                   </div>
 
                   <span
                     aria-hidden="true"
-                    className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-lg font-black text-emerald-700"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-emerald-100 text-lg font-black text-emerald-700"
                   >
                     +
                   </span>
                 </div>
-
-                <p className="mt-3 text-sm leading-6 text-emerald-800">
-                  {t(
-                    "page.financeSummary.totalIncome.description"
-                  )}
-                </p>
               </article>
 
-              <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
+              <article className="rounded-2xl border border-red-200 bg-red-50 p-4">
                 <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-black tracking-[0.16em] text-red-700">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black tracking-[0.14em] text-red-700">
                       {t(
                         "page.financeSummary.totalExpense.label"
                       )}
                     </p>
 
-                    <p className="mt-3 text-3xl font-black text-red-800">
+                    <p className="mt-2 break-words text-2xl font-black tabular-nums text-red-800">
                       {formatEuro(monthExpense)}
                     </p>
                   </div>
 
                   <span
                     aria-hidden="true"
-                    className="grid h-10 w-10 place-items-center rounded-xl bg-red-100 text-lg font-black text-red-700"
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-red-100 text-lg font-black text-red-700"
                   >
                     −
                   </span>
                 </div>
-
-                <p className="mt-3 text-sm leading-6 text-red-800">
-                  {t(
-                    "page.financeSummary.totalExpense.description"
-                  )}
-                </p>
               </article>
 
               <article
-                className={`rounded-2xl border p-5 ${
+                className={`rounded-2xl border p-4 ${
                   monthNetBalance >= 0
                     ? "border-[#264253]/20 bg-[#edf4f7]"
                     : "border-amber-200 bg-amber-50"
                 }`}
               >
                 <div className="flex items-start justify-between gap-4">
-                  <div>
+                  <div className="min-w-0">
                     <p
-                      className={`text-xs font-black tracking-[0.16em] ${
+                      className={`text-xs font-black tracking-[0.14em] ${
                         monthNetBalance >= 0
                           ? "text-[#264253]"
                           : "text-amber-700"
@@ -1218,19 +1253,21 @@ const classOverviewRows: DashboardClassOverview[] =
                     </p>
 
                     <p
-                      className={`mt-3 text-3xl font-black ${
+                      className={`mt-2 break-words text-2xl font-black tabular-nums ${
                         monthNetBalance >= 0
                           ? "text-[#264253]"
                           : "text-amber-800"
                       }`}
                     >
-                      {formatEuro(monthNetBalance)}
+                      {formatEuro(
+                        monthNetBalance
+                      )}
                     </p>
                   </div>
 
                   <span
                     aria-hidden="true"
-                    className={`grid h-10 w-10 place-items-center rounded-xl text-lg font-black ${
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl text-lg font-black ${
                       monthNetBalance >= 0
                         ? "bg-white text-[#264253]"
                         : "bg-amber-100 text-amber-700"
@@ -1239,102 +1276,106 @@ const classOverviewRows: DashboardClassOverview[] =
                     =
                   </span>
                 </div>
+              </article>
 
-                <p
-                  className={`mt-3 text-sm leading-6 ${
-                    monthNetBalance >= 0
-                      ? "text-[#264253]"
-                      : "text-amber-800"
-                  }`}
-                >
-                  {t(
-                    "page.financeSummary.net.description"
-                  )}
-                </p>
+              <article className="rounded-2xl border border-slate-200 bg-white p-4">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                  <p className="text-xs font-black tracking-[0.14em] text-slate-500">
+                    {t(
+                      "page.balances.total.label"
+                    )}
+                  </p>
+
+                  <p className="text-lg font-black tabular-nums text-[#264253]">
+                    {formatEuro(
+                      totalRegisteredBalance
+                    )}
+                  </p>
+                </div>
+
+                <dl className="mt-3 grid gap-2 text-sm">
+                  <div className="flex min-w-0 items-center justify-between gap-4 rounded-xl bg-emerald-50 px-3 py-2">
+                    <dt className="font-bold text-emerald-800">
+                      {t(
+                        "page.balances.cash.label"
+                      )}
+                    </dt>
+
+                    <dd className="shrink-0 font-black tabular-nums text-emerald-800">
+                      {formatEuro(cashBalance)}
+                    </dd>
+                  </div>
+
+                  <div className="flex min-w-0 items-center justify-between gap-4 rounded-xl bg-blue-50 px-3 py-2">
+                    <dt className="font-bold text-blue-800">
+                      {t(
+                        "page.balances.bank.label"
+                      )}
+                    </dt>
+
+                    <dd className="shrink-0 font-black tabular-nums text-blue-800">
+                      {formatEuro(bankBalance)}
+                    </dd>
+                  </div>
+                </dl>
               </article>
             </div>
           </div>
         </SectionCard>
 
-        <section className="mb-8 grid gap-5 md:grid-cols-3">
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-emerald-700">
-              {t("page.balances.cash.label")}
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-emerald-800">
-              {formatEuro(cashBalance)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-500">
-              {t("page.balances.cash.description")}
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-blue-700">
-              {t("page.balances.bank.label")}
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-blue-800">
-              {formatEuro(bankBalance)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-500">
-              {t("page.balances.bank.description")}
-            </p>
-          </article>
-
-          <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-[#264253]">
-              {t("page.balances.total.label")}
-            </p>
-
-            <p className="mt-3 text-3xl font-black text-[#264253]">
-              {formatEuro(totalRegisteredBalance)}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-500">
-              {t("page.balances.total.description")}
-            </p>
-          </article>
-        </section>
-
         <SectionCard
-          className="mb-8"
-          eyebrow={t("page.feeSummary.eyebrow")}
-          title={t("page.feeSummary.title", {
-            month: formatMonthLabel(currentMonth),
-          })}
+          className="mb-6 overflow-hidden"
+          eyebrow={t(
+            "page.feeSummary.eyebrow"
+          )}
+          title={t(
+            "page.feeSummary.title",
+            {
+              month:
+                formatMonthLabel(
+                  currentMonth
+                ),
+            }
+          )}
           description={t(
             "page.feeSummary.description"
           )}
         >
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-            <FeeStatusDonutChart
-              completedCount={
-                completedPaymentsCount
-              }
-              partialCount={partialPaymentsCount}
-              unpaidCount={unpaidPaymentsCount}
-              monthLabel={formatMonthLabel(
-                currentMonth
-              )}
-            />
+          <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+            <div className="min-w-0">
+              <FeeStatusDonutChart
+                completedCount={
+                  completedPaymentsCount
+                }
+                partialCount={
+                  partialPaymentsCount
+                }
+                unpaidCount={
+                  unpaidPaymentsCount
+                }
+                monthLabel={
+                  formatMonthLabel(
+                    currentMonth
+                  )
+                }
+              />
+            </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5">
-                <p className="text-xs font-black tracking-[0.16em] text-emerald-700">
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <p className="text-xs font-black tracking-[0.14em] text-emerald-700">
                   {t(
                     "page.feeSummary.collected.label"
                   )}
                 </p>
 
-                <p className="mt-3 text-3xl font-black text-emerald-800">
-                  {formatEuro(totalPaidAmount)}
+                <p className="mt-2 break-words text-2xl font-black tabular-nums text-emerald-800">
+                  {formatEuro(
+                    totalPaidAmount
+                  )}
                 </p>
 
-                <p className="mt-2 text-sm leading-6 text-emerald-800">
+                <p className="mt-1 text-xs leading-5 text-emerald-800">
                   {t(
                     "page.feeSummary.collected.description",
                     {
@@ -1345,39 +1386,40 @@ const classOverviewRows: DashboardClassOverview[] =
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-red-200 bg-red-50 p-5">
-                <p className="text-xs font-black tracking-[0.16em] text-red-700">
+              <article className="rounded-2xl border border-red-200 bg-red-50 p-4">
+                <p className="text-xs font-black tracking-[0.14em] text-red-700">
                   {t(
                     "page.feeSummary.outstanding.label"
                   )}
                 </p>
 
-                <p className="mt-3 text-3xl font-black text-red-800">
+                <p className="mt-2 break-words text-2xl font-black tabular-nums text-red-800">
                   {formatEuro(
                     totalOutstandingAmount
                   )}
                 </p>
 
-                <p className="mt-2 text-sm leading-6 text-red-800">
+                <p className="mt-1 text-xs leading-5 text-red-800">
                   {t(
                     "page.feeSummary.outstanding.description",
                     {
-                      count: openStudentCount,
+                      count:
+                        openStudentCount,
                     }
                   )}
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-                <div className="flex items-start justify-between gap-4">
+              <article className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-black tracking-[0.16em] text-amber-700">
+                    <p className="text-xs font-black tracking-[0.14em] text-amber-700">
                       {t(
                         "page.feeSummary.partial.label"
                       )}
                     </p>
 
-                    <p className="mt-3 text-3xl font-black text-amber-800">
+                    <p className="mt-2 text-2xl font-black text-amber-800">
                       {partialPaymentsCount}
                     </p>
                   </div>
@@ -1388,24 +1430,18 @@ const classOverviewRows: DashboardClassOverview[] =
                     )}
                   </span>
                 </div>
-
-                <p className="mt-2 text-sm leading-6 text-amber-800">
-                  {t(
-                    "page.feeSummary.partial.description"
-                  )}
-                </p>
               </article>
 
-              <article className="rounded-2xl border border-red-200 bg-white p-5">
-                <div className="flex items-start justify-between gap-4">
+              <article className="rounded-2xl border border-red-200 bg-white p-4">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-black tracking-[0.16em] text-red-700">
+                    <p className="text-xs font-black tracking-[0.14em] text-red-700">
                       {t(
                         "page.feeSummary.unpaid.label"
                       )}
                     </p>
 
-                    <p className="mt-3 text-3xl font-black text-red-800">
+                    <p className="mt-2 text-2xl font-black text-red-800">
                       {unpaidPaymentsCount}
                     </p>
                   </div>
@@ -1416,30 +1452,24 @@ const classOverviewRows: DashboardClassOverview[] =
                     )}
                   </span>
                 </div>
-
-                <p className="mt-2 text-sm leading-6 text-slate-600">
-                  {t(
-                    "page.feeSummary.unpaid.description"
-                  )}
-                </p>
               </article>
 
-              <article className="rounded-2xl border border-blue-200 bg-blue-50 p-5 sm:col-span-2">
+              <article className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:col-span-2">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div>
-                    <p className="text-xs font-black tracking-[0.16em] text-blue-700">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black tracking-[0.14em] text-blue-700">
                       {t(
                         "page.feeSummary.planned.label"
                       )}
                     </p>
 
-                    <p className="mt-3 text-3xl font-black text-blue-900">
+                    <p className="mt-2 break-words text-2xl font-black tabular-nums text-blue-900">
                       {formatEuro(
                         totalExpectedAmount
                       )}
                     </p>
 
-                    <p className="mt-2 text-sm text-blue-800">
+                    <p className="mt-1 text-xs leading-5 text-blue-800">
                       {t(
                         "page.feeSummary.planned.description"
                       )}
@@ -1448,7 +1478,7 @@ const classOverviewRows: DashboardClassOverview[] =
 
                   <Link
                     href="/aidat-takip"
-                    className="inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 px-5 text-sm font-bold text-white transition hover:bg-blue-800"
+                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 px-5 text-sm font-bold text-white transition hover:bg-blue-800"
                   >
                     {t(
                       "page.feeSummary.planned.action"
@@ -1468,41 +1498,46 @@ const classOverviewRows: DashboardClassOverview[] =
         />
 
         {studentsWithoutClass > 0 && (
-          <section className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5">
-            <p className="font-bold text-amber-800">
-              {t(
-                "page.unassignedStudents.title",
-                {
-                  count: studentsWithoutClass,
-                }
-              )}
-            </p>
+          <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-bold text-amber-800">
+                  {t(
+                    "page.unassignedStudents.title",
+                    {
+                      count:
+                        studentsWithoutClass,
+                    }
+                  )}
+                </p>
 
-            <p className="mt-1 text-sm text-amber-700">
-              {t(
-                "page.unassignedStudents.description"
-              )}
-            </p>
+                <p className="mt-1 text-sm leading-6 text-amber-700">
+                  {t(
+                    "page.unassignedStudents.description"
+                  )}
+                </p>
+              </div>
 
-            <Link
-              href="/ogrenciler"
-              className="mt-3 inline-block font-semibold text-amber-800 underline"
-            >
-              {t(
-                "page.unassignedStudents.action"
-              )}
-            </Link>
+              <Link
+                href="/ogrenciler"
+                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-white px-4 py-2 text-sm font-bold text-amber-800 transition hover:bg-amber-100"
+              >
+                {t(
+                  "page.unassignedStudents.action"
+                )}
+              </Link>
+            </div>
           </section>
         )}
 
         <ClassOverviewGrid
           classes={classOverviewRows}
-          monthLabel={formatMonthLabel(
-            currentMonth
-          )}
+          monthLabel={
+            formatMonthLabel(currentMonth)
+          }
         />
 
-        <details className="group rounded-2xl border border-blue-100 bg-blue-50">
+        <details className="group mt-6 rounded-2xl border border-blue-100 bg-blue-50">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-blue-900">
             <span>
               {t("page.calculation.title")}
@@ -1510,7 +1545,7 @@ const classOverviewRows: DashboardClassOverview[] =
 
             <span
               aria-hidden="true"
-              className="grid h-8 w-8 place-items-center rounded-full bg-white text-lg text-blue-700 transition group-open:rotate-45"
+              className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white text-lg text-blue-700 transition group-open:rotate-45"
             >
               +
             </span>

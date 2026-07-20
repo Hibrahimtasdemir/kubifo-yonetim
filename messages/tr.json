@@ -124,6 +124,10 @@
         "label": "Sınıflarım",
         "description": "Sorumlu olunan sınıflar"
       }
+    },
+    "mobileMenu": {
+      "open": "Menüyü aç",
+      "close": "Menüyü kapat"
     }
   },
   "Dashboard": {
@@ -1274,6 +1278,222 @@
         "archiveValidationFailed": "Öğrenci ve eğitim kayıtları doğrulanamadı.",
         "multipleActiveEnrollments": "Öğrenciye ait birden fazla aktif eğitim kaydı bulundu. Önce kayıtları düzelt.",
         "archiveFailed": "Öğrenci pasife alınamadı. Lütfen tekrar dene."
+      }
+    },
+    "registrationForm": {
+      "header": {
+        "eyebrow": "ÖĞRENCİ KAYIT BELGESİ",
+        "description": "Öğrenci ve veli bilgilerinin kontrolü, banka bilgileri ve imza işlemleri için yazdırılabilir kayıt belgesi."
+      },
+      "actions": {
+        "backToProfile": "Öğrenci Profiline Dön"
+      },
+      "errors": {
+        "relatedDataTitle": "Bazı kayıt bilgileri görüntülenemedi.",
+        "relatedDataDescription": "Eksik alanları kontrol etmeden belgeyi yazdırma. Terminal mesajında ayrıntılar bulunabilir."
+      },
+      "missingInformation": {
+        "title": "Belge yazdırılabilir, ancak bazı bilgiler eksik.",
+        "description": "Yazdırmadan önce öğrenci profilinden tamamlanması önerilen alanlar:",
+        "badge": "{count} eksik",
+        "birthDate": "Öğrencinin doğum tarihi",
+        "primaryGuardian": "Birincil veli bilgisi",
+        "activeEnrollment": "Aktif sınıf ve eğitim kaydı",
+        "registrationDetails": "Kayıt detayları",
+        "guardianAddress": "Veli adresi"
+      },
+      "document": {
+        "logoAlt": "KUBIFO logosu",
+        "registrationDateLabel": "KAYIT TARİHİ",
+        "studentNumberLabel": "Öğrenci No",
+        "formEyebrow": "ÖĞRENCİ KAYIT FORMU",
+        "introduction": "Bu belge, KUBIFO hafta sonu eğitim programı için öğrenci ve veli bilgilerinin kontrolü ile imzalanması amacıyla hazırlanmıştır."
+      },
+      "studentSection": {
+        "title": "ÖĞRENCİ BİLGİLERİ",
+        "fullName": "Ad Soyad",
+        "birthDate": "Doğum Tarihi",
+        "school": "Okul",
+        "schoolGrade": "Okuldaki Sınıfı"
+      },
+      "guardianSection": {
+        "title": "VELİ BİLGİLERİ",
+        "fullName": "Veli Adı Soyadı",
+        "phone": "Telefon",
+        "address": "Adres",
+        "email": "E-posta",
+        "notFound": "Veli bilgisi bulunamadı."
+      },
+      "relationships": {
+        "mother": "Anne",
+        "father": "Baba",
+        "parent": "Veli",
+        "guardian": "Yasal Vasi",
+        "other": "Diğer"
+      },
+      "educationSection": {
+        "title": "EĞİTİM VE SINIF BİLGİLERİ",
+        "program": "Program",
+        "defaultProgram": "KUBIFO Hafta Sonu Eğitim Programı",
+        "className": "KUBIFO Sınıfı",
+        "classTime": "Ders Zamanı",
+        "selectedAreas": "Kayıtlı eğitim alanları"
+      },
+      "weekdays": {
+        "monday": "Pazartesi",
+        "tuesday": "Salı",
+        "wednesday": "Çarşamba",
+        "thursday": "Perşembe",
+        "friday": "Cuma",
+        "saturday": "Cumartesi",
+        "sunday": "Pazar"
+      },
+      "feesSection": {
+        "title": "ÜCRET BİLGİLERİ",
+        "monthlyFee": "Aylık Eğitim Aidatı",
+        "registrationFee": "İlk Kayıt Ücreti",
+        "materialFee": "Materyal Ücreti",
+        "initialTotal": "İlk Kayıt Toplamı",
+        "description": "İlk kayıt toplamı; aylık eğitim aidatı, kayıt ücreti ve materyal ücretinin toplamıdır."
+      },
+      "privacySection": {
+        "title": "Veri Koruma Kaydı",
+        "consentRecorded": "Onay kayıtlı",
+        "consentMissing": "Onay bilgisi eksik",
+        "description": "Öğrenci ve veli bilgileri, eğitim organizasyonu, iletişim ve dernek faaliyetlerinin yürütülmesi amacıyla işlenir. Ayrıntılı veri koruma bilgilendirmesi veliye ayrıca sunulur.",
+        "consentDate": "Onay tarihi"
+      },
+      "sepaSection": {
+        "title": "SEPA BANKA BİLGİLERİ",
+        "description": "Bu banka bilgileri uygulamada saklanmaz. Veli, yazdırılan belge üzerinde gerekli alanları elle doldurur.",
+        "bankName": "Banka Adı",
+        "accountHolder": "Hesap Sahibi",
+        "iban": "IBAN",
+        "bic": "BIC",
+        "mandateReference": "Mandat Referansı",
+        "creditorId": "Alacaklı Kimlik Numarası",
+        "note": "Nihai SEPA yetkilendirme metni, derneğin onaylı matbu belgesine göre tamamlanmalıdır."
+      },
+      "signatureSection": {
+        "guardian": "Yer, Tarih / Veli Adı Soyadı ve İmzası",
+        "kubifo": "KUBIFO Yetkilisi / İmzası"
+      },
+      "footer": {
+        "generated": "Bu belge KUBIFO Yönetim Sistemi üzerinden oluşturulmuştur."
+      },
+      "fallbacks": {
+        "unspecified": "Belirtilmemiş"
+      },
+      "print": {
+        "label": "Yazdır / PDF Kaydet"
+      }
+    },
+    "paymentNew": {
+      "header": {
+        "eyebrow": "ÖDEME KAYDI",
+        "title": "Yeni Ödeme Ekle",
+        "studentLabel": "Öğrenci"
+      },
+      "actions": {
+        "backToDetail": "Öğrenci detayına dön",
+        "goToStudentList": "Öğrenci Listesine Git",
+        "cancel": "İptal"
+      },
+      "inactiveStudent": {
+        "eyebrow": "PASİF ÖĞRENCİ",
+        "title": "Yeni ödeme kaydı oluşturulamaz",
+        "description": "<strong>{name}</strong> şu anda pasif durumda. Geçmiş ödeme ve makbuz kayıtları korunur; ancak yeni ödeme eklemek için önce öğrenciyi yeniden aktif etmelisin."
+      },
+      "errors": {
+        "formTitle": "Ödeme kaydedilemedi."
+      },
+      "form": {
+        "title": "Ödeme Bilgileri",
+        "description": "Banka verisi uygulamaya aktarılmaz. Manuel banka ödemesi, yetkili kişinin bankada gördüğü ödemeyi sisteme elle girmesi anlamına gelir.",
+        "paymentTypeLabel": "Ödeme Türü",
+        "paymentTypes": {
+          "courseFee": "Eğitim Aidatı",
+          "membershipFee": "Üyelik Aidatı",
+          "donation": "Bağış",
+          "other": "Diğer"
+        },
+        "paymentMethodLabel": "Ödeme Yöntemi",
+        "paymentMethods": {
+          "cash": "Elden",
+          "manualBank": "Manuel Banka Ödemesi"
+        },
+        "amountLabel": "Tutar (€)",
+        "amountPlaceholder": "Örn. 40",
+        "paymentDateLabel": "Ödeme Tarihi",
+        "forMonthLabel": "Aidat Ayı",
+        "forMonthHelp": "Eğitim aidatı seçildiyse zorunludur. Örneğin Temmuz 2026.",
+        "noteLabel": "Not",
+        "notePlaceholder": "Örn. Temmuz aidatı elden teslim alındı."
+      },
+      "submit": {
+        "label": "Ödemeyi Kaydet",
+        "pending": "Ödeme kaydediliyor..."
+      },
+      "serverErrors": {
+        "invalidRequiredFields": "Lütfen tüm zorunlu alanları doğru şekilde doldur.",
+        "forMonthRequired": "Eğitim aidatı için hangi aya ait olduğunu seçmelisin.",
+        "studentNotFound": "Öğrenci kaydı bulunamadı.",
+        "inactiveStudent": "Pasif durumdaki öğrenci için yeni ödeme kaydı oluşturulamaz. Önce öğrenciyi yeniden aktif etmelisin.",
+        "createFailed": "Ödeme kaydedilemedi. Bilgileri kontrol edip tekrar dene."
+      }
+    },
+    "paymentCancel": {
+      "header": {
+        "eyebrow": "ÖDEME İPTALİ",
+        "title": "Ödeme Kaydını İptal Et",
+        "description": "Bu işlem ödeme kaydını silmez. Kayıt ödeme geçmişinde “İptal edildi” olarak kalır."
+      },
+      "actions": {
+        "backToDetail": "Öğrenci detayına dön",
+        "cancel": "Vazgeç"
+      },
+      "alreadyCancelled": {
+        "title": "Bu ödeme zaten iptal edilmiş",
+        "description": "Aynı ödeme kaydı ikinci kez iptal edilemez."
+      },
+      "errors": {
+        "formTitle": "İptal işlemi yapılamadı."
+      },
+      "summary": {
+        "title": "İptal Edilecek Ödeme",
+        "student": "Öğrenci",
+        "receiptNumber": "Makbuz No",
+        "paymentType": "Ödeme Türü",
+        "paymentMethod": "Yöntem",
+        "amount": "Tutar",
+        "paymentDate": "Ödeme Tarihi"
+      },
+      "paymentTypes": {
+        "courseFee": "Eğitim Aidatı",
+        "membershipFee": "Üyelik Aidatı",
+        "donation": "Bağış",
+        "other": "Diğer"
+      },
+      "paymentMethods": {
+        "cash": "Elden",
+        "manualBank": "Manuel Banka Ödemesi"
+      },
+      "form": {
+        "reasonLabel": "İptal Sebebi",
+        "reasonPlaceholder": "Örn. Aynı ödeme yanlışlıkla iki kez kaydedildi.",
+        "reasonHelp": "Bu açıklama daha sonra ödeme geçmişinde görünür."
+      },
+      "submit": {
+        "label": "Ödemeyi İptal Et",
+        "pending": "Ödeme iptal ediliyor..."
+      },
+      "serverErrors": {
+        "reasonRequired": "Lütfen iptal sebebini gir.",
+        "paymentNotFound": "Ödeme kaydı bulunamadı.",
+        "studentNotFound": "Öğrenci kaydı bulunamadı.",
+        "paymentDoesNotBelongToStudent": "Bu ödeme seçili öğrenciye ait değil.",
+        "alreadyCancelled": "Bu ödeme zaten iptal edilmiş.",
+        "cancelFailed": "Ödeme iptal edilemedi. Lütfen tekrar dene."
       }
     }
   }

@@ -15,7 +15,10 @@ type StatusPillProps = {
   className?: string;
 };
 
-const toneClasses: Record<StatusPillTone, string> = {
+const toneClasses: Record<
+  StatusPillTone,
+  string
+> = {
   success:
     "border-emerald-200 bg-emerald-100 text-emerald-800 ring-emerald-500/10",
   warning:
@@ -36,17 +39,26 @@ export default function StatusPill({
   shine = false,
   className = "",
 }: StatusPillProps) {
+  const shouldShine =
+    shine && tone === "success";
+
   return (
     <span
       className={[
-        "relative inline-flex items-center overflow-hidden rounded-full border px-3 py-1 text-xs font-black",
-        "shadow-sm ring-1",
+        "relative inline-flex max-w-full min-w-0 items-center justify-center overflow-hidden rounded-full border px-3 py-1",
+        "text-center text-xs font-black leading-4 shadow-sm ring-1",
+        "whitespace-normal break-words",
+        "motion-reduce:animate-none",
         toneClasses[tone],
-        shine ? "kubifo-shiny-pill" : "",
+        shouldShine
+          ? "kubifo-shiny-pill"
+          : "",
         className,
       ].join(" ")}
     >
-      <span className="relative z-10">{children}</span>
+      <span className="relative z-10 min-w-0 break-words">
+        {children}
+      </span>
     </span>
   );
 }

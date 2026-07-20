@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -77,11 +81,47 @@ function getInitials(
     .join("");
 }
 
+function MenuIcon({
+  open,
+}: {
+  open: boolean;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className="relative block h-5 w-5"
+    >
+      <span
+        className={`absolute left-0 top-1 h-0.5 w-5 rounded-full bg-current transition ${
+          open
+            ? "translate-y-1.5 rotate-45"
+            : ""
+        }`}
+      />
+
+      <span
+        className={`absolute left-0 top-2.5 h-0.5 w-5 rounded-full bg-current transition ${
+          open ? "opacity-0" : ""
+        }`}
+      />
+
+      <span
+        className={`absolute left-0 top-4 h-0.5 w-5 rounded-full bg-current transition ${
+          open
+            ? "-translate-y-1.5 -rotate-45"
+            : ""
+        }`}
+      />
+    </span>
+  );
+}
+
 export default function AppNavigation({
   user,
 }: AppNavigationProps) {
   const t = useTranslations("Navigation");
   const pathname = usePathname();
+
   const navigationRef =
     useRef<HTMLElement | null>(null);
 
@@ -89,6 +129,11 @@ export default function AppNavigation({
     openGroupId,
     setOpenGroupId,
   ] = useState<string | null>(null);
+
+  const [
+    mobileMenuOpen,
+    setMobileMenuOpen,
+  ] = useState(false);
 
   const hiddenRoutes = [
     "/giris",
@@ -115,6 +160,16 @@ export default function AppNavigation({
         )
       ) {
         setOpenGroupId(null);
+        setMobileMenuOpen(false);
+      }
+    }
+
+    function handleEscape(
+      event: KeyboardEvent
+    ) {
+      if (event.key === "Escape") {
+        setOpenGroupId(null);
+        setMobileMenuOpen(false);
       }
     }
 
@@ -123,10 +178,20 @@ export default function AppNavigation({
       handleClickOutside
     );
 
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
     return () => {
       document.removeEventListener(
         "mousedown",
         handleClickOutside
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
       );
     };
   }, []);
@@ -482,7 +547,10 @@ export default function AppNavigation({
     ];
   }
 
-  const roleLabels: Record<AppUserRole, string> = {
+  const roleLabels: Record<
+    AppUserRole,
+    string
+  > = {
     admin: t("roles.admin"),
     finance: t("roles.finance"),
     teacher: t("roles.teacher"),
@@ -500,69 +568,45 @@ export default function AppNavigation({
   return (
     <nav
       ref={navigationRef}
-      className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur"
+      className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur"
     >
-      <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 md:px-10">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 md:px-8">
+        <div className="flex h-[72px] items-center justify-between gap-3">
           <Link
             href="/"
-            className="flex w-fit items-center gap-3"
+            onClick={() => {
+              setOpenGroupId(null);
+              setMobileMenuOpen(false);
+            }}
+            className="flex min-w-0 shrink-0 items-center gap-3"
           >
             <Image
               src="/kubifo-logo.jpg"
               alt={t("logoAlt")}
-              width={52}
-              height={52}
-              className="rounded-xl"
+              width={46}
+              height={46}
+              className="h-11 w-11 rounded-xl object-contain"
               priority
             />
 
-            <span className="flex flex-col leading-tight">
-              <span className="text-xl font-black tracking-[0.08em] text-[#264253]">
+            <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+              <span className="text-lg font-black tracking-[0.08em] text-[#264253]">
                 KUBIF
                 <span className="text-[#D9695D]">
                   O
                 </span>
               </span>
 
-              <span className="mt-1 text-xs font-medium text-slate-500">
+              <span className="mt-0.5 max-w-48 truncate text-[11px] font-medium text-slate-500">
                 {t("tagline")}
               </span>
             </span>
           </Link>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <LanguageSwitcher />
-
-            <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-3 py-2">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-100 text-sm font-black text-violet-700">
-                {initials}
-              </div>
-
-              <div className="leading-tight">
-                <p className="max-w-44 truncate text-sm font-bold text-slate-800">
-                  {displayName}
-                </p>
-
-                <span className="mt-1 inline-block rounded-full bg-violet-100 px-2 py-0.5 text-xs font-bold text-violet-700">
-                  {roleLabels[user.role]}
-                </span>
-              </div>
-            </div>
-
-            <SignOutButton
-              label={t("signOut")}
-              className="group inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 px-3 pr-4 text-sm font-black text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:from-red-700 hover:to-rose-700 hover:shadow-md disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
-            />
-          </div>
-        </div>
-
-        <div className="mt-5 border-t border-slate-100 pt-4">
-          <div className="flex flex-wrap items-stretch gap-2">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 xl:flex">
             {directNavigationItems.map(
               (item) => {
                 const active =
-                  openGroupId === null &&
                   isActiveRoute(
                     pathname,
                     item.href
@@ -575,10 +619,10 @@ export default function AppNavigation({
                     onClick={() =>
                       setOpenGroupId(null)
                     }
-                    className={`flex min-w-[9rem] flex-1 items-center justify-center rounded-xl px-4 py-2.5 text-sm font-black tracking-wide transition ${
+                    className={`inline-flex min-h-10 items-center rounded-xl px-3.5 py-2 text-sm font-black transition ${
                       active
                         ? "bg-[#264253] text-white shadow-sm"
-                        : "bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
+                        : "text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
                     }`}
                   >
                     {item.label}
@@ -598,15 +642,10 @@ export default function AppNavigation({
                 const open =
                   openGroupId === group.id;
 
-                const active =
-                  open ||
-                  (openGroupId === null &&
-                    routeActive);
-
                 return (
                   <div
                     key={group.id}
-                    className="relative min-w-[9rem] flex-1"
+                    className="relative"
                   >
                     <button
                       type="button"
@@ -617,17 +656,21 @@ export default function AppNavigation({
                             : group.id
                         )
                       }
-                      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-sm font-bold transition ${
-                        active
-                          ? "border-[#264253] bg-[#264253] text-white shadow-sm"
-                          : "border-transparent bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
+                      className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
+                        routeActive || open
+                          ? "border-[#264253]/15 bg-[#edf4f7] text-[#264253]"
+                          : "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
                       }`}
                       aria-expanded={open}
+                      aria-haspopup="menu"
                     >
-                      <span>{group.title}</span>
+                      <span className="whitespace-nowrap">
+                        {group.title}
+                      </span>
 
                       <span
-                        className={`text-xs transition ${
+                        aria-hidden="true"
+                        className={`text-[10px] transition ${
                           open
                             ? "rotate-180"
                             : ""
@@ -638,20 +681,21 @@ export default function AppNavigation({
                     </button>
 
                     {open && (
-                      <div className="mt-2 w-full rounded-2xl border border-slate-200 bg-white p-2 shadow-xl xl:absolute xl:left-0 xl:w-80">
-                        <div className="border-b border-slate-100 px-3 py-2">
-                          <p className="text-sm font-black text-slate-900">
+                      <div
+                        role="menu"
+                        className="absolute left-1/2 top-[calc(100%+0.75rem)] w-80 -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl"
+                      >
+                        <div className="rounded-xl bg-slate-50 px-3 py-3">
+                          <p className="text-sm font-black text-slate-950">
                             {group.title}
                           </p>
 
-                          <p className="mt-1 text-xs text-slate-500">
-                            {
-                              group.description
-                            }
+                          <p className="mt-1 text-xs leading-5 text-slate-500">
+                            {group.description}
                           </p>
                         </div>
 
-                        <div className="mt-2 space-y-1">
+                        <div className="mt-2 grid gap-1">
                           {group.items.map(
                             (item) => {
                               const itemActive =
@@ -662,39 +706,28 @@ export default function AppNavigation({
 
                               return (
                                 <Link
-                                  key={
-                                    item.href
-                                  }
-                                  href={
-                                    item.href
-                                  }
+                                  key={item.href}
+                                  href={item.href}
+                                  role="menuitem"
                                   onClick={() =>
                                     setOpenGroupId(
                                       null
                                     )
                                   }
-                                  className={`group/item block rounded-xl border px-3 py-3 transition duration-200 ${
+                                  className={`group/item rounded-xl border px-3 py-3 transition ${
                                     itemActive
-                                      ? "border-[#264253]/20 bg-[#edf4f7] text-[#264253] shadow-sm"
-                                      : "border-transparent text-slate-700 hover:-translate-y-0.5 hover:border-[#264253]/15 hover:bg-[#edf4f7] hover:text-[#264253] hover:shadow-sm"
+                                      ? "border-[#264253]/20 bg-[#edf4f7] text-[#264253]"
+                                      : "border-transparent text-slate-700 hover:border-slate-200 hover:bg-slate-50 hover:text-[#264253]"
                                   }`}
                                 >
                                   <div className="flex items-start justify-between gap-3">
-                                    <div>
+                                    <div className="min-w-0">
                                       <p className="text-sm font-black">
-                                        {
-                                          item.label
-                                        }
+                                        {item.label}
                                       </p>
 
                                       {item.description && (
-                                        <p
-                                          className={`mt-1 text-xs ${
-                                            itemActive
-                                              ? "text-[#264253]/70"
-                                              : "text-slate-500 group-hover/item:text-[#264253]/70"
-                                          }`}
-                                        >
+                                        <p className="mt-1 text-xs leading-5 text-slate-500">
                                           {
                                             item.description
                                           }
@@ -703,13 +736,10 @@ export default function AppNavigation({
                                     </div>
 
                                     <span
-                                      className={`mt-0.5 text-xs font-black transition ${
-                                        itemActive
-                                          ? "text-[#264253]"
-                                          : "text-slate-300 group-hover/item:translate-x-0.5 group-hover/item:text-[#264253]"
-                                      }`}
+                                      aria-hidden="true"
+                                      className="mt-0.5 shrink-0 text-xs font-black text-slate-300 transition group-hover/item:translate-x-0.5 group-hover/item:text-[#264253]"
                                     >
-                                      ▶
+                                      →
                                     </span>
                                   </div>
                                 </Link>
@@ -724,7 +754,246 @@ export default function AppNavigation({
               }
             )}
           </div>
+
+          <div className="hidden shrink-0 items-center gap-2 xl:flex">
+            <LanguageSwitcher />
+
+            <div className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-700">
+                {initials}
+              </div>
+
+              <div className="hidden min-w-0 xl:block">
+                <p className="max-w-36 truncate text-xs font-bold text-slate-800">
+                  {displayName}
+                </p>
+
+                <p className="mt-0.5 text-[10px] font-bold text-violet-700">
+                  {roleLabels[user.role]}
+                </p>
+              </div>
+            </div>
+
+            <SignOutButton
+              label={t("signOut")}
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+            />
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2 xl:hidden">
+            <LanguageSwitcher />
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(
+                  (current) => !current
+                );
+                setOpenGroupId(null);
+              }}
+              className={`inline-flex h-11 w-11 items-center justify-center rounded-xl border transition ${
+                mobileMenuOpen
+                  ? "border-[#264253] bg-[#264253] text-white"
+                  : "border-slate-200 bg-white text-[#264253] hover:bg-slate-50"
+              }`}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="kubifo-mobile-navigation"
+              aria-label={
+                mobileMenuOpen
+                  ? t("mobileMenu.close")
+                  : t("mobileMenu.open")
+              }
+            >
+              <MenuIcon
+                open={mobileMenuOpen}
+              />
+            </button>
+          </div>
         </div>
+
+        {mobileMenuOpen && (
+          <div
+            id="kubifo-mobile-navigation"
+            className="border-t border-slate-100 pb-4 pt-4 xl:hidden"
+          >
+            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-black text-violet-700">
+                {initials}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-black text-slate-900">
+                  {displayName}
+                </p>
+
+                <p className="mt-1 truncate text-xs text-slate-500">
+                  {user.email}
+                </p>
+              </div>
+
+              <span className="shrink-0 rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-black text-violet-700">
+                {roleLabels[user.role]}
+              </span>
+            </div>
+
+            <div className="grid gap-2">
+              {directNavigationItems.map(
+                (item) => {
+                  const active =
+                    isActiveRoute(
+                      pathname,
+                      item.href
+                    );
+
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() =>
+                        setMobileMenuOpen(
+                          false
+                        )
+                      }
+                      className={`flex min-h-11 items-center justify-between rounded-xl px-4 py-3 text-sm font-black transition ${
+                        active
+                          ? "bg-[#264253] text-white"
+                          : "border border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <span aria-hidden="true">
+                        →
+                      </span>
+                    </Link>
+                  );
+                }
+              )}
+
+              {navigationGroups.map(
+                (group) => {
+                  const open =
+                    openGroupId ===
+                    group.id;
+
+                  const routeActive =
+                    isGroupActive(
+                      pathname,
+                      group
+                    );
+
+                  return (
+                    <div
+                      key={group.id}
+                      className="overflow-hidden rounded-2xl border border-slate-200 bg-white"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOpenGroupId(
+                            open
+                              ? null
+                              : group.id
+                          )
+                        }
+                        className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition ${
+                          routeActive
+                            ? "bg-[#edf4f7] text-[#264253]"
+                            : "text-slate-800 hover:bg-slate-50"
+                        }`}
+                        aria-expanded={open}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-black">
+                            {group.title}
+                          </p>
+
+                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
+                            {group.description}
+                          </p>
+                        </div>
+
+                        <span
+                          aria-hidden="true"
+                          className={`shrink-0 text-xs transition ${
+                            open
+                              ? "rotate-180"
+                              : ""
+                          }`}
+                        >
+                          ▼
+                        </span>
+                      </button>
+
+                      {open && (
+                        <div className="grid gap-1 border-t border-slate-100 p-2">
+                          {group.items.map(
+                            (item) => {
+                              const itemActive =
+                                isActiveRoute(
+                                  pathname,
+                                  item.href
+                                );
+
+                              return (
+                                <Link
+                                  key={item.href}
+                                  href={item.href}
+                                  onClick={() => {
+                                    setOpenGroupId(
+                                      null
+                                    );
+                                    setMobileMenuOpen(
+                                      false
+                                    );
+                                  }}
+                                  className={`rounded-xl border px-3 py-3 transition ${
+                                    itemActive
+                                      ? "border-[#264253]/20 bg-[#edf4f7] text-[#264253]"
+                                      : "border-transparent text-slate-700 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div className="min-w-0">
+                                      <p className="text-sm font-black">
+                                        {item.label}
+                                      </p>
+
+                                      {item.description && (
+                                        <p className="mt-1 text-xs leading-5 text-slate-500">
+                                          {
+                                            item.description
+                                          }
+                                        </p>
+                                      )}
+                                    </div>
+
+                                    <span
+                                      aria-hidden="true"
+                                      className="mt-0.5 shrink-0 text-xs font-black text-slate-300"
+                                    >
+                                      →
+                                    </span>
+                                  </div>
+                                </Link>
+                              );
+                            }
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+              )}
+            </div>
+
+            <div className="mt-4 border-t border-slate-100 pt-4">
+              <SignOutButton
+                label={t("signOut")}
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-black text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+              />
+            </div>
+          </div>
+        )}
       </div>
     </nav>
   );

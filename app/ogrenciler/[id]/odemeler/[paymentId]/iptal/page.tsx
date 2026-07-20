@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  getLocale,
+  getTranslations,
+} from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -32,46 +36,74 @@ type CancelPaymentPageProps = {
   }>;
 };
 
-function formatEuro(amount: number) {
-  return new Intl.NumberFormat("de-DE", {
+function getIntlLocale(locale: string) {
+  return locale === "de"
+    ? "de-DE"
+    : "tr-TR";
+}
+
+function formatEuro(
+  amount: number,
+  locale: string
+) {
+  return new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "EUR",
   }).format(amount);
 }
 
-function paymentTypeLabel(paymentType: string) {
-  const labels: Record<string, string> = {
-    course_fee: "Kurs Aidatı",
-    membership_fee: "Mitgliedschaft",
-    donation: "Spende / Bağış",
-    other: "Diğer",
-  };
+function formatDate(
+  dateValue: string,
+  locale: string
+) {
+  const date = new Date(
+    `${dateValue.slice(0, 10)}T12:00:00`
+  );
 
-  return labels[paymentType] ?? paymentType;
-}
+  if (Number.isNaN(date.getTime())) {
+    return dateValue;
+  }
 
-function paymentMethodLabel(paymentMethod: string) {
-  const labels: Record<string, string> = {
-    cash: "Elden",
-    manual_bank: "Manuel Banka",
-  };
-
-  return labels[paymentMethod] ?? paymentMethod;
+  return new Intl.DateTimeFormat(locale, {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(date);
 }
 
 export default async function CancelPaymentPage({
   params,
   searchParams,
 }: CancelPaymentPageProps) {
-  await requireAnyRole("admin", "finance");
+  const [, locale, t] =
+    await Promise.all([
+      requireAnyRole(
+        "admin",
+        "finance"
+      ),
+      getLocale(),
+      getTranslations(
+        "Students.paymentCancel"
+      ),
+    ]);
 
-  const { id: studentId, paymentId } = await params;
-  const { error: formError } = await searchParams;
+  const {
+    id: studentId,
+    paymentId,
+  } = await params;
 
-  const [studentResponse, paymentResponse] = await Promise.all([
+  const { error: formError } =
+    await searchParams;
+
+  const [
+    studentResponse,
+    paymentResponse,
+  ] = await Promise.all([
     supabaseAdmin
       .from("students")
-      .select("id, first_name, last_name")
+      .select(
+        "id, first_name, last_name"
+      )
       .eq("id", studentId)
       .maybeSingle(),
 
@@ -94,26 +126,69 @@ export default async function CancelPaymentPage({
     notFound();
   }
 
-  const student = studentResponse.data as Student;
-  const payment = paymentResponse.data as Payment;
+  const student =
+    studentResponse.data as Student;
+
+  const payment =
+    paymentResponse.data as Payment;
+
+  const studentFullName =
+    `${student.first_name} ${student.last_name}`.trim();
+
+  const intlLocale =
+    getIntlLocale(locale);
+
+  const paymentTypeLabels: Record<
+    string,
+    string
+  > = {
+    course_fee: t(
+      "paymentTypes.courseFee"
+    ),
+    membership_fee: t(
+      "paymentTypes.membershipFee"
+    ),
+    donation: t(
+      "paymentTypes.donation"
+    ),
+    other: t(
+      "paymentTypes.other"
+    ),
+  };
+
+  const paymentMethodLabels: Record<
+    string,
+    string
+  > = {
+    cash: t(
+      "paymentMethods.cash"
+    ),
+    manual_bank: t(
+      "paymentMethods.manualBank"
+    ),
+  };
 
   if (payment.status === "cancelled") {
     return (
       <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
         <div className="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-sm">
           <h1 className="text-2xl font-bold text-red-700">
-            Bu ödeme zaten iptal edilmiş
+            {t(
+              "alreadyCancelled.title"
+            )}
           </h1>
 
           <p className="mt-3 text-slate-600">
-            Aynı ödeme kaydı ikinci kez iptal edilemez.
+            {t(
+              "alreadyCancelled.description"
+            )}
           </p>
 
           <Link
             href={`/ogrenciler/${student.id}`}
             className="mt-6 inline-block font-semibold text-blue-600 hover:underline"
           >
-            ← Öğrenci detayına dön
+            ← {t("actions.backToDetail")}
           </Link>
         </div>
       </main>
@@ -128,25 +203,34 @@ export default async function CancelPaymentPage({
             href={`/ogrenciler/${student.id}`}
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Öğrenci detayına dön
+            ← {t("actions.backToDetail")}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-red-600">
-            ÖDEME İPTALİ
+            {t("header.eyebrow")}
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Ödeme Kaydını İptal Et</h1>
+          <h1 className="mt-2 text-3xl font-bold">
+            {t("header.title")}
+          </h1>
 
           <p className="mt-2 text-slate-500">
-            Bu işlem ödeme kaydını silmez. Kayıt ödeme geçmişinde “İptal
-            edildi” olarak kalır.
+            {t("header.description")}
           </p>
         </header>
 
         {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">İptal işlemi yapılamadı.</p>
-            <p className="mt-1 text-sm">{formError}</p>
+          <div
+            role="alert"
+            className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              {t("errors.formTitle")}
+            </p>
+
+            <p className="mt-1 text-sm">
+              {formError}
+            </p>
           </div>
         )}
 
@@ -154,52 +238,102 @@ export default async function CancelPaymentPage({
           action={cancelPayment}
           className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
         >
-          <input type="hidden" name="studentId" value={student.id} />
-          <input type="hidden" name="paymentId" value={payment.id} />
+          <input
+            type="hidden"
+            name="studentId"
+            value={student.id}
+          />
+
+          <input
+            type="hidden"
+            name="paymentId"
+            value={payment.id}
+          />
 
           <section className="rounded-xl bg-slate-50 p-5">
-            <h2 className="text-lg font-bold">İptal Edilecek Ödeme</h2>
+            <h2 className="text-lg font-bold">
+              {t("summary.title")}
+            </h2>
 
             <dl className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <dt className="text-sm text-slate-500">Öğrenci</dt>
+                <dt className="text-sm text-slate-500">
+                  {t(
+                    "summary.student"
+                  )}
+                </dt>
+
                 <dd className="mt-1 font-semibold">
-                  {student.first_name} {student.last_name}
+                  {studentFullName}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-sm text-slate-500">Makbuz No</dt>
+                <dt className="text-sm text-slate-500">
+                  {t(
+                    "summary.receiptNumber"
+                  )}
+                </dt>
+
                 <dd className="mt-1 font-mono font-semibold">
                   {payment.receipt_number}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-sm text-slate-500">Ödeme Türü</dt>
+                <dt className="text-sm text-slate-500">
+                  {t(
+                    "summary.paymentType"
+                  )}
+                </dt>
+
                 <dd className="mt-1 font-semibold">
-                  {paymentTypeLabel(payment.payment_type)}
+                  {paymentTypeLabels[
+                    payment.payment_type
+                  ] ?? payment.payment_type}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-sm text-slate-500">Yöntem</dt>
+                <dt className="text-sm text-slate-500">
+                  {t(
+                    "summary.paymentMethod"
+                  )}
+                </dt>
+
                 <dd className="mt-1 font-semibold">
-                  {paymentMethodLabel(payment.payment_method)}
+                  {paymentMethodLabels[
+                    payment.payment_method
+                  ] ??
+                    payment.payment_method}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-sm text-slate-500">Tutar</dt>
+                <dt className="text-sm text-slate-500">
+                  {t("summary.amount")}
+                </dt>
+
                 <dd className="mt-1 font-semibold">
-                  {formatEuro(payment.amount)}
+                  {formatEuro(
+                    payment.amount,
+                    intlLocale
+                  )}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-sm text-slate-500">Ödeme Tarihi</dt>
+                <dt className="text-sm text-slate-500">
+                  {t(
+                    "summary.paymentDate"
+                  )}
+                </dt>
+
                 <dd className="mt-1 font-semibold">
-                  {payment.payment_date}
+                  {formatDate(
+                    payment.payment_date,
+                    intlLocale
+                  )}
                 </dd>
               </div>
             </dl>
@@ -210,7 +344,7 @@ export default async function CancelPaymentPage({
               htmlFor="cancellationReason"
               className="mb-2 block text-sm font-semibold"
             >
-              İptal Sebebi *
+              {t("form.reasonLabel")} *
             </label>
 
             <textarea
@@ -218,12 +352,14 @@ export default async function CancelPaymentPage({
               name="cancellationReason"
               required
               rows={4}
-              placeholder="Örn. Aynı ödeme yanlışlıkla iki kez kaydedildi."
+              placeholder={t(
+                "form.reasonPlaceholder"
+              )}
               className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-red-500"
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              Bu açıklama daha sonra ödeme geçmişinde görünür.
+              {t("form.reasonHelp")}
             </p>
           </div>
 
@@ -232,15 +368,17 @@ export default async function CancelPaymentPage({
               href={`/ogrenciler/${student.id}`}
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
             >
-              Vazgeç
+              {t("actions.cancel")}
             </Link>
 
             <SubmitButton
-  variant="danger"
-  pendingText="Ödeme iptal ediliyor..."
->
-  Ödemeyi İptal Et
-</SubmitButton>
+              variant="danger"
+              pendingText={t(
+                "submit.pending"
+              )}
+            >
+              {t("submit.label")}
+            </SubmitButton>
           </div>
         </form>
       </div>

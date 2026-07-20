@@ -8,6 +8,14 @@ type PageHeaderProps = {
   className?: string;
 };
 
+function hasCustomBottomMargin(
+  className: string
+) {
+  return /(?:^|\s)mb-\S+/.test(
+    className
+  );
+}
+
 export default function PageHeader({
   eyebrow,
   title,
@@ -15,33 +23,46 @@ export default function PageHeader({
   actions,
   className = "",
 }: PageHeaderProps) {
+  const defaultMarginClass =
+    hasCustomBottomMargin(className)
+      ? ""
+      : "mb-8";
+
   return (
     <header
-      className={`mb-8 flex flex-col gap-6 rounded-3xl bg-white p-7 shadow-sm md:flex-row md:items-center md:justify-between ${className}`}
+      className={`${defaultMarginClass} overflow-hidden rounded-3xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6 lg:p-7 ${className}`}
     >
-      <div className="min-w-0">
-        {eyebrow && (
-          <p className="text-sm font-black tracking-widest text-[#264253]">
-            {eyebrow}
-          </p>
-        )}
+      <div className="flex min-w-0 flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+        <div className="min-w-0 flex-1">
+          {eyebrow && (
+            <p className="break-words text-xs font-black tracking-[0.16em] text-[#264253] sm:text-sm">
+              {eyebrow}
+            </p>
+          )}
 
-        <h1 className="mt-3 text-4xl font-black tracking-tight text-slate-950">
-          {title}
-        </h1>
+          <div
+            role="heading"
+            aria-level={1}
+            className={`min-w-0 break-words text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-3xl lg:text-4xl ${
+              eyebrow ? "mt-2.5" : ""
+            }`}
+          >
+            {title}
+          </div>
 
-        {description && (
-          <p className="mt-3 max-w-3xl text-base leading-7 text-slate-500">
-            {description}
-          </p>
+          {description && (
+            <div className="mt-3 max-w-4xl break-words text-sm leading-6 text-slate-500 sm:text-base sm:leading-7">
+              {description}
+            </div>
+          )}
+        </div>
+
+        {actions && (
+          <div className="flex w-full min-w-0 shrink-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto lg:max-w-[46%] lg:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+            {actions}
+          </div>
         )}
       </div>
-
-      {actions && (
-  <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center md:justify-end">
-    {actions}
-  </div>
-)}
     </header>
   );
 }

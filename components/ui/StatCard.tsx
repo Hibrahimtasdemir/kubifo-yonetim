@@ -23,42 +23,58 @@ const toneClasses: Record<
     eyebrow: string;
     value: string;
     background: string;
+    border: string;
+    accent: string;
   }
 > = {
   slate: {
     eyebrow: "text-slate-500",
     value: "text-slate-950",
     background: "bg-white",
+    border: "border-slate-200",
+    accent: "bg-slate-400",
   },
   brand: {
     eyebrow: "text-[#264253]",
     value: "text-[#264253]",
     background: "bg-white",
+    border: "border-[#264253]/15",
+    accent: "bg-[#264253]",
   },
   blue: {
     eyebrow: "text-blue-700",
     value: "text-blue-800",
     background: "bg-blue-50",
+    border: "border-blue-200",
+    accent: "bg-blue-500",
   },
   emerald: {
     eyebrow: "text-emerald-700",
     value: "text-emerald-800",
     background: "bg-emerald-50",
+    border: "border-emerald-200",
+    accent: "bg-emerald-500",
   },
   red: {
     eyebrow: "text-red-700",
     value: "text-red-800",
     background: "bg-red-50",
+    border: "border-red-200",
+    accent: "bg-red-500",
   },
   amber: {
     eyebrow: "text-amber-700",
     value: "text-amber-800",
     background: "bg-amber-50",
+    border: "border-amber-200",
+    accent: "bg-amber-500",
   },
   violet: {
     eyebrow: "text-violet-700",
     value: "text-violet-800",
     background: "bg-violet-50",
+    border: "border-violet-200",
+    accent: "bg-violet-500",
   },
 };
 
@@ -73,20 +89,29 @@ export default function StatCard({
 
   return (
     <article
-      className={`rounded-3xl ${classes.background} p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md ${className}`}
+      className={`group/stat relative flex min-w-0 flex-col overflow-hidden rounded-2xl border ${classes.border} ${classes.background} p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none ${className}`}
     >
-      <p className={`text-sm font-black tracking-widest ${classes.eyebrow}`}>
+      <span
+        aria-hidden="true"
+        className={`absolute inset-x-0 top-0 h-1 ${classes.accent}`}
+      />
+
+      <p
+        className={`break-words text-xs font-black tracking-[0.14em] ${classes.eyebrow}`}
+      >
         {title}
       </p>
 
-      <p className={`mt-4 text-4xl font-black tracking-tight ${classes.value}`}>
+      <div
+        className={`mt-3 min-w-0 break-words text-2xl font-black leading-tight tracking-tight tabular-nums sm:text-3xl ${classes.value}`}
+      >
         {value}
-      </p>
+      </div>
 
       {description && (
-        <p className="mt-3 text-sm leading-6 text-slate-500">
+        <div className="mt-2 break-words text-sm leading-6 text-slate-500">
           {description}
-        </p>
+        </div>
       )}
     </article>
   );
