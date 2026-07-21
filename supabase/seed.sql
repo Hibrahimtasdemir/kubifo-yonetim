@@ -1,0 +1,6 @@
+﻿-- KUBIFO local and staging seed data.
+--
+-- Never place real student, guardian, member, donor or payment data here.
+-- Never place real IBANs, email addresses, credentials or production secrets here.
+--
+-- Non-sensitive test data will be added during the staging setup phase.
