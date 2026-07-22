@@ -245,19 +245,6 @@ export async function deactivateStudent(
     );
   }
 
-  if (
-    activeEnrollment &&
-    inactiveDate <
-      activeEnrollment.start_date
-  ) {
-    redirectToDeactivatePage(
-      studentId,
-      t(
-        "serverErrors.inactiveDateBeforeEnrollment"
-      )
-    );
-  }
-
   const { error: deactivateError } =
     await supabaseAdmin.rpc(
       "deactivate_student",
@@ -341,6 +328,12 @@ export async function deactivateStudent(
         previous_enrollment_start_date:
           activeEnrollment?.start_date ??
           null,
+        future_enrollment_closed:
+          Boolean(
+            activeEnrollment &&
+              inactiveDate <
+                activeEnrollment.start_date
+          ),
       },
     });
   } catch (auditError) {
