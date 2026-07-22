@@ -112,19 +112,6 @@ function formatEuro(
   );
 }
 
-function laterDate(
-  firstDate: string,
-  secondDate?: string
-) {
-  if (!secondDate) {
-    return firstDate;
-  }
-
-  return firstDate > secondDate
-    ? firstDate
-    : secondDate;
-}
-
 export default async function DeactivateStudentPage({
   params,
   searchParams,
@@ -210,10 +197,8 @@ export default async function DeactivateStudentPage({
 
   const today = getTodayInBerlin();
 
-  const minimumInactiveDate = laterDate(
-    student.created_at.slice(0, 10),
-    enrollment?.start_date
-  );
+  const minimumInactiveDate =
+    student.created_at.slice(0, 10);
 
   const canSubmit =
     !enrollmentResponse.error &&

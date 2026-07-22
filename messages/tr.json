@@ -1154,7 +1154,7 @@
       },
       "fields": {
         "inactiveDate": "Ayrılma Tarihi",
-        "inactiveDateHelp": "Tarih öğrenci kayıt tarihinden ve varsa aktif eğitim kaydının başlangıcından önce olamaz. Gelecek tarih seçilemez.",
+        "inactiveDateHelp": "Ayrılma tarihi öğrencinin sistemde oluşturulduğu tarihten önce olamaz. Gelecek tarih seçilemez. Henüz başlamamış eğitim kaydı da pasife alma işlemiyle birlikte kapatılır.",
         "reason": "Pasife Alma Nedeni",
         "reasonPlaceholder": "Örn. Başka şehre taşındı ve programa devam etmeyecek.",
         "reasonHelp": "En az 10, en fazla 500 karakter. Bu gerekçe işlem geçmişinde saklanır."
