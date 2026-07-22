@@ -1,4 +1,4 @@
-﻿-- KUBIFO local and staging seed data.
+-- KUBIFO local and staging seed data.
 --
 -- Never place real student, guardian, member, donor or payment data here.
 -- Never place real IBANs, email addresses, credentials or production secrets here.
