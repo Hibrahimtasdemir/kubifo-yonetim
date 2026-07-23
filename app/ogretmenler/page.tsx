@@ -11,6 +11,9 @@ import ToastNotification from "@/components/ui/ToastNotification";
 type Teacher = {
   id: string;
   display_name: string;
+  phone: string | null;
+  email: string | null;
+  start_date: string | null;
   is_active: boolean;
   inactive_at: string | null;
   inactive_reason: string | null;
@@ -102,6 +105,8 @@ function getSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
     "teacher-created":
       "Öğretmen başarıyla oluşturuldu. Şimdi sınıf detayından görev ataması yapabilirsin.",
+    "teacher-updated":
+      "Öğretmen bilgileri başarıyla güncellendi.",
     "teacher-deactivated":
       "Öğretmen pasife alındı. Aktif sınıf görevleri ve sistem erişimi kapatıldı.",
     "teacher-restored":
@@ -130,7 +135,7 @@ export default async function TeachersPage({
     supabaseAdmin
       .from("teachers")
       .select(
-        "id, display_name, is_active, inactive_at, inactive_reason"
+        "id, display_name, phone, email, start_date, is_active, inactive_at, inactive_reason"
       )
       .order("display_name"),
 
@@ -308,49 +313,49 @@ export default async function TeachersPage({
   const successMessage = getSuccessMessage(success);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow="ÖĞRETMEN YÖNETİMİ"
           title="Öğretmenler"
-          description="Öğretmenlerin sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan takip et."
-         actions={
-  <div className="flex flex-wrap justify-end gap-2">
-    <Link
-      href="/ogretmenler/yeni"
-      className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
-    >
-      + Yeni Öğretmen Ekle
-    </Link>
+          description="Öğretmenlerin profil bilgilerini, sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan takip et."
+          actions={
+            <div className="flex flex-wrap justify-end gap-2">
+              <Link
+                href="/ogretmenler/yeni"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+              >
+                + Yeni Öğretmen Ekle
+              </Link>
 
-    <Link
-      href="/siniflar"
-      className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-    >
-      Sınıflara Git
-    </Link>
+              <Link
+                href="/siniflar"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+              >
+                Sınıflara Git
+              </Link>
 
-    <Link
-      href="/ogrenciler"
-      className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
-    >
-      Öğrenci Listesine Git
-    </Link>
-  </div>
-}
+              <Link
+                href="/ogrenciler"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+              >
+                Öğrenci Listesine Git
+              </Link>
+            </div>
+          }
         />
 
-      {successMessage && (
-  <ToastNotification type="success" title={successMessage} />
-)}
+        {successMessage && (
+          <ToastNotification type="success" title={successMessage} />
+        )}
 
-{formError && (
-  <ToastNotification
-    type="error"
-    title="İşlem tamamlanamadı."
-    description={formError}
-  />
-)}
+        {formError && (
+          <ToastNotification
+            type="error"
+            title="İşlem tamamlanamadı."
+            description={formError}
+          />
+        )}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
@@ -384,11 +389,11 @@ export default async function TeachersPage({
               {teacherCards.map((teacher) => (
                 <article
                   key={teacher.id}
-                  className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 motion-reduce:transition-none md:hover:-translate-y-0.5 md:hover:shadow-md"
                 >
                   <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h3 className="text-xl font-black text-slate-950">
+                    <div className="min-w-0">
+                      <h3 className="break-words text-xl font-black text-slate-950">
                         {teacher.display_name}
                       </h3>
 
@@ -410,9 +415,30 @@ export default async function TeachersPage({
                       </div>
                     </div>
 
-                    <span className="rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
+                    <span className="shrink-0 rounded-full bg-emerald-100 px-3 py-1 text-sm font-bold text-emerald-700">
                       {teacher.studentCount} öğrenci
                     </span>
+                  </div>
+
+                  <div className="mt-5 grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm">
+                    <p className="text-xs font-black tracking-widest text-slate-500">
+                      PROFİL BİLGİLERİ
+                    </p>
+
+                    <p className="text-slate-700">
+                      <span className="font-bold">Telefon: </span>
+                      {teacher.phone || "Belirtilmemiş"}
+                    </p>
+
+                    <p className="break-all text-slate-700">
+                      <span className="font-bold">E-posta: </span>
+                      {teacher.email || "Belirtilmemiş"}
+                    </p>
+
+                    <p className="text-slate-700">
+                      <span className="font-bold">Başlangıç: </span>
+                      {formatDate(teacher.start_date)}
+                    </p>
                   </div>
 
                   <div className="mt-5 rounded-2xl bg-slate-50 p-4">
@@ -460,26 +486,34 @@ export default async function TeachersPage({
                     </div>
                   </div>
 
-                  <div className="mt-5 grid gap-3">
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    <Link
+                      href={`/ogretmenler/${teacher.id}/duzenle`}
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+                    >
+                      Bilgileri Düzenle
+                    </Link>
+
                     <Link
                       href={`/ogrenciler?teacherId=${teacher.id}`}
-                      className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-4 text-center text-sm font-bold text-white transition hover:bg-slate-900"
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-800 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-900"
                     >
-                      Bu Öğretmenin Öğrencilerini Gör
+                      Öğrencilerini Gör
                     </Link>
 
                     <Link
                       href={`/ogretmenler/${teacher.id}/pasife-al`}
-                      className="inline-flex h-11 items-center justify-center rounded-xl bg-red-600 px-4 text-center text-sm font-bold text-white transition hover:bg-red-700"
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-red-700"
                     >
-                      Öğretmeni Pasife Al
+                      Pasife Al
                     </Link>
+
                     <Link
-  href={`/ogretmenler/${teacher.id}/sil`}
-  className="inline-flex h-11 items-center justify-center rounded-xl bg-rose-700 px-4 text-center text-sm font-bold text-white transition hover:bg-rose-800"
->
-  Sil / Kontrol Et
-</Link>
+                      href={`/ogretmenler/${teacher.id}/sil`}
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-700 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-rose-800"
+                    >
+                      Sil / Kontrol Et
+                    </Link>
                   </div>
                 </article>
               ))}
@@ -506,8 +540,8 @@ export default async function TeachersPage({
                   className="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm"
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xl font-black text-amber-950">
+                    <div className="min-w-0">
+                      <p className="break-words text-xl font-black text-amber-950">
                         {teacher.display_name}
                       </p>
 
@@ -519,26 +553,56 @@ export default async function TeachersPage({
                       </p>
                     </div>
 
-                    <span className="rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-amber-800">
+                    <span className="shrink-0 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-amber-800">
                       Pasif
                     </span>
                   </div>
 
-                  <p className="mt-4 text-sm leading-6 text-amber-950">
-                    <span className="font-bold">Neden: </span>
-                    {teacher.inactive_reason || "Belirtilmemiş"}
-                  </p>
+                  <div className="mt-4 space-y-2 text-sm text-amber-950">
+                    <p>
+                      <span className="font-bold">Başlangıç: </span>
+                      {formatDate(teacher.start_date)}
+                    </p>
 
-                  <form action={restoreTeacher} className="mt-5">
-                    <input type="hidden" name="teacherId" value={teacher.id} />
+                    <p>
+                      <span className="font-bold">Telefon: </span>
+                      {teacher.phone || "Belirtilmemiş"}
+                    </p>
 
-                    <button
-                      type="submit"
-                      className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                    <p className="break-all">
+                      <span className="font-bold">E-posta: </span>
+                      {teacher.email || "Belirtilmemiş"}
+                    </p>
+
+                    <p className="leading-6">
+                      <span className="font-bold">Neden: </span>
+                      {teacher.inactive_reason || "Belirtilmemiş"}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                    <Link
+                      href={`/ogretmenler/${teacher.id}/duzenle`}
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-50"
                     >
-                      Yeniden Aktifleştir
-                    </button>
-                  </form>
+                      Bilgileri Düzenle
+                    </Link>
+
+                    <form action={restoreTeacher}>
+                      <input
+                        type="hidden"
+                        name="teacherId"
+                        value={teacher.id}
+                      />
+
+                      <button
+                        type="submit"
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                      >
+                        Yeniden Aktifleştir
+                      </button>
+                    </form>
+                  </div>
                 </article>
               ))}
             </div>
