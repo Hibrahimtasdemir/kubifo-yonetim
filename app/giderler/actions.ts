@@ -20,6 +20,27 @@ type ExpenseForCancellation = {
   } | null;
 };
 
+type ExpenseForUpdate = {
+  id: string;
+  category_id: string;
+  expense_date: string;
+  amount: number | string;
+  payment_method: string;
+  payee_name: string;
+  reference_number: string | null;
+  note: string | null;
+  status: "posted" | "cancelled";
+  expense_categories: {
+    name: string;
+  } | null;
+};
+
+type ExpenseCategoryForUpdate = {
+  id: string;
+  name: string;
+  is_active: boolean;
+};
+
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
 
@@ -66,6 +87,22 @@ function redirectToCancelExpensePage(
   redirect(`/giderler/${expenseId}/iptal?${params.toString()}`);
 }
 
+function redirectToEditExpensePage(
+  expenseId: string,
+  message: string,
+  month: string | null
+): never {
+  const params = new URLSearchParams();
+
+  if (month) {
+    params.set("month", month);
+  }
+
+  params.set("error", message);
+
+  redirect(`/giderler/${expenseId}/duzenle?${params.toString()}`);
+}
+
 function isValidDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     return false;
@@ -109,6 +146,23 @@ function formatEuro(amount: number) {
     style: "currency",
     currency: "EUR",
   }).format(amount);
+}
+
+function revalidateExpensePages(expenseId?: string) {
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/giderler");
+  revalidatePath("/giderler/yeni");
+  revalidatePath("/kasa-banka");
+  revalidatePath("/finans-raporlari");
+  revalidatePath("/finans-raporlari/excel");
+  revalidatePath("/islem-gecmisi");
+
+  if (expenseId) {
+    revalidatePath(`/giderler/${expenseId}`);
+    revalidatePath(`/giderler/${expenseId}/duzenle`);
+    revalidatePath(`/giderler/${expenseId}/iptal`);
+  }
 }
 
 export async function createExpense(formData: FormData) {
@@ -177,31 +231,208 @@ export async function createExpense(formData: FormData) {
     );
   }
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "expense_created",
-    entityType: "expense",
-    entityId: expense.id,
-    summary: `Yeni gider kaydedildi: ${category.name} · ${formatEuro(amount)}.`,
-    metadata: {
-      category_id: categoryId,
-      category_name: category.name,
-      expense_date: expenseDate,
-      amount,
-      payment_method: paymentMethod,
-      payment_method_label: paymentMethodLabel(paymentMethod),
-      payee_name: payeeName,
-      reference_number: referenceNumber || null,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "expense_created",
+      entityType: "expense",
+      entityId: expense.id,
+      summary: `Yeni gider kaydedildi: ${category.name} · ${formatEuro(
+        amount
+      )}.`,
+      metadata: {
+        category_id: categoryId,
+        category_name: category.name,
+        expense_date: expenseDate,
+        amount,
+        payment_method: paymentMethod,
+        payment_method_label: paymentMethodLabel(paymentMethod),
+        payee_name: payeeName,
+        reference_number: referenceNumber || null,
+        note: note || null,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Gider oluşturma audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
 
-  revalidatePath("/");
-  revalidatePath("/dashboard");
-  revalidatePath("/giderler");
-  revalidatePath("/finans-raporlari");
-  revalidatePath("/islem-gecmisi");
+  revalidateExpensePages(expense.id);
 
   redirect("/giderler?success=expense-created");
+}
+
+export async function updateExpense(formData: FormData) {
+  const currentUser = await requireAnyRole("admin", "finance");
+
+  const expenseId = getTextValue(formData, "expenseId");
+  const categoryId = getTextValue(formData, "categoryId");
+  const expenseDate = getTextValue(formData, "expenseDate");
+  const amountText = getTextValue(formData, "amount");
+  const paymentMethod = getTextValue(formData, "paymentMethod");
+  const payeeName = getTextValue(formData, "payeeName");
+  const referenceNumber = getTextValue(formData, "referenceNumber");
+  const note = getTextValue(formData, "note");
+  const month = getValidMonth(getTextValue(formData, "month"));
+
+  const amount = parseMoney(amountText);
+
+  if (!expenseId) {
+    redirect("/giderler");
+  }
+
+  if (
+    !categoryId ||
+    !expenseDate ||
+    !isValidDate(expenseDate) ||
+    !amount ||
+    !paymentMethod ||
+    !["cash", "manual_bank"].includes(paymentMethod) ||
+    !payeeName
+  ) {
+    redirectToEditExpensePage(
+      expenseId,
+      "Lütfen tüm zorunlu alanları doğru şekilde doldurun.",
+      month
+    );
+  }
+
+  const { data: existingExpenseData, error: existingExpenseError } =
+    await supabaseAdmin
+      .from("expenses")
+      .select(
+        "id, category_id, expense_date, amount, payment_method, payee_name, reference_number, note, status, expense_categories(name)"
+      )
+      .eq("id", expenseId)
+      .maybeSingle();
+
+  const existingExpense =
+    existingExpenseData as unknown as ExpenseForUpdate | null;
+
+  if (existingExpenseError || !existingExpense) {
+    console.error(
+      "[Düzenlenecek gider alınamadı]",
+      existingExpenseError
+    );
+
+    redirect(getExpensesUrl(month, "expense-not-found"));
+  }
+
+  if (existingExpense.status !== "posted") {
+    redirectToEditExpensePage(
+      expenseId,
+      "İptal edilmiş bir gider kaydı düzenlenemez.",
+      month
+    );
+  }
+
+  const { data: categoryData, error: categoryError } = await supabaseAdmin
+    .from("expense_categories")
+    .select("id, name, is_active")
+    .eq("id", categoryId)
+    .maybeSingle();
+
+  const category = categoryData as ExpenseCategoryForUpdate | null;
+
+  if (
+    categoryError ||
+    !category ||
+    (!category.is_active && category.id !== existingExpense.category_id)
+  ) {
+    console.error(
+      "[Gider güncelleme kategorisi alınamadı]",
+      categoryError
+    );
+
+    redirectToEditExpensePage(
+      expenseId,
+      "Seçilen gider kategorisi bulunamadı veya aktif değil.",
+      month
+    );
+  }
+
+  const updatedAt = new Date().toISOString();
+
+  const nextValues = {
+    category_id: categoryId,
+    expense_date: expenseDate,
+    amount,
+    payment_method: paymentMethod,
+    payee_name: payeeName,
+    reference_number: referenceNumber || null,
+    note: note || null,
+    updated_at: updatedAt,
+    updated_by_user_id: currentUser.id,
+  };
+
+  const { data: updatedExpense, error: updateError } = await supabaseAdmin
+    .from("expenses")
+    .update(nextValues)
+    .eq("id", expenseId)
+    .eq("status", "posted")
+    .select("id")
+    .maybeSingle();
+
+  if (updateError || !updatedExpense) {
+    console.error("[Gider güncelleme hatası]", updateError);
+
+    redirectToEditExpensePage(
+      expenseId,
+      "Gider güncellenemedi. Bilgileri kontrol edip tekrar deneyin.",
+      month
+    );
+  }
+
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "expense_updated",
+      entityType: "expense",
+      entityId: expenseId,
+      summary: `Gider güncellendi: ${category.name} · ${formatEuro(
+        amount
+      )}.`,
+      metadata: {
+        before: {
+          category_id: existingExpense.category_id,
+          category_name:
+            existingExpense.expense_categories?.name ?? null,
+          expense_date: existingExpense.expense_date,
+          amount: Number(existingExpense.amount),
+          payment_method: existingExpense.payment_method,
+          payment_method_label: paymentMethodLabel(
+            existingExpense.payment_method
+          ),
+          payee_name: existingExpense.payee_name,
+          reference_number: existingExpense.reference_number,
+          note: existingExpense.note,
+        },
+        after: {
+          category_id: categoryId,
+          category_name: category.name,
+          expense_date: expenseDate,
+          amount,
+          payment_method: paymentMethod,
+          payment_method_label: paymentMethodLabel(paymentMethod),
+          payee_name: payeeName,
+          reference_number: referenceNumber || null,
+          note: note || null,
+        },
+        updated_at: updatedAt,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Gider güncelleme audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
+
+  revalidateExpensePages(expenseId);
+
+  redirect(getExpensesUrl(month, "expense-updated"));
 }
 
 export async function cancelExpense(formData: FormData) {
@@ -270,29 +501,36 @@ export async function cancelExpense(formData: FormData) {
   const categoryName = expense.expense_categories?.name ?? "Kategori yok";
   const amount = Number(expense.amount);
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "expense_cancelled",
-    entityType: "expense",
-    entityId: expenseId,
-    summary: `Gider iptal edildi: ${categoryName} · ${formatEuro(amount)}.`,
-    metadata: {
-      category_name: categoryName,
-      expense_date: expense.expense_date,
-      amount,
-      payment_method: expense.payment_method,
-      payment_method_label: paymentMethodLabel(expense.payment_method),
-      payee_name: expense.payee_name,
-      reference_number: expense.reference_number,
-      cancellation_reason: cancellationReason,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "expense_cancelled",
+      entityType: "expense",
+      entityId: expenseId,
+      summary: `Gider iptal edildi: ${categoryName} · ${formatEuro(
+        amount
+      )}.`,
+      metadata: {
+        category_name: categoryName,
+        expense_date: expense.expense_date,
+        amount,
+        payment_method: expense.payment_method,
+        payment_method_label: paymentMethodLabel(
+          expense.payment_method
+        ),
+        payee_name: expense.payee_name,
+        reference_number: expense.reference_number,
+        cancellation_reason: cancellationReason,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Gider iptal audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
 
-  revalidatePath("/");
-  revalidatePath("/dashboard");
-  revalidatePath("/giderler");
-  revalidatePath("/finans-raporlari");
-  revalidatePath("/islem-gecmisi");
+  revalidateExpensePages(expenseId);
 
   redirect(getExpensesUrl(month, "expense-cancelled"));
 }
