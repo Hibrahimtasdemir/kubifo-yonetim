@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { requireClassAttendanceAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { saveClassAttendance } from "./actions";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type ClassRoom = {
   id: string;
@@ -99,7 +101,9 @@ export default async function ClassAttendancePage({
   searchParams,
 }: ClassAttendancePageProps) {
   const { id } = await params;
+  const currentUser = await requireClassAttendanceAccess(id);
   const searchParamsValue = await searchParams;
+  const canOpenStudentProfile = currentUser.role === "admin";
 
   const selectedDate: string = isValidDate(searchParamsValue.date)
     ? searchParamsValue.date
@@ -229,14 +233,11 @@ export default async function ClassAttendancePage({
         />
 
         {success === "1" && (
-          <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">Yoklama başarıyla kaydedildi.</p>
-
-            <p className="mt-1 text-sm">
-              Aynı tarih için tekrar kayıt yaparsan mevcut yoklama
-              güncellenecektir.
-            </p>
-          </div>
+          <ToastNotification
+            type="success"
+            title="Yoklama başarıyla kaydedildi."
+            description="Aynı tarih için yeniden kayıt yapıldığında mevcut yoklama güncellenir."
+          />
         )}
 
         {formError && (
@@ -344,12 +345,18 @@ export default async function ClassAttendancePage({
                               {index + 1}
                             </span>
 
-                            <Link
-                              href={`/ogrenciler/${student.id}`}
-                              className="font-semibold text-slate-900 transition hover:text-blue-600 hover:underline"
-                            >
-                              {student.first_name} {student.last_name}
-                            </Link>
+                            {canOpenStudentProfile ? (
+                              <Link
+                                href={`/ogrenciler/${student.id}`}
+                                className="font-semibold text-slate-900 transition hover:text-blue-600 hover:underline"
+                              >
+                                {student.first_name} {student.last_name}
+                              </Link>
+                            ) : (
+                              <span className="font-semibold text-slate-900">
+                                {student.first_name} {student.last_name}
+                              </span>
+                            )}
                           </td>
 
                           <td className="py-4">

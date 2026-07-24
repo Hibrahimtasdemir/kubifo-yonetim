@@ -551,6 +551,24 @@ export default function AppNavigation({
               "items.myClasses.description"
             ),
           },
+          {
+            href: "/ogrenciler",
+            label: t(
+              "items.students.label"
+            ),
+            description: t(
+              "items.students.financeDescription"
+            ),
+          },
+          {
+            href: "/yoklama",
+            label: t(
+              "items.attendance.label"
+            ),
+            description: t(
+              "items.attendance.description"
+            ),
+          },
         ],
       },
     ];

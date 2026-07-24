@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import {
+  getTeacherAssignedClassIds,
+  requireAnyRole,
+} from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -74,6 +77,8 @@ type SummaryCard = {
   description: string;
   tone: StatCardTone;
 };
+
+const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
 
 function getTodayDate() {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -154,7 +159,18 @@ function filterLabel(filter: AttendanceFilter) {
 export default async function AttendanceOverviewPage({
   searchParams,
 }: AttendanceOverviewProps) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin", "teacher");
+  const isTeacher = currentUser.role === "teacher";
+
+  const assignedClassIds = isTeacher
+    ? await getTeacherAssignedClassIds(currentUser)
+    : [];
+
+  const classIdsForQuery = isTeacher
+    ? assignedClassIds.length > 0
+      ? assignedClassIds
+      : [EMPTY_UUID]
+    : null;
 
   const searchParamsValue = await searchParams;
   const todayDate = getTodayDate();
@@ -172,34 +188,43 @@ export default async function AttendanceOverviewPage({
   const hasActiveFilter =
     selectedDate !== todayDate || selectedStatus !== "non_present";
 
+  const classesQuery = supabaseAdmin
+    .from("classes")
+    .select("id, name, meeting_day, start_time, end_time")
+    .eq("is_active", true)
+    .order("name");
+
+  const enrollmentsQuery = supabaseAdmin
+    .from("enrollments")
+    .select("class_id, student_id")
+    .eq("is_active", true);
+
+  const attendanceQuery = supabaseAdmin
+    .from("attendance_records")
+    .select("class_id, student_id, attendance_date, status, note")
+    .eq("attendance_date", selectedDate);
+
+  if (classIdsForQuery) {
+    classesQuery.in("id", classIdsForQuery);
+    enrollmentsQuery.in("class_id", classIdsForQuery);
+    attendanceQuery.in("class_id", classIdsForQuery);
+  }
+
   const [
     classesResponse,
     enrollmentsResponse,
     studentsResponse,
     attendanceResponse,
   ] = await Promise.all([
-    supabaseAdmin
-      .from("classes")
-      .select("id, name, meeting_day, start_time, end_time")
-      .eq("is_active", true)
-      .order("name"),
-
-    supabaseAdmin
-      .from("enrollments")
-      .select("class_id, student_id")
-      .eq("is_active", true),
-
+    classesQuery,
+    enrollmentsQuery,
     supabaseAdmin
       .from("students")
       .select("id, first_name, last_name")
       .eq("is_active", true)
       .order("last_name")
       .order("first_name"),
-
-    supabaseAdmin
-      .from("attendance_records")
-      .select("class_id, student_id, attendance_date, status, note")
-      .eq("attendance_date", selectedDate),
+    attendanceQuery,
   ]);
 
   const databaseError =
@@ -414,9 +439,17 @@ export default async function AttendanceOverviewPage({
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="GENEL YOKLAMA HAVUZU"
-          title="Günlük Yoklama Özeti"
-          description="Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve yoklama bekleyen sınıfları tek ekrandan takip et."
+          eyebrow={
+            isTeacher
+              ? "SINIF YOKLAMA TAKİBİ"
+              : "GENEL YOKLAMA HAVUZU"
+          }
+          title={isTeacher ? "Yoklama Özetim" : "Günlük Yoklama Özeti"}
+          description={
+            isTeacher
+              ? "Yalnızca görevli olduğun sınıflardaki yoklama kayıtlarını ve tamamlanma durumunu takip et."
+              : "Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve yoklama bekleyen sınıfları tek ekrandan takip et."
+          }
           actions={
             <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-violet-900">
               <p className="text-xs font-black tracking-widest">
@@ -587,12 +620,14 @@ export default async function AttendanceOverviewPage({
 
                       <td className="py-4">
                         <div className="flex flex-col gap-2">
-                          <Link
-                            href={`/ogrenciler/${student.id}`}
-                            className="font-semibold text-blue-600 hover:underline"
-                          >
-                            Öğrenci Detayı
-                          </Link>
+                          {!isTeacher && (
+                            <Link
+                              href={`/ogrenciler/${student.id}`}
+                              className="font-semibold text-blue-600 hover:underline"
+                            >
+                              Öğrenci Detayı
+                            </Link>
+                          )}
 
                           <Link
                             href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}

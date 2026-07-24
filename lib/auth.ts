@@ -75,68 +75,68 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
   }
 
   if (!profileData) {
-  const ownerEmail =
-    process.env.KUBIFO_OWNER_EMAIL?.trim().toLowerCase() ?? "";
+    const ownerEmail =
+      process.env.KUBIFO_OWNER_EMAIL?.trim().toLowerCase() ?? "";
 
-  const normalizedEmail = email.trim().toLowerCase();
+    const normalizedEmail = email.trim().toLowerCase();
 
-  if (ownerEmail && normalizedEmail === ownerEmail) {
-    const fallbackFullName =
-      typeof claims?.user_metadata === "object" &&
-      claims.user_metadata !== null &&
-      "full_name" in claims.user_metadata &&
-      typeof claims.user_metadata.full_name === "string"
-        ? claims.user_metadata.full_name.trim()
-        : email.split("@")[0];
+    if (ownerEmail && normalizedEmail === ownerEmail) {
+      const fallbackFullName =
+        typeof claims?.user_metadata === "object" &&
+        claims.user_metadata !== null &&
+        "full_name" in claims.user_metadata &&
+        typeof claims.user_metadata.full_name === "string"
+          ? claims.user_metadata.full_name.trim()
+          : email.split("@")[0];
 
-    const { data: restoredProfile, error: restoreError } =
-      await supabaseAdmin
-        .from("user_profiles")
-        .upsert(
-          {
-            id: userId,
-            full_name: fallbackFullName,
-            role: "admin",
-            teacher_id: null,
-            is_active: true,
-          },
-          {
-            onConflict: "id",
-          }
-        )
-        .select("id, full_name, role, teacher_id, is_active")
-        .single();
+      const { data: restoredProfile, error: restoreError } =
+        await supabaseAdmin
+          .from("user_profiles")
+          .upsert(
+            {
+              id: userId,
+              full_name: fallbackFullName,
+              role: "admin",
+              teacher_id: null,
+              is_active: true,
+            },
+            {
+              onConflict: "id",
+            }
+          )
+          .select("id, full_name, role, teacher_id, is_active")
+          .single();
 
-    if (restoreError || !restoredProfile) {
-      console.error("[Ana yönetici profili geri yüklenemedi]", {
-        message: restoreError?.message,
-        code: restoreError?.code,
-        details: restoreError?.details,
-        hint: restoreError?.hint,
-      });
+      if (restoreError || !restoredProfile) {
+        console.error("[Ana yönetici profili geri yüklenemedi]", {
+          message: restoreError?.message,
+          code: restoreError?.code,
+          details: restoreError?.details,
+          hint: restoreError?.hint,
+        });
 
-      return null;
+        return null;
+      }
+
+      return {
+        id: restoredProfile.id,
+        email,
+        fullName: restoredProfile.full_name,
+        role: "admin",
+        teacherId: null,
+        isActive: true,
+      };
     }
 
     return {
-      id: restoredProfile.id,
+      id: userId,
       email,
-      fullName: restoredProfile.full_name,
-      role: "admin",
+      fullName: "",
+      role: "pending",
       teacherId: null,
-      isActive: true,
+      isActive: false,
     };
   }
-
-  return {
-    id: userId,
-    email,
-    fullName: "",
-    role: "pending",
-    teacherId: null,
-    isActive: false,
-  };
-}
 
   const profile = profileData as UserProfileRow;
 
@@ -174,10 +174,9 @@ export async function requireAnyRole(...allowedRoles: AppUserRole[]) {
   return user;
 }
 
-async function requireTeacherClassAssignment(
-  user: AppUser,
-  classId: string
-) {
+export async function getTeacherAssignedClassIds(
+  user: AppUser
+): Promise<string[]> {
   if (user.role !== "teacher" || !user.teacherId) {
     redirect("/yetkisiz");
   }
@@ -185,12 +184,30 @@ async function requireTeacherClassAssignment(
   const { data, error } = await supabaseAdmin
     .from("class_teacher_assignments")
     .select("class_id")
-    .eq("class_id", classId)
     .eq("teacher_id", user.teacherId)
-    .eq("is_active", true)
-    .maybeSingle();
+    .eq("is_active", true);
 
-  if (error || !data) {
+  if (error) {
+    console.error("[Öğretmen sınıf atamaları alınamadı]", {
+      message: error.message,
+      code: error.code,
+    });
+
+    redirect("/yetkisiz");
+  }
+
+  return Array.from(
+    new Set((data ?? []).map((assignment) => assignment.class_id))
+  );
+}
+
+async function requireTeacherClassAssignment(
+  user: AppUser,
+  classId: string
+) {
+  const assignedClassIds = await getTeacherAssignedClassIds(user);
+
+  if (!assignedClassIds.includes(classId)) {
     redirect("/yetkisiz");
   }
 
