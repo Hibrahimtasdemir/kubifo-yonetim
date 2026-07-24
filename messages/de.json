@@ -42,7 +42,7 @@
       },
       "system": {
         "title": "SYSTEM",
-        "description": "Berechtigungen und Prüfung"
+        "description": "Einstellungen, Rechte und Prüfung"
       }
     },
     "items": {
@@ -111,6 +111,10 @@
       "venues": {
         "label": "Räume",
         "description": "Raumnutzung und Reservierungen"
+      },
+      "feePlans": {
+        "label": "Gebührentarife",
+        "description": "Bildungsbeiträge und Anmeldegebühren"
       },
       "users": {
         "label": "Benutzer",

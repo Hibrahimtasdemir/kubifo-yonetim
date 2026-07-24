@@ -396,6 +396,15 @@ export default function AppNavigation({
         ),
         items: [
           {
+            href: "/ayarlar/ucret-tarifeleri",
+            label: t(
+              "items.feePlans.label"
+            ),
+            description: t(
+              "items.feePlans.description"
+            ),
+          },
+          {
             href: "/kullanicilar",
             label: t(
               "items.users.label"
