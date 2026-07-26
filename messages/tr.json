@@ -42,7 +42,7 @@
       },
       "system": {
         "title": "SİSTEM",
-        "description": "Yetki ve denetim"
+        "description": "Ayarlar, yetki ve denetim"
       }
     },
     "items": {
@@ -111,6 +111,10 @@
       "venues": {
         "label": "Mekânlar",
         "description": "Mekân kullanımı ve rezervasyonlar"
+      },
+      "feePlans": {
+        "label": "Ücret Tarifeleri",
+        "description": "Eğitim aidatı ve kayıt ücretleri"
       },
       "users": {
         "label": "Kullanıcılar",

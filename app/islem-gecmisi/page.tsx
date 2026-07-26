@@ -53,6 +53,7 @@ function actionLabel(action: string) {
     finance_report_exported: "Finans raporu Excel olarak dışa aktarıldı",
     expense_created: "Yeni gider kaydedildi",
     expense_cancelled: "Gider iptal edildi",
+    expense_updated: "Gider güncellendi",
     finance_opening_balance_saved: "Kasa/Banka başlangıç bakiyesi kaydedildi",
     expense_category_created: "Gider kategorisi oluşturuldu",
     expense_category_updated: "Gider kategorisi güncellendi",
@@ -62,10 +63,10 @@ function actionLabel(action: string) {
     association_member_deleted: "Üye kaydı silindi",
     donor_created: "Yeni bağışçı kaydedildi",
     class_created: "Yeni sınıf oluşturuldu",
-class_updated: "Sınıf güncellendi",
-class_archived: "Sınıf arşive alındı",
-class_restored: "Sınıf yeniden aktifleştirildi",
-class_deleted: "Sınıf tamamen silindi",
+    class_updated: "Sınıf güncellendi",
+    class_archived: "Sınıf arşive alındı",
+    class_restored: "Sınıf yeniden aktifleştirildi",
+    class_deleted: "Sınıf tamamen silindi",
   };
 
   return labels[action] ?? action;

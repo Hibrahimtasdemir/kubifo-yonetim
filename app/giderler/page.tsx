@@ -6,6 +6,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type ExpenseStatus =
   | "posted"
@@ -348,6 +349,45 @@ function matchesExpenseSearch(
   );
 }
 
+
+function getExpenseToast(success?: string) {
+  const messages: Record<
+    string,
+    {
+      type: "success" | "error";
+      title: string;
+      description?: string;
+    }
+  > = {
+    "expense-created": {
+      type: "success",
+      title: "Gider başarıyla kaydedildi.",
+      description:
+        "Yeni gider finans toplamlarına ve ilgili kasa/banka hesabına yansıtıldı.",
+    },
+    "expense-updated": {
+      type: "success",
+      title: "Gider başarıyla güncellendi.",
+      description:
+        "Finans toplamları, kasa/banka bakiyesi ve raporlar yeni bilgilere göre hesaplanır.",
+    },
+    "expense-cancelled": {
+      type: "success",
+      title: "Gider iptal edildi.",
+      description:
+        "Kayıt silinmedi; işlem geçmişi korunarak finans toplamlarından çıkarıldı.",
+    },
+    "expense-not-found": {
+      type: "error",
+      title: "Gider kaydı bulunamadı.",
+      description:
+        "İşlem yapılmak istenen gider silinmiş veya artık erişilemiyor olabilir.",
+    },
+  };
+
+  return success ? messages[success] ?? null : null;
+}
+
 export default async function ExpensesPage({
   searchParams,
 }: ExpensesPageProps) {
@@ -576,6 +616,8 @@ export default async function ExpensesPage({
         selectedStatus !== "all"
     );
 
+  const expenseToast = getExpenseToast(success);
+
   const expenseSummaryCards = [
     {
       title: "TOPLAM GİDER",
@@ -647,40 +689,12 @@ export default async function ExpensesPage({
           }
         />
 
-        {success ===
-          "expense-created" && (
-          <div
-            role="status"
-            className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800"
-          >
-            <p className="font-bold">
-              Gider başarıyla
-              kaydedildi.
-            </p>
-
-            <p className="mt-1 text-sm leading-6">
-              Yeni gider seçilen dönemin
-              finans toplamlarına eklendi.
-            </p>
-          </div>
-        )}
-
-        {success ===
-          "expense-cancelled" && (
-          <div
-            role="status"
-            className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
-          >
-            <p className="font-bold">
-              Gider iptal edildi.
-            </p>
-
-            <p className="mt-1 text-sm leading-6">
-              Kayıt silinmedi; işlem
-              geçmişi korunarak finans
-              toplamlarından çıkarıldı.
-            </p>
-          </div>
+        {expenseToast && (
+          <ToastNotification
+            type={expenseToast.type}
+            title={expenseToast.title}
+            description={expenseToast.description}
+          />
         )}
 
         {error && (
@@ -723,7 +737,7 @@ export default async function ExpensesPage({
         >
           <form
             method="get"
-            className="grid min-w-0 gap-3 xl:grid-cols-[minmax(250px,1.4fr)_165px_180px_minmax(190px,0.9fr)_180px]"
+            className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(250px,1.4fr)_165px_180px_minmax(190px,0.9fr)_180px]"
           >
             <div className="min-w-0">
               <label
@@ -869,7 +883,7 @@ export default async function ExpensesPage({
               </select>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:col-span-5 xl:justify-end">
+            <div className="flex min-w-0 flex-col gap-2 sm:col-span-2 sm:flex-row lg:col-span-3 xl:col-span-5 xl:justify-end">
               {hasActiveFilter && (
                 <Link
                   href={`/giderler?month=${selectedMonth}`}
@@ -1062,7 +1076,7 @@ export default async function ExpensesPage({
                         </div>
                       )}
 
-                      <div className="mt-auto grid min-w-0 gap-2 pt-4 sm:grid-cols-2">
+                      <div className="mt-auto grid min-w-0 gap-2 pt-4 sm:grid-cols-3">
                         <Link
                           href={`/giderler/${expense.id}?month=${selectedMonth}`}
                           className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
@@ -1070,18 +1084,32 @@ export default async function ExpensesPage({
                           Gider Detayı
                         </Link>
 
-                        {expense.status ===
-                        "posted" ? (
-                          <Link
-                            href={`/giderler/${expense.id}/iptal?month=${selectedMonth}`}
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
-                          >
-                            Gideri İptal Et
-                          </Link>
+                        {expense.status === "posted" ? (
+                          <>
+                            <Link
+                              href={`/giderler/${expense.id}/duzenle?month=${selectedMonth}`}
+                              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                            >
+                              Gideri Düzenle
+                            </Link>
+
+                            <Link
+                              href={`/giderler/${expense.id}/iptal?month=${selectedMonth}`}
+                              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+                            >
+                              Gideri İptal Et
+                            </Link>
+                          </>
                         ) : (
-                          <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-semibold text-slate-400">
-                            Başka işlem yok
-                          </span>
+                          <>
+                            <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-semibold text-slate-400">
+                              Düzenlenemez
+                            </span>
+
+                            <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-semibold text-slate-400">
+                              Başka işlem yok
+                            </span>
+                          </>
                         )}
                       </div>
                     </article>

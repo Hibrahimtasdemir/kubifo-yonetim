@@ -201,8 +201,7 @@ export default function AppNavigation({
   }
 
   const directNavigationItems: NavigationItem[] =
-    user.role === "admin" ||
-    user.role === "finance"
+    user.role !== "pending"
       ? [
           {
             href: "/dashboard",
@@ -396,6 +395,15 @@ export default function AppNavigation({
         ),
         items: [
           {
+            href: "/ayarlar/ucret-tarifeleri",
+            label: t(
+              "items.feePlans.label"
+            ),
+            description: t(
+              "items.feePlans.description"
+            ),
+          },
+          {
             href: "/kullanicilar",
             label: t(
               "items.users.label"
@@ -540,6 +548,24 @@ export default function AppNavigation({
             ),
             description: t(
               "items.myClasses.description"
+            ),
+          },
+          {
+            href: "/ogrenciler",
+            label: t(
+              "items.students.label"
+            ),
+            description: t(
+              "items.students.description"
+            ),
+          },
+          {
+            href: "/yoklama",
+            label: t(
+              "items.attendance.label"
+            ),
+            description: t(
+              "items.attendance.description"
             ),
           },
         ],

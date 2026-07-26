@@ -1,5 +1,8 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import {
+  getTeacherAssignedClassIds,
+  requireAnyRole,
+} from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -74,6 +77,8 @@ type SummaryCard = {
   description: string;
   tone: StatCardTone;
 };
+
+const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
 
 function getTodayDate() {
   const parts = new Intl.DateTimeFormat("en-GB", {
@@ -154,7 +159,18 @@ function filterLabel(filter: AttendanceFilter) {
 export default async function AttendanceOverviewPage({
   searchParams,
 }: AttendanceOverviewProps) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin", "teacher");
+  const isTeacher = currentUser.role === "teacher";
+
+  const assignedClassIds = isTeacher
+    ? await getTeacherAssignedClassIds(currentUser)
+    : [];
+
+  const classIdsForQuery = isTeacher
+    ? assignedClassIds.length > 0
+      ? assignedClassIds
+      : [EMPTY_UUID]
+    : null;
 
   const searchParamsValue = await searchParams;
   const todayDate = getTodayDate();
@@ -172,34 +188,43 @@ export default async function AttendanceOverviewPage({
   const hasActiveFilter =
     selectedDate !== todayDate || selectedStatus !== "non_present";
 
+  const classesQuery = supabaseAdmin
+    .from("classes")
+    .select("id, name, meeting_day, start_time, end_time")
+    .eq("is_active", true)
+    .order("name");
+
+  const enrollmentsQuery = supabaseAdmin
+    .from("enrollments")
+    .select("class_id, student_id")
+    .eq("is_active", true);
+
+  const attendanceQuery = supabaseAdmin
+    .from("attendance_records")
+    .select("class_id, student_id, attendance_date, status, note")
+    .eq("attendance_date", selectedDate);
+
+  if (classIdsForQuery) {
+    classesQuery.in("id", classIdsForQuery);
+    enrollmentsQuery.in("class_id", classIdsForQuery);
+    attendanceQuery.in("class_id", classIdsForQuery);
+  }
+
   const [
     classesResponse,
     enrollmentsResponse,
     studentsResponse,
     attendanceResponse,
   ] = await Promise.all([
-    supabaseAdmin
-      .from("classes")
-      .select("id, name, meeting_day, start_time, end_time")
-      .eq("is_active", true)
-      .order("name"),
-
-    supabaseAdmin
-      .from("enrollments")
-      .select("class_id, student_id")
-      .eq("is_active", true),
-
+    classesQuery,
+    enrollmentsQuery,
     supabaseAdmin
       .from("students")
       .select("id, first_name, last_name")
       .eq("is_active", true)
       .order("last_name")
       .order("first_name"),
-
-    supabaseAdmin
-      .from("attendance_records")
-      .select("class_id, student_id, attendance_date, status, note")
-      .eq("attendance_date", selectedDate),
+    attendanceQuery,
   ]);
 
   const databaseError =
@@ -411,14 +436,22 @@ export default async function AttendanceOverviewPage({
   ];
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="GENEL YOKLAMA HAVUZU"
-          title="Günlük Yoklama Özeti"
-          description="Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve yoklama bekleyen sınıfları tek ekrandan takip et."
+          eyebrow={
+            isTeacher
+              ? "SINIF YOKLAMA TAKİBİ"
+              : "GENEL YOKLAMA HAVUZU"
+          }
+          title={isTeacher ? "Yoklama Özetim" : "Günlük Yoklama Özeti"}
+          description={
+            isTeacher
+              ? "Yalnızca görevli olduğun sınıflardaki yoklama kayıtlarını ve tamamlanma durumunu takip et."
+              : "Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve yoklama bekleyen sınıfları tek ekrandan takip et."
+          }
           actions={
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-violet-900">
+            <div className="w-full rounded-2xl border border-violet-100 bg-violet-50 p-4 text-violet-900 sm:w-auto">
               <p className="text-xs font-black tracking-widest">
                 SEÇİLİ TARİH
               </p>
@@ -539,74 +572,141 @@ export default async function AttendanceOverviewPage({
           } kayıt gösteriliyor.`}
         >
           {poolRows.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[950px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 text-sm text-slate-500">
-                    <th className="pb-3 font-semibold">Sınıf</th>
-                    <th className="pb-3 font-semibold">Öğrenci</th>
-                    <th className="pb-3 font-semibold">Durum</th>
-                    <th className="pb-3 font-semibold">Not</th>
-                    <th className="pb-3 font-semibold">İşlem</th>
-                  </tr>
-                </thead>
+            <>
+              <div className="grid gap-3 md:hidden">
+                {poolRows.map(({ record, student, classRoom }) => (
+                  <article
+                    key={`${record.class_id}-${record.student_id}`}
+                    className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  >
+                    <div className="flex min-w-0 items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="break-words text-base font-black text-slate-950">
+                          {student.first_name} {student.last_name}
+                        </p>
 
-                <tbody>
-                  {poolRows.map(({ record, student, classRoom }) => (
-                    <tr
-                      key={`${record.class_id}-${record.student_id}`}
-                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                    >
-                      <td className="py-4">
-                        <p className="font-semibold">{classRoom.name}</p>
+                        <p className="mt-1 break-words text-sm font-semibold text-slate-600">
+                          {classRoom.name}
+                        </p>
 
                         <p className="mt-1 text-xs text-slate-500">
                           {classRoom.meeting_day} ·{" "}
                           {classRoom.start_time.slice(0, 5)}–
                           {classRoom.end_time.slice(0, 5)}
                         </p>
-                      </td>
+                      </div>
 
-                      <td className="py-4 font-semibold">
-                        {student.first_name} {student.last_name}
-                      </td>
+                      <span
+                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${statusClass(
+                          record.status
+                        )}`}
+                      >
+                        {statusLabel(record.status)}
+                      </span>
+                    </div>
 
-                      <td className="py-4">
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(
-                            record.status
-                          )}`}
-                        >
-                          {statusLabel(record.status)}
-                        </span>
-                      </td>
+                    <div className="mt-4 rounded-xl bg-slate-50 p-3">
+                      <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                        NOT
+                      </p>
 
-                      <td className="py-4 text-slate-600">
+                      <p className="mt-1 break-words text-sm leading-6 text-slate-600">
                         {record.note ?? "—"}
-                      </td>
+                      </p>
+                    </div>
 
-                      <td className="py-4">
-                        <div className="flex flex-col gap-2">
-                          <Link
-                            href={`/ogrenciler/${student.id}`}
-                            className="font-semibold text-blue-600 hover:underline"
-                          >
-                            Öğrenci Detayı
-                          </Link>
+                    <div className="mt-4 grid gap-2">
+                      {!isTeacher && (
+                        <Link
+                          href={`/ogrenciler/${student.id}`}
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                        >
+                          Öğrenci Detayı
+                        </Link>
+                      )}
 
-                          <Link
-                            href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}
-                            className="text-sm font-semibold text-violet-700 hover:underline"
-                          >
-                            Yoklamayı Düzenle
-                          </Link>
-                        </div>
-                      </td>
+                      <Link
+                        href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-violet-700"
+                      >
+                        Yoklamayı Düzenle
+                      </Link>
+                    </div>
+                  </article>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[950px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-sm text-slate-500">
+                      <th className="pb-3 font-semibold">Sınıf</th>
+                      <th className="pb-3 font-semibold">Öğrenci</th>
+                      <th className="pb-3 font-semibold">Durum</th>
+                      <th className="pb-3 font-semibold">Not</th>
+                      <th className="pb-3 font-semibold">İşlem</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+
+                  <tbody>
+                    {poolRows.map(({ record, student, classRoom }) => (
+                      <tr
+                        key={`${record.class_id}-${record.student_id}`}
+                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                      >
+                        <td className="py-4">
+                          <p className="font-semibold">{classRoom.name}</p>
+
+                          <p className="mt-1 text-xs text-slate-500">
+                            {classRoom.meeting_day} ·{" "}
+                            {classRoom.start_time.slice(0, 5)}–
+                            {classRoom.end_time.slice(0, 5)}
+                          </p>
+                        </td>
+
+                        <td className="py-4 font-semibold">
+                          {student.first_name} {student.last_name}
+                        </td>
+
+                        <td className="py-4">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${statusClass(
+                              record.status
+                            )}`}
+                          >
+                            {statusLabel(record.status)}
+                          </span>
+                        </td>
+
+                        <td className="py-4 text-slate-600">
+                          {record.note ?? "—"}
+                        </td>
+
+                        <td className="py-4">
+                          <div className="flex flex-col gap-2">
+                            {!isTeacher && (
+                              <Link
+                                href={`/ogrenciler/${student.id}`}
+                                className="font-semibold text-blue-600 hover:underline"
+                              >
+                                Öğrenci Detayı
+                              </Link>
+                            )}
+
+                            <Link
+                              href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}
+                              className="text-sm font-semibold text-violet-700 hover:underline"
+                            >
+                              Yoklamayı Düzenle
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           ) : (
             <EmptyState
               title="Yoklama kaydı bulunamadı"
@@ -652,7 +752,7 @@ export default async function AttendanceOverviewPage({
                     key={summary.classRoom.id}
                     className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
                   >
-                    <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <h3 className="text-lg font-bold">
                           {summary.classRoom.name}

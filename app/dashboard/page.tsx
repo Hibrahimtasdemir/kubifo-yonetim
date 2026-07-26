@@ -11,6 +11,7 @@ import ActivityCenter from "@/components/dashboard/ActivityCenter";
 import ClassOverviewGrid, {
   type DashboardClassOverview,
 } from "@/components/dashboard/ClassOverviewGrid";
+import TeacherDashboard from "@/components/dashboard/TeacherDashboard";
 
 type StudentRow = {
   id: string;
@@ -250,10 +251,11 @@ function getRecentPaymentName(
 }
 
 export default async function Home() {
-  const [currentUser, locale, t] = await Promise.all([
-    requireAnyRole("admin", "finance"),
+  const [currentUser, locale, t, navigationT] = await Promise.all([
+    requireAnyRole("admin", "finance", "teacher"),
     getLocale(),
     getTranslations("Dashboard"),
+    getTranslations("Navigation"),
   ]);
 
   const numberLocale = getNumberLocale(locale);
@@ -289,12 +291,40 @@ export default async function Home() {
   const currentMonth = getCurrentMonthStart();
   const currentMonthEnd = getMonthEnd(currentMonth);
 
-  const welcomeName =
-    currentUser.fullName.trim() ||
-    currentUser.email.split("@")[0] ||
-    t("page.fallbackUser");
-
   const isAdmin = currentUser.role === "admin";
+
+  const dashboardHeader =
+    locale === "de"
+      ? isAdmin
+        ? {
+            eyebrow: "ÜBERSICHT",
+            title: "Verwaltungsdashboard",
+            description:
+              "Aktuelle Kennzahlen zu Bildung, Beiträgen, Finanzen und Vereinsabläufen.",
+          }
+        : {
+            eyebrow: "FINANZÜBERSICHT",
+            title: "Finanzdashboard",
+            description:
+              "Aktuelle Übersicht über Einnahmen, Ausgaben, Bestände und offene Bildungsbeiträge.",
+          }
+      : isAdmin
+        ? {
+            eyebrow: "GENEL BAKIŞ",
+            title: "Yönetim Dashboard'u",
+            description:
+              "Eğitim, aidat, finans ve dernek işlemlerinin güncel göstergelerini takip et.",
+          }
+        : {
+            eyebrow: "FİNANSAL GENEL BAKIŞ",
+            title: "Finans Dashboard'u",
+            description:
+              "Gelir, gider, bakiye ve açık eğitim aidatlarının güncel özetini takip et.",
+          };
+
+  if (currentUser.role === "teacher") {
+    return <TeacherDashboard currentUser={currentUser} />;
+  }
 
   const [
     studentsResponse,
@@ -690,188 +720,218 @@ export default async function Home() {
       | "violet";
   };
 
-  const summaryCards: SummaryCard[] = [
-    {
-      title: t("page.summaryCards.activeStudents.title"),
-      value: students.length.toString(),
-      description: t(
-        "page.summaryCards.activeStudents.description"
-      ),
-      tone: "brand",
-    },
-    {
-      title: t("page.summaryCards.activeClasses.title"),
-      value: classes.length.toString(),
-      description: t(
-        "page.summaryCards.activeClasses.description"
-      ),
-      tone: "blue",
-    },
-    ...(isAdmin
-      ? [
-          {
-            title: t(
-              "page.summaryCards.activeTeachers.title"
-            ),
-            value: teachers.length.toString(),
-            description: t(
-              "page.summaryCards.activeTeachers.description"
-            ),
-            tone: "violet" as const,
-          },
-        ]
-      : []),
-    {
-      title: t(
-        "page.summaryCards.plannedMonthlyFee.title"
-      ),
-      value: formatEuro(totalExpectedAmount),
-      description: t(
-        "page.summaryCards.plannedMonthlyFee.description"
-      ),
-      tone: "emerald",
-    },
-  ];
-
-  const quickActions = [
-    {
-      href: "/ogrenciler/yeni",
-      title: t("page.quickActions.newStudent.title"),
-      description: t(
-        "page.quickActions.newStudent.description"
-      ),
-      className:
-        "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
-    },
-    {
-      href: "/aidat-takip",
-      title: t("page.quickActions.feeTracking.title"),
-      description: t(
-        "page.quickActions.feeTracking.description"
-      ),
-      className:
-        "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
-    },
-    {
-      href: "/donem-yonetimi",
-      title: t("page.quickActions.termManagement.title"),
-      description: t(
-        "page.quickActions.termManagement.description"
-      ),
-      className:
-        "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100",
-    },
-    {
-      href: "/odemeler/yeni",
-      title: t("page.quickActions.newIncome.title"),
-      description: t(
-        "page.quickActions.newIncome.description"
-      ),
-      className:
-        "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
-    },
-    {
-      href: "/giderler/yeni",
-      title: t("page.quickActions.newExpense.title"),
-      description: t(
-        "page.quickActions.newExpense.description"
-      ),
-      className:
-        "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
-    },
-    {
-      href: "/finans-raporlari",
-      title: t("page.quickActions.financeReport.title"),
-      description: t(
-        "page.quickActions.financeReport.description"
-      ),
-      className:
-        "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
-    },
-  ];
-
-  const moduleGroups = [
-    {
-      title: t("page.modules.education.title"),
-      description: t("page.modules.education.description"),
-      links: [
+  const summaryCards: SummaryCard[] = isAdmin
+    ? [
         {
-          href: "/ogrenciler",
-          label: t("page.modules.links.students"),
+          title: t("page.summaryCards.activeStudents.title"),
+          value: students.length.toString(),
+          description: t(
+            "page.summaryCards.activeStudents.description"
+          ),
+          tone: "brand",
         },
         {
-          href: "/siniflar",
-          label: t("page.modules.links.classes"),
+          title: t("page.summaryCards.activeClasses.title"),
+          value: classes.length.toString(),
+          description: t(
+            "page.summaryCards.activeClasses.description"
+          ),
+          tone: "blue",
         },
         {
-          href: "/donem-yonetimi",
-          label: t("page.modules.links.termManagement"),
+          title: t(
+            "page.summaryCards.activeTeachers.title"
+          ),
+          value: teachers.length.toString(),
+          description: t(
+            "page.summaryCards.activeTeachers.description"
+          ),
+          tone: "violet",
+        },
+        {
+          title: t("page.feeSummary.outstanding.label"),
+          value: formatEuro(totalOutstandingAmount),
+          description: t(
+            "page.feeSummary.outstanding.description",
+            {
+              count: openStudentCount,
+            }
+          ),
+          tone:
+            totalOutstandingAmount > 0
+              ? "red"
+              : "emerald",
+        },
+      ]
+    : [
+        {
+          title: t(
+            "page.financeSummary.totalIncome.label"
+          ),
+          value: formatEuro(monthIncome),
+          description: formatMonthLabel(currentMonth),
+          tone: "emerald",
+        },
+        {
+          title: t(
+            "page.financeSummary.totalExpense.label"
+          ),
+          value: formatEuro(monthExpense),
+          description: formatMonthLabel(currentMonth),
+          tone: "red",
+        },
+        {
+          title: t("page.financeSummary.net.label"),
+          value: formatEuro(monthNetBalance),
+          description: t(
+            "page.financeSummary.net.description"
+          ),
+          tone:
+            monthNetBalance >= 0
+              ? "brand"
+              : "amber",
+        },
+        {
+          title: t("page.balances.total.label"),
+          value: formatEuro(totalRegisteredBalance),
+          description: t(
+            "page.balances.total.description"
+          ),
+          tone: "blue",
+        },
+      ];
+
+  const quickActions = isAdmin
+    ? [
+        {
+          href: "/ogrenciler/yeni",
+          title: t(
+            "page.quickActions.newStudent.title"
+          ),
+          description: t(
+            "page.quickActions.newStudent.description"
+          ),
+          className:
+            "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
         },
         {
           href: "/yoklama",
-          label: t("page.modules.links.attendance"),
+          title: t(
+            "page.modules.links.attendance"
+          ),
+          description: t(
+            "page.modules.education.description"
+          ),
+          className:
+            "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100",
         },
         {
-          href: "#siniflar",
-          label: t("page.modules.links.classOverview"),
+          href: "/odemeler/yeni",
+          title: t(
+            "page.quickActions.newIncome.title"
+          ),
+          description: t(
+            "page.quickActions.newIncome.description"
+          ),
+          className:
+            "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
         },
-      ],
-    },
-    {
-      title: t("page.modules.finance.title"),
-      description: t("page.modules.finance.description"),
-      links: [
+        {
+          href: "/giderler/yeni",
+          title: t(
+            "page.quickActions.newExpense.title"
+          ),
+          description: t(
+            "page.quickActions.newExpense.description"
+          ),
+          className:
+            "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
+        },
         {
           href: "/aidat-takip",
-          label: t("page.modules.links.feeTracking"),
+          title: t(
+            "page.quickActions.feeTracking.title"
+          ),
+          description: t(
+            "page.quickActions.feeTracking.description"
+          ),
+          className:
+            "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
         },
         {
-          href: "/odemeler",
-          label: t("page.modules.links.payments"),
+          href: "/kullanicilar",
+          title: navigationT("items.users.label"),
+          description: navigationT(
+            "items.users.description"
+          ),
+          className:
+            "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
+        },
+      ]
+    : [
+        {
+          href: "/odemeler/yeni",
+          title: t(
+            "page.quickActions.newIncome.title"
+          ),
+          description: t(
+            "page.quickActions.newIncome.description"
+          ),
+          className:
+            "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
         },
         {
-          href: "/giderler",
-          label: t("page.modules.links.expenses"),
+          href: "/giderler/yeni",
+          title: t(
+            "page.quickActions.newExpense.title"
+          ),
+          description: t(
+            "page.quickActions.newExpense.description"
+          ),
+          className:
+            "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
         },
         {
           href: "/kasa-banka",
-          label: t("page.modules.links.cashBank"),
+          title: t("page.modules.links.cashBank"),
+          description: t(
+            "page.balances.total.description"
+          ),
+          className:
+            "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
         },
         {
           href: "/finans-raporlari",
-          label: t("page.modules.links.financeReport"),
+          title: t(
+            "page.quickActions.financeReport.title"
+          ),
+          description: t(
+            "page.quickActions.financeReport.description"
+          ),
+          className:
+            "border-[#264253]/20 bg-[#edf4f7] text-[#264253] hover:bg-[#dfecef]",
         },
-      ],
-    },
-    {
-      title: t("page.modules.association.title"),
-      description: t("page.modules.association.description"),
-      links: [
+        {
+          href: "/aidat-takip",
+          title: t(
+            "page.quickActions.feeTracking.title"
+          ),
+          description: t(
+            "page.quickActions.feeTracking.description"
+          ),
+          className:
+            "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
+        },
         {
           href: "/uyeler",
-          label: t("page.modules.links.members"),
+          title: t("page.modules.links.members"),
+          description: t(
+            "page.modules.association.description"
+          ),
+          className:
+            "border-violet-200 bg-violet-50 text-violet-800 hover:bg-violet-100",
         },
-        {
-          href: "/bagiscilar",
-          label: t("page.modules.links.donors"),
-        },
-        {
-          href: "/yonetim-kurulu",
-          label: t("page.modules.links.board"),
-        },
-      ],
-    },
-    {
-      title: t("page.modules.operations.title"),
-      description: t("page.modules.operations.description"),
-      links: [
-        {
-          href: "/mekan-kullanimi/rezervasyonlar",
-          label: t("page.modules.links.venueBookings"),
-        },
-      ],
-    },
-  ];
+      ];
 
   const paymentActivities = recentPayments.map(
     (payment) => ({
@@ -965,30 +1025,41 @@ export default async function Home() {
       <div className="mx-auto max-w-[1440px]">
         <PageHeader
           className="mb-6"
-          eyebrow={t("page.header.eyebrow")}
-          title={
-            <>
-              {t("page.header.welcome", {
-                name: welcomeName,
-              })}{" "}
-              <span aria-hidden="true">👋</span>
-            </>
-          }
-          description={t("page.header.description")}
+          eyebrow={dashboardHeader.eyebrow}
+          title={dashboardHeader.title}
+          description={dashboardHeader.description}
           actions={
             <>
               <Link
-                href="/odemeler/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
+                href={
+                  isAdmin
+                    ? "/ogrenciler/yeni"
+                    : "/odemeler/yeni"
+                }
+                className={`inline-flex min-h-11 items-center justify-center rounded-xl px-5 py-3 text-center text-sm font-bold text-white transition ${
+                  isAdmin
+                    ? "bg-blue-600 hover:bg-blue-700"
+                    : "bg-emerald-600 hover:bg-emerald-700"
+                }`}
               >
-                {t("page.header.addIncome")}
+                {isAdmin
+                  ? t(
+                      "page.quickActions.newStudent.title"
+                    )
+                  : t("page.header.addIncome")}
               </Link>
 
               <Link
-                href="/finans-raporlari"
+                href={
+                  isAdmin
+                    ? "/yoklama"
+                    : "/finans-raporlari"
+                }
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
               >
-                {t("page.header.financeReport")}
+                {isAdmin
+                  ? t("page.modules.links.attendance")
+                  : t("page.header.financeReport")}
               </Link>
             </>
           }
@@ -1039,109 +1110,34 @@ export default async function Home() {
           description={t(
             "page.quickSection.description"
           )}
-          contentClassName="grid gap-6 xl:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)]"
         >
-          <div className="min-w-0">
-            <div className="grid gap-3 sm:grid-cols-2">
-              {quickActions.map((action) => (
-                <Link
-                  key={action.href}
-                  href={action.href}
-                  className={`group/action min-w-0 rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none ${action.className}`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="break-words font-black leading-5">
-                        {action.title}
-                      </p>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {quickActions.map((action) => (
+              <Link
+                key={action.href}
+                href={action.href}
+                className={`group/action min-w-0 rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none ${action.className}`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="break-words font-black leading-5">
+                      {action.title}
+                    </p>
 
-                      <p className="mt-1 text-xs leading-5 opacity-80">
-                        {action.description}
-                      </p>
-                    </div>
-
-                    <span
-                      aria-hidden="true"
-                      className="shrink-0 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100"
-                    >
-                      →
-                    </span>
+                    <p className="mt-1 text-xs leading-5 opacity-80">
+                      {action.description}
+                    </p>
                   </div>
-                </Link>
-              ))}
-            </div>
-          </div>
 
-          <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-            <div className="border-b border-slate-200 pb-4">
-              <p className="text-xs font-black tracking-[0.16em] text-[#264253]">
-                {t(
-                  "page.moduleCenter.eyebrow"
-                )}
-              </p>
-
-              <h3 className="mt-2 text-xl font-black tracking-tight text-slate-950">
-                {t("page.moduleCenter.title")}
-              </h3>
-
-              <p className="mt-1 text-sm leading-6 text-slate-500">
-                {t(
-                  "page.moduleCenter.description"
-                )}
-              </p>
-            </div>
-
-            <div className="divide-y divide-slate-200">
-              {moduleGroups.map(
-                (group, groupIndex) => (
-                  <article
-                    key={group.title}
-                    className="min-w-0 py-4 first:pt-4 last:pb-0"
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100"
                   >
-                    <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                      <div className="min-w-0 lg:max-w-64">
-                        <div className="flex items-center gap-2">
-                          <span
-                            aria-hidden="true"
-                            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                              [
-                                "bg-blue-500",
-                                "bg-emerald-500",
-                                "bg-violet-500",
-                                "bg-amber-500",
-                              ][groupIndex] ??
-                              "bg-slate-400"
-                            }`}
-                          />
-
-                          <p className="font-black text-slate-900">
-                            {group.title}
-                          </p>
-                        </div>
-
-                        <p className="mt-1 text-xs leading-5 text-slate-500">
-                          {group.description}
-                        </p>
-                      </div>
-
-                      <div className="flex min-w-0 flex-wrap gap-2 lg:justify-end">
-                        {group.links.map(
-                          (link) => (
-                            <Link
-                              key={`${group.title}-${link.href}`}
-                              href={link.href}
-                              className="inline-flex min-h-9 items-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/20 hover:bg-[#edf4f7]"
-                            >
-                              {link.label}
-                            </Link>
-                          )
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                )
-              )}
-            </div>
+                    →
+                  </span>
+                </div>
+              </Link>
+            ))}
           </div>
         </SectionCard>
 
@@ -1497,7 +1493,7 @@ export default async function Home() {
           bookings={bookingActivities}
         />
 
-        {studentsWithoutClass > 0 && (
+        {isAdmin && studentsWithoutClass > 0 && (
           <section className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
@@ -1530,12 +1526,14 @@ export default async function Home() {
           </section>
         )}
 
-        <ClassOverviewGrid
-          classes={classOverviewRows}
-          monthLabel={
-            formatMonthLabel(currentMonth)
-          }
-        />
+        {isAdmin && (
+          <ClassOverviewGrid
+            classes={classOverviewRows}
+            monthLabel={
+              formatMonthLabel(currentMonth)
+            }
+          />
+        )}
 
         <details className="group mt-6 rounded-2xl border border-blue-100 bg-blue-50">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-blue-900">
