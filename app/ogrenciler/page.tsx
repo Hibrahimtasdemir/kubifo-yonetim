@@ -404,7 +404,7 @@ export default async function StudentsPage({
           };
 
     return (
-      <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+      <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
         <div className="mx-auto max-w-[1500px]">
           <PageHeader
             eyebrow={copy.eyebrow}
@@ -522,52 +522,94 @@ export default async function StudentsPage({
             </form>
 
             {filteredTeacherStudents.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full min-w-[800px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-sm text-slate-500">
-                      <th className="pb-3 font-semibold">{t("table.student")}</th>
-                      <th className="pb-3 font-semibold">{t("table.class")}</th>
-                      <th className="pb-3 font-semibold">
-                        {t("table.educationProgram")}
-                      </th>
-                      <th className="pb-3 font-semibold">{common("action")}</th>
-                    </tr>
-                  </thead>
+              <>
+                <div className="grid gap-3 md:hidden">
+                  {filteredTeacherStudents.map((student) => (
+                    <article
+                      key={student.id}
+                      className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                    >
+                      <div className="flex min-w-0 flex-col gap-3">
+                        <div className="min-w-0">
+                          <p className="break-words text-base font-black text-slate-950">
+                            {student.first_name} {student.last_name}
+                          </p>
 
-                  <tbody>
-                    {filteredTeacherStudents.map((student) => (
-                      <tr
-                        key={student.id}
-                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                      >
-                        <td className="py-4 font-semibold text-slate-900">
-                          {student.first_name} {student.last_name}
-                        </td>
+                          <div className="mt-2">
+                            <StatusPill tone="violet">
+                              {student.className}
+                            </StatusPill>
+                          </div>
+                        </div>
 
-                        <td className="py-4">
-                          <StatusPill tone="violet">
-                            {student.className}
-                          </StatusPill>
-                        </td>
+                        <div className="rounded-xl bg-slate-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                            {t("table.educationProgram")}
+                          </p>
 
-                        <td className="py-4 text-slate-600">
-                          {student.programName}
-                        </td>
+                          <p className="mt-1 break-words text-sm font-semibold leading-6 text-slate-700">
+                            {student.programName}
+                          </p>
+                        </div>
 
-                        <td className="py-4">
-                          <Link
-                            href={`/siniflar/${student.classId}`}
-                            className="font-semibold text-violet-700 hover:underline"
-                          >
-                            {copy.classAction}
-                          </Link>
-                        </td>
+                        <Link
+                          href={`/siniflar/${student.classId}`}
+                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                        >
+                          {copy.classAction}
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+
+                <div className="hidden overflow-x-auto md:block">
+                  <table className="w-full min-w-[800px] border-collapse text-left">
+                    <thead>
+                      <tr className="border-b border-slate-200 text-sm text-slate-500">
+                        <th className="pb-3 font-semibold">{t("table.student")}</th>
+                        <th className="pb-3 font-semibold">{t("table.class")}</th>
+                        <th className="pb-3 font-semibold">
+                          {t("table.educationProgram")}
+                        </th>
+                        <th className="pb-3 font-semibold">{common("action")}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+
+                    <tbody>
+                      {filteredTeacherStudents.map((student) => (
+                        <tr
+                          key={student.id}
+                          className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                        >
+                          <td className="py-4 font-semibold text-slate-900">
+                            {student.first_name} {student.last_name}
+                          </td>
+
+                          <td className="py-4">
+                            <StatusPill tone="violet">
+                              {student.className}
+                            </StatusPill>
+                          </td>
+
+                          <td className="py-4 text-slate-600">
+                            {student.programName}
+                          </td>
+
+                          <td className="py-4">
+                            <Link
+                              href={`/siniflar/${student.classId}`}
+                              className="font-semibold text-violet-700 hover:underline"
+                            >
+                              {copy.classAction}
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             ) : (
               <EmptyState
                 title={copy.emptyTitle}
@@ -1030,7 +1072,7 @@ export default async function StudentsPage({
   ] as const;
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow={t(
@@ -1290,65 +1332,152 @@ export default async function StudentsPage({
             </div>
           </form>
 
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1250px] border-collapse text-left">
-              <thead>
-                <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="pb-3 font-semibold">
-                    {t(
-                      "table.student"
-                    )}
-                  </th>
+          {filteredStudents.length > 0 ? (
+            <>
+              <div className="grid gap-3 md:hidden">
+                {filteredStudents.map((student) => (
+                  <article
+                    key={student.id}
+                    className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                  >
+                    <div className="flex min-w-0 items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/ogrenciler/${student.id}`}
+                          className="break-words text-base font-black text-slate-950 transition hover:text-blue-600"
+                        >
+                          {student.first_name} {student.last_name}
+                        </Link>
 
-                  <th className="pb-3 font-semibold">
-                    {t(
-                      "table.guardian"
-                    )}
-                  </th>
+                        <p className="mt-1 break-words text-sm text-slate-500">
+                          {student.guardianName}
+                        </p>
+                      </div>
 
-                  <th className="pb-3 font-semibold">
-                    {t("table.class")}
-                  </th>
+                      <StatusPill
+                        tone={studentStatusTone(student.is_active)}
+                        className="shrink-0"
+                      >
+                        {student.is_active
+                          ? status("active")
+                          : status("inactive")}
+                      </StatusPill>
+                    </div>
 
-                  <th className="pb-3 font-semibold">
-                    {t(
-                      "table.educationProgram"
-                    )}
-                  </th>
+                    <div className="mt-4 grid gap-3">
+                      <div className="rounded-xl bg-slate-50 p-3">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
+                          <StatusPill
+                            tone={student.classId ? "violet" : "warning"}
+                          >
+                            {student.className}
+                          </StatusPill>
+                        </div>
 
-                  <th className="pb-3 font-semibold">
-                    {t(
-                      "table.monthlyFee"
-                    )}
-                  </th>
+                        <p className="mt-2 break-words text-sm leading-6 text-slate-600">
+                          {student.programName}
+                        </p>
+                      </div>
 
-                  <th className="pb-3 font-semibold">
-                    {t(
-                      "table.currentMonthFeeStatus"
-                    )}
-                  </th>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="min-w-0 rounded-xl bg-blue-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-blue-700">
+                            {t("table.monthlyFee")}
+                          </p>
 
-                  <th className="pb-3 font-semibold">
-                    {t(
-                      "table.registrationStatus"
-                    )}
-                  </th>
+                          <p className="mt-1 break-words text-base font-black tabular-nums text-blue-900">
+                            {formatEuro(student.monthlyFee, numberLocale)}
+                          </p>
+                        </div>
 
-                  <th className="pb-3 font-semibold">
-                    {common("action")}
-                  </th>
-                </tr>
-              </thead>
+                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
+                            {t("table.currentMonthFeeStatus")}
+                          </p>
 
-              <tbody>
-                {filteredStudents.length >
-                0 ? (
-                  filteredStudents.map(
-                    (student) => (
+                          <div className="mt-1">
+                            <StatusPill tone={feeStatusTone(student.feeStatus)}>
+                              {feeStatusLabels[student.feeStatus]}
+                            </StatusPill>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="rounded-xl border border-slate-200 bg-white p-3">
+                        <p className="text-xs text-slate-500">
+                          {t("table.paidAmount", {
+                            amount: formatEuro(
+                              student.paidAmount,
+                              numberLocale
+                            ),
+                          })}
+                        </p>
+
+                        {student.outstandingAmount > 0 && (
+                          <p className="mt-1 text-xs font-semibold text-red-600">
+                            {t("table.outstandingAmount", {
+                              amount: formatEuro(
+                                student.outstandingAmount,
+                                numberLocale
+                              ),
+                            })}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <Link
+                      href={`/ogrenciler/${student.id}`}
+                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+                    >
+                      {actions("details")}
+                    </Link>
+                  </article>
+                ))}
+              </div>
+
+              <div className="hidden overflow-x-auto md:block">
+                <table className="w-full min-w-[1250px] border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-sm text-slate-500">
+                      <th className="pb-3 font-semibold">
+                        {t("table.student")}
+                      </th>
+
+                      <th className="pb-3 font-semibold">
+                        {t("table.guardian")}
+                      </th>
+
+                      <th className="pb-3 font-semibold">
+                        {t("table.class")}
+                      </th>
+
+                      <th className="pb-3 font-semibold">
+                        {t("table.educationProgram")}
+                      </th>
+
+                      <th className="pb-3 font-semibold">
+                        {t("table.monthlyFee")}
+                      </th>
+
+                      <th className="pb-3 font-semibold">
+                        {t("table.currentMonthFeeStatus")}
+                      </th>
+
+                      <th className="pb-3 font-semibold">
+                        {t("table.registrationStatus")}
+                      </th>
+
+                      <th className="pb-3 font-semibold">
+                        {common("action")}
+                      </th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {filteredStudents.map((student) => (
                       <tr
-                        key={
-                          student.id
-                        }
+                        key={student.id}
                         className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                       >
                         <td className="py-4 font-semibold">
@@ -1356,105 +1485,63 @@ export default async function StudentsPage({
                             href={`/ogrenciler/${student.id}`}
                             className="text-slate-900 transition hover:text-blue-600 hover:underline"
                           >
-                            {
-                              student.first_name
-                            }{" "}
-                            {
-                              student.last_name
-                            }
+                            {student.first_name} {student.last_name}
                           </Link>
                         </td>
 
                         <td className="py-4 text-slate-600">
-                          {
-                            student.guardianName
-                          }
+                          {student.guardianName}
                         </td>
 
                         <td className="py-4">
                           <StatusPill
-                            tone={
-                              student.classId
-                                ? "violet"
-                                : "warning"
-                            }
+                            tone={student.classId ? "violet" : "warning"}
                           >
-                            {
-                              student.className
-                            }
+                            {student.className}
                           </StatusPill>
                         </td>
 
                         <td className="py-4 text-slate-600">
-                          {
-                            student.programName
-                          }
+                          {student.programName}
                         </td>
 
                         <td className="py-4 font-bold">
-                          {formatEuro(
-                            student.monthlyFee,
-                            numberLocale
-                          )}
+                          {formatEuro(student.monthlyFee, numberLocale)}
                         </td>
 
                         <td className="py-4">
-                          <StatusPill
-                            tone={feeStatusTone(
-                              student.feeStatus
-                            )}
-                          >
-                            {
-                              feeStatusLabels[
-                                student
-                                  .feeStatus
-                              ]
-                            }
+                          <StatusPill tone={feeStatusTone(student.feeStatus)}>
+                            {feeStatusLabels[student.feeStatus]}
                           </StatusPill>
 
                           <p className="mt-2 text-xs text-slate-500">
-                            {t(
-                              "table.paidAmount",
-                              {
-                                amount:
-                                  formatEuro(
-                                    student.paidAmount,
-                                    numberLocale
-                                  ),
-                              }
-                            )}
+                            {t("table.paidAmount", {
+                              amount: formatEuro(
+                                student.paidAmount,
+                                numberLocale
+                              ),
+                            })}
                           </p>
 
-                          {student.outstandingAmount >
-                            0 && (
+                          {student.outstandingAmount > 0 && (
                             <p className="mt-1 text-xs font-semibold text-red-600">
-                              {t(
-                                "table.outstandingAmount",
-                                {
-                                  amount:
-                                    formatEuro(
-                                      student.outstandingAmount,
-                                      numberLocale
-                                    ),
-                                }
-                              )}
+                              {t("table.outstandingAmount", {
+                                amount: formatEuro(
+                                  student.outstandingAmount,
+                                  numberLocale
+                                ),
+                              })}
                             </p>
                           )}
                         </td>
 
                         <td className="py-4">
                           <StatusPill
-                            tone={studentStatusTone(
-                              student.is_active
-                            )}
+                            tone={studentStatusTone(student.is_active)}
                           >
                             {student.is_active
-                              ? status(
-                                  "active"
-                                )
-                              : status(
-                                  "inactive"
-                                )}
+                              ? status("active")
+                              : status("inactive")}
                           </StatusPill>
                         </td>
 
@@ -1463,61 +1550,42 @@ export default async function StudentsPage({
                             href={`/ogrenciler/${student.id}`}
                             className="font-semibold text-blue-600 hover:underline"
                           >
-                            {actions(
-                              "details"
-                            )}
+                            {actions("details")}
                           </Link>
                         </td>
                       </tr>
-                    )
-                  )
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : (
+            <EmptyState
+              title={t("empty.title")}
+              description={
+                hasActiveFilter
+                  ? t("empty.filteredDescription")
+                  : t("empty.defaultDescription")
+              }
+              action={
+                hasActiveFilter ? (
+                  <Link
+                    href="/ogrenciler"
+                    className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                  >
+                    {actions("clearFilters")}
+                  </Link>
                 ) : (
-                  <tr>
-                    <td
-                      colSpan={8}
-                      className="py-8"
-                    >
-                      <EmptyState
-                        title={t(
-                          "empty.title"
-                        )}
-                        description={
-                          hasActiveFilter
-                            ? t(
-                                "empty.filteredDescription"
-                              )
-                            : t(
-                                "empty.defaultDescription"
-                              )
-                        }
-                        action={
-                          hasActiveFilter ? (
-                            <Link
-                              href="/ogrenciler"
-                              className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
-                            >
-                              {actions(
-                                "clearFilters"
-                              )}
-                            </Link>
-                          ) : (
-                            <Link
-                              href="/ogrenciler/yeni"
-                              className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
-                            >
-                              {actions(
-                                "addNewStudent"
-                              )}
-                            </Link>
-                          )
-                        }
-                      />
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                  <Link
+                    href="/ogrenciler/yeni"
+                    className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                  >
+                    {actions("addNewStudent")}
+                  </Link>
+                )
+              }
+            />
+          )}
         </SectionCard>
       </div>
     </main>
