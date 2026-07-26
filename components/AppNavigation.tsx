@@ -201,8 +201,7 @@ export default function AppNavigation({
   }
 
   const directNavigationItems: NavigationItem[] =
-    user.role === "admin" ||
-    user.role === "finance"
+    user.role !== "pending"
       ? [
           {
             href: "/dashboard",
@@ -557,7 +556,7 @@ export default function AppNavigation({
               "items.students.label"
             ),
             description: t(
-              "items.students.financeDescription"
+              "items.students.description"
             ),
           },
           {
