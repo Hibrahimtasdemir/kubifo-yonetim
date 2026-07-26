@@ -282,10 +282,12 @@ function getAddress(
 export default async function MemberDetailPage({
   params,
 }: MemberDetailPageProps) {
-  await requireAnyRole(
+  const currentUser = await requireAnyRole(
     "admin",
     "finance"
   );
+
+  const isAdmin = currentUser.role === "admin";
 
   const { id } = await params;
 
@@ -431,7 +433,7 @@ export default async function MemberDetailPage({
     getAddress(member);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl">
         <PageHeader
           eyebrow="ÜYE DETAYI"
@@ -487,12 +489,6 @@ export default async function MemberDetailPage({
                 </Link>
               )}
 
-              <Link
-                href={`/uyeler/${member.id}/sil`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
-              >
-                Sil / Kontrol Et
-              </Link>
             </>
           }
         />
@@ -990,7 +986,7 @@ export default async function MemberDetailPage({
                     <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
                       <Link
                         href={`/odemeler/${payment.id}`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
                       >
                         Makbuzu Aç
                       </Link>
@@ -1017,6 +1013,29 @@ export default async function MemberDetailPage({
             />
           )}
         </SectionCard>
+
+        {isAdmin && (
+          <SectionCard
+            className="mt-8 border-red-200 bg-red-50/40"
+            eyebrow="KRİTİK İŞLEMLER"
+            title="Üye kaydı üzerinde dikkat gerektiren işlemler"
+            description="Kalıcı silme öncesinde bağlı ödeme ve üyelik geçmişi kontrol edilir."
+            actions={
+              <Link
+                href={`/uyeler/${member.id}/sil`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-white px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+              >
+                Silme Kontrolüne Git
+              </Link>
+            }
+          >
+            <p className="text-sm leading-6 text-red-800">
+              Bu alan yalnızca yönetici hesabında görünür. Üye kaydı silinmeden
+              önce ödeme geçmişi ve kişisel veri etkileri ayrı onay ekranında
+              gösterilir.
+            </p>
+          </SectionCard>
+        )}
       </div>
     </main>
   );

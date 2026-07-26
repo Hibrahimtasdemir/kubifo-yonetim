@@ -122,10 +122,12 @@ function getCurrentYearInBerlin() {
 export default async function DonorDetailPage({
   params,
 }: DonorDetailPageProps) {
-  await requireAnyRole(
+  const currentUser = await requireAnyRole(
     "admin",
     "finance"
   );
+
+  const isAdmin = currentUser.role === "admin";
 
   const { id } = await params;
 
@@ -236,7 +238,7 @@ export default async function DonorDetailPage({
     postedPayments[0] ?? null;
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl">
         <PageHeader
           eyebrow="BAĞIŞÇI DETAYI"
@@ -290,12 +292,6 @@ export default async function DonorDetailPage({
                 </Link>
               )}
 
-              <Link
-                href={`/bagiscilar/${donor.id}/sil`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
-              >
-                Sil / Kontrol Et
-              </Link>
             </>
           }
         />
@@ -552,7 +548,7 @@ export default async function DonorDetailPage({
 
                     <Link
                       href={`/odemeler/${lastPayment.id}`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
                     >
                       Makbuzu Aç
                     </Link>
@@ -725,7 +721,7 @@ export default async function DonorDetailPage({
                     <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
                       <Link
                         href={`/odemeler/${payment.id}`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
                       >
                         Makbuzu Aç
                       </Link>
@@ -751,6 +747,29 @@ export default async function DonorDetailPage({
             />
           )}
         </SectionCard>
+
+        {isAdmin && (
+          <SectionCard
+            className="mt-8 border-red-200 bg-red-50/40"
+            eyebrow="KRİTİK İŞLEMLER"
+            title="Bağışçı kaydı üzerinde dikkat gerektiren işlemler"
+            description="Kalıcı silme öncesinde bağlı bağış ve makbuz geçmişi kontrol edilir."
+            actions={
+              <Link
+                href={`/bagiscilar/${donor.id}/sil`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-white px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+              >
+                Silme Kontrolüne Git
+              </Link>
+            }
+          >
+            <p className="text-sm leading-6 text-red-800">
+              Bu alan yalnızca yönetici hesabında görünür. Bağışçı kaydı
+              silinmeden önce geçmiş bağışlar, makbuzlar ve kişisel veri etkileri
+              ayrı onay ekranında gösterilir.
+            </p>
+          </SectionCard>
+        )}
       </div>
     </main>
   );

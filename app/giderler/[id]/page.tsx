@@ -2,6 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import StatusPill from "@/components/ui/StatusPill";
 
 type Expense = {
   id: string;
@@ -168,155 +172,183 @@ export default async function ExpenseDetailPage({
   const isCancelled = expense.status === "cancelled";
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-5xl">
-        <header className="mb-8 rounded-3xl bg-white p-6 shadow-sm">
-          <Link
-            href={returnUrl}
-            className="text-sm font-semibold text-blue-600 hover:underline"
-          >
-            ← Gider listesine dön
-          </Link>
-
-          <div className="mt-5 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-            <div>
-              <p className="text-sm font-bold tracking-widest text-red-700">
-                GİDER DETAYI
-              </p>
-
-              <h1 className="mt-2 text-3xl font-bold">
+    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+      <div className="mx-auto max-w-6xl">
+        <PageHeader
+          eyebrow="GİDER DETAYI"
+          title={
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <span className="min-w-0 break-words">
                 {expense.expense_categories?.name ?? "Kategori belirtilmemiş"}
-              </h1>
-
-              <p className="mt-2 text-slate-500">
-                {expense.payee_name} için kaydedilen gider hareketi.
-              </p>
-            </div>
-
-            {isCancelled ? (
-              <span className="w-fit rounded-full bg-slate-100 px-4 py-2 text-sm font-bold text-slate-700">
-                İptal edildi
               </span>
-            ) : (
-              <span className="w-fit rounded-full bg-emerald-100 px-4 py-2 text-sm font-bold text-emerald-800">
-                Geçerli gider kaydı
-              </span>
-            )}
-          </div>
-        </header>
 
-        <section className="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
-          <article className="rounded-3xl bg-white p-6 shadow-sm">
-            <div className="border-b border-slate-200 pb-6">
-              <p className="text-sm font-bold tracking-widest text-[#264253]">
-                GİDER BİLGİLERİ
-              </p>
-
-              <h2 className="mt-2 text-2xl font-bold">
-                Kayıt detayları
-              </h2>
+              <StatusPill
+                tone={isCancelled ? "danger" : "success"}
+              >
+                {isCancelled ? "İptal edildi" : "Geçerli"}
+              </StatusPill>
             </div>
+          }
+          description={`${expense.payee_name} için kaydedilen gider hareketi.`}
+          actions={
+            <>
+              <Link
+                href={returnUrl}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              >
+                Giderlere Dön
+              </Link>
 
-            <dl className="mt-6 grid gap-5 sm:grid-cols-2">
-              <div className="rounded-2xl bg-slate-50 p-4">
-                <dt className="text-xs font-bold tracking-widest text-slate-500">
-                  TUTAR
-                </dt>
-                <dd className="mt-2 text-2xl font-black text-red-700">
-                  {formatEuro(expense.amount)}
-                </dd>
-              </div>
+              {!isCancelled && (
+                <Link
+                  href={`/giderler/${expense.id}/duzenle${
+                    isValidMonth(month) ? `?month=${month}` : ""
+                  }`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                >
+                  Gideri Düzenle
+                </Link>
+              )}
 
-              <div className="rounded-2xl bg-slate-50 p-4">
-                <dt className="text-xs font-bold tracking-widest text-slate-500">
-                  GİDER TARİHİ
-                </dt>
-                <dd className="mt-2 font-bold text-slate-900">
-                  {formatDate(expense.expense_date)}
-                </dd>
-              </div>
+              {!isCancelled && (
+                <Link
+                  href={`/giderler/${expense.id}/iptal${
+                    isValidMonth(month) ? `?month=${month}` : ""
+                  }`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+                >
+                  Gideri İptal Et
+                </Link>
+              )}
+            </>
+          }
+        />
 
-              <div>
-                <dt className="text-xs font-bold tracking-widest text-slate-500">
+        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="TUTAR"
+            value={formatEuro(expense.amount)}
+            description={
+              isCancelled
+                ? "İptal edildiği için finans toplamlarına dahil değil"
+                : "Geçerli gider tutarı"
+            }
+            tone={isCancelled ? "slate" : "red"}
+          />
+
+          <StatCard
+            title="GİDER TARİHİ"
+            value={formatDate(expense.expense_date)}
+            description="Giderin gerçekleştiği tarih"
+            tone="blue"
+          />
+
+          <StatCard
+            title="ÖDEME YÖNTEMİ"
+            value={paymentMethodLabel(expense.payment_method)}
+            description="Kasa veya banka hareketinin kaynağı"
+            tone={expense.payment_method === "cash" ? "amber" : "brand"}
+          />
+
+          <StatCard
+            title="KAYIT DURUMU"
+            value={isCancelled ? "İptal edildi" : "Geçerli"}
+            description={
+              isCancelled
+                ? "Kayıt geçmişi korunur, toplamlar dışında tutulur"
+                : "Finans hesaplamalarına dahil edilir"
+            }
+            tone={isCancelled ? "red" : "emerald"}
+          />
+        </section>
+
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
+          <SectionCard
+            eyebrow="GİDER BİLGİLERİ"
+            title="Kayıt detayları"
+            description="Giderin kategori, alıcı, belge ve açıklama bilgileri."
+          >
+            <dl className="grid gap-4 sm:grid-cols-2">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                   KATEGORİ
                 </dt>
-                <dd className="mt-2 font-bold text-slate-900">
+                <dd className="mt-2 break-words font-bold text-slate-900">
                   {expense.expense_categories?.name ?? "Kategori yok"}
                 </dd>
               </div>
 
-              <div>
-                <dt className="text-xs font-bold tracking-widest text-slate-500">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                   ÖDEME YÖNTEMİ
                 </dt>
-                <dd className="mt-2 font-semibold text-slate-800">
+                <dd className="mt-2 font-bold text-slate-900">
                   {paymentMethodLabel(expense.payment_method)}
                 </dd>
               </div>
 
-              <div>
-                <dt className="text-xs font-bold tracking-widest text-slate-500">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                   ÖDEME YAPILAN KİŞİ / KURUM
                 </dt>
-                <dd className="mt-2 font-semibold text-slate-800">
+                <dd className="mt-2 break-words font-bold text-slate-900">
                   {expense.payee_name}
                 </dd>
               </div>
 
-              <div>
-                <dt className="text-xs font-bold tracking-widest text-slate-500">
+              <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                   FATURA / MAKBUZ NUMARASI
                 </dt>
-                <dd className="mt-2 font-semibold text-slate-800">
+                <dd className="mt-2 break-all font-mono font-bold text-slate-900">
                   {expense.reference_number ?? "Belirtilmemiş"}
                 </dd>
               </div>
             </dl>
 
-            <div className="mt-6 rounded-2xl border border-slate-200 p-5">
-              <p className="text-xs font-bold tracking-widest text-slate-500">
+            <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5">
+              <p className="text-xs font-black tracking-[0.12em] text-slate-500">
                 AÇIKLAMA / NOT
               </p>
 
-              <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-700">
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
                 {expense.note ?? "Bu gider için ek açıklama girilmemiş."}
               </p>
             </div>
 
             {expense.expense_categories?.description && (
-              <div className="mt-5 rounded-2xl bg-violet-50 p-5">
-                <p className="text-xs font-bold tracking-widest text-violet-700">
+              <div className="mt-5 rounded-2xl border border-violet-200 bg-violet-50 p-5">
+                <p className="text-xs font-black tracking-[0.12em] text-violet-700">
                   KATEGORİ AÇIKLAMASI
                 </p>
 
-                <p className="mt-2 text-sm leading-6 text-violet-900">
+                <p className="mt-2 break-words text-sm leading-6 text-violet-900">
                   {expense.expense_categories.description}
                 </p>
               </div>
             )}
-          </article>
+          </SectionCard>
 
-          <aside className="space-y-6">
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
-              <p className="text-sm font-bold tracking-widest text-[#264253]">
-                KAYIT BİLGİSİ
-              </p>
-
-              <dl className="mt-5 space-y-5">
-                <div>
-                  <dt className="text-xs font-bold tracking-widest text-slate-500">
+          <div className="grid min-w-0 content-start gap-6">
+            <SectionCard
+              eyebrow="KAYIT BİLGİSİ"
+              title="İşlem geçmişi"
+            >
+              <dl className="grid gap-4">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     KAYIT TARİHİ
                   </dt>
-                  <dd className="mt-2 text-sm font-semibold text-slate-800">
+                  <dd className="mt-2 break-words text-sm font-bold text-slate-800">
                     {formatDateTime(expense.created_at)}
                   </dd>
                 </div>
 
-                <div>
-                  <dt className="text-xs font-bold tracking-widest text-slate-500">
+                <div className="rounded-2xl bg-slate-50 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     KAYDI OLUŞTURAN
                   </dt>
-                  <dd className="mt-2 text-sm font-semibold text-slate-800">
+                  <dd className="mt-2 break-words text-sm font-bold text-slate-800">
                     {getUserName(
                       expense.created_by_user_id,
                       userNameById
@@ -324,29 +356,29 @@ export default async function ExpenseDetailPage({
                   </dd>
                 </div>
               </dl>
-            </section>
+            </SectionCard>
 
             {isCancelled && (
-              <section className="rounded-3xl border border-amber-200 bg-amber-50 p-6">
-                <p className="text-sm font-bold tracking-widest text-amber-700">
-                  İPTAL BİLGİSİ
-                </p>
-
-                <dl className="mt-5 space-y-5">
-                  <div>
-                    <dt className="text-xs font-bold tracking-widest text-amber-700">
+              <SectionCard
+                eyebrow="İPTAL BİLGİSİ"
+                title="İptal edilen gider"
+                className="border-amber-200 bg-amber-50"
+              >
+                <dl className="grid gap-4">
+                  <div className="rounded-2xl bg-white/70 p-4">
+                    <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
                       İPTAL TARİHİ
                     </dt>
-                    <dd className="mt-2 text-sm font-semibold text-amber-900">
+                    <dd className="mt-2 text-sm font-bold text-amber-950">
                       {formatDateTime(expense.cancelled_at)}
                     </dd>
                   </div>
 
-                  <div>
-                    <dt className="text-xs font-bold tracking-widest text-amber-700">
+                  <div className="rounded-2xl bg-white/70 p-4">
+                    <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
                       İPTAL EDEN
                     </dt>
-                    <dd className="mt-2 text-sm font-semibold text-amber-900">
+                    <dd className="mt-2 break-words text-sm font-bold text-amber-950">
                       {getUserName(
                         expense.cancelled_by_user_id,
                         userNameById
@@ -354,47 +386,20 @@ export default async function ExpenseDetailPage({
                     </dd>
                   </div>
 
-                  <div>
-                    <dt className="text-xs font-bold tracking-widest text-amber-700">
+                  <div className="rounded-2xl bg-white/70 p-4">
+                    <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
                       İPTAL NEDENİ
                     </dt>
-                    <dd className="mt-2 whitespace-pre-wrap text-sm leading-6 text-amber-900">
+                    <dd className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-amber-950">
                       {expense.cancellation_reason ??
                         "İptal nedeni belirtilmemiş."}
                     </dd>
                   </div>
                 </dl>
-              </section>
+              </SectionCard>
             )}
-
-            <section className="rounded-3xl bg-white p-6 shadow-sm">
-              <p className="text-sm font-bold tracking-widest text-violet-600">
-                BELGE ARŞİVİ
-              </p>
-
-              <h2 className="mt-2 text-xl font-bold">
-                Fatura / Makbuz
-              </h2>
-
-              <p className="mt-3 text-sm leading-6 text-slate-500">
-                Bu gider için henüz yüklenmiş bir belge bulunmuyor. Bir sonraki
-                adımda fatura veya makbuz PDF/fotoğraf yükleme özelliğini
-                buraya ekleyeceğiz.
-              </p>
-            </section>
-
-            {!isCancelled && (
-              <Link
-                href={`/giderler/${expense.id}/iptal${
-                  isValidMonth(month) ? `?month=${month}` : ""
-                }`}
-                className="block rounded-xl bg-red-600 px-5 py-3 text-center font-bold text-white transition hover:bg-red-700"
-              >
-                Gideri İptal Et
-              </Link>
-            )}
-          </aside>
-        </section>
+          </div>
+        </div>
       </div>
     </main>
   );
