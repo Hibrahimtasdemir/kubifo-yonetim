@@ -1110,7 +1110,7 @@ export default async function PaymentsPage({
         >
           <form
             action="/odemeler"
-            className="grid min-w-0 gap-3 xl:grid-cols-[minmax(260px,1.5fr)_minmax(145px,0.8fr)_minmax(165px,0.9fr)_minmax(170px,1fr)_minmax(145px,0.8fr)]"
+            className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(260px,1.5fr)_minmax(145px,0.8fr)_minmax(165px,0.9fr)_minmax(170px,1fr)_minmax(145px,0.8fr)]"
           >
             <div className="min-w-0 md:col-span-2 xl:col-span-1">
               <label
@@ -1249,7 +1249,7 @@ export default async function PaymentsPage({
               </select>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:col-span-5 xl:justify-end">
+            <div className="flex min-w-0 flex-col gap-2 sm:col-span-2 sm:flex-row lg:col-span-3 xl:col-span-5 xl:justify-end">
               {hasActiveFilter && (
                 <Link
                   href="/odemeler"

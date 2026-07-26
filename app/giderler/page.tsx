@@ -737,7 +737,7 @@ export default async function ExpensesPage({
         >
           <form
             method="get"
-            className="grid min-w-0 gap-3 xl:grid-cols-[minmax(250px,1.4fr)_165px_180px_minmax(190px,0.9fr)_180px]"
+            className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-[minmax(250px,1.4fr)_165px_180px_minmax(190px,0.9fr)_180px]"
           >
             <div className="min-w-0">
               <label
@@ -883,7 +883,7 @@ export default async function ExpensesPage({
               </select>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:col-span-5 xl:justify-end">
+            <div className="flex min-w-0 flex-col gap-2 sm:col-span-2 sm:flex-row lg:col-span-3 xl:col-span-5 xl:justify-end">
               {hasActiveFilter && (
                 <Link
                   href={`/giderler?month=${selectedMonth}`}

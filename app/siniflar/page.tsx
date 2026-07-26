@@ -473,7 +473,7 @@ export default async function ClassesPage({
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow="SINIF YÖNETİMİ"
@@ -485,7 +485,7 @@ export default async function ClassesPage({
           }
           actions={
             !isTeacher ? (
-              <div className="flex flex-wrap justify-end gap-2">
+              <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
                 {isAdmin && (
                   <Link
                     href="/siniflar/yeni"
@@ -613,7 +613,7 @@ export default async function ClassesPage({
                     key={classRoom.id}
                     className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none"
                   >
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                       <div>
                         <p className="text-xs font-bold tracking-widest text-violet-600">
                           {classRoom.academic_year}
@@ -626,7 +626,7 @@ export default async function ClassesPage({
 
                       <StatusPill
                         tone="info"
-                        className="shrink-0 text-sm"
+                        className="self-start text-sm sm:shrink-0"
                       >
                         {summary.studentCount} öğrenci
                       </StatusPill>
