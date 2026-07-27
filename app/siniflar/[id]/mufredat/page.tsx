@@ -1,0 +1,790 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { requireClassCurriculumAccess } from "@/lib/auth";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import PageHeader from "@/components/ui/PageHeader";
+import SectionCard from "@/components/ui/SectionCard";
+import EmptyState from "@/components/ui/EmptyState";
+import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
+import ClassCurriculumAccordion from "@/components/curriculum/ClassCurriculumAccordion";
+import { assignCurriculumToClass } from "./actions";
+
+type ProgramStatus = "draft" | "published" | "archived";
+
+type Relation<T> = T | T[] | null;
+
+type ClassRoom = {
+  id: string;
+  name: string;
+  academic_year: string;
+  meeting_day: string;
+  start_time: string;
+  end_time: string;
+  education_level_id: string | null;
+};
+
+type EducationLevel = {
+  id: string;
+  name_tr: string;
+  name_de: string;
+  age_label_tr: string | null;
+  age_label_de: string | null;
+};
+
+type AcademicYear = {
+  id: string;
+  label: string;
+};
+
+type CurriculumProgram = {
+  id: string;
+  title: string;
+  status: ProgramStatus;
+  total_weeks: number;
+  age_group_label: string | null;
+  education_level_id: string;
+  academic_year_id: string;
+  atlasia_reference_academic_year: string | null;
+  atlasia_uses_previous_year: boolean;
+  education_levels: Relation<EducationLevel>;
+  academic_years: Relation<AcademicYear>;
+};
+
+type CurriculumAssignment = {
+  id: string;
+  class_id: string;
+  curriculum_program_id: string;
+  assigned_at: string;
+  is_active: boolean;
+};
+
+type CurriculumWeek = {
+  id: string;
+  week_number: number;
+  main_theme: string;
+  itikat_content: string;
+  siyer_content: string;
+  ahlak_content: string;
+  ibadet_content: string;
+  weekly_hadith: string | null;
+  atlasia_content: string;
+};
+
+type WeekProgress = {
+  id: string;
+  curriculum_week_id: string;
+  is_completed: boolean;
+  completed_at: string | null;
+  completed_by_user_id: string | null;
+  teacher_note: string | null;
+};
+
+type UserProfile = {
+  id: string;
+  full_name: string;
+};
+
+type ClassCurriculumPageProps = {
+  params: Promise<{
+    id: string;
+  }>;
+  searchParams: Promise<{
+    success?: string;
+    error?: string;
+    week?: string;
+  }>;
+};
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function firstRelation<T>(value: Relation<T>) {
+  if (Array.isArray(value)) {
+    return value[0] ?? null;
+  }
+
+  return value;
+}
+
+function formatDateTime(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Europe/Berlin",
+  }).format(new Date(value));
+}
+
+function parseRequestedWeek(value: string | undefined) {
+  if (!value || !/^\d{1,2}$/.test(value)) {
+    return null;
+  }
+
+  const weekNumber = Number(value);
+
+  return weekNumber >= 1 && weekNumber <= 40 ? weekNumber : null;
+}
+
+export default async function ClassCurriculumPage({
+  params,
+  searchParams,
+}: ClassCurriculumPageProps) {
+  const [{ id }, searchParamsValue, locale, t] = await Promise.all([
+    params,
+    searchParams,
+    getLocale(),
+    getTranslations("ClassCurriculum"),
+  ]);
+
+  if (!UUID_PATTERN.test(id)) {
+    notFound();
+  }
+
+  const currentUser = await requireClassCurriculumAccess(id);
+  const isAdmin = currentUser.role === "admin";
+
+  const classResponse = await supabaseAdmin
+    .from("classes")
+    .select(
+      "id, name, academic_year, meeting_day, start_time, end_time, education_level_id",
+    )
+    .eq("id", id)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (classResponse.error || !classResponse.data) {
+    notFound();
+  }
+
+  const classRoom = classResponse.data as ClassRoom;
+
+  const assignmentResponse = await supabaseAdmin
+    .from("class_curriculum_assignments")
+    .select(
+      "id, class_id, curriculum_program_id, assigned_at, is_active",
+    )
+    .eq("class_id", classRoom.id)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (assignmentResponse.error) {
+    console.error("[Sınıf müfredat ataması alınamadı]", {
+      message: assignmentResponse.error.message,
+      code: assignmentResponse.error.code,
+    });
+  }
+
+  const assignment = assignmentResponse.data as CurriculumAssignment | null;
+
+  let availablePrograms: CurriculumProgram[] = [];
+  let availableProgramsError: unknown = null;
+
+  if (isAdmin && !assignment) {
+    let programsQuery = supabaseAdmin
+      .from("curriculum_programs")
+      .select(
+        `
+          id,
+          title,
+          status,
+          total_weeks,
+          age_group_label,
+          education_level_id,
+          academic_year_id,
+          atlasia_reference_academic_year,
+          atlasia_uses_previous_year,
+          education_levels (
+            id,
+            name_tr,
+            name_de,
+            age_label_tr,
+            age_label_de
+          ),
+          academic_years (
+            id,
+            label
+          )
+        `,
+      )
+      .neq("status", "archived")
+      .order("created_at", { ascending: false });
+
+    if (classRoom.education_level_id) {
+      programsQuery = programsQuery.eq(
+        "education_level_id",
+        classRoom.education_level_id,
+      );
+    }
+
+    const programsResponse = await programsQuery;
+
+    availablePrograms = (programsResponse.data ?? []) as unknown as CurriculumProgram[];
+    availableProgramsError = programsResponse.error;
+
+    if (programsResponse.error) {
+      console.error("[Atanabilir müfredatlar alınamadı]", {
+        message: programsResponse.error.message,
+        code: programsResponse.error.code,
+      });
+    }
+  }
+
+  const successMessages: Record<
+    string,
+    { title: string; description: string }
+  > = {
+    assigned: {
+      title: t("toast.assigned.title"),
+      description: t("toast.assigned.description"),
+    },
+    "already-assigned": {
+      title: t("toast.alreadyAssigned.title"),
+      description: t("toast.alreadyAssigned.description"),
+    },
+    "week-completed": {
+      title: t("toast.weekCompleted.title"),
+      description: t("toast.weekCompleted.description"),
+    },
+    "week-reopened": {
+      title: t("toast.weekReopened.title"),
+      description: t("toast.weekReopened.description"),
+    },
+    "note-saved": {
+      title: t("toast.noteSaved.title"),
+      description: t("toast.noteSaved.description"),
+    },
+  };
+
+  const errorMessages: Record<string, string> = {
+    "class-not-found": t("errors.classNotFound"),
+    "program-not-found": t("errors.programNotFound"),
+    "assignment-check-failed": t("errors.assignmentCheckFailed"),
+    "education-level-mismatch": t("errors.educationLevelMismatch"),
+    "class-level-update-failed": t("errors.classLevelUpdateFailed"),
+    "assignment-already-exists": t("errors.assignmentAlreadyExists"),
+    "assignment-failed": t("errors.assignmentFailed"),
+    "assignment-not-found": t("errors.assignmentNotFound"),
+    "week-not-found": t("errors.weekNotFound"),
+    "progress-check-failed": t("errors.progressCheckFailed"),
+    "progress-save-failed": t("errors.progressSaveFailed"),
+    "note-too-long": t("errors.noteTooLong"),
+  };
+
+  const successMessage = searchParamsValue.success
+    ? successMessages[searchParamsValue.success]
+    : null;
+  const errorMessage = searchParamsValue.error
+    ? errorMessages[searchParamsValue.error] ?? t("errors.generic")
+    : null;
+
+  if (!assignment) {
+    const databaseError = Boolean(
+      assignmentResponse.error || availableProgramsError,
+    );
+
+    return (
+      <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+        <div className="mx-auto max-w-[1200px]">
+          <PageHeader
+            eyebrow={t("header.eyebrow")}
+            title={classRoom.name}
+            description={t("header.description", {
+              academicYear: classRoom.academic_year,
+            })}
+            actions={
+              <Link
+                href={`/siniflar/${classRoom.id}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              >
+                {t("actions.backToClass")}
+              </Link>
+            }
+          />
+
+          {successMessage && (
+            <ToastNotification
+              type="success"
+              title={successMessage.title}
+              description={successMessage.description}
+            />
+          )}
+
+          {errorMessage && (
+            <div
+              role="alert"
+              className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            >
+              <p className="font-black">{t("errors.title")}</p>
+              <p className="mt-1 text-sm leading-6">{errorMessage}</p>
+            </div>
+          )}
+
+          {databaseError && (
+            <div
+              role="alert"
+              className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            >
+              <p className="font-black">{t("databaseError.title")}</p>
+              <p className="mt-1 text-sm leading-6">
+                {t("databaseError.description")}
+              </p>
+            </div>
+          )}
+
+          <SectionCard
+            eyebrow={t("assignment.eyebrow")}
+            title={t("assignment.title")}
+            description={
+              isAdmin
+                ? t("assignment.adminDescription")
+                : t("assignment.teacherDescription")
+            }
+          >
+            {isAdmin ? (
+              availablePrograms.length > 0 ? (
+                <form action={assignCurriculumToClass}>
+                  <input type="hidden" name="classId" value={classRoom.id} />
+
+                  <label
+                    htmlFor="curriculumProgramId"
+                    className="block text-sm font-black text-slate-700"
+                  >
+                    {t("assignment.programLabel")}
+                  </label>
+
+                  <select
+                    id="curriculumProgramId"
+                    name="curriculumProgramId"
+                    required
+                    defaultValue=""
+                    className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
+                  >
+                    <option value="" disabled>
+                      {t("assignment.programPlaceholder")}
+                    </option>
+
+                    {availablePrograms.map((program) => {
+                      const academicYear = firstRelation(program.academic_years);
+                      const educationLevel = firstRelation(
+                        program.education_levels,
+                      );
+                      const levelName =
+                        locale === "de"
+                          ? educationLevel?.name_de
+                          : educationLevel?.name_tr;
+
+                      return (
+                        <option key={program.id} value={program.id}>
+                          {program.title} · {levelName ?? t("common.unspecified")} ·{" "}
+                          {academicYear?.label ?? t("common.unspecified")}
+                        </option>
+                      );
+                    })}
+                  </select>
+
+                  <p className="mt-3 text-sm leading-6 text-slate-500">
+                    {classRoom.education_level_id
+                      ? t("assignment.levelMatchHelp")
+                      : t("assignment.levelAutoSetHelp")}
+                  </p>
+
+                  <div className="mt-6 flex justify-end">
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white transition hover:bg-violet-700 sm:w-auto"
+                    >
+                      {t("assignment.submit")}
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <EmptyState
+                  title={t("assignment.emptyTitle")}
+                  description={t("assignment.emptyDescription")}
+                  action={
+                    <Link
+                      href="/mufredat"
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 font-black text-violet-700 transition hover:bg-violet-100"
+                    >
+                      {t("assignment.openCurricula")}
+                    </Link>
+                  }
+                />
+              )
+            ) : (
+              <EmptyState
+                title={t("assignment.teacherEmptyTitle")}
+                description={t("assignment.teacherEmptyDescription")}
+                action={
+                  <Link
+                    href={`/siniflar/${classRoom.id}`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-black text-slate-700 transition hover:bg-slate-50"
+                  >
+                    {t("actions.backToClass")}
+                  </Link>
+                }
+              />
+            )}
+          </SectionCard>
+        </div>
+      </main>
+    );
+  }
+
+  const [programResponse, weeksResponse, progressResponse] = await Promise.all([
+    supabaseAdmin
+      .from("curriculum_programs")
+      .select(
+        `
+          id,
+          title,
+          status,
+          total_weeks,
+          age_group_label,
+          education_level_id,
+          academic_year_id,
+          atlasia_reference_academic_year,
+          atlasia_uses_previous_year,
+          education_levels (
+            id,
+            name_tr,
+            name_de,
+            age_label_tr,
+            age_label_de
+          ),
+          academic_years (
+            id,
+            label
+          )
+        `,
+      )
+      .eq("id", assignment.curriculum_program_id)
+      .maybeSingle(),
+    supabaseAdmin
+      .from("curriculum_weeks")
+      .select(
+        `
+          id,
+          week_number,
+          main_theme,
+          itikat_content,
+          siyer_content,
+          ahlak_content,
+          ibadet_content,
+          weekly_hadith,
+          atlasia_content
+        `,
+      )
+      .eq("curriculum_program_id", assignment.curriculum_program_id)
+      .order("week_number"),
+    supabaseAdmin
+      .from("class_curriculum_week_progress")
+      .select(
+        "id, curriculum_week_id, is_completed, completed_at, completed_by_user_id, teacher_note",
+      )
+      .eq("class_curriculum_assignment_id", assignment.id),
+  ]);
+
+  if (programResponse.error || !programResponse.data) {
+    console.error("[Sınıfa atanmış müfredat programı alınamadı]", {
+      message: programResponse.error?.message,
+      code: programResponse.error?.code,
+    });
+
+    notFound();
+  }
+
+  const program = programResponse.data as unknown as CurriculumProgram;
+  const weeks = (weeksResponse.data ?? []) as CurriculumWeek[];
+  const progressRows = (progressResponse.data ?? []) as WeekProgress[];
+
+  const databaseError =
+    assignmentResponse.error ||
+    programResponse.error ||
+    weeksResponse.error ||
+    progressResponse.error;
+
+  if (weeksResponse.error || progressResponse.error) {
+    console.error("[Sınıf müfredat ilerleme verileri alınamadı]", {
+      weeksError: weeksResponse.error,
+      progressError: progressResponse.error,
+    });
+  }
+
+  const completedByUserIds = Array.from(
+    new Set(
+      progressRows
+        .map((progress) => progress.completed_by_user_id)
+        .filter((userId): userId is string => Boolean(userId)),
+    ),
+  );
+
+  let userProfiles: UserProfile[] = [];
+
+  if (completedByUserIds.length > 0) {
+    const profilesResponse = await supabaseAdmin
+      .from("user_profiles")
+      .select("id, full_name")
+      .in("id", completedByUserIds);
+
+    if (profilesResponse.error) {
+      console.error("[Müfredat ilerleme kullanıcıları alınamadı]", {
+        message: profilesResponse.error.message,
+        code: profilesResponse.error.code,
+      });
+    }
+
+    userProfiles = (profilesResponse.data ?? []) as UserProfile[];
+  }
+
+  const progressByWeekId = new Map(
+    progressRows.map((progress) => [progress.curriculum_week_id, progress]),
+  );
+  const profileById = new Map(
+    userProfiles.map((profile) => [profile.id, profile.full_name]),
+  );
+
+  const completedCount = progressRows.filter(
+    (progress) => progress.is_completed,
+  ).length;
+  const remainingCount = Math.max(program.total_weeks - completedCount, 0);
+  const progressPercentage =
+    program.total_weeks > 0
+      ? Math.min(
+          Math.round((completedCount / program.total_weeks) * 100),
+          100,
+        )
+      : 0;
+  const nextWeek = weeks.find(
+    (week) => !progressByWeekId.get(week.id)?.is_completed,
+  );
+
+  const educationLevel = firstRelation(program.education_levels);
+  const academicYear = firstRelation(program.academic_years);
+  const educationLevelName =
+    locale === "de" ? educationLevel?.name_de : educationLevel?.name_tr;
+
+  const requestedWeekNumber = parseRequestedWeek(searchParamsValue.week);
+  const requestedWeek = requestedWeekNumber
+    ? weeks.find((week) => week.week_number === requestedWeekNumber)
+    : null;
+  const initialOpenWeekId = requestedWeek?.id ?? nextWeek?.id ?? weeks[0]?.id ?? null;
+
+  const weekItems = weeks.map((week) => {
+    const progress = progressByWeekId.get(week.id);
+    const isCompleted = progress?.is_completed ?? false;
+    const completedByName = progress?.completed_by_user_id
+      ? profileById.get(progress.completed_by_user_id)
+      : null;
+
+    return {
+      id: week.id,
+      weekNumber: week.week_number,
+      weekLabel: t("weeks.weekNumber", { number: week.week_number }),
+      mainTheme: week.main_theme,
+      itikatContent: week.itikat_content,
+      siyerContent: week.siyer_content,
+      ahlakContent: week.ahlak_content,
+      ibadetContent: week.ibadet_content,
+      weeklyHadith: week.weekly_hadith,
+      atlasiaContent: week.atlasia_content,
+      isCompleted,
+      isNextWeek: !isCompleted && nextWeek?.id === week.id,
+      completedMeta:
+        progress?.completed_at && isCompleted
+          ? t("weeks.completedMeta", {
+              date: formatDateTime(progress.completed_at, locale),
+              name: completedByName ?? t("common.unspecified"),
+            })
+          : null,
+      teacherNote: progress?.teacher_note ?? null,
+    };
+  });
+
+  return (
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
+      <div className="mx-auto max-w-[1300px]">
+        <PageHeader
+          eyebrow={t("header.eyebrow")}
+          title={classRoom.name}
+          description={t("header.assignedDescription", {
+            curriculum: program.title,
+          })}
+          actions={
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {isAdmin && (
+                <Link
+                  href={`/mufredat/${program.id}`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 transition hover:bg-violet-100"
+                >
+                  {t("actions.openMasterCurriculum")}
+                </Link>
+              )}
+
+              <Link
+                href={`/siniflar/${classRoom.id}`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              >
+                {t("actions.backToClass")}
+              </Link>
+            </div>
+          }
+        />
+
+        {successMessage && (
+          <ToastNotification
+            type="success"
+            title={successMessage.title}
+            description={successMessage.description}
+          />
+        )}
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-black">{t("errors.title")}</p>
+            <p className="mt-1 text-sm leading-6">{errorMessage}</p>
+          </div>
+        )}
+
+        {databaseError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-black">{t("databaseError.title")}</p>
+            <p className="mt-1 text-sm leading-6">
+              {t("databaseError.description")}
+            </p>
+          </div>
+        )}
+
+        <SectionCard
+          eyebrow={t("progress.eyebrow")}
+          title={t("progress.title")}
+          description={t("progress.description", {
+            completed: completedCount,
+            total: program.total_weeks,
+            remaining: remainingCount,
+          })}
+          className="mb-6"
+        >
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <p className="truncate text-base font-black text-slate-950 sm:text-lg">
+                  {program.title}
+                </p>
+                <p className="mt-1 text-xs font-semibold leading-5 text-slate-500 sm:text-sm">
+                  {educationLevelName ?? t("common.unspecified")} ·{" "}
+                  {academicYear?.label ?? classRoom.academic_year} ·{" "}
+                  {t(`programStatus.${program.status}`)}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <StatusPill
+                  tone={progressPercentage === 100 ? "success" : "info"}
+                >
+                  %{progressPercentage}
+                </StatusPill>
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
+                  {completedCount}/{program.total_weeks}
+                </span>
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800">
+                  {t("progress.remainingLabel", { count: remainingCount })}
+                </span>
+              </div>
+            </div>
+
+            <div
+              className="mt-4 h-3 overflow-hidden rounded-full bg-slate-200"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={program.total_weeks}
+              aria-valuenow={completedCount}
+              aria-label={t("progress.ariaLabel")}
+            >
+              <div
+                className="h-full rounded-full bg-emerald-500 transition-all"
+                style={{ width: `${progressPercentage}%` }}
+              />
+            </div>
+
+            <div className="mt-4 rounded-xl border border-violet-100 bg-violet-50 px-4 py-3">
+              <p className="text-xs font-black tracking-[0.1em] text-violet-700">
+                {t("summary.nextWeek.title")}
+              </p>
+              <p className="mt-1 text-sm font-black text-violet-950">
+                {nextWeek
+                  ? t("progress.nextLabel", {
+                      number: nextWeek.week_number,
+                      theme: nextWeek.main_theme,
+                    })
+                  : t("progress.finishedLabel")}
+              </p>
+            </div>
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          eyebrow={t("weeks.eyebrow")}
+          title={t("weeks.title")}
+          description={t("weeks.description", {
+            defined: weeks.length,
+            total: program.total_weeks,
+          })}
+        >
+          {weeks.length > 0 ? (
+            <ClassCurriculumAccordion
+              classId={classRoom.id}
+              assignmentId={assignment.id}
+              totalWeeks={program.total_weeks}
+              initialOpenWeekId={initialOpenWeekId}
+              weeks={weekItems}
+              labels={{
+                navigatorEyebrow: t("navigator.eyebrow"),
+                navigatorTitle: t("navigator.title"),
+                navigatorDescription: t("navigator.description"),
+                navigatorAriaLabel: t("navigator.ariaLabel"),
+                weekWord: t("navigator.weekWord"),
+                notDefined: t("weekStatus.notDefined"),
+                completed: t("weekStatus.completed"),
+                next: t("weekStatus.next"),
+                planned: t("weekStatus.planned"),
+                open: t("weeks.open"),
+                close: t("weeks.close"),
+                subjects: {
+                  itikat: t("subjects.itikat"),
+                  siyer: t("subjects.siyer"),
+                  ahlak: t("subjects.ahlak"),
+                  ibadet: t("subjects.ibadet"),
+                },
+                auxiliaryResources: t("weeks.auxiliaryResources"),
+                weeklyHadith: t("weeks.weeklyHadith"),
+                atlasia: t("weeks.atlasia"),
+                unspecified: t("common.unspecified"),
+                completionLabel: t("form.completionLabel"),
+                completedHelp: t("form.completedHelp"),
+                plannedHelp: t("form.plannedHelp"),
+                noteLabel: t("form.noteLabel"),
+                noteToggle: t("form.noteToggle"),
+                notePlaceholder: t("form.notePlaceholder"),
+                saveLabel: t("form.save"),
+                savingLabel: t("form.saving"),
+              }}
+            />
+          ) : (
+            <EmptyState
+              title={t("weeks.emptyTitle")}
+              description={t("weeks.emptyDescription")}
+            />
+          )}
+        </SectionCard>
+      </div>
+    </main>
+  );
+}

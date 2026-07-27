@@ -265,11 +265,9 @@ export default async function CurriculumDetailPage({
       tone: weeks.length === program.total_weeks ? "emerald" : "amber",
     },
     {
-      title: t("detail.summary.atlasia.title"),
-      value: program.atlasia_reference_academic_year ?? t("common.unspecified"),
-      description: program.atlasia_uses_previous_year
-        ? t("detail.summary.atlasia.previousYearDescription")
-        : t("detail.summary.atlasia.currentYearDescription"),
+      title: t("detail.summary.coreSubjects.title"),
+      value: "4",
+      description: t("detail.summary.coreSubjects.description"),
       tone: "violet",
     },
   ];
@@ -493,19 +491,28 @@ export default async function CurriculumDetailPage({
                         ))}
                       </div>
 
-                      <div className="mt-4 grid gap-4 lg:grid-cols-2">
-                        <section className="rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:p-5">
-                          <h3 className="text-sm font-black tracking-[0.1em] text-rose-800">
-                            {t("detail.weeks.weeklyHadith")}
-                          </h3>
-                          <p className="mt-3 text-sm font-semibold leading-7 text-slate-800">
-                            {week.weekly_hadith ?? t("common.unspecified")}
-                          </p>
-                        </section>
+                      <section className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:p-5">
+                        <h3 className="text-sm font-black tracking-[0.1em] text-rose-800">
+                          {t("detail.weeks.weeklyHadith")}
+                        </h3>
+                        <p className="mt-3 text-sm font-semibold leading-7 text-slate-800">
+                          {week.weekly_hadith ?? t("common.unspecified")}
+                        </p>
+                      </section>
 
-                        <section className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4 sm:p-5">
+                      <details className="mt-4 rounded-2xl border border-slate-200 bg-white">
+                        <summary className="cursor-pointer list-none px-4 py-4 text-sm font-black text-slate-700 transition hover:bg-slate-50 sm:px-5">
+                          <span className="flex items-center justify-between gap-3">
+                            <span>{t("detail.weeks.auxiliaryResources")}</span>
+                            <span aria-hidden="true" className="text-xs">
+                              ▼
+                            </span>
+                          </span>
+                        </summary>
+
+                        <div className="border-t border-slate-100 px-4 py-4 sm:px-5">
                           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                            <h3 className="text-sm font-black tracking-[0.1em] text-indigo-800">
+                            <h3 className="text-xs font-black tracking-[0.1em] text-slate-500">
                               {t("detail.weeks.atlasia")}
                             </h3>
                             {program.atlasia_uses_previous_year && (
@@ -514,11 +521,11 @@ export default async function CurriculumDetailPage({
                               </StatusPill>
                             )}
                           </div>
-                          <p className="mt-3 text-sm font-semibold leading-7 text-slate-800">
+                          <p className="mt-3 text-sm font-semibold leading-7 text-slate-700">
                             {week.atlasia_content}
                           </p>
-                        </section>
-                      </div>
+                        </div>
+                      </details>
 
                       {editorialLabels && (
                         <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
