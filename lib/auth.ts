@@ -224,6 +224,19 @@ export async function requireClassViewAccess(classId: string) {
   return requireTeacherClassAssignment(user, classId);
 }
 
+export async function requireClassCurriculumAccess(classId: string) {
+  const user = await requireActiveAppUser();
+
+  if (user.role === "admin") {
+    return user;
+  }
+
+  // Sorumlu / TDB öğretmeni ve Kur’an öğretmeni aynı sınıfın
+  // müfredatını birlikte takip eder. Aktif sınıf ataması bulunan
+  // her öğretmen müfredatı görüntüleyebilir ve ilerlemeyi güncelleyebilir.
+  return requireTeacherClassAssignment(user, classId);
+}
+
 export async function requireClassAttendanceAccess(classId: string) {
   const user = await requireActiveAppUser();
 

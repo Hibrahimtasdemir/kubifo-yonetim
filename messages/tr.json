@@ -1596,6 +1596,10 @@
           "title": "ATLASIA REFERANSI",
           "previousYearDescription": "Yeni içerik açıklanana kadar önceki yıl kullanılır",
           "currentYearDescription": "Aynı eğitim yılı içeriği kullanılır"
+        },
+        "coreSubjects": {
+          "title": "ANA DERS ALANLARI",
+          "description": "İtikat, Siyer, Ahlak ve İbadet her hafta zorunlu"
         }
       },
       "calendar": {
@@ -1623,8 +1627,159 @@
         "editorialTitle": "Eksik kaynak alanı tamamlandı: {subjects}",
         "editorialDescription": "Kaynak dokümanda bulunmayan ders alanı haftanın temasına uygun pedagojik içerikle tamamlandı.",
         "emptyTitle": "Haftalık içerik bulunamadı",
-        "emptyDescription": "Bu programa henüz haftalık müfredat içeriği eklenmemiş."
+        "emptyDescription": "Bu programa henüz haftalık müfredat içeriği eklenmemiş.",
+        "auxiliaryResources": "Yardımcı kaynakları göster"
       }
+    }
+  },
+  "ClassCurriculum": {
+    "common": {
+      "unspecified": "Belirtilmemiş"
+    },
+    "programStatus": {
+      "draft": "Taslak",
+      "published": "Yayında",
+      "archived": "Arşivlenmiş"
+    },
+    "subjects": {
+      "itikat": "İTİKAT",
+      "siyer": "SİYER",
+      "ahlak": "AHLAK",
+      "ibadet": "İBADET"
+    },
+    "header": {
+      "eyebrow": "SINIF YILLIK PLANI",
+      "description": "{academicYear} dönemi için sınıfa atanmış yıllık müfredatı yönet.",
+      "assignedDescription": "{curriculum} için sınıf bazlı ilerleme takibi."
+    },
+    "actions": {
+      "backToClass": "Sınıf Detayına Dön",
+      "openMasterCurriculum": "Ana Müfredatı Aç"
+    },
+    "databaseError": {
+      "title": "Müfredat verilerinin bir kısmı alınamadı.",
+      "description": "VS Code terminalindeki Supabase hata mesajını kontrol et."
+    },
+    "toast": {
+      "assigned": {
+        "title": "Müfredat sınıfa atandı.",
+        "description": "Öğretmenler artık haftalık planı görebilir ve ilerlemeyi işaretleyebilir."
+      },
+      "alreadyAssigned": {
+        "title": "Bu sınıfa zaten bir müfredat atanmış.",
+        "description": "Mevcut yıllık plan ve ilerleme kayıtları gösteriliyor."
+      },
+      "weekCompleted": {
+        "title": "Müfredat haftası tamamlandı.",
+        "description": "Tamamlanan hafta yıllık ilerleme hesabına eklendi."
+      },
+      "weekReopened": {
+        "title": "Müfredat haftası yeniden açıldı.",
+        "description": "Hafta tamamlananlar listesinden çıkarıldı ve tekrar planlandı."
+      },
+      "noteSaved": {
+        "title": "Öğretmen notu kaydedildi.",
+        "description": "Haftaya ait sınıf notu güncellendi."
+      }
+    },
+    "errors": {
+      "title": "İşlem tamamlanamadı.",
+      "generic": "Beklenmeyen bir hata oluştu. Lütfen tekrar dene.",
+      "classNotFound": "Sınıf bulunamadı veya aktif değil.",
+      "programNotFound": "Seçilen müfredat bulunamadı veya arşivlenmiş.",
+      "assignmentCheckFailed": "Mevcut müfredat ataması kontrol edilemedi.",
+      "educationLevelMismatch": "Seçilen müfredat sınıfın eğitim seviyesiyle eşleşmiyor.",
+      "classLevelUpdateFailed": "Sınıfın eğitim seviyesi güncellenemedi.",
+      "assignmentAlreadyExists": "Bu sınıf için zaten aktif bir müfredat ataması bulunuyor.",
+      "assignmentFailed": "Müfredat sınıfa atanamadı.",
+      "assignmentNotFound": "Aktif sınıf müfredatı bulunamadı.",
+      "weekNotFound": "Seçilen müfredat haftası bulunamadı.",
+      "progressCheckFailed": "Haftanın mevcut ilerleme durumu kontrol edilemedi.",
+      "progressSaveFailed": "Haftalık müfredat ilerlemesi kaydedilemedi.",
+      "noteTooLong": "Öğretmen notu en fazla 1000 karakter olabilir."
+    },
+    "assignment": {
+      "eyebrow": "MÜFREDAT ATAMASI",
+      "title": "Bu sınıfa yıllık plan ata",
+      "adminDescription": "Sınıfın eğitim seviyesine uygun müfredatı seç. Atamadan sonra öğretmen haftaları tamamlandı olarak işaretleyebilir.",
+      "teacherDescription": "Bu sınıfa henüz bir yıllık müfredat atanmamış.",
+      "programLabel": "Yıllık müfredat",
+      "programPlaceholder": "Müfredat seçiniz",
+      "levelMatchHelp": "Yalnızca sınıfın mevcut eğitim seviyesine uygun programlar gösteriliyor.",
+      "levelAutoSetHelp": "Sınıfın eğitim seviyesi seçilen müfredata göre otomatik olarak atanacak.",
+      "submit": "Müfredatı Sınıfa Ata",
+      "emptyTitle": "Atanabilir müfredat bulunamadı",
+      "emptyDescription": "Önce bu sınıf seviyesine uygun bir müfredat programı oluşturulmalıdır.",
+      "openCurricula": "Müfredatlara Git",
+      "teacherEmptyTitle": "Yıllık plan henüz atanmadı",
+      "teacherEmptyDescription": "Yönetici bu sınıfa bir müfredat atadığında haftalık plan ve ilerleme takibi burada görünecek."
+    },
+    "summary": {
+      "completed": {
+        "title": "TAMAMLANAN HAFTA",
+        "description": "40 haftalık yıllık planda bitirilen bölüm"
+      },
+      "remaining": {
+        "title": "KALAN HAFTA",
+        "description": "Yıllık planda henüz tamamlanmayan bölüm"
+      },
+      "percentage": {
+        "title": "İLERLEME ORANI",
+        "description": "Toplam yıllık müfredata göre tamamlanma"
+      },
+      "nextWeek": {
+        "title": "SIRADAKİ HAFTA",
+        "value": "{number}. hafta",
+        "finished": "Tamamlandı",
+        "description": "Tanımlı bütün haftalar tamamlandı"
+      }
+    },
+    "progress": {
+      "eyebrow": "YILLIK İLERLEME",
+      "title": "Müfredat Tamamlanma Durumu",
+      "description": "{completed}/{total} hafta tamamlandı; yıllık planda {remaining} hafta kaldı.",
+      "ariaLabel": "Yıllık müfredat ilerlemesi",
+      "completedLabel": "Tamamlanan: {count}",
+      "remainingLabel": "Kalan: {count}",
+      "nextLabel": "{number}. Hafta — {theme}",
+      "finishedLabel": "Tanımlı bütün haftalar tamamlandı."
+    },
+    "weekStatus": {
+      "completed": "Tamamlandı",
+      "next": "Sıradaki hafta",
+      "planned": "Planlandı",
+      "notDefined": "İçerik henüz eklenmedi"
+    },
+    "weeks": {
+      "eyebrow": "YILLIK PLAN",
+      "title": "Haftalık Müfredat",
+      "description": "Şu anda {defined}/{total} haftanın ayrıntılı içeriği sisteme aktarılmıştır.",
+      "weekNumber": "{number}. HAFTA",
+      "completedMeta": "{date} tarihinde {name} tarafından tamamlandı.",
+      "weeklyHadith": "HAFTANIN HADİSİ",
+      "auxiliaryResources": "Yardımcı kaynakları göster",
+      "atlasia": "ATLASIA ÖNERİSİ",
+      "emptyTitle": "Haftalık içerik bulunamadı",
+      "emptyDescription": "Bu müfredat programına henüz haftalık içerik eklenmemiş.",
+      "open": "İçeriği aç",
+      "close": "İçeriği kapat"
+    },
+    "form": {
+      "completionLabel": "Bu haftanın müfredatı tamamlandı",
+      "completedHelp": "İşareti kaldırırsan hafta yeniden planlanan duruma döner.",
+      "plannedHelp": "İşaretlendiğinde yıllık ilerleme hesabına otomatik olarak eklenir.",
+      "noteLabel": "ÖĞRETMEN NOTU",
+      "notePlaceholder": "Örn. Konular tamamlandı; dua tekrarı gelecek hafta yapılacak.",
+      "save": "Notu Kaydet",
+      "saving": "Kaydediliyor...",
+      "noteToggle": "Öğretmen notunu göster / düzenle"
+    },
+    "navigator": {
+      "eyebrow": "HIZLI HAFTA SEÇİMİ",
+      "title": "40 Haftalık Yıllık Görünüm",
+      "description": "Bir hafta numarasına dokunarak ilgili içeriği aç. Sisteme henüz aktarılmayan haftalar pasif gösterilir.",
+      "ariaLabel": "Müfredat haftaları",
+      "weekWord": "Hafta"
     }
   }
 }

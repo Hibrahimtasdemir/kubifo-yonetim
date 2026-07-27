@@ -258,6 +258,16 @@ export default async function ClassDetailPage({
 
   const assignments = (assignmentsResponse.data ?? []) as Assignment[];
 
+  const canViewCurriculum =
+    isAdmin ||
+    (isTeacher &&
+      Boolean(currentUser.teacherId) &&
+      assignments.some(
+        (assignment) =>
+          assignment.teacher_id === currentUser.teacherId &&
+          assignment.assignment_role === "responsible_tdb",
+      ));
+
   const studentById = new Map(
     students.map((student) => [student.id, student])
   );
@@ -431,6 +441,15 @@ export default async function ClassDetailPage({
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-violet-700"
                 >
                   Yoklama Al
+                </Link>
+              )}
+
+              {canViewCurriculum && (
+                <Link
+                  href={`/siniflar/${classRoom.id}/mufredat`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                >
+                  Yıllık Plan
                 </Link>
               )}
 
@@ -619,6 +638,39 @@ export default async function ClassDetailPage({
             </div>
           </SectionCard>
         </section>
+
+        {canViewCurriculum && (
+          <SectionCard
+            eyebrow="YILLIK PLAN"
+            title="Sınıf Müfredatı ve İlerleme"
+            description="İtikat, Siyer, Ahlak ve İbadet başlıklarından oluşan haftalık planı takip et; tamamlanan haftaları işaretle ve kalan müfredatı gör."
+            className="mb-8"
+            actions={
+              <Link
+                href={`/siniflar/${classRoom.id}/mufredat`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+              >
+                Yıllık Planı Aç
+              </Link>
+            }
+          >
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {["İtikat", "Siyer", "Ahlak", "İbadet"].map((subject) => (
+                <div
+                  key={subject}
+                  className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"
+                >
+                  <p className="text-xs font-black tracking-[0.12em] text-emerald-700">
+                    ANA DERS ALANI
+                  </p>
+                  <p className="mt-2 font-black text-emerald-950">
+                    {subject}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </SectionCard>
+        )}
 
         <SectionCard
           eyebrow="ÖĞRENCİ LİSTESİ"

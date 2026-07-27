@@ -1596,6 +1596,10 @@
           "title": "ATLASIA-REFERENZ",
           "previousYearDescription": "Bis zur Veröffentlichung neuer Inhalte wird das Vorjahr genutzt",
           "currentYearDescription": "Inhalte desselben Schuljahres werden genutzt"
+        },
+        "coreSubjects": {
+          "title": "HAUPTUNTERRICHTSBEREICHE",
+          "description": "Glaubenslehre, Siyer, Ethik und Gottesdienst sind jede Woche verpflichtend"
         }
       },
       "calendar": {
@@ -1623,8 +1627,159 @@
         "editorialTitle": "Fehlender Quellenbereich ergänzt: {subjects}",
         "editorialDescription": "Ein im Quelldokument fehlender Unterrichtsbereich wurde passend zum Wochenthema pädagogisch ergänzt.",
         "emptyTitle": "Keine Wocheninhalte vorhanden",
-        "emptyDescription": "Für dieses Programm wurden noch keine Wocheninhalte angelegt."
+        "emptyDescription": "Für dieses Programm wurden noch keine Wocheninhalte angelegt.",
+        "auxiliaryResources": "Hilfsmaterialien anzeigen"
       }
+    }
+  },
+  "ClassCurriculum": {
+    "common": {
+      "unspecified": "Nicht angegeben"
+    },
+    "programStatus": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "subjects": {
+      "itikat": "GLAUBENSLEHRE",
+      "siyer": "SIYER",
+      "ahlak": "ETHIK",
+      "ibadet": "GOTTESDIENST"
+    },
+    "header": {
+      "eyebrow": "JAHRESPLAN DER KLASSE",
+      "description": "Den zugewiesenen Jahreslehrplan für das Schuljahr {academicYear} verwalten.",
+      "assignedDescription": "Klassenbezogene Fortschrittsverfolgung für {curriculum}."
+    },
+    "actions": {
+      "backToClass": "Zurück zu den Klassendetails",
+      "openMasterCurriculum": "Hauptlehrplan öffnen"
+    },
+    "databaseError": {
+      "title": "Ein Teil der Lehrplandaten konnte nicht geladen werden.",
+      "description": "Prüfe die Supabase-Fehlermeldung im VS-Code-Terminal."
+    },
+    "toast": {
+      "assigned": {
+        "title": "Der Lehrplan wurde der Klasse zugewiesen.",
+        "description": "Lehrkräfte können nun den Wochenplan sehen und den Fortschritt markieren."
+      },
+      "alreadyAssigned": {
+        "title": "Dieser Klasse ist bereits ein Lehrplan zugewiesen.",
+        "description": "Der bestehende Jahresplan und die Fortschrittsdaten werden angezeigt."
+      },
+      "weekCompleted": {
+        "title": "Die Lehrplanwoche wurde abgeschlossen.",
+        "description": "Die abgeschlossene Woche wurde zum Jahresfortschritt hinzugefügt."
+      },
+      "weekReopened": {
+        "title": "Die Lehrplanwoche wurde wieder geöffnet.",
+        "description": "Die Woche wurde aus den abgeschlossenen Wochen entfernt und erneut eingeplant."
+      },
+      "noteSaved": {
+        "title": "Die Lehrkraftnotiz wurde gespeichert.",
+        "description": "Die Klassennotiz für diese Woche wurde aktualisiert."
+      }
+    },
+    "errors": {
+      "title": "Der Vorgang konnte nicht abgeschlossen werden.",
+      "generic": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
+      "classNotFound": "Die Klasse wurde nicht gefunden oder ist nicht aktiv.",
+      "programNotFound": "Der ausgewählte Lehrplan wurde nicht gefunden oder ist archiviert.",
+      "assignmentCheckFailed": "Die bestehende Lehrplanzuweisung konnte nicht geprüft werden.",
+      "educationLevelMismatch": "Der ausgewählte Lehrplan passt nicht zur Bildungsstufe der Klasse.",
+      "classLevelUpdateFailed": "Die Bildungsstufe der Klasse konnte nicht aktualisiert werden.",
+      "assignmentAlreadyExists": "Für diese Klasse besteht bereits eine aktive Lehrplanzuweisung.",
+      "assignmentFailed": "Der Lehrplan konnte der Klasse nicht zugewiesen werden.",
+      "assignmentNotFound": "Für die Klasse wurde kein aktiver Lehrplan gefunden.",
+      "weekNotFound": "Die ausgewählte Lehrplanwoche wurde nicht gefunden.",
+      "progressCheckFailed": "Der aktuelle Wochenfortschritt konnte nicht geprüft werden.",
+      "progressSaveFailed": "Der Wochenfortschritt konnte nicht gespeichert werden.",
+      "noteTooLong": "Die Lehrkraftnotiz darf höchstens 1000 Zeichen lang sein."
+    },
+    "assignment": {
+      "eyebrow": "LEHRPLANZUWEISUNG",
+      "title": "Jahresplan dieser Klasse zuweisen",
+      "adminDescription": "Wähle einen Lehrplan passend zur Bildungsstufe. Danach können Lehrkräfte abgeschlossene Wochen markieren.",
+      "teacherDescription": "Dieser Klasse wurde noch kein Jahreslehrplan zugewiesen.",
+      "programLabel": "Jahreslehrplan",
+      "programPlaceholder": "Lehrplan auswählen",
+      "levelMatchHelp": "Es werden nur Programme angezeigt, die zur bestehenden Bildungsstufe der Klasse passen.",
+      "levelAutoSetHelp": "Die Bildungsstufe der Klasse wird automatisch anhand des ausgewählten Lehrplans gesetzt.",
+      "submit": "Lehrplan der Klasse zuweisen",
+      "emptyTitle": "Kein zuweisbarer Lehrplan vorhanden",
+      "emptyDescription": "Zuerst muss ein Lehrplan für die passende Klassenstufe erstellt werden.",
+      "openCurricula": "Zu den Lehrplänen",
+      "teacherEmptyTitle": "Der Jahresplan wurde noch nicht zugewiesen",
+      "teacherEmptyDescription": "Sobald die Verwaltung dieser Klasse einen Lehrplan zuweist, erscheinen hier Wochenplan und Fortschritt."
+    },
+    "summary": {
+      "completed": {
+        "title": "ABGESCHLOSSENE WOCHEN",
+        "description": "Abgeschlossener Teil des 40-wöchigen Jahresplans"
+      },
+      "remaining": {
+        "title": "VERBLEIBENDE WOCHEN",
+        "description": "Noch nicht abgeschlossener Teil des Jahresplans"
+      },
+      "percentage": {
+        "title": "FORTSCHRITT",
+        "description": "Abschlussquote bezogen auf den gesamten Jahreslehrplan"
+      },
+      "nextWeek": {
+        "title": "NÄCHSTE WOCHE",
+        "value": "Woche {number}",
+        "finished": "Abgeschlossen",
+        "description": "Alle definierten Wochen sind abgeschlossen"
+      }
+    },
+    "progress": {
+      "eyebrow": "JAHRESFORTSCHRITT",
+      "title": "Abschlussstatus des Lehrplans",
+      "description": "{completed}/{total} Wochen sind abgeschlossen; {remaining} Wochen verbleiben.",
+      "ariaLabel": "Fortschritt des Jahreslehrplans",
+      "completedLabel": "Abgeschlossen: {count}",
+      "remainingLabel": "Verbleibend: {count}",
+      "nextLabel": "Woche {number} — {theme}",
+      "finishedLabel": "Alle hinterlegten Wochen sind abgeschlossen."
+    },
+    "weekStatus": {
+      "completed": "Abgeschlossen",
+      "next": "Nächste Woche",
+      "planned": "Geplant",
+      "notDefined": "Inhalt noch nicht hinterlegt"
+    },
+    "weeks": {
+      "eyebrow": "JAHRESPLAN",
+      "title": "Wöchentlicher Lehrplan",
+      "description": "Derzeit sind die Detailinhalte für {defined}/{total} Wochen im System hinterlegt.",
+      "weekNumber": "WOCHE {number}",
+      "completedMeta": "Am {date} von {name} abgeschlossen.",
+      "weeklyHadith": "HADITH DER WOCHE",
+      "auxiliaryResources": "Hilfsmaterialien anzeigen",
+      "atlasia": "ATLASIA-EMPFEHLUNG",
+      "emptyTitle": "Keine Wocheninhalte vorhanden",
+      "emptyDescription": "Für dieses Lehrplanprogramm wurden noch keine Wocheninhalte angelegt.",
+      "open": "Inhalt öffnen",
+      "close": "Inhalt schließen"
+    },
+    "form": {
+      "completionLabel": "Der Lehrplan dieser Woche ist abgeschlossen",
+      "completedHelp": "Wenn du die Markierung entfernst, wird die Woche wieder als geplant geführt.",
+      "plannedHelp": "Nach dem Markieren wird die Woche automatisch zum Jahresfortschritt hinzugefügt.",
+      "noteLabel": "NOTIZ DER LEHRKRAFT",
+      "notePlaceholder": "z. B. Themen abgeschlossen; die Wiederholung des Bittgebets folgt nächste Woche.",
+      "save": "Notiz speichern",
+      "saving": "Wird gespeichert...",
+      "noteToggle": "Lehrkraftnotiz anzeigen / bearbeiten"
+    },
+    "navigator": {
+      "eyebrow": "SCHNELLE WOCHENAUSWAHL",
+      "title": "40-Wochen-Jahresübersicht",
+      "description": "Wähle eine Wochennummer, um die Inhalte zu öffnen. Noch nicht übertragene Wochen werden deaktiviert dargestellt.",
+      "ariaLabel": "Lehrplanwochen",
+      "weekWord": "Woche"
     }
   }
 }
