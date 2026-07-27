@@ -127,6 +127,10 @@
       "myClasses": {
         "label": "Sınıflarım",
         "description": "Sorumlu olunan sınıflar"
+      },
+      "curriculum": {
+        "label": "Müfredat",
+        "description": "40 haftalık ders planları"
       }
     },
     "mobileMenu": {
@@ -1498,6 +1502,128 @@
         "paymentDoesNotBelongToStudent": "Bu ödeme seçili öğrenciye ait değil.",
         "alreadyCancelled": "Bu ödeme zaten iptal edilmiş.",
         "cancelFailed": "Ödeme iptal edilemedi. Lütfen tekrar dene."
+      }
+    }
+  },
+  "Curriculum": {
+    "common": {
+      "unspecified": "Belirtilmemiş"
+    },
+    "status": {
+      "draft": "Taslak",
+      "published": "Yayında",
+      "archived": "Arşivlenmiş"
+    },
+    "subjects": {
+      "itikat": "İTİKAT",
+      "siyer": "SİYER",
+      "ahlak": "AHLAK",
+      "ibadet": "İBADET"
+    },
+    "list": {
+      "header": {
+        "eyebrow": "MÜFREDAT YÖNETİMİ",
+        "title": "Müfredat Programları",
+        "description": "Sınıf seviyesine ve eğitim yılına göre 40 haftalık İtikat, Siyer, Ahlak ve İbadet planlarını yönet."
+      },
+      "actions": {
+        "termManagement": "Dönem Yönetimine Git"
+      },
+      "databaseError": {
+        "title": "Müfredat verileri alınamadı.",
+        "description": "VS Code terminalindeki Supabase hata mesajını kontrol et."
+      },
+      "summary": {
+        "programs": {
+          "title": "MÜFREDAT PROGRAMI",
+          "description": "Sistemde tanımlı yıllık programlar"
+        },
+        "drafts": {
+          "title": "TASLAK PROGRAM",
+          "description": "İçeriği henüz tamamlanmamış programlar"
+        },
+        "published": {
+          "title": "YAYINDAKİ PROGRAM",
+          "description": "Öğretmen kullanımına hazır programlar"
+        },
+        "weeks": {
+          "title": "TANIMLI HAFTA",
+          "description": "Programlara aktarılmış haftalık içerikler"
+        }
+      },
+      "section": {
+        "eyebrow": "YILLIK PLANLAR",
+        "title": "Sınıf Seviyesine Göre Müfredatlar",
+        "description": "Pilot aşamada 6. Sınıf — 11 Yaş programının ilk dört haftası gösterilir."
+      },
+      "card": {
+        "academicYear": "EĞİTİM YILI",
+        "weekProgress": "AKTARILAN HAFTA",
+        "atlasiaReference": "ATLASIA REFERANS YILI",
+        "previousYear": "Önceki yıl içeriği",
+        "open": "Müfredatı Aç"
+      },
+      "empty": {
+        "title": "Müfredat programı bulunamadı",
+        "description": "İlk müfredat migration’ı uygulandığında programlar burada gösterilir."
+      }
+    },
+    "detail": {
+      "header": {
+        "eyebrow": "MÜFREDAT DETAYI",
+        "description": "Haftalık ana tema, dört sabit ders alanı, haftanın hadisi ve Atlasia içerik dağılımı."
+      },
+      "actions": {
+        "back": "Müfredat Listesine Dön"
+      },
+      "databaseError": {
+        "title": "Müfredat detayları alınamadı.",
+        "description": "VS Code terminalindeki Supabase hata mesajını kontrol et."
+      },
+      "summary": {
+        "educationLevel": {
+          "title": "EĞİTİM SEVİYESİ"
+        },
+        "academicYear": {
+          "title": "EĞİTİM YILI",
+          "description": "NRW okul takvimine bağlı dernek dönemi"
+        },
+        "weekProgress": {
+          "title": "İÇERİK İLERLEMESİ",
+          "description": "Aktarılan hafta / yıllık hedef"
+        },
+        "atlasia": {
+          "title": "ATLASIA REFERANSI",
+          "previousYearDescription": "Yeni içerik açıklanana kadar önceki yıl kullanılır",
+          "currentYearDescription": "Aynı eğitim yılı içeriği kullanılır"
+        }
+      },
+      "calendar": {
+        "eyebrow": "TAKVİM TEMELİ",
+        "title": "NRW Tatillerine Göre Eğitim Dönemi",
+        "description": "Tatil haftaları müfredat sayacını ilerletmez. 40 haftanın gerçek ders tarihleri sonraki takvim aşamasında üretilecektir.",
+        "startDate": "İLK DERNEK DERSİ",
+        "endDate": "PLANLANAN SON NORMAL DERS",
+        "breaksTitle": "Dersi engelleyen NRW tatilleri",
+        "breakCount": "{count} tatil dönemi",
+        "noBreaks": "Bu eğitim yılı için tatil kaydı bulunmuyor.",
+        "emptyTitle": "Eğitim yılı bağlantısı bulunamadı",
+        "emptyDescription": "Takvim bilgilerini göstermek için program bir eğitim yılına bağlanmalıdır."
+      },
+      "weeks": {
+        "eyebrow": "HAFTALIK İÇERİK",
+        "title": "40 Haftalık Plan",
+        "description": "Şu anda {defined}/{total} hafta sisteme aktarıldı.",
+        "weekNumber": "{number}. HAFTA",
+        "source": "Kaynak",
+        "weeklyHadith": "HAFTANIN HADİSİ",
+        "atlasia": "ATLASIA İÇERİĞİ",
+        "previousYearAtlasia": "Önceki yıl referansı",
+        "editorialBadge": "Editoryal tamamlama",
+        "editorialTitle": "Eksik kaynak alanı tamamlandı: {subjects}",
+        "editorialDescription": "Kaynak dokümanda bulunmayan ders alanı haftanın temasına uygun pedagojik içerikle tamamlandı.",
+        "emptyTitle": "Haftalık içerik bulunamadı",
+        "emptyDescription": "Bu programa henüz haftalık müfredat içeriği eklenmemiş."
       }
     }
   }

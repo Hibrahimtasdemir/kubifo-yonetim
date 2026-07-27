@@ -127,6 +127,10 @@
       "myClasses": {
         "label": "Meine Klassen",
         "description": "Zugewiesene Klassen"
+      },
+      "curriculum": {
+        "label": "Lehrplan",
+        "description": "40-wöchige Unterrichtspläne"
       }
     },
     "mobileMenu": {
@@ -1498,6 +1502,128 @@
         "paymentDoesNotBelongToStudent": "Diese Zahlung gehört nicht zum ausgewählten Schüler.",
         "alreadyCancelled": "Diese Zahlung wurde bereits storniert.",
         "cancelFailed": "Die Zahlung konnte nicht storniert werden. Bitte versuche es erneut."
+      }
+    }
+  },
+  "Curriculum": {
+    "common": {
+      "unspecified": "Nicht angegeben"
+    },
+    "status": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "subjects": {
+      "itikat": "GLAUBENSLEHRE",
+      "siyer": "SIYER",
+      "ahlak": "ETHIK",
+      "ibadet": "GOTTESDIENST"
+    },
+    "list": {
+      "header": {
+        "eyebrow": "LEHRPLANVERWALTUNG",
+        "title": "Lehrplanprogramme",
+        "description": "40-wöchige Pläne für Glaubenslehre, Siyer, Ethik und Gottesdienst nach Klassenstufe und Schuljahr verwalten."
+      },
+      "actions": {
+        "termManagement": "Zur Zeitraumverwaltung"
+      },
+      "databaseError": {
+        "title": "Die Lehrplandaten konnten nicht geladen werden.",
+        "description": "Prüfe die Supabase-Fehlermeldung im VS-Code-Terminal."
+      },
+      "summary": {
+        "programs": {
+          "title": "LEHRPLANPROGRAMME",
+          "description": "Im System angelegte Jahresprogramme"
+        },
+        "drafts": {
+          "title": "ENTWÜRFE",
+          "description": "Noch nicht vollständig ausgearbeitete Programme"
+        },
+        "published": {
+          "title": "VERÖFFENTLICHT",
+          "description": "Für Lehrkräfte freigegebene Programme"
+        },
+        "weeks": {
+          "title": "DEFINIERTE WOCHEN",
+          "description": "In die Programme übertragene Wocheninhalte"
+        }
+      },
+      "section": {
+        "eyebrow": "JAHRESPLÄNE",
+        "title": "Lehrpläne nach Klassenstufe",
+        "description": "In der Pilotphase werden die ersten vier Wochen des Programms für die 6. Klasse — 11 Jahre angezeigt."
+      },
+      "card": {
+        "academicYear": "SCHULJAHR",
+        "weekProgress": "ÜBERTRAGENE WOCHEN",
+        "atlasiaReference": "ATLASIA-REFERENZJAHR",
+        "previousYear": "Inhalt des Vorjahres",
+        "open": "Lehrplan öffnen"
+      },
+      "empty": {
+        "title": "Kein Lehrplanprogramm gefunden",
+        "description": "Nach Anwendung der ersten Lehrplan-Migration werden die Programme hier angezeigt."
+      }
+    },
+    "detail": {
+      "header": {
+        "eyebrow": "LEHRPLANDETAILS",
+        "description": "Wochenthema, vier feste Unterrichtsbereiche, Hadith der Woche und Atlasia-Inhaltsverteilung."
+      },
+      "actions": {
+        "back": "Zur Lehrplanübersicht"
+      },
+      "databaseError": {
+        "title": "Die Lehrplandetails konnten nicht geladen werden.",
+        "description": "Prüfe die Supabase-Fehlermeldung im VS-Code-Terminal."
+      },
+      "summary": {
+        "educationLevel": {
+          "title": "BILDUNGSSTUFE"
+        },
+        "academicYear": {
+          "title": "SCHULJAHR",
+          "description": "Vereinszeitraum nach dem NRW-Schulkalender"
+        },
+        "weekProgress": {
+          "title": "INHALTSFORTSCHRITT",
+          "description": "Übertragene Wochen / Jahresziel"
+        },
+        "atlasia": {
+          "title": "ATLASIA-REFERENZ",
+          "previousYearDescription": "Bis zur Veröffentlichung neuer Inhalte wird das Vorjahr genutzt",
+          "currentYearDescription": "Inhalte desselben Schuljahres werden genutzt"
+        }
+      },
+      "calendar": {
+        "eyebrow": "KALENDERGRUNDLAGE",
+        "title": "Unterrichtszeitraum nach den NRW-Ferien",
+        "description": "Ferienwochen erhöhen den Lehrplanzähler nicht. Die konkreten Termine der 40 Wochen werden im nächsten Kalenderschritt erzeugt.",
+        "startDate": "ERSTER VEREINSUNTERRICHT",
+        "endDate": "GEPLANTER LETZTER REGULÄRER UNTERRICHT",
+        "breaksTitle": "Unterrichtsfreie NRW-Ferien",
+        "breakCount": "{count} Ferienzeiträume",
+        "noBreaks": "Für dieses Schuljahr sind keine Ferien hinterlegt.",
+        "emptyTitle": "Keine Schuljahrverknüpfung vorhanden",
+        "emptyDescription": "Das Programm muss mit einem Schuljahr verbunden sein, damit Kalenderdaten angezeigt werden können."
+      },
+      "weeks": {
+        "eyebrow": "WOCHENINHALTE",
+        "title": "40-Wochen-Plan",
+        "description": "Derzeit sind {defined}/{total} Wochen im System erfasst.",
+        "weekNumber": "WOCHE {number}",
+        "source": "Quelle",
+        "weeklyHadith": "HADITH DER WOCHE",
+        "atlasia": "ATLASIA-INHALT",
+        "previousYearAtlasia": "Referenz aus dem Vorjahr",
+        "editorialBadge": "Redaktionell ergänzt",
+        "editorialTitle": "Fehlender Quellenbereich ergänzt: {subjects}",
+        "editorialDescription": "Ein im Quelldokument fehlender Unterrichtsbereich wurde passend zum Wochenthema pädagogisch ergänzt.",
+        "emptyTitle": "Keine Wocheninhalte vorhanden",
+        "emptyDescription": "Für dieses Programm wurden noch keine Wocheninhalte angelegt."
       }
     }
   }

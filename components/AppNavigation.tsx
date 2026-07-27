@@ -258,6 +258,15 @@ export default function AppNavigation({
             ),
           },
           {
+            href: "/mufredat",
+            label: t(
+              "items.curriculum.label"
+            ),
+            description: t(
+              "items.curriculum.description"
+            ),
+          },
+          {
             href: "/yoklama",
             label: t(
               "items.attendance.label"
