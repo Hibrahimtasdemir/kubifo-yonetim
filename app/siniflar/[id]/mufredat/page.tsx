@@ -9,9 +9,13 @@ import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
 import ClassCurriculumAccordion from "@/components/curriculum/ClassCurriculumAccordion";
-import { assignCurriculumToClass } from "./actions";
+import {
+  assignCurriculumToClass,
+  generateCurriculumLessonSchedule,
+} from "./actions";
 
 type ProgramStatus = "draft" | "published" | "archived";
+type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
 
 type Relation<T> = T | T[] | null;
 
@@ -81,6 +85,15 @@ type WeekProgress = {
   teacher_note: string | null;
 };
 
+type LessonSchedule = {
+  id: string;
+  curriculum_week_id: string;
+  planned_date: string | null;
+  schedule_status: ScheduleStatus;
+  is_manual: boolean;
+  admin_note: string | null;
+};
+
 type UserProfile = {
   id: string;
   full_name: string;
@@ -114,6 +127,12 @@ function formatDateTime(value: string, locale: string) {
     timeStyle: "short",
     timeZone: "Europe/Berlin",
   }).format(new Date(value));
+}
+
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
+    dateStyle: "medium",
+  }).format(new Date(`${value}T12:00:00Z`));
 }
 
 function parseRequestedWeek(value: string | undefined) {
@@ -254,6 +273,18 @@ export default async function ClassCurriculumPage({
       title: t("toast.noteSaved.title"),
       description: t("toast.noteSaved.description"),
     },
+    "calendar-generated": {
+      title: t("toast.calendarGenerated.title"),
+      description: t("toast.calendarGenerated.description"),
+    },
+    "calendar-already-generated": {
+      title: t("toast.calendarAlreadyGenerated.title"),
+      description: t("toast.calendarAlreadyGenerated.description"),
+    },
+    "calendar-updated": {
+      title: t("toast.calendarUpdated.title"),
+      description: t("toast.calendarUpdated.description"),
+    },
   };
 
   const errorMessages: Record<string, string> = {
@@ -269,6 +300,25 @@ export default async function ClassCurriculumPage({
     "progress-check-failed": t("errors.progressCheckFailed"),
     "progress-save-failed": t("errors.progressSaveFailed"),
     "note-too-long": t("errors.noteTooLong"),
+    "calendar-class-not-found": t("errors.calendarClassNotFound"),
+    "calendar-assignment-not-found": t("errors.calendarAssignmentNotFound"),
+    "calendar-check-failed": t("errors.calendarCheckFailed"),
+    "calendar-day-unsupported": t("errors.calendarDayUnsupported"),
+    "calendar-program-not-found": t("errors.calendarProgramNotFound"),
+    "calendar-academic-year-not-found": t(
+      "errors.calendarAcademicYearNotFound",
+    ),
+    "calendar-weeks-not-found": t("errors.calendarWeeksNotFound"),
+    "calendar-week-not-found": t("errors.calendarWeekNotFound"),
+    "calendar-breaks-missing": t("errors.calendarBreaksMissing"),
+    "calendar-no-available-dates": t("errors.calendarNoAvailableDates"),
+    "calendar-generate-failed": t("errors.calendarGenerateFailed"),
+    "calendar-invalid-status": t("errors.calendarInvalidStatus"),
+    "calendar-note-too-long": t("errors.calendarNoteTooLong"),
+    "calendar-date-required": t("errors.calendarDateRequired"),
+    "calendar-date-outside-year": t("errors.calendarDateOutsideYear"),
+    "calendar-date-blocked": t("errors.calendarDateBlocked"),
+    "calendar-update-failed": t("errors.calendarUpdateFailed"),
   };
 
   const successMessage = searchParamsValue.success
@@ -432,7 +482,12 @@ export default async function ClassCurriculumPage({
     );
   }
 
-  const [programResponse, weeksResponse, progressResponse] = await Promise.all([
+  const [
+    programResponse,
+    weeksResponse,
+    progressResponse,
+    lessonScheduleResponse,
+  ] = await Promise.all([
     supabaseAdmin
       .from("curriculum_programs")
       .select(
@@ -484,6 +539,12 @@ export default async function ClassCurriculumPage({
         "id, curriculum_week_id, is_completed, completed_at, completed_by_user_id, teacher_note",
       )
       .eq("class_curriculum_assignment_id", assignment.id),
+    supabaseAdmin
+      .from("class_curriculum_lesson_schedule")
+      .select(
+        "id, curriculum_week_id, planned_date, schedule_status, is_manual, admin_note",
+      )
+      .eq("class_curriculum_assignment_id", assignment.id),
   ]);
 
   if (programResponse.error || !programResponse.data) {
@@ -498,17 +559,25 @@ export default async function ClassCurriculumPage({
   const program = programResponse.data as unknown as CurriculumProgram;
   const weeks = (weeksResponse.data ?? []) as CurriculumWeek[];
   const progressRows = (progressResponse.data ?? []) as WeekProgress[];
+  const lessonScheduleRows =
+    (lessonScheduleResponse.data ?? []) as LessonSchedule[];
 
   const databaseError =
     assignmentResponse.error ||
     programResponse.error ||
     weeksResponse.error ||
-    progressResponse.error;
+    progressResponse.error ||
+    lessonScheduleResponse.error;
 
-  if (weeksResponse.error || progressResponse.error) {
+  if (
+    weeksResponse.error ||
+    progressResponse.error ||
+    lessonScheduleResponse.error
+  ) {
     console.error("[Sınıf müfredat ilerleme verileri alınamadı]", {
       weeksError: weeksResponse.error,
       progressError: progressResponse.error,
+      lessonScheduleError: lessonScheduleResponse.error,
     });
   }
 
@@ -541,6 +610,12 @@ export default async function ClassCurriculumPage({
   const progressByWeekId = new Map(
     progressRows.map((progress) => [progress.curriculum_week_id, progress]),
   );
+  const lessonScheduleByWeekId = new Map(
+    lessonScheduleRows.map((schedule) => [
+      schedule.curriculum_week_id,
+      schedule,
+    ]),
+  );
   const profileById = new Map(
     userProfiles.map((profile) => [profile.id, profile.full_name]),
   );
@@ -560,6 +635,20 @@ export default async function ClassCurriculumPage({
     (week) => !progressByWeekId.get(week.id)?.is_completed,
   );
 
+  const scheduledLessonCount = lessonScheduleRows.filter(
+    (schedule) => schedule.schedule_status === "planned",
+  ).length;
+  const cancelledLessonCount = lessonScheduleRows.filter(
+    (schedule) => schedule.schedule_status === "cancelled",
+  ).length;
+  const unscheduledLessonCount = Math.max(
+    program.total_weeks -
+      scheduledLessonCount -
+      cancelledLessonCount,
+    0,
+  );
+  const hasLessonSchedule = lessonScheduleRows.length > 0;
+
   const educationLevel = firstRelation(program.education_levels);
   const academicYear = firstRelation(program.academic_years);
   const educationLevelName =
@@ -569,10 +658,12 @@ export default async function ClassCurriculumPage({
   const requestedWeek = requestedWeekNumber
     ? weeks.find((week) => week.week_number === requestedWeekNumber)
     : null;
-  const initialOpenWeekId = requestedWeek?.id ?? nextWeek?.id ?? weeks[0]?.id ?? null;
+  const initialOpenWeekId =
+    requestedWeek?.id ?? nextWeek?.id ?? weeks[0]?.id ?? null;
 
   const weekItems = weeks.map((week) => {
     const progress = progressByWeekId.get(week.id);
+    const lessonSchedule = lessonScheduleByWeekId.get(week.id);
     const isCompleted = progress?.is_completed ?? false;
     const completedByName = progress?.completed_by_user_id
       ? profileById.get(progress.completed_by_user_id)
@@ -599,6 +690,14 @@ export default async function ClassCurriculumPage({
             })
           : null,
       teacherNote: progress?.teacher_note ?? null,
+      plannedDate: lessonSchedule?.planned_date ?? null,
+      plannedDateLabel: lessonSchedule?.planned_date
+        ? formatDate(lessonSchedule.planned_date, locale)
+        : null,
+      scheduleStatus:
+        lessonSchedule?.schedule_status ?? ("unscheduled" as const),
+      scheduleIsManual: lessonSchedule?.is_manual ?? false,
+      scheduleNote: lessonSchedule?.admin_note ?? null,
     };
   });
 
@@ -730,6 +829,106 @@ export default async function ClassCurriculumPage({
           </div>
         </SectionCard>
 
+
+        <SectionCard
+          eyebrow={t("calendar.eyebrow")}
+          title={t("calendar.title")}
+          description={t("calendar.description", {
+            meetingDay: classRoom.meeting_day,
+            academicYear: academicYear?.label ?? classRoom.academic_year,
+          })}
+          className="mb-6"
+        >
+          {!hasLessonSchedule ? (
+            isAdmin ? (
+              <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4 sm:p-5">
+                <h3 className="text-base font-black text-violet-950">
+                  {t("calendar.generate.title")}
+                </h3>
+                <p className="mt-2 text-sm font-semibold leading-6 text-violet-900/80">
+                  {t("calendar.generate.description")}
+                </p>
+
+                <form
+                  action={generateCurriculumLessonSchedule}
+                  className="mt-5"
+                >
+                  <input
+                    type="hidden"
+                    name="classId"
+                    value={classRoom.id}
+                  />
+                  <input
+                    type="hidden"
+                    name="assignmentId"
+                    value={assignment.id}
+                  />
+
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white transition hover:bg-violet-700 sm:w-auto"
+                  >
+                    {t("calendar.generate.submit")}
+                  </button>
+                </form>
+              </div>
+            ) : (
+              <EmptyState
+                title={t("calendar.teacherEmpty.title")}
+                description={t("calendar.teacherEmpty.description")}
+              />
+            )
+          ) : (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                  <p className="text-xs font-black tracking-[0.1em] text-emerald-700">
+                    {t("calendar.summary.scheduled")}
+                  </p>
+                  <p className="mt-2 text-2xl font-black text-emerald-950">
+                    {scheduledLessonCount}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                  <p className="text-xs font-black tracking-[0.1em] text-amber-700">
+                    {t("calendar.summary.unscheduled")}
+                  </p>
+                  <p className="mt-2 text-2xl font-black text-amber-950">
+                    {unscheduledLessonCount}
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+                  <p className="text-xs font-black tracking-[0.1em] text-red-700">
+                    {t("calendar.summary.cancelled")}
+                  </p>
+                  <p className="mt-2 text-2xl font-black text-red-950">
+                    {cancelledLessonCount}
+                  </p>
+                </div>
+              </div>
+
+              {unscheduledLessonCount > 0 && (
+                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+                  <p className="font-black">
+                    {t("calendar.missing.title", {
+                      count: unscheduledLessonCount,
+                    })}
+                  </p>
+                  <p className="mt-2 text-sm font-semibold leading-6 text-amber-900/80">
+                    {t("calendar.missing.description")}
+                  </p>
+                </div>
+              )}
+
+              <p className="text-sm font-semibold leading-6 text-slate-500">
+                {t("calendar.sameDateNotice")}
+              </p>
+            </div>
+          )}
+        </SectionCard>
+
         <SectionCard
           eyebrow={t("weeks.eyebrow")}
           title={t("weeks.title")}
@@ -744,6 +943,7 @@ export default async function ClassCurriculumPage({
               assignmentId={assignment.id}
               totalWeeks={program.total_weeks}
               initialOpenWeekId={initialOpenWeekId}
+              canManageSchedule={isAdmin}
               weeks={weekItems}
               labels={{
                 navigatorEyebrow: t("navigator.eyebrow"),
@@ -775,6 +975,31 @@ export default async function ClassCurriculumPage({
                 notePlaceholder: t("form.notePlaceholder"),
                 saveLabel: t("form.save"),
                 savingLabel: t("form.saving"),
+                schedule: {
+                  dateLabel: t("calendar.week.dateLabel"),
+                  planned: t("calendar.week.planned"),
+                  cancelled: t("calendar.week.cancelled"),
+                  unscheduled: t("calendar.week.unscheduled"),
+                  manual: t("calendar.week.manual"),
+                  noteLabel: t("calendar.week.noteLabel"),
+                  manageTitle: t("calendar.form.title"),
+                  formDateLabel: t("calendar.form.dateLabel"),
+                  formStatusLabel: t("calendar.form.statusLabel"),
+                  formPlannedStatus: t("calendar.form.statuses.planned"),
+                  formCancelledStatus: t(
+                    "calendar.form.statuses.cancelled",
+                  ),
+                  formUnscheduledStatus: t(
+                    "calendar.form.statuses.unscheduled",
+                  ),
+                  formNoteLabel: t("calendar.form.noteLabel"),
+                  formNotePlaceholder: t(
+                    "calendar.form.notePlaceholder",
+                  ),
+                  sameDateHelp: t("calendar.form.sameDateHelp"),
+                  formSave: t("calendar.form.save"),
+                  formSaving: t("calendar.form.saving"),
+                },
               }}
             />
           ) : (

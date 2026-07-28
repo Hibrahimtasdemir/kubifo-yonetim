@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 import CurriculumWeekProgressForm from "@/components/curriculum/CurriculumWeekProgressForm";
+import CurriculumWeekScheduleForm from "@/components/curriculum/CurriculumWeekScheduleForm";
+
+type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
 
 type CurriculumWeekItem = {
   id: string;
@@ -18,6 +21,11 @@ type CurriculumWeekItem = {
   isNextWeek: boolean;
   completedMeta: string | null;
   teacherNote: string | null;
+  plannedDate: string | null;
+  plannedDateLabel: string | null;
+  scheduleStatus: ScheduleStatus;
+  scheduleIsManual: boolean;
+  scheduleNote: string | null;
 };
 
 type ClassCurriculumAccordionProps = {
@@ -25,6 +33,7 @@ type ClassCurriculumAccordionProps = {
   assignmentId: string;
   totalWeeks: number;
   initialOpenWeekId: string | null;
+  canManageSchedule: boolean;
   weeks: CurriculumWeekItem[];
   labels: {
     navigatorEyebrow: string;
@@ -56,6 +65,25 @@ type ClassCurriculumAccordionProps = {
     notePlaceholder: string;
     saveLabel: string;
     savingLabel: string;
+    schedule: {
+      dateLabel: string;
+      planned: string;
+      cancelled: string;
+      unscheduled: string;
+      manual: string;
+      noteLabel: string;
+      manageTitle: string;
+      formDateLabel: string;
+      formStatusLabel: string;
+      formPlannedStatus: string;
+      formCancelledStatus: string;
+      formUnscheduledStatus: string;
+      formNoteLabel: string;
+      formNotePlaceholder: string;
+      sameDateHelp: string;
+      formSave: string;
+      formSaving: string;
+    };
   };
 };
 
@@ -111,11 +139,25 @@ function navigatorButtonClass(
     : "border-slate-200 bg-white text-slate-700 hover:border-[#264253]/30 hover:bg-slate-50";
 }
 
+
+function scheduleStatusClass(status: ScheduleStatus) {
+  if (status === "planned") {
+    return "border-sky-200 bg-sky-50 text-sky-800";
+  }
+
+  if (status === "cancelled") {
+    return "border-red-200 bg-red-50 text-red-800";
+  }
+
+  return "border-amber-200 bg-amber-50 text-amber-800";
+}
+
 export default function ClassCurriculumAccordion({
   classId,
   assignmentId,
   totalWeeks,
   initialOpenWeekId,
+  canManageSchedule,
   weeks,
   labels,
 }: ClassCurriculumAccordionProps) {
@@ -203,6 +245,12 @@ export default function ClassCurriculumAccordion({
             : week.isNextWeek
               ? labels.next
               : labels.planned;
+          const lessonDateStatusLabel =
+            week.scheduleStatus === "planned"
+              ? labels.schedule.planned
+              : week.scheduleStatus === "cancelled"
+                ? labels.schedule.cancelled
+                : labels.schedule.unscheduled;
 
           return (
             <article
@@ -232,6 +280,11 @@ export default function ClassCurriculumAccordion({
                   </span>
                   <span className="mt-1 block truncate text-sm font-black text-slate-950 sm:text-base">
                     {week.mainTheme}
+                  </span>
+                  <span className="mt-1 block truncate text-xs font-semibold text-slate-500">
+                    {week.plannedDateLabel
+                      ? `${labels.schedule.dateLabel}: ${week.plannedDateLabel}`
+                      : labels.schedule.unscheduled}
                   </span>
                 </span>
 
@@ -274,6 +327,75 @@ export default function ClassCurriculumAccordion({
                     <p className="mb-4 hidden text-xs font-semibold text-emerald-700 sm:block">
                       {week.completedMeta}
                     </p>
+                  )}
+
+                  <section
+                    className={`mb-4 rounded-xl border p-3.5 ${scheduleStatusClass(
+                      week.scheduleStatus,
+                    )}`}
+                  >
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <p className="text-xs font-black tracking-[0.1em]">
+                          {labels.schedule.dateLabel}
+                        </p>
+                        <p className="mt-1 text-sm font-black">
+                          {week.plannedDateLabel ??
+                            labels.schedule.unscheduled}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2">
+                        <span className="inline-flex rounded-full border border-current/15 px-3 py-1 text-xs font-black">
+                          {lessonDateStatusLabel}
+                        </span>
+
+                        {week.scheduleIsManual && (
+                          <span className="inline-flex rounded-full border border-violet-200 bg-violet-100 px-3 py-1 text-xs font-black text-violet-800">
+                            {labels.schedule.manual}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {week.scheduleNote && (
+                      <p className="mt-3 text-sm font-semibold leading-6">
+                        <span className="font-black">
+                          {labels.schedule.noteLabel}:
+                        </span>{" "}
+                        {week.scheduleNote}
+                      </p>
+                    )}
+                  </section>
+
+                  {canManageSchedule && (
+                    <div className="mb-4">
+                      <CurriculumWeekScheduleForm
+                        classId={classId}
+                        assignmentId={assignmentId}
+                        curriculumWeekId={week.id}
+                        plannedDate={week.plannedDate}
+                        scheduleStatus={week.scheduleStatus}
+                        adminNote={week.scheduleNote}
+                        labels={{
+                          title: labels.schedule.manageTitle,
+                          dateLabel: labels.schedule.formDateLabel,
+                          statusLabel: labels.schedule.formStatusLabel,
+                          plannedStatus:
+                            labels.schedule.formPlannedStatus,
+                          cancelledStatus:
+                            labels.schedule.formCancelledStatus,
+                          unscheduledStatus:
+                            labels.schedule.formUnscheduledStatus,
+                          noteLabel: labels.schedule.formNoteLabel,
+                          notePlaceholder:
+                            labels.schedule.formNotePlaceholder,
+                          sameDateHelp: labels.schedule.sameDateHelp,
+                          save: labels.schedule.formSave,
+                          saving: labels.schedule.formSaving,
+                        }}
+                      />
+                    </div>
                   )}
 
                   <div className="grid gap-3 md:grid-cols-2">
