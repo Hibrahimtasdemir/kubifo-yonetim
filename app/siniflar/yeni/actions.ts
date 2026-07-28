@@ -14,6 +14,16 @@ function isValidTime(value: string) {
   return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 }
 
+const VALID_MEETING_DAYS = new Set([
+  "Pazartesi",
+  "Salı",
+  "Çarşamba",
+  "Perşembe",
+  "Cuma",
+  "Cumartesi",
+  "Pazar",
+]);
+
 export async function createClassRoom(formData: FormData) {
   await requireAnyRole("admin");
 
@@ -35,6 +45,12 @@ export async function createClassRoom(formData: FormData) {
 
   if (!meetingDay) {
     redirect("/siniflar/yeni?error=Ders günü boş bırakılamaz.");
+  }
+
+  if (!VALID_MEETING_DAYS.has(meetingDay)) {
+    redirect(
+      "/siniflar/yeni?error=Geçerli ve belirli bir ders günü seçmelisin.",
+    );
   }
 
   if (!isValidTime(startTime) || !isValidTime(endTime)) {

@@ -1605,7 +1605,7 @@
       "calendar": {
         "eyebrow": "TAKVİM TEMELİ",
         "title": "NRW Tatillerine Göre Eğitim Dönemi",
-        "description": "Tatil haftaları müfredat sayacını ilerletmez. 40 haftanın gerçek ders tarihleri sonraki takvim aşamasında üretilecektir.",
+        "description": "Tatil haftaları müfredat sayacını ilerletmez. Sınıfa atanan programın gerçek ders tarihleri, sınıf yıllık planında yalnızca ilgili eğitim yılının NRW tatilleri esas alınarak oluşturulur.",
         "startDate": "İLK DERNEK DERSİ",
         "endDate": "PLANLANAN SON NORMAL DERS",
         "breaksTitle": "Dersi engelleyen NRW tatilleri",
@@ -1688,6 +1688,18 @@
       "noteSaved": {
         "title": "Öğretmen notu kaydedildi.",
         "description": "Haftaya ait sınıf notu güncellendi."
+      },
+      "calendarGenerated": {
+        "title": "Ders takvimi oluşturuldu.",
+        "description": "İlgili eğitim yılının NRW tatilleri atlanarak uygun ders tarihleri müfredat haftalarına bağlandı."
+      },
+      "calendarAlreadyGenerated": {
+        "title": "Ders takvimi zaten mevcut.",
+        "description": "Mevcut tarihler korunarak sınıf yıllık planı gösteriliyor."
+      },
+      "calendarUpdated": {
+        "title": "Ders tarihi güncellendi.",
+        "description": "Haftanın planlanan tarihi ve takvim durumu kaydedildi."
       }
     },
     "errors": {
@@ -1704,7 +1716,24 @@
       "weekNotFound": "Seçilen müfredat haftası bulunamadı.",
       "progressCheckFailed": "Haftanın mevcut ilerleme durumu kontrol edilemedi.",
       "progressSaveFailed": "Haftalık müfredat ilerlemesi kaydedilemedi.",
-      "noteTooLong": "Öğretmen notu en fazla 1000 karakter olabilir."
+      "noteTooLong": "Öğretmen notu en fazla 1000 karakter olabilir.",
+      "calendarClassNotFound": "Ders takvimi oluşturulacak sınıf bulunamadı veya aktif değil.",
+      "calendarAssignmentNotFound": "Aktif sınıf müfredatı bulunamadı.",
+      "calendarCheckFailed": "Mevcut ders takvimi kontrol edilemedi.",
+      "calendarDayUnsupported": "Sınıfın ders günü net bir hafta günü değil. Sınıf kaydında Pazartesi ile Pazar arasında belirli bir gün seçilmelidir.",
+      "calendarProgramNotFound": "Takvime bağlanacak müfredat programı bulunamadı.",
+      "calendarAcademicYearNotFound": "Müfredatın bağlı olduğu eğitim yılı bulunamadı.",
+      "calendarWeeksNotFound": "Takvim oluşturulacak müfredat haftaları bulunamadı.",
+      "calendarWeekNotFound": "Takvimde güncellenecek müfredat haftası bulunamadı.",
+      "calendarBreaksMissing": "Bu eğitim yılına ait dersleri engelleyen NRW tatil kayıtları bulunamadı. Takvim güvenli biçimde oluşturulmadı.",
+      "calendarNoAvailableDates": "Eğitim yılı içinde sınıfın ders gününe uygun kullanılabilir tarih bulunamadı.",
+      "calendarGenerateFailed": "Sınıf ders takvimi oluşturulamadı.",
+      "calendarInvalidStatus": "Seçilen takvim durumu geçerli değil.",
+      "calendarNoteTooLong": "Takvim notu en fazla 500 karakter olabilir.",
+      "calendarDateRequired": "Planlandı veya iptal edildi durumu için geçerli bir ders tarihi seçmelisin.",
+      "calendarDateOutsideYear": "Seçilen tarih müfredatın bağlı olduğu eğitim yılının tarih aralığı dışında.",
+      "calendarDateBlocked": "Seçilen tarih, ilgili eğitim yılında dersi engelleyen bir tatil dönemine denk geliyor.",
+      "calendarUpdateFailed": "Müfredat haftasının ders tarihi güncellenemedi."
     },
     "assignment": {
       "eyebrow": "MÜFREDAT ATAMASI",
@@ -1788,6 +1817,53 @@
       "description": "Bir hafta numarasına dokunarak ilgili içeriği aç. Sisteme henüz aktarılmayan haftalar pasif gösterilir.",
       "ariaLabel": "Müfredat haftaları",
       "weekWord": "Hafta"
+    },
+    "calendar": {
+      "eyebrow": "DERS TAKVİMİ",
+      "title": "Gerçek Ders Tarihleri",
+      "description": "{academicYear} döneminde {meetingDay} günü yapılacak dersler, yalnızca o eğitim yılına ait NRW tatilleri atlanarak planlanır.",
+      "generate": {
+        "title": "Bu sınıf için ders takvimi henüz oluşturulmadı.",
+        "description": "Sistem eğitim yılının başlangıç ve bitiş tarihlerini, sınıfın ders gününü ve aynı yıla ait NRW tatillerini kullanarak uygun tarihleri otomatik oluşturur. Yeterli tarih yoksa kalan müfredat haftaları tarihsiz bırakılır.",
+        "submit": "Ders Takvimini Oluştur"
+      },
+      "teacherEmpty": {
+        "title": "Ders takvimi henüz oluşturulmadı",
+        "description": "Yönetici sınıfın gerçek ders tarihlerini oluşturduğunda haftaların yanında planlanan tarihler görünecek."
+      },
+      "summary": {
+        "scheduled": "PLANLANAN TARİH",
+        "unscheduled": "TARİHİ EKSİK HAFTA",
+        "cancelled": "İPTAL EDİLEN TARİH"
+      },
+      "missing": {
+        "title": "{count} hafta için ayrı ders tarihi bulunmuyor.",
+        "description": "Yönetici bu haftalara ek bir tarih verebilir veya iki müfredat haftasının aynı derste tamamlanması planlanıyorsa aynı tarihi iki haftaya da atayabilir. Tarihi bulunmayan hafta yine de öğretmen tarafından tamamlandı olarak işaretlenebilir."
+      },
+      "sameDateNotice": "Aynı ders tarihine birden fazla müfredat haftası atanabilir. Böylece takvimde 40 uygun gün bulunmadığında iki haftanın aynı derste tamamlanması desteklenir.",
+      "week": {
+        "dateLabel": "DERS TARİHİ",
+        "planned": "Planlandı",
+        "cancelled": "İptal edildi",
+        "unscheduled": "Ders tarihi henüz atanmadı",
+        "manual": "Manuel düzenlendi",
+        "noteLabel": "Takvim notu"
+      },
+      "form": {
+        "title": "Ders tarihini yönet",
+        "dateLabel": "Ders tarihi",
+        "statusLabel": "Takvim durumu",
+        "statuses": {
+          "planned": "Planlandı",
+          "cancelled": "İptal edildi",
+          "unscheduled": "Tarih atanmadı"
+        },
+        "noteLabel": "Yönetici notu",
+        "notePlaceholder": "Örn. Bu hafta 39. hafta ile aynı derste tamamlanacak.",
+        "sameDateHelp": "Aynı tarih birden fazla haftaya atanabilir. “Tarih atanmadı” seçildiğinde tarih alanı dikkate alınmaz.",
+        "save": "Ders Tarihini Kaydet",
+        "saving": "Kaydediliyor..."
+      }
     }
   }
 }

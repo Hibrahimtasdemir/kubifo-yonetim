@@ -1605,7 +1605,7 @@
       "calendar": {
         "eyebrow": "KALENDERGRUNDLAGE",
         "title": "Unterrichtszeitraum nach den NRW-Ferien",
-        "description": "Ferienwochen erhöhen den Lehrplanzähler nicht. Die konkreten Termine der 40 Wochen werden im nächsten Kalenderschritt erzeugt.",
+        "description": "Ferienwochen erhöhen den Lehrplanzähler nicht. Die konkreten Unterrichtstermine eines einer Klasse zugewiesenen Programms werden im Klassenjahresplan ausschließlich anhand der NRW-Ferien des jeweiligen Schuljahres erzeugt.",
         "startDate": "ERSTER VEREINSUNTERRICHT",
         "endDate": "GEPLANTER LETZTER REGULÄRER UNTERRICHT",
         "breaksTitle": "Unterrichtsfreie NRW-Ferien",
@@ -1688,6 +1688,18 @@
       "noteSaved": {
         "title": "Die Lehrkraftnotiz wurde gespeichert.",
         "description": "Die Klassennotiz für diese Woche wurde aktualisiert."
+      },
+      "calendarGenerated": {
+        "title": "Der Unterrichtskalender wurde erstellt.",
+        "description": "Geeignete Unterrichtstermine wurden unter Auslassung der NRW-Ferien des zugehörigen Schuljahres den Lehrplanwochen zugeordnet."
+      },
+      "calendarAlreadyGenerated": {
+        "title": "Ein Unterrichtskalender ist bereits vorhanden.",
+        "description": "Die bestehenden Termine bleiben erhalten und der Jahresplan der Klasse wird angezeigt."
+      },
+      "calendarUpdated": {
+        "title": "Der Unterrichtstermin wurde aktualisiert.",
+        "description": "Geplanter Termin und Kalenderstatus der Woche wurden gespeichert."
       }
     },
     "errors": {
@@ -1704,7 +1716,24 @@
       "weekNotFound": "Die ausgewählte Lehrplanwoche wurde nicht gefunden.",
       "progressCheckFailed": "Der aktuelle Wochenfortschritt konnte nicht geprüft werden.",
       "progressSaveFailed": "Der Wochenfortschritt konnte nicht gespeichert werden.",
-      "noteTooLong": "Die Lehrkraftnotiz darf höchstens 1000 Zeichen lang sein."
+      "noteTooLong": "Die Lehrkraftnotiz darf höchstens 1000 Zeichen lang sein.",
+      "calendarClassNotFound": "Die Klasse für den Unterrichtskalender wurde nicht gefunden oder ist nicht aktiv.",
+      "calendarAssignmentNotFound": "Es wurde kein aktiver Klassenlehrplan gefunden.",
+      "calendarCheckFailed": "Der bestehende Unterrichtskalender konnte nicht geprüft werden.",
+      "calendarDayUnsupported": "Der Unterrichtstag der Klasse ist kein eindeutiger Wochentag. In der Klasse muss ein konkreter Tag von Montag bis Sonntag hinterlegt sein.",
+      "calendarProgramNotFound": "Das dem Kalender zuzuordnende Lehrplanprogramm wurde nicht gefunden.",
+      "calendarAcademicYearNotFound": "Das mit dem Lehrplan verknüpfte Schuljahr wurde nicht gefunden.",
+      "calendarWeeksNotFound": "Es wurden keine Lehrplanwochen für die Kalendererstellung gefunden.",
+      "calendarWeekNotFound": "Die zu aktualisierende Lehrplanwoche wurde nicht gefunden.",
+      "calendarBreaksMissing": "Für dieses Schuljahr wurden keine unterrichtsfreien NRW-Ferien gefunden. Der Kalender wurde daher nicht automatisch erstellt.",
+      "calendarNoAvailableDates": "Im Schuljahr wurde kein verfügbarer Termin für den Unterrichtstag der Klasse gefunden.",
+      "calendarGenerateFailed": "Der Unterrichtskalender der Klasse konnte nicht erstellt werden.",
+      "calendarInvalidStatus": "Der ausgewählte Kalenderstatus ist ungültig.",
+      "calendarNoteTooLong": "Die Kalendernotiz darf höchstens 500 Zeichen lang sein.",
+      "calendarDateRequired": "Für den Status „Geplant“ oder „Abgesagt“ muss ein gültiger Unterrichtstermin ausgewählt werden.",
+      "calendarDateOutsideYear": "Der ausgewählte Termin liegt außerhalb des mit dem Lehrplan verknüpften Schuljahres.",
+      "calendarDateBlocked": "Der ausgewählte Termin liegt in einem unterrichtsfreien Ferienzeitraum dieses Schuljahres.",
+      "calendarUpdateFailed": "Der Unterrichtstermin der Lehrplanwoche konnte nicht aktualisiert werden."
     },
     "assignment": {
       "eyebrow": "LEHRPLANZUWEISUNG",
@@ -1788,6 +1817,53 @@
       "description": "Wähle eine Wochennummer, um die Inhalte zu öffnen. Noch nicht übertragene Wochen werden deaktiviert dargestellt.",
       "ariaLabel": "Lehrplanwochen",
       "weekWord": "Woche"
+    },
+    "calendar": {
+      "eyebrow": "UNTERRICHTSKALENDER",
+      "title": "Konkrete Unterrichtstermine",
+      "description": "Die Unterrichtstermine am {meetingDay} im Schuljahr {academicYear} werden ausschließlich unter Berücksichtigung der NRW-Ferien dieses Schuljahres geplant.",
+      "generate": {
+        "title": "Für diese Klasse wurde noch kein Unterrichtskalender erstellt.",
+        "description": "Das System verwendet Beginn und Ende des Schuljahres, den Unterrichtstag der Klasse und die NRW-Ferien desselben Schuljahres. Wenn nicht genügend Termine vorhanden sind, bleiben die übrigen Lehrplanwochen zunächst ohne eigenes Datum.",
+        "submit": "Unterrichtskalender erstellen"
+      },
+      "teacherEmpty": {
+        "title": "Der Unterrichtskalender wurde noch nicht erstellt",
+        "description": "Sobald die Verwaltung die konkreten Unterrichtstermine erstellt, werden sie bei den jeweiligen Wochen angezeigt."
+      },
+      "summary": {
+        "scheduled": "GEPLANTE TERMINE",
+        "unscheduled": "WOCHEN OHNE TERMIN",
+        "cancelled": "ABGESAGTE TERMINE"
+      },
+      "missing": {
+        "title": "Für {count} Woche(n) ist kein eigener Unterrichtstermin vorhanden.",
+        "description": "Die Verwaltung kann einen zusätzlichen Termin vergeben oder denselben Termin mehreren Wochen zuordnen, wenn zwei Lehrplanwochen in einer Unterrichtseinheit abgeschlossen werden. Eine Woche ohne Termin kann trotzdem als abgeschlossen markiert werden."
+      },
+      "sameDateNotice": "Derselbe Unterrichtstermin kann mehreren Lehrplanwochen zugeordnet werden. Dadurch können bei weniger als 40 verfügbaren Unterrichtstagen zwei Wocheninhalte in einer Unterrichtseinheit abgeschlossen werden.",
+      "week": {
+        "dateLabel": "UNTERRICHTSTERMIN",
+        "planned": "Geplant",
+        "cancelled": "Abgesagt",
+        "unscheduled": "Noch kein Unterrichtstermin zugeordnet",
+        "manual": "Manuell bearbeitet",
+        "noteLabel": "Kalendernotiz"
+      },
+      "form": {
+        "title": "Unterrichtstermin verwalten",
+        "dateLabel": "Unterrichtstermin",
+        "statusLabel": "Kalenderstatus",
+        "statuses": {
+          "planned": "Geplant",
+          "cancelled": "Abgesagt",
+          "unscheduled": "Kein Termin"
+        },
+        "noteLabel": "Hinweis der Verwaltung",
+        "notePlaceholder": "z. B. Diese Woche wird gemeinsam mit Woche 39 abgeschlossen.",
+        "sameDateHelp": "Derselbe Termin kann mehreren Wochen zugeordnet werden. Bei „Kein Termin“ wird das Datumsfeld nicht berücksichtigt.",
+        "save": "Unterrichtstermin speichern",
+        "saving": "Wird gespeichert..."
+      }
     }
   }
 }

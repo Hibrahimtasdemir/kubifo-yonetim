@@ -23,7 +23,7 @@ export default async function NewClassPage({
         <PageHeader
           eyebrow="SINIF YÖNETİMİ"
           title="Yeni Sınıf Ekle"
-          description="Cumartesi programında kullanılacak yeni sınıfı oluştur. Öğretmen ataması daha sonra sınıf detayından yapılabilir."
+          description="Belirli bir ders gününde kullanılacak yeni sınıfı oluştur. Öğretmen ataması daha sonra sınıf detayından yapılabilir."
           actions={
             <Link
               href="/siniflar"
@@ -99,10 +99,13 @@ export default async function NewClassPage({
                   required
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 >
+                  <option value="Pazartesi">Pazartesi</option>
+                  <option value="Salı">Salı</option>
+                  <option value="Çarşamba">Çarşamba</option>
+                  <option value="Perşembe">Perşembe</option>
+                  <option value="Cuma">Cuma</option>
                   <option value="Cumartesi">Cumartesi</option>
                   <option value="Pazar">Pazar</option>
-                  <option value="Cuma">Cuma</option>
-                  <option value="Hafta içi">Hafta içi</option>
                 </select>
               </div>
 
