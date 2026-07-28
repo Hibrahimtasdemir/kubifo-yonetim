@@ -1628,7 +1628,15 @@
         "editorialDescription": "Ein im Quelldokument fehlender Unterrichtsbereich wurde passend zum Wochenthema pädagogisch ergänzt.",
         "emptyTitle": "Keine Wocheninhalte vorhanden",
         "emptyDescription": "Für dieses Programm wurden noch keine Wocheninhalte angelegt.",
-        "auxiliaryResources": "Hilfsmaterialien anzeigen"
+        "auxiliaryResources": "Hilfsmaterialien anzeigen",
+        "navigatorEyebrow": "SCHNELLE WOCHENAUSWAHL",
+        "navigatorTitle": "40-WOCHEN-JAHRESÜBERSICHT",
+        "navigatorDescription": "Wähle eine Wochennummer, um nur den zugehörigen Inhalt zu öffnen. Es bleibt jeweils nur eine Woche geöffnet.",
+        "navigatorAriaLabel": "Lehrplanwochen",
+        "weekWord": "Woche",
+        "notDefined": "Inhalt noch nicht hinterlegt",
+        "open": "Inhalt öffnen",
+        "close": "Inhalt schließen"
       }
     }
   },

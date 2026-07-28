@@ -8,6 +8,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import CurriculumContentAccordion from "@/components/curriculum/CurriculumContentAccordion";
 
 type ProgramStatus = "draft" | "published" | "archived";
 
@@ -52,8 +53,6 @@ type CurriculumWeek = {
   ibadet_content: string;
   weekly_hadith: string | null;
   atlasia_content: string;
-  editorial_completion_fields: string[];
-  editorial_notes: string | null;
   source_reference: string | null;
 };
 
@@ -150,7 +149,7 @@ export default async function CurriculumDetailPage({
           association_start_date,
           association_end_date
         )
-      `
+      `,
     )
     .eq("id", id)
     .maybeSingle();
@@ -204,10 +203,8 @@ export default async function CurriculumDetailPage({
           ibadet_content,
           weekly_hadith,
           atlasia_content,
-          editorial_completion_fields,
-          editorial_notes,
           source_reference
-        `
+        `,
       )
       .eq("curriculum_program_id", program.id)
       .order("week_number"),
@@ -249,7 +246,8 @@ export default async function CurriculumDetailPage({
     {
       title: t("detail.summary.educationLevel.title"),
       value: educationLevelName ?? t("common.unspecified"),
-      description: ageLabel ?? program.age_group_label ?? t("common.unspecified"),
+      description:
+        ageLabel ?? program.age_group_label ?? t("common.unspecified"),
       tone: "brand",
     },
     {
@@ -272,36 +270,21 @@ export default async function CurriculumDetailPage({
     },
   ];
 
-  const subjectCards = [
-    {
-      key: "itikat",
-      label: t("subjects.itikat"),
-      contentKey: "itikat_content" as const,
-      className: "border-sky-200 bg-sky-50",
-      labelClassName: "text-sky-800",
-    },
-    {
-      key: "siyer",
-      label: t("subjects.siyer"),
-      contentKey: "siyer_content" as const,
-      className: "border-emerald-200 bg-emerald-50",
-      labelClassName: "text-emerald-800",
-    },
-    {
-      key: "ahlak",
-      label: t("subjects.ahlak"),
-      contentKey: "ahlak_content" as const,
-      className: "border-amber-200 bg-amber-50",
-      labelClassName: "text-amber-800",
-    },
-    {
-      key: "ibadet",
-      label: t("subjects.ibadet"),
-      contentKey: "ibadet_content" as const,
-      className: "border-violet-200 bg-violet-50",
-      labelClassName: "text-violet-800",
-    },
-  ];
+  const accordionWeeks = weeks.map((week) => ({
+    id: week.id,
+    weekNumber: week.week_number,
+    weekLabel: t("detail.weeks.weekNumber", {
+      number: week.week_number,
+    }),
+    mainTheme: week.main_theme,
+    itikatContent: week.itikat_content,
+    siyerContent: week.siyer_content,
+    ahlakContent: week.ahlak_content,
+    ibadetContent: week.ibadet_content,
+    weeklyHadith: week.weekly_hadith,
+    atlasiaContent: week.atlasia_content,
+    sourceReference: week.source_reference,
+  }));
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
@@ -431,120 +414,44 @@ export default async function CurriculumDetailPage({
           })}
         >
           {weeks.length > 0 ? (
-            <div className="space-y-5">
-              {weeks.map((week) => {
-                const editorialLabels = subjectCards
-                  .filter((subject) =>
-                    week.editorial_completion_fields.includes(subject.key)
-                  )
-                  .map((subject) => subject.label)
-                  .join(", ");
-
-                return (
-                  <article
-                    key={week.id}
-                    className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50"
-                  >
-                    <div className="border-b border-slate-200 bg-white p-5 sm:p-6">
-                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0">
-                          <p className="text-xs font-black tracking-[0.14em] text-[#264253]">
-                            {t("detail.weeks.weekNumber", {
-                              number: week.week_number,
-                            })}
-                          </p>
-                          <h2 className="mt-2 break-words text-xl font-black text-slate-950 sm:text-2xl">
-                            {week.main_theme}
-                          </h2>
-                        </div>
-
-                        {editorialLabels && (
-                          <StatusPill tone="warning">
-                            {t("detail.weeks.editorialBadge")}
-                          </StatusPill>
-                        )}
-                      </div>
-
-                      {week.source_reference && (
-                        <p className="mt-3 text-xs font-semibold leading-5 text-slate-500">
-                          {t("detail.weeks.source")}: {week.source_reference}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="p-5 sm:p-6">
-                      <div className="grid gap-4 md:grid-cols-2">
-                        {subjectCards.map((subject) => (
-                          <section
-                            key={subject.key}
-                            className={`rounded-2xl border p-4 sm:p-5 ${subject.className}`}
-                          >
-                            <h3
-                              className={`text-sm font-black tracking-[0.1em] ${subject.labelClassName}`}
-                            >
-                              {subject.label}
-                            </h3>
-                            <p className="mt-3 whitespace-pre-line text-sm font-semibold leading-7 text-slate-800">
-                              {week[subject.contentKey]}
-                            </p>
-                          </section>
-                        ))}
-                      </div>
-
-                      <section className="mt-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 sm:p-5">
-                        <h3 className="text-sm font-black tracking-[0.1em] text-rose-800">
-                          {t("detail.weeks.weeklyHadith")}
-                        </h3>
-                        <p className="mt-3 text-sm font-semibold leading-7 text-slate-800">
-                          {week.weekly_hadith ?? t("common.unspecified")}
-                        </p>
-                      </section>
-
-                      <details className="mt-4 rounded-2xl border border-slate-200 bg-white">
-                        <summary className="cursor-pointer list-none px-4 py-4 text-sm font-black text-slate-700 transition hover:bg-slate-50 sm:px-5">
-                          <span className="flex items-center justify-between gap-3">
-                            <span>{t("detail.weeks.auxiliaryResources")}</span>
-                            <span aria-hidden="true" className="text-xs">
-                              ▼
-                            </span>
-                          </span>
-                        </summary>
-
-                        <div className="border-t border-slate-100 px-4 py-4 sm:px-5">
-                          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                            <h3 className="text-xs font-black tracking-[0.1em] text-slate-500">
-                              {t("detail.weeks.atlasia")}
-                            </h3>
-                            {program.atlasia_uses_previous_year && (
-                              <StatusPill tone="violet">
-                                {t("detail.weeks.previousYearAtlasia")}
-                              </StatusPill>
-                            )}
-                          </div>
-                          <p className="mt-3 text-sm font-semibold leading-7 text-slate-700">
-                            {week.atlasia_content}
-                          </p>
-                        </div>
-                      </details>
-
-                      {editorialLabels && (
-                        <section className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5">
-                          <h3 className="text-sm font-black text-amber-900">
-                            {t("detail.weeks.editorialTitle", {
-                              subjects: editorialLabels,
-                            })}
-                          </h3>
-                          <p className="mt-2 text-sm leading-6 text-amber-900/80">
-                            {week.editorial_notes ??
-                              t("detail.weeks.editorialDescription")}
-                          </p>
-                        </section>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+            <CurriculumContentAccordion
+              totalWeeks={program.total_weeks}
+              initialOpenWeekId={accordionWeeks[0]?.id ?? null}
+              usesPreviousYearAtlasia={program.atlasia_uses_previous_year}
+              weeks={accordionWeeks}
+              labels={{
+                navigatorEyebrow: t(
+                  "detail.weeks.navigatorEyebrow",
+                ),
+                navigatorTitle: t("detail.weeks.navigatorTitle"),
+                navigatorDescription: t(
+                  "detail.weeks.navigatorDescription",
+                ),
+                navigatorAriaLabel: t(
+                  "detail.weeks.navigatorAriaLabel",
+                ),
+                weekWord: t("detail.weeks.weekWord"),
+                notDefined: t("detail.weeks.notDefined"),
+                open: t("detail.weeks.open"),
+                close: t("detail.weeks.close"),
+                subjects: {
+                  itikat: t("subjects.itikat"),
+                  siyer: t("subjects.siyer"),
+                  ahlak: t("subjects.ahlak"),
+                  ibadet: t("subjects.ibadet"),
+                },
+                auxiliaryResources: t(
+                  "detail.weeks.auxiliaryResources",
+                ),
+                weeklyHadith: t("detail.weeks.weeklyHadith"),
+                atlasia: t("detail.weeks.atlasia"),
+                previousYearAtlasia: t(
+                  "detail.weeks.previousYearAtlasia",
+                ),
+                source: t("detail.weeks.source"),
+                unspecified: t("common.unspecified"),
+              }}
+            />
           ) : (
             <EmptyState
               title={t("detail.weeks.emptyTitle")}
