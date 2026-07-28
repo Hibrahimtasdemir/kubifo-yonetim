@@ -1628,7 +1628,15 @@
         "editorialDescription": "Kaynak dokümanda bulunmayan ders alanı haftanın temasına uygun pedagojik içerikle tamamlandı.",
         "emptyTitle": "Haftalık içerik bulunamadı",
         "emptyDescription": "Bu programa henüz haftalık müfredat içeriği eklenmemiş.",
-        "auxiliaryResources": "Yardımcı kaynakları göster"
+        "auxiliaryResources": "Yardımcı kaynakları göster",
+        "navigatorEyebrow": "HIZLI HAFTA SEÇİMİ",
+        "navigatorTitle": "40 Haftalık Yıllık Görünüm",
+        "navigatorDescription": "Bir hafta numarasına dokunarak yalnızca ilgili içeriği aç. Aynı anda tek hafta açık kalır.",
+        "navigatorAriaLabel": "Müfredat haftaları",
+        "weekWord": "Hafta",
+        "notDefined": "İçerik henüz eklenmedi",
+        "open": "İçeriği aç",
+        "close": "İçeriği kapat"
       }
     }
   },
