@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requireAnyRole } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
+import TimeField24h from "@/components/ui/TimeField24h";
 import { createClassRoom } from "./actions";
 
 type NewClassPageProps = {
@@ -109,41 +110,25 @@ export default async function NewClassPage({
                 </select>
               </div>
 
-              <div>
-                <label
-                  htmlFor="startTime"
-                  className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-                >
-                  Başlangıç saati
-                </label>
+              <TimeField24h
+                id="startTime"
+                name="startTime"
+                label="Başlangıç saati"
+                defaultValue="10:00"
+                required
+                labelClassName="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+                controlClassName="flex h-12 w-full items-center rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-100"
+              />
 
-                <input
-                  id="startTime"
-                  name="startTime"
-                  type="time"
-                  required
-                  defaultValue="10:00"
-                  className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="endTime"
-                  className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
-                >
-                  Bitiş saati
-                </label>
-
-                <input
-                  id="endTime"
-                  name="endTime"
-                  type="time"
-                  required
-                  defaultValue="13:00"
-                  className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
-                />
-              </div>
+              <TimeField24h
+                id="endTime"
+                name="endTime"
+                label="Bitiş saati"
+                defaultValue="13:00"
+                required
+                labelClassName="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
+                controlClassName="flex h-12 w-full items-center rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-100"
+              />
 
               <div className="md:col-span-2">
                 <label

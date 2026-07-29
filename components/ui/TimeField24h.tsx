@@ -5,6 +5,8 @@ type TimeField24hProps = {
   defaultValue?: string;
   required?: boolean;
   className?: string;
+  labelClassName?: string;
+  controlClassName?: string;
 };
 
 function getDefaultParts(value?: string) {
@@ -32,6 +34,8 @@ export default function TimeField24h({
   defaultValue,
   required = false,
   className = "",
+  labelClassName,
+  controlClassName,
 }: TimeField24hProps) {
   const defaults = getDefaultParts(defaultValue);
   const hourId = `${id}-hour`;
@@ -39,12 +43,22 @@ export default function TimeField24h({
 
   return (
     <fieldset className={className}>
-      <legend className="mb-2 block text-sm font-bold text-slate-700">
+      <legend
+        className={
+          labelClassName ??
+          "mb-2 block text-sm font-bold text-slate-700"
+        }
+      >
         {label}
         {required ? " *" : ""}
       </legend>
 
-      <div className="flex min-h-12 w-full items-center rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-500/10">
+      <div
+        className={
+          controlClassName ??
+          "flex min-h-12 w-full items-center rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-500/10"
+        }
+      >
         <svg
           aria-hidden="true"
           viewBox="0 0 24 24"
