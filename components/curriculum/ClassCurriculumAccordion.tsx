@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import CurriculumWeekProgressForm from "@/components/curriculum/CurriculumWeekProgressForm";
 import CurriculumWeekScheduleForm from "@/components/curriculum/CurriculumWeekScheduleForm";
+import LessonPreparationWeekLink from "@/components/curriculum/LessonPreparationWeekLink";
+import type { LessonPreparationStatus } from "@/lib/curriculum/lesson-preparation";
 
 type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
 
@@ -26,6 +28,7 @@ type CurriculumWeekItem = {
   scheduleStatus: ScheduleStatus;
   scheduleIsManual: boolean;
   scheduleNote: string | null;
+  preparationStatus: LessonPreparationStatus | null;
 };
 
 type ClassCurriculumAccordionProps = {
@@ -65,6 +68,14 @@ type ClassCurriculumAccordionProps = {
     notePlaceholder: string;
     saveLabel: string;
     savingLabel: string;
+    lessonPreparation: {
+      title: string;
+      description: string;
+      notStarted: string;
+      draft: string;
+      completed: string;
+      open: string;
+    };
     schedule: {
       dateLabel: string;
       planned: string;
@@ -466,6 +477,15 @@ export default function ClassCurriculumAccordion({
                       </section>
                     </div>
                   </details>
+
+                  <div className="mt-4">
+                    <LessonPreparationWeekLink
+                      classId={classId}
+                      weekId={week.id}
+                      status={week.preparationStatus}
+                      labels={labels.lessonPreparation}
+                    />
+                  </div>
 
                   <div className="mt-4">
                     <CurriculumWeekProgressForm

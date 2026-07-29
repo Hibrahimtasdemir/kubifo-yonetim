@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireClassCurriculumAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import type { LessonPreparationStatus } from "@/lib/curriculum/lesson-preparation";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
@@ -97,6 +98,11 @@ type LessonSchedule = {
 type UserProfile = {
   id: string;
   full_name: string;
+};
+
+type LessonPreparationSummary = {
+  curriculum_week_id: string;
+  status: LessonPreparationStatus;
 };
 
 type ClassCurriculumPageProps = {
@@ -488,6 +494,7 @@ export default async function ClassCurriculumPage({
     weeksResponse,
     progressResponse,
     lessonScheduleResponse,
+    lessonPreparationResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("curriculum_programs")
@@ -546,6 +553,10 @@ export default async function ClassCurriculumPage({
         "id, curriculum_week_id, planned_date, schedule_status, is_manual, admin_note",
       )
       .eq("class_curriculum_assignment_id", assignment.id),
+    supabaseAdmin
+      .from("class_curriculum_week_preparations")
+      .select("curriculum_week_id, status")
+      .eq("class_curriculum_assignment_id", assignment.id),
   ]);
 
   if (programResponse.error || !programResponse.data) {
@@ -562,23 +573,28 @@ export default async function ClassCurriculumPage({
   const progressRows = (progressResponse.data ?? []) as WeekProgress[];
   const lessonScheduleRows =
     (lessonScheduleResponse.data ?? []) as LessonSchedule[];
+  const lessonPreparationRows =
+    (lessonPreparationResponse.data ?? []) as LessonPreparationSummary[];
 
   const databaseError =
     assignmentResponse.error ||
     programResponse.error ||
     weeksResponse.error ||
     progressResponse.error ||
-    lessonScheduleResponse.error;
+    lessonScheduleResponse.error ||
+    lessonPreparationResponse.error;
 
   if (
     weeksResponse.error ||
     progressResponse.error ||
-    lessonScheduleResponse.error
+    lessonScheduleResponse.error ||
+    lessonPreparationResponse.error
   ) {
     console.error("[Sınıf müfredat ilerleme verileri alınamadı]", {
       weeksError: weeksResponse.error,
       progressError: progressResponse.error,
       lessonScheduleError: lessonScheduleResponse.error,
+      lessonPreparationError: lessonPreparationResponse.error,
     });
   }
 
@@ -619,6 +635,12 @@ export default async function ClassCurriculumPage({
   );
   const profileById = new Map(
     userProfiles.map((profile) => [profile.id, profile.full_name]),
+  );
+  const lessonPreparationByWeekId = new Map(
+    lessonPreparationRows.map((preparation) => [
+      preparation.curriculum_week_id,
+      preparation.status,
+    ]),
   );
 
   const completedCount = progressRows.filter(
@@ -699,6 +721,7 @@ export default async function ClassCurriculumPage({
         lessonSchedule?.schedule_status ?? ("unscheduled" as const),
       scheduleIsManual: lessonSchedule?.is_manual ?? false,
       scheduleNote: lessonSchedule?.admin_note ?? null,
+      preparationStatus: lessonPreparationByWeekId.get(week.id) ?? null,
     };
   });
 
@@ -976,6 +999,14 @@ export default async function ClassCurriculumPage({
                 notePlaceholder: t("form.notePlaceholder"),
                 saveLabel: t("form.save"),
                 savingLabel: t("form.saving"),
+                lessonPreparation: {
+                  title: t("lessonPreparation.title"),
+                  description: t("lessonPreparation.description"),
+                  notStarted: t("lessonPreparation.status.notStarted"),
+                  draft: t("lessonPreparation.status.draft"),
+                  completed: t("lessonPreparation.status.completed"),
+                  open: t("lessonPreparation.open"),
+                },
                 schedule: {
                   dateLabel: t("calendar.week.dateLabel"),
                   planned: t("calendar.week.planned"),

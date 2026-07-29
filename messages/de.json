@@ -1806,6 +1806,16 @@
       "open": "Inhalt öffnen",
       "close": "Inhalt schließen"
     },
+    "lessonPreparation": {
+      "title": "Unterrichtsplan und Materialien",
+      "description": "Unterrichtsplan und alle Zusatzmaterialien der Woche öffnen.",
+      "open": "Plan und Materialien öffnen",
+      "status": {
+        "notStarted": "Kein Unterrichtsplan",
+        "draft": "Kein Unterrichtsplan",
+        "completed": "Unterrichtsplan hochgeladen"
+      }
+    },
     "form": {
       "completionLabel": "Der Lehrplan dieser Woche ist abgeschlossen",
       "completedHelp": "Wenn du die Markierung entfernst, wird die Woche wieder als geplant geführt.",

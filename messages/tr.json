@@ -1806,6 +1806,16 @@
       "open": "İçeriği aç",
       "close": "İçeriği kapat"
     },
+    "lessonPreparation": {
+      "title": "Ders Planı ve Kaynaklar",
+      "description": "Haftanın ders planını ve bütün yardımcı kaynaklarını aç.",
+      "open": "Plan ve Kaynakları Aç",
+      "status": {
+        "notStarted": "Ders planı yok",
+        "draft": "Ders planı yok",
+        "completed": "Ders planı yüklendi"
+      }
+    },
     "form": {
       "completionLabel": "Bu haftanın müfredatı tamamlandı",
       "completedHelp": "İşareti kaldırırsan hafta yeniden planlanan duruma döner.",

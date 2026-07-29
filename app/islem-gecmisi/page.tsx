@@ -67,6 +67,9 @@ function actionLabel(action: string) {
     class_archived: "Sınıf arşive alındı",
     class_restored: "Sınıf yeniden aktifleştirildi",
     class_deleted: "Sınıf tamamen silindi",
+    curriculum_lesson_preparation_saved: "Ders hazırlığı kaydedildi",
+    curriculum_lesson_resource_added: "Ders kaynağı eklendi",
+    curriculum_lesson_resource_deleted: "Ders kaynağı silindi",
   };
 
   return labels[action] ?? action;
@@ -101,10 +104,13 @@ function actionClassName(action: string) {
     association_member_deleted: "bg-red-100 text-red-800",
     donor_created: "bg-violet-100 text-violet-800",
     class_created: "bg-violet-100 text-violet-800",
-class_updated: "bg-blue-100 text-blue-800",
-class_archived: "bg-amber-100 text-amber-800",
-class_restored: "bg-emerald-100 text-emerald-800",
-class_deleted: "bg-red-100 text-red-800",
+    class_updated: "bg-blue-100 text-blue-800",
+    class_archived: "bg-amber-100 text-amber-800",
+    class_restored: "bg-emerald-100 text-emerald-800",
+    class_deleted: "bg-red-100 text-red-800",
+    curriculum_lesson_preparation_saved: "bg-violet-100 text-violet-800",
+    curriculum_lesson_resource_added: "bg-emerald-100 text-emerald-800",
+    curriculum_lesson_resource_deleted: "bg-red-100 text-red-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -127,6 +133,8 @@ function entityLabel(entityType: string) {
     association_member: "Dernek üyesi",
     donor: "Bağışçı",
     class: "Sınıf",
+    curriculum_lesson_preparation: "Ders hazırlığı",
+    curriculum_lesson_resource: "Ders kaynağı",
   };
 
   return labels[entityType] ?? entityType;
