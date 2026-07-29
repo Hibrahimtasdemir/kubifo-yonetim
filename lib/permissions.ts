@@ -1,0 +1,104 @@
+export const APP_USER_ROLES = [
+  "admin",
+  "finance",
+  "teacher",
+  "pending",
+] as const;
+
+export type AppUserRole = (typeof APP_USER_ROLES)[number];
+
+export const APP_PERMISSIONS = [
+  "dashboard.view",
+
+  "education.teachers.view",
+  "education.students.viewAll",
+  "education.students.viewAssigned",
+  "education.classes.viewAll",
+  "education.classes.viewAssigned",
+  "education.term.manage",
+  "education.curriculum.catalog.view",
+  "education.curriculum.manageAll",
+  "education.curriculum.manageAssigned",
+  "education.attendance.manageAll",
+  "education.attendance.manageAssigned",
+
+  "finance.payments.manage",
+  "finance.expenses.manage",
+  "finance.expenseCategories.manage",
+  "finance.cashBank.view",
+  "finance.feeTracking.view",
+  "finance.reports.view",
+
+  "association.board.view",
+  "association.members.view",
+  "association.donors.view",
+
+  "venue.view",
+  "venue.bookings.create",
+  "venue.bookings.manageOwn",
+  "venue.bookings.manageAll",
+
+  "system.feePlans.manage",
+  "system.users.manage",
+  "system.audit.view",
+] as const;
+
+export type AppPermission = (typeof APP_PERMISSIONS)[number];
+
+const ROLE_PERMISSIONS: Record<
+  AppUserRole,
+  ReadonlySet<AppPermission>
+> = {
+  admin: new Set(APP_PERMISSIONS),
+
+  finance: new Set<AppPermission>([
+    "dashboard.view",
+    "education.students.viewAll",
+    "education.classes.viewAll",
+    "finance.payments.manage",
+    "finance.expenses.manage",
+    "finance.cashBank.view",
+    "finance.reports.view",
+    "association.members.view",
+    "association.donors.view",
+  ]),
+
+  teacher: new Set<AppPermission>([
+    "dashboard.view",
+    "education.students.viewAssigned",
+    "education.classes.viewAssigned",
+    "education.curriculum.manageAssigned",
+    "education.attendance.manageAssigned",
+  ]),
+
+  pending: new Set<AppPermission>(),
+};
+
+export function isAppUserRole(value: string): value is AppUserRole {
+  return APP_USER_ROLES.includes(value as AppUserRole);
+}
+
+export function hasPermission(
+  role: AppUserRole,
+  permission: AppPermission
+) {
+  return ROLE_PERMISSIONS[role].has(permission);
+}
+
+export function hasAnyPermission(
+  role: AppUserRole,
+  permissions: readonly AppPermission[]
+) {
+  return permissions.some((permission) =>
+    hasPermission(role, permission)
+  );
+}
+
+export function hasAllPermissions(
+  role: AppUserRole,
+  permissions: readonly AppPermission[]
+) {
+  return permissions.every((permission) =>
+    hasPermission(role, permission)
+  );
+}

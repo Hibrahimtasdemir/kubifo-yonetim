@@ -98,6 +98,7 @@ const copyByLocale = {
     databaseErrorDescription:
       "Sayfayı yenile. Sorun devam ederse terminal veya Vercel loglarını kontrol et.",
     classDetail: "Sınıf Detayı",
+    curriculum: "Yıllık Plan",
     takeAttendance: "Yoklama Al",
     studentCount: "Öğrenci",
     recordedCount: "Kayıt",
@@ -152,6 +153,7 @@ const copyByLocale = {
     databaseErrorDescription:
       "Lade die Seite neu. Wenn das Problem bleibt, prüfe die Terminal- oder Vercel-Logs.",
     classDetail: "Klassendetails",
+    curriculum: "Jahreslehrplan",
     takeAttendance: "Anwesenheit erfassen",
     studentCount: "Schüler",
     recordedCount: "Einträge",
@@ -636,16 +638,22 @@ export default async function TeacherDashboard({
                       </span>
                     </div>
 
-                    <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    <div className="mt-4 grid gap-2 sm:grid-cols-3">
                       <Link
                         href={`/siniflar/${row.classRoom.id}`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                       >
                         {copy.classDetail}
                       </Link>
                       <Link
+                        href={`/siniflar/${row.classRoom.id}/mufredat`}
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
+                      >
+                        {copy.curriculum}
+                      </Link>
+                      <Link
                         href={`/siniflar/${row.classRoom.id}/yoklama?date=${attendanceDate}`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-violet-600 px-3 text-center text-sm font-bold text-white transition hover:bg-violet-700"
                       >
                         {copy.takeAttendance}
                       </Link>

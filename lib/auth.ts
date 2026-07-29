@@ -3,15 +3,19 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import {
+  hasAnyPermission,
+  hasPermission,
+  isAppUserRole,
+  type AppPermission,
+  type AppUserRole,
+} from "@/lib/permissions";
 
-export const APP_USER_ROLES = [
-  "admin",
-  "finance",
-  "teacher",
-  "pending",
-] as const;
-
-export type AppUserRole = (typeof APP_USER_ROLES)[number];
+export { APP_USER_ROLES, hasPermission } from "@/lib/permissions";
+export type {
+  AppPermission,
+  AppUserRole,
+} from "@/lib/permissions";
 
 export type AppUser = {
   id: string;
@@ -29,10 +33,6 @@ type UserProfileRow = {
   teacher_id: string | null;
   is_active: boolean;
 };
-
-function isAppUserRole(value: string): value is AppUserRole {
-  return APP_USER_ROLES.includes(value as AppUserRole);
-}
 
 export function roleLabel(role: AppUserRole) {
   const labels: Record<AppUserRole, string> = {
@@ -174,10 +174,40 @@ export async function requireAnyRole(...allowedRoles: AppUserRole[]) {
   return user;
 }
 
+export async function requirePermission(permission: AppPermission) {
+  const user = await requireActiveAppUser();
+
+  if (!hasPermission(user.role, permission)) {
+    redirect("/yetkisiz");
+  }
+
+  return user;
+}
+
+export async function requireAnyPermission(
+  ...permissions: AppPermission[]
+) {
+  const user = await requireActiveAppUser();
+
+  if (!hasAnyPermission(user.role, permissions)) {
+    redirect("/yetkisiz");
+  }
+
+  return user;
+}
+
 export async function getTeacherAssignedClassIds(
   user: AppUser
 ): Promise<string[]> {
-  if (user.role !== "teacher" || !user.teacherId) {
+  if (
+    !user.teacherId ||
+    !hasAnyPermission(user.role, [
+      "education.students.viewAssigned",
+      "education.classes.viewAssigned",
+      "education.curriculum.manageAssigned",
+      "education.attendance.manageAssigned",
+    ])
+  ) {
     redirect("/yetkisiz");
   }
 
@@ -217,32 +247,48 @@ async function requireTeacherClassAssignment(
 export async function requireClassViewAccess(classId: string) {
   const user = await requireActiveAppUser();
 
-  if (user.role === "admin" || user.role === "finance") {
+  if (hasPermission(user.role, "education.classes.viewAll")) {
     return user;
   }
 
-  return requireTeacherClassAssignment(user, classId);
+  if (hasPermission(user.role, "education.classes.viewAssigned")) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
 }
 
 export async function requireClassCurriculumAccess(classId: string) {
   const user = await requireActiveAppUser();
 
-  if (user.role === "admin") {
+  if (hasPermission(user.role, "education.curriculum.manageAll")) {
     return user;
   }
 
   // Sorumlu / TDB öğretmeni ve Kur’an öğretmeni aynı sınıfın
   // müfredatını birlikte takip eder. Aktif sınıf ataması bulunan
   // her öğretmen müfredatı görüntüleyebilir ve ilerlemeyi güncelleyebilir.
-  return requireTeacherClassAssignment(user, classId);
+  if (
+    hasPermission(user.role, "education.curriculum.manageAssigned")
+  ) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
 }
 
 export async function requireClassAttendanceAccess(classId: string) {
   const user = await requireActiveAppUser();
 
-  if (user.role === "admin") {
+  if (hasPermission(user.role, "education.attendance.manageAll")) {
     return user;
   }
 
-  return requireTeacherClassAssignment(user, classId);
+  if (
+    hasPermission(user.role, "education.attendance.manageAssigned")
+  ) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
 }
