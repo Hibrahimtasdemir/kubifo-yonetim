@@ -1,6 +1,9 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import ToastNotification from "@/components/ui/ToastNotification";
+import TimeField24h from "@/components/ui/TimeField24h";
 import { createFacilityBooking } from "./actions";
 
 type FacilityArea = {
@@ -20,6 +23,7 @@ type Booking = {
   responsible_email: string | null;
   note: string | null;
   status: "planned" | "confirmed" | "cancelled";
+  created_by_user_id: string | null;
   facility_areas: {
     name: string;
   } | null;
@@ -30,8 +34,12 @@ type BookingPageProps = {
     date?: string;
     success?: string;
     error?: string;
+    focus?: string;
   }>;
 };
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 function getToday() {
   return new Date().toISOString().slice(0, 10);
@@ -80,9 +88,21 @@ function getSuccessMessage(success?: string) {
 export default async function FacilityBookingsPage({
   searchParams,
 }: BookingPageProps) {
-  await requireAnyRole("admin");
+  const currentUser = await requirePermission("venue.view");
+  const canCreateBooking = hasPermission(
+    currentUser.role,
+    "venue.bookings.create"
+  );
+  const canManageAllBookings = hasPermission(
+    currentUser.role,
+    "venue.bookings.manageAll"
+  );
+  const canManageOwnBookings = hasPermission(
+    currentUser.role,
+    "venue.bookings.manageOwn"
+  );
 
-  const { date, success, error: formError } = await searchParams;
+  const { date, success, error: formError, focus } = await searchParams;
 
   const selectedDate = date || getToday();
 
@@ -97,7 +117,7 @@ export default async function FacilityBookingsPage({
     supabaseAdmin
       .from("facility_bookings")
       .select(
-        "id, usage_date, start_time, end_time, purpose, responsible_name, responsible_phone, responsible_email, note, status, facility_areas(name)"
+        "id, usage_date, start_time, end_time, purpose, responsible_name, responsible_phone, responsible_email, note, status, created_by_user_id, facility_areas(name)"
       )
       .eq("usage_date", selectedDate)
       .order("start_time"),
@@ -153,16 +173,15 @@ export default async function FacilityBookingsPage({
         </header>
 
         {successMessage && (
-  <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-    <p className="font-bold">{successMessage}</p>
-  </div>
-)}
+          <ToastNotification type="success" title={successMessage} />
+        )}
 
         {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Rezervasyon oluşturulamadı.</p>
-            <p className="mt-1 text-sm">{formError}</p>
-          </div>
+          <ToastNotification
+            type="error"
+            title="İşlem tamamlanamadı."
+            description={formError}
+          />
         )}
 
         <div className="grid gap-6 xl:grid-cols-[0.9fr_1.4fr]">
@@ -175,7 +194,12 @@ export default async function FacilityBookingsPage({
               Kubifo Alanı Planla
             </h2>
 
-            {areas.length === 0 ? (
+            {!canCreateBooking ? (
+              <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm leading-6 text-slate-600">
+                Rezervasyon planını görüntüleyebilirsin; ancak yeni rezervasyon
+                oluşturma yetkin bulunmuyor.
+              </div>
+            ) : areas.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm leading-6 text-slate-600">
                 Önce en az bir kullanım alanı tanımlamalısın.
                 <Link
@@ -234,39 +258,19 @@ export default async function FacilityBookingsPage({
                 </div>
 
                 <div className="grid gap-5 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="startTime"
-                      className="mb-2 block text-sm font-bold text-slate-700"
-                    >
-                      Başlangıç Saati *
-                    </label>
+                  <TimeField24h
+                    id="startTime"
+                    name="startTime"
+                    label="Başlangıç Saati"
+                    required
+                  />
 
-                    <input
-                      id="startTime"
-                      name="startTime"
-                      type="time"
-                      required
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="endTime"
-                      className="mb-2 block text-sm font-bold text-slate-700"
-                    >
-                      Bitiş Saati *
-                    </label>
-
-                    <input
-                      id="endTime"
-                      name="endTime"
-                      type="time"
-                      required
-                      className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-                    />
-                  </div>
+                  <TimeField24h
+                    id="endTime"
+                    name="endTime"
+                    label="Bitiş Saati"
+                    required
+                  />
                 </div>
 
                 <div>
@@ -340,24 +344,33 @@ export default async function FacilityBookingsPage({
                   </div>
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="status"
-                    className="mb-2 block text-sm font-bold text-slate-700"
-                  >
-                    Durum *
-                  </label>
+                {canManageAllBookings ? (
+                  <div>
+                    <label
+                      htmlFor="status"
+                      className="mb-2 block text-sm font-bold text-slate-700"
+                    >
+                      Durum *
+                    </label>
 
-                  <select
-                    id="status"
-                    name="status"
-                    defaultValue="planned"
-                    className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
-                  >
-                    <option value="planned">Planlandı</option>
-                    <option value="confirmed">Onaylandı</option>
-                  </select>
-                </div>
+                    <select
+                      id="status"
+                      name="status"
+                      defaultValue="planned"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
+                    >
+                      <option value="planned">Planlandı</option>
+                      <option value="confirmed">Onaylandı</option>
+                    </select>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-800">
+                    <input type="hidden" name="status" value="planned" />
+                    Öğretmen tarafından oluşturulan rezervasyonlar
+                    <span className="font-bold"> Planlandı </span>
+                    durumunda kaydedilir.
+                  </div>
+                )}
 
                 <div>
                   <label
@@ -427,10 +440,21 @@ export default async function FacilityBookingsPage({
 
             {bookings.length > 0 ? (
               <div className="mt-6 space-y-4">
-                {bookings.map((booking) => (
+                {bookings.map((booking) => {
+                  const canManageBooking =
+                    canManageAllBookings ||
+                    (canManageOwnBookings &&
+                      booking.created_by_user_id === currentUser.id);
+
+                  return (
                   <article
+                    id={`booking-${booking.id}`}
                     key={booking.id}
-                    className="rounded-2xl border border-slate-200 p-5"
+                    className={`scroll-mt-28 rounded-2xl border p-5 transition ${
+                      focus === booking.id
+                        ? "border-emerald-300 bg-emerald-50/40 ring-4 ring-emerald-100"
+                        : "border-slate-200"
+                    }`}
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -481,7 +505,7 @@ export default async function FacilityBookingsPage({
                         {booking.note}
                       </div>
                     )}
-                    {booking.status !== "cancelled" && (
+                    {booking.status !== "cancelled" && canManageBooking && (
   <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row">
     <Link
       href={`/mekan-kullanimi/rezervasyonlar/${booking.id}/duzenle`}
@@ -498,8 +522,15 @@ export default async function FacilityBookingsPage({
     </Link>
   </div>
 )}
+
+                    {booking.status !== "cancelled" && !canManageBooking && (
+                      <p className="mt-5 border-t border-slate-200 pt-4 text-xs font-bold text-slate-500">
+                        Bu rezervasyon salt okunur olarak görüntüleniyor.
+                      </p>
+                    )}
                   </article>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">

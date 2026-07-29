@@ -1,11 +1,18 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   createBoardAssignment,
   createBoardMember,
   createBoardPosition,
 } from "./actions";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import StatusPill from "@/components/ui/StatusPill";
+import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type BoardPosition = {
   id: string;
@@ -71,8 +78,9 @@ function getSuccessMessage(success?: string) {
     "assignment-created": "Görev ataması başarıyla oluşturuldu.",
   };
 
-  return success ? messages[success] : null;
+  return success ? messages[success] ?? null : null;
 }
+
 function getSupabaseErrorDetails(error: unknown) {
   if (!error) {
     return null;
@@ -100,7 +108,11 @@ function getSupabaseErrorDetails(error: unknown) {
 export default async function BoardPage({
   searchParams,
 }: BoardPageProps) {
-  await requireAnyRole("admin");
+  const currentUser = await requirePermission("association.board.view");
+  const canManageBoard = hasPermission(
+    currentUser.role,
+    "association.board.manage"
+  );
 
   const { success, error: formError } = await searchParams;
 
@@ -130,21 +142,21 @@ export default async function BoardPage({
         .is("end_date", null),
     ]);
 
-  if (
-  positionsResponse.error ||
-  membersResponse.error ||
-  assignmentsResponse.error
-) {
-  console.error("[Yönetim kurulu verileri alınamadı]", {
-    positionsError: getSupabaseErrorDetails(positionsResponse.error),
-    membersError: getSupabaseErrorDetails(membersResponse.error),
-    assignmentsError: getSupabaseErrorDetails(assignmentsResponse.error),
-  });
-}
+  const databaseError =
+    positionsResponse.error ||
+    membersResponse.error ||
+    assignmentsResponse.error;
+
+  if (databaseError) {
+    console.error("[Yönetim kurulu verileri alınamadı]", {
+      positionsError: getSupabaseErrorDetails(positionsResponse.error),
+      membersError: getSupabaseErrorDetails(membersResponse.error),
+      assignmentsError: getSupabaseErrorDetails(assignmentsResponse.error),
+    });
+  }
 
   const positions = (positionsResponse.data ?? []) as BoardPosition[];
   const members = (membersResponse.data ?? []) as BoardMember[];
-
   const assignments =
     (assignmentsResponse.data ?? []) as unknown as BoardAssignment[];
 
@@ -157,99 +169,125 @@ export default async function BoardPage({
   const presidentPositions = positions.filter(
     (position) => position.hierarchy_level === 1
   );
-
   const otherPositions = positions.filter(
     (position) => position.hierarchy_level !== 1
   );
-
   const filledPositionCount = positions.filter((position) =>
     assignmentByPositionId.has(position.id)
   ).length;
-
   const vacantPositionCount = positions.length - filledPositionCount;
-
   const successMessage = getSuccessMessage(success);
   const today = getToday();
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Ana sayfaya dön
-            </Link>
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1440px]">
+        <PageHeader
+          eyebrow="KUBIFO YÖNETİM YAPISI"
+          title="Yönetim Kurulu ve Görev Dağılımı"
+          description={
+            canManageBoard
+              ? "Yönetim kurulu üyelerini, görev alanlarını ve sorumluluklarını tek ekrandan yönet."
+              : "Yönetim kurulu üyelerini, görev alanlarını ve sorumluluklarını salt okunur olarak görüntüle."
+          }
+          actions={
+            canManageBoard ? (
+              <Link
+                href="#yonetim-islemleri"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+              >
+                Yönetim İşlemleri
+              </Link>
+            ) : (
+              <StatusPill tone="info">Salt okunur</StatusPill>
+            )
+          }
+        />
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-              KUBIFO YÖNETİM YAPISI
+        {canManageBoard && successMessage && (
+          <ToastNotification type="success" title={successMessage} />
+        )}
+
+        {canManageBoard && formError && (
+          <ToastNotification
+            type="error"
+            title="İşlem tamamlanamadı."
+            description={formError}
+          />
+        )}
+
+        {databaseError && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">
+              Yönetim kurulu verileri alınamadı.
             </p>
-
-            <h1 className="mt-2 text-3xl font-bold">
-              Yönetim Kurulu ve Görev Dağılımı
-            </h1>
-
-            <p className="mt-2 max-w-3xl text-slate-500">
-              Yönetim kurulu üyelerini, görev alanlarını ve sorumluluklarını
-              tek bir ekrandan takip edebilirsin.
+            <p className="mt-1 text-sm">
+              VS Code terminalindeki hata mesajını kontrol et.
             </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-3 text-center">
-            <div className="rounded-2xl bg-[#edf4f7] px-4 py-3 text-[#264253]">
-              <p className="text-xs font-bold tracking-widest">GÖREV</p>
-              <p className="mt-1 text-2xl font-black">{positions.length}</p>
-            </div>
-
-            <div className="rounded-2xl bg-green-50 px-4 py-3 text-green-800">
-              <p className="text-xs font-bold tracking-widest">DOLU</p>
-              <p className="mt-1 text-2xl font-black">
-                {filledPositionCount}
-              </p>
-            </div>
-
-            <div className="rounded-2xl bg-amber-50 px-4 py-3 text-amber-800">
-              <p className="text-xs font-bold tracking-widest">BOŞ</p>
-              <p className="mt-1 text-2xl font-black">
-                {vacantPositionCount}
-              </p>
-            </div>
-          </div>
-        </header>
-
-        {successMessage && (
-          <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">{successMessage}</p>
           </div>
         )}
 
-        {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">İşlem tamamlanamadı.</p>
-            <p className="mt-1 text-sm">{formError}</p>
+        {!canManageBoard && (
+          <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
+            <p className="font-bold">Salt okunur öğretmen görünümü</p>
+            <p className="mt-1 text-sm leading-6">
+              Görev tanımlama, üye ekleme, atama ve görev sonlandırma işlemleri
+              bu görünümde kapalıdır.
+            </p>
           </div>
         )}
 
-        <section className="rounded-3xl bg-white p-6 shadow-sm md:p-8">
-          <div className="border-b border-slate-200 pb-6">
-            <p className="text-sm font-bold tracking-widest text-violet-600">
-              ORGANİZASYON ŞEMASI
-            </p>
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            title="AKTİF GÖREV"
+            value={positions.length}
+            description="Tanımlı yönetim kurulu görevleri"
+            tone="brand"
+          />
 
-            <h2 className="mt-2 text-2xl font-bold">
-              Aktif Yönetim Kurulu
-            </h2>
-          </div>
+          <StatCard
+            title="DOLU GÖREV"
+            value={filledPositionCount}
+            description="Aktif üye ataması bulunan görevler"
+            tone="emerald"
+          />
 
+          <StatCard
+            title="BOŞ GÖREV"
+            value={vacantPositionCount}
+            description="Henüz atama yapılmamış görevler"
+            tone={vacantPositionCount > 0 ? "amber" : "slate"}
+          />
+
+          <StatCard
+            title="AKTİF ÜYE"
+            value={members.length}
+            description="Yönetim kurulunda görev alabilecek kişiler"
+            tone="violet"
+          />
+        </section>
+
+        <SectionCard
+          className="mb-6"
+          eyebrow="ORGANİZASYON ŞEMASI"
+          title="Aktif Yönetim Kurulu"
+          description="Görevler hiyerarşi ve sıralama bilgisine göre gösterilir."
+        >
           {positions.length === 0 ? (
-            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-              Henüz yönetim görevi tanımlanmadı.
-            </div>
+            <EmptyState
+              title="Henüz yönetim görevi tanımlanmadı"
+              description={
+                canManageBoard
+                  ? "Aşağıdaki yönetim işlemleri bölümünden ilk görev tanımını oluşturabilirsin."
+                  : "Görüntülenecek aktif yönetim görevi bulunmuyor."
+              }
+            />
           ) : (
             <>
-              <div className="mx-auto mt-8 max-w-2xl">
+              <div className="mx-auto max-w-2xl">
                 {presidentPositions.map((position) => {
                   const assignment = assignmentByPositionId.get(position.id);
                   const member = assignment?.board_members;
@@ -259,7 +297,7 @@ export default async function BoardPage({
                       key={position.id}
                       className="rounded-3xl border-2 border-[#264253] bg-[#edf4f7] p-6 text-center shadow-sm"
                     >
-                      <p className="text-sm font-bold tracking-widest text-[#264253]">
+                      <p className="text-sm font-black tracking-widest text-[#264253]">
                         {position.title.toUpperCase()}
                       </p>
 
@@ -271,18 +309,31 @@ export default async function BoardPage({
                         {position.responsibilities}
                       </p>
 
+                      {position.description && (
+                        <p className="mx-auto mt-3 max-w-xl text-sm text-slate-500">
+                          {position.description}
+                        </p>
+                      )}
+
                       {member && (
                         <div className="mt-5 text-sm text-slate-600">
                           {member.phone && <p>{member.phone}</p>}
-                          {member.email && <p className="mt-1">{member.email}</p>}
-                          {assignment && (
-  <Link
-    href={`/yonetim-kurulu/atamalar/${assignment.id}/sonlandir`}
-    className="mt-4 inline-block rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
-  >
-    Görevi Sonlandır
-  </Link>
-)}
+                          {member.email && (
+                            <p className="mt-1 break-all">{member.email}</p>
+                          )}
+                          <p className="mt-3 text-xs text-slate-500">
+                            Görev başlangıcı:{" "}
+                            {formatDate(assignment?.start_date ?? null)}
+                          </p>
+
+                          {canManageBoard && assignment && (
+                            <Link
+                              href={`/yonetim-kurulu/atamalar/${assignment.id}/sonlandir`}
+                              className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
+                            >
+                              Görevi Sonlandır
+                            </Link>
+                          )}
                         </div>
                       )}
                     </article>
@@ -290,9 +341,10 @@ export default async function BoardPage({
                 })}
               </div>
 
-              {presidentPositions.length > 0 && otherPositions.length > 0 && (
-                <div className="mx-auto h-10 w-px bg-slate-300" />
-              )}
+              {presidentPositions.length > 0 &&
+                otherPositions.length > 0 && (
+                  <div className="mx-auto h-10 w-px bg-slate-300" />
+                )}
 
               <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
                 {otherPositions.map((position) => {
@@ -302,9 +354,9 @@ export default async function BoardPage({
                   return (
                     <article
                       key={position.id}
-                      className="rounded-2xl border border-slate-200 p-5"
+                      className="rounded-2xl border border-slate-200 bg-white p-5"
                     >
-                      <p className="text-sm font-bold tracking-widest text-violet-600">
+                      <p className="text-sm font-black tracking-widest text-violet-600">
                         {position.title.toUpperCase()}
                       </p>
 
@@ -326,18 +378,22 @@ export default async function BoardPage({
                         {member ? (
                           <>
                             {member.phone && <p>{member.phone}</p>}
-                            {member.email && <p className="mt-1">{member.email}</p>}
+                            {member.email && (
+                              <p className="mt-1 break-all">{member.email}</p>
+                            )}
                             <p className="mt-3 text-xs text-slate-400">
-                               {assignment && (
-  <Link
-    href={`/yonetim-kurulu/atamalar/${assignment.id}/sonlandir`}
-    className="mt-4 inline-block rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
-  >
-    Görevi Sonlandır
-  </Link>
-)} 
-                              Görev başlangıcı: {formatDate(assignment?.start_date ?? null)}
+                              Görev başlangıcı:{" "}
+                              {formatDate(assignment?.start_date ?? null)}
                             </p>
+
+                            {canManageBoard && assignment && (
+                              <Link
+                                href={`/yonetim-kurulu/atamalar/${assignment.id}/sonlandir`}
+                                className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
+                              >
+                                Görevi Sonlandır
+                              </Link>
+                            )}
                           </>
                         ) : (
                           <p className="font-semibold text-amber-700">
@@ -351,40 +407,49 @@ export default async function BoardPage({
               </div>
             </>
           )}
-        </section>
+        </SectionCard>
 
-        <section className="mt-6 grid gap-6 xl:grid-cols-[1fr_1fr]">
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-blue-600">
-              GÖREV VE SORUMLULUKLAR
-            </p>
-
-            <h2 className="mt-2 text-2xl font-bold">
-              Görev Tanımları
-            </h2>
-
-            <div className="mt-6 space-y-4">
+        <SectionCard
+          className={canManageBoard ? "mb-6" : undefined}
+          eyebrow="GÖREV VE SORUMLULUKLAR"
+          title="Görev Tanımları"
+          description="Yönetim kurulundaki her görevin temel sorumluluk alanları."
+        >
+          {positions.length > 0 ? (
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {positions.map((position) => (
                 <article
                   key={position.id}
-                  className="rounded-2xl border border-slate-200 p-4"
+                  className="rounded-2xl border border-slate-200 bg-white p-4"
                 >
-                  <h3 className="font-bold">{position.title}</h3>
+                  <h3 className="font-black text-slate-950">
+                    {position.title}
+                  </h3>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
                     {position.responsibilities}
                   </p>
                 </article>
               ))}
             </div>
-          </section>
+          ) : (
+            <EmptyState
+              title="Görev tanımı bulunamadı"
+              description="Görüntülenecek aktif görev tanımı bulunmuyor."
+            />
+          )}
+        </SectionCard>
 
-          <section className="space-y-6">
-            <details className="rounded-3xl bg-white p-6 shadow-sm">
-              <summary className="cursor-pointer text-xl font-bold">
-                Yeni Görev Tanımla
-              </summary>
-
-              <form action={createBoardPosition} className="mt-6 space-y-5">
+        {canManageBoard && (
+          <section
+            id="yonetim-islemleri"
+            className="grid scroll-mt-24 gap-6 xl:grid-cols-3"
+          >
+            <SectionCard
+              eyebrow="YENİ GÖREV"
+              title="Görev Tanımla"
+              description="Yeni bir yönetim görevi ve sorumluluk alanı oluştur."
+            >
+              <form action={createBoardPosition} className="space-y-5">
                 <div>
                   <label
                     htmlFor="title"
@@ -392,7 +457,6 @@ export default async function BoardPage({
                   >
                     Görev Unvanı *
                   </label>
-
                   <input
                     id="title"
                     name="title"
@@ -409,7 +473,6 @@ export default async function BoardPage({
                   >
                     Temel Sorumluluklar *
                   </label>
-
                   <textarea
                     id="responsibilities"
                     name="responsibilities"
@@ -427,7 +490,6 @@ export default async function BoardPage({
                   >
                     Ek Açıklama
                   </label>
-
                   <textarea
                     id="description"
                     name="description"
@@ -445,7 +507,6 @@ export default async function BoardPage({
                     >
                       Hiyerarşi Seviyesi
                     </label>
-
                     <input
                       id="hierarchyLevel"
                       name="hierarchyLevel"
@@ -464,7 +525,6 @@ export default async function BoardPage({
                     >
                       Sıralama
                     </label>
-
                     <input
                       id="sortOrder"
                       name="sortOrder"
@@ -482,14 +542,14 @@ export default async function BoardPage({
                   Görevi Kaydet
                 </button>
               </form>
-            </details>
+            </SectionCard>
 
-            <details className="rounded-3xl bg-white p-6 shadow-sm">
-              <summary className="cursor-pointer text-xl font-bold">
-                Yeni Yönetim Üyesi Ekle
-              </summary>
-
-              <form action={createBoardMember} className="mt-6 space-y-5">
+            <SectionCard
+              eyebrow="YENİ ÜYE"
+              title="Yönetim Üyesi Ekle"
+              description="Göreve atanabilecek yeni bir yönetim kurulu üyesi oluştur."
+            >
+              <form action={createBoardMember} className="space-y-5">
                 <div>
                   <label
                     htmlFor="fullName"
@@ -497,7 +557,6 @@ export default async function BoardPage({
                   >
                     Ad Soyad *
                   </label>
-
                   <input
                     id="fullName"
                     name="fullName"
@@ -515,7 +574,6 @@ export default async function BoardPage({
                     >
                       Telefon
                     </label>
-
                     <input
                       id="phone"
                       name="phone"
@@ -532,7 +590,6 @@ export default async function BoardPage({
                     >
                       E-posta
                     </label>
-
                     <input
                       id="email"
                       name="email"
@@ -550,7 +607,6 @@ export default async function BoardPage({
                   >
                     Dahili Not
                   </label>
-
                   <textarea
                     id="note"
                     name="note"
@@ -567,14 +623,14 @@ export default async function BoardPage({
                   Üyeyi Kaydet
                 </button>
               </form>
-            </details>
+            </SectionCard>
 
-            <details className="rounded-3xl bg-white p-6 shadow-sm">
-              <summary className="cursor-pointer text-xl font-bold">
-                Görev Ataması Yap
-              </summary>
-
-              <form action={createBoardAssignment} className="mt-6 space-y-5">
+            <SectionCard
+              eyebrow="GÖREV ATAMASI"
+              title="Görev Ata"
+              description="Aktif bir yönetim üyesini uygun göreve ata."
+            >
+              <form action={createBoardAssignment} className="space-y-5">
                 <div>
                   <label
                     htmlFor="positionId"
@@ -582,7 +638,6 @@ export default async function BoardPage({
                   >
                     Görev *
                   </label>
-
                   <select
                     id="positionId"
                     name="positionId"
@@ -593,7 +648,6 @@ export default async function BoardPage({
                     <option value="" disabled>
                       Görev seçiniz
                     </option>
-
                     {positions.map((position) => (
                       <option key={position.id} value={position.id}>
                         {position.title}
@@ -612,7 +666,6 @@ export default async function BoardPage({
                   >
                     Yönetim Üyesi *
                   </label>
-
                   <select
                     id="memberId"
                     name="memberId"
@@ -623,7 +676,6 @@ export default async function BoardPage({
                     <option value="" disabled>
                       Üye seçiniz
                     </option>
-
                     {members.map((member) => (
                       <option key={member.id} value={member.id}>
                         {member.full_name}
@@ -639,7 +691,6 @@ export default async function BoardPage({
                   >
                     Görev Başlangıç Tarihi *
                   </label>
-
                   <input
                     id="startDate"
                     name="startDate"
@@ -657,7 +708,6 @@ export default async function BoardPage({
                   >
                     Atama Notu
                   </label>
-
                   <textarea
                     id="assignmentNote"
                     name="assignmentNote"
@@ -674,9 +724,9 @@ export default async function BoardPage({
                   Görevi Ata
                 </button>
               </form>
-            </details>
+            </SectionCard>
           </section>
-        </section>
+        )}
       </div>
     </main>
   );

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { restoreTeacher } from "./actions";
 import PageHeader from "@/components/ui/PageHeader";
@@ -7,6 +8,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import StatusPill from "@/components/ui/StatusPill";
 
 type Teacher = {
   id: string;
@@ -59,28 +61,24 @@ type TeachersPageProps = {
   }>;
 };
 
-type StatCardTone =
-  | "slate"
-  | "brand"
-  | "blue"
-  | "emerald"
-  | "red"
-  | "amber"
-  | "violet";
-
 type SummaryCard = {
   title: string;
   value: string;
   description: string;
-  tone: StatCardTone;
+  tone:
+    | "slate"
+    | "brand"
+    | "blue"
+    | "emerald"
+    | "red"
+    | "amber"
+    | "violet";
 };
 
 function roleLabel(role: Assignment["assignment_role"]) {
-  if (role === "responsible_tdb") {
-    return "Sorumlu / Temel Dini Bilgiler";
-  }
-
-  return "Kur’an Öğretmeni";
+  return role === "responsible_tdb"
+    ? "Sorumlu / Temel Dini Bilgiler"
+    : "Kur’an Öğretmeni";
 }
 
 function formatDate(dateValue: string | null) {
@@ -115,13 +113,19 @@ function getSuccessMessage(success?: string) {
       "Öğretmen tamamen silindi.",
   };
 
-  return success ? messages[success] : null;
+  return success ? messages[success] ?? null : null;
 }
 
 export default async function TeachersPage({
   searchParams,
 }: TeachersPageProps) {
-  await requireAnyRole("admin");
+  const currentUser = await requirePermission(
+    "education.teachers.view"
+  );
+  const canManageTeachers = hasPermission(
+    currentUser.role,
+    "education.teachers.manage"
+  );
 
   const { success, error: formError } = await searchParams;
 
@@ -181,18 +185,15 @@ export default async function TeachersPage({
   const teachers = (teachersResponse.data ?? []) as Teacher[];
   const activeTeachers = teachers.filter((teacher) => teacher.is_active);
   const inactiveTeachers = teachers.filter((teacher) => !teacher.is_active);
-
   const classes = (classesResponse.data ?? []) as ClassRoom[];
   const assignments = (assignmentsResponse.data ?? []) as Assignment[];
   const enrollments = (enrollmentsResponse.data ?? []) as Enrollment[];
   const students = (studentsResponse.data ?? []) as Student[];
 
   const activeStudentIds = new Set(students.map((student) => student.id));
-
   const classById = new Map(
     classes.map((classRoom) => [classRoom.id, classRoom])
   );
-
   const studentIdsByClassId = new Map<string, Set<string>>();
 
   enrollments.forEach((enrollment) => {
@@ -204,7 +205,6 @@ export default async function TeachersPage({
       studentIdsByClassId.get(enrollment.class_id) ?? new Set<string>();
 
     currentStudentIds.add(enrollment.student_id);
-
     studentIdsByClassId.set(enrollment.class_id, currentStudentIds);
   });
 
@@ -215,7 +215,6 @@ export default async function TeachersPage({
       assignmentsByTeacherId.get(assignment.teacher_id) ?? [];
 
     currentAssignments.push(assignment);
-
     assignmentsByTeacherId.set(assignment.teacher_id, currentAssignments);
   });
 
@@ -255,17 +254,15 @@ export default async function TeachersPage({
       classStudentIds.forEach((studentId) => studentIds.add(studentId));
     });
 
-    const roles = Array.from(
-      new Set(
-        teacherAssignments.map((assignment) =>
-          roleLabel(assignment.assignment_role)
-        )
-      )
-    );
-
     return {
       ...teacher,
-      roles,
+      roles: Array.from(
+        new Set(
+          teacherAssignments.map((assignment) =>
+            roleLabel(assignment.assignment_role)
+          )
+        )
+      ),
       assignedClasses,
       classCount: assignedClasses.length,
       studentCount: studentIds.size,
@@ -275,7 +272,6 @@ export default async function TeachersPage({
   const assignedTeacherCount = teacherCards.filter(
     (teacher) => teacher.classCount > 0
   ).length;
-
   const unassignedTeacherCount = teacherCards.filter(
     (teacher) => teacher.classCount === 0
   ).length;
@@ -294,19 +290,22 @@ export default async function TeachersPage({
       tone: "violet",
     },
     {
-      title: "ATAMASIZ ÖĞRETMEN",
-      value: unassignedTeacherCount.toString(),
-      description:
-        unassignedTeacherCount > 0
-          ? "Henüz sınıf görevi olmayan aktif öğretmenler"
-          : "Tüm aktif öğretmenlerde görev tanımı var",
-      tone: unassignedTeacherCount > 0 ? "amber" : "emerald",
+      title: "GÖREVLİ ÖĞRETMEN",
+      value: assignedTeacherCount.toString(),
+      description: "En az bir aktif sınıf görevi bulunanlar",
+      tone: "emerald",
     },
     {
-      title: "ARŞİVDEKİ ÖĞRETMEN",
-      value: inactiveTeachers.length.toString(),
-      description: "Geçmiş kaydı korunan öğretmenler",
-      tone: "slate",
+      title: canManageTeachers
+        ? "ARŞİVDEKİ ÖĞRETMEN"
+        : "ATAMASIZ ÖĞRETMEN",
+      value: canManageTeachers
+        ? inactiveTeachers.length.toString()
+        : unassignedTeacherCount.toString(),
+      description: canManageTeachers
+        ? "Geçmiş kaydı korunan öğretmenler"
+        : "Henüz aktif sınıf görevi olmayanlar",
+      tone: canManageTeachers ? "slate" : "amber",
     },
   ];
 
@@ -316,40 +315,41 @@ export default async function TeachersPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="ÖĞRETMEN YÖNETİMİ"
-          title="Öğretmenler"
-          description="Öğretmenlerin profil bilgilerini, sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan takip et."
+          eyebrow="ÖĞRETMENLER"
+          title="Öğretmen Ekibi"
+          description={
+            canManageTeachers
+              ? "Öğretmenlerin profil bilgilerini, sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan yönet."
+              : "Öğretmen ekibini, görev alanlarını ve sorumlu oldukları sınıfları görüntüle."
+          }
           actions={
-            <div className="flex flex-wrap justify-end gap-2">
-              <Link
-                href="/ogretmenler/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
-              >
-                + Yeni Öğretmen Ekle
-              </Link>
+            canManageTeachers ? (
+              <div className="flex flex-wrap justify-end gap-2">
+                <Link
+                  href="/ogretmenler/yeni"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                >
+                  + Yeni Öğretmen Ekle
+                </Link>
 
-              <Link
-                href="/siniflar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-              >
-                Sınıflara Git
-              </Link>
-
-              <Link
-                href="/ogrenciler"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
-              >
-                Öğrenci Listesine Git
-              </Link>
-            </div>
+                <Link
+                  href="/siniflar"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                >
+                  Sınıflara Git
+                </Link>
+              </div>
+            ) : (
+              <StatusPill tone="info">Salt okunur</StatusPill>
+            )
           }
         />
 
-        {successMessage && (
+        {canManageTeachers && successMessage && (
           <ToastNotification type="success" title={successMessage} />
         )}
 
-        {formError && (
+        {canManageTeachers && formError && (
           <ToastNotification
             type="error"
             title="İşlem tamamlanamadı."
@@ -360,7 +360,6 @@ export default async function TeachersPage({
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
             <p className="font-bold">Öğretmen verileri alınamadı.</p>
-
             <p className="mt-1 text-sm">
               VS Code terminalindeki hata mesajını kontrol et.
             </p>
@@ -422,7 +421,7 @@ export default async function TeachersPage({
 
                   <div className="mt-5 grid gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm">
                     <p className="text-xs font-black tracking-widest text-slate-500">
-                      PROFİL BİLGİLERİ
+                      İLETİŞİM
                     </p>
 
                     <p className="text-slate-700">
@@ -459,12 +458,18 @@ export default async function TeachersPage({
                             key={classRoom.id}
                             className="border-b border-slate-200 pb-3 last:border-0 last:pb-0"
                           >
-                            <Link
-                              href={`/siniflar/${classRoom.id}`}
-                              className="font-bold text-slate-900 transition hover:text-violet-700 hover:underline"
-                            >
-                              {classRoom.name}
-                            </Link>
+                            {canManageTeachers ? (
+                              <Link
+                                href={`/siniflar/${classRoom.id}`}
+                                className="font-bold text-slate-900 transition hover:text-violet-700 hover:underline"
+                              >
+                                {classRoom.name}
+                              </Link>
+                            ) : (
+                              <p className="font-bold text-slate-900">
+                                {classRoom.name}
+                              </p>
+                            )}
 
                             <p className="mt-1 text-xs text-slate-500">
                               {classRoom.roles.join(" · ")}
@@ -486,35 +491,37 @@ export default async function TeachersPage({
                     </div>
                   </div>
 
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    <Link
-                      href={`/ogretmenler/${teacher.id}/duzenle`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
-                    >
-                      Bilgileri Düzenle
-                    </Link>
+                  {canManageTeachers && (
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                      <Link
+                        href={`/ogretmenler/${teacher.id}/duzenle`}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+                      >
+                        Bilgileri Düzenle
+                      </Link>
 
-                    <Link
-                      href={`/ogrenciler?teacherId=${teacher.id}`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-800 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-900"
-                    >
-                      Öğrencilerini Gör
-                    </Link>
+                      <Link
+                        href={`/ogrenciler?teacherId=${teacher.id}`}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-800 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-900"
+                      >
+                        Öğrencilerini Gör
+                      </Link>
 
-                    <Link
-                      href={`/ogretmenler/${teacher.id}/pasife-al`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-red-700"
-                    >
-                      Pasife Al
-                    </Link>
+                      <Link
+                        href={`/ogretmenler/${teacher.id}/pasife-al`}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-red-700"
+                      >
+                        Pasife Al
+                      </Link>
 
-                    <Link
-                      href={`/ogretmenler/${teacher.id}/sil`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-700 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-rose-800"
-                    >
-                      Sil / Kontrol Et
-                    </Link>
-                  </div>
+                      <Link
+                        href={`/ogretmenler/${teacher.id}/sil`}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-700 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-rose-800"
+                      >
+                        Sil / Kontrol Et
+                      </Link>
+                    </div>
+                  )}
                 </article>
               ))}
             </div>
@@ -526,93 +533,95 @@ export default async function TeachersPage({
           )}
         </SectionCard>
 
-        <SectionCard
-          className="mt-8"
-          eyebrow="ÖĞRETMEN ARŞİVİ"
-          title="Pasif Öğretmenler"
-          description="Geçmiş görevleri korunur. Yeniden aktif hâle getirilen öğretmene sınıf görevi ve kullanıcı erişimi ayrıca tanımlanmalıdır."
-        >
-          {inactiveTeachers.length > 0 ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {inactiveTeachers.map((teacher) => (
-                <article
-                  key={teacher.id}
-                  className="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="break-words text-xl font-black text-amber-950">
-                        {teacher.display_name}
+        {canManageTeachers && (
+          <SectionCard
+            className="mt-8"
+            eyebrow="ÖĞRETMEN ARŞİVİ"
+            title="Pasif Öğretmenler"
+            description="Geçmiş görevleri korunur. Yeniden aktif hâle getirilen öğretmene sınıf görevi ve kullanıcı erişimi ayrıca tanımlanmalıdır."
+          >
+            {inactiveTeachers.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {inactiveTeachers.map((teacher) => (
+                  <article
+                    key={teacher.id}
+                    className="rounded-3xl border border-amber-200 bg-amber-50 p-5 shadow-sm"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <p className="break-words text-xl font-black text-amber-950">
+                          {teacher.display_name}
+                        </p>
+
+                        <p className="mt-2 text-sm text-amber-900">
+                          Ayrılma tarihi:{" "}
+                          <span className="font-bold">
+                            {formatDate(teacher.inactive_at)}
+                          </span>
+                        </p>
+                      </div>
+
+                      <span className="shrink-0 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-amber-800">
+                        Pasif
+                      </span>
+                    </div>
+
+                    <div className="mt-4 space-y-2 text-sm text-amber-950">
+                      <p>
+                        <span className="font-bold">Başlangıç: </span>
+                        {formatDate(teacher.start_date)}
                       </p>
 
-                      <p className="mt-2 text-sm text-amber-900">
-                        Ayrılma tarihi:{" "}
-                        <span className="font-bold">
-                          {formatDate(teacher.inactive_at)}
-                        </span>
+                      <p>
+                        <span className="font-bold">Telefon: </span>
+                        {teacher.phone || "Belirtilmemiş"}
+                      </p>
+
+                      <p className="break-all">
+                        <span className="font-bold">E-posta: </span>
+                        {teacher.email || "Belirtilmemiş"}
+                      </p>
+
+                      <p className="leading-6">
+                        <span className="font-bold">Neden: </span>
+                        {teacher.inactive_reason || "Belirtilmemiş"}
                       </p>
                     </div>
 
-                    <span className="shrink-0 rounded-full bg-white/70 px-3 py-1 text-xs font-bold text-amber-800">
-                      Pasif
-                    </span>
-                  </div>
-
-                  <div className="mt-4 space-y-2 text-sm text-amber-950">
-                    <p>
-                      <span className="font-bold">Başlangıç: </span>
-                      {formatDate(teacher.start_date)}
-                    </p>
-
-                    <p>
-                      <span className="font-bold">Telefon: </span>
-                      {teacher.phone || "Belirtilmemiş"}
-                    </p>
-
-                    <p className="break-all">
-                      <span className="font-bold">E-posta: </span>
-                      {teacher.email || "Belirtilmemiş"}
-                    </p>
-
-                    <p className="leading-6">
-                      <span className="font-bold">Neden: </span>
-                      {teacher.inactive_reason || "Belirtilmemiş"}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 grid gap-3 sm:grid-cols-2">
-                    <Link
-                      href={`/ogretmenler/${teacher.id}/duzenle`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-50"
-                    >
-                      Bilgileri Düzenle
-                    </Link>
-
-                    <form action={restoreTeacher}>
-                      <input
-                        type="hidden"
-                        name="teacherId"
-                        value={teacher.id}
-                      />
-
-                      <button
-                        type="submit"
-                        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                    <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                      <Link
+                        href={`/ogretmenler/${teacher.id}/duzenle`}
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-50"
                       >
-                        Yeniden Aktifleştir
-                      </button>
-                    </form>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title="Arşivlenmiş öğretmen bulunmuyor"
-              description="Pasife alınmış öğretmen kaydı bulunmuyor."
-            />
-          )}
-        </SectionCard>
+                        Bilgileri Düzenle
+                      </Link>
+
+                      <form action={restoreTeacher}>
+                        <input
+                          type="hidden"
+                          name="teacherId"
+                          value={teacher.id}
+                        />
+
+                        <button
+                          type="submit"
+                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                        >
+                          Yeniden Aktifleştir
+                        </button>
+                      </form>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <EmptyState
+                title="Arşivlenmiş öğretmen bulunmuyor"
+                description="Pasife alınmış öğretmen kaydı bulunmuyor."
+              />
+            )}
+          </SectionCard>
+        )}
       </div>
     </main>
   );

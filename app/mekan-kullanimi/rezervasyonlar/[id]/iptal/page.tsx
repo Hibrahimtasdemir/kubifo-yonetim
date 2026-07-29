@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requireFacilityBookingManagementAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import ToastNotification from "@/components/ui/ToastNotification";
 import { cancelFacilityBooking } from "../actions";
 
 type Booking = {
@@ -56,6 +57,7 @@ function formatDateTime(dateValue: string | null) {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   }).format(date);
 }
 
@@ -63,9 +65,8 @@ export default async function CancelFacilityBookingPage({
   params,
   searchParams,
 }: CancelBookingPageProps) {
-  await requireAnyRole("admin");
-
   const { id } = await params;
+  await requireFacilityBookingManagementAccess(id);
   const { error: formError } = await searchParams;
 
   const { data, error } = await supabaseAdmin
@@ -156,10 +157,11 @@ export default async function CancelFacilityBookingPage({
         </header>
 
         {formError && (
-          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">İptal işlemi tamamlanamadı.</p>
-            <p className="mt-1 text-sm">{formError}</p>
-          </div>
+          <ToastNotification
+            type="error"
+            title="İptal işlemi tamamlanamadı."
+            description={formError}
+          />
         )}
 
         <form

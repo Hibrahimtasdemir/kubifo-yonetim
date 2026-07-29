@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -17,15 +18,12 @@ type AssociationMember = {
   email: string | null;
   city: string | null;
   joined_date: string;
-  membership_fee_amount: number | string;
-  membership_fee_period: "monthly" | "yearly";
+  membership_fee_amount?: number | string;
+  membership_fee_period?: "monthly" | "yearly";
   status: "active" | "inactive";
 };
 
-type MemberStatusFilter =
-  | "all"
-  | "active"
-  | "inactive";
+type MemberStatusFilter = "all" | "active" | "inactive";
 
 type MembersPageProps = {
   searchParams: Promise<{
@@ -36,20 +34,14 @@ type MembersPageProps = {
   }>;
 };
 
-function toNumber(
-  value: number | string | null | undefined
-) {
+function toNumber(value: number | string | null | undefined) {
   const numberValue = Number(value ?? 0);
 
-  return Number.isFinite(numberValue)
-    ? numberValue
-    : 0;
+  return Number.isFinite(numberValue) ? numberValue : 0;
 }
 
 function formatDate(value: string) {
-  const date = new Date(
-    `${value.slice(0, 10)}T12:00:00`
-  );
+  const date = new Date(`${value.slice(0, 10)}T12:00:00`);
 
   if (Number.isNaN(date.getTime())) {
     return "—";
@@ -60,56 +52,32 @@ function formatDate(value: string) {
   }).format(date);
 }
 
-function formatEuro(
-  amount: number | string
-) {
+function formatEuro(amount: number | string) {
   return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
   }).format(toNumber(amount));
 }
 
-function periodLabel(
-  period:
-    AssociationMember["membership_fee_period"]
-) {
-  return period === "monthly"
-    ? "Aylık"
-    : "Yıllık";
+function periodLabel(period?: AssociationMember["membership_fee_period"]) {
+  return period === "monthly" ? "Aylık" : "Yıllık";
 }
 
-function memberStatusLabel(
-  status: AssociationMember["status"]
-) {
-  return status === "active"
-    ? "Aktif"
-    : "Pasif";
+function memberStatusLabel(status: AssociationMember["status"]) {
+  return status === "active" ? "Aktif" : "Pasif";
 }
 
-function memberStatusTone(
-  status: AssociationMember["status"]
-) {
-  return status === "active"
-    ? ("success" as const)
-    : ("neutral" as const);
+function memberStatusTone(status: AssociationMember["status"]) {
+  return status === "active" ? ("success" as const) : ("neutral" as const);
 }
 
-function getExpectedYearlyFee(
-  member: AssociationMember
-) {
-  const amount = toNumber(
-    member.membership_fee_amount
-  );
+function getExpectedYearlyFee(member: AssociationMember) {
+  const amount = toNumber(member.membership_fee_amount);
 
-  return member.membership_fee_period ===
-    "monthly"
-    ? amount * 12
-    : amount;
+  return member.membership_fee_period === "monthly" ? amount * 12 : amount;
 }
 
-function normalizeSearchValue(
-  value: string
-) {
+function normalizeSearchValue(value: string) {
   return value
     .trim()
     .toLocaleLowerCase("tr-TR")
@@ -117,90 +85,72 @@ function normalizeSearchValue(
     .replace(/\p{Diacritic}/gu, "");
 }
 
-function getStatusFilter(
-  value?: string
-): MemberStatusFilter {
-  if (
-    value === "active" ||
-    value === "inactive"
-  ) {
+function getStatusFilter(value?: string): MemberStatusFilter {
+  if (value === "active" || value === "inactive") {
     return value;
   }
 
   return "all";
 }
 
-function matchesMemberSearch(
-  member: AssociationMember,
-  query: string
-) {
+function matchesMemberSearch(member: AssociationMember, query: string) {
   if (!query) {
     return true;
   }
 
-  const normalizedQuery =
-    normalizeSearchValue(query);
+  const normalizedQuery = normalizeSearchValue(query);
 
-  const searchableValue =
-    normalizeSearchValue(
-      [
-        member.member_number,
-        member.first_name,
-        member.last_name,
-        member.phone,
-        member.email,
-        member.city,
-      ]
-        .filter(Boolean)
-        .join(" ")
-    );
-
-  return searchableValue.includes(
-    normalizedQuery
+  const searchableValue = normalizeSearchValue(
+    [
+      member.member_number,
+      member.first_name,
+      member.last_name,
+      member.phone,
+      member.email,
+      member.city,
+    ]
+      .filter(Boolean)
+      .join(" ")
   );
+
+  return searchableValue.includes(normalizedQuery);
 }
 
-function getSuccessMessage(
-  success?: string
-) {
+function getSuccessMessage(success?: string) {
   const messages: Record<string, string> = {
-    "member-created":
-      "Yeni üye başarıyla kaydedildi.",
-    "member-deleted":
-      "Üye kaydı tamamen silindi.",
+    "member-created": "Yeni üye başarıyla kaydedildi.",
+    "member-deleted": "Üye kaydı tamamen silindi.",
     "member-archived":
       "Üye arşive alındı. Finansal geçmişi korundu ve aktif listeden çıkarıldı.",
   };
 
-  return success
-    ? messages[success] ?? null
-    : null;
+  return success ? messages[success] ?? null : null;
 }
 
-function getErrorMessage(
-  error?: string
-) {
+function getErrorMessage(error?: string) {
   const messages: Record<string, string> = {
-    "member-not-found":
-      "Üye kaydı bulunamadı.",
-    "member-delete-failed":
-      "Üye silinemedi. Lütfen tekrar dene.",
+    "member-not-found": "Üye kaydı bulunamadı.",
+    "member-delete-failed": "Üye silinemedi. Lütfen tekrar dene.",
     "member-archive-failed":
       "Üye arşive alınamadı. Lütfen tekrar dene.",
   };
 
   return error
-    ? messages[error] ??
-        "İşlem sırasında bir hata oluştu."
+    ? messages[error] ?? "İşlem sırasında bir hata oluştu."
     : null;
 }
 
 export default async function MembersPage({
   searchParams,
 }: MembersPageProps) {
-  await requireAnyRole(
-    "admin",
-    "finance"
+  const currentUser = await requirePermission("association.members.view");
+  const canManageMembers = hasPermission(
+    currentUser.role,
+    "association.members.manage"
+  );
+  const canViewFinancial = hasPermission(
+    currentUser.role,
+    "association.members.viewFinancial"
   );
 
   const {
@@ -211,101 +161,84 @@ export default async function MembersPage({
   } = await searchParams;
 
   const query = q?.trim() ?? "";
-  const statusFilter =
-    getStatusFilter(status);
+  const statusFilter = getStatusFilter(status);
 
-  const { data, error } =
-    await supabaseAdmin
-      .from("association_members")
-      .select(
-        "id, member_number, first_name, last_name, phone, email, city, joined_date, membership_fee_amount, membership_fee_period, status"
-      )
-      .is("deleted_at", null)
-      .order("status")
-      .order("last_name")
-      .order("first_name");
+  const selectFields = canViewFinancial
+    ? "id, member_number, first_name, last_name, phone, email, city, joined_date, membership_fee_amount, membership_fee_period, status"
+    : "id, member_number, first_name, last_name, phone, email, city, joined_date, status";
+
+  const { data, error } = await supabaseAdmin
+    .from("association_members")
+    .select(selectFields)
+    .is("deleted_at", null)
+    .order("status")
+    .order("last_name")
+    .order("first_name");
 
   if (error) {
-    console.error(
-      "[Üyeler alınamadı]",
-      error
-    );
+    console.error("[Üyeler alınamadı]", error);
   }
 
-  const members =
-    (data ??
-      []) as AssociationMember[];
+  const members = (data ?? []) as unknown as AssociationMember[];
+  const activeMembers = members.filter((member) => member.status === "active");
+  const inactiveMembers = members.filter(
+    (member) => member.status === "inactive"
+  );
 
-  const activeMembers =
-    members.filter(
-      (member) =>
-        member.status === "active"
-    );
+  const expectedYearlyMembershipFee = canViewFinancial
+    ? activeMembers.reduce(
+        (total, member) => total + getExpectedYearlyFee(member),
+        0
+      )
+    : 0;
 
-  const inactiveMembers =
-    members.filter(
-      (member) =>
-        member.status === "inactive"
-    );
+  const cityCount = new Set(
+    members
+      .map((member) => member.city?.trim())
+      .filter((city): city is string => Boolean(city))
+  ).size;
 
-  const expectedYearlyMembershipFee =
-    activeMembers.reduce(
-      (total, member) =>
-        total +
-        getExpectedYearlyFee(member),
-      0
-    );
+  const filteredMembers = members.filter((member) => {
+    const statusMatches =
+      statusFilter === "all" || member.status === statusFilter;
 
-  const filteredMembers =
-    members.filter((member) => {
-      const statusMatches =
-        statusFilter === "all" ||
-        member.status === statusFilter;
+    return statusMatches && matchesMemberSearch(member, query);
+  });
 
-      return (
-        statusMatches &&
-        matchesMemberSearch(
-          member,
-          query
-        )
-      );
-    });
-
-  const successMessage =
-    getSuccessMessage(success);
-
-  const errorMessage =
-    getErrorMessage(pageError);
-
-  const hasActiveFilters =
-    Boolean(query) ||
-    statusFilter !== "all";
+  const successMessage = getSuccessMessage(success);
+  const errorMessage = getErrorMessage(pageError);
+  const hasActiveFilters = Boolean(query) || statusFilter !== "all";
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="ÜYELİK YÖNETİMİ"
-          title="Dernek Üyeleri"
-          description="Üye kayıtlarını, iletişim bilgilerini, durumlarını ve aidat planlarını tek ekrandan yönet."
+          eyebrow="DERNEK ÜYELERİ"
+          title="Üye Listesi"
+          description={
+            canManageMembers
+              ? "Üye kayıtlarını, iletişim bilgilerini, durumlarını ve aidat planlarını tek ekrandan yönet."
+              : "Dernek üyelerinin temel iletişim ve üyelik durumlarını salt okunur olarak görüntüle."
+          }
           actions={
-            <Link
-              href="/uyeler/yeni"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
-            >
-              + Yeni Üye Ekle
-            </Link>
+            canManageMembers ? (
+              <Link
+                href="/uyeler/yeni"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
+              >
+                + Yeni Üye Ekle
+              </Link>
+            ) : (
+              <StatusPill tone="info">Salt okunur</StatusPill>
+            )
           }
         />
 
-        {successMessage && (
-          <ToastNotification
-            type="success"
-            title={successMessage}
-          />
+        {canManageMembers && successMessage && (
+          <ToastNotification type="success" title={successMessage} />
         )}
 
-        {errorMessage && (
+        {canManageMembers && errorMessage && (
           <ToastNotification
             type="error"
             title="İşlem tamamlanamadı."
@@ -318,13 +251,18 @@ export default async function MembersPage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">
-              Üyeler alınamadı.
-            </p>
-
+            <p className="font-bold">Üyeler alınamadı.</p>
             <p className="mt-1 text-sm leading-6">
-              VS Code terminalindeki hata
-              mesajını kontrol et.
+              VS Code terminalindeki hata mesajını kontrol et.
+            </p>
+          </div>
+        )}
+
+        {!canManageMembers && (
+          <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
+            <p className="font-bold">Salt okunur öğretmen görünümü</p>
+            <p className="mt-1 text-sm leading-6">
+              Aidat tutarları ve yönetim işlemleri bu görünümde gösterilmez.
             </p>
           </div>
         )}
@@ -333,7 +271,7 @@ export default async function MembersPage({
           <StatCard
             title="AKTİF ÜYE"
             value={activeMembers.length}
-            description="Aidat planı devam eden üyeler"
+            description="Aktif üyelik kaydı bulunan kişiler"
             tone="brand"
           />
 
@@ -352,12 +290,18 @@ export default async function MembersPage({
           />
 
           <StatCard
-            title="YILLIK BEKLENEN AİDAT"
-            value={formatEuro(
-              expectedYearlyMembershipFee
-            )}
-            description="Aktif üyelerin yıllık aidat planı"
-            tone="emerald"
+            title={canViewFinancial ? "YILLIK BEKLENEN AİDAT" : "ŞEHİR SAYISI"}
+            value={
+              canViewFinancial
+                ? formatEuro(expectedYearlyMembershipFee)
+                : cityCount
+            }
+            description={
+              canViewFinancial
+                ? "Aktif üyelerin yıllık aidat planı"
+                : "Üyelerin kayıtlı olduğu farklı şehirler"
+            }
+            tone={canViewFinancial ? "emerald" : "blue"}
           />
         </section>
 
@@ -372,10 +316,7 @@ export default async function MembersPage({
             className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1fr)_220px_auto]"
           >
             <div className="min-w-0">
-              <label
-                htmlFor="member-search"
-                className="sr-only"
-              >
+              <label htmlFor="member-search" className="sr-only">
                 Üye ara
               </label>
 
@@ -390,10 +331,7 @@ export default async function MembersPage({
             </div>
 
             <div>
-              <label
-                htmlFor="member-status"
-                className="sr-only"
-              >
+              <label htmlFor="member-status" className="sr-only">
                 Üye durumu
               </label>
 
@@ -403,17 +341,9 @@ export default async function MembersPage({
                 defaultValue={statusFilter}
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
-                <option value="all">
-                  Tüm durumlar
-                </option>
-
-                <option value="active">
-                  Aktif üyeler
-                </option>
-
-                <option value="inactive">
-                  Pasif üyeler
-                </option>
+                <option value="all">Tüm durumlar</option>
+                <option value="active">Aktif üyeler</option>
+                <option value="inactive">Pasif üyeler</option>
               </select>
             </div>
 
@@ -451,140 +381,125 @@ export default async function MembersPage({
             </StatusPill>
           }
         >
-          {filteredMembers.length >
-          0 ? (
+          {filteredMembers.length > 0 ? (
             <div className="grid min-w-0 gap-4 md:grid-cols-2 2xl:grid-cols-3">
-              {filteredMembers.map(
-                (member) => {
-                  const memberFullName =
-                    `${member.first_name} ${member.last_name}`.trim();
+              {filteredMembers.map((member) => {
+                const memberFullName =
+                  `${member.first_name} ${member.last_name}`.trim();
+                const expectedYearlyFee = getExpectedYearlyFee(member);
 
-                  const expectedYearlyFee =
-                    getExpectedYearlyFee(
-                      member
-                    );
+                return (
+                  <article
+                    key={member.id}
+                    className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md motion-reduce:transform-none sm:p-5"
+                  >
+                    <div className="flex min-w-0 items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words font-mono text-xs font-black tracking-wider text-slate-400">
+                          {member.member_number ?? "ÜYE NO YOK"}
+                        </p>
 
-                  return (
-                    <article
-                      key={member.id}
-                      className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md motion-reduce:transform-none sm:p-5"
-                    >
-                      <div className="flex min-w-0 items-start justify-between gap-3">
-                        <div className="min-w-0 flex-1">
-                          <p className="break-words font-mono text-xs font-black tracking-wider text-slate-400">
-                            {member.member_number ??
-                              "ÜYE NO YOK"}
-                          </p>
-
+                        {canManageMembers ? (
                           <Link
                             href={`/uyeler/${member.id}`}
                             className="mt-1 block break-words text-lg font-black leading-6 text-slate-950 transition hover:text-blue-700"
                           >
                             {memberFullName}
                           </Link>
-                        </div>
-
-                        <StatusPill
-                          tone={memberStatusTone(
-                            member.status
-                          )}
-                          shine={
-                            member.status ===
-                            "active"
-                          }
-                          className="shrink-0"
-                        >
-                          {memberStatusLabel(
-                            member.status
-                          )}
-                        </StatusPill>
+                        ) : (
+                          <h3 className="mt-1 break-words text-lg font-black leading-6 text-slate-950">
+                            {memberFullName}
+                          </h3>
+                        )}
                       </div>
 
-                      <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
-                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
-                          <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            İLETİŞİM
-                          </dt>
+                      <StatusPill
+                        tone={memberStatusTone(member.status)}
+                        shine={member.status === "active"}
+                        className="shrink-0"
+                      >
+                        {memberStatusLabel(member.status)}
+                      </StatusPill>
+                    </div>
 
-                          <dd className="mt-2 min-w-0 text-sm">
-                            {member.phone && (
-                              <a
-                                href={`tel:${member.phone}`}
-                                className="block break-words font-bold text-blue-700 hover:underline"
-                              >
-                                {member.phone}
-                              </a>
-                            )}
+                    <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
+                      <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                        <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                          İLETİŞİM
+                        </dt>
 
-                            {member.email && (
-                              <a
-                                href={`mailto:${member.email}`}
-                                className="mt-1 block break-all text-slate-600 hover:text-blue-700 hover:underline"
-                              >
-                                {member.email}
-                              </a>
-                            )}
+                        <dd className="mt-2 min-w-0 text-sm">
+                          {member.phone && (
+                            <a
+                              href={`tel:${member.phone}`}
+                              className="block break-words font-bold text-blue-700 hover:underline"
+                            >
+                              {member.phone}
+                            </a>
+                          )}
 
-                            {!member.phone &&
-                              !member.email && (
-                                <span className="text-slate-400">
-                                  —
-                                </span>
-                              )}
-                          </dd>
-                        </div>
+                          {member.email && (
+                            <a
+                              href={`mailto:${member.email}`}
+                              className="mt-1 block break-all text-slate-600 hover:text-blue-700 hover:underline"
+                            >
+                              {member.email}
+                            </a>
+                          )}
 
-                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
-                          <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            ŞEHİR / BAŞLANGIÇ
-                          </dt>
-
-                          <dd className="mt-2 break-words text-sm font-bold text-slate-800">
-                            {member.city ?? "—"}
-                          </dd>
-
-                          <dd className="mt-1 text-xs text-slate-500">
-                            {formatDate(
-                              member.joined_date
-                            )}
-                          </dd>
-                        </div>
-                      </dl>
-
-                      <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                        <div className="flex min-w-0 items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                              ÜYELİK AİDATI
-                            </p>
-
-                            <p className="mt-1 break-words text-lg font-black tabular-nums text-emerald-900">
-                              {formatEuro(
-                                member.membership_fee_amount
-                              )}
-                            </p>
-
-                            <p className="mt-1 text-xs font-semibold text-emerald-700">
-                              {periodLabel(
-                                member.membership_fee_period
-                              )}
-                            </p>
-                          </div>
-
-                          <div className="min-w-0 text-right">
-                            <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                              YILLIK PLAN
-                            </p>
-
-                            <p className="mt-1 break-words text-sm font-black tabular-nums text-emerald-900">
-                              {formatEuro(
-                                expectedYearlyFee
-                              )}
-                            </p>
-                          </div>
-                        </div>
+                          {!member.phone && !member.email && (
+                            <span className="text-slate-400">—</span>
+                          )}
+                        </dd>
                       </div>
 
+                      <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                        <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                          ŞEHİR / BAŞLANGIÇ
+                        </dt>
+
+                        <dd className="mt-2 break-words text-sm font-bold text-slate-800">
+                          {member.city ?? "—"}
+                        </dd>
+
+                        <dd className="mt-1 text-xs text-slate-500">
+                          {formatDate(member.joined_date)}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    {canViewFinancial &&
+                      member.membership_fee_amount !== undefined && (
+                        <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                          <div className="flex min-w-0 items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
+                                ÜYELİK AİDATI
+                              </p>
+
+                              <p className="mt-1 break-words text-lg font-black tabular-nums text-emerald-900">
+                                {formatEuro(member.membership_fee_amount)}
+                              </p>
+
+                              <p className="mt-1 text-xs font-semibold text-emerald-700">
+                                {periodLabel(member.membership_fee_period)}
+                              </p>
+                            </div>
+
+                            <div className="min-w-0 text-right">
+                              <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
+                                YILLIK PLAN
+                              </p>
+
+                              <p className="mt-1 break-words text-sm font-black tabular-nums text-emerald-900">
+                                {formatEuro(expectedYearlyFee)}
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                    {canManageMembers && (
                       <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
                         <Link
                           href={`/uyeler/${member.id}`}
@@ -600,10 +515,10 @@ export default async function MembersPage({
                           Sil / Kontrol Et
                         </Link>
                       </div>
-                    </article>
-                  );
-                }
-              )}
+                    )}
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <EmptyState
@@ -615,7 +530,9 @@ export default async function MembersPage({
               description={
                 hasActiveFilters
                   ? "Arama metnini veya durum filtresini değiştirerek tekrar deneyebilirsin."
-                  : "İlk dernek üyesini kaydederek üyelik ve aidat takibini başlatabilirsin."
+                  : canManageMembers
+                    ? "İlk dernek üyesini kaydederek üyelik ve aidat takibini başlatabilirsin."
+                    : "Görüntülenecek üye kaydı bulunmuyor."
               }
               action={
                 hasActiveFilters ? (
@@ -625,14 +542,14 @@ export default async function MembersPage({
                   >
                     Filtreleri Temizle
                   </Link>
-                ) : (
+                ) : canManageMembers ? (
                   <Link
                     href="/uyeler/yeni"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 font-bold text-white transition hover:bg-[#1b3140]"
                   >
                     + Yeni Üye Ekle
                   </Link>
-                )
+                ) : undefined
               }
             />
           )}

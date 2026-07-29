@@ -2,9 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
+import {
+  get24HourTimeFromForm,
+  isValid24HourTime,
+} from "@/lib/time";
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -37,17 +42,13 @@ function isValidDate(value: string) {
   );
 }
 
-function isValidTime(value: string) {
-  return /^\d{2}:\d{2}$/.test(value);
-}
-
 export async function createFacilityBooking(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("venue.bookings.create");
 
   const areaId = getTextValue(formData, "areaId");
   const usageDate = getTextValue(formData, "usageDate");
-  const startTime = getTextValue(formData, "startTime");
-  const endTime = getTextValue(formData, "endTime");
+  const startTime = get24HourTimeFromForm(formData, "startTime");
+  const endTime = get24HourTimeFromForm(formData, "endTime");
   const purpose = getTextValue(formData, "purpose");
 
   const responsibleName = getTextValue(formData, "responsibleName");
@@ -55,16 +56,22 @@ export async function createFacilityBooking(formData: FormData) {
   const responsibleEmail = getTextValue(formData, "responsibleEmail");
 
   const note = getTextValue(formData, "note");
-  const status = getTextValue(formData, "status") || "planned";
+  const requestedStatus = getTextValue(formData, "status") || "planned";
+  const status = hasPermission(
+    currentUser.role,
+    "venue.bookings.manageAll"
+  )
+    ? requestedStatus
+    : "planned";
 
   if (
     !areaId ||
     !usageDate ||
     !isValidDate(usageDate) ||
     !startTime ||
-    !isValidTime(startTime) ||
+    !isValid24HourTime(startTime) ||
     !endTime ||
-    !isValidTime(endTime) ||
+    !isValid24HourTime(endTime) ||
     !purpose ||
     !responsibleName ||
     !responsiblePhone
@@ -111,7 +118,7 @@ export async function createFacilityBooking(formData: FormData) {
       status,
       created_by_user_id: currentUser.id,
     })
-    .select("id")
+    .select("id, usage_date")
     .single();
 
   if (error || !booking) {
@@ -154,7 +161,9 @@ export async function createFacilityBooking(formData: FormData) {
   revalidatePath("/mekan-kullanimi/rezervasyonlar");
   revalidatePath("/islem-gecmisi");
 
+  const redirectDate = booking.usage_date ?? usageDate;
+
   redirect(
-    `/mekan-kullanimi/rezervasyonlar?date=${usageDate}&success=booking-created`
+    `/mekan-kullanimi/rezervasyonlar?date=${redirectDate}&success=booking-created&focus=${booking.id}#booking-${booking.id}`
   );
 }
