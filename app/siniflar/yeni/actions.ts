@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { get24HourTimeFromForm } from "@/lib/time";
 
 function getStringValue(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -10,9 +11,6 @@ function getStringValue(formData: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function isValidTime(value: string) {
-  return /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
-}
 
 const VALID_MEETING_DAYS = new Set([
   "Pazartesi",
@@ -30,8 +28,8 @@ export async function createClassRoom(formData: FormData) {
   const name = getStringValue(formData, "name");
   const academicYear = getStringValue(formData, "academicYear");
   const meetingDay = getStringValue(formData, "meetingDay");
-  const startTime = getStringValue(formData, "startTime");
-  const endTime = getStringValue(formData, "endTime");
+  const startTime = get24HourTimeFromForm(formData, "startTime");
+  const endTime = get24HourTimeFromForm(formData, "endTime");
   const room = getStringValue(formData, "room");
   const notes = getStringValue(formData, "notes");
 
@@ -53,7 +51,7 @@ export async function createClassRoom(formData: FormData) {
     );
   }
 
-  if (!isValidTime(startTime) || !isValidTime(endTime)) {
+  if (!startTime || !endTime) {
     redirect(
       "/siniflar/yeni?error=Başlangıç ve bitiş saati geçerli olmalıdır."
     );
