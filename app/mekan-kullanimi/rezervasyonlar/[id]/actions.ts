@@ -2,9 +2,15 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import {
+  requireFacilityBookingManagementAccess,
+} from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
+import {
+  get24HourTimeFromForm,
+  isValid24HourTime,
+} from "@/lib/time";
 
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
@@ -23,10 +29,6 @@ function isValidDate(value: string) {
     !Number.isNaN(date.getTime()) &&
     date.toISOString().slice(0, 10) === value
   );
-}
-
-function isValidTime(value: string) {
-  return /^\d{2}:\d{2}$/.test(value);
 }
 
 function redirectToEditPage(
@@ -52,19 +54,28 @@ function redirectToCancelPage(
 }
 
 export async function updateFacilityBooking(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
-
   const bookingId = getTextValue(formData, "bookingId");
+
+  if (!bookingId) {
+    redirect("/mekan-kullanimi/rezervasyonlar?error=Rezervasyon%20kimliği%20eksik.");
+  }
+
+  const access =
+    await requireFacilityBookingManagementAccess(bookingId);
+  const currentUser = access.user;
   const areaId = getTextValue(formData, "areaId");
   const usageDate = getTextValue(formData, "usageDate");
-  const startTime = getTextValue(formData, "startTime");
-  const endTime = getTextValue(formData, "endTime");
+  const startTime = get24HourTimeFromForm(formData, "startTime");
+  const endTime = get24HourTimeFromForm(formData, "endTime");
   const purpose = getTextValue(formData, "purpose");
   const responsibleName = getTextValue(formData, "responsibleName");
   const responsiblePhone = getTextValue(formData, "responsiblePhone");
   const responsibleEmail = getTextValue(formData, "responsibleEmail");
   const note = getTextValue(formData, "note");
-  const status = getTextValue(formData, "status");
+  const requestedStatus = getTextValue(formData, "status");
+  const status = access.canManageAll
+    ? requestedStatus
+    : "planned";
 
   if (
     !bookingId ||
@@ -72,9 +83,9 @@ export async function updateFacilityBooking(formData: FormData) {
     !usageDate ||
     !isValidDate(usageDate) ||
     !startTime ||
-    !isValidTime(startTime) ||
+    !isValid24HourTime(startTime) ||
     !endTime ||
-    !isValidTime(endTime) ||
+    !isValid24HourTime(endTime) ||
     !purpose ||
     !responsibleName ||
     !responsiblePhone
@@ -103,13 +114,23 @@ export async function updateFacilityBooking(formData: FormData) {
     redirectToEditPage(bookingId, "Geçerli bir rezervasyon durumu seçin.");
   }
 
+  let existingBookingQuery = supabaseAdmin
+    .from("facility_bookings")
+    .select(
+      "id, area_id, usage_date, start_time, end_time, status, created_by_user_id"
+    )
+    .eq("id", bookingId)
+    .neq("status", "cancelled");
+
+  if (!access.canManageAll) {
+    existingBookingQuery = existingBookingQuery.eq(
+      "created_by_user_id",
+      currentUser.id
+    );
+  }
+
   const { data: existingBooking, error: existingBookingError } =
-    await supabaseAdmin
-      .from("facility_bookings")
-      .select("id, area_id, usage_date, start_time, end_time, status")
-      .eq("id", bookingId)
-      .neq("status", "cancelled")
-      .maybeSingle();
+    await existingBookingQuery.maybeSingle();
 
   if (existingBookingError || !existingBooking) {
     console.error("[Rezervasyon düzenleme kontrol hatası]", {
@@ -122,7 +143,7 @@ export async function updateFacilityBooking(formData: FormData) {
     );
   }
 
-  const { error } = await supabaseAdmin
+  let updateQuery = supabaseAdmin
     .from("facility_bookings")
     .update({
       area_id: areaId,
@@ -138,6 +159,15 @@ export async function updateFacilityBooking(formData: FormData) {
     })
     .eq("id", bookingId)
     .neq("status", "cancelled");
+
+  if (!access.canManageAll) {
+    updateQuery = updateQuery.eq(
+      "created_by_user_id",
+      currentUser.id
+    );
+  }
+
+  const { error } = await updateQuery;
 
   if (error) {
     console.error("[Rezervasyon güncelleme hatası]", {
@@ -189,25 +219,42 @@ export async function updateFacilityBooking(formData: FormData) {
   revalidatePath("/islem-gecmisi");
 
   redirect(
-    `/mekan-kullanimi/rezervasyonlar?date=${usageDate}&success=booking-updated`
+    `/mekan-kullanimi/rezervasyonlar?date=${usageDate}&success=booking-updated&focus=${bookingId}#booking-${bookingId}`
   );
 }
 
 export async function cancelFacilityBooking(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
-
   const bookingId = getTextValue(formData, "bookingId");
+
+  if (!bookingId) {
+    redirect("/mekan-kullanimi/rezervasyonlar?error=Rezervasyon%20kimliği%20eksik.");
+  }
+
+  const access =
+    await requireFacilityBookingManagementAccess(bookingId);
+  const currentUser = access.user;
   const cancellationReason = getTextValue(formData, "cancellationReason");
 
   if (!bookingId || !cancellationReason) {
     redirectToCancelPage(bookingId, "İptal nedeni zorunludur.");
   }
 
-  const { data: booking, error: bookingError } = await supabaseAdmin
+  let bookingQuery = supabaseAdmin
     .from("facility_bookings")
-    .select("id, area_id, usage_date, start_time, end_time, status")
-    .eq("id", bookingId)
-    .maybeSingle();
+    .select(
+      "id, area_id, usage_date, start_time, end_time, status, created_by_user_id"
+    )
+    .eq("id", bookingId);
+
+  if (!access.canManageAll) {
+    bookingQuery = bookingQuery.eq(
+      "created_by_user_id",
+      currentUser.id
+    );
+  }
+
+  const { data: booking, error: bookingError } =
+    await bookingQuery.maybeSingle();
 
   if (bookingError || !booking) {
     console.error("[Rezervasyon iptal kontrol hatası]", {
@@ -224,7 +271,7 @@ export async function cancelFacilityBooking(formData: FormData) {
     );
   }
 
-  const { error } = await supabaseAdmin
+  let cancelQuery = supabaseAdmin
     .from("facility_bookings")
     .update({
       status: "cancelled",
@@ -233,6 +280,15 @@ export async function cancelFacilityBooking(formData: FormData) {
     })
     .eq("id", bookingId)
     .neq("status", "cancelled");
+
+  if (!access.canManageAll) {
+    cancelQuery = cancelQuery.eq(
+      "created_by_user_id",
+      currentUser.id
+    );
+  }
+
+  const { error } = await cancelQuery;
 
   if (error) {
     console.error("[Rezervasyon iptal hatası]", error);
@@ -266,6 +322,6 @@ export async function cancelFacilityBooking(formData: FormData) {
   revalidatePath("/islem-gecmisi");
 
   redirect(
-    `/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}&success=booking-cancelled`
+    `/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}&success=booking-cancelled&focus=${bookingId}#booking-${bookingId}`
   );
 }

@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requireFacilityBookingManagementAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import ToastNotification from "@/components/ui/ToastNotification";
+import TimeField24h from "@/components/ui/TimeField24h";
 import { updateFacilityBooking } from "../actions";
 
 type FacilityArea = {
@@ -51,9 +53,9 @@ export default async function EditFacilityBookingPage({
   params,
   searchParams,
 }: EditBookingPageProps) {
-  await requireAnyRole("admin");
-
   const { id } = await params;
+  const access =
+    await requireFacilityBookingManagementAccess(id);
   const { error: formError } = await searchParams;
 
   const [bookingResponse, areasResponse] = await Promise.all([
@@ -141,10 +143,11 @@ export default async function EditFacilityBookingPage({
         </header>
 
         {formError && (
-          <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Rezervasyon güncellenemedi.</p>
-            <p className="mt-1 text-sm">{formError}</p>
-          </div>
+          <ToastNotification
+            type="error"
+            title="Rezervasyon güncellenemedi."
+            description={formError}
+          />
         )}
 
         <form
@@ -196,41 +199,21 @@ export default async function EditFacilityBookingPage({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="startTime"
-                className="mb-2 block text-sm font-bold text-slate-700"
-              >
-                Başlangıç Saati *
-              </label>
+            <TimeField24h
+              id="startTime"
+              name="startTime"
+              label="Başlangıç Saati"
+              defaultValue={booking.start_time}
+              required
+            />
 
-              <input
-                id="startTime"
-                name="startTime"
-                type="time"
-                required
-                defaultValue={booking.start_time.slice(0, 5)}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="endTime"
-                className="mb-2 block text-sm font-bold text-slate-700"
-              >
-                Bitiş Saati *
-              </label>
-
-              <input
-                id="endTime"
-                name="endTime"
-                type="time"
-                required
-                defaultValue={booking.end_time.slice(0, 5)}
-                className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-              />
-            </div>
+            <TimeField24h
+              id="endTime"
+              name="endTime"
+              label="Bitiş Saati"
+              defaultValue={booking.end_time}
+              required
+            />
           </div>
 
           <div className="mt-5">
@@ -303,24 +286,33 @@ export default async function EditFacilityBookingPage({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="status"
-                className="mb-2 block text-sm font-bold text-slate-700"
-              >
-                Durum *
-              </label>
+            {access.canManageAll ? (
+              <div>
+                <label
+                  htmlFor="status"
+                  className="mb-2 block text-sm font-bold text-slate-700"
+                >
+                  Durum *
+                </label>
 
-              <select
-                id="status"
-                name="status"
-                defaultValue={booking.status}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
-              >
-                <option value="planned">Planlandı</option>
-                <option value="confirmed">Onaylandı</option>
-              </select>
-            </div>
+                <select
+                  id="status"
+                  name="status"
+                  defaultValue={booking.status}
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
+                >
+                  <option value="planned">Planlandı</option>
+                  <option value="confirmed">Onaylandı</option>
+                </select>
+              </div>
+            ) : (
+              <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-800">
+                <input type="hidden" name="status" value="planned" />
+                Öğretmen tarafından güncellenen rezervasyon
+                <span className="font-bold"> Planlandı </span>
+                durumuna alınır.
+              </div>
+            )}
           </div>
 
           <div className="mt-5">

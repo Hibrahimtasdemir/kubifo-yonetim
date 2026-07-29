@@ -34,6 +34,10 @@ export default async function FacilityManagementPage({
     currentUser.role,
     "venue.areas.manage"
   );
+  const canCreateBooking = hasPermission(
+    currentUser.role,
+    "venue.bookings.create"
+  );
 
   const { success, error: formError } = await searchParams;
 
@@ -67,19 +71,15 @@ export default async function FacilityManagementPage({
           description={
             canManageAreas
               ? "Kullanılabilir alanları tanımla ve rezervasyon planına geç."
-              : "Dernekte rezervasyon yapılabilen aktif alanları ve kapasitelerini görüntüle."
+              : "Dernekte rezervasyon yapılabilen aktif alanları görüntüle ve kullanım planını takip et."
           }
           actions={
-            canManageAreas ? (
-              <Link
-                href="/mekan-kullanimi/rezervasyonlar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
-              >
-                Rezervasyon Planı
-              </Link>
-            ) : (
-              <StatusPill tone="info">Salt okunur</StatusPill>
-            )
+            <Link
+              href="/mekan-kullanimi/rezervasyonlar"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
+            >
+              Rezervasyon Planı
+            </Link>
           }
         />
 
@@ -113,10 +113,12 @@ export default async function FacilityManagementPage({
 
         {!canManageAreas && (
           <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
-            <p className="font-bold">Salt okunur öğretmen görünümü</p>
+            <p className="font-bold">Öğretmen rezervasyon erişimi</p>
             <p className="mt-1 text-sm leading-6">
-              Bu ekranda aktif alanlar gösterilir. Rezervasyon oluşturma ve
-              kendi rezervasyonunu yönetme erişimini sonraki pakette açacağız.
+              Aktif alanları ve bütün rezervasyon planını görüntüleyebilirsin.
+              {canCreateBooking
+                ? " Yeni rezervasyon oluşturabilir, kendi rezervasyonlarını düzenleyebilir veya iptal edebilirsin."
+                : ""}
             </p>
           </div>
         )}

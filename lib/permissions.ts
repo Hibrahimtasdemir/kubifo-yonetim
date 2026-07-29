@@ -83,6 +83,8 @@ const ROLE_PERMISSIONS: Record<
     "association.members.view",
     "association.donors.view",
     "venue.view",
+    "venue.bookings.create",
+    "venue.bookings.manageOwn",
   ]),
 
   pending: new Set<AppPermission>(),

@@ -292,3 +292,45 @@ export async function requireClassAttendanceAccess(classId: string) {
 
   redirect("/yetkisiz");
 }
+
+export async function requireFacilityBookingManagementAccess(
+  bookingId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (hasPermission(user.role, "venue.bookings.manageAll")) {
+    return {
+      user,
+      canManageAll: true as const,
+    };
+  }
+
+  if (!hasPermission(user.role, "venue.bookings.manageOwn")) {
+    redirect("/yetkisiz");
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from("facility_bookings")
+    .select("id, created_by_user_id")
+    .eq("id", bookingId)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[Rezervasyon sahiplik kontrolü yapılamadı]", {
+      bookingId,
+      message: error.message,
+      code: error.code,
+    });
+
+    redirect("/yetkisiz");
+  }
+
+  if (!data || data.created_by_user_id !== user.id) {
+    redirect("/yetkisiz");
+  }
+
+  return {
+    user,
+    canManageAll: false as const,
+  };
+}
