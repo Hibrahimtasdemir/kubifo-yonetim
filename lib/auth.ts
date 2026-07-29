@@ -205,6 +205,7 @@ export async function getTeacherAssignedClassIds(
       "education.students.viewAssigned",
       "education.classes.viewAssigned",
       "education.curriculum.manageAssigned",
+      "education.lessonPreparations.manageAssigned",
       "education.attendance.manageAssigned",
     ])
   ) {
@@ -270,6 +271,24 @@ export async function requireClassCurriculumAccess(classId: string) {
   // her öğretmen müfredatı görüntüleyebilir ve ilerlemeyi güncelleyebilir.
   if (
     hasPermission(user.role, "education.curriculum.manageAssigned")
+  ) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireClassLessonPreparationAccess(classId: string) {
+  const user = await requireActiveAppUser();
+
+  if (
+    hasPermission(user.role, "education.lessonPreparations.manageAll")
+  ) {
+    return user;
+  }
+
+  if (
+    hasPermission(user.role, "education.lessonPreparations.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }

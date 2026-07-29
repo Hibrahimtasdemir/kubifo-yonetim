@@ -20,6 +20,8 @@ export const APP_PERMISSIONS = [
   "education.curriculum.catalog.view",
   "education.curriculum.manageAll",
   "education.curriculum.manageAssigned",
+  "education.lessonPreparations.manageAll",
+  "education.lessonPreparations.manageAssigned",
   "education.attendance.manageAll",
   "education.attendance.manageAssigned",
 
@@ -78,6 +80,7 @@ const ROLE_PERMISSIONS: Record<
     "education.students.viewAssigned",
     "education.classes.viewAssigned",
     "education.curriculum.manageAssigned",
+    "education.lessonPreparations.manageAssigned",
     "education.attendance.manageAssigned",
     "association.board.view",
     "association.members.view",

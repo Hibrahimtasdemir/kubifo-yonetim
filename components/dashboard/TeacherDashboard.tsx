@@ -7,6 +7,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import type { LessonPreparationStatus } from "@/lib/curriculum/lesson-preparation";
 
 type AppLocale = "tr" | "de";
 
@@ -72,6 +73,12 @@ type CurriculumScheduleRow = {
   curriculum_week_id: string;
   planned_date: string | null;
   schedule_status: "planned" | "cancelled" | "unscheduled";
+};
+
+type CurriculumPreparationRow = {
+  class_curriculum_assignment_id: string;
+  curriculum_week_id: string;
+  status: LessonPreparationStatus;
 };
 
 type StatCardTone =
@@ -141,6 +148,11 @@ const copyByLocale = {
       noStudents: "Aktif öğrenci yok",
       nextTopic: "Sonraki konu",
       openWeek: "Haftayı Aç",
+      openPreparation: "Plan ve Kaynakları Aç",
+      preparation: "Ders planı",
+      preparationNotStarted: "Ders planı yok",
+      preparationDraft: "Ders planı yok",
+      preparationCompleted: "Ders planı yüklendi",
       subjects: {
         itikat: "İtikat",
         siyer: "Siyer",
@@ -224,6 +236,11 @@ const copyByLocale = {
       noStudents: "Keine aktiven Schüler",
       nextTopic: "Nächstes Thema",
       openWeek: "Woche öffnen",
+      openPreparation: "Plan und Materialien öffnen",
+      preparation: "Unterrichtsplan",
+      preparationNotStarted: "Kein Unterrichtsplan",
+      preparationDraft: "Kein Unterrichtsplan",
+      preparationCompleted: "Unterrichtsplan hochgeladen",
       subjects: {
         itikat: "Glaubenslehre",
         siyer: "Sira",
@@ -493,6 +510,7 @@ export default async function TeacherDashboard({
     curriculumWeeksResponse,
     curriculumProgressResponse,
     curriculumScheduleResponse,
+    curriculumPreparationResponse,
   ] = await Promise.all([
     curriculumProgramIds.length > 0
       ? supabaseAdmin
@@ -543,6 +561,20 @@ export default async function TeacherDashboard({
           data: [] as CurriculumScheduleRow[],
           error: null,
         }),
+    curriculumAssignmentIds.length > 0
+      ? supabaseAdmin
+          .from("class_curriculum_week_preparations")
+          .select(
+            "class_curriculum_assignment_id, curriculum_week_id, status"
+          )
+          .in(
+            "class_curriculum_assignment_id",
+            curriculumAssignmentIds
+          )
+      : Promise.resolve({
+          data: [] as CurriculumPreparationRow[],
+          error: null,
+        }),
   ]);
 
   const enrollments =
@@ -570,6 +602,7 @@ export default async function TeacherDashboard({
     curriculumWeeksResponse.error ||
     curriculumProgressResponse.error ||
     curriculumScheduleResponse.error ||
+    curriculumPreparationResponse.error ||
     studentsResponse.error;
 
   if (databaseError) {
@@ -583,6 +616,7 @@ export default async function TeacherDashboard({
       curriculumWeeksError: curriculumWeeksResponse.error,
       curriculumProgressError: curriculumProgressResponse.error,
       curriculumScheduleError: curriculumScheduleResponse.error,
+      curriculumPreparationError: curriculumPreparationResponse.error,
       studentsError: studentsResponse.error,
     });
   }
@@ -649,6 +683,8 @@ export default async function TeacherDashboard({
     (curriculumProgressResponse.data ?? []) as CurriculumProgressRow[];
   const curriculumScheduleRows =
     (curriculumScheduleResponse.data ?? []) as CurriculumScheduleRow[];
+  const curriculumPreparationRows =
+    (curriculumPreparationResponse.data ?? []) as CurriculumPreparationRow[];
 
   const curriculumAssignmentByClassId = new Map(
     curriculumAssignments.map((assignment) => [assignment.class_id, assignment])
@@ -679,6 +715,7 @@ export default async function TeacherDashboard({
         completedCount: 0,
         totalWeeks: 0,
         progressPercentage: 0,
+        preparationStatus: null,
         attendanceState:
           !attendanceRow || attendanceRow.expectedCount === 0
             ? "no-students"
@@ -740,6 +777,13 @@ export default async function TeacherDashboard({
               week.week_number > focusWeek.week_number &&
               !progressByWeekId.get(week.id)?.is_completed
           ) ?? null;
+    const preparationStatus = focusWeek
+      ? curriculumPreparationRows.find(
+          (preparation) =>
+            preparation.class_curriculum_assignment_id === assignment.id &&
+            preparation.curriculum_week_id === focusWeek.id
+        )?.status ?? null
+      : null;
     const completedCount = weeks.filter(
       (week) => progressByWeekId.get(week.id)?.is_completed
     ).length;
@@ -760,6 +804,7 @@ export default async function TeacherDashboard({
       completedCount,
       totalWeeks,
       progressPercentage,
+      preparationStatus,
       attendanceState:
         !attendanceRow || attendanceRow.expectedCount === 0
           ? "no-students"
@@ -1082,16 +1127,32 @@ export default async function TeacherDashboard({
                       {attendanceLabel}
                     </StatusPill>
 
-                    <Link
-                      href={
-                        row.focusWeek
-                          ? `/siniflar/${row.classRoom.id}/mufredat?week=${row.focusWeek.week_number}`
-                          : `/siniflar/${row.classRoom.id}/mufredat`
-                      }
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1d3441]"
-                    >
-                      {copy.curriculumSection.openWeek}
-                    </Link>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      {row.focusWeek && (
+                        <Link
+                          href={`/siniflar/${row.classRoom.id}/mufredat/${row.focusWeek.id}/ders-hazirligi`}
+                          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-sm font-bold text-violet-800 transition hover:bg-violet-100"
+                        >
+                          {copy.curriculumSection.openPreparation} ·{" "}
+                          {row.preparationStatus === "completed"
+                            ? copy.curriculumSection.preparationCompleted
+                            : row.preparationStatus === "draft"
+                              ? copy.curriculumSection.preparationDraft
+                              : copy.curriculumSection.preparationNotStarted}
+                        </Link>
+                      )}
+
+                      <Link
+                        href={
+                          row.focusWeek
+                            ? `/siniflar/${row.classRoom.id}/mufredat?week=${row.focusWeek.week_number}`
+                            : `/siniflar/${row.classRoom.id}/mufredat`
+                        }
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1d3441]"
+                      >
+                        {copy.curriculumSection.openWeek}
+                      </Link>
+                    </div>
                   </div>
                 </article>
               );
