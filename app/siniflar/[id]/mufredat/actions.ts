@@ -24,6 +24,7 @@ function isValidUuid(value: string) {
 type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
 
 type BlockingSchoolBreak = {
+  break_type: "summer" | "autumn" | "christmas" | "winter" | "easter";
   starts_on: string;
   ends_on: string;
 };
@@ -99,6 +100,19 @@ function isBlockedLessonDate(
     (schoolBreak) =>
       isoDate >= schoolBreak.starts_on &&
       isoDate <= schoolBreak.ends_on,
+  );
+}
+
+function hasRequiredSchoolBreaks(schoolBreaks: BlockingSchoolBreak[]) {
+  const breakTypes = new Set(
+    schoolBreaks.map((schoolBreak) => schoolBreak.break_type),
+  );
+
+  return (
+    breakTypes.has("summer") &&
+    breakTypes.has("autumn") &&
+    (breakTypes.has("christmas") || breakTypes.has("winter")) &&
+    breakTypes.has("easter")
   );
 }
 
@@ -400,9 +414,16 @@ export async function generateCurriculumLessonSchedule(
         .order("week_number"),
       supabaseAdmin
         .from("school_breaks")
-        .select("starts_on, ends_on")
+        .select("break_type, starts_on, ends_on")
         .eq("academic_year_id", programResponse.data.academic_year_id)
         .eq("blocks_lessons", true)
+        .in("break_type", [
+          "summer",
+          "autumn",
+          "christmas",
+          "winter",
+          "easter",
+        ])
         .order("starts_on"),
     ]);
 
@@ -424,20 +445,21 @@ export async function generateCurriculumLessonSchedule(
     redirectToCurriculumError(classId, "calendar-weeks-not-found");
   }
 
+  const schoolBreaks =
+    (schoolBreaksResponse.data ?? []) as BlockingSchoolBreak[];
+
   if (
     schoolBreaksResponse.error ||
-    (schoolBreaksResponse.data ?? []).length === 0
+    !hasRequiredSchoolBreaks(schoolBreaks)
   ) {
-    console.error("[Ders takvimi için tatil kayıtları alınamadı]", {
+    console.error("[Ders takvimi için temel tatil kayıtları eksik]", {
       message: schoolBreaksResponse.error?.message,
       code: schoolBreaksResponse.error?.code,
+      breakTypes: schoolBreaks.map((schoolBreak) => schoolBreak.break_type),
     });
 
     redirectToCurriculumError(classId, "calendar-breaks-missing");
   }
-
-  const schoolBreaks =
-    (schoolBreaksResponse.data ?? []) as BlockingSchoolBreak[];
   const availableLessonDates = generateLessonDates({
     startsOn: academicYearResponse.data.association_start_date,
     endsOn: academicYearResponse.data.association_end_date,
@@ -591,9 +613,16 @@ export async function updateCurriculumWeekSchedule(
       .maybeSingle(),
     supabaseAdmin
       .from("school_breaks")
-      .select("starts_on, ends_on")
+      .select("break_type, starts_on, ends_on")
       .eq("academic_year_id", programResponse.data.academic_year_id)
-      .eq("blocks_lessons", true),
+      .eq("blocks_lessons", true)
+      .in("break_type", [
+        "summer",
+        "autumn",
+        "christmas",
+        "winter",
+        "easter",
+      ]),
   ]);
 
   if (academicYearResponse.error || !academicYearResponse.data) {

@@ -1,10 +1,28 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
+import {
+  createAcademicYear,
+  saveFixedSchoolBreaks,
+  updateAcademicYear,
+  updateAcademicYearStatus,
+} from "./actions";
+
+type AcademicYearStatus = "draft" | "active" | "archived";
+type FixedBreakType =
+  | "summer"
+  | "autumn"
+  | "christmas"
+  | "winter"
+  | "easter";
+type FixedBreakKey = "autumn" | "christmas" | "easter" | "summer";
 
 type Student = {
   id: string;
@@ -40,6 +58,29 @@ type Assignment = {
   assignment_role: "responsible_tdb" | "quran_teacher";
 };
 
+type AcademicYear = {
+  id: string;
+  label: string;
+  association_start_date: string;
+  association_end_date: string;
+  default_meeting_weekday: number;
+  status: AcademicYearStatus;
+  notes: string | null;
+};
+
+type SchoolBreak = {
+  id: string;
+  academic_year_id: string;
+  break_type: FixedBreakType;
+  starts_on: string;
+  ends_on: string;
+};
+
+type CurriculumProgramReference = {
+  id: string;
+  academic_year_id: string;
+};
+
 type ClassRow = {
   classRoom: ClassRoom;
   studentCount: number;
@@ -58,6 +99,32 @@ type StatCardTone =
   | "amber"
   | "violet";
 
+type TranslationFunction = Awaited<ReturnType<typeof getTranslations>>;
+
+type TermManagementPageProps = {
+  searchParams: Promise<{
+    success?: string;
+    error?: string;
+  }>;
+};
+
+const FIXED_BREAKS: {
+  key: FixedBreakKey;
+  acceptedTypes: FixedBreakType[];
+}[] = [
+  { key: "autumn", acceptedTypes: ["autumn"] },
+  { key: "christmas", acceptedTypes: ["christmas", "winter"] },
+  { key: "easter", acceptedTypes: ["easter"] },
+  { key: "summer", acceptedTypes: ["summer"] },
+];
+
+const inputClassName =
+  "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
+const textareaClassName =
+  "w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
+const labelClassName =
+  "mb-2 block text-xs font-black uppercase tracking-wide text-slate-600";
+
 function toNumber(value: number | string | null | undefined) {
   const numberValue = Number(value ?? 0);
 
@@ -71,31 +138,53 @@ function formatEuro(amount: number) {
   }).format(amount);
 }
 
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
+    dateStyle: "medium",
+  }).format(new Date(`${value}T12:00:00Z`));
+}
+
 function formatTimeRange(startTime: string, endTime: string) {
   return `${startTime.slice(0, 5)}–${endTime.slice(0, 5)}`;
 }
 
-function getCurrentAcademicYear() {
+function normalizeClassAcademicYear(value: string) {
+  return value.replace(/\s+/g, "").replace("/", "-");
+}
+
+function getCurrentAcademicYearLabel() {
   const today = new Date();
   const currentYear = today.getFullYear();
   const month = today.getMonth() + 1;
 
   if (month >= 8) {
-    return `${currentYear}/${currentYear + 1}`;
+    return `${currentYear}-${currentYear + 1}`;
   }
 
-  return `${currentYear - 1}/${currentYear}`;
+  return `${currentYear - 1}-${currentYear}`;
 }
 
-function getNextAcademicYear(currentAcademicYear: string) {
-  const [firstYearText] = currentAcademicYear.split("/");
+function getNextAcademicYearLabel(currentAcademicYear: string) {
+  const [firstYearText] = currentAcademicYear.split("-");
   const firstYear = Number(firstYearText);
 
   if (!Number.isFinite(firstYear)) {
     return "";
   }
 
-  return `${firstYear + 1}/${firstYear + 2}`;
+  return `${firstYear + 1}-${firstYear + 2}`;
+}
+
+function getAcademicYearStatusTone(status: AcademicYearStatus) {
+  if (status === "active") {
+    return "success" as const;
+  }
+
+  if (status === "draft") {
+    return "warning" as const;
+  }
+
+  return "neutral" as const;
 }
 
 function statusBadgeClass(hasProblem: boolean) {
@@ -104,8 +193,82 @@ function statusBadgeClass(hasProblem: boolean) {
     : "bg-emerald-100 text-emerald-800";
 }
 
-export default async function TermManagementPage() {
-  await requireAnyRole("admin");
+function findFixedBreak(
+  yearBreaks: SchoolBreak[],
+  fixedBreakKey: FixedBreakKey,
+) {
+  const definition = FIXED_BREAKS.find((item) => item.key === fixedBreakKey);
+
+  if (!definition) {
+    return null;
+  }
+
+  const matches = yearBreaks
+    .filter((item) => definition.acceptedTypes.includes(item.break_type))
+    .sort((first, second) => second.starts_on.localeCompare(first.starts_on));
+
+  return matches[0] ?? null;
+}
+
+function getSuccessToast(
+  code: string | undefined,
+  t: TranslationFunction,
+) {
+  const keys: Record<string, string> = {
+    "academic-year-created": "academicYearCreated",
+    "academic-year-updated": "academicYearUpdated",
+    "academic-year-status-updated": "academicYearStatusUpdated",
+    "school-breaks-saved": "schoolBreaksSaved",
+  };
+  const key = code ? keys[code] : undefined;
+
+  if (!key) {
+    return null;
+  }
+
+  return {
+    title: t(`toast.${key}.title`),
+    description: t(`toast.${key}.description`),
+  };
+}
+
+function getErrorToast(
+  code: string | undefined,
+  t: TranslationFunction,
+) {
+  const keys: Record<string, string> = {
+    "invalid-academic-year": "invalidAcademicYear",
+    "active-year-exists": "activeYearExists",
+    "academic-year-already-exists": "academicYearAlreadyExists",
+    "academic-year-label-locked": "academicYearLabelLocked",
+    "academic-year-create-failed": "academicYearCreateFailed",
+    "academic-year-update-failed": "academicYearUpdateFailed",
+    "academic-year-status-failed": "academicYearStatusFailed",
+    "academic-year-not-found": "academicYearNotFound",
+    "invalid-school-breaks": "invalidSchoolBreaks",
+    "school-breaks-save-failed": "schoolBreaksSaveFailed",
+  };
+  const key = code ? keys[code] : undefined;
+
+  if (!key) {
+    return null;
+  }
+
+  return {
+    title: t("errors.title"),
+    description: t(`errors.${key}`),
+  };
+}
+
+export default async function TermManagementPage({
+  searchParams,
+}: TermManagementPageProps) {
+  const [currentUser, locale, t, searchParamsValue] = await Promise.all([
+    requireAnyRole("admin"),
+    getLocale(),
+    getTranslations("TermManagement"),
+    searchParams,
+  ]);
 
   const [
     studentsResponse,
@@ -113,35 +276,55 @@ export default async function TermManagementPage() {
     teachersResponse,
     enrollmentsResponse,
     assignmentsResponse,
+    academicYearsResponse,
+    schoolBreaksResponse,
+    curriculumProgramsResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
       .select("id, first_name, last_name, is_active"),
-
     supabaseAdmin
       .from("classes")
       .select(
-        "id, name, academic_year, meeting_day, start_time, end_time, room"
+        "id, name, academic_year, meeting_day, start_time, end_time, room",
       )
       .eq("is_active", true)
       .order("academic_year", { ascending: false })
       .order("name"),
-
     supabaseAdmin
       .from("teachers")
       .select("id, display_name")
       .eq("is_active", true)
       .order("display_name"),
-
     supabaseAdmin
       .from("enrollments")
       .select("student_id, class_id, monthly_fee")
       .eq("is_active", true),
-
     supabaseAdmin
       .from("class_teacher_assignments")
       .select("class_id, teacher_id, assignment_role")
       .eq("is_active", true),
+    supabaseAdmin
+      .from("academic_years")
+      .select(
+        "id, label, association_start_date, association_end_date, default_meeting_weekday, status, notes",
+      )
+      .order("association_start_date", { ascending: false }),
+    supabaseAdmin
+      .from("school_breaks")
+      .select("id, academic_year_id, break_type, starts_on, ends_on")
+      .in("break_type", [
+        "summer",
+        "autumn",
+        "christmas",
+        "winter",
+        "easter",
+      ])
+      .eq("blocks_lessons", true)
+      .order("starts_on"),
+    supabaseAdmin
+      .from("curriculum_programs")
+      .select("id, academic_year_id"),
   ]);
 
   const databaseError =
@@ -149,7 +332,10 @@ export default async function TermManagementPage() {
     classesResponse.error ||
     teachersResponse.error ||
     enrollmentsResponse.error ||
-    assignmentsResponse.error;
+    assignmentsResponse.error ||
+    academicYearsResponse.error ||
+    schoolBreaksResponse.error ||
+    curriculumProgramsResponse.error;
 
   if (databaseError) {
     console.error("[Dönem yönetimi sayfası hatası]", {
@@ -158,6 +344,9 @@ export default async function TermManagementPage() {
       teachersError: teachersResponse.error,
       enrollmentsError: enrollmentsResponse.error,
       assignmentsError: assignmentsResponse.error,
+      academicYearsError: academicYearsResponse.error,
+      schoolBreaksError: schoolBreaksResponse.error,
+      curriculumProgramsError: curriculumProgramsResponse.error,
     });
   }
 
@@ -166,24 +355,69 @@ export default async function TermManagementPage() {
   const teachers = (teachersResponse.data ?? []) as Teacher[];
   const enrollments = (enrollmentsResponse.data ?? []) as Enrollment[];
   const assignments = (assignmentsResponse.data ?? []) as Assignment[];
+  const academicYears = (academicYearsResponse.data ?? []) as AcademicYear[];
+  const schoolBreaks = (schoolBreaksResponse.data ?? []) as SchoolBreak[];
+  const curriculumPrograms = (curriculumProgramsResponse.data ??
+    []) as CurriculumProgramReference[];
+
+  const successToast = getSuccessToast(searchParamsValue.success, t);
+  const errorToast = getErrorToast(searchParamsValue.error, t);
+  const activeAcademicYear = academicYears.find(
+    (academicYear) => academicYear.status === "active",
+  );
+
+  const breaksByAcademicYearId = new Map<string, SchoolBreak[]>();
+
+  schoolBreaks.forEach((schoolBreak) => {
+    const currentBreaks =
+      breaksByAcademicYearId.get(schoolBreak.academic_year_id) ?? [];
+
+    currentBreaks.push(schoolBreak);
+    breaksByAcademicYearId.set(schoolBreak.academic_year_id, currentBreaks);
+  });
+
+  const curriculumCountByAcademicYearId = new Map<string, number>();
+
+  curriculumPrograms.forEach((program) => {
+    curriculumCountByAcademicYearId.set(
+      program.academic_year_id,
+      (curriculumCountByAcademicYearId.get(program.academic_year_id) ?? 0) + 1,
+    );
+  });
+
+  const classCountByAcademicYearLabel = new Map<string, number>();
+
+  classes.forEach((classRoom) => {
+    const academicYearLabel = normalizeClassAcademicYear(
+      classRoom.academic_year,
+    );
+
+    classCountByAcademicYearLabel.set(
+      academicYearLabel,
+      (classCountByAcademicYearLabel.get(academicYearLabel) ?? 0) + 1,
+    );
+  });
+
+  const readyAcademicYearCount = academicYears.filter((academicYear) => {
+    const yearBreaks = breaksByAcademicYearId.get(academicYear.id) ?? [];
+
+    return FIXED_BREAKS.every((item) => findFixedBreak(yearBreaks, item.key));
+  }).length;
 
   const activeStudents = students.filter((student) => student.is_active);
   const activeStudentIds = new Set(
-    activeStudents.map((student) => student.id)
+    activeStudents.map((student) => student.id),
   );
-
   const activeEnrollments = enrollments.filter((enrollment) =>
-    activeStudentIds.has(enrollment.student_id)
+    activeStudentIds.has(enrollment.student_id),
   );
-
   const studentIdsWithClass = new Set(
     activeEnrollments
       .filter((enrollment) => enrollment.class_id)
-      .map((enrollment) => enrollment.student_id)
+      .map((enrollment) => enrollment.student_id),
   );
-
   const studentsWithoutClass = activeStudents.filter(
-    (student) => !studentIdsWithClass.has(student.id)
+    (student) => !studentIdsWithClass.has(student.id),
   );
 
   const assignmentsByTeacherId = new Map<string, Assignment[]>();
@@ -193,12 +427,11 @@ export default async function TermManagementPage() {
       assignmentsByTeacherId.get(assignment.teacher_id) ?? [];
 
     currentAssignments.push(assignment);
-
     assignmentsByTeacherId.set(assignment.teacher_id, currentAssignments);
   });
 
   const teachersWithoutAssignment = teachers.filter(
-    (teacher) => (assignmentsByTeacherId.get(teacher.id) ?? []).length === 0
+    (teacher) => (assignmentsByTeacherId.get(teacher.id) ?? []).length === 0,
   );
 
   const enrollmentsByClassId = new Map<string, Enrollment[]>();
@@ -212,7 +445,6 @@ export default async function TermManagementPage() {
       enrollmentsByClassId.get(enrollment.class_id) ?? [];
 
     currentEnrollments.push(enrollment);
-
     enrollmentsByClassId.set(enrollment.class_id, currentEnrollments);
   });
 
@@ -223,7 +455,6 @@ export default async function TermManagementPage() {
       assignmentsByClassId.get(assignment.class_id) ?? [];
 
     currentAssignments.push(assignment);
-
     assignmentsByClassId.set(assignment.class_id, currentAssignments);
   });
 
@@ -232,24 +463,22 @@ export default async function TermManagementPage() {
       const classEnrollments = enrollmentsByClassId.get(classRoom.id) ?? [];
       const classAssignments = assignmentsByClassId.get(classRoom.id) ?? [];
       const uniqueTeacherIds = new Set(
-        classAssignments.map((assignment) => assignment.teacher_id)
-      );
-
-      const expectedMonthlyFee = classEnrollments.reduce(
-        (total, enrollment) => total + toNumber(enrollment.monthly_fee),
-        0
+        classAssignments.map((assignment) => assignment.teacher_id),
       );
 
       return {
         classRoom,
         studentCount: classEnrollments.length,
         teacherCount: uniqueTeacherIds.size,
-        expectedMonthlyFee,
+        expectedMonthlyFee: classEnrollments.reduce(
+          (total, enrollment) => total + toNumber(enrollment.monthly_fee),
+          0,
+        ),
         hasResponsibleTeacher: classAssignments.some(
-          (assignment) => assignment.assignment_role === "responsible_tdb"
+          (assignment) => assignment.assignment_role === "responsible_tdb",
         ),
         hasQuranTeacher: classAssignments.some(
-          (assignment) => assignment.assignment_role === "quran_teacher"
+          (assignment) => assignment.assignment_role === "quran_teacher",
         ),
       };
     })
@@ -260,55 +489,83 @@ export default async function TermManagementPage() {
 
       return first.classRoom.name.localeCompare(
         second.classRoom.name,
-        "tr-TR"
+        locale === "de" ? "de-DE" : "tr-TR",
       );
     });
 
   const classesWithoutStudents = classRows.filter(
-    (row) => row.studentCount === 0
+    (row) => row.studentCount === 0,
   );
-
-
   const classesWithMissingRole = classRows.filter(
-    (row) => !row.hasResponsibleTeacher || !row.hasQuranTeacher
+    (row) => !row.hasResponsibleTeacher || !row.hasQuranTeacher,
   );
-
   const totalExpectedMonthlyFee = classRows.reduce(
     (total, row) => total + row.expectedMonthlyFee,
-    0
+    0,
   );
 
-  const currentAcademicYear = getCurrentAcademicYear();
-  const nextAcademicYear = getNextAcademicYear(currentAcademicYear);
+  const currentAcademicYearLabel = getCurrentAcademicYearLabel();
+  const nextAcademicYearLabel = getNextAcademicYearLabel(
+    currentAcademicYearLabel,
+  );
 
-  const summaryCards: {
+  const calendarSummaryCards: {
     title: string;
     value: string;
     description: string;
     tone: StatCardTone;
   }[] = [
     {
-      title: "AKTİF ÖĞRENCİ",
-      value: activeStudents.length.toString(),
-      description: "Yeni dönem planlamasında dikkate alınacak öğrenciler",
-      tone: "brand",
-    },
-    {
-      title: "AKTİF SINIF",
-      value: classes.length.toString(),
-      description: "Mevcut aktif sınıf yapısı",
-      tone: "blue",
-    },
-    {
-      title: "AKTİF ÖĞRETMEN",
-      value: teachers.length.toString(),
-      description: "Yeni dönem için görev verilebilecek öğretmenler",
+      title: t("calendarSummary.academicYears.title"),
+      value: academicYears.length.toString(),
+      description: t("calendarSummary.academicYears.description"),
       tone: "violet",
     },
     {
-      title: "AYLIK AİDAT BEKLENTİSİ",
+      title: t("calendarSummary.activeYear.title"),
+      value: activeAcademicYear?.label ?? t("common.none"),
+      description: t("calendarSummary.activeYear.description"),
+      tone: activeAcademicYear ? "emerald" : "amber",
+    },
+    {
+      title: t("calendarSummary.readyYears.title"),
+      value: `${readyAcademicYearCount}/${academicYears.length}`,
+      description: t("calendarSummary.readyYears.description"),
+      tone:
+        academicYears.length > 0 && readyAcademicYearCount === academicYears.length
+          ? "emerald"
+          : "amber",
+    },
+  ];
+
+  const operationalSummaryCards: {
+    title: string;
+    value: string;
+    description: string;
+    tone: StatCardTone;
+  }[] = [
+    {
+      title: t("operational.summary.activeStudents.title"),
+      value: activeStudents.length.toString(),
+      description: t("operational.summary.activeStudents.description"),
+      tone: "brand",
+    },
+    {
+      title: t("operational.summary.activeClasses.title"),
+      value: classes.length.toString(),
+      description: t("operational.summary.activeClasses.description"),
+      tone: "blue",
+    },
+    {
+      title: t("operational.summary.activeTeachers.title"),
+      value: teachers.length.toString(),
+      description: t("operational.summary.activeTeachers.description"),
+      tone: "violet",
+    },
+    {
+      title: t("operational.summary.monthlyExpectation.title"),
       value: formatEuro(totalExpectedMonthlyFee),
-      description: "Aktif kayıtların toplam aylık aidat beklentisi",
+      description: t("operational.summary.monthlyExpectation.description"),
       tone: "emerald",
     },
   ];
@@ -320,61 +577,73 @@ export default async function TermManagementPage() {
     tone: StatCardTone;
   }[] = [
     {
-      title: "SINIFSIZ ÖĞRENCİ",
+      title: t("operational.risks.studentsWithoutClass.title"),
       value: studentsWithoutClass.length.toString(),
-      description: "Aktif ama sınıf/kurs kaydı olmayan öğrenciler",
+      description: t("operational.risks.studentsWithoutClass.description"),
       tone: studentsWithoutClass.length > 0 ? "red" : "emerald",
     },
     {
-      title: "GÖREVSİZ ÖĞRETMEN",
+      title: t("operational.risks.teachersWithoutAssignment.title"),
       value: teachersWithoutAssignment.length.toString(),
-      description: "Aktif ama sınıf görevi bulunmayan öğretmenler",
+      description: t(
+        "operational.risks.teachersWithoutAssignment.description",
+      ),
       tone: teachersWithoutAssignment.length > 0 ? "amber" : "emerald",
     },
     {
-      title: "ÖĞRENCİSİZ SINIF",
+      title: t("operational.risks.classesWithoutStudents.title"),
       value: classesWithoutStudents.length.toString(),
-      description: "Aktif ama öğrencisi olmayan sınıflar",
+      description: t("operational.risks.classesWithoutStudents.description"),
       tone: classesWithoutStudents.length > 0 ? "amber" : "emerald",
     },
     {
-      title: "EKSİK GÖREV TANIMI",
+      title: t("operational.risks.missingTeacherRole.title"),
       value: classesWithMissingRole.length.toString(),
-      description: "Sorumlu veya Kur’an öğretmeni eksik sınıflar",
+      description: t("operational.risks.missingTeacherRole.description"),
       tone: classesWithMissingRole.length > 0 ? "red" : "emerald",
     },
   ];
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-[1500px]">
+        {successToast && (
+          <ToastNotification
+            type="success"
+            title={successToast.title}
+            description={successToast.description}
+          />
+        )}
+
+        {errorToast && (
+          <ToastNotification
+            type="error"
+            title={errorToast.title}
+            description={errorToast.description}
+            autoCloseMs={7000}
+          />
+        )}
+
         <PageHeader
-          eyebrow="DÖNEM YÖNETİMİ"
-          title="Dönem Sonu / Yeni Dönem Hazırlığı"
-          description={`Mevcut dönem: ${currentAcademicYear}. Yeni dönem hedefi: ${
-            nextAcademicYear || "belirlenecek"
-          }. Öğrenci, sınıf ve öğretmen hazırlığını tek ekrandan kontrol et.`}
+          eyebrow={t("header.eyebrow")}
+          title={t("header.title")}
+          description={t("header.description", {
+            current: currentAcademicYearLabel,
+            next: nextAcademicYearLabel || t("common.unspecified"),
+          })}
           actions={
             <div className="flex flex-wrap justify-end gap-2">
               <Link
-                href="/siniflar/yeni"
+                href="/mufredat"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
               >
-                + Yeni Sınıf
+                {t("header.actions.curriculum")}
               </Link>
-
               <Link
-                href="/ogretmenler/yeni"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                href="/siniflar"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
-                + Yeni Öğretmen
-              </Link>
-
-              <Link
-                href="/ogrenciler"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-sky-600 px-4 text-sm font-bold text-white transition hover:bg-sky-700"
-              >
-                Öğrencileri Yönet
+                {t("header.actions.classes")}
               </Link>
             </div>
           }
@@ -382,15 +651,13 @@ export default async function TermManagementPage() {
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Dönem verileri alınamadı.</p>
-            <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
-            </p>
+            <p className="font-bold">{t("databaseError.title")}</p>
+            <p className="mt-1 text-sm">{t("databaseError.description")}</p>
           </div>
         )}
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {summaryCards.map((card) => (
+        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {calendarSummaryCards.map((card) => (
             <StatCard
               key={card.title}
               title={card.title}
@@ -401,257 +668,836 @@ export default async function TermManagementPage() {
           ))}
         </section>
 
-        <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          {riskCards.map((card) => (
-            <StatCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              description={card.description}
-              tone={card.tone}
-            />
-          ))}
-        </section>
-
-        <section className="mb-8 grid gap-6 lg:grid-cols-3">
-          <SectionCard
-            eyebrow="HIZLI AKIŞ"
-            title="Yeni Dönem Kurulumu"
-            description="Yeni dönem için temel hazırlıkları buradan başlat."
-          >
-            <div className="space-y-3">
-              <Link
-                href="/siniflar/yeni"
-                className="flex items-center justify-between rounded-2xl border border-violet-100 bg-violet-50 p-4 font-bold text-violet-800 transition hover:bg-violet-100"
-              >
-                <span>Yeni sınıf oluştur</span>
-                <span>→</span>
-              </Link>
-
-              <Link
-                href="/ogretmenler/yeni"
-                className="flex items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50 p-4 font-bold text-emerald-800 transition hover:bg-emerald-100"
-              >
-                <span>Yeni öğretmen oluştur</span>
-                <span>→</span>
-              </Link>
-
-              <Link
-                href="/siniflar"
-                className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 p-4 font-bold text-sky-800 transition hover:bg-sky-100"
-              >
-                <span>Sınıflara öğretmen ata</span>
-                <span>→</span>
-              </Link>
+        <details className="mb-8 rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <summary className="cursor-pointer list-none p-5 sm:p-6">
+            <div className="flex min-h-11 items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-600">
+                  {t("academicYears.create.eyebrow")}
+                </p>
+                <h2 className="mt-1 text-xl font-black text-slate-900">
+                  {t("academicYears.create.title")}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {t("academicYears.create.description")}
+                </p>
+              </div>
+              <span className="text-xl text-slate-400">＋</span>
             </div>
-          </SectionCard>
+          </summary>
 
-          <SectionCard
-            eyebrow="ÖĞRENCİ HAZIRLIĞI"
-            title="Sınıfsız Öğrenciler"
-            description="Aktif olduğu hâlde sınıf/kurs kaydı olmayan öğrenciler."
+          <form
+            action={createAcademicYear}
+            className="space-y-5 border-t border-slate-100 p-5 sm:p-6"
           >
-            {studentsWithoutClass.length > 0 ? (
-              <div className="space-y-3">
-                {studentsWithoutClass.slice(0, 8).map((student) => (
-                  <Link
-                    key={student.id}
-                    href={`/ogrenciler/${student.id}/sinif-kurs`}
-                    className="flex items-center justify-between rounded-2xl border border-red-100 bg-red-50 p-4 font-bold text-red-800 transition hover:bg-red-100"
-                  >
-                    <span>
-                      {student.first_name} {student.last_name}
-                    </span>
-                    <span>Sınıf ata →</span>
-                  </Link>
-                ))}
-
-                {studentsWithoutClass.length > 8 && (
-                  <p className="text-sm font-semibold text-slate-500">
-                    +{studentsWithoutClass.length - 8} öğrenci daha var.
-                  </p>
-                )}
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+              <div>
+                <label htmlFor="new-year-label" className={labelClassName}>
+                  {t("academicYears.fields.label")}
+                </label>
+                <input
+                  id="new-year-label"
+                  name="label"
+                  type="text"
+                  required
+                  placeholder={t("academicYears.fields.labelPlaceholder")}
+                  className={inputClassName}
+                />
               </div>
-            ) : (
-              <EmptyState
-                title="Sınıfsız öğrenci yok"
-                description="Tüm aktif öğrencilerin sınıf/kurs kaydı bulunuyor."
-              />
-            )}
-          </SectionCard>
-
-          <SectionCard
-            eyebrow="ÖĞRETMEN HAZIRLIĞI"
-            title="Görevsiz Öğretmenler"
-            description="Aktif olduğu hâlde sınıf görevi olmayan öğretmenler."
-          >
-            {teachersWithoutAssignment.length > 0 ? (
-              <div className="space-y-3">
-                {teachersWithoutAssignment.slice(0, 8).map((teacher) => (
-                  <Link
-                    key={teacher.id}
-                    href="/siniflar"
-                    className="flex items-center justify-between rounded-2xl border border-amber-100 bg-amber-50 p-4 font-bold text-amber-800 transition hover:bg-amber-100"
-                  >
-                    <span>{teacher.display_name}</span>
-                    <span>Sınıf seç →</span>
-                  </Link>
-                ))}
-
-                {teachersWithoutAssignment.length > 8 && (
-                  <p className="text-sm font-semibold text-slate-500">
-                    +{teachersWithoutAssignment.length - 8} öğretmen daha var.
-                  </p>
-                )}
+              <div>
+                <label htmlFor="new-year-start" className={labelClassName}>
+                  {t("academicYears.fields.startDate")}
+                </label>
+                <input
+                  id="new-year-start"
+                  name="associationStartDate"
+                  type="date"
+                  required
+                  className={inputClassName}
+                />
               </div>
-            ) : (
-              <EmptyState
-                title="Görevsiz öğretmen yok"
-                description="Tüm aktif öğretmenlerin en az bir sınıf görevi bulunuyor."
+              <div>
+                <label htmlFor="new-year-end" className={labelClassName}>
+                  {t("academicYears.fields.endDate")}
+                </label>
+                <input
+                  id="new-year-end"
+                  name="associationEndDate"
+                  type="date"
+                  required
+                  className={inputClassName}
+                />
+              </div>
+              <div>
+                <label htmlFor="new-year-weekday" className={labelClassName}>
+                  {t("academicYears.fields.defaultWeekday")}
+                </label>
+                <select
+                  id="new-year-weekday"
+                  name="defaultMeetingWeekday"
+                  defaultValue="6"
+                  required
+                  className={inputClassName}
+                >
+                  {[1, 2, 3, 4, 5, 6, 7].map((weekday) => (
+                    <option key={weekday} value={weekday}>
+                      {t(`weekdays.${weekday}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="new-year-status" className={labelClassName}>
+                  {t("academicYears.fields.status")}
+                </label>
+                <select
+                  id="new-year-status"
+                  name="status"
+                  defaultValue="draft"
+                  required
+                  className={inputClassName}
+                >
+                  <option value="draft">{t("statuses.draft")}</option>
+                  <option value="active">{t("statuses.active")}</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label htmlFor="new-year-notes" className={labelClassName}>
+                {t("academicYears.fields.notes")}
+              </label>
+              <textarea
+                id="new-year-notes"
+                name="notes"
+                rows={3}
+                maxLength={1500}
+                placeholder={t("academicYears.fields.notesPlaceholder")}
+                className={textareaClassName}
               />
-            )}
-          </SectionCard>
-        </section>
+            </div>
+
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
+              >
+                {t("academicYears.create.submit")}
+              </button>
+            </div>
+          </form>
+        </details>
 
         <SectionCard
-          eyebrow="SINIF BAZLI KONTROL"
-          title="Dönem Sınıf Hazırlığı"
-          description="Her sınıfın öğrenci sayısı, öğretmen görevi ve aylık aidat beklentisi."
+          eyebrow={t("academicYears.list.eyebrow")}
+          title={t("academicYears.list.title")}
+          description={t("academicYears.list.description")}
+          className="mb-8"
         >
-          {classRows.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1100px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 text-sm text-slate-500">
-                    <th className="pb-3 font-semibold">Sınıf</th>
-                    <th className="pb-3 font-semibold">Akademik Yıl</th>
-                    <th className="pb-3 font-semibold">Program</th>
-                    <th className="pb-3 font-semibold">Öğrenci</th>
-                    <th className="pb-3 font-semibold">Öğretmen</th>
-                    <th className="pb-3 font-semibold">Görev Durumu</th>
-                    <th className="pb-3 font-semibold">Aylık Beklenen</th>
-                    <th className="pb-3 font-semibold">İşlem</th>
-                  </tr>
-                </thead>
+          {academicYears.length > 0 ? (
+            <div className="space-y-6">
+              {academicYears.map((academicYear) => {
+                const yearBreaks =
+                  breaksByAcademicYearId.get(academicYear.id) ?? [];
+                const fixedBreakValues = Object.fromEntries(
+                  FIXED_BREAKS.map((item) => [
+                    item.key,
+                    findFixedBreak(yearBreaks, item.key),
+                  ]),
+                ) as Record<FixedBreakKey, SchoolBreak | null>;
+                const isCalendarReady = FIXED_BREAKS.every(
+                  (item) => fixedBreakValues[item.key],
+                );
+                const classCount =
+                  classCountByAcademicYearLabel.get(academicYear.label) ?? 0;
+                const curriculumCount =
+                  curriculumCountByAcademicYearId.get(academicYear.id) ?? 0;
 
-                <tbody>
+                return (
+                  <article
+                    key={academicYear.id}
+                    className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-50"
+                  >
+                    <div className="border-b border-slate-200 bg-white p-5 sm:p-6">
+                      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-2xl font-black text-slate-900">
+                              {academicYear.label}
+                            </h3>
+                            <StatusPill
+                              tone={getAcademicYearStatusTone(
+                                academicYear.status,
+                              )}
+                            >
+                              {t(`statuses.${academicYear.status}`)}
+                            </StatusPill>
+                            <StatusPill
+                              tone={isCalendarReady ? "success" : "warning"}
+                            >
+                              {isCalendarReady
+                                ? t("academicYears.readiness.ready")
+                                : t("academicYears.readiness.incomplete")}
+                            </StatusPill>
+                          </div>
+                          <p className="mt-2 text-sm text-slate-600">
+                            {formatDate(
+                              academicYear.association_start_date,
+                              locale,
+                            )}{" "}
+                            –{" "}
+                            {formatDate(
+                              academicYear.association_end_date,
+                              locale,
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          {academicYear.status !== "active" && (
+                            <form action={updateAcademicYearStatus}>
+                              <input
+                                type="hidden"
+                                name="academicYearId"
+                                value={academicYear.id}
+                              />
+                              <input type="hidden" name="status" value="active" />
+                              <button
+                                type="submit"
+                                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                              >
+                                {t("academicYears.actions.activate")}
+                              </button>
+                            </form>
+                          )}
+
+                          {academicYear.status === "active" && (
+                            <form action={updateAcademicYearStatus}>
+                              <input
+                                type="hidden"
+                                name="academicYearId"
+                                value={academicYear.id}
+                              />
+                              <input type="hidden" name="status" value="draft" />
+                              <button
+                                type="submit"
+                                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                              >
+                                {t("academicYears.actions.moveToDraft")}
+                              </button>
+                            </form>
+                          )}
+
+                          {academicYear.status !== "archived" && (
+                            <form action={updateAcademicYearStatus}>
+                              <input
+                                type="hidden"
+                                name="academicYearId"
+                                value={academicYear.id}
+                              />
+                              <input
+                                type="hidden"
+                                name="status"
+                                value="archived"
+                              />
+                              <button
+                                type="submit"
+                                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                              >
+                                {t("academicYears.actions.archive")}
+                              </button>
+                            </form>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+                        <div className="rounded-2xl bg-slate-100 p-3">
+                          <p className="text-xs font-black text-slate-500">
+                            {t("academicYears.metrics.startDate")}
+                          </p>
+                          <p className="mt-1 font-bold text-slate-900">
+                            {formatDate(
+                              academicYear.association_start_date,
+                              locale,
+                            )}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-slate-100 p-3">
+                          <p className="text-xs font-black text-slate-500">
+                            {t("academicYears.metrics.endDate")}
+                          </p>
+                          <p className="mt-1 font-bold text-slate-900">
+                            {formatDate(
+                              academicYear.association_end_date,
+                              locale,
+                            )}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-slate-100 p-3">
+                          <p className="text-xs font-black text-slate-500">
+                            {t("academicYears.metrics.weekday")}
+                          </p>
+                          <p className="mt-1 font-bold text-slate-900">
+                            {t(
+                              `weekdays.${academicYear.default_meeting_weekday}`,
+                            )}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-slate-100 p-3">
+                          <p className="text-xs font-black text-slate-500">
+                            {t("academicYears.metrics.classes")}
+                          </p>
+                          <p className="mt-1 font-bold text-slate-900">
+                            {classCount}
+                          </p>
+                        </div>
+                        <div className="rounded-2xl bg-slate-100 p-3">
+                          <p className="text-xs font-black text-slate-500">
+                            {t("academicYears.metrics.curricula")}
+                          </p>
+                          <p className="mt-1 font-bold text-slate-900">
+                            {curriculumCount}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="grid gap-6 p-5 sm:p-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(320px,0.65fr)]">
+                      <div>
+                        <div className="mb-4">
+                          <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-600">
+                            {t("schoolBreaks.eyebrow")}
+                          </p>
+                          <h4 className="mt-1 text-xl font-black text-slate-900">
+                            {t("schoolBreaks.title")}
+                          </h4>
+                          <p className="mt-1 text-sm text-slate-600">
+                            {t("schoolBreaks.description")}
+                          </p>
+                        </div>
+
+                        {!isCalendarReady && (
+                          <div className="mb-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                            <p className="font-black">
+                              {t("schoolBreaks.missingTitle")}
+                            </p>
+                            <p className="mt-1">
+                              {t("schoolBreaks.missingDescription")}
+                            </p>
+                          </div>
+                        )}
+
+                        <form action={saveFixedSchoolBreaks} className="space-y-3">
+                          <input
+                            type="hidden"
+                            name="academicYearId"
+                            value={academicYear.id}
+                          />
+
+                          {FIXED_BREAKS.map((item) => {
+                            const schoolBreak = fixedBreakValues[item.key];
+
+                            return (
+                              <div
+                                key={item.key}
+                                className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(160px,1fr)_minmax(150px,1fr)_minmax(150px,1fr)] sm:items-end"
+                              >
+                                <div>
+                                  <p className="font-black text-slate-900">
+                                    {t(`schoolBreaks.types.${item.key}`)}
+                                  </p>
+                                  <p className="mt-1 text-xs text-slate-500">
+                                    {t("schoolBreaks.noLessons")}
+                                  </p>
+                                </div>
+                                <div>
+                                  <label
+                                    htmlFor={`${academicYear.id}-${item.key}-start`}
+                                    className={labelClassName}
+                                  >
+                                    {t("schoolBreaks.startsOn")}
+                                  </label>
+                                  <input
+                                    id={`${academicYear.id}-${item.key}-start`}
+                                    name={`${item.key}StartsOn`}
+                                    type="date"
+                                    required
+                                    defaultValue={schoolBreak?.starts_on ?? ""}
+                                    className={inputClassName}
+                                  />
+                                </div>
+                                <div>
+                                  <label
+                                    htmlFor={`${academicYear.id}-${item.key}-end`}
+                                    className={labelClassName}
+                                  >
+                                    {t("schoolBreaks.endsOn")}
+                                  </label>
+                                  <input
+                                    id={`${academicYear.id}-${item.key}-end`}
+                                    name={`${item.key}EndsOn`}
+                                    type="date"
+                                    required
+                                    defaultValue={schoolBreak?.ends_on ?? ""}
+                                    className={inputClassName}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+
+                          <div className="flex justify-end pt-1">
+                            <button
+                              type="submit"
+                              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
+                            >
+                              {t("schoolBreaks.submit")}
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+
+                      <details className="h-fit rounded-2xl border border-slate-200 bg-white">
+                        <summary className="cursor-pointer list-none p-4 font-black text-slate-800">
+                          <div className="flex min-h-11 items-center justify-between gap-3">
+                            <span>{t("academicYears.edit.title")}</span>
+                            <span className="text-slate-400">＋</span>
+                          </div>
+                        </summary>
+
+                        <form
+                          action={updateAcademicYear}
+                          className="space-y-4 border-t border-slate-100 p-4"
+                        >
+                          <input
+                            type="hidden"
+                            name="academicYearId"
+                            value={academicYear.id}
+                          />
+                          <input
+                            type="hidden"
+                            name="label"
+                            value={academicYear.label}
+                          />
+
+                          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+                            <div>
+                              <label
+                                htmlFor={`${academicYear.id}-start`}
+                                className={labelClassName}
+                              >
+                                {t("academicYears.fields.startDate")}
+                              </label>
+                              <input
+                                id={`${academicYear.id}-start`}
+                                name="associationStartDate"
+                                type="date"
+                                required
+                                defaultValue={
+                                  academicYear.association_start_date
+                                }
+                                className={inputClassName}
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`${academicYear.id}-end`}
+                                className={labelClassName}
+                              >
+                                {t("academicYears.fields.endDate")}
+                              </label>
+                              <input
+                                id={`${academicYear.id}-end`}
+                                name="associationEndDate"
+                                type="date"
+                                required
+                                defaultValue={academicYear.association_end_date}
+                                className={inputClassName}
+                              />
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`${academicYear.id}-weekday`}
+                                className={labelClassName}
+                              >
+                                {t("academicYears.fields.defaultWeekday")}
+                              </label>
+                              <select
+                                id={`${academicYear.id}-weekday`}
+                                name="defaultMeetingWeekday"
+                                defaultValue={academicYear.default_meeting_weekday}
+                                required
+                                className={inputClassName}
+                              >
+                                {[1, 2, 3, 4, 5, 6, 7].map((weekday) => (
+                                  <option key={weekday} value={weekday}>
+                                    {t(`weekdays.${weekday}`)}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
+                            <div>
+                              <label
+                                htmlFor={`${academicYear.id}-status`}
+                                className={labelClassName}
+                              >
+                                {t("academicYears.fields.status")}
+                              </label>
+                              <select
+                                id={`${academicYear.id}-status`}
+                                name="status"
+                                defaultValue={academicYear.status}
+                                required
+                                className={inputClassName}
+                              >
+                                <option value="draft">
+                                  {t("statuses.draft")}
+                                </option>
+                                <option value="active">
+                                  {t("statuses.active")}
+                                </option>
+                                <option value="archived">
+                                  {t("statuses.archived")}
+                                </option>
+                              </select>
+                            </div>
+                          </div>
+
+                          <div>
+                            <label
+                              htmlFor={`${academicYear.id}-notes`}
+                              className={labelClassName}
+                            >
+                              {t("academicYears.fields.notes")}
+                            </label>
+                            <textarea
+                              id={`${academicYear.id}-notes`}
+                              name="notes"
+                              rows={3}
+                              maxLength={1500}
+                              defaultValue={academicYear.notes ?? ""}
+                              className={textareaClassName}
+                            />
+                          </div>
+
+                          <div className="rounded-xl border border-blue-100 bg-blue-50 p-3 text-xs leading-5 text-blue-900">
+                            {t("academicYears.edit.calendarNotice")}
+                          </div>
+
+                          <button
+                            type="submit"
+                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-800"
+                          >
+                            {t("academicYears.edit.submit")}
+                          </button>
+                        </form>
+                      </details>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <EmptyState
+              title={t("academicYears.empty.title")}
+              description={t("academicYears.empty.description")}
+            />
+          )}
+        </SectionCard>
+
+        <details className="rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <summary className="cursor-pointer list-none p-5 sm:p-6">
+            <div className="flex min-h-11 items-center justify-between gap-4">
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-600">
+                  {t("operational.header.eyebrow")}
+                </p>
+                <h2 className="mt-1 text-xl font-black text-slate-900">
+                  {t("operational.header.title")}
+                </h2>
+                <p className="mt-1 text-sm text-slate-600">
+                  {t("operational.header.description")}
+                </p>
+              </div>
+              <span className="text-xl text-slate-400">＋</span>
+            </div>
+          </summary>
+
+          <div className="space-y-8 border-t border-slate-100 p-5 sm:p-6">
+            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {operationalSummaryCards.map((card) => (
+                <StatCard
+                  key={card.title}
+                  title={card.title}
+                  value={card.value}
+                  description={card.description}
+                  tone={card.tone}
+                />
+              ))}
+            </section>
+
+            <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {riskCards.map((card) => (
+                <StatCard
+                  key={card.title}
+                  title={card.title}
+                  value={card.value}
+                  description={card.description}
+                  tone={card.tone}
+                />
+              ))}
+            </section>
+
+            <section className="grid gap-6 lg:grid-cols-3">
+              <SectionCard
+                eyebrow={t("operational.quickFlow.eyebrow")}
+                title={t("operational.quickFlow.title")}
+                description={t("operational.quickFlow.description")}
+              >
+                <div className="space-y-3">
+                  <Link
+                    href="/siniflar/yeni"
+                    className="flex min-h-11 items-center justify-between rounded-2xl border border-violet-100 bg-violet-50 p-4 font-bold text-violet-800 transition hover:bg-violet-100"
+                  >
+                    <span>{t("operational.quickFlow.newClass")}</span>
+                    <span>→</span>
+                  </Link>
+                  <Link
+                    href="/ogretmenler/yeni"
+                    className="flex min-h-11 items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50 p-4 font-bold text-emerald-800 transition hover:bg-emerald-100"
+                  >
+                    <span>{t("operational.quickFlow.newTeacher")}</span>
+                    <span>→</span>
+                  </Link>
+                  <Link
+                    href="/siniflar"
+                    className="flex min-h-11 items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 p-4 font-bold text-sky-800 transition hover:bg-sky-100"
+                  >
+                    <span>{t("operational.quickFlow.assignTeacher")}</span>
+                    <span>→</span>
+                  </Link>
+                </div>
+              </SectionCard>
+
+              <SectionCard
+                eyebrow={t("operational.studentsWithoutClass.eyebrow")}
+                title={t("operational.studentsWithoutClass.title")}
+                description={t("operational.studentsWithoutClass.description")}
+              >
+                {studentsWithoutClass.length > 0 ? (
+                  <div className="space-y-3">
+                    {studentsWithoutClass.slice(0, 6).map((student) => (
+                      <Link
+                        key={student.id}
+                        href={`/ogrenciler/${student.id}/sinif-kurs`}
+                        className="flex min-h-11 items-center justify-between rounded-2xl border border-red-100 bg-red-50 p-4 font-bold text-red-800 transition hover:bg-red-100"
+                      >
+                        <span>
+                          {student.first_name} {student.last_name}
+                        </span>
+                        <span>
+                          {t("operational.studentsWithoutClass.assign")} →
+                        </span>
+                      </Link>
+                    ))}
+                    {studentsWithoutClass.length > 6 && (
+                      <p className="text-sm font-semibold text-slate-500">
+                        {t("operational.moreStudents", {
+                          count: studentsWithoutClass.length - 6,
+                        })}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <EmptyState
+                    title={t("operational.studentsWithoutClass.emptyTitle")}
+                    description={t(
+                      "operational.studentsWithoutClass.emptyDescription",
+                    )}
+                  />
+                )}
+              </SectionCard>
+
+              <SectionCard
+                eyebrow={t("operational.teachersWithoutAssignment.eyebrow")}
+                title={t("operational.teachersWithoutAssignment.title")}
+                description={t(
+                  "operational.teachersWithoutAssignment.description",
+                )}
+              >
+                {teachersWithoutAssignment.length > 0 ? (
+                  <div className="space-y-3">
+                    {teachersWithoutAssignment.slice(0, 6).map((teacher) => (
+                      <Link
+                        key={teacher.id}
+                        href="/siniflar"
+                        className="flex min-h-11 items-center justify-between rounded-2xl border border-amber-100 bg-amber-50 p-4 font-bold text-amber-800 transition hover:bg-amber-100"
+                      >
+                        <span>{teacher.display_name}</span>
+                        <span>
+                          {t(
+                            "operational.teachersWithoutAssignment.selectClass",
+                          )}{" "}
+                          →
+                        </span>
+                      </Link>
+                    ))}
+                    {teachersWithoutAssignment.length > 6 && (
+                      <p className="text-sm font-semibold text-slate-500">
+                        {t("operational.moreTeachers", {
+                          count: teachersWithoutAssignment.length - 6,
+                        })}
+                      </p>
+                    )}
+                  </div>
+                ) : (
+                  <EmptyState
+                    title={t(
+                      "operational.teachersWithoutAssignment.emptyTitle",
+                    )}
+                    description={t(
+                      "operational.teachersWithoutAssignment.emptyDescription",
+                    )}
+                  />
+                )}
+              </SectionCard>
+            </section>
+
+            <SectionCard
+              eyebrow={t("operational.classTable.eyebrow")}
+              title={t("operational.classTable.title")}
+              description={t("operational.classTable.description")}
+            >
+              {classRows.length > 0 ? (
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                   {classRows.map((row) => {
                     const hasMissingRole =
                       !row.hasResponsibleTeacher || !row.hasQuranTeacher;
 
                     return (
-                      <tr
+                      <article
                         key={row.classRoom.id}
-                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                        className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
                       >
-                        <td className="py-4 font-bold">
-                          <Link
-                            href={`/siniflar/${row.classRoom.id}`}
-                            className="text-slate-900 transition hover:text-blue-600 hover:underline"
-                          >
-                            {row.classRoom.name}
-                          </Link>
-
-                          {row.classRoom.room && (
-                            <p className="mt-1 text-xs text-slate-500">
-                              {row.classRoom.room}
-                            </p>
-                          )}
-                        </td>
-
-                        <td className="py-4 text-slate-600">
-                          {row.classRoom.academic_year}
-                        </td>
-
-                        <td className="py-4 text-slate-600">
-                          {row.classRoom.meeting_day}{" "}
-                          {formatTimeRange(
-                            row.classRoom.start_time,
-                            row.classRoom.end_time
-                          )}
-                        </td>
-
-                        <td className="py-4 font-bold">
-                          {row.studentCount}
-                        </td>
-
-                        <td className="py-4 font-bold">
-                          {row.teacherCount}
-                        </td>
-
-                        <td className="py-4">
-                          <div className="flex flex-wrap gap-2">
-                            <span
-                              className={`rounded-full px-3 py-1 text-xs font-bold ${statusBadgeClass(
-                                !row.hasResponsibleTeacher
-                              )}`}
-                            >
-                              TDB{" "}
-                              {row.hasResponsibleTeacher ? "var" : "eksik"}
-                            </span>
-
-                            <span
-                              className={`rounded-full px-3 py-1 text-xs font-bold ${statusBadgeClass(
-                                !row.hasQuranTeacher
-                              )}`}
-                            >
-                              Kur’an{" "}
-                              {row.hasQuranTeacher ? "var" : "eksik"}
-                            </span>
-                          </div>
-                        </td>
-
-                        <td className="py-4 font-bold text-emerald-700">
-                          {formatEuro(row.expectedMonthlyFee)}
-                        </td>
-
-                        <td className="py-4">
-                          <div className="flex flex-col gap-2">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
                             <Link
                               href={`/siniflar/${row.classRoom.id}`}
-                              className="text-sm font-bold text-blue-600 hover:underline"
+                              className="font-black text-slate-900 transition hover:text-blue-600 hover:underline"
                             >
-                              Detay
+                              {row.classRoom.name}
                             </Link>
-
-                            {hasMissingRole && (
-                              <Link
-                                href={`/siniflar/${row.classRoom.id}/ogretmen-ata`}
-                                className="text-sm font-bold text-emerald-700 hover:underline"
-                              >
-                                Öğretmen Ata
-                              </Link>
-                            )}
-
-                            <Link
-                              href={`/ogrenciler?classId=${row.classRoom.id}`}
-                              className="text-sm font-bold text-sky-700 hover:underline"
-                            >
-                              Öğrenciler
-                            </Link>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {row.classRoom.academic_year} ·{" "}
+                              {row.classRoom.meeting_day}{" "}
+                              {formatTimeRange(
+                                row.classRoom.start_time,
+                                row.classRoom.end_time,
+                              )}
+                            </p>
                           </div>
-                        </td>
-                      </tr>
+                          {row.classRoom.room && (
+                            <span className="rounded-full bg-white px-2.5 py-1 text-xs font-bold text-slate-600">
+                              {row.classRoom.room}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="mt-4 grid grid-cols-3 gap-2">
+                          <div className="rounded-xl bg-white p-3 text-center">
+                            <p className="text-xs font-black text-slate-500">
+                              {t("operational.classTable.student")}
+                            </p>
+                            <p className="mt-1 text-lg font-black">
+                              {row.studentCount}
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-3 text-center">
+                            <p className="text-xs font-black text-slate-500">
+                              {t("operational.classTable.teacher")}
+                            </p>
+                            <p className="mt-1 text-lg font-black">
+                              {row.teacherCount}
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-3 text-center">
+                            <p className="text-xs font-black text-slate-500">
+                              {t("operational.classTable.monthlyExpectation")}
+                            </p>
+                            <p className="mt-1 text-sm font-black text-emerald-700">
+                              {formatEuro(row.expectedMonthlyFee)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${statusBadgeClass(
+                              !row.hasResponsibleTeacher,
+                            )}`}
+                          >
+                            TDB {row.hasResponsibleTeacher ? "✓" : "!"}
+                          </span>
+                          <span
+                            className={`rounded-full px-3 py-1 text-xs font-bold ${statusBadgeClass(
+                              !row.hasQuranTeacher,
+                            )}`}
+                          >
+                            {t("operational.classTable.quran")}{" "}
+                            {row.hasQuranTeacher ? "✓" : "!"}
+                          </span>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-3 border-t border-slate-200 pt-4 text-sm font-bold">
+                          <Link
+                            href={`/siniflar/${row.classRoom.id}`}
+                            className="text-blue-600 hover:underline"
+                          >
+                            {t("operational.classTable.details")}
+                          </Link>
+                          {hasMissingRole && (
+                            <Link
+                              href={`/siniflar/${row.classRoom.id}/ogretmen-ata`}
+                              className="text-emerald-700 hover:underline"
+                            >
+                              {t("operational.classTable.assignTeacher")}
+                            </Link>
+                          )}
+                          <Link
+                            href={`/ogrenciler?classId=${row.classRoom.id}`}
+                            className="text-sky-700 hover:underline"
+                          >
+                            {t("operational.classTable.students")}
+                          </Link>
+                        </div>
+                      </article>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <EmptyState
-              title="Aktif sınıf bulunamadı"
-              description="Yeni dönem planlaması için önce aktif sınıf oluşturmalısın."
-              action={
-                <Link
-                  href="/siniflar/yeni"
-                  className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
-                >
-                  + Yeni Sınıf Oluştur
-                </Link>
-              }
-            />
-          )}
-        </SectionCard>
+                </div>
+              ) : (
+                <EmptyState
+                  title={t("operational.classTable.emptyTitle")}
+                  description={t("operational.classTable.emptyDescription")}
+                  action={
+                    <Link
+                      href="/siniflar/yeni"
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 font-bold text-white transition hover:bg-violet-700"
+                    >
+                      {t("operational.classTable.createClass")}
+                    </Link>
+                  }
+                />
+              )}
+            </SectionCard>
+          </div>
+        </details>
+
+        <p className="mt-6 text-center text-xs font-semibold text-slate-500">
+          {t("auditNotice", {
+            name: currentUser.fullName || currentUser.email,
+          })}
+        </p>
       </div>
     </main>
   );
