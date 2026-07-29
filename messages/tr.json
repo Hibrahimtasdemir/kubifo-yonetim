@@ -1511,7 +1511,7 @@
     },
     "status": {
       "draft": "Taslak",
-      "published": "Yayında",
+      "published": "Kullanıma Açık",
       "archived": "Arşivlenmiş"
     },
     "subjects": {
@@ -1543,8 +1543,8 @@
           "description": "İçeriği henüz tamamlanmamış programlar"
         },
         "published": {
-          "title": "YAYINDAKİ PROGRAM",
-          "description": "Öğretmen kullanımına hazır programlar"
+          "title": "KULLANIMA AÇIK",
+          "description": "Sınıflara atanabilen ve öğretmen kullanımına hazır programlar"
         },
         "weeks": {
           "title": "TANIMLI HAFTA",
@@ -1554,7 +1554,7 @@
       "section": {
         "eyebrow": "YILLIK PLANLAR",
         "title": "Sınıf Seviyesine Göre Müfredatlar",
-        "description": "6. Sınıf — 11 Yaş programının 40 haftalık müfredat içeriği eksiksiz olarak gösterilir."
+        "description": "Okul Öncesi + 1. Sınıftan 6. Sınıfa kadar tüm yaş gruplarının 40 haftalık müfredatları gösterilir."
       },
       "card": {
         "academicYear": "EĞİTİM YILI",
@@ -1646,7 +1646,7 @@
     },
     "programStatus": {
       "draft": "Taslak",
-      "published": "Yayında",
+      "published": "Kullanıma Açık",
       "archived": "Arşivlenmiş"
     },
     "subjects": {
@@ -1706,7 +1706,7 @@
       "title": "İşlem tamamlanamadı.",
       "generic": "Beklenmeyen bir hata oluştu. Lütfen tekrar dene.",
       "classNotFound": "Sınıf bulunamadı veya aktif değil.",
-      "programNotFound": "Seçilen müfredat bulunamadı veya arşivlenmiş.",
+      "programNotFound": "Seçilen müfredat programı bulunamadı.",
       "assignmentCheckFailed": "Mevcut müfredat ataması kontrol edilemedi.",
       "educationLevelMismatch": "Seçilen müfredat sınıfın eğitim seviyesiyle eşleşmiyor.",
       "classLevelUpdateFailed": "Sınıfın eğitim seviyesi güncellenemedi.",
@@ -1733,20 +1733,21 @@
       "calendarDateRequired": "Planlandı veya iptal edildi durumu için geçerli bir ders tarihi seçmelisin.",
       "calendarDateOutsideYear": "Seçilen tarih müfredatın bağlı olduğu eğitim yılının tarih aralığı dışında.",
       "calendarDateBlocked": "Seçilen tarih, ilgili eğitim yılında dersi engelleyen bir tatil dönemine denk geliyor.",
-      "calendarUpdateFailed": "Müfredat haftasının ders tarihi güncellenemedi."
+      "calendarUpdateFailed": "Müfredat haftasının ders tarihi güncellenemedi.",
+      "programNotPublished": "Seçilen müfredat henüz kullanıma açılmamış veya arşivlenmiş. Yalnızca kullanıma açık müfredatlar sınıfa atanabilir."
     },
     "assignment": {
       "eyebrow": "MÜFREDAT ATAMASI",
       "title": "Bu sınıfa yıllık plan ata",
-      "adminDescription": "Sınıfın eğitim seviyesine uygun müfredatı seç. Atamadan sonra öğretmen haftaları tamamlandı olarak işaretleyebilir.",
+      "adminDescription": "Sınıfın eğitim seviyesine uygun, kullanıma açık bir yıllık plan seç. Atamadan sonra öğretmenler haftalık içerikleri ve ilerlemeyi yönetebilir.",
       "teacherDescription": "Bu sınıfa henüz bir yıllık müfredat atanmamış.",
       "programLabel": "Yıllık müfredat",
       "programPlaceholder": "Müfredat seçiniz",
       "levelMatchHelp": "Yalnızca sınıfın mevcut eğitim seviyesine uygun programlar gösteriliyor.",
       "levelAutoSetHelp": "Sınıfın eğitim seviyesi seçilen müfredata göre otomatik olarak atanacak.",
       "submit": "Müfredatı Sınıfa Ata",
-      "emptyTitle": "Atanabilir müfredat bulunamadı",
-      "emptyDescription": "Önce bu sınıf seviyesine uygun bir müfredat programı oluşturulmalıdır.",
+      "emptyTitle": "Kullanıma açık, atanabilir bir müfredat bulunamadı",
+      "emptyDescription": "Önce uygun sınıf seviyesi için 40 haftalık müfredatın hazırlanıp kullanıma açılması gerekir.",
       "openCurricula": "Müfredatlara Git",
       "teacherEmptyTitle": "Yıllık plan henüz atanmadı",
       "teacherEmptyDescription": "Yönetici bu sınıfa bir müfredat atadığında haftalık plan ve ilerleme takibi burada görünecek."

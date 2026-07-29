@@ -217,17 +217,22 @@ export async function assignCurriculumToClass(formData: FormData) {
     redirectToCurriculumError(classId, "class-not-found");
   }
 
-  if (
-    programResponse.error ||
-    !programResponse.data ||
-    programResponse.data.status === "archived"
-  ) {
+  if (programResponse.error || !programResponse.data) {
     console.error("[Atanacak müfredat programı bulunamadı]", {
       message: programResponse.error?.message,
       code: programResponse.error?.code,
     });
 
     redirectToCurriculumError(classId, "program-not-found");
+  }
+
+  if (programResponse.data.status !== "published") {
+    console.error("[Atanacak müfredat programı kullanıma açık değil]", {
+      programId: programResponse.data.id,
+      status: programResponse.data.status,
+    });
+
+    redirectToCurriculumError(classId, "program-not-published");
   }
 
   if (existingAssignmentResponse.error) {

@@ -226,7 +226,7 @@ export default async function ClassCurriculumPage({
           )
         `,
       )
-      .neq("status", "archived")
+      .eq("status", "published")
       .order("created_at", { ascending: false });
 
     if (classRoom.education_level_id) {
@@ -290,6 +290,7 @@ export default async function ClassCurriculumPage({
   const errorMessages: Record<string, string> = {
     "class-not-found": t("errors.classNotFound"),
     "program-not-found": t("errors.programNotFound"),
+    "program-not-published": t("errors.programNotPublished"),
     "assignment-check-failed": t("errors.assignmentCheckFailed"),
     "education-level-mismatch": t("errors.educationLevelMismatch"),
     "class-level-update-failed": t("errors.classLevelUpdateFailed"),

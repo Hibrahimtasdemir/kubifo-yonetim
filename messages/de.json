@@ -1511,7 +1511,7 @@
     },
     "status": {
       "draft": "Entwurf",
-      "published": "Veröffentlicht",
+      "published": "Freigegeben",
       "archived": "Archiviert"
     },
     "subjects": {
@@ -1543,8 +1543,8 @@
           "description": "Noch nicht vollständig ausgearbeitete Programme"
         },
         "published": {
-          "title": "VERÖFFENTLICHT",
-          "description": "Für Lehrkräfte freigegebene Programme"
+          "title": "FREIGEGEBEN",
+          "description": "Für Klassen freigegebene und für Lehrkräfte einsatzbereite Programme"
         },
         "weeks": {
           "title": "DEFINIERTE WOCHEN",
@@ -1554,7 +1554,7 @@
       "section": {
         "eyebrow": "JAHRESPLÄNE",
         "title": "Lehrpläne nach Klassenstufe",
-        "description": "Der vollständige 40-wöchige Lehrplan für die 6. Klasse — 11 Jahre wird angezeigt."
+        "description": "Die 40-wöchigen Lehrpläne aller Altersgruppen von Vorschule + 1. Klasse bis zur 6. Klasse werden angezeigt."
       },
       "card": {
         "academicYear": "SCHULJAHR",
@@ -1646,7 +1646,7 @@
     },
     "programStatus": {
       "draft": "Entwurf",
-      "published": "Veröffentlicht",
+      "published": "Freigegeben",
       "archived": "Archiviert"
     },
     "subjects": {
@@ -1706,7 +1706,7 @@
       "title": "Der Vorgang konnte nicht abgeschlossen werden.",
       "generic": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
       "classNotFound": "Die Klasse wurde nicht gefunden oder ist nicht aktiv.",
-      "programNotFound": "Der ausgewählte Lehrplan wurde nicht gefunden oder ist archiviert.",
+      "programNotFound": "Das ausgewählte Lehrplanprogramm wurde nicht gefunden.",
       "assignmentCheckFailed": "Die bestehende Lehrplanzuweisung konnte nicht geprüft werden.",
       "educationLevelMismatch": "Der ausgewählte Lehrplan passt nicht zur Bildungsstufe der Klasse.",
       "classLevelUpdateFailed": "Die Bildungsstufe der Klasse konnte nicht aktualisiert werden.",
@@ -1733,20 +1733,21 @@
       "calendarDateRequired": "Für den Status „Geplant“ oder „Abgesagt“ muss ein gültiger Unterrichtstermin ausgewählt werden.",
       "calendarDateOutsideYear": "Der ausgewählte Termin liegt außerhalb des mit dem Lehrplan verknüpften Schuljahres.",
       "calendarDateBlocked": "Der ausgewählte Termin liegt in einem unterrichtsfreien Ferienzeitraum dieses Schuljahres.",
-      "calendarUpdateFailed": "Der Unterrichtstermin der Lehrplanwoche konnte nicht aktualisiert werden."
+      "calendarUpdateFailed": "Der Unterrichtstermin der Lehrplanwoche konnte nicht aktualisiert werden.",
+      "programNotPublished": "Der ausgewählte Lehrplan ist noch nicht freigegeben oder wurde archiviert. Einer Klasse können nur freigegebene Lehrpläne zugewiesen werden."
     },
     "assignment": {
       "eyebrow": "LEHRPLANZUWEISUNG",
       "title": "Jahresplan dieser Klasse zuweisen",
-      "adminDescription": "Wähle einen Lehrplan passend zur Bildungsstufe. Danach können Lehrkräfte abgeschlossene Wochen markieren.",
+      "adminDescription": "Wähle einen zur Klassenstufe passenden, freigegebenen Jahreslehrplan. Nach der Zuweisung können Lehrkräfte Wocheninhalte und Fortschritt verwalten.",
       "teacherDescription": "Dieser Klasse wurde noch kein Jahreslehrplan zugewiesen.",
       "programLabel": "Jahreslehrplan",
       "programPlaceholder": "Lehrplan auswählen",
       "levelMatchHelp": "Es werden nur Programme angezeigt, die zur bestehenden Bildungsstufe der Klasse passen.",
       "levelAutoSetHelp": "Die Bildungsstufe der Klasse wird automatisch anhand des ausgewählten Lehrplans gesetzt.",
       "submit": "Lehrplan der Klasse zuweisen",
-      "emptyTitle": "Kein zuweisbarer Lehrplan vorhanden",
-      "emptyDescription": "Zuerst muss ein Lehrplan für die passende Klassenstufe erstellt werden.",
+      "emptyTitle": "Kein freigegebener, zuweisbarer Lehrplan vorhanden",
+      "emptyDescription": "Zuerst muss für die passende Klassenstufe ein 40-wöchiger Lehrplan vorbereitet und freigegeben werden.",
       "openCurricula": "Zu den Lehrplänen",
       "teacherEmptyTitle": "Der Jahresplan wurde noch nicht zugewiesen",
       "teacherEmptyDescription": "Sobald die Verwaltung dieser Klasse einen Lehrplan zuweist, erscheinen hier Wochenplan und Fortschritt."
