@@ -1865,5 +1865,233 @@
         "saving": "Kaydediliyor..."
       }
     }
+  },
+  "TermManagement": {
+    "common": {
+      "none": "Yok",
+      "unspecified": "Belirtilmemiş"
+    },
+    "header": {
+      "eyebrow": "DÖNEM YÖNETİMİ",
+      "title": "Eğitim Yılı ve Ders Takvimi",
+      "description": "Mevcut dönem: {current}. Sonraki dönem hedefi: {next}. Eğitim yılı ve dört temel NRW tatil aralığını yönet.",
+      "actions": {
+        "curriculum": "Müfredatlara Git",
+        "classes": "Sınıflara Git"
+      }
+    },
+    "databaseError": {
+      "title": "Dönem yönetimi verilerinin bir kısmı alınamadı.",
+      "description": "VS Code terminalindeki Supabase hata mesajını kontrol et."
+    },
+    "auditNotice": "Bu ekrandaki değişiklikler {name} adına işlem geçmişine kaydedilir.",
+    "statuses": {
+      "draft": "Taslak",
+      "active": "Aktif",
+      "archived": "Arşivlenmiş"
+    },
+    "weekdays": {
+      "1": "Pazartesi",
+      "2": "Salı",
+      "3": "Çarşamba",
+      "4": "Perşembe",
+      "5": "Cuma",
+      "6": "Cumartesi",
+      "7": "Pazar"
+    },
+    "calendarSummary": {
+      "academicYears": {
+        "title": "EĞİTİM YILI",
+        "description": "Sistemde tanımlı dönem sayısı"
+      },
+      "activeYear": {
+        "title": "AKTİF DÖNEM",
+        "description": "Şu anda kullanımda olan eğitim yılı"
+      },
+      "readyYears": {
+        "title": "TAKVİME HAZIR",
+        "description": "Dört temel tatil tarihi tamamlanan dönemler"
+      }
+    },
+    "toast": {
+      "academicYearCreated": {
+        "title": "Eğitim yılı oluşturuldu.",
+        "description": "Dönem tarihleri kaydedildi. Şimdi dört temel tatil aralığını girebilirsin."
+      },
+      "academicYearUpdated": {
+        "title": "Eğitim yılı güncellendi.",
+        "description": "Dönem tarihleri ve varsayılan ders günü kaydedildi."
+      },
+      "academicYearStatusUpdated": {
+        "title": "Eğitim yılı durumu güncellendi.",
+        "description": "Dönemin aktif, taslak veya arşiv durumu kaydedildi."
+      },
+      "schoolBreaksSaved": {
+        "title": "Tatil tarihleri kaydedildi.",
+        "description": "Sonbahar, kış/Noel, Paskalya ve yaz tatilleri bu eğitim yılına bağlandı."
+      }
+    },
+    "errors": {
+      "title": "İşlem tamamlanamadı.",
+      "invalidAcademicYear": "Eğitim yılı etiketi, tarih aralığı, ders günü veya durum bilgisi geçerli değil. Etiket 2027-2028 biçiminde olmalıdır.",
+      "activeYearExists": "Başka bir aktif eğitim yılı bulunuyor. Yeni dönemi aktif etmeden önce mevcut aktif dönemi taslak veya arşiv durumuna almalısın.",
+      "academicYearAlreadyExists": "Bu eğitim yılı sistemde zaten bulunuyor.",
+      "academicYearLabelLocked": "Eğitim yılı etiketi oluşturulduktan sonra değiştirilemez.",
+      "academicYearCreateFailed": "Eğitim yılı oluşturulamadı. Bilgileri kontrol edip tekrar dene.",
+      "academicYearUpdateFailed": "Eğitim yılı güncellenemedi. Tarihleri ve bağlı kayıtları kontrol et.",
+      "academicYearStatusFailed": "Eğitim yılı durumu güncellenemedi.",
+      "academicYearNotFound": "Seçilen eğitim yılı bulunamadı.",
+      "invalidSchoolBreaks": "Dört tatilin başlangıç ve bitiş tarihlerini doğru şekilde doldurmalısın.",
+      "schoolBreaksSaveFailed": "Tatil tarihleri kaydedilemedi. Tarihleri kontrol edip tekrar dene."
+    },
+    "academicYears": {
+      "create": {
+        "eyebrow": "YENİ EĞİTİM YILI",
+        "title": "Yeni dönem oluştur",
+        "description": "Bu alan yalnızca yeni eğitim yılı gerektiğinde açılır.",
+        "submit": "Eğitim Yılını Oluştur"
+      },
+      "list": {
+        "eyebrow": "EĞİTİM YILLARI",
+        "title": "Dönemler ve Tatil Tarihleri",
+        "description": "Her dönem kendi tarihlerini kullanır. Bir önceki yılın tatilleri yeni döneme otomatik aktarılmaz."
+      },
+      "fields": {
+        "label": "Eğitim yılı",
+        "labelPlaceholder": "Örn. 2027-2028",
+        "startDate": "İlk dernek dersi",
+        "endDate": "Planlanan son normal ders",
+        "defaultWeekday": "Varsayılan ders günü",
+        "status": "Dönem durumu",
+        "notes": "Dönem notu",
+        "notesPlaceholder": "Örn. Eğitim, NRW okullarının açılmasından sonraki ilk Cumartesi başlar."
+      },
+      "actions": {
+        "activate": "Aktif Et",
+        "moveToDraft": "Taslağa Al",
+        "archive": "Arşivle"
+      },
+      "metrics": {
+        "startDate": "İLK DERS",
+        "endDate": "SON NORMAL DERS",
+        "weekday": "DERS GÜNÜ",
+        "classes": "BAĞLI SINIF",
+        "curricula": "BAĞLI MÜFREDAT"
+      },
+      "readiness": {
+        "ready": "Takvime hazır",
+        "incomplete": "Tatil tarihi eksik"
+      },
+      "edit": {
+        "title": "Eğitim yılı ayrıntılarını düzenle",
+        "calendarNotice": "Bu tarihleri değiştirmek daha önce sınıflar için oluşturulmuş gerçek ders takvimlerini otomatik olarak kaydırmaz.",
+        "submit": "Eğitim Yılını Güncelle"
+      },
+      "empty": {
+        "title": "Henüz eğitim yılı bulunmuyor",
+        "description": "Yeni dönem bölümünü açarak ilk eğitim yılını oluştur."
+      }
+    },
+    "schoolBreaks": {
+      "eyebrow": "TATİL TARİHLERİ",
+      "title": "Ders yapılmayacak dönemler",
+      "description": "Yalnızca dört tarih aralığını gir. Bu tatillerin dışındaki normal ders günlerinde eğitim devam eder.",
+      "missingTitle": "Tatil tarihleri henüz tamamlanmadı.",
+      "missingDescription": "Ders takvimi oluşturmadan önce dört satırın başlangıç ve bitiş tarihlerini kaydet.",
+      "types": {
+        "autumn": "Herbstferien",
+        "christmas": "Winter-/Weihnachtsferien",
+        "easter": "Osterferien",
+        "summer": "Sommerferien"
+      },
+      "noLessons": "Bu tarihlerde eğitim yapılmaz.",
+      "startsOn": "Başlangıç",
+      "endsOn": "Bitiş",
+      "submit": "Tatil Tarihlerini Kaydet"
+    },
+    "operational": {
+      "header": {
+        "eyebrow": "DÖNEM OPERASYONU",
+        "title": "Öğrenci, Sınıf ve Öğretmen Hazırlığı",
+        "description": "Takvim yapılandırmasından sonra mevcut eğitim operasyonunun hazırlık durumunu kontrol et."
+      },
+      "summary": {
+        "activeStudents": {
+          "title": "AKTİF ÖĞRENCİ",
+          "description": "Yeni dönem planlamasında dikkate alınacak öğrenciler"
+        },
+        "activeClasses": {
+          "title": "AKTİF SINIF",
+          "description": "Mevcut aktif sınıf yapısı"
+        },
+        "activeTeachers": {
+          "title": "AKTİF ÖĞRETMEN",
+          "description": "Yeni dönem için görev verilebilecek öğretmenler"
+        },
+        "monthlyExpectation": {
+          "title": "AYLIK AİDAT BEKLENTİSİ",
+          "description": "Aktif kayıtların toplam aylık aidat beklentisi"
+        }
+      },
+      "risks": {
+        "studentsWithoutClass": {
+          "title": "SINIFSIZ ÖĞRENCİ",
+          "description": "Aktif ama sınıf kaydı olmayan öğrenciler"
+        },
+        "teachersWithoutAssignment": {
+          "title": "GÖREVSİZ ÖĞRETMEN",
+          "description": "Aktif ama sınıf görevi bulunmayan öğretmenler"
+        },
+        "classesWithoutStudents": {
+          "title": "ÖĞRENCİSİZ SINIF",
+          "description": "Aktif ama öğrencisi olmayan sınıflar"
+        },
+        "missingTeacherRole": {
+          "title": "EKSİK GÖREV TANIMI",
+          "description": "Sorumlu veya Kur’an öğretmeni eksik sınıflar"
+        }
+      },
+      "quickFlow": {
+        "eyebrow": "HIZLI AKIŞ",
+        "title": "Yeni Dönem Kurulumu",
+        "description": "Yeni dönem için temel hazırlıkları buradan başlat.",
+        "newClass": "Yeni sınıf oluştur",
+        "newTeacher": "Yeni öğretmen oluştur",
+        "assignTeacher": "Sınıflara öğretmen ata"
+      },
+      "studentsWithoutClass": {
+        "eyebrow": "ÖĞRENCİ HAZIRLIĞI",
+        "title": "Sınıfsız Öğrenciler",
+        "description": "Aktif olduğu hâlde sınıf kaydı olmayan öğrenciler.",
+        "assign": "Sınıf ata",
+        "emptyTitle": "Sınıfsız öğrenci yok",
+        "emptyDescription": "Tüm aktif öğrencilerin sınıf kaydı bulunuyor."
+      },
+      "teachersWithoutAssignment": {
+        "eyebrow": "ÖĞRETMEN HAZIRLIĞI",
+        "title": "Görevsiz Öğretmenler",
+        "description": "Aktif olduğu hâlde sınıf görevi olmayan öğretmenler.",
+        "selectClass": "Sınıf seç",
+        "emptyTitle": "Görevsiz öğretmen yok",
+        "emptyDescription": "Tüm aktif öğretmenlerin en az bir sınıf görevi bulunuyor."
+      },
+      "moreStudents": "+{count} öğrenci daha var.",
+      "moreTeachers": "+{count} öğretmen daha var.",
+      "classTable": {
+        "eyebrow": "SINIF BAZLI KONTROL",
+        "title": "Dönem Sınıf Hazırlığı",
+        "description": "Her sınıfın öğrenci sayısını, öğretmen görevlerini ve aylık aidat beklentisini kontrol et.",
+        "student": "ÖĞRENCİ",
+        "teacher": "ÖĞRETMEN",
+        "monthlyExpectation": "AYLIK BEKLENEN",
+        "quran": "Kur’an",
+        "details": "Detay",
+        "assignTeacher": "Öğretmen Ata",
+        "students": "Öğrenciler",
+        "emptyTitle": "Aktif sınıf bulunamadı",
+        "emptyDescription": "Yeni dönem planlaması için önce aktif sınıf oluşturmalısın.",
+        "createClass": "+ Yeni Sınıf Oluştur"
+      }
+    }
   }
 }

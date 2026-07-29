@@ -1865,5 +1865,233 @@
         "saving": "Wird gespeichert..."
       }
     }
+  },
+  "TermManagement": {
+    "common": {
+      "none": "Keine",
+      "unspecified": "Nicht angegeben"
+    },
+    "header": {
+      "eyebrow": "ZEITRAUMVERWALTUNG",
+      "title": "Schuljahr und Unterrichtskalender",
+      "description": "Aktueller Zeitraum: {current}. Nächster Zielzeitraum: {next}. Verwalte das Schuljahr und die vier grundlegenden NRW-Ferienzeiträume.",
+      "actions": {
+        "curriculum": "Zu den Lehrplänen",
+        "classes": "Zu den Klassen"
+      }
+    },
+    "databaseError": {
+      "title": "Ein Teil der Zeitraumdaten konnte nicht geladen werden.",
+      "description": "Prüfe die Supabase-Fehlermeldung im VS-Code-Terminal."
+    },
+    "auditNotice": "Änderungen auf dieser Seite werden im Namen von {name} im Aktivitätsprotokoll gespeichert.",
+    "statuses": {
+      "draft": "Entwurf",
+      "active": "Aktiv",
+      "archived": "Archiviert"
+    },
+    "weekdays": {
+      "1": "Montag",
+      "2": "Dienstag",
+      "3": "Mittwoch",
+      "4": "Donnerstag",
+      "5": "Freitag",
+      "6": "Samstag",
+      "7": "Sonntag"
+    },
+    "calendarSummary": {
+      "academicYears": {
+        "title": "SCHULJAHRE",
+        "description": "Anzahl der angelegten Zeiträume"
+      },
+      "activeYear": {
+        "title": "AKTIVER ZEITRAUM",
+        "description": "Derzeit verwendetes Schuljahr"
+      },
+      "readyYears": {
+        "title": "KALENDERBEREIT",
+        "description": "Zeiträume mit vier vollständig eingetragenen Ferienzeiten"
+      }
+    },
+    "toast": {
+      "academicYearCreated": {
+        "title": "Das Schuljahr wurde angelegt.",
+        "description": "Die Zeitraumdaten wurden gespeichert. Nun können die vier Ferienzeiten eingetragen werden."
+      },
+      "academicYearUpdated": {
+        "title": "Das Schuljahr wurde aktualisiert.",
+        "description": "Zeitraumdaten und Standard-Unterrichtstag wurden gespeichert."
+      },
+      "academicYearStatusUpdated": {
+        "title": "Der Status des Schuljahres wurde aktualisiert.",
+        "description": "Aktiv-, Entwurfs- oder Archivstatus wurde gespeichert."
+      },
+      "schoolBreaksSaved": {
+        "title": "Die Ferientermine wurden gespeichert.",
+        "description": "Herbst-, Winter-/Weihnachts-, Oster- und Sommerferien wurden diesem Schuljahr zugeordnet."
+      }
+    },
+    "errors": {
+      "title": "Der Vorgang konnte nicht abgeschlossen werden.",
+      "invalidAcademicYear": "Bezeichnung, Zeitraum, Unterrichtstag oder Status des Schuljahres sind ungültig. Die Bezeichnung muss dem Format 2027-2028 entsprechen.",
+      "activeYearExists": "Es gibt bereits ein aktives Schuljahr. Setze dieses zuerst auf Entwurf oder Archiv, bevor ein anderer Zeitraum aktiviert wird.",
+      "academicYearAlreadyExists": "Dieses Schuljahr ist bereits im System vorhanden.",
+      "academicYearLabelLocked": "Die Bezeichnung des Schuljahres kann nach der Erstellung nicht geändert werden.",
+      "academicYearCreateFailed": "Das Schuljahr konnte nicht angelegt werden. Prüfe die Angaben und versuche es erneut.",
+      "academicYearUpdateFailed": "Das Schuljahr konnte nicht aktualisiert werden. Prüfe Termine und verknüpfte Datensätze.",
+      "academicYearStatusFailed": "Der Status des Schuljahres konnte nicht aktualisiert werden.",
+      "academicYearNotFound": "Das ausgewählte Schuljahr wurde nicht gefunden.",
+      "invalidSchoolBreaks": "Für alle vier Ferienzeiten müssen gültige Start- und Enddaten eingetragen werden.",
+      "schoolBreaksSaveFailed": "Die Ferientermine konnten nicht gespeichert werden. Prüfe die Daten und versuche es erneut."
+    },
+    "academicYears": {
+      "create": {
+        "eyebrow": "NEUES SCHULJAHR",
+        "title": "Neuen Zeitraum anlegen",
+        "description": "Dieser Bereich wird nur benötigt, wenn ein neues Schuljahr angelegt wird.",
+        "submit": "Schuljahr anlegen"
+      },
+      "list": {
+        "eyebrow": "SCHULJAHRE",
+        "title": "Zeiträume und Ferientermine",
+        "description": "Jeder Zeitraum verwendet eigene Termine. Ferien des Vorjahres werden nicht automatisch übernommen."
+      },
+      "fields": {
+        "label": "Schuljahr",
+        "labelPlaceholder": "z. B. 2027-2028",
+        "startDate": "Erster Vereinsunterricht",
+        "endDate": "Geplanter letzter regulärer Unterricht",
+        "defaultWeekday": "Standard-Unterrichtstag",
+        "status": "Status des Zeitraums",
+        "notes": "Hinweis zum Zeitraum",
+        "notesPlaceholder": "z. B. Beginn am ersten Samstag nach Wiederbeginn der NRW-Schulen."
+      },
+      "actions": {
+        "activate": "Aktivieren",
+        "moveToDraft": "Auf Entwurf setzen",
+        "archive": "Archivieren"
+      },
+      "metrics": {
+        "startDate": "ERSTER UNTERRICHT",
+        "endDate": "LETZTER REGELTERMIN",
+        "weekday": "UNTERRICHTSTAG",
+        "classes": "VERKNÜPFTE KLASSEN",
+        "curricula": "VERKNÜPFTE LEHRPLÄNE"
+      },
+      "readiness": {
+        "ready": "Kalenderbereit",
+        "incomplete": "Ferientermine fehlen"
+      },
+      "edit": {
+        "title": "Details des Schuljahres bearbeiten",
+        "calendarNotice": "Änderungen an diesen Daten verschieben bereits erzeugte Klassenkalender nicht automatisch.",
+        "submit": "Schuljahr aktualisieren"
+      },
+      "empty": {
+        "title": "Noch kein Schuljahr vorhanden",
+        "description": "Öffne den Bereich für einen neuen Zeitraum und lege das erste Schuljahr an."
+      }
+    },
+    "schoolBreaks": {
+      "eyebrow": "FERIENTERMINE",
+      "title": "Unterrichtsfreie Zeiträume",
+      "description": "Trage nur diese vier Zeiträume ein. An allen übrigen regulären Unterrichtstagen findet der Unterricht statt.",
+      "missingTitle": "Die Ferientermine sind noch unvollständig.",
+      "missingDescription": "Speichere vor der Kalendererstellung für alle vier Zeilen Beginn und Ende.",
+      "types": {
+        "autumn": "Herbstferien",
+        "christmas": "Winter-/Weihnachtsferien",
+        "easter": "Osterferien",
+        "summer": "Sommerferien"
+      },
+      "noLessons": "In diesem Zeitraum findet kein Unterricht statt.",
+      "startsOn": "Beginn",
+      "endsOn": "Ende",
+      "submit": "Ferientermine speichern"
+    },
+    "operational": {
+      "header": {
+        "eyebrow": "ZEITRAUMBETRIEB",
+        "title": "Vorbereitung von Schülern, Klassen und Lehrkräften",
+        "description": "Prüfe nach der Kalenderkonfiguration den aktuellen Stand des Bildungsbetriebs."
+      },
+      "summary": {
+        "activeStudents": {
+          "title": "AKTIVE SCHÜLER",
+          "description": "Schüler für die Planung des neuen Zeitraums"
+        },
+        "activeClasses": {
+          "title": "AKTIVE KLASSEN",
+          "description": "Aktuelle aktive Klassenstruktur"
+        },
+        "activeTeachers": {
+          "title": "AKTIVE LEHRKRÄFTE",
+          "description": "Lehrkräfte, die im neuen Zeitraum eingesetzt werden können"
+        },
+        "monthlyExpectation": {
+          "title": "ERWARTETE MONATSBEITRÄGE",
+          "description": "Gesamter Monatsbeitrag der aktiven Anmeldungen"
+        }
+      },
+      "risks": {
+        "studentsWithoutClass": {
+          "title": "SCHÜLER OHNE KLASSE",
+          "description": "Aktive Schüler ohne Klassenzuordnung"
+        },
+        "teachersWithoutAssignment": {
+          "title": "LEHRKRÄFTE OHNE AUFGABE",
+          "description": "Aktive Lehrkräfte ohne Klassenzuweisung"
+        },
+        "classesWithoutStudents": {
+          "title": "KLASSEN OHNE SCHÜLER",
+          "description": "Aktive Klassen ohne Schüler"
+        },
+        "missingTeacherRole": {
+          "title": "FEHLENDE ROLLEN",
+          "description": "Klassen ohne verantwortliche oder Koranlehrkraft"
+        }
+      },
+      "quickFlow": {
+        "eyebrow": "SCHNELLABLAUF",
+        "title": "Einrichtung des neuen Zeitraums",
+        "description": "Starte hier die grundlegenden Vorbereitungen.",
+        "newClass": "Neue Klasse anlegen",
+        "newTeacher": "Neue Lehrkraft anlegen",
+        "assignTeacher": "Lehrkräfte Klassen zuweisen"
+      },
+      "studentsWithoutClass": {
+        "eyebrow": "SCHÜLERVORBEREITUNG",
+        "title": "Schüler ohne Klasse",
+        "description": "Aktive Schüler ohne Klassenzuordnung.",
+        "assign": "Klasse zuweisen",
+        "emptyTitle": "Keine Schüler ohne Klasse",
+        "emptyDescription": "Alle aktiven Schüler sind einer Klasse zugeordnet."
+      },
+      "teachersWithoutAssignment": {
+        "eyebrow": "LEHRKRÄFTEVORBEREITUNG",
+        "title": "Lehrkräfte ohne Aufgabe",
+        "description": "Aktive Lehrkräfte ohne Klassenzuweisung.",
+        "selectClass": "Klasse auswählen",
+        "emptyTitle": "Keine Lehrkräfte ohne Aufgabe",
+        "emptyDescription": "Alle aktiven Lehrkräfte haben mindestens eine Klassenzuweisung."
+      },
+      "moreStudents": "+{count} weitere Schüler.",
+      "moreTeachers": "+{count} weitere Lehrkräfte.",
+      "classTable": {
+        "eyebrow": "PRÜFUNG NACH KLASSE",
+        "title": "Klassenbereitschaft des Zeitraums",
+        "description": "Prüfe Schülerzahl, Lehrkraftrollen und erwartete Monatsbeiträge jeder Klasse.",
+        "student": "SCHÜLER",
+        "teacher": "LEHRKRÄFTE",
+        "monthlyExpectation": "MONATLICH ERWARTET",
+        "quran": "Koran",
+        "details": "Details",
+        "assignTeacher": "Lehrkraft zuweisen",
+        "students": "Schüler",
+        "emptyTitle": "Keine aktive Klasse gefunden",
+        "emptyDescription": "Für die Planung muss zuerst eine aktive Klasse angelegt werden.",
+        "createClass": "+ Neue Klasse anlegen"
+      }
+    }
   }
 }
