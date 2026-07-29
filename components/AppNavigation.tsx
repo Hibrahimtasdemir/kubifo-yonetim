@@ -11,12 +11,11 @@ import { useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SignOutButton from "@/components/SignOutButton";
-
-type AppUserRole =
-  | "admin"
-  | "finance"
-  | "teacher"
-  | "pending";
+import {
+  hasPermission,
+  type AppPermission,
+  type AppUserRole,
+} from "@/lib/permissions";
 
 type NavigationUser = {
   fullName: string;
@@ -200,386 +199,268 @@ export default function AppNavigation({
     return null;
   }
 
-  const directNavigationItems: NavigationItem[] =
-    user.role !== "pending"
-      ? [
-          {
-            href: "/dashboard",
-            label: t("dashboard"),
-          },
-        ]
-      : [];
+  const can = (permission: AppPermission) =>
+    hasPermission(user.role, permission);
 
-  let navigationGroups: NavigationGroup[] = [];
+  const directNavigationItems: NavigationItem[] = can(
+    "dashboard.view"
+  )
+    ? [
+        {
+          href: "/dashboard",
+          label: t("dashboard"),
+        },
+      ]
+    : [];
 
-  if (user.role === "admin") {
-    navigationGroups = [
-      {
-        id: "education",
-        title: t("groups.education.title"),
-        description: t(
-          "groups.education.description"
-        ),
-        items: [
-          {
-            href: "/ogretmenler",
-            label: t(
-              "items.teachers.label"
-            ),
-            description: t(
-              "items.teachers.description"
-            ),
-          },
-          {
-            href: "/ogrenciler",
-            label: t(
-              "items.students.label"
-            ),
-            description: t(
-              "items.students.description"
-            ),
-          },
-          {
-            href: "/siniflar",
-            label: t(
-              "items.classes.label"
-            ),
-            description: t(
-              "items.classes.description"
-            ),
-          },
-          {
-            href: "/donem-yonetimi",
-            label: t(
-              "items.termManagement.label"
-            ),
-            description: t(
-              "items.termManagement.description"
-            ),
-          },
-          {
-            href: "/mufredat",
-            label: t(
-              "items.curriculum.label"
-            ),
-            description: t(
-              "items.curriculum.description"
-            ),
-          },
-          {
-            href: "/yoklama",
-            label: t(
-              "items.attendance.label"
-            ),
-            description: t(
-              "items.attendance.description"
-            ),
-          },
-        ],
-      },
-      {
-        id: "finance",
-        title: t("groups.finance.title"),
-        description: t(
-          "groups.finance.description"
-        ),
-        items: [
-          {
-            href: "/odemeler",
-            label: t(
-              "items.payments.label"
-            ),
-            description: t(
-              "items.payments.description"
-            ),
-          },
-          {
-            href: "/giderler",
-            label: t(
-              "items.expenses.label"
-            ),
-            description: t(
-              "items.expenses.description"
-            ),
-          },
-          {
-            href: "/giderler/kategoriler",
-            label: t(
-              "items.expenseCategories.label"
-            ),
-            description: t(
-              "items.expenseCategories.description"
-            ),
-          },
-          {
-            href: "/kasa-banka",
-            label: t(
-              "items.cashBank.label"
-            ),
-            description: t(
-              "items.cashBank.description"
-            ),
-          },
-          {
-            href: "/aidat-takip",
-            label: t(
-              "items.feeTracking.label"
-            ),
-            description: t(
-              "items.feeTracking.description"
-            ),
-          },
-          {
-            href: "/finans-raporlari",
-            label: t(
-              "items.financeReport.label"
-            ),
-            description: t(
-              "items.financeReport.description"
-            ),
-          },
-        ],
-      },
-      {
-        id: "association",
-        title: t(
-          "groups.association.title"
-        ),
-        description: t(
-          "groups.association.description"
-        ),
-        items: [
-          {
-            href: "/yonetim-kurulu",
-            label: t(
-              "items.board.label"
-            ),
-            description: t(
-              "items.board.description"
-            ),
-          },
-          {
-            href: "/uyeler",
-            label: t(
-              "items.members.label"
-            ),
-            description: t(
-              "items.members.description"
-            ),
-          },
-          {
-            href: "/bagiscilar",
-            label: t(
-              "items.donors.label"
-            ),
-            description: t(
-              "items.donors.description"
-            ),
-          },
-        ],
-      },
-      {
-        id: "venue",
-        title: t("groups.venue.title"),
-        description: t(
-          "groups.venue.description"
-        ),
-        items: [
-          {
-            href: "/mekan-kullanimi",
-            label: t(
-              "items.venues.label"
-            ),
-            description: t(
-              "items.venues.description"
-            ),
-          },
-        ],
-      },
-      {
-        id: "system",
-        title: t("groups.system.title"),
-        description: t(
-          "groups.system.description"
-        ),
-        items: [
-          {
-            href: "/ayarlar/ucret-tarifeleri",
-            label: t(
-              "items.feePlans.label"
-            ),
-            description: t(
-              "items.feePlans.description"
-            ),
-          },
-          {
-            href: "/kullanicilar",
-            label: t(
-              "items.users.label"
-            ),
-            description: t(
-              "items.users.description"
-            ),
-          },
-          {
-            href: "/islem-gecmisi",
-            label: t(
-              "items.auditLog.label"
-            ),
-            description: t(
-              "items.auditLog.description"
-            ),
-          },
-        ],
-      },
-    ];
+  const navigationGroups: NavigationGroup[] = [];
+
+  const educationItems: NavigationItem[] = [];
+
+  if (can("education.teachers.view")) {
+    educationItems.push({
+      href: "/ogretmenler",
+      label: t("items.teachers.label"),
+      description: t("items.teachers.description"),
+    });
   }
 
-  if (user.role === "finance") {
-    navigationGroups = [
-      {
-        id: "education",
-        title: t("groups.education.title"),
-        description: t(
-          "groups.education.financeDescription"
-        ),
-        items: [
-          {
-            href: "/ogrenciler",
-            label: t(
-              "items.students.label"
-            ),
-            description: t(
-              "items.students.financeDescription"
-            ),
-          },
-          {
-            href: "/siniflar",
-            label: t(
-              "items.classes.label"
-            ),
-            description: t(
-              "items.classes.financeDescription"
-            ),
-          },
-        ],
-      },
-      {
-        id: "finance",
-        title: t("groups.finance.title"),
-        description: t(
-          "groups.finance.description"
-        ),
-        items: [
-          {
-            href: "/odemeler",
-            label: t(
-              "items.payments.label"
-            ),
-            description: t(
-              "items.payments.financeDescription"
-            ),
-          },
-          {
-            href: "/giderler",
-            label: t(
-              "items.expenses.label"
-            ),
-            description: t(
-              "items.expenses.financeDescription"
-            ),
-          },
-          {
-            href: "/kasa-banka",
-            label: t(
-              "items.cashBank.label"
-            ),
-            description: t(
-              "items.cashBank.description"
-            ),
-          },
-          {
-            href: "/finans-raporlari",
-            label: t(
-              "items.financeReport.label"
-            ),
-            description: t(
-              "items.financeReport.financeDescription"
-            ),
-          },
-        ],
-      },
-      {
-        id: "association",
-        title: t(
-          "groups.association.title"
-        ),
-        description: t(
-          "groups.association.financeDescription"
-        ),
-        items: [
-          {
-            href: "/uyeler",
-            label: t(
-              "items.members.label"
-            ),
-            description: t(
-              "items.members.financeDescription"
-            ),
-          },
-          {
-            href: "/bagiscilar",
-            label: t(
-              "items.donors.label"
-            ),
-            description: t(
-              "items.donors.description"
-            ),
-          },
-        ],
-      },
-    ];
+  if (
+    can("education.students.viewAll") ||
+    can("education.students.viewAssigned")
+  ) {
+    educationItems.push({
+      href: "/ogrenciler",
+      label:
+        user.role === "teacher"
+          ? t("items.myStudents.label")
+          : t("items.students.label"),
+      description:
+        user.role === "teacher"
+          ? t("items.myStudents.description")
+          : user.role === "finance"
+            ? t("items.students.financeDescription")
+            : t("items.students.description"),
+    });
   }
 
-  if (user.role === "teacher") {
-    navigationGroups = [
-      {
-        id: "education",
-        title: t("groups.education.title"),
-        description: t(
-          "groups.education.teacherDescription"
-        ),
-        items: [
-          {
-            href: "/siniflar",
-            label: t(
-              "items.myClasses.label"
-            ),
-            description: t(
-              "items.myClasses.description"
-            ),
-          },
-          {
-            href: "/ogrenciler",
-            label: t(
-              "items.students.label"
-            ),
-            description: t(
-              "items.students.description"
-            ),
-          },
-          {
-            href: "/yoklama",
-            label: t(
-              "items.attendance.label"
-            ),
-            description: t(
-              "items.attendance.description"
-            ),
-          },
-        ],
-      },
-    ];
+  if (
+    can("education.classes.viewAll") ||
+    can("education.classes.viewAssigned")
+  ) {
+    educationItems.push({
+      href: "/siniflar",
+      label:
+        user.role === "teacher"
+          ? t("items.myClasses.label")
+          : t("items.classes.label"),
+      description:
+        user.role === "teacher"
+          ? t("items.myClasses.description")
+          : user.role === "finance"
+            ? t("items.classes.financeDescription")
+            : t("items.classes.description"),
+    });
+  }
+
+  if (can("education.term.manage")) {
+    educationItems.push({
+      href: "/donem-yonetimi",
+      label: t("items.termManagement.label"),
+      description: t("items.termManagement.description"),
+    });
+  }
+
+  if (can("education.curriculum.catalog.view")) {
+    educationItems.push({
+      href: "/mufredat",
+      label: t("items.curriculum.label"),
+      description: t("items.curriculum.description"),
+    });
+  }
+
+  if (
+    can("education.attendance.manageAll") ||
+    can("education.attendance.manageAssigned")
+  ) {
+    educationItems.push({
+      href: "/yoklama",
+      label: t("items.attendance.label"),
+      description: t("items.attendance.description"),
+    });
+  }
+
+  if (educationItems.length > 0) {
+    navigationGroups.push({
+      id: "education",
+      title: t("groups.education.title"),
+      description:
+        user.role === "teacher"
+          ? t("groups.education.teacherDescription")
+          : user.role === "finance"
+            ? t("groups.education.financeDescription")
+            : t("groups.education.description"),
+      items: educationItems,
+    });
+  }
+
+  const financeItems: NavigationItem[] = [];
+
+  if (can("finance.payments.manage")) {
+    financeItems.push({
+      href: "/odemeler",
+      label: t("items.payments.label"),
+      description:
+        user.role === "finance"
+          ? t("items.payments.financeDescription")
+          : t("items.payments.description"),
+    });
+  }
+
+  if (can("finance.expenses.manage")) {
+    financeItems.push({
+      href: "/giderler",
+      label: t("items.expenses.label"),
+      description:
+        user.role === "finance"
+          ? t("items.expenses.financeDescription")
+          : t("items.expenses.description"),
+    });
+  }
+
+  if (can("finance.expenseCategories.manage")) {
+    financeItems.push({
+      href: "/giderler/kategoriler",
+      label: t("items.expenseCategories.label"),
+      description: t("items.expenseCategories.description"),
+    });
+  }
+
+  if (can("finance.cashBank.view")) {
+    financeItems.push({
+      href: "/kasa-banka",
+      label: t("items.cashBank.label"),
+      description: t("items.cashBank.description"),
+    });
+  }
+
+  if (can("finance.feeTracking.view")) {
+    financeItems.push({
+      href: "/aidat-takip",
+      label: t("items.feeTracking.label"),
+      description: t("items.feeTracking.description"),
+    });
+  }
+
+  if (can("finance.reports.view")) {
+    financeItems.push({
+      href: "/finans-raporlari",
+      label: t("items.financeReport.label"),
+      description:
+        user.role === "finance"
+          ? t("items.financeReport.financeDescription")
+          : t("items.financeReport.description"),
+    });
+  }
+
+  if (financeItems.length > 0) {
+    navigationGroups.push({
+      id: "finance",
+      title: t("groups.finance.title"),
+      description: t("groups.finance.description"),
+      items: financeItems,
+    });
+  }
+
+  const associationItems: NavigationItem[] = [];
+
+  if (can("association.board.view")) {
+    associationItems.push({
+      href: "/yonetim-kurulu",
+      label: t("items.board.label"),
+      description: t("items.board.description"),
+    });
+  }
+
+  if (can("association.members.view")) {
+    associationItems.push({
+      href: "/uyeler",
+      label: t("items.members.label"),
+      description:
+        user.role === "finance"
+          ? t("items.members.financeDescription")
+          : t("items.members.description"),
+    });
+  }
+
+  if (can("association.donors.view")) {
+    associationItems.push({
+      href: "/bagiscilar",
+      label: t("items.donors.label"),
+      description: t("items.donors.description"),
+    });
+  }
+
+  if (associationItems.length > 0) {
+    navigationGroups.push({
+      id: "association",
+      title: t("groups.association.title"),
+      description:
+        user.role === "finance"
+          ? t("groups.association.financeDescription")
+          : t("groups.association.description"),
+      items: associationItems,
+    });
+  }
+
+  if (can("venue.view")) {
+    navigationGroups.push({
+      id: "venue",
+      title: t("groups.venue.title"),
+      description: t("groups.venue.description"),
+      items: [
+        {
+          href: "/mekan-kullanimi",
+          label: t("items.venues.label"),
+          description: t("items.venues.description"),
+        },
+      ],
+    });
+  }
+
+  const systemItems: NavigationItem[] = [];
+
+  if (can("system.feePlans.manage")) {
+    systemItems.push({
+      href: "/ayarlar/ucret-tarifeleri",
+      label: t("items.feePlans.label"),
+      description: t("items.feePlans.description"),
+    });
+  }
+
+  if (can("system.users.manage")) {
+    systemItems.push({
+      href: "/kullanicilar",
+      label: t("items.users.label"),
+      description: t("items.users.description"),
+    });
+  }
+
+  if (can("system.audit.view")) {
+    systemItems.push({
+      href: "/islem-gecmisi",
+      label: t("items.auditLog.label"),
+      description: t("items.auditLog.description"),
+    });
+  }
+
+  if (systemItems.length > 0) {
+    navigationGroups.push({
+      id: "system",
+      title: t("groups.system.title"),
+      description: t("groups.system.description"),
+      items: systemItems,
+    });
   }
 
   const roleLabels: Record<

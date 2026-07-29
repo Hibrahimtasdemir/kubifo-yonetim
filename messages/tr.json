@@ -25,7 +25,7 @@
         "title": "EĞİTİM",
         "description": "Öğrenci, sınıf ve yoklama",
         "financeDescription": "Öğrenci ve sınıf bilgileri",
-        "teacherDescription": "Sınıf ve yoklama işlemleri"
+        "teacherDescription": "Sınıfların, öğrencilerin, yoklama ve yıllık plan işlemlerin"
       },
       "finance": {
         "title": "FİNANS",
@@ -131,6 +131,10 @@
       "curriculum": {
         "label": "Müfredat",
         "description": "40 haftalık ders planları"
+      },
+      "myStudents": {
+        "label": "Öğrencilerim",
+        "description": "Görevli olduğun sınıflardaki öğrenciler"
       }
     },
     "mobileMenu": {

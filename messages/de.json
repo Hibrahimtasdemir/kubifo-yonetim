@@ -25,7 +25,7 @@
         "title": "BILDUNG",
         "description": "Schüler, Klassen und Anwesenheit",
         "financeDescription": "Schüler- und Klasseninformationen",
-        "teacherDescription": "Klassen und Anwesenheit"
+        "teacherDescription": "Deine Klassen, Schüler, Anwesenheit und Jahreslehrpläne"
       },
       "finance": {
         "title": "FINANZEN",
@@ -131,6 +131,10 @@
       "curriculum": {
         "label": "Lehrplan",
         "description": "40-wöchige Unterrichtspläne"
+      },
+      "myStudents": {
+        "label": "Meine Schüler",
+        "description": "Schüler aus deinen zugewiesenen Klassen"
       }
     },
     "mobileMenu": {
