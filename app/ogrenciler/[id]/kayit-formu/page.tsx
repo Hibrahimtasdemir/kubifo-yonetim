@@ -306,14 +306,12 @@ function DocumentField({
   className = "",
 }: DocumentFieldProps) {
   return (
-    <div
-      className={`min-w-0 ${className}`}
-    >
-      <dt className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-400">
+    <div className={`min-w-0 ${className}`}>
+      <dt className="registration-field-label text-[10px] font-black uppercase tracking-[0.08em] text-slate-400">
         {label}
       </dt>
 
-      <dd className="mt-1 min-w-0 break-words text-sm font-bold leading-5 text-slate-900">
+      <dd className="registration-field-value mt-0.5 min-w-0 break-words text-[12px] font-bold leading-4 text-slate-900">
         {value}
       </dd>
     </div>
@@ -327,27 +325,23 @@ function FeeCard({
 }: FeeCardProps) {
   return (
     <div
-      className={`min-w-0 rounded-xl border p-3 ${
+      className={`registration-fee-card min-w-0 rounded-md border px-2 py-1.5 ${
         accent
-          ? "border-emerald-200 bg-emerald-50"
+          ? "border-emerald-300 bg-emerald-50"
           : "border-slate-200 bg-slate-50"
       }`}
     >
       <p
-        className={`text-[11px] font-black uppercase tracking-[0.1em] ${
-          accent
-            ? "text-emerald-700"
-            : "text-slate-500"
+        className={`text-[8px] font-black uppercase tracking-[0.06em] ${
+          accent ? "text-emerald-700" : "text-slate-500"
         }`}
       >
         {label}
       </p>
 
       <p
-        className={`mt-2 break-words text-lg font-black tabular-nums ${
-          accent
-            ? "text-emerald-900"
-            : "text-slate-900"
+        className={`mt-0.5 break-words text-[13px] font-black tabular-nums ${
+          accent ? "text-emerald-900" : "text-slate-900"
         }`}
       >
         {value}
@@ -543,6 +537,10 @@ export default async function StudentRegistrationFormPage({
         selectedCourseNames
       )
     );
+
+  const supplementaryCourseNames = uniqueCourseNames.filter(
+    (courseName) => courseName !== enrollment?.courses?.name
+  );
 
   const monthlyFee =
     toNumber(
@@ -891,26 +889,20 @@ export default async function StudentRegistrationFormPage({
     );
 
   return (
-    <main className="print-page min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+    <main className="print-page student-registration-print-page min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-5xl">
         <div className="no-print">
           <PageHeader
-            eyebrow={t(
-              "header.eyebrow"
-            )}
+            eyebrow={t("header.eyebrow")}
             title={studentFullName}
-            description={t(
-              "header.description"
-            )}
+            description={t("header.description")}
             actions={
               <>
                 <Link
                   href={`/ogrenciler/${student.id}`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  {t(
-                    "actions.backToProfile"
-                  )}
+                  {t("actions.backToProfile")}
                 </Link>
 
                 <PrintStudentRegistrationButton />
@@ -924,711 +916,399 @@ export default async function StudentRegistrationFormPage({
             role="alert"
             className="no-print mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
           >
-            <p className="font-bold">
-              {t(
-                "errors.relatedDataTitle"
-              )}
-            </p>
-
+            <p className="font-bold">{t("errors.relatedDataTitle")}</p>
             <p className="mt-1 text-sm leading-6">
-              {t(
-                "errors.relatedDataDescription"
-              )}
+              {t("errors.relatedDataDescription")}
             </p>
           </div>
         )}
 
-        {missingInformation.length >
-          0 && (
+        {missingInformation.length > 0 && (
           <div className="no-print mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 sm:p-5">
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <p className="font-black">
-                  {t(
-                    "missingInformation.title"
-                  )}
-                </p>
-
+                <p className="font-black">{t("missingInformation.title")}</p>
                 <p className="mt-1 text-sm leading-6">
-                  {t(
-                    "missingInformation.description"
-                  )}
+                  {t("missingInformation.description")}
                 </p>
               </div>
 
-              <StatusPill
-                tone="warning"
-                className="shrink-0"
-              >
-                {t(
-                  "missingInformation.badge",
-                  {
-                    count:
-                      missingInformation.length,
-                  }
-                )}
+              <StatusPill tone="warning" className="shrink-0">
+                {t("missingInformation.badge", {
+                  count: missingInformation.length,
+                })}
               </StatusPill>
             </div>
 
             <p className="mt-3 break-words text-sm leading-6">
-              {
-                missingInformationText
-              }
+              {missingInformationText}
             </p>
           </div>
         )}
 
-        <article className="print-document student-registration-document overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <header className="registration-top border-b border-slate-200 bg-slate-50 p-5 sm:p-6">
-            <div className="flex min-w-0 flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex min-w-0 items-start gap-4">
+        <article className="print-document student-registration-document registration-a4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <header className="registration-top border-b border-slate-300 bg-slate-50 px-4 py-3">
+            <div className="registration-header-row flex min-w-0 flex-row items-start justify-between gap-3">
+              <div className="flex min-w-0 items-start gap-3">
                 <Image
                   src="/kubifo-logo.jpg"
-                  alt={t(
-                    "document.logoAlt"
-                  )}
-                  width={72}
-                  height={72}
+                  alt={t("document.logoAlt")}
+                  width={44}
+                  height={44}
                   priority
-                  className="h-16 w-16 shrink-0 rounded-xl object-contain"
+                  className="registration-logo h-11 w-11 shrink-0 rounded-md object-contain"
                 />
 
                 <div className="min-w-0">
-                  <p className="break-words text-xs font-black tracking-[0.16em] text-[#264253]">
-                    {kubifo.shortName.toUpperCase()}
+                  <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[#264253]">
+                    {kubifo.shortName}
                   </p>
-
-                  <p className="mt-1 break-words text-lg font-black leading-6 text-slate-950 sm:text-xl">
-                    {
-                      kubifo.legalName
-                    }
+                  <p className="mt-0.5 break-words text-base font-black leading-5 text-slate-950">
+                    {kubifo.legalName}
                   </p>
-
-                  <p className="mt-2 break-words text-xs leading-5 text-slate-500 sm:text-sm">
-                    {
-                      kubifo.addressLine1
-                    }
-                    <br />
-                    {
-                      kubifo.addressLine2
-                    }
+                  <p className="mt-1 break-words text-[10px] leading-4 text-slate-500">
+                    {kubifo.addressLine1}, {kubifo.addressLine2}
                   </p>
-
-                  <p className="mt-1 break-words text-xs text-slate-500 sm:text-sm">
-                    {kubifo.email}
-                    <span aria-hidden="true">
-                      {" "}
-                      ·{" "}
-                    </span>
-                    {kubifo.website}
+                  <p className="break-words text-[10px] leading-4 text-slate-500">
+                    {kubifo.email} · {kubifo.website}
                   </p>
                 </div>
               </div>
 
-              <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:w-64 sm:text-right">
-                <p className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">
-                  {t(
-                    "document.registrationDateLabel"
-                  )}
-                </p>
-
-                <p className="mt-1 break-words text-base font-black text-slate-900">
-                  {
-                    formattedRegistrationDate
+              <dl className="registration-meta grid w-[220px] shrink-0 grid-cols-2 gap-x-3 gap-y-1 rounded-md border border-slate-200 bg-white px-2.5 py-2 text-right">
+                <DocumentField
+                  label={t("document.registrationDateLabel")}
+                  value={formattedRegistrationDate}
+                />
+                <DocumentField
+                  label={t("document.studentNumberLabel")}
+                  value={
+                    <span className="break-all font-mono text-[9px] font-semibold">
+                      {student.id}
+                    </span>
                   }
-                </p>
+                />
+              </dl>
+            </div>
 
-                <p className="mt-3 text-[11px] font-black uppercase tracking-[0.12em] text-slate-400">
-                  {t(
-                    "document.studentNumberLabel"
-                  )}
+            <div className="mt-2 flex min-w-0 items-end justify-between gap-3 border-t border-slate-200 pt-2">
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-[0.14em] text-blue-700">
+                  {t("document.formEyebrow")}
                 </p>
-
-                <p className="mt-1 break-all font-mono text-[10px] leading-4 text-slate-600">
-                  {student.id}
-                </p>
+                <h1 className="mt-0.5 break-words text-xl font-black leading-tight tracking-tight text-slate-950">
+                  {studentFullName}
+                </h1>
               </div>
+              <p className="registration-introduction max-w-[360px] text-right text-[9px] leading-3.5 text-slate-500">
+                {t("document.introduction")}
+              </p>
             </div>
           </header>
 
-          <div className="p-5 sm:p-6">
-            <section className="registration-section border-b border-slate-200 pb-5">
-              <p className="text-xs font-black tracking-[0.16em] text-blue-700">
-                {t(
-                  "document.formEyebrow"
-                )}
-              </p>
-
-              <h1 className="mt-2 break-words text-2xl font-black leading-tight tracking-tight text-slate-950 sm:text-3xl">
-                {studentFullName}
-              </h1>
-
-              <p className="mt-2 max-w-3xl break-words text-sm leading-6 text-slate-500">
-                {t(
-                  "document.introduction"
-                )}
-              </p>
-            </section>
-
-            <section className="registration-section mt-5 grid min-w-0 gap-4 sm:grid-cols-2">
-              <div className="min-w-0 rounded-xl border border-slate-200 p-4">
-                <p className="text-xs font-black tracking-[0.14em] text-blue-700">
-                  {t(
-                    "studentSection.title"
-                  )}
+          <div className="registration-body p-3">
+            <div className="registration-primary-grid grid min-w-0 grid-cols-[0.86fr_1.14fr] gap-2">
+              <section className="registration-section min-w-0 rounded-md border border-slate-200 p-2.5">
+                <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-blue-700">
+                  {t("studentSection.title")}
                 </p>
-
-                <dl className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
+                <dl className="mt-2 grid min-w-0 grid-cols-2 gap-x-3 gap-y-1.5">
                   <DocumentField
-                    label={t(
-                      "studentSection.fullName"
-                    )}
-                    value={
-                      studentFullName
-                    }
+                    label={t("studentSection.fullName")}
+                    value={studentFullName}
+                    className="col-span-2"
                   />
-
                   <DocumentField
-                    label={t(
-                      "studentSection.birthDate"
-                    )}
-                    value={
-                      formattedBirthDate
-                    }
+                    label={t("studentSection.birthDate")}
+                    value={formattedBirthDate}
                   />
-
                   <DocumentField
-                    label={t(
-                      "studentSection.school"
-                    )}
-                    value={valueOrDash(
-                      registrationDetails?.school_name
-                    )}
+                    label={t("studentSection.schoolGrade")}
+                    value={valueOrDash(registrationDetails?.school_grade)}
                   />
-
                   <DocumentField
-                    label={t(
-                      "studentSection.schoolGrade"
-                    )}
-                    value={valueOrDash(
-                      registrationDetails?.school_grade
-                    )}
+                    label={t("studentSection.school")}
+                    value={valueOrDash(registrationDetails?.school_name)}
+                    className="col-span-2"
                   />
                 </dl>
-              </div>
+              </section>
 
-              <div className="min-w-0 rounded-xl border border-slate-200 p-4">
-                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs font-black tracking-[0.14em] text-violet-700">
-                    {t(
-                      "guardianSection.title"
-                    )}
+              <section className="registration-section min-w-0 rounded-md border border-slate-200 p-2.5">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                  <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-violet-700">
+                    {t("guardianSection.title")}
                   </p>
-
                   {guardianLink && (
-                    <StatusPill tone="neutral">
+                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[9px] font-bold text-slate-600">
                       {getRelationshipLabel(
                         guardianLink.relationship,
                         relationshipLabels
                       )}
-                    </StatusPill>
+                    </span>
                   )}
                 </div>
 
                 {guardian ? (
-                  <dl className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
+                  <dl className="mt-2 grid min-w-0 grid-cols-2 gap-x-3 gap-y-1.5">
                     <DocumentField
-                      label={t(
-                        "guardianSection.fullName"
-                      )}
+                      label={t("guardianSection.fullName")}
                       value={`${guardian.first_name} ${guardian.last_name}`.trim()}
+                      className="col-span-2"
                     />
-
                     <DocumentField
-                      label={t(
-                        "guardianSection.phone"
-                      )}
-                      value={valueOrDash(
-                        guardian.phone
-                      )}
+                      label={t("guardianSection.phone")}
+                      value={valueOrDash(guardian.phone)}
                     />
-
                     <DocumentField
-                      label={t(
-                        "guardianSection.address"
-                      )}
-                      value={
-                        <>
-                          {valueOrDash(
-                            guardian.street_address
-                          )}
-                          <br />
-                          {valueOrDash(
-                            guardian.postal_code
-                          )}{" "}
-                          {valueOrDash(
-                            guardian.city
-                          )}
-                        </>
-                      }
-                      className="sm:col-span-2"
-                    />
-
-                    <DocumentField
-                      label={t(
-                        "guardianSection.email"
-                      )}
+                      label={t("guardianSection.email")}
                       value={
                         <span className="break-all">
-                          {valueOrDash(
-                            guardian.email
-                          )}
+                          {valueOrDash(guardian.email)}
                         </span>
                       }
-                      className="sm:col-span-2"
+                    />
+                    <DocumentField
+                      label={t("guardianSection.address")}
+                      value={`${valueOrDash(guardian.street_address)}, ${valueOrDash(
+                        guardian.postal_code
+                      )} ${valueOrDash(guardian.city)}`}
+                      className="col-span-2"
                     />
                   </dl>
                 ) : (
-                  <p className="mt-4 text-sm leading-6 text-slate-500">
-                    {t(
-                      "guardianSection.notFound"
-                    )}
+                  <p className="mt-2.5 text-[11px] leading-4 text-slate-500">
+                    {t("guardianSection.notFound")}
                   </p>
                 )}
-              </div>
-            </section>
+              </section>
+            </div>
 
-            <section className="registration-section mt-5 rounded-xl border border-slate-200 p-4">
-              <p className="text-xs font-black tracking-[0.14em] text-emerald-700">
-                {t(
-                  "educationSection.title"
-                )}
-              </p>
-
-              <dl className="mt-4 grid min-w-0 gap-4 sm:grid-cols-3">
-                <DocumentField
-                  label={t(
-                    "educationSection.program"
+            <div className="registration-secondary-grid mt-2 grid min-w-0 grid-cols-[1.12fr_0.88fr] gap-2">
+              <section className="registration-section min-w-0 rounded-md border border-slate-200 p-2.5">
+                <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-emerald-700">
+                  {t("educationSection.title")}
+                </p>
+                <dl className="mt-2 grid min-w-0 grid-cols-3 gap-x-3 gap-y-1.5">
+                  <DocumentField
+                    label={t("educationSection.program")}
+                    value={
+                      enrollment?.courses?.name ??
+                      t("educationSection.defaultProgram")
+                    }
+                    className="col-span-2"
+                  />
+                  <DocumentField
+                    label={t("educationSection.className")}
+                    value={enrollment?.classes?.name ?? unspecifiedLabel}
+                  />
+                  <DocumentField
+                    label={t("educationSection.classTime")}
+                    value={formattedClassTime}
+                  />
+                  {supplementaryCourseNames.length > 0 && (
+                    <DocumentField
+                      label={t("educationSection.selectedAreas")}
+                      value={supplementaryCourseNames.join(", ")}
+                      className="col-span-2"
+                    />
                   )}
-                  value={
-                    enrollment?.courses?.name ??
-                    t(
-                      "educationSection.defaultProgram"
-                    )
-                  }
-                />
+                </dl>
+              </section>
 
-                <DocumentField
-                  label={t(
-                    "educationSection.className"
-                  )}
-                  value={
-                    enrollment?.classes?.name ??
-                    unspecifiedLabel
-                  }
-                />
-
-                <DocumentField
-                  label={t(
-                    "educationSection.classTime"
-                  )}
-                  value={
-                    formattedClassTime
-                  }
-                />
-              </dl>
-
-              {uniqueCourseNames.length >
-                0 && (
-                <div className="mt-4 border-t border-slate-200 pt-4">
-                  <p className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-400">
-                    {t(
-                      "educationSection.selectedAreas"
-                    )}
-                  </p>
-
-                  <div className="mt-2 flex min-w-0 flex-wrap gap-2">
-                    {uniqueCourseNames.map(
-                      (
-                        courseName
-                      ) => (
-                        <span
-                          key={
-                            courseName
-                          }
-                          className="max-w-full break-words rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700"
-                        >
-                          {
-                            courseName
-                          }
-                        </span>
-                      )
-                    )}
-                  </div>
+              <section className="registration-section min-w-0 rounded-md border border-slate-200 p-2.5">
+                <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-amber-700">
+                  {t("feesSection.title")}
+                </p>
+                <div className="mt-2 grid min-w-0 grid-cols-4 gap-1.5">
+                  <FeeCard
+                    label={t("feesSection.monthlyFee")}
+                    value={formatEuro(monthlyFee, intlLocale)}
+                  />
+                  <FeeCard
+                    label={t("feesSection.registrationFee")}
+                    value={formatEuro(registrationFee, intlLocale)}
+                  />
+                  <FeeCard
+                    label={t("feesSection.materialFee")}
+                    value={formatEuro(materialFee, intlLocale)}
+                  />
+                  <FeeCard
+                    label={t("feesSection.initialTotal")}
+                    value={formatEuro(initialTotal, intlLocale)}
+                    accent
+                  />
                 </div>
-              )}
-            </section>
+              </section>
+            </div>
 
-            <section className="registration-section mt-5 rounded-xl border border-slate-200 p-4">
-              <p className="text-xs font-black tracking-[0.14em] text-amber-700">
-                {t(
-                  "feesSection.title"
-                )}
-              </p>
-
-              <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <FeeCard
-                  label={t(
-                    "feesSection.monthlyFee"
-                  )}
-                  value={formatEuro(
-                    monthlyFee,
-                    intlLocale
-                  )}
-                />
-
-                <FeeCard
-                  label={t(
-                    "feesSection.registrationFee"
-                  )}
-                  value={formatEuro(
-                    registrationFee,
-                    intlLocale
-                  )}
-                />
-
-                <FeeCard
-                  label={t(
-                    "feesSection.materialFee"
-                  )}
-                  value={formatEuro(
-                    materialFee,
-                    intlLocale
-                  )}
-                />
-
-                <FeeCard
-                  label={t(
-                    "feesSection.initialTotal"
-                  )}
-                  value={formatEuro(
-                    initialTotal,
-                    intlLocale
-                  )}
-                  accent
-                />
-              </div>
-
-              <p className="mt-3 break-words text-xs leading-5 text-slate-500">
-                {t(
-                  "feesSection.description"
-                )}
-              </p>
-            </section>
-
-            <section className="registration-section mt-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-950">
-              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <p className="text-xs font-black tracking-[0.14em] text-blue-800">
-                    {
-                      documentUi.privacyEyebrow
-                    }
+            <div className="registration-compliance-grid mt-2 grid min-w-0 grid-cols-[0.58fr_1.42fr] gap-2">
+              <section className="registration-section min-w-0 rounded-md border border-blue-200 bg-blue-50/60 p-2.5">
+                <div className="flex min-w-0 items-start justify-between gap-2">
+                  <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-blue-800">
+                    {t("privacySection.title")}
                   </p>
-
-                  <div className="mt-3 grid min-w-0 gap-4 lg:grid-cols-2">
-                    <div className="min-w-0 rounded-xl border border-blue-200 bg-white/70 p-4">
-                      <p className="font-black">
-                        {
-                          documentUi.privacyGermanTitle
-                        }
-                      </p>
-
-                      <p className="mt-2 break-words text-xs leading-5">
-                        {
-                          documentUi.privacyGerman
-                        }
-                      </p>
-                    </div>
-
-                    <div className="min-w-0 rounded-xl border border-blue-200 bg-white/70 p-4">
-                      <p className="font-black">
-                        {
-                          documentUi.privacyTurkishTitle
-                        }
-                      </p>
-
-                      <p className="mt-2 break-words text-xs leading-5">
-                        {
-                          documentUi.privacyTurkish
-                        }
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <StatusPill
-                  tone={
-                    registrationDetails?.gdpr_consent
-                      ? "success"
-                      : "warning"
-                  }
-                  className="shrink-0"
-                >
-                  {registrationDetails?.gdpr_consent
-                    ? documentUi.consentRecorded
-                    : documentUi.consentMissing}
-                </StatusPill>
-              </div>
-
-              <p className="mt-3 font-semibold">
-                {
-                  documentUi.consentDate
-                }
-                :{" "}
-                {
-                  formattedConsentDate
-                }
-              </p>
-            </section>
-
-            <section className="registration-section mt-5 rounded-xl border border-slate-300 p-4">
-              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="min-w-0">
-                  <p className="text-xs font-black tracking-[0.14em] text-[#264253]">
-                    {
-                      documentUi.sepaEyebrow
-                    }
-                  </p>
-
-                  <h2 className="mt-2 break-words text-lg font-black text-slate-950">
-                    {
-                      documentUi.sepaTitle
-                    }
-                  </h2>
-                </div>
-
-                {sepaMandate && (
-                  <StatusPill
-                    tone={
-                      sepaMandate.is_active
-                        ? "success"
-                        : "neutral"
-                    }
-                    className="shrink-0"
+                  <span
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-black ${
+                      registrationDetails?.gdpr_consent
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
                   >
-                    {sepaMandate.is_active
-                      ? documentUi.sepaStatusActive
-                      : documentUi.sepaStatusInactive}
-                  </StatusPill>
-                )}
-              </div>
+                    {registrationDetails?.gdpr_consent
+                      ? t("privacySection.consentRecorded")
+                      : t("privacySection.consentMissing")}
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[9px] leading-3.5 text-blue-950">
+                  {t("privacySection.description")}
+                </p>
+                <p className="mt-1.5 text-[9px] font-bold text-blue-950">
+                  {t("privacySection.consentDate")}: {formattedConsentDate}
+                </p>
+              </section>
 
-              {sepaMandate ? (
-                <>
-                  <dl className="mt-4 grid min-w-0 gap-4 sm:grid-cols-2">
-                    <DocumentField
-                      label={
-                        documentUi.accountHolder
-                      }
-                      value={
-                        sepaMandate.account_holder
-                      }
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.bankName
-                      }
-                      value={valueOrDash(
-                        sepaMandate.bank_name
-                      )}
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.iban
-                      }
-                      value={
-                        <span className="break-all font-mono tracking-wide">
-                          {
-                            formattedIban
-                          }
-                        </span>
-                      }
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.bic
-                      }
-                      value={
-                        <span className="font-mono">
-                          {valueOrDash(
-                            sepaMandate.bic
-                          )}
-                        </span>
-                      }
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.mandateReference
-                      }
-                      value={
-                        <span className="break-all font-mono text-xs">
-                          {
-                            sepaMandate.mandate_reference
-                          }
-                        </span>
-                      }
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.creditorId
-                      }
-                      value={
-                        <span className="break-all font-mono text-xs">
-                          {creditorId ||
-                            "—"}
-                        </span>
-                      }
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.mandatePlace
-                      }
-                      value={
-                        sepaMandate.mandate_place
-                      }
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.mandateDate
-                      }
-                      value={
-                        formattedMandateDate
-                      }
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.collectionDay
-                      }
-                      value={documentUi.collectionDayValue(
-                        sepaMandate.collection_day
-                      )}
-                    />
-
-                    <DocumentField
-                      label={
-                        documentUi.authorizationVersion
-                      }
-                      value={
-                        sepaMandate.authorization_version
-                      }
-                    />
-                  </dl>
-
-                  {!decryptedIban && (
-                    <div className="no-print mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
-                      <p className="font-black">
-                        {
-                          documentUi.decryptionWarningTitle
-                        }
-                      </p>
-
-                      <p className="mt-1 text-sm leading-6">
-                        {
-                          documentUi.decryptionWarningDescription
-                        }
-                      </p>
-                    </div>
+              <section className="registration-section min-w-0 rounded-md border border-slate-300 p-2.5">
+                <div className="flex min-w-0 items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-[#264253]">
+                      {documentUi.sepaEyebrow}
+                    </p>
+                    <p className="mt-0.5 text-[12px] font-black text-slate-950">
+                      {documentUi.sepaTitle}
+                    </p>
+                  </div>
+                  {sepaMandate && (
+                    <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-black text-emerald-800">
+                      {sepaMandate.is_active
+                        ? documentUi.sepaStatusActive
+                        : documentUi.sepaStatusInactive}
+                    </span>
                   )}
-
-                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-5 text-amber-950">
-                    {
-                      documentUi.operationalNote
-                    }
-                  </div>
-
-                  <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-2">
-                    <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="text-xs font-black tracking-[0.12em] text-slate-700">
-                        {
-                          documentUi.germanMandateTitle
-                        }
-                      </p>
-
-                      <p className="mt-2 break-words text-xs leading-5 text-slate-700">
-                        {
-                          documentUi.germanMandate
-                        }
-                      </p>
-                    </div>
-
-                    <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                      <p className="text-xs font-black tracking-[0.12em] text-slate-700">
-                        {
-                          documentUi.turkishMandateTitle
-                        }
-                      </p>
-
-                      <p className="mt-2 break-words text-xs leading-5 text-slate-700">
-                        {
-                          documentUi.turkishMandate
-                        }
-                      </p>
-                    </div>
-                  </div>
-                </>
-              ) : (
-                <div className="mt-4 rounded-xl border border-dashed border-amber-300 bg-amber-50 p-5 text-center text-sm font-semibold text-amber-900">
-                  {
-                    documentUi.missingSepa
-                  }
                 </div>
-              )}
-            </section>
 
-            <section className="registration-signature-section mt-8 border-t border-slate-300 pt-8">
-              <div className="grid min-w-0 gap-10 sm:grid-cols-2">
+                {sepaMandate ? (
+                  <>
+                    <dl className="mt-2 grid min-w-0 grid-cols-4 gap-x-3 gap-y-1.5">
+                      <DocumentField
+                        label={documentUi.accountHolder}
+                        value={sepaMandate.account_holder}
+                        className="col-span-2"
+                      />
+                      <DocumentField
+                        label={documentUi.bankName}
+                        value={valueOrDash(sepaMandate.bank_name)}
+                        className="col-span-2"
+                      />
+                      <DocumentField
+                        label={documentUi.iban}
+                        value={
+                          <span className="break-all font-mono text-[11px] tracking-wide">
+                            {formattedIban}
+                          </span>
+                        }
+                        className="col-span-2"
+                      />
+                      <DocumentField
+                        label={documentUi.bic}
+                        value={
+                          <span className="font-mono">
+                            {valueOrDash(sepaMandate.bic)}
+                          </span>
+                        }
+                      />
+                      <DocumentField
+                        label={documentUi.mandateReference}
+                        value={
+                          <span className="break-all font-mono text-[9px]">
+                            {sepaMandate.mandate_reference}
+                          </span>
+                        }
+                        className="col-span-2"
+                      />
+                      {creditorId && (
+                        <DocumentField
+                          label={documentUi.creditorId}
+                          value={
+                            <span className="break-all font-mono text-[9px]">
+                              {creditorId}
+                            </span>
+                          }
+                        />
+                      )}
+                      <DocumentField
+                        label={documentUi.mandatePlace}
+                        value={sepaMandate.mandate_place}
+                      />
+                      <DocumentField
+                        label={documentUi.mandateDate}
+                        value={formattedMandateDate}
+                      />
+                      <DocumentField
+                        label={documentUi.collectionDay}
+                        value={documentUi.collectionDayValue(
+                          sepaMandate.collection_day
+                        )}
+                      />
+                    </dl>
+                    <p className="mt-1.5 border-t border-slate-200 pt-1.5 text-[8px] leading-3 text-slate-500">
+                      {documentUi.operationalNote}
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-2.5 rounded-md border border-dashed border-amber-300 bg-amber-50 px-3 py-2 text-center text-[10px] font-semibold text-amber-900">
+                    {documentUi.missingSepa}
+                  </p>
+                )}
+              </section>
+            </div>
+
+            {sepaMandate && (
+              <section className="registration-section registration-mandate mt-2 rounded-md border border-slate-200 bg-slate-50 p-2.5">
+                <div className="registration-mandate-grid grid min-w-0 grid-cols-2 gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-black uppercase tracking-[0.1em] text-slate-700">
+                      {documentUi.germanMandateTitle}
+                    </p>
+                    <p className="mt-0.5 text-[8px] leading-[1.25] text-slate-700">
+                      {documentUi.germanMandate}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[9px] font-black uppercase tracking-[0.1em] text-slate-700">
+                      {documentUi.turkishMandateTitle}
+                    </p>
+                    <p className="mt-0.5 text-[8px] leading-[1.25] text-slate-700">
+                      {documentUi.turkishMandate}
+                    </p>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <section className="registration-signature-section mt-3 border-t border-slate-300 pt-3">
+              <div className="registration-signature-grid grid min-w-0 grid-cols-2 gap-5">
                 <div className="min-w-0">
+                  <div className="registration-signature-space" />
                   <div className="registration-signature-line" />
-
-                  <p className="mt-3 break-words text-sm font-semibold text-slate-700">
-                    {t(
-                      "signatureSection.guardian"
-                    )}
+                  <p className="mt-1.5 break-words text-[10px] font-semibold text-slate-700">
+                    {t("signatureSection.guardian")}
                   </p>
                 </div>
 
                 <div className="min-w-0">
+                  <div className="registration-signature-space" />
                   <div className="registration-signature-line" />
-
-                  <p className="mt-3 break-words text-sm font-semibold text-slate-700">
-                    {t(
-                      "signatureSection.kubifo"
-                    )}
+                  <p className="mt-1.5 break-words text-[10px] font-semibold text-slate-700">
+                    {t("signatureSection.kubifo")}
                   </p>
                 </div>
               </div>
             </section>
 
-            <footer className="registration-footer mt-8 border-t border-slate-300 pt-4 text-center text-xs leading-5 text-slate-500">
-              <p className="font-semibold">
-                {
-                  kubifo.registerInfo
-                }
-              </p>
-
-              <p className="mt-2">
-                {t(
-                  "footer.generated"
-                )}
-              </p>
+            <footer className="registration-footer mt-2.5 flex min-w-0 items-end justify-between gap-4 border-t border-slate-200 pt-2 text-[7px] leading-3 text-slate-500">
+              <p className="min-w-0 font-semibold">{kubifo.registerInfo}</p>
+              <p className="shrink-0 text-right">{t("footer.generated")}</p>
             </footer>
           </div>
         </article>
