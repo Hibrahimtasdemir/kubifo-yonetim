@@ -1,7 +1,14 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createFacilityArea } from "./actions";
+import PageHeader from "@/components/ui/PageHeader";
+import StatCard from "@/components/ui/StatCard";
+import SectionCard from "@/components/ui/SectionCard";
+import StatusPill from "@/components/ui/StatusPill";
+import EmptyState from "@/components/ui/EmptyState";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type FacilityArea = {
   id: string;
@@ -10,7 +17,6 @@ type FacilityArea = {
   capacity: number | null;
   is_active: boolean;
   sort_order: number;
-  created_at: string;
 };
 
 type FacilityManagementPageProps = {
@@ -23,89 +29,81 @@ type FacilityManagementPageProps = {
 export default async function FacilityManagementPage({
   searchParams,
 }: FacilityManagementPageProps) {
-  await requireAnyRole("admin");
+  const currentUser = await requirePermission("venue.view");
+  const canManageAreas = hasPermission(
+    currentUser.role,
+    "venue.areas.manage"
+  );
 
   const { success, error: formError } = await searchParams;
 
-  const { data, error } = await supabaseAdmin
+  const baseQuery = supabaseAdmin
     .from("facility_areas")
-    .select(
-      "id, name, description, capacity, is_active, sort_order, created_at"
-    )
+    .select("id, name, description, capacity, is_active, sort_order")
     .order("sort_order")
     .order("name");
+
+  const { data, error } = canManageAreas
+    ? await baseQuery
+    : await baseQuery.eq("is_active", true);
 
   if (error) {
     console.error("[Mekân alanları alınamadı]", error);
   }
 
   const areas = (data ?? []) as FacilityArea[];
-
   const activeAreaCount = areas.filter((area) => area.is_active).length;
+  const totalCapacity = areas.reduce(
+    (total, area) => total + (area.capacity ?? 0),
+    0
+  );
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8 flex flex-col gap-5 rounded-3xl bg-white p-6 shadow-sm md:flex-row md:items-center md:justify-between">
-          <div>
-            <Link
-              href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
-            >
-              ← Ana sayfaya dön
-            </Link>
+    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1440px]">
+        <PageHeader
+          eyebrow="KUBIFO MEKÂN KULLANIMI"
+          title="Alanlar ve Kullanım Planı"
+          description={
+            canManageAreas
+              ? "Kullanılabilir alanları tanımla ve rezervasyon planına geç."
+              : "Dernekte rezervasyon yapılabilen aktif alanları ve kapasitelerini görüntüle."
+          }
+          actions={
+            canManageAreas ? (
+              <Link
+                href="/mekan-kullanimi/rezervasyonlar"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
+              >
+                Rezervasyon Planı
+              </Link>
+            ) : (
+              <StatusPill tone="info">Salt okunur</StatusPill>
+            )
+          }
+        />
 
-            <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-              KUBIFO MEKÂN YÖNETİMİ
-            </p>
-
-            <h1 className="mt-2 text-3xl font-bold">
-              Alanlar ve Kullanım Planı
-            </h1>
-
-            <p className="mt-2 max-w-3xl text-slate-500">
-              Kubifo içindeki kullanılabilir alanları burada tanımla. Bir sonraki
-              adımda bu alanlar için tarih, saat, sorumlu kişi ve iletişim
-              bilgileriyle rezervasyon oluşturacağız.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-  <Link
-    href="/mekan-kullanimi/rezervasyonlar"
-    className="rounded-xl bg-[#264253] px-5 py-3 text-center font-bold text-white transition hover:bg-[#1b3140]"
-  >
-    Rezervasyon Planı
-  </Link>
-
-  <div className="rounded-2xl bg-[#edf4f7] px-5 py-4 text-[#264253]">
-    <p className="text-xs font-bold tracking-widest">
-      AKTİF KULLANILABİLİR ALAN
-    </p>
-
-    <p className="mt-1 text-3xl font-black">{activeAreaCount}</p>
-  </div>
-</div>
-        </header>
-
-        {success === "area-created" && (
-          <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">Alan başarıyla eklendi.</p>
-            <p className="mt-1 text-sm">
-              Bir sonraki aşamada bu alan için rezervasyon oluşturabileceksin.
-            </p>
-          </div>
+        {canManageAreas && success === "area-created" && (
+          <ToastNotification
+            type="success"
+            title="Alan başarıyla eklendi."
+            description="Bu alan artık rezervasyon planında kullanılabilir."
+          />
         )}
 
-        {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Alan eklenemedi.</p>
-            <p className="mt-1 text-sm">{formError}</p>
-          </div>
+        {canManageAreas && formError && (
+          <ToastNotification
+            type="error"
+            title="Alan eklenemedi."
+            description={formError}
+          />
         )}
 
         {error && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
             <p className="font-bold">Alan listesi alınamadı.</p>
             <p className="mt-1 text-sm">
               VS Code terminalindeki hata mesajını kontrol et.
@@ -113,123 +111,163 @@ export default async function FacilityManagementPage({
           </div>
         )}
 
-        <div className="grid gap-6 xl:grid-cols-[0.9fr_1.5fr]">
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
-            <p className="text-sm font-bold tracking-widest text-violet-600">
-              YENİ ALAN
+        {!canManageAreas && (
+          <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
+            <p className="font-bold">Salt okunur öğretmen görünümü</p>
+            <p className="mt-1 text-sm leading-6">
+              Bu ekranda aktif alanlar gösterilir. Rezervasyon oluşturma ve
+              kendi rezervasyonunu yönetme erişimini sonraki pakette açacağız.
             </p>
+          </div>
+        )}
 
-            <h2 className="mt-2 text-2xl font-bold">
-              Kullanılabilir Alan Ekle
-            </h2>
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <StatCard
+            title="AKTİF ALAN"
+            value={activeAreaCount}
+            description="Rezervasyon için kullanılabilir alanlar"
+            tone="brand"
+          />
 
-            <p className="mt-2 text-sm leading-6 text-slate-500">
-              Örneğin: Seminarraum, Kursraum 1, Mehrzweckraum, Mutfak veya
-              Bahçe alanı.
-            </p>
+          <StatCard
+            title="TOPLAM KAPASİTE"
+            value={totalCapacity}
+            description="Kapasitesi belirtilen alanların toplamı"
+            tone="blue"
+          />
 
-            <form action={createFacilityArea} className="mt-6 space-y-5">
-              <div>
-                <label
-                  htmlFor="name"
-                  className="mb-2 block text-sm font-bold text-slate-700"
-                >
-                  Alan Adı *
-                </label>
+          <StatCard
+            title="GÖRÜNEN KAYIT"
+            value={areas.length}
+            description={
+              canManageAreas
+                ? "Aktif ve pasif tüm alan kayıtları"
+                : "Öğretmene açık aktif alan kayıtları"
+            }
+            tone="slate"
+          />
+        </section>
 
-                <input
-                  id="name"
-                  name="name"
-                  required
-                  placeholder="Örn. Seminarraum"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="description"
-                  className="mb-2 block text-sm font-bold text-slate-700"
-                >
-                  Açıklama
-                </label>
-
-                <textarea
-                  id="description"
-                  name="description"
-                  rows={3}
-                  placeholder="Örn. Toplantılar, veli görüşmeleri ve küçük grup çalışmaları için."
-                  className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-                />
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
+        <div
+          className={
+            canManageAreas
+              ? "grid gap-6 xl:grid-cols-[0.9fr_1.5fr]"
+              : "grid gap-6"
+          }
+        >
+          {canManageAreas && (
+            <SectionCard
+              eyebrow="YENİ ALAN"
+              title="Kullanılabilir Alan Ekle"
+              description="Seminer odası, sınıf, çok amaçlı salon, mutfak veya bahçe gibi alanları tanımla."
+            >
+              <form action={createFacilityArea} className="space-y-5">
                 <div>
                   <label
-                    htmlFor="capacity"
+                    htmlFor="name"
                     className="mb-2 block text-sm font-bold text-slate-700"
                   >
-                    Kapasite
+                    Alan Adı *
                   </label>
 
                   <input
-                    id="capacity"
-                    name="capacity"
-                    type="number"
-                    min="1"
-                    placeholder="Örn. 25"
+                    id="name"
+                    name="name"
+                    required
+                    placeholder="Örn. Seminarraum"
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                   />
                 </div>
 
                 <div>
                   <label
-                    htmlFor="sortOrder"
+                    htmlFor="description"
                     className="mb-2 block text-sm font-bold text-slate-700"
                   >
-                    Sıralama
+                    Açıklama
                   </label>
 
-                  <input
-                    id="sortOrder"
-                    name="sortOrder"
-                    type="number"
-                    defaultValue="0"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
+                  <textarea
+                    id="description"
+                    name="description"
+                    rows={3}
+                    placeholder="Örn. Toplantılar, veli görüşmeleri ve küçük grup çalışmaları için."
+                    className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                   />
                 </div>
-              </div>
 
-              <button
-                type="submit"
-                className="w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
-              >
-                Alanı Kaydet
-              </button>
-            </form>
-          </section>
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="capacity"
+                      className="mb-2 block text-sm font-bold text-slate-700"
+                    >
+                      Kapasite
+                    </label>
 
-          <section className="rounded-3xl bg-white p-6 shadow-sm">
-            <div className="mb-6">
-              <p className="text-sm font-bold tracking-widest text-blue-600">
-                TANIMLI ALANLAR
-              </p>
+                    <input
+                      id="capacity"
+                      name="capacity"
+                      type="number"
+                      min="1"
+                      placeholder="Örn. 25"
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
+                    />
+                  </div>
 
-              <h2 className="mt-2 text-2xl font-bold">
-                Kubifo Kullanım Alanları
-              </h2>
-            </div>
+                  <div>
+                    <label
+                      htmlFor="sortOrder"
+                      className="mb-2 block text-sm font-bold text-slate-700"
+                    >
+                      Sıralama
+                    </label>
 
+                    <input
+                      id="sortOrder"
+                      name="sortOrder"
+                      type="number"
+                      defaultValue="0"
+                      className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                >
+                  Alanı Kaydet
+                </button>
+              </form>
+            </SectionCard>
+          )}
+
+          <SectionCard
+            eyebrow="TANIMLI ALANLAR"
+            title={
+              canManageAreas
+                ? "Kubifo Kullanım Alanları"
+                : "Kullanılabilir Alanlar"
+            }
+            description={
+              canManageAreas
+                ? "Aktif ve pasif alanların kapasite ve sıralama bilgileri."
+                : "Öğretmenlerin rezervasyon için kullanabileceği aktif alanlar."
+            }
+          >
             {areas.length > 0 ? (
-              <div className="grid gap-4 md:grid-cols-2">
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {areas.map((area) => (
                   <article
                     key={area.id}
-                    className="rounded-2xl border border-slate-200 p-5"
+                    className="rounded-2xl border border-slate-200 bg-white p-5"
                   >
                     <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <h3 className="text-xl font-bold">{area.name}</h3>
+                      <div className="min-w-0">
+                        <h3 className="break-words text-xl font-black">
+                          {area.name}
+                        </h3>
 
                         {area.description && (
                           <p className="mt-2 text-sm leading-6 text-slate-600">
@@ -238,15 +276,13 @@ export default async function FacilityManagementPage({
                         )}
                       </div>
 
-                      <span
-                        className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${
-                          area.is_active
-                            ? "bg-green-100 text-green-700"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
+                      <StatusPill
+                        tone={area.is_active ? "success" : "neutral"}
+                        shine={area.is_active}
+                        className="shrink-0"
                       >
                         {area.is_active ? "Aktif" : "Pasif"}
-                      </span>
+                      </StatusPill>
                     </div>
 
                     <div className="mt-5 flex flex-wrap gap-3 text-sm">
@@ -254,20 +290,26 @@ export default async function FacilityManagementPage({
                         Kapasite: {area.capacity ?? "Belirtilmedi"}
                       </span>
 
-                      <span className="rounded-xl bg-slate-50 px-3 py-2 font-semibold text-slate-700">
-                        Sıra: {area.sort_order}
-                      </span>
+                      {canManageAreas && (
+                        <span className="rounded-xl bg-slate-50 px-3 py-2 font-semibold text-slate-700">
+                          Sıra: {area.sort_order}
+                        </span>
+                      )}
                     </div>
                   </article>
                 ))}
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-                Henüz kullanım alanı tanımlanmadı. Soldaki formdan ilk alanı
-                ekleyebilirsin.
-              </div>
+              <EmptyState
+                title="Kullanılabilir alan bulunamadı"
+                description={
+                  canManageAreas
+                    ? "İlk kullanım alanını soldaki formdan ekleyebilirsin."
+                    : "Öğretmen kullanımına açık aktif alan bulunmuyor."
+                }
+              />
             )}
-          </section>
+          </SectionCard>
         </div>
       </div>
     </main>

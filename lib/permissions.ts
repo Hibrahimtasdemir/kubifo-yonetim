@@ -11,6 +11,7 @@ export const APP_PERMISSIONS = [
   "dashboard.view",
 
   "education.teachers.view",
+  "education.teachers.manage",
   "education.students.viewAll",
   "education.students.viewAssigned",
   "education.classes.viewAll",
@@ -30,10 +31,15 @@ export const APP_PERMISSIONS = [
   "finance.reports.view",
 
   "association.board.view",
+  "association.board.manage",
   "association.members.view",
+  "association.members.manage",
+  "association.members.viewFinancial",
   "association.donors.view",
+  "association.donors.manage",
 
   "venue.view",
+  "venue.areas.manage",
   "venue.bookings.create",
   "venue.bookings.manageOwn",
   "venue.bookings.manageAll",
@@ -60,15 +66,23 @@ const ROLE_PERMISSIONS: Record<
     "finance.cashBank.view",
     "finance.reports.view",
     "association.members.view",
+    "association.members.manage",
+    "association.members.viewFinancial",
     "association.donors.view",
+    "association.donors.manage",
   ]),
 
   teacher: new Set<AppPermission>([
     "dashboard.view",
+    "education.teachers.view",
     "education.students.viewAssigned",
     "education.classes.viewAssigned",
     "education.curriculum.manageAssigned",
     "education.attendance.manageAssigned",
+    "association.board.view",
+    "association.members.view",
+    "association.donors.view",
+    "venue.view",
   ]),
 
   pending: new Set<AppPermission>(),
