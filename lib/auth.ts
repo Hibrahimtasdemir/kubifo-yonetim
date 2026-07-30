@@ -206,6 +206,8 @@ export async function getTeacherAssignedClassIds(
       "education.classes.viewAssigned",
       "education.curriculum.manageAssigned",
       "education.lessonPreparations.manageAssigned",
+      "education.studentProgress.viewAssigned",
+      "education.studentProgress.manageAssigned",
       "education.attendance.manageAssigned",
     ])
   ) {
@@ -289,6 +291,131 @@ export async function requireClassLessonPreparationAccess(classId: string) {
 
   if (
     hasPermission(user.role, "education.lessonPreparations.manageAssigned")
+  ) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+type StudentActiveEnrollmentClassRow = {
+  class_id: string | null;
+};
+
+async function requireTeacherStudentAssignment(
+  user: AppUser,
+  studentId: string
+) {
+  const { data, error } = await supabaseAdmin
+    .from("enrollments")
+    .select("class_id")
+    .eq("student_id", studentId)
+    .eq("is_active", true)
+    .not("class_id", "is", null)
+    .order("start_date", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[Öğrenci aktif sınıf erişimi kontrol edilemedi]", {
+      studentId,
+      message: error.message,
+      code: error.code,
+    });
+
+    redirect("/yetkisiz");
+  }
+
+  const enrollment = data as StudentActiveEnrollmentClassRow | null;
+
+  if (!enrollment?.class_id) {
+    redirect("/yetkisiz");
+  }
+
+  return requireTeacherClassAssignment(user, enrollment.class_id);
+}
+
+export async function requireStudentLearningProgressViewAccess(
+  studentId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.studentProgress.viewAll",
+      "education.studentProgress.manageAll",
+    ])
+  ) {
+    return user;
+  }
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.studentProgress.viewAssigned",
+      "education.studentProgress.manageAssigned",
+    ])
+  ) {
+    return requireTeacherStudentAssignment(user, studentId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireStudentLearningProgressManageAccess(
+  studentId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (hasPermission(user.role, "education.studentProgress.manageAll")) {
+    return user;
+  }
+
+  if (
+    hasPermission(user.role, "education.studentProgress.manageAssigned")
+  ) {
+    return requireTeacherStudentAssignment(user, studentId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireClassLearningProgressViewAccess(
+  classId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.studentProgress.viewAll",
+      "education.studentProgress.manageAll",
+    ])
+  ) {
+    return user;
+  }
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.studentProgress.viewAssigned",
+      "education.studentProgress.manageAssigned",
+    ])
+  ) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireClassLearningProgressManageAccess(
+  classId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (hasPermission(user.role, "education.studentProgress.manageAll")) {
+    return user;
+  }
+
+  if (
+    hasPermission(user.role, "education.studentProgress.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }
