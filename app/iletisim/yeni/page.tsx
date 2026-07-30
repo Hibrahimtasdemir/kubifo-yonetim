@@ -10,11 +10,15 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import SaveEmailDraftButton from "@/components/communication/SaveEmailDraftButton";
+import RecipientSelectionPanel from "@/components/communication/RecipientSelectionPanel";
+import { createEmailDraft } from "./actions";
 
 type NewCommunicationPageProps = {
   searchParams: Promise<{
     audience?: string;
     classId?: string;
+    error?: string;
   }>;
 };
 
@@ -39,7 +43,7 @@ export default async function NewCommunicationPage({
 
   const locale = await getLocale();
   const isGerman = locale === "de";
-  const { audience, classId } = await searchParams;
+  const { audience, classId, error } = await searchParams;
   const audienceType = getAudienceType(audience);
 
   const copy = isGerman
@@ -47,12 +51,12 @@ export default async function NewCommunicationPage({
         eyebrow: "NEUE E-MAIL",
         title: "E-Mail vorbereiten",
         description:
-          "Empfängergruppe auswählen, tatsächliche Empfänger prüfen und anschließend den Nachrichtentext vorbereiten.",
+          "Empfängergruppe auswählen, tatsächliche Empfänger prüfen und anschließend den Nachrichtentext als Entwurf speichern.",
         back: "Zurück zum Kommunikationszentrum",
         audienceEyebrow: "SCHRITT 1",
         audienceTitle: "Empfängergruppe",
         audienceDescription:
-          "Für jeden Versand wird eine Empfängerliste als Snapshot gespeichert. Doppelte E-Mail-Adressen werden nur einmal berücksichtigt.",
+          "Für jeden Entwurf wird eine Empfängerliste als Snapshot gespeichert. Doppelte E-Mail-Adressen werden nur einmal berücksichtigt.",
         allGuardians: "Alle Eltern",
         classGuardians: "Eltern einer Klasse",
         selectedGuardians: "Ausgewählte Eltern",
@@ -63,17 +67,32 @@ export default async function NewCommunicationPage({
         apply: "Anzeigen",
         previewEyebrow: "SCHRITT 2",
         previewTitle: "Empfängervorschau",
-        previewDescription: "Aktuell berechnete eindeutige E-Mail-Empfänger.",
+        previewDescription:
+          "Die kompakte Übersicht zeigt die eindeutigen E-Mail-Empfänger, ohne die Seite unnötig zu verlängern.",
         recipientCount: "{count} Empfänger",
         selectHint:
-          "Bei ausgewählten Empfängern werden die Kontrollkästchen im nächsten Schritt mit der Speicherfunktion verbunden.",
+          "Wähle mindestens einen Empfänger aus. Die Liste bleibt kompakt und kann durchsucht werden.",
+        selectedCount: "{count} ausgewählt",
+        visibleCount: "{count} sichtbar",
+        searchRecipients: "Empfänger suchen",
+        searchPlaceholder: "Name, E-Mail, Schüler oder Klasse",
+        selectVisible: "Sichtbare auswählen",
+        clearSelection: "Auswahl löschen",
+        noSearchResults: "Keine Empfänger entsprechen der Suche.",
+        summaryTitle: "Kompakte Empfängerübersicht",
+        summaryDescription:
+          "Die ersten Namen werden als Kurzfassung angezeigt. Die vollständige Liste öffnet sich nur bei Bedarf.",
+        otherRecipients: "+{count} weitere",
+        showAllRecipients: "Vollständige Empfängerliste anzeigen",
+        fullListHint:
+          "Die Liste hat eine feste Höhe und kann innerhalb des Bereichs gescrollt werden.",
         noRecipients: "Keine erreichbaren Empfänger vorhanden",
         noRecipientsDescription:
           "Für die gewählte Gruppe wurde keine verwendbare E-Mail-Adresse gefunden.",
         messageEyebrow: "SCHRITT 3",
         messageTitle: "Nachricht vorbereiten",
         messageDescription:
-          "Die Felder sind bereits für den Entwurf vorbereitet. Das Speichern wird im nächsten Implementierungsschritt aktiviert.",
+          "Beim Speichern werden Nachricht und aktuelle Empfängerliste gemeinsam als Entwurf gesichert. Es wird noch keine E-Mail versendet.",
         language: "Nachrichtensprache",
         subject: "Betreff",
         subjectPlaceholder: "z. B. Information zum Unterricht am Samstag",
@@ -81,23 +100,39 @@ export default async function NewCommunicationPage({
         bodyPlaceholder:
           "Schreibe hier die Information für Eltern oder Vereinsmitglieder.",
         saveDraft: "Entwurf speichern",
-        saveDisabled:
-          "Die Empfängerberechnung ist aktiv. Das Speichern des Entwurfs wird als Nächstes angebunden.",
+        savingDraft: "Entwurf wird gespeichert...",
+        saveNotice:
+          "Das Speichern löst keinen Versand aus. Der Entwurf kann anschließend im Kommunikationszentrum geprüft werden.",
         source: "Bezug",
-        databaseErrorTitle: "Die Empfängerdaten konnten nicht vollständig geladen werden.",
+        databaseErrorTitle:
+          "Die Empfängerdaten konnten nicht vollständig geladen werden.",
         databaseErrorDescription:
           "Bitte prüfe die Fehlermeldung im VS-Code-Terminal.",
+        errors: {
+          invalidInput:
+            "Betreff, Nachrichtensprache oder Nachrichtentext ist ungültig. Bitte prüfe die Eingaben.",
+          recipientDataUnavailable:
+            "Die Empfängerdaten konnten nicht sicher geladen werden. Der Entwurf wurde nicht gespeichert.",
+          classRequired:
+            "Bitte wähle zuerst eine gültige Klasse aus.",
+          recipientRequired:
+            "Bitte wähle mindestens einen erreichbaren Empfänger aus.",
+          campaignSaveFailed:
+            "Der E-Mail-Entwurf konnte nicht gespeichert werden. Bitte versuche es erneut.",
+          recipientSaveFailed:
+            "Die Empfängerliste konnte nicht vollständig gespeichert werden. Der unvollständige Entwurf wurde verworfen.",
+        },
       }
     : {
         eyebrow: "YENİ E-POSTA",
         title: "E-posta Hazırla",
         description:
-          "Alıcı grubunu seç, gerçek alıcıları kontrol et ve ardından mesaj içeriğini hazırla.",
+          "Alıcı grubunu seç, gerçek alıcıları kontrol et ve mesaj içeriğini taslak olarak kaydet.",
         back: "İletişim Merkezine Dön",
         audienceEyebrow: "1. ADIM",
         audienceTitle: "Alıcı grubu",
         audienceDescription:
-          "Her gönderimde alıcı listesi snapshot olarak saklanacak. Aynı e-posta adresi yalnızca bir kez hesaba katılır.",
+          "Her taslakta alıcı listesi snapshot olarak saklanır. Aynı e-posta adresi yalnızca bir kez hesaba katılır.",
         allGuardians: "Tüm Veliler",
         classGuardians: "Belirli Bir Sınıfın Velileri",
         selectedGuardians: "Seçili Veliler",
@@ -108,17 +143,32 @@ export default async function NewCommunicationPage({
         apply: "Göster",
         previewEyebrow: "2. ADIM",
         previewTitle: "Alıcı önizlemesi",
-        previewDescription: "Şu anda hesaplanan benzersiz e-posta alıcıları.",
+        previewDescription:
+          "Kompakt görünüm benzersiz e-posta alıcılarını sayfayı gereksiz uzatmadan gösterir.",
         recipientCount: "{count} alıcı",
         selectHint:
-          "Seçili alıcı türlerinde kontrol kutuları bir sonraki adımda taslak kaydetme işlemiyle bağlanacaktır.",
+          "En az bir alıcı seç. Liste sabit yükseklikte kalır ve arama yapılabilir.",
+        selectedCount: "{count} kişi seçildi",
+        visibleCount: "{count} kişi gösteriliyor",
+        searchRecipients: "Alıcı ara",
+        searchPlaceholder: "İsim, e-posta, öğrenci veya sınıf",
+        selectVisible: "Görünenleri seç",
+        clearSelection: "Seçimi temizle",
+        noSearchResults: "Aramaya uygun alıcı bulunamadı.",
+        summaryTitle: "Kompakt alıcı özeti",
+        summaryDescription:
+          "İlk isimler kısa özet olarak gösterilir. Tam liste yalnızca ihtiyaç olduğunda açılır.",
+        otherRecipients: "+{count} kişi daha",
+        showAllRecipients: "Tüm alıcı listesini göster",
+        fullListHint:
+          "Liste sabit yüksekliktedir; daha fazla alıcı için alanın içinde kaydırabilirsin.",
         noRecipients: "Erişilebilir alıcı bulunmuyor",
         noRecipientsDescription:
           "Seçilen grup için kullanılabilir bir e-posta adresi bulunamadı.",
         messageEyebrow: "3. ADIM",
         messageTitle: "Mesajı hazırla",
         messageDescription:
-          "Alanlar taslak için hazırlandı. Kaydetme işlemi bir sonraki implementasyon adımında etkinleştirilecek.",
+          "Kaydettiğinde mesaj ve güncel alıcı listesi birlikte taslak olarak saklanır. Henüz hiçbir e-posta gönderilmez.",
         language: "Mesaj dili",
         subject: "E-posta konusu",
         subjectPlaceholder: "Örn. Cumartesi dersi hakkında bilgilendirme",
@@ -126,12 +176,26 @@ export default async function NewCommunicationPage({
         bodyPlaceholder:
           "Veli veya dernek üyelerine iletilecek bilgilendirmeyi buraya yazınız.",
         saveDraft: "Taslağı Kaydet",
-        saveDisabled:
-          "Alıcı hesaplama aktif. Sıradaki adımda taslak kaydetme işlemini bağlıyoruz.",
+        savingDraft: "Taslak kaydediliyor...",
+        saveNotice:
+          "Bu işlem e-posta göndermez. Taslak daha sonra İletişim Merkezi üzerinden kontrol edilebilir.",
         source: "Bağlantı",
         databaseErrorTitle: "Alıcı verilerinin tamamı yüklenemedi.",
         databaseErrorDescription:
           "VS Code terminalindeki hata mesajını kontrol et.",
+        errors: {
+          invalidInput:
+            "Konu, mesaj dili veya mesaj metni geçerli değil. Alanları kontrol et.",
+          recipientDataUnavailable:
+            "Alıcı verileri güvenli biçimde yüklenemedi. Taslak kaydedilmedi.",
+          classRequired: "Önce geçerli bir sınıf seçmelisin.",
+          recipientRequired:
+            "En az bir erişilebilir alıcı seçmelisin.",
+          campaignSaveFailed:
+            "E-posta taslağı kaydedilemedi. Lütfen tekrar dene.",
+          recipientSaveFailed:
+            "Alıcı listesi tamamen kaydedilemedi. Eksik taslak geri alındı.",
+        },
       };
 
   const audienceLabels: Record<CommunicationAudienceType, string> = {
@@ -142,6 +206,16 @@ export default async function NewCommunicationPage({
     selected_members: copy.selectedMembers,
   };
 
+  const errorMessages: Record<string, string> = {
+    "invalid-input": copy.errors.invalidInput,
+    "recipient-data-unavailable": copy.errors.recipientDataUnavailable,
+    "class-required": copy.errors.classRequired,
+    "recipient-required": copy.errors.recipientRequired,
+    "campaign-save-failed": copy.errors.campaignSaveFailed,
+    "recipient-save-failed": copy.errors.recipientSaveFailed,
+  };
+
+  const errorMessage = error ? errorMessages[error] ?? null : null;
   const directory = await loadCommunicationRecipientDirectory();
   const validClassId = directory.classes.some(
     (classRoom) => classRoom.id === classId,
@@ -159,6 +233,10 @@ export default async function NewCommunicationPage({
   const selectedAudienceRequiresChoice =
     audienceType === "selected_guardians" ||
     audienceType === "selected_members";
+
+  const saveDisabled = directory.hasError || recipients.length === 0;
+  const previewRecipients = recipients.slice(0, 3);
+  const remainingRecipientCount = Math.max(recipients.length - 3, 0);
 
   return (
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
@@ -186,6 +264,15 @@ export default async function NewCommunicationPage({
             <p className="mt-1 text-sm leading-6">
               {copy.databaseErrorDescription}
             </p>
+          </div>
+        )}
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+          >
+            <p className="font-bold">{errorMessage}</p>
           </div>
         )}
 
@@ -255,148 +342,221 @@ export default async function NewCommunicationPage({
           )}
         </SectionCard>
 
-        <SectionCard
-          className="mb-6"
-          eyebrow={copy.previewEyebrow}
-          title={copy.previewTitle}
-          description={copy.previewDescription}
-          actions={
-            <StatusPill tone={recipients.length > 0 ? "info" : "neutral"}>
-              {copy.recipientCount.replace("{count}", recipients.length.toString())}
-            </StatusPill>
-          }
-        >
-          {selectedAudienceRequiresChoice && recipients.length > 0 && (
-            <div className="mb-4 rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm leading-6 text-cyan-900">
-              {copy.selectHint}
-            </div>
-          )}
+        <form action={createEmailDraft}>
+          <input type="hidden" name="audienceType" value={audienceType} />
+          <input type="hidden" name="classId" value={validClassId ?? ""} />
 
-          {recipients.length > 0 ? (
-            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-              {recipients.map((recipient) => (
-                <article
-                  key={`${recipient.sourceType}-${recipient.email}`}
-                  className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4"
-                >
-                  <div className="flex min-w-0 items-start gap-3">
-                    {selectedAudienceRequiresChoice && (
-                      <input
-                        type="checkbox"
-                        name="recipientId"
-                        value={recipient.sourceId}
-                        aria-label={recipient.name}
-                        className="mt-1 h-4 w-4 shrink-0 rounded border-slate-300"
-                      />
-                    )}
+          <SectionCard
+            className="mb-6"
+            eyebrow={copy.previewEyebrow}
+            title={copy.previewTitle}
+            description={copy.previewDescription}
+            actions={
+              <StatusPill tone={recipients.length > 0 ? "info" : "neutral"}>
+                {copy.recipientCount.replace(
+                  "{count}",
+                  recipients.length.toString(),
+                )}
+              </StatusPill>
+            }
+          >
+            {selectedAudienceRequiresChoice && recipients.length > 0 && (
+              <div className="mb-4 rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-sm leading-6 text-cyan-900">
+                {copy.selectHint}
+              </div>
+            )}
 
-                    <div className="min-w-0">
-                      <h3 className="break-words font-black text-slate-950">
-                        {recipient.name}
-                      </h3>
-                      <p className="mt-1 break-all text-sm font-semibold text-blue-700">
-                        {recipient.email}
-                      </p>
+            {recipients.length > 0 ? (
+              selectedAudienceRequiresChoice ? (
+                <RecipientSelectionPanel
+                  recipients={recipients}
+                  searchLabel={copy.searchRecipients}
+                  searchPlaceholder={copy.searchPlaceholder}
+                  selectedLabel={copy.selectedCount}
+                  visibleLabel={copy.visibleCount}
+                  selectVisibleLabel={copy.selectVisible}
+                  clearSelectionLabel={copy.clearSelection}
+                  sourceLabel={copy.source}
+                  noResultsLabel={copy.noSearchResults}
+                />
+              ) : (
+                <div className="grid gap-4">
+                  <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div className="min-w-0">
+                        <p className="font-black text-blue-950">
+                          {copy.summaryTitle}
+                        </p>
+                        <p className="mt-1 text-sm leading-6 text-blue-800">
+                          {copy.summaryDescription}
+                        </p>
+                      </div>
 
-                      {recipient.sourceLabels.length > 0 && (
-                        <div className="mt-3 rounded-xl bg-slate-50 p-3">
-                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            {copy.source}
-                          </p>
-                          <ul className="mt-2 space-y-1 text-xs leading-5 text-slate-600">
-                            {recipient.sourceLabels.map((label) => (
-                              <li key={label}>{label}</li>
-                            ))}
-                          </ul>
-                        </div>
+                      <StatusPill tone="info" className="shrink-0">
+                        {copy.recipientCount.replace(
+                          "{count}",
+                          recipients.length.toString(),
+                        )}
+                      </StatusPill>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {previewRecipients.map((recipient) => (
+                        <span
+                          key={`${recipient.sourceType}-${recipient.email}`}
+                          className="rounded-full border border-blue-200 bg-white px-3 py-1.5 text-xs font-black text-blue-900"
+                        >
+                          {recipient.name}
+                        </span>
+                      ))}
+
+                      {remainingRecipientCount > 0 && (
+                        <span className="rounded-full bg-blue-100 px-3 py-1.5 text-xs font-black text-blue-800">
+                          {copy.otherRecipients.replace(
+                            "{count}",
+                            remainingRecipientCount.toString(),
+                          )}
+                        </span>
                       )}
                     </div>
                   </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title={copy.noRecipients}
-              description={copy.noRecipientsDescription}
-            />
-          )}
-        </SectionCard>
 
-        <SectionCard
-          eyebrow={copy.messageEyebrow}
-          title={copy.messageTitle}
-          description={copy.messageDescription}
-        >
-          <div className="grid gap-5">
-            <div className="grid gap-4 sm:grid-cols-[220px_minmax(0,1fr)]">
-              <div>
-                <label
-                  htmlFor="language"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  {copy.language}
-                </label>
-                <select
-                  id="language"
-                  name="language"
-                  defaultValue={isGerman ? "de" : "tr"}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-                >
-                  <option value="tr">Türkçe</option>
-                  <option value="de">Deutsch</option>
-                </select>
+                  <details className="group overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-black text-slate-800 transition hover:bg-slate-50">
+                      <span>{copy.showAllRecipients}</span>
+                      <span
+                        aria-hidden="true"
+                        className="text-xs transition group-open:rotate-180"
+                      >
+                        ▼
+                      </span>
+                    </summary>
+
+                    <div className="border-t border-slate-200 p-3">
+                      <p className="mb-3 text-xs leading-5 text-slate-500">
+                        {copy.fullListHint}
+                      </p>
+
+                      <div className="max-h-[340px] overflow-y-auto pr-1">
+                        <div className="grid gap-2 md:grid-cols-2">
+                          {recipients.map((recipient) => (
+                            <article
+                              key={`${recipient.sourceType}-${recipient.email}`}
+                              className="rounded-xl border border-slate-200 bg-slate-50 p-3"
+                            >
+                              <p className="break-words text-sm font-black text-slate-950">
+                                {recipient.name}
+                              </p>
+                              <p className="mt-1 break-all text-xs font-semibold text-blue-700">
+                                {recipient.email}
+                              </p>
+
+                              {recipient.sourceLabels.length > 0 && (
+                                <p className="mt-2 line-clamp-2 text-xs leading-5 text-slate-500">
+                                  <span className="font-black text-slate-600">
+                                    {copy.source}: {" "}
+                                  </span>
+                                  {recipient.sourceLabels.slice(0, 2).join(" · ")}
+                                  {recipient.sourceLabels.length > 2
+                                    ? ` +${recipient.sourceLabels.length - 2}`
+                                    : ""}
+                                </p>
+                              )}
+                            </article>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </details>
+                </div>
+              )
+            ) : (
+              <EmptyState
+                title={copy.noRecipients}
+                description={copy.noRecipientsDescription}
+              />
+            )}
+          </SectionCard>
+
+          <SectionCard
+            eyebrow={copy.messageEyebrow}
+            title={copy.messageTitle}
+            description={copy.messageDescription}
+          >
+            <div className="grid gap-5">
+              <div className="grid gap-4 sm:grid-cols-[220px_minmax(0,1fr)]">
+                <div>
+                  <label
+                    htmlFor="language"
+                    className="mb-2 block text-sm font-black text-slate-700"
+                  >
+                    {copy.language}
+                  </label>
+                  <select
+                    id="language"
+                    name="language"
+                    defaultValue={isGerman ? "de" : "tr"}
+                    required
+                    className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  >
+                    <option value="tr">Türkçe</option>
+                    <option value="de">Deutsch</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="subject"
+                    className="mb-2 block text-sm font-black text-slate-700"
+                  >
+                    {copy.subject}
+                  </label>
+                  <input
+                    id="subject"
+                    name="subject"
+                    type="text"
+                    minLength={1}
+                    maxLength={200}
+                    required
+                    placeholder={copy.subjectPlaceholder}
+                    className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  />
+                </div>
               </div>
 
               <div>
                 <label
-                  htmlFor="subject"
+                  htmlFor="bodyText"
                   className="mb-2 block text-sm font-black text-slate-700"
                 >
-                  {copy.subject}
+                  {copy.body}
                 </label>
-                <input
-                  id="subject"
-                  name="subject"
-                  type="text"
-                  maxLength={200}
-                  placeholder={copy.subjectPlaceholder}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                <textarea
+                  id="bodyText"
+                  name="bodyText"
+                  rows={10}
+                  minLength={1}
+                  maxLength={20000}
+                  required
+                  placeholder={copy.bodyPlaceholder}
+                  className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                />
+              </div>
+
+              <div className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm leading-6 text-emerald-900">
+                  {copy.saveNotice}
+                </p>
+
+                <SaveEmailDraftButton
+                  label={copy.saveDraft}
+                  pendingLabel={copy.savingDraft}
+                  disabled={saveDisabled}
                 />
               </div>
             </div>
-
-            <div>
-              <label
-                htmlFor="bodyText"
-                className="mb-2 block text-sm font-black text-slate-700"
-              >
-                {copy.body}
-              </label>
-              <textarea
-                id="bodyText"
-                name="bodyText"
-                rows={10}
-                maxLength={20000}
-                placeholder={copy.bodyPlaceholder}
-                className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm leading-6 outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-              />
-            </div>
-
-            <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm leading-6 text-amber-900">
-                {copy.saveDisabled}
-              </p>
-              <button
-                type="button"
-                disabled
-                className="inline-flex min-h-11 shrink-0 cursor-not-allowed items-center justify-center rounded-xl bg-slate-300 px-5 py-3 text-sm font-black text-slate-600"
-              >
-                {copy.saveDraft}
-              </button>
-            </div>
-          </div>
-        </SectionCard>
+          </SectionCard>
+        </form>
       </div>
     </main>
   );

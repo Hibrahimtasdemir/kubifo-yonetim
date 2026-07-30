@@ -2,14 +2,13 @@ import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import {
-  loadCommunicationRecipientDirectory,
-} from "@/lib/communication/recipients";
+import { loadCommunicationRecipientDirectory } from "@/lib/communication/recipients";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type CampaignStatus =
   | "draft"
@@ -20,9 +19,15 @@ type CampaignStatus =
   | "failed"
   | "cancelled";
 
-type CampaignRow = {
+  type CampaignAudienceType =
+  | "all_guardians"
+  | "class_guardians"
+  | "selected_guardians"
+  | "all_members"
+  | "selected_members";
+  type CampaignRow = {
   id: string;
-  audience_type: string;
+  audience_type: CampaignAudienceType;
   language: "tr" | "de";
   subject: string;
   status: CampaignStatus;
@@ -62,9 +67,18 @@ function campaignStatusTone(status: CampaignStatus) {
   return "neutral" as const;
 }
 
-export default async function CommunicationCenterPage() {
+type CommunicationCenterPageProps = {
+  searchParams: Promise<{
+    success?: string;
+  }>;
+};
+
+export default async function CommunicationCenterPage({
+  searchParams,
+}: CommunicationCenterPageProps) {
   await requirePermission("communication.email.view");
 
+  const { success } = await searchParams;
   const locale = await getLocale();
   const isGerman = locale === "de";
 
@@ -102,7 +116,8 @@ export default async function CommunicationCenterPage() {
         allMembersDescription:
           "E-Mail an aktive Vereinsmitglieder mit hinterlegter E-Mail-Adresse.",
         selectedMembers: "Ausgewählte Mitglieder",
-        selectedMembersDescription: "Einzelne Vereinsmitglieder gezielt auswählen.",
+        selectedMembersDescription:
+          "Einzelne Vereinsmitglieder gezielt auswählen.",
         prepare: "Vorbereiten",
         classSummary: "Klassen mit erreichbaren Eltern",
         reachableGuardians: "{count} erreichbare Eltern",
@@ -110,19 +125,24 @@ export default async function CommunicationCenterPage() {
         noClassGuardiansDescription:
           "Sobald aktive Schüler mit primären Erziehungsberechtigten und E-Mail-Adresse einer Klasse zugeordnet sind, werden sie hier angezeigt.",
         historyEyebrow: "LETZTE VORGÄNGE",
-        historyTitle: "E-Mail-Entwürfe und Versandverlauf",
+        historyTitle: "Die letzten fünf E-Mail-Vorgänge",
         historyDescription:
-          "Die letzten vorbereiteten und versendeten E-Mail-Kampagnen.",
+          "Die Startseite bleibt kompakt. Alle Entwürfe und Versandvorgänge befinden sich im Kampagnenverlauf.",
+        viewAllCampaigns: "Alle Kampagnen anzeigen",
         noHistory: "Noch kein E-Mail-Entwurf vorhanden",
         noHistoryDescription:
           "Der erste Entwurf erscheint hier, nachdem eine Empfängergruppe ausgewählt und eine Nachricht gespeichert wurde.",
         recipient: "Empfänger",
         sent: "Gesendet",
         failed: "Fehlgeschlagen",
+        draftCreatedTitle: "Der E-Mail-Entwurf wurde gespeichert.",
+        draftCreatedDescription:
+          "Nachricht und Empfängerliste wurden gemeinsam gespeichert. Es wurde noch keine E-Mail versendet.",
         providerNoticeTitle: "Der echte E-Mail-Versand ist noch deaktiviert",
         providerNoticeDescription:
           "Empfängerberechnung, Entwürfe und Versandverlauf werden zuerst eingerichtet. Der Versanddienst wird anschließend separat und kontrolliert aktiviert.",
-        databaseErrorTitle: "Einige Kommunikationsdaten konnten nicht geladen werden.",
+        databaseErrorTitle:
+          "Einige Kommunikationsdaten konnten nicht geladen werden.",
         databaseErrorDescription:
           "Bitte prüfe die Fehlermeldung im VS-Code-Terminal.",
         statusLabels: {
@@ -134,6 +154,13 @@ export default async function CommunicationCenterPage() {
           failed: "Fehlgeschlagen",
           cancelled: "Abgebrochen",
         } satisfies Record<CampaignStatus, string>,
+        audienceLabels: {
+          all_guardians: "Alle Eltern",
+          class_guardians: "Klasseneltern",
+          selected_guardians: "Ausgewählte Eltern",
+          all_members: "Alle Mitglieder",
+          selected_members: "Ausgewählte Mitglieder",
+        } satisfies Record<CampaignAudienceType, string>,
       }
     : {
         headerEyebrow: "İLETİŞİM",
@@ -177,15 +204,19 @@ export default async function CommunicationCenterPage() {
         noClassGuardiansDescription:
           "Aktif öğrenci, birincil veli e-postası ve aktif sınıf bağlantısı bulunduğunda sınıflar burada gösterilecektir.",
         historyEyebrow: "SON İŞLEMLER",
-        historyTitle: "E-posta taslakları ve gönderim geçmişi",
+        historyTitle: "Son beş e-posta işlemi",
         historyDescription:
-          "Son hazırlanan ve gönderilen e-posta kampanyaları.",
+          "Ana ekran kompakt tutulur. Tüm taslak ve gönderimler kampanya geçmişinde yer alır.",
+        viewAllCampaigns: "Tüm kampanyaları görüntüle",
         noHistory: "Henüz e-posta taslağı bulunmuyor",
         noHistoryDescription:
           "İlk alıcı grubunu seçip mesajı kaydettiğinde taslak burada görünecektir.",
         recipient: "Alıcı",
         sent: "Gönderilen",
         failed: "Başarısız",
+        draftCreatedTitle: "E-posta taslağı kaydedildi.",
+        draftCreatedDescription:
+          "Mesaj ve alıcı listesi birlikte kaydedildi. Henüz hiçbir e-posta gönderilmedi.",
         providerNoticeTitle: "Gerçek e-posta gönderimi henüz kapalı",
         providerNoticeDescription:
           "Önce alıcı hesaplama, taslak ve gönderim geçmişi altyapısını tamamlıyoruz. E-posta servisi daha sonra kontrollü biçimde etkinleştirilecek.",
@@ -201,6 +232,13 @@ export default async function CommunicationCenterPage() {
           failed: "Başarısız",
           cancelled: "İptal edildi",
         } satisfies Record<CampaignStatus, string>,
+        audienceLabels: {
+          all_guardians: "Tüm Veliler",
+          class_guardians: "Sınıf Velileri",
+          selected_guardians: "Seçili Veliler",
+          all_members: "Tüm Üyeler",
+          selected_members: "Seçili Üyeler",
+        } satisfies Record<CampaignAudienceType, string>,
       };
 
   const [directory, campaignsResponse] = await Promise.all([
@@ -212,7 +250,7 @@ export default async function CommunicationCenterPage() {
         { count: "exact" },
       )
       .order("created_at", { ascending: false })
-      .limit(8),
+      .limit(5),
   ]);
 
   if (campaignsResponse.error) {
@@ -277,6 +315,14 @@ export default async function CommunicationCenterPage() {
             </Link>
           }
         />
+
+        {success === "draft-created" && (
+          <ToastNotification
+            type="success"
+            title={copy.draftCreatedTitle}
+            description={copy.draftCreatedDescription}
+          />
+        )}
 
         {databaseError && (
           <div
@@ -412,55 +458,64 @@ export default async function CommunicationCenterPage() {
             eyebrow={copy.historyEyebrow}
             title={copy.historyTitle}
             description={copy.historyDescription}
+            actions={
+              <Link
+                href="/iletisim/kampanyalar"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+              >
+                {copy.viewAllCampaigns} →
+              </Link>
+            }
           >
             {campaigns.length > 0 ? (
-              <div className="grid gap-3">
+              <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white">
                 {campaigns.map((campaign) => (
                   <article
                     key={campaign.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-4"
+                    className="grid min-w-0 gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center"
                   >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <StatusPill tone={campaignStatusTone(campaign.status)}>
-                            {copy.statusLabels[campaign.status]}
-                          </StatusPill>
-                          <StatusPill tone="neutral">
-                            {campaign.language.toUpperCase()}
-                          </StatusPill>
-                        </div>
-
-                        <h3 className="mt-3 break-words font-black text-slate-950">
-                          {campaign.subject}
-                        </h3>
-
-                        <p className="mt-2 text-xs text-slate-500">
-                          {formatDateTime(campaign.created_at, locale)}
-                        </p>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <StatusPill tone={campaignStatusTone(campaign.status)}>
+                          {copy.statusLabels[campaign.status]}
+                        </StatusPill>
+                        <StatusPill tone="neutral">
+                          {campaign.language.toUpperCase()}
+                        </StatusPill>
+                        <span className="text-xs font-bold text-slate-500">
+                          {copy.audienceLabels[campaign.audience_type]}
+                        </span>
                       </div>
 
-                      <dl className="grid shrink-0 grid-cols-3 gap-2 text-center text-xs">
-                        <div className="rounded-xl bg-slate-100 px-3 py-2">
-                          <dt className="text-slate-500">{copy.recipient}</dt>
-                          <dd className="mt-1 text-base font-black text-slate-900">
-                            {campaign.recipient_count}
-                          </dd>
-                        </div>
-                        <div className="rounded-xl bg-emerald-50 px-3 py-2">
-                          <dt className="text-emerald-700">{copy.sent}</dt>
-                          <dd className="mt-1 text-base font-black text-emerald-900">
-                            {campaign.sent_count}
-                          </dd>
-                        </div>
-                        <div className="rounded-xl bg-red-50 px-3 py-2">
-                          <dt className="text-red-700">{copy.failed}</dt>
-                          <dd className="mt-1 text-base font-black text-red-900">
-                            {campaign.failed_count}
-                          </dd>
-                        </div>
-                      </dl>
+                      <h3 className="mt-2 truncate font-black text-slate-950">
+                        {campaign.subject}
+                      </h3>
+
+                      <p className="mt-1 text-xs text-slate-500">
+                        {formatDateTime(campaign.created_at, locale)}
+                      </p>
                     </div>
+
+                    <dl className="flex flex-wrap gap-2 text-xs">
+                      <div className="rounded-lg bg-slate-100 px-3 py-2 text-center">
+                        <dt className="text-slate-500">{copy.recipient}</dt>
+                        <dd className="mt-0.5 font-black text-slate-900">
+                          {campaign.recipient_count}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg bg-emerald-50 px-3 py-2 text-center">
+                        <dt className="text-emerald-700">{copy.sent}</dt>
+                        <dd className="mt-0.5 font-black text-emerald-900">
+                          {campaign.sent_count}
+                        </dd>
+                      </div>
+                      <div className="rounded-lg bg-red-50 px-3 py-2 text-center">
+                        <dt className="text-red-700">{copy.failed}</dt>
+                        <dd className="mt-0.5 font-black text-red-900">
+                          {campaign.failed_count}
+                        </dd>
+                      </div>
+                    </dl>
                   </article>
                 ))}
               </div>
