@@ -40,6 +40,10 @@ export const APP_PERMISSIONS = [
   "association.donors.view",
   "association.donors.manage",
 
+  "communication.email.view",
+  "communication.email.send",
+  "communication.email.viewHistory",
+
   "venue.view",
   "venue.areas.manage",
   "venue.bookings.create",

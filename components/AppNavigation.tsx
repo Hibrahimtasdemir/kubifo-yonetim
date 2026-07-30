@@ -7,7 +7,7 @@ import {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SignOutButton from "@/components/SignOutButton";
@@ -119,6 +119,7 @@ export default function AppNavigation({
   user,
 }: AppNavigationProps) {
   const t = useTranslations("Navigation");
+  const locale = useLocale();
   const pathname = usePathname();
 
   const navigationRef =
@@ -410,6 +411,34 @@ export default function AppNavigation({
           ? t("groups.association.financeDescription")
           : t("groups.association.description"),
       items: associationItems,
+    });
+  }
+
+  const communicationItems: NavigationItem[] = [];
+
+  if (can("communication.email.view")) {
+    communicationItems.push({
+      href: "/iletisim",
+      label:
+        locale === "de"
+          ? "Kommunikationszentrum"
+          : "İletişim Merkezi",
+      description:
+        locale === "de"
+          ? "E-Mails an Eltern und Vereinsmitglieder vorbereiten und nachverfolgen"
+          : "Veli ve üyelere e-posta hazırlama ve gönderim takibi",
+    });
+  }
+
+  if (communicationItems.length > 0) {
+    navigationGroups.push({
+      id: "communication",
+      title: locale === "de" ? "KOMMUNIKATION" : "İLETİŞİM",
+      description:
+        locale === "de"
+          ? "E-Mail-Kommunikation mit Eltern und Vereinsmitgliedern"
+          : "Veli ve üyelerle e-posta iletişimi",
+      items: communicationItems,
     });
   }
 
