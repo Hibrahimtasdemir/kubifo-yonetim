@@ -1816,6 +1816,11 @@
         "completed": "Ders planı yüklendi"
       }
     },
+    "studentAssessments": {
+      "title": "Öğrenci Değerlendirmeleri",
+      "description": "Bu haftanın dört ders alanında öğrencilerin kazanım durumlarını topluca değerlendir.",
+      "open": "Değerlendirmeleri Aç"
+    },
     "form": {
       "completionLabel": "Bu haftanın müfredatı tamamlandı",
       "completedHelp": "İşareti kaldırırsan hafta yeniden planlanan duruma döner.",
@@ -1879,6 +1884,105 @@
         "save": "Ders Tarihini Kaydet",
         "saving": "Kaydediliyor..."
       }
+    }
+  },
+  "StudentLearningProgress": {
+    "header": {
+      "eyebrow": "ÖĞRENCİ GELİŞİM TAKİBİ",
+      "title": "{className} · {weekNumber}. Hafta",
+      "description": "{theme} konusu için sınıftaki aktif öğrencilerin dört ders alanındaki kazanım durumlarını topluca değerlendir."
+    },
+    "actions": {
+      "backToCurriculum": "Yıllık Plana Dön"
+    },
+    "toast": {
+      "saved": {
+        "title": "Öğrenci değerlendirmeleri kaydedildi.",
+        "description": "Değiştirilen kazanım durumları ve öğretmen notları öğrenci gelişim geçmişine işlendi."
+      },
+      "noChanges": {
+        "title": "Kaydedilecek değişiklik bulunamadı.",
+        "description": "Mevcut değerlendirme kayıtları değiştirilmeden korundu."
+      }
+    },
+    "errors": {
+      "title": "Değerlendirmeler kaydedilemedi.",
+      "generic": "Beklenmeyen bir hata oluştu. Lütfen tekrar dene.",
+      "invalidPayload": "Gönderilen değerlendirme verileri geçerli değil. Sayfayı yenileyip tekrar dene.",
+      "classNotFound": "Sınıf bulunamadı veya aktif değil.",
+      "assignmentNotFound": "Bu sınıfa ait aktif müfredat ataması bulunamadı.",
+      "weekNotFound": "Seçilen müfredat haftası bulunamadı.",
+      "programNotFound": "Sınıfa atanmış müfredat programı bulunamadı.",
+      "academicYearNotFound": "Müfredatın bağlı olduğu eğitim yılı bulunamadı.",
+      "studentsLoadFailed": "Sınıftaki aktif öğrenciler güvenli biçimde alınamadı.",
+      "assessmentsLoadFailed": "Mevcut öğrenci değerlendirmeleri alınamadı.",
+      "invalidStudent": "Gönderilen değerlendirmelerden biri bu sınıfın aktif öğrencisine ait değil.",
+      "saveFailed": "Öğrenci değerlendirmeleri veritabanına kaydedilemedi.",
+      "clearFailed": "Temizlenen değerlendirme kayıtları kaldırılamadı."
+    },
+    "databaseError": {
+      "title": "Değerlendirme verilerinin bir kısmı alınamadı.",
+      "description": "Terminaldeki Supabase hata mesajını kontrol etmeden kayıt yapma."
+    },
+    "summary": {
+      "activeStudents": {
+        "title": "AKTİF ÖĞRENCİ",
+        "description": "Bu sınıfta aktif eğitim kaydı bulunan öğrenciler"
+      },
+      "assessedAreas": {
+        "title": "DEĞERLENDİRİLEN ALAN",
+        "description": "Dört ders alanındaki toplam değerlendirme kaydı"
+      },
+      "achievedAreas": {
+        "title": "KAZANILAN ALAN",
+        "description": "Kazanıldı olarak işaretlenen ders alanları"
+      },
+      "completion": {
+        "title": "DEĞERLENDİRME ORANI",
+        "description": "Olası öğrenci ve ders alanı değerlendirmelerine göre"
+      }
+    },
+    "week": {
+      "eyebrow": "HAFTA İÇERİĞİ",
+      "title": "{weekNumber}. Hafta — {theme}",
+      "description": "{curriculum} · {academicYear}"
+    },
+    "subjects": {
+      "itikat": "İTİKAT",
+      "siyer": "SİYER",
+      "ahlak": "AHLAK",
+      "ibadet": "İBADET"
+    },
+    "status": {
+      "notAssessed": "Henüz değerlendirilmedi",
+      "developing": "Geliştiriliyor",
+      "achieved": "Kazanıldı",
+      "reviewNeeded": "Tekrar gerekli"
+    },
+    "assessment": {
+      "eyebrow": "TOPLU DEĞERLENDİRME",
+      "title": "Öğrencilerin kazanım durumları",
+      "description": "Bir ders alanı seçerek sınıftaki öğrencileri kompakt listede değerlendir. Diğer ders alanlarına geçildiğinde yaptığın seçimler kaybolmaz.",
+      "searchLabel": "Öğrenci ara",
+      "searchPlaceholder": "Ad veya soyada göre ara",
+      "shown": "{count} öğrenci gösteriliyor",
+      "subjectProgress": "{assessed}/{total} öğrenci değerlendirildi",
+      "bulkTitle": "Görünen öğrencilere toplu durum uygula",
+      "bulkPlaceholder": "Durum seç",
+      "bulkApply": "Görünenlere Uygula",
+      "bulkClear": "Görünenleri Temizle",
+      "noteAdd": "Not ekle",
+      "noteEdit": "Notu düzenle",
+      "noteLabel": "KISA ÖĞRETMEN NOTU",
+      "notePlaceholder": "Örn. Kavramı genel olarak anladı; örneklerle tekrar yapılmalı.",
+      "noteHelp": "En fazla 1000 karakter. Not yalnızca seçili ders alanına kaydedilir.",
+      "selectStatusForNote": "Öğretmen notu eklemek için önce bir değerlendirme durumu seç.",
+      "emptyTitle": "Aktif öğrenci bulunamadı",
+      "emptyDescription": "Bu sınıfta değerlendirilebilecek aktif öğrenci kaydı bulunmuyor.",
+      "noSearchResult": "Aramaya uygun öğrenci bulunamadı.",
+      "save": "Tüm Değerlendirmeleri Kaydet",
+      "saving": "Değerlendirmeler kaydediliyor...",
+      "unsavedNotice": "Bu ekrandaki değişiklikler kaydet butonuna basılana kadar veritabanına yazılmaz."
     }
   },
   "TermManagement": {

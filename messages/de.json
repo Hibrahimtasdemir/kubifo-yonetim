@@ -1816,6 +1816,11 @@
         "completed": "Unterrichtsplan hochgeladen"
       }
     },
+    "studentAssessments": {
+      "title": "Schülerbewertungen",
+      "description": "Bewerte den Lernstand der Schüler in den vier Unterrichtsbereichen dieser Woche gesammelt.",
+      "open": "Bewertungen öffnen"
+    },
     "form": {
       "completionLabel": "Der Lehrplan dieser Woche ist abgeschlossen",
       "completedHelp": "Wenn du die Markierung entfernst, wird die Woche wieder als geplant geführt.",
@@ -1879,6 +1884,105 @@
         "save": "Unterrichtstermin speichern",
         "saving": "Wird gespeichert..."
       }
+    }
+  },
+  "StudentLearningProgress": {
+    "header": {
+      "eyebrow": "LERNFORTSCHRITT DER SCHÜLER",
+      "title": "{className} · Woche {weekNumber}",
+      "description": "Bewerte den Lernstand der aktiven Schüler in den vier Unterrichtsbereichen zum Thema {theme} gesammelt."
+    },
+    "actions": {
+      "backToCurriculum": "Zurück zum Jahresplan"
+    },
+    "toast": {
+      "saved": {
+        "title": "Die Schülerbewertungen wurden gespeichert.",
+        "description": "Geänderte Lernstände und Lehrkraftnotizen wurden in den Lernverlauf übernommen."
+      },
+      "noChanges": {
+        "title": "Es sind keine Änderungen zu speichern.",
+        "description": "Die vorhandenen Bewertungen wurden unverändert beibehalten."
+      }
+    },
+    "errors": {
+      "title": "Die Bewertungen konnten nicht gespeichert werden.",
+      "generic": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
+      "invalidPayload": "Die übermittelten Bewertungsdaten sind ungültig. Lade die Seite neu und versuche es erneut.",
+      "classNotFound": "Die Klasse wurde nicht gefunden oder ist nicht aktiv.",
+      "assignmentNotFound": "Für diese Klasse wurde keine aktive Lehrplanzuweisung gefunden.",
+      "weekNotFound": "Die ausgewählte Lehrplanwoche wurde nicht gefunden.",
+      "programNotFound": "Das der Klasse zugewiesene Lehrplanprogramm wurde nicht gefunden.",
+      "academicYearNotFound": "Das mit dem Lehrplan verknüpfte Schuljahr wurde nicht gefunden.",
+      "studentsLoadFailed": "Die aktiven Schüler der Klasse konnten nicht sicher geladen werden.",
+      "assessmentsLoadFailed": "Die vorhandenen Schülerbewertungen konnten nicht geladen werden.",
+      "invalidStudent": "Mindestens eine Bewertung gehört nicht zu einem aktiven Schüler dieser Klasse.",
+      "saveFailed": "Die Schülerbewertungen konnten nicht in der Datenbank gespeichert werden.",
+      "clearFailed": "Die zurückgesetzten Bewertungsdatensätze konnten nicht entfernt werden."
+    },
+    "databaseError": {
+      "title": "Ein Teil der Bewertungsdaten konnte nicht geladen werden.",
+      "description": "Prüfe die Supabase-Fehlermeldung im Terminal, bevor du speicherst."
+    },
+    "summary": {
+      "activeStudents": {
+        "title": "AKTIVE SCHÜLER",
+        "description": "Schüler mit einer aktiven Bildungsanmeldung in dieser Klasse"
+      },
+      "assessedAreas": {
+        "title": "BEWERTETE BEREICHE",
+        "description": "Gesamtzahl der Bewertungen in den vier Unterrichtsbereichen"
+      },
+      "achievedAreas": {
+        "title": "ERREICHTE BEREICHE",
+        "description": "Unterrichtsbereiche mit dem Status „Erreicht“"
+      },
+      "completion": {
+        "title": "BEWERTUNGSQUOTE",
+        "description": "Gemessen an allen möglichen Schüler- und Unterrichtsbereichsbewertungen"
+      }
+    },
+    "week": {
+      "eyebrow": "WOCHENINHALT",
+      "title": "Woche {weekNumber} — {theme}",
+      "description": "{curriculum} · {academicYear}"
+    },
+    "subjects": {
+      "itikat": "GLAUBENSLEHRE",
+      "siyer": "SIYER",
+      "ahlak": "ETHIK",
+      "ibadet": "GOTTESDIENST"
+    },
+    "status": {
+      "notAssessed": "Noch nicht bewertet",
+      "developing": "In Entwicklung",
+      "achieved": "Erreicht",
+      "reviewNeeded": "Wiederholung erforderlich"
+    },
+    "assessment": {
+      "eyebrow": "SAMMELBEWERTUNG",
+      "title": "Lernstand der Schüler",
+      "description": "Wähle einen Unterrichtsbereich und bewerte die Schüler in einer kompakten Liste. Beim Wechsel des Bereichs bleiben deine Eingaben erhalten.",
+      "searchLabel": "Schüler suchen",
+      "searchPlaceholder": "Nach Vor- oder Nachname suchen",
+      "shown": "{count} Schüler werden angezeigt",
+      "subjectProgress": "{assessed}/{total} Schüler bewertet",
+      "bulkTitle": "Status auf sichtbare Schüler anwenden",
+      "bulkPlaceholder": "Status auswählen",
+      "bulkApply": "Auf sichtbare anwenden",
+      "bulkClear": "Sichtbare zurücksetzen",
+      "noteAdd": "Notiz hinzufügen",
+      "noteEdit": "Notiz bearbeiten",
+      "noteLabel": "KURZE NOTIZ DER LEHRKRAFT",
+      "notePlaceholder": "z. B. Das Grundprinzip wurde verstanden; Beispiele sollten wiederholt werden.",
+      "noteHelp": "Maximal 1000 Zeichen. Die Notiz wird nur für den ausgewählten Unterrichtsbereich gespeichert.",
+      "selectStatusForNote": "Wähle zuerst einen Bewertungsstatus aus, um eine Lehrkraftnotiz hinzuzufügen.",
+      "emptyTitle": "Keine aktiven Schüler vorhanden",
+      "emptyDescription": "In dieser Klasse gibt es derzeit keine aktiven Schüler, die bewertet werden können.",
+      "noSearchResult": "Keine passenden Schüler gefunden.",
+      "save": "Alle Bewertungen speichern",
+      "saving": "Bewertungen werden gespeichert...",
+      "unsavedNotice": "Änderungen auf dieser Seite werden erst nach dem Speichern in die Datenbank übernommen."
     }
   },
   "TermManagement": {
