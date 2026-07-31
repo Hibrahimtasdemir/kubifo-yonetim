@@ -730,6 +730,30 @@
         "parent": "Elternteil",
         "guardian": "Gesetzlicher Vormund",
         "other": "Sonstiges"
+      },
+      "learningProgress": {
+        "eyebrow": "LERNENTWICKLUNG",
+        "title": "Übersicht der Lernstände",
+        "description": "Aktuelle Zusammenfassung der individuellen Bewertungen aus den Lehrplanwochen.",
+        "achieved": {
+          "title": "ERREICHT",
+          "description": "Unterrichtsbereiche mit dem Status „Erreicht“"
+        },
+        "developing": {
+          "title": "IN ENTWICKLUNG",
+          "description": "Unterrichtsbereiche, an denen weitergearbeitet wird"
+        },
+        "reviewNeeded": {
+          "title": "WIEDERHOLUNG NÖTIG",
+          "description": "Unterrichtsbereiche, die erneut behandelt werden sollten"
+        },
+        "total": {
+          "title": "BEWERTETE BEREICHE",
+          "description": "Gesamtzahl der gespeicherten Bewertungen dieses Schülers"
+        },
+        "openHistory": "Lernverlauf öffnen",
+        "emptyTitle": "Noch keine Lernstandsbewertung vorhanden",
+        "emptyDescription": "Sobald für den Schüler eine Bewertung zu einer Lehrplanwoche gespeichert wird, erscheint die Zusammenfassung hier."
       }
     },
     "new": {
@@ -1982,7 +2006,8 @@
       "noSearchResult": "Keine passenden Schüler gefunden.",
       "save": "Alle Bewertungen speichern",
       "saving": "Bewertungen werden gespeichert...",
-      "unsavedNotice": "Änderungen auf dieser Seite werden erst nach dem Speichern in die Datenbank übernommen."
+      "unsavedNotice": "Änderungen auf dieser Seite werden erst nach dem Speichern in die Datenbank übernommen.",
+      "openHistory": "Lernverlauf öffnen"
     }
   },
   "TermManagement": {
@@ -2212,5 +2237,99 @@
         "createClass": "+ Neue Klasse anlegen"
       }
     }
+  },
+  "StudentLearningProgressHistory": {
+    "header": {
+      "eyebrow": "LERNVERLAUF DES SCHÜLERS",
+      "title": "{name} · Lernentwicklung",
+      "description": "Individuelle Bewertungen in Glaubenslehre, Siyer, Ethik und Gottesdienst im Zusammenhang mit Klasse, Schuljahr und Lehrplanwoche anzeigen."
+    },
+    "actions": {
+      "backToProfile": "Zurück zum Schülerprofil",
+      "backToDashboard": "Zurück zum Dashboard"
+    },
+    "errors": {
+      "title": "Der Lernverlauf konnte nicht angezeigt werden.",
+      "assessmentsLoadFailed": "Die Bewertungen des Schülers konnten nicht aus der Datenbank geladen werden. Prüfe die Supabase-Fehlermeldung im Terminal."
+    },
+    "summary": {
+      "total": {
+        "title": "BEWERTETE BEREICHE",
+        "description": "Gesamtzahl aller gespeicherten Bewertungen"
+      },
+      "achieved": {
+        "title": "ERREICHT",
+        "description": "Unterrichtsbereiche mit dem Status „Erreicht“"
+      },
+      "developing": {
+        "title": "IN ENTWICKLUNG",
+        "description": "Unterrichtsbereiche, an denen weitergearbeitet wird"
+      },
+      "reviewNeeded": {
+        "title": "WIEDERHOLUNG NÖTIG",
+        "description": "Unterrichtsbereiche, die erneut behandelt werden sollten"
+      }
+    },
+    "subjects": {
+      "eyebrow": "UNTERRICHTSBEREICHE",
+      "title": "Lernstand nach Bereich",
+      "description": "Gesamtzahl und Statusverteilung für jeden Unterrichtsbereich auf einen Blick."
+    },
+    "subjectNames": {
+      "itikat": "GLAUBENSLEHRE",
+      "siyer": "SIYER",
+      "ahlak": "ETHIK",
+      "ibadet": "GOTTESDIENST"
+    },
+    "status": {
+      "developing": "In Entwicklung",
+      "achieved": "Erreicht",
+      "reviewNeeded": "Wiederholung erforderlich"
+    },
+    "filters": {
+      "eyebrow": "FILTER",
+      "title": "Lernverlauf eingrenzen",
+      "description": "Bewertungen nach Unterrichtsbereich, Status, Schuljahr oder Klasse filtern.",
+      "subject": "Unterrichtsbereich",
+      "allSubjects": "Alle Unterrichtsbereiche",
+      "status": "Bewertungsstatus",
+      "allStatuses": "Alle Status",
+      "academicYear": "Schuljahr",
+      "allYears": "Alle Schuljahre",
+      "class": "Klasse",
+      "allClasses": "Alle Klassen",
+      "apply": "Filter anwenden",
+      "clear": "Filter zurücksetzen"
+    },
+    "history": {
+      "eyebrow": "BEWERTUNGSVERLAUF",
+      "title": "Lernstand nach Lehrplanwoche",
+      "description": "Es werden {shown} von insgesamt {total} Bewertungen angezeigt. Die zuletzt bewertete Woche ist anfangs geöffnet.",
+      "week": "WOCHE {number}",
+      "assessmentCount": "{count} Bewertungen",
+      "open": "Wochendetails öffnen",
+      "close": "Wochendetails schließen",
+      "topic": "THEMA / LERNZIEL",
+      "teacherNote": "NOTIZ DER LEHRKRAFT",
+      "noTeacherNote": "Für diese Bewertung wurde keine Lehrkraftnotiz hinterlegt.",
+      "assessedBy": "Bewertet von",
+      "assessedAt": "Bewertungsdatum"
+    },
+    "empty": {
+      "noAssessments": {
+        "title": "Noch keine Lernstandsbewertung vorhanden",
+        "description": "Sobald eine Bewertung zu einer Lehrplanwoche gespeichert wird, erscheint der Lernverlauf hier."
+      },
+      "noFilterResult": {
+        "title": "Keine Bewertung entspricht den Filtern",
+        "description": "Setze die Filter zurück, um den vollständigen Lernverlauf wieder anzuzeigen."
+      }
+    },
+    "fallbacks": {
+      "formerUser": "Ehemaliger Benutzer / Lehrkraft",
+      "system": "System / älterer Eintrag"
+    },
+    "inactiveNotice": "Dieser Schüler ist derzeit inaktiv. Frühere Lernstandsbewertungen bleiben erhalten und können weiterhin von der Verwaltung eingesehen werden.",
+    "privacyNotice": "Lehrkraftnotizen sind nur für berechtigte Administratoren und Lehrkräfte sichtbar, die der aktiven Klasse des Schülers zugewiesen sind."
   }
 }

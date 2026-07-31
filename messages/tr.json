@@ -730,6 +730,30 @@
         "parent": "Veli",
         "guardian": "Yasal Vasi",
         "other": "Diğer"
+      },
+      "learningProgress": {
+        "eyebrow": "EĞİTİM GELİŞİMİ",
+        "title": "Öğrenci Kazanım Özeti",
+        "description": "Müfredat haftalarında kaydedilen bireysel değerlendirmelerin güncel özeti.",
+        "achieved": {
+          "title": "KAZANILDI",
+          "description": "Kazanıldı olarak işaretlenen ders alanları"
+        },
+        "developing": {
+          "title": "GELİŞTİRİLİYOR",
+          "description": "Üzerinde çalışılmaya devam edilen ders alanları"
+        },
+        "reviewNeeded": {
+          "title": "TEKRAR GEREKLİ",
+          "description": "Yeniden ele alınması önerilen ders alanları"
+        },
+        "total": {
+          "title": "DEĞERLENDİRİLEN ALAN",
+          "description": "Öğrenci için kaydedilmiş toplam değerlendirme"
+        },
+        "openHistory": "Gelişim Geçmişini Aç",
+        "emptyTitle": "Henüz gelişim değerlendirmesi bulunmuyor",
+        "emptyDescription": "Öğrenci için müfredat haftası bazlı ilk değerlendirme kaydedildiğinde özet burada görünecek."
       }
     },
     "new": {
@@ -1982,7 +2006,8 @@
       "noSearchResult": "Aramaya uygun öğrenci bulunamadı.",
       "save": "Tüm Değerlendirmeleri Kaydet",
       "saving": "Değerlendirmeler kaydediliyor...",
-      "unsavedNotice": "Bu ekrandaki değişiklikler kaydet butonuna basılana kadar veritabanına yazılmaz."
+      "unsavedNotice": "Bu ekrandaki değişiklikler kaydet butonuna basılana kadar veritabanına yazılmaz.",
+      "openHistory": "Gelişim geçmişini aç"
     }
   },
   "TermManagement": {
@@ -2212,5 +2237,99 @@
         "createClass": "+ Yeni Sınıf Oluştur"
       }
     }
+  },
+  "StudentLearningProgressHistory": {
+    "header": {
+      "eyebrow": "ÖĞRENCİ GELİŞİM GEÇMİŞİ",
+      "title": "{name} · Eğitim Gelişimi",
+      "description": "İtikat, Siyer, Ahlak ve İbadet alanlarındaki bireysel değerlendirmeleri; sınıf, eğitim yılı ve müfredat haftası bağlamında incele."
+    },
+    "actions": {
+      "backToProfile": "Öğrenci Profiline Dön",
+      "backToDashboard": "Dashboard'a Dön"
+    },
+    "errors": {
+      "title": "Gelişim geçmişi görüntülenemedi.",
+      "assessmentsLoadFailed": "Öğrencinin değerlendirme kayıtları veritabanından alınamadı. Terminaldeki Supabase hata mesajını kontrol et."
+    },
+    "summary": {
+      "total": {
+        "title": "DEĞERLENDİRİLEN ALAN",
+        "description": "Tüm dönemlerde kaydedilmiş toplam değerlendirme"
+      },
+      "achieved": {
+        "title": "KAZANILDI",
+        "description": "Kazanıldı olarak işaretlenen ders alanları"
+      },
+      "developing": {
+        "title": "GELİŞTİRİLİYOR",
+        "description": "Üzerinde çalışılmaya devam edilen ders alanları"
+      },
+      "reviewNeeded": {
+        "title": "TEKRAR GEREKLİ",
+        "description": "Yeniden ele alınması önerilen ders alanları"
+      }
+    },
+    "subjects": {
+      "eyebrow": "DERS ALANLARI",
+      "title": "Alana Göre Gelişim Özeti",
+      "description": "Her ders alanındaki toplam değerlendirme ile durum dağılımını birlikte gör."
+    },
+    "subjectNames": {
+      "itikat": "İTİKAT",
+      "siyer": "SİYER",
+      "ahlak": "AHLAK",
+      "ibadet": "İBADET"
+    },
+    "status": {
+      "developing": "Geliştiriliyor",
+      "achieved": "Kazanıldı",
+      "reviewNeeded": "Tekrar gerekli"
+    },
+    "filters": {
+      "eyebrow": "FİLTRELER",
+      "title": "Gelişim Kayıtlarını Daralt",
+      "description": "Ders alanı, durum, eğitim yılı veya sınıfa göre geçmiş değerlendirmeleri filtrele.",
+      "subject": "Ders alanı",
+      "allSubjects": "Tüm ders alanları",
+      "status": "Değerlendirme durumu",
+      "allStatuses": "Tüm durumlar",
+      "academicYear": "Eğitim yılı",
+      "allYears": "Tüm eğitim yılları",
+      "class": "Sınıf",
+      "allClasses": "Tüm sınıflar",
+      "apply": "Filtreleri Uygula",
+      "clear": "Filtreleri Temizle"
+    },
+    "history": {
+      "eyebrow": "DEĞERLENDİRME GEÇMİŞİ",
+      "title": "Hafta Bazlı Gelişim Kayıtları",
+      "description": "Toplam {total} değerlendirmeden {shown} kayıt gösteriliyor. En güncel değerlendirme haftası başlangıçta açık tutulur.",
+      "week": "{number}. HAFTA",
+      "assessmentCount": "{count} değerlendirme",
+      "open": "Hafta detayını aç",
+      "close": "Hafta detayını kapat",
+      "topic": "KONU / KAZANIM",
+      "teacherNote": "ÖĞRETMEN NOTU",
+      "noTeacherNote": "Bu değerlendirme için öğretmen notu eklenmemiş.",
+      "assessedBy": "Değerlendiren",
+      "assessedAt": "Değerlendirme tarihi"
+    },
+    "empty": {
+      "noAssessments": {
+        "title": "Henüz gelişim değerlendirmesi bulunmuyor",
+        "description": "Öğrenci için müfredat haftası bazlı ilk değerlendirme kaydedildiğinde gelişim geçmişi burada gösterilecek."
+      },
+      "noFilterResult": {
+        "title": "Filtrelere uygun değerlendirme bulunamadı",
+        "description": "Filtreleri temizleyerek öğrencinin tüm gelişim geçmişini yeniden görüntüleyebilirsin."
+      }
+    },
+    "fallbacks": {
+      "formerUser": "Eski kullanıcı / öğretmen",
+      "system": "Sistem / eski kayıt"
+    },
+    "inactiveNotice": "Bu öğrenci şu anda pasif durumda. Geçmiş gelişim değerlendirmeleri korunur ve yönetici tarafından görüntülenmeye devam eder.",
+    "privacyNotice": "Öğretmen değerlendirme notları yalnızca yetkili yönetici ve öğrencinin aktif sınıfına atanmış öğretmenler tarafından görüntülenebilir."
   }
 }

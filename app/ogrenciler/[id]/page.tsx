@@ -82,6 +82,10 @@ type Payment = {
   cancellation_reason: string | null;
 };
 
+type LearningProgressSummaryRow = {
+  status: "developing" | "achieved" | "review_needed";
+};
+
 type StudentDetailPageProps = {
   params: Promise<{
     id: string;
@@ -480,11 +484,34 @@ export default async function StudentDetailPage({
     console.error("[Öğrenci SEPA mandatı alınamadı]", sepaResponse.error);
   }
 
-  const relatedDataError =
-    enrollmentResponse.error ||
+  let learningProgressRows: LearningProgressSummaryRow[] = [];
+  let learningProgressError: unknown = null;
+
+  if (isAdmin) {
+    const learningProgressResponse = await supabaseAdmin
+      .from("student_curriculum_assessments")
+      .select("status")
+      .eq("student_id", id);
+
+    if (learningProgressResponse.error) {
+      console.error(
+        "[Öğrenci gelişim özeti alınamadı]",
+        learningProgressResponse.error,
+      );
+      learningProgressError = learningProgressResponse.error;
+    } else {
+      learningProgressRows =
+        (learningProgressResponse.data ?? []) as LearningProgressSummaryRow[];
+    }
+  }
+
+  const relatedDataError = Boolean(
+  enrollmentResponse.error ||
     guardianResponse.error ||
     paymentsResponse.error ||
-    sepaResponse.error;
+    sepaResponse.error ||
+    learningProgressError,
+);
 
   const student = studentResponse.data as Student;
 
@@ -497,6 +524,16 @@ export default async function StudentDetailPage({
   const payments = (paymentsResponse.data ?? []) as Payment[];
 
   const sepaMandate = sepaResponse.data as SepaMandate | null;
+
+  const achievedLearningProgressCount = learningProgressRows.filter(
+    (assessment) => assessment.status === "achieved",
+  ).length;
+  const developingLearningProgressCount = learningProgressRows.filter(
+    (assessment) => assessment.status === "developing",
+  ).length;
+  const reviewNeededLearningProgressCount = learningProgressRows.filter(
+    (assessment) => assessment.status === "review_needed",
+  ).length;
 
   const maskedIban = sepaMandate
     ? formatMaskedIban(
@@ -794,6 +831,65 @@ export default async function StudentDetailPage({
               </div>
             </div>
           </section>
+        )}
+
+        {isAdmin && (
+          <SectionCard
+            className="mb-8"
+            eyebrow={t("learningProgress.eyebrow")}
+            title={t("learningProgress.title")}
+            description={t("learningProgress.description")}
+            actions={
+              <Link
+                href={`/ogrenciler/${student.id}/gelisim`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 transition hover:bg-violet-100"
+              >
+                {t("learningProgress.openHistory")}
+              </Link>
+            }
+          >
+            {learningProgressRows.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard
+                  title={t("learningProgress.achieved.title")}
+                  value={String(achievedLearningProgressCount)}
+                  description={t("learningProgress.achieved.description")}
+                  tone="emerald"
+                />
+                <StatCard
+                  title={t("learningProgress.developing.title")}
+                  value={String(developingLearningProgressCount)}
+                  description={t("learningProgress.developing.description")}
+                  tone="blue"
+                />
+                <StatCard
+                  title={t("learningProgress.reviewNeeded.title")}
+                  value={String(reviewNeededLearningProgressCount)}
+                  description={t("learningProgress.reviewNeeded.description")}
+                  tone="amber"
+                />
+                <StatCard
+                  title={t("learningProgress.total.title")}
+                  value={String(learningProgressRows.length)}
+                  description={t("learningProgress.total.description")}
+                  tone="violet"
+                />
+              </div>
+            ) : (
+              <EmptyState
+                title={t("learningProgress.emptyTitle")}
+                description={t("learningProgress.emptyDescription")}
+                action={
+                  <Link
+                    href={`/ogrenciler/${student.id}/gelisim`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 font-black text-violet-700 transition hover:bg-violet-100"
+                  >
+                    {t("learningProgress.openHistory")}
+                  </Link>
+                }
+              />
+            )}
+          </SectionCard>
         )}
 
         <SectionCard

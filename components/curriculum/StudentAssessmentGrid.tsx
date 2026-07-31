@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveStudentCurriculumAssessments } from "@/app/siniflar/[id]/mufredat/[weekId]/degerlendirmeler/actions";
@@ -55,6 +56,7 @@ type StudentAssessmentGridProps = {
     noteHelp: string;
     selectStatusForNote: string;
     noSearchResult: string;
+    openHistory: string;
     save: string;
     saving: string;
     unsavedNotice: string;
@@ -337,9 +339,20 @@ export default function StudentAssessmentGrid({
                     <p className="text-xs font-black tracking-[0.1em] text-slate-400">
                       {String(index + 1).padStart(2, "0")}
                     </p>
-                    <p className="mt-1 break-words text-base font-black text-slate-950">
-                      {student.fullName}
-                    </p>
+                    <div className="mt-1 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                      <p className="break-words text-base font-black text-slate-950">
+                        {student.fullName}
+                      </p>
+
+                      <Link
+                        href={`/ogrenciler/${student.id}/gelisim`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex w-fit shrink-0 items-center text-xs font-black text-violet-700 hover:underline"
+                      >
+                        {labels.openHistory}
+                      </Link>
+                    </div>
                   </div>
 
                   <label className="block">
