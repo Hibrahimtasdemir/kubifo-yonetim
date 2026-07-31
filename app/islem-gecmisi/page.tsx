@@ -35,11 +35,15 @@ function formatDateTime(value: string) {
 
 function actionLabel(action: string) {
   const labels: Record<string, string> = {
+    facility_area_created: "Mekân alanı oluşturuldu",
     facility_booking_created: "Rezervasyon oluşturuldu",
     facility_booking_updated: "Rezervasyon güncellendi",
     facility_booking_cancelled: "Rezervasyon iptal edildi",
+    student_created: "Öğrenci kaydedildi",
     student_deactivated: "Öğrenci pasife alındı",
     student_restored: "Öğrenci yeniden aktifleştirildi",
+    teacher_created: "Yeni öğretmen kaydedildi",
+    teacher_updated: "Öğretmen güncellendi",
     teacher_deactivated: "Öğretmen pasife alındı",
     teacher_restored: "Öğretmen yeniden aktifleştirildi",
     payment_cancelled: "Ödeme iptal edildi",
@@ -62,6 +66,7 @@ function actionLabel(action: string) {
     association_member_created: "Yeni üye kaydedildi",
     association_member_deleted: "Üye kaydı silindi",
     donor_created: "Yeni bağışçı kaydedildi",
+    donor_deleted: "Bağışçı kaydı silindi",
     class_created: "Yeni sınıf oluşturuldu",
     class_updated: "Sınıf güncellendi",
     class_archived: "Sınıf arşive alındı",
@@ -70,6 +75,8 @@ function actionLabel(action: string) {
     curriculum_lesson_preparation_saved: "Ders hazırlığı kaydedildi",
     curriculum_lesson_resource_added: "Ders kaynağı eklendi",
     curriculum_lesson_resource_deleted: "Ders kaynağı silindi",
+    student_curriculum_assessments_saved:
+      "Öğrenci gelişim değerlendirmeleri kaydedildi",
   };
 
   return labels[action] ?? action;
@@ -77,11 +84,15 @@ function actionLabel(action: string) {
 
 function actionClassName(action: string) {
   const classes: Record<string, string> = {
+    facility_area_created: "bg-blue-100 text-blue-800",
     facility_booking_created: "bg-emerald-100 text-emerald-800",
     facility_booking_updated: "bg-violet-100 text-violet-800",
     facility_booking_cancelled: "bg-red-100 text-red-800",
+    student_created: "bg-emerald-100 text-emerald-800",
     student_deactivated: "bg-amber-100 text-amber-800",
     student_restored: "bg-emerald-100 text-emerald-800",
+    teacher_created: "bg-emerald-100 text-emerald-800",
+    teacher_updated: "bg-blue-100 text-blue-800",
     teacher_deactivated: "bg-amber-100 text-amber-800",
     teacher_restored: "bg-emerald-100 text-emerald-800",
     payment_cancelled: "bg-red-100 text-red-800",
@@ -103,6 +114,7 @@ function actionClassName(action: string) {
     association_member_created: "bg-[#edf4f7] text-[#264253]",
     association_member_deleted: "bg-red-100 text-red-800",
     donor_created: "bg-violet-100 text-violet-800",
+    donor_deleted: "bg-red-100 text-red-800",
     class_created: "bg-violet-100 text-violet-800",
     class_updated: "bg-blue-100 text-blue-800",
     class_archived: "bg-amber-100 text-amber-800",
@@ -111,6 +123,8 @@ function actionClassName(action: string) {
     curriculum_lesson_preparation_saved: "bg-violet-100 text-violet-800",
     curriculum_lesson_resource_added: "bg-emerald-100 text-emerald-800",
     curriculum_lesson_resource_deleted: "bg-red-100 text-red-800",
+    student_curriculum_assessments_saved:
+      "bg-emerald-100 text-emerald-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -118,6 +132,7 @@ function actionClassName(action: string) {
 
 function entityLabel(entityType: string) {
   const labels: Record<string, string> = {
+    facility_area: "Mekân alanı",
     facility_booking: "Mekân rezervasyonu",
     student: "Öğrenci",
     teacher: "Öğretmen",
@@ -135,6 +150,8 @@ function entityLabel(entityType: string) {
     class: "Sınıf",
     curriculum_lesson_preparation: "Ders hazırlığı",
     curriculum_lesson_resource: "Ders kaynağı",
+    class_curriculum_week_assessment:
+      "Haftalık öğrenci değerlendirmeleri",
   };
 
   return labels[entityType] ?? entityType;

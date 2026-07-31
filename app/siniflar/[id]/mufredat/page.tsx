@@ -1007,6 +1007,11 @@ export default async function ClassCurriculumPage({
                   completed: t("lessonPreparation.status.completed"),
                   open: t("lessonPreparation.open"),
                 },
+                studentAssessments: {
+                  title: t("studentAssessments.title"),
+                  description: t("studentAssessments.description"),
+                  open: t("studentAssessments.open"),
+                },
                 schedule: {
                   dateLabel: t("calendar.week.dateLabel"),
                   planned: t("calendar.week.planned"),

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import CurriculumWeekProgressForm from "@/components/curriculum/CurriculumWeekProgressForm";
 import CurriculumWeekScheduleForm from "@/components/curriculum/CurriculumWeekScheduleForm";
@@ -74,6 +75,11 @@ type ClassCurriculumAccordionProps = {
       notStarted: string;
       draft: string;
       completed: string;
+      open: string;
+    };
+    studentAssessments: {
+      title: string;
+      description: string;
       open: string;
     };
     schedule: {
@@ -478,13 +484,28 @@ export default function ClassCurriculumAccordion({
                     </div>
                   </details>
 
-                  <div className="mt-4">
+                  <div className="mt-4 grid gap-3 lg:grid-cols-2">
                     <LessonPreparationWeekLink
                       classId={classId}
                       weekId={week.id}
                       status={week.preparationStatus}
                       labels={labels.lessonPreparation}
                     />
+
+                    <section className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                      <p className="text-sm font-black text-emerald-950">
+                        {labels.studentAssessments.title}
+                      </p>
+                      <p className="mt-1 text-sm font-semibold leading-6 text-emerald-900/80">
+                        {labels.studentAssessments.description}
+                      </p>
+                      <Link
+                        href={`/siniflar/${classId}/mufredat/${week.id}/degerlendirmeler`}
+                        className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-black text-white transition hover:bg-emerald-700 sm:w-auto"
+                      >
+                        {labels.studentAssessments.open}
+                      </Link>
+                    </section>
                   </div>
 
                   <div className="mt-4">
