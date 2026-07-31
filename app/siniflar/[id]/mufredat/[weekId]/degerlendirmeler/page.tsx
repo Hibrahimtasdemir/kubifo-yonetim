@@ -420,6 +420,7 @@ export default async function StudentLearningProgressPage({
                   "assessment.selectStatusForNote",
                 ),
                 noSearchResult: t("assessment.noSearchResult"),
+                openHistory: t("assessment.openHistory"),
                 save: t("assessment.save"),
                 saving: t("assessment.saving"),
                 unsavedNotice: t("assessment.unsavedNotice"),
