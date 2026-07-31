@@ -208,6 +208,8 @@ export async function getTeacherAssignedClassIds(
       "education.lessonPreparations.manageAssigned",
       "education.studentProgress.viewAssigned",
       "education.studentProgress.manageAssigned",
+      "education.quranTracking.viewAssigned",
+      "education.quranTracking.manageAssigned",
       "education.attendance.manageAssigned",
     ])
   ) {
@@ -416,6 +418,94 @@ export async function requireClassLearningProgressManageAccess(
 
   if (
     hasPermission(user.role, "education.studentProgress.manageAssigned")
+  ) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireStudentQuranTrackingViewAccess(
+  studentId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.quranTracking.viewAll",
+      "education.quranTracking.manageAll",
+    ])
+  ) {
+    return user;
+  }
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.quranTracking.viewAssigned",
+      "education.quranTracking.manageAssigned",
+    ])
+  ) {
+    return requireTeacherStudentAssignment(user, studentId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireStudentQuranTrackingManageAccess(
+  studentId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (hasPermission(user.role, "education.quranTracking.manageAll")) {
+    return user;
+  }
+
+  if (
+    hasPermission(user.role, "education.quranTracking.manageAssigned")
+  ) {
+    return requireTeacherStudentAssignment(user, studentId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireClassQuranTrackingViewAccess(
+  classId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.quranTracking.viewAll",
+      "education.quranTracking.manageAll",
+    ])
+  ) {
+    return user;
+  }
+
+  if (
+    hasAnyPermission(user.role, [
+      "education.quranTracking.viewAssigned",
+      "education.quranTracking.manageAssigned",
+    ])
+  ) {
+    return requireTeacherClassAssignment(user, classId);
+  }
+
+  redirect("/yetkisiz");
+}
+
+export async function requireClassQuranTrackingManageAccess(
+  classId: string
+) {
+  const user = await requireActiveAppUser();
+
+  if (hasPermission(user.role, "education.quranTracking.manageAll")) {
+    return user;
+  }
+
+  if (
+    hasPermission(user.role, "education.quranTracking.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }
