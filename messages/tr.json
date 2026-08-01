@@ -754,6 +754,30 @@
         "openHistory": "Gelişim Geçmişini Aç",
         "emptyTitle": "Henüz gelişim değerlendirmesi bulunmuyor",
         "emptyDescription": "Öğrenci için müfredat haftası bazlı ilk değerlendirme kaydedildiğinde özet burada görünecek."
+      },
+      "memorizationTracking": {
+        "eyebrow": "EZBER VE KUR’AN TAKİBİ",
+        "title": "Ezber Gelişim Özeti",
+        "description": "Genel dualar, namaz duaları ile Kur’an sureleri ve ayetlerindeki güncel ilerleme.",
+        "memorized": {
+          "title": "EZBERLENDİ",
+          "description": "Bağımsız ve doğru okunabilen ezberler"
+        },
+        "learning": {
+          "title": "ÖĞRENİYOR",
+          "description": "Üzerinde çalışılmaya devam edilen ezberler"
+        },
+        "withHelp": {
+          "title": "YARDIMLA OKUYOR",
+          "description": "Hatırlatma veya öğretmen desteğiyle okunabilen ezberler"
+        },
+        "reviewNeeded": {
+          "title": "TEKRAR GEREKLİ",
+          "description": "Yeniden çalışılması gereken ezberler"
+        },
+        "openTracking": "Ezber Takibini Aç",
+        "emptyTitle": "Henüz ezber değerlendirmesi bulunmuyor",
+        "emptyDescription": "İlk dua, sure veya ayet değerlendirmesi kaydedildiğinde özet burada görünecek."
       }
     },
     "new": {
@@ -2331,5 +2355,235 @@
     },
     "inactiveNotice": "Bu öğrenci şu anda pasif durumda. Geçmiş gelişim değerlendirmeleri korunur ve yönetici tarafından görüntülenmeye devam eder.",
     "privacyNotice": "Öğretmen değerlendirme notları yalnızca yetkili yönetici ve öğrencinin aktif sınıfına atanmış öğretmenler tarafından görüntülenebilir."
+  },
+  "StudentMemorizationTracking": {
+    "header": {
+      "eyebrow": "EZBER VE KUR’AN TAKİBİ",
+      "title": "{name} — Ezber Takibi",
+      "description": "Yaş veya sınıftan bağımsız ortak katalog üzerinden öğrencinin bildiği duaları, sureleri ve ayetleri işaretle; kaldığı yerden devam et."
+    },
+    "intro": {
+      "eyebrow": "ORTAK EZBER KATALOĞU",
+      "title": "Dualar, Sureler ve Ayetler",
+      "description": "Her öğrenci aynı listeyi kullanır. Kayıt bulunmayan madde “Başlanmadı” kabul edilir; yeni gelen öğrencinin daha önce bildikleri hızlıca işaretlenebilir.",
+      "catalogCount": "{count} ezber maddesi"
+    },
+    "categories": {
+      "generalDua": "Genel Dualar",
+      "prayerDua": "Namaz Duaları",
+      "quranMemorization": "Kur’an Sureleri ve Ayetleri"
+    },
+    "categoryProgress": "{completed} / {total} ezberlendi",
+    "accordion": {
+      "open": "Kategoriyi aç",
+      "close": "Kategoriyi kapat"
+    },
+    "statuses": {
+      "notStarted": "Başlanmadı",
+      "learning": "Öğreniyor",
+      "withHelp": "Yardımla okuyabiliyor",
+      "memorized": "Ezberledi",
+      "reviewNeeded": "Tekrar gerekli"
+    },
+    "summary": {
+      "total": "TOPLAM",
+      "memorized": "EZBERLENDİ",
+      "learning": "ÖĞRENİYOR",
+      "withHelp": "YARDIMLA",
+      "reviewNeeded": "TEKRAR GEREKLİ",
+      "notStarted": "BAŞLANMADI"
+    },
+    "recommendation": {
+      "eyebrow": "ÖNERİLEN SONRAKİ ADIM",
+      "title": "{item}",
+      "completed": "Katalogdaki bütün ezberler tamamlandı.",
+      "reviewPriority": "Öncelik: Daha önce öğrenilen bu ezberin tekrar edilmesi gerekiyor.",
+      "continueLearning": "Öncelik: Öğrencinin hâlen çalıştığı ezbere devam et.",
+      "nextItem": "Sıradaki ilk başlanmamış ezber."
+    },
+    "item": {
+      "source": "Kaynak",
+      "difficulty": "Zorluk",
+      "quickMemorized": "Ezberledi",
+      "details": "Not ve değerlendirme ayrıntıları",
+      "teacherNote": "Öğretmen Notu",
+      "teacherNotePlaceholder": "Telaffuz, akıcılık, karıştırılan bölüm veya tekrar önerisi...",
+      "startedAt": "Başlama Tarihi",
+      "memorizedAt": "İlk Ezberleme",
+      "lastReviewedAt": "Son Kontrol",
+      "assessedBy": "Değerlendiren",
+      "assessedAt": "Güncelleme Zamanı",
+      "noValue": "Henüz yok",
+      "recommended": "ÖNERİLEN"
+    },
+    "actions": {
+      "backToProfile": "Öğrenci Profiline Dön",
+      "backToClass": "{className} Sınıfına Dön",
+      "backToDashboard": "Dashboard’a Dön",
+      "save": "Değişiklikleri Kaydet",
+      "saving": "Kaydediliyor...",
+      "noChanges": "Kaydedilecek değişiklik yok",
+      "changesPending": "Kaydedilmemiş değişiklikler var.",
+      "readOnly": "Bu öğrenci için yalnızca geçmiş kayıtları görüntüleyebilirsin."
+    },
+    "toast": {
+      "saved": {
+        "title": "Ezber takibi kaydedildi.",
+        "description": "Değiştirilen dua, sure ve ayet durumları öğrenci profiline işlendi."
+      },
+      "noChanges": {
+        "title": "Herhangi bir değişiklik bulunamadı.",
+        "description": "Ezber durumları mevcut kayıtlarla aynı kaldı."
+      },
+      "stagesSaved": {
+        "title": "Elif-Bâ ve Kur’an’a geçiş takibi kaydedildi.",
+        "description": "Değiştirilen öğrenme basamakları öğrenci profiline işlendi."
+      },
+      "noStageChanges": {
+        "title": "Elif-Bâ basamaklarında değişiklik yok.",
+        "description": "Gönderilen basamaklar mevcut kayıtlarla aynı kaldı."
+      },
+      "readingProfileSaved": {
+        "title": "Kur’an okuma profili kaydedildi.",
+        "description": "Güncel okuma seviyesi ve konum bilgileri güncellendi."
+      },
+      "readingLogSaved": {
+        "title": "Kur’an okuma dersi kaydedildi.",
+        "description": "Güncel profil güncellendi ve ders geçmişine yeni kayıt eklendi."
+      },
+      "noReadingChanges": {
+        "title": "Kur’an okuma bilgilerinde değişiklik yok.",
+        "description": "Güncel profil mevcut kayıtla aynı kaldı."
+      }
+    },
+    "errors": {
+      "title": "Ezber takibi tamamlanamadı.",
+      "database": "Ezber kataloğu veya öğrenci ilerleme kayıtları alınamadı. Terminal mesajını kontrol et.",
+      "codes": {
+        "invalidPayload": "Gönderilen ezber bilgileri geçerli değil. Sayfayı yenileyip tekrar dene.",
+        "studentNotFound": "Öğrenci kaydı bulunamadı.",
+        "inactiveStudent": "Pasif öğrencinin ezber takibi güncellenemez.",
+        "catalogLoadFailed": "Ezber kataloğu doğrulanamadı.",
+        "progressLoadFailed": "Mevcut ezber ilerlemesi alınamadı.",
+        "invalidCatalogItem": "Ezber kataloğu değişmiş olabilir. Sayfayı yenileyip tekrar dene.",
+        "saveFailed": "Ezber ilerlemesi kaydedilemedi.",
+        "clearFailed": "Başlanmadı durumuna alınan kayıtlar temizlenemedi.",
+        "invalidStagePayload": "Gönderilen Elif-Bâ bilgileri geçerli değil.",
+        "stageCatalogLoadFailed": "Elif-Bâ öğrenme basamakları doğrulanamadı.",
+        "stageProgressLoadFailed": "Mevcut Elif-Bâ ilerlemesi alınamadı.",
+        "invalidStageItem": "Elif-Bâ kataloğu değişmiş olabilir. Sayfayı yenile.",
+        "stageSaveFailed": "Elif-Bâ ilerlemesi kaydedilemedi.",
+        "stageClearFailed": "Başlanmadı durumuna alınan Elif-Bâ kayıtları temizlenemedi.",
+        "invalidReadingPayload": "Kur’an okuma bilgileri geçerli değil.",
+        "readingLogFieldsRequired": "Ders geçmişi için son okuma tarihi ve okuma seviyesi zorunludur.",
+        "readingProfileLoadFailed": "Kur’an okuma profili alınamadı.",
+        "readingProfileSaveFailed": "Kur’an okuma profili kaydedilemedi.",
+        "readingLogSaveFailed": "Kur’an okuma ders kaydı oluşturulamadı."
+      }
+    },
+    "inactive": {
+      "title": "Bu öğrenci pasif durumda.",
+      "description": "Geçmiş ezber kayıtları görüntülenebilir; ancak öğrenci yeniden aktifleştirilmeden değişiklik kaydedilemez."
+    },
+    "empty": {
+      "title": "Aktif ezber kataloğu bulunamadı",
+      "description": "Katalog migration’ını ve aktif ezber maddelerini kontrol et."
+    },
+    "fallbacks": {
+      "formerUser": "Eski kullanıcı",
+      "class": "Sınıf"
+    },
+    "privacyNotice": "Öğretmen notları yalnızca eğitim yetkisi bulunan yönetici ve atanmış öğretmenler tarafından görüntülenir.",
+    "tabs": {
+      "label": "Ezber ve Kur’an takip bölümleri",
+      "memorization": "Ezber Takibi",
+      "quran": "Elif-Bâ ve Kur’an Takibi"
+    },
+    "quranIntro": {
+      "eyebrow": "ELİF-BÂ VE KUR’AN OKUMA",
+      "title": "Harflerden Kur’an’a Geçişe Kadar Bireysel Takip",
+      "description": "Öğrencinin yaşından ve sınıfından bağımsız olarak Elif-Bâ kazanımlarını, Kur’an’a geçiş durumunu ve yüzüne okuma gelişimini kaydet.",
+      "stageCount": "{count} öğrenme basamağı"
+    },
+    "quran": {
+      "groups": {
+        "letters": "Kur’an Harfleri",
+        "vowels": "Harekeler ve Kelime Okuma",
+        "readingSigns": "Temel Okuma İşaretleri",
+        "advancedElifba": "İleri Elif-Bâ",
+        "quranTransition": "Kur’an’a Geçiş"
+      },
+      "statuses": {
+        "notStarted": "Başlanmadı",
+        "working": "Çalışıyor",
+        "withHelp": "Yardımla yapabiliyor",
+        "independent": "Bağımsız yapabiliyor",
+        "completed": "Tamamlandı",
+        "reviewNeeded": "Tekrar gerekli"
+      },
+      "summary": {
+        "total": "TOPLAM",
+        "completed": "TAMAMLANDI",
+        "working": "ÇALIŞIYOR",
+        "independent": "BAĞIMSIZ",
+        "reviewNeeded": "TEKRAR GEREKLİ",
+        "notStarted": "BAŞLANMADI"
+      },
+      "stage": {
+        "progress": "{completed} / {total} tamamlandı",
+        "details": "Not ve değerlendirme ayrıntıları",
+        "quickComplete": "Tamamlandı",
+        "teacherNote": "Öğretmen Notu",
+        "teacherNotePlaceholder": "Telaffuz, karıştırılan harf veya işaret, tekrar önerisi...",
+        "startedAt": "Başlama Tarihi",
+        "completedAt": "İlk Tamamlama",
+        "lastReviewedAt": "Son Kontrol",
+        "assessedBy": "Değerlendiren",
+        "assessedAt": "Güncelleme Zamanı",
+        "noValue": "Henüz yok",
+        "completeGroup": "Bu Grubu Tamamlandı İşaretle",
+        "completeAll": "Tüm Basamakları Tamamlandı İşaretle"
+      },
+      "actions": {
+        "saveStages": "Elif-Bâ Değişikliklerini Kaydet",
+        "saveProfile": "Güncel Profili Kaydet",
+        "saveAndLog": "Kaydet ve Ders Geçmişine Ekle",
+        "saving": "Kaydediliyor...",
+        "noChanges": "Kaydedilecek değişiklik yok",
+        "pendingChanges": "Kaydedilmemiş değişiklikler var.",
+        "readOnly": "Bu öğrenci için yalnızca geçmiş kayıtları görüntüleyebilirsin."
+      },
+      "reading": {
+        "eyebrow": "YÜZÜNE OKUMA",
+        "title": "Kur’an Okuma Profili",
+        "description": "Kur’an’a geçiş tarihini, güncel okuma seviyesini ve son ulaşılan cüz, sayfa veya sureyi kaydet. “Ders geçmişine ekle” seçeneği ayrıca tarihsel kayıt oluşturur.",
+        "quranStartedAt": "Kur’an’a Geçiş Tarihi",
+        "currentJuz": "Bulunduğu Cüz",
+        "currentPage": "Son Okunan Sayfa",
+        "currentSurah": "Son Okunan Sure",
+        "lastReadingDate": "Son Okuma Tarihi",
+        "readingLevel": "Okuma Seviyesi",
+        "teacherNote": "Öğretmen Notu",
+        "teacherNotePlaceholder": "Akıcılık, telaffuz, tecvid veya tekrar önerisi...",
+        "lastAssessment": "Son güncelleme",
+        "assessedBy": "Değerlendiren",
+        "levels": {
+          "letterByLetter": "Harf harf okuyor",
+          "syllabic": "Heceleyerek okuyor",
+          "slowAccurate": "Yavaş fakat doğru okuyor",
+          "fluent": "Akıcı okuyor",
+          "basicTajweed": "Temel tecvid uyguluyor",
+          "fluentTajweed": "Tecvidli ve akıcı okuyor"
+        },
+        "logTitle": "Kur’an Okuma Ders Geçmişi",
+        "logDescription": "Son kaydedilen yüzüne okuma dersleri; sınıf değişse bile tarihsel kayıtlar korunur.",
+        "noLogs": "Henüz Kur’an okuma ders kaydı bulunmuyor.",
+        "position": "Konum"
+      },
+      "empty": {
+        "title": "Elif-Bâ kataloğu bulunamadı",
+        "description": "Quran learning stages migration’ını ve aktif öğrenme basamaklarını kontrol et."
+      }
+    }
   }
 }

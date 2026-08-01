@@ -86,6 +86,10 @@ type LearningProgressSummaryRow = {
   status: "developing" | "achieved" | "review_needed";
 };
 
+type MemorizationProgressSummaryRow = {
+  status: "learning" | "with_help" | "memorized" | "review_needed";
+};
+
 type StudentDetailPageProps = {
   params: Promise<{
     id: string;
@@ -485,13 +489,22 @@ export default async function StudentDetailPage({
   }
 
   let learningProgressRows: LearningProgressSummaryRow[] = [];
+  let memorizationProgressRows: MemorizationProgressSummaryRow[] = [];
   let learningProgressError: unknown = null;
+  let memorizationProgressError: unknown = null;
 
   if (isAdmin) {
-    const learningProgressResponse = await supabaseAdmin
-      .from("student_curriculum_assessments")
-      .select("status")
-      .eq("student_id", id);
+    const [learningProgressResponse, memorizationProgressResponse] =
+      await Promise.all([
+        supabaseAdmin
+          .from("student_curriculum_assessments")
+          .select("status")
+          .eq("student_id", id),
+        supabaseAdmin
+          .from("student_memorization_progress")
+          .select("status")
+          .eq("student_id", id),
+      ]);
 
     if (learningProgressResponse.error) {
       console.error(
@@ -503,15 +516,28 @@ export default async function StudentDetailPage({
       learningProgressRows =
         (learningProgressResponse.data ?? []) as LearningProgressSummaryRow[];
     }
+
+    if (memorizationProgressResponse.error) {
+      console.error(
+        "[Öğrenci ezber özeti alınamadı]",
+        memorizationProgressResponse.error,
+      );
+      memorizationProgressError = memorizationProgressResponse.error;
+    } else {
+      memorizationProgressRows =
+        (memorizationProgressResponse.data ??
+          []) as MemorizationProgressSummaryRow[];
+    }
   }
 
   const relatedDataError = Boolean(
-  enrollmentResponse.error ||
-    guardianResponse.error ||
-    paymentsResponse.error ||
-    sepaResponse.error ||
-    learningProgressError,
-);
+    enrollmentResponse.error ||
+      guardianResponse.error ||
+      paymentsResponse.error ||
+      sepaResponse.error ||
+      learningProgressError ||
+      memorizationProgressError,
+  );
 
   const student = studentResponse.data as Student;
 
@@ -533,6 +559,18 @@ export default async function StudentDetailPage({
   ).length;
   const reviewNeededLearningProgressCount = learningProgressRows.filter(
     (assessment) => assessment.status === "review_needed",
+  ).length;
+  const memorizedCount = memorizationProgressRows.filter(
+    (progress) => progress.status === "memorized",
+  ).length;
+  const learningMemorizationCount = memorizationProgressRows.filter(
+    (progress) => progress.status === "learning",
+  ).length;
+  const withHelpMemorizationCount = memorizationProgressRows.filter(
+    (progress) => progress.status === "with_help",
+  ).length;
+  const reviewNeededMemorizationCount = memorizationProgressRows.filter(
+    (progress) => progress.status === "review_needed",
   ).length;
 
   const maskedIban = sepaMandate
@@ -885,6 +923,67 @@ export default async function StudentDetailPage({
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 font-black text-violet-700 transition hover:bg-violet-100"
                   >
                     {t("learningProgress.openHistory")}
+                  </Link>
+                }
+              />
+            )}
+          </SectionCard>
+        )}
+
+        {isAdmin && (
+          <SectionCard
+            className="mb-8"
+            eyebrow={t("memorizationTracking.eyebrow")}
+            title={t("memorizationTracking.title")}
+            description={t("memorizationTracking.description")}
+            actions={
+              <Link
+                href={`/ogrenciler/${student.id}/ezber-kuran`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+              >
+                {t("memorizationTracking.openTracking")}
+              </Link>
+            }
+          >
+            {memorizationProgressRows.length > 0 ? (
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <StatCard
+                  title={t("memorizationTracking.memorized.title")}
+                  value={String(memorizedCount)}
+                  description={t("memorizationTracking.memorized.description")}
+                  tone="emerald"
+                />
+                <StatCard
+                  title={t("memorizationTracking.learning.title")}
+                  value={String(learningMemorizationCount)}
+                  description={t("memorizationTracking.learning.description")}
+                  tone="blue"
+                />
+                <StatCard
+                  title={t("memorizationTracking.withHelp.title")}
+                  value={String(withHelpMemorizationCount)}
+                  description={t("memorizationTracking.withHelp.description")}
+                  tone="violet"
+                />
+                <StatCard
+                  title={t("memorizationTracking.reviewNeeded.title")}
+                  value={String(reviewNeededMemorizationCount)}
+                  description={t(
+                    "memorizationTracking.reviewNeeded.description",
+                  )}
+                  tone="amber"
+                />
+              </div>
+            ) : (
+              <EmptyState
+                title={t("memorizationTracking.emptyTitle")}
+                description={t("memorizationTracking.emptyDescription")}
+                action={
+                  <Link
+                    href={`/ogrenciler/${student.id}/ezber-kuran`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-black text-emerald-700 transition hover:bg-emerald-100"
+                  >
+                    {t("memorizationTracking.openTracking")}
                   </Link>
                 }
               />
