@@ -2595,7 +2595,8 @@
     "actions": {
       "backToClass": "Zur Klasse",
       "backToDashboard": "Zum Dashboard",
-      "openTracking": "Auswendiglernen & Koran öffnen"
+      "openTracking": "Auswendiglernen & Koran öffnen",
+      "openEducationOverview": "Bildungsübersicht öffnen"
     },
     "errors": {
       "title": "Einige Bildungsdaten der Klasse konnten nicht geladen werden.",
@@ -2676,5 +2677,117 @@
       }
     },
     "privacyNotice": "Auswendiglernen, Elif-Bā, Koranlesestufe und Lehrkraftnotizen sind Bildungsdaten und nur für berechtigte Administratoren und zugewiesene Lehrkräfte sichtbar."
+  },
+  "StudentEducationOverview": {
+    "header": {
+      "eyebrow": "BILDUNGSÜBERSICHT",
+      "title": "{name} — Bildungsübersicht",
+      "description": "Lehrplanbewertungen, Auswendiglernen, Elif-Bā-Fortschritt und Koran-Leseprofil des Schülers in einer kompakten Übersicht."
+    },
+    "actions": {
+      "backToClassOverview": "Zur Übersicht {className}",
+      "openStudentProfile": "Schülerprofil öffnen",
+      "backToDashboard": "Zum Dashboard",
+      "openLearningHistory": "Lernverlauf öffnen",
+      "openMemorization": "Auswendiglernen öffnen",
+      "openQuranTracking": "Elif-Bā & Koran öffnen"
+    },
+    "summary": {
+      "learning": {
+        "title": "LERNENTWICKLUNG",
+        "description": "Fachbereiche mit aktuellem Bewertungsstand"
+      },
+      "memorization": {
+        "title": "AUSWENDIGLERNEN",
+        "description": "Abgeschlossene Inhalte des gemeinsamen Katalogs",
+        "learning": "{count} Inhalte werden gelernt"
+      },
+      "elifba": {
+        "title": "ELIF-BĀ",
+        "description": "Abgeschlossene Elif-Bā-Lektionen",
+        "completed": "Elif-Bā abgeschlossen"
+      },
+      "quran": {
+        "title": "KORANLESEN",
+        "description": "Aktueller Lesestand",
+        "followUpNeeded": "Seit 30+ Tagen Kontrolle nötig"
+      }
+    },
+    "learning": {
+      "eyebrow": "LERNENTWICKLUNG",
+      "title": "Übersicht der Lehrplanbewertungen",
+      "description": "Letzte Bewertungen in Glaubenslehre, Sira, Ethik und Gottesdienstlehre.",
+      "descriptionWithDate": "Letzte Bewertungen in Glaubenslehre, Sira, Ethik und Gottesdienstlehre. Letzter Eintrag: {date}.",
+      "week": "Woche {number}",
+      "notAssessed": "Noch nicht bewertet",
+      "empty": {
+        "title": "Noch keine Lernstandsbewertung",
+        "description": "Sobald Wochenbewertungen gespeichert werden, erscheint der aktuelle Stand hier."
+      }
+    },
+    "subjects": {
+      "itikat": "GLAUBENSLEHRE",
+      "siyer": "SIRA",
+      "ahlak": "ETHIK",
+      "ibadet": "GOTTESDIENSTLEHRE"
+    },
+    "statuses": {
+      "achieved": "Erreicht",
+      "developing": "In Entwicklung",
+      "reviewNeeded": "Wiederholung nötig"
+    },
+    "memorization": {
+      "eyebrow": "AUSWENDIGLERNEN",
+      "title": "Fortschritt beim Auswendiglernen",
+      "description": "Aktueller Stand bei allgemeinen Bittgebeten, Gebeten im Salah sowie Koran-Suren und Versen.",
+      "completed": "AUSWENDIG GELERNT",
+      "nextTarget": "NÄCHSTES ZIEL",
+      "allCompleted": "Alle Inhalte wurden auswendig gelernt",
+      "learningCount": "{count} Inhalte werden gelernt",
+      "categories": {
+        "general_dua": "Allgemeine Bittgebete",
+        "prayer_dua": "Gebete im Salah",
+        "quran_memorization": "Koran-Suren und Verse"
+      }
+    },
+    "quran": {
+      "eyebrow": "ELIF-BĀ UND KORAN",
+      "title": "Leseentwicklung",
+      "description": "Elif-Bā-Abschluss und aktuelles Profil für das Lesen im Koran.",
+      "elifbaProgress": "ELIF-BĀ-FORTSCHRITT",
+      "nextStage": "Nächste Lektion: {stage}",
+      "elifbaCompleted": "Elif-Bā abgeschlossen",
+      "readingProfile": "KORAN-LESEPROFIL",
+      "startedNoLevel": "Zum Koran übergegangen",
+      "elifbaInProgress": "Arbeitet am Elif-Bā",
+      "followUpNeeded": "Nachverfolgung nötig",
+      "position": "Letzte Position",
+      "lastReading": "Letztes Lesen",
+      "juz": "{value}. Dschuz",
+      "page": "Seite {value}",
+      "positionMissing": "Keine Position gespeichert",
+      "noReadingDate": "Noch kein Lesedatum",
+      "notStartedDescription": "Der Schüler ist noch nicht zum Lesen im Koran übergegangen. Der Elif-Bā-Fortschritt wird oben angezeigt."
+    },
+    "readingLevels": {
+      "letterByLetter": "Liest Buchstabe für Buchstabe",
+      "syllabic": "Liest silbenweise",
+      "slowAccurate": "Liest langsam, aber korrekt",
+      "fluent": "Liest flüssig",
+      "basicTajweed": "Wendet grundlegenden Tadschwīd an",
+      "fluentTajweed": "Liest flüssig mit Tadschwīd"
+    },
+    "errors": {
+      "title": "Einige Daten der Bildungsübersicht konnten nicht geladen werden.",
+      "description": "Die übrigen Informationen können weiter genutzt werden. Prüfe den Datenbankfehler im Terminal."
+    },
+    "inactive": {
+      "title": "Dieser Schüler ist derzeit inaktiv.",
+      "description": "Bisherige Bildungs-, Lern- und Koran-Daten bleiben erhalten und werden nur angezeigt."
+    },
+    "fallbacks": {
+      "class": "Klasse"
+    },
+    "privacyNotice": "Diese Seite zeigt ausschließlich Bildungsdaten. Finanz-, SEPA- und Erziehungsberechtigtendaten werden hier nicht angezeigt."
   }
 }

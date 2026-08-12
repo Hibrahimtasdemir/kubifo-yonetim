@@ -425,6 +425,43 @@ export async function requireClassLearningProgressManageAccess(
   redirect("/yetkisiz");
 }
 
+export async function requireStudentEducationOverviewAccess(
+  studentId: string
+) {
+  const user = await requireActiveAppUser();
+
+  const canViewAllLearningProgress = hasAnyPermission(user.role, [
+    "education.studentProgress.viewAll",
+    "education.studentProgress.manageAll",
+  ]);
+  const canViewAllQuranTracking = hasAnyPermission(user.role, [
+    "education.quranTracking.viewAll",
+    "education.quranTracking.manageAll",
+  ]);
+
+  if (canViewAllLearningProgress && canViewAllQuranTracking) {
+    return user;
+  }
+
+  const canViewAssignedLearningProgress = hasAnyPermission(user.role, [
+    "education.studentProgress.viewAssigned",
+    "education.studentProgress.manageAssigned",
+  ]);
+  const canViewAssignedQuranTracking = hasAnyPermission(user.role, [
+    "education.quranTracking.viewAssigned",
+    "education.quranTracking.manageAssigned",
+  ]);
+
+  if (
+    canViewAssignedLearningProgress &&
+    canViewAssignedQuranTracking
+  ) {
+    return requireTeacherStudentAssignment(user, studentId);
+  }
+
+  redirect("/yetkisiz");
+}
+
 export async function requireStudentQuranTrackingViewAccess(
   studentId: string
 ) {

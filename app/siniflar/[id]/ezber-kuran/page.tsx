@@ -17,8 +17,6 @@ const MEMORIZATION_CATEGORIES = [
   "quran_memorization",
 ] as const;
 
-
-
 const FILTERS = ["all", "elifba", "quran", "learning", "overdue"] as const;
 
 type MemorizationCategory = (typeof MEMORIZATION_CATEGORIES)[number];
@@ -584,9 +582,12 @@ export default async function ClassQuranProgressOverviewPage({
                     >
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
-                          <p className="break-words text-lg font-black text-slate-950">
+                          <Link
+                            href={`/ogrenciler/${row.student.id}/egitim-ozeti`}
+                            className="break-words text-lg font-black text-slate-950 transition hover:text-[#264253] hover:underline"
+                          >
                             {row.student.first_name} {row.student.last_name}
-                          </p>
+                          </Link>
                           <p className="mt-1 text-sm font-semibold text-slate-500">
                             {row.nextTarget
                               ? t("table.nextTargetValue", {
@@ -669,10 +670,10 @@ export default async function ClassQuranProgressOverviewPage({
                       </div>
 
                       <Link
-                        href={`/ogrenciler/${row.student.id}/ezber-kuran`}
+                        href={`/ogrenciler/${row.student.id}/egitim-ozeti`}
                         className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white transition hover:bg-[#1f3745]"
                       >
-                        {t("actions.openTracking")}
+                        {t("actions.openEducationOverview")}
                       </Link>
                     </article>
                   );
@@ -700,9 +701,12 @@ export default async function ClassQuranProgressOverviewPage({
                         className="border-b border-slate-100 align-top transition hover:bg-slate-50 last:border-0"
                       >
                         <td className="py-4 pr-4">
-                          <p className="font-black text-slate-950">
+                          <Link
+                            href={`/ogrenciler/${row.student.id}/egitim-ozeti`}
+                            className="font-black text-slate-950 transition hover:text-[#264253] hover:underline"
+                          >
                             {row.student.first_name} {row.student.last_name}
-                          </p>
+                          </Link>
                           {row.readingOverdue && (
                             <span className="mt-2 inline-flex rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-800">
                               {t("table.followUpNeeded")}
@@ -752,10 +756,10 @@ export default async function ClassQuranProgressOverviewPage({
                         </td>
                         <td className="py-4">
                           <Link
-                            href={`/ogrenciler/${row.student.id}/ezber-kuran`}
+                            href={`/ogrenciler/${row.student.id}/egitim-ozeti`}
                             className="font-black text-[#264253] hover:underline"
                           >
-                            {t("actions.openTracking")}
+                            {t("actions.openEducationOverview")}
                           </Link>
                         </td>
                       </tr>
