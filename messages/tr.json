@@ -2585,5 +2585,96 @@
         "description": "Quran learning stages migration’ını ve aktif öğrenme basamaklarını kontrol et."
       }
     }
+  },
+  "ClassQuranProgressOverview": {
+    "header": {
+      "eyebrow": "SINIF EĞİTİM TAKİBİ",
+      "title": "{className} — Ezber & Kur’an Gelişimi",
+      "description": "{academicYear} eğitim yılında sınıftaki öğrencilerin ezber, Elif-Bâ ve Kur’an okuma durumlarını tek ekrandan takip et."
+    },
+    "actions": {
+      "backToClass": "Sınıfa Dön",
+      "backToDashboard": "Dashboard’a Dön",
+      "openTracking": "Ezber & Kur’an Takibini Aç"
+    },
+    "errors": {
+      "title": "Bazı sınıf eğitim verileri alınamadı.",
+      "description": "Özet eksik görünebilir. VS Code terminalindeki hata mesajını kontrol et."
+    },
+    "summary": {
+      "activeStudents": {
+        "title": "AKTİF ÖĞRENCİ",
+        "description": "Bu sınıftaki aktif öğrenciler"
+      },
+      "elifbaCompleted": {
+        "title": "ELİF-BÂ TAMAM",
+        "description": "{total} aktif Elif-Bâ dersinin tamamını bitiren öğrenciler"
+      },
+      "quranStarted": {
+        "title": "KUR’AN’A GEÇEN",
+        "description": "Kur’an’a geçiş tarihi kaydedilmiş öğrenciler"
+      },
+      "memorizationAverage": {
+        "title": "EZBER ORTALAMASI",
+        "description": "Öğrenci başına ortalama ezberlenen içerik"
+      }
+    },
+    "filters": {
+      "eyebrow": "HIZLI FİLTRE",
+      "title": "Takip grubunu seç",
+      "description": "Sınıfı öğrencilerin güncel eğitim durumuna göre daralt.",
+      "clear": "Filtreyi Temizle",
+      "options": {
+        "all": "Tümü",
+        "elifba": "Elif-Bâ Çalışanlar",
+        "quran": "Kur’an’a Geçenler",
+        "learning": "Ezber Öğrenenler",
+        "overdue": "30+ Gün Takip Gerekenler"
+      }
+    },
+    "students": {
+      "eyebrow": "ÖĞRENCİ GELİŞİMİ",
+      "title": "Sınıf Ezber & Kur’an Özeti",
+      "description": "{total} öğrenciden {shown} öğrenci gösteriliyor."
+    },
+    "table": {
+      "student": "Öğrenci",
+      "memorization": "Ezber",
+      "nextTarget": "Sıradaki Hedef",
+      "nextTargetValue": "Sıradaki: {target}",
+      "memorizationCompleted": "Tüm ezberler tamamlandı",
+      "learningCount": "Öğreniyor: {count}",
+      "elifba": "Elif-Bâ",
+      "quran": "Kur’an",
+      "lastReading": "Son Okuma",
+      "action": "İşlem",
+      "elifbaInProgress": "Elif-Bâ çalışıyor",
+      "quranStarted": "Kur’an’a geçti",
+      "juz": "{value}. Cüz",
+      "page": "Sayfa {value}",
+      "positionMissing": "Konum kaydedilmemiş",
+      "lastReadingValue": "Son okuma: {date}",
+      "lastReadingMissing": "Henüz okuma tarihi kaydedilmemiş",
+      "followUpNeeded": "Takip gerekli"
+    },
+    "readingLevels": {
+      "letterByLetter": "Harf harf okuyor",
+      "syllabic": "Heceleyerek okuyor",
+      "slowAccurate": "Yavaş fakat doğru okuyor",
+      "fluent": "Akıcı okuyor",
+      "basicTajweed": "Temel tecvid uyguluyor",
+      "fluentTajweed": "Tecvidli ve akıcı okuyor"
+    },
+    "empty": {
+      "noStudents": {
+        "title": "Aktif öğrenci bulunamadı",
+        "description": "Bu sınıfta takip edilecek aktif öğrenci bulunmuyor."
+      },
+      "noFilterResult": {
+        "title": "Filtreye uygun öğrenci bulunamadı",
+        "description": "Bu takip grubuna uyan öğrenci bulunmuyor. Filtreyi temizleyerek sınıfın tamamını görüntüleyebilirsin."
+      }
+    },
+    "privacyNotice": "Ezber, Elif-Bâ, Kur’an okuma seviyesi ve öğretmen notları eğitim verisidir; yalnızca yetkili yönetici ve atanmış öğretmenler tarafından görüntülenir."
   }
 }

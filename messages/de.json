@@ -2585,5 +2585,96 @@
         "description": "Prüfe die Migration der Lernstufen und die aktiven Einträge."
       }
     }
+  },
+  "ClassQuranProgressOverview": {
+    "header": {
+      "eyebrow": "KLASSEN-LERNFORTSCHRITT",
+      "title": "{className} — Auswendiglernen & Koran",
+      "description": "Verfolge für das Schuljahr {academicYear} den Stand der Schüler beim Auswendiglernen, Elif-Bā und Koranlesen in einer Übersicht."
+    },
+    "actions": {
+      "backToClass": "Zur Klasse",
+      "backToDashboard": "Zum Dashboard",
+      "openTracking": "Auswendiglernen & Koran öffnen"
+    },
+    "errors": {
+      "title": "Einige Bildungsdaten der Klasse konnten nicht geladen werden.",
+      "description": "Die Übersicht kann unvollständig sein. Prüfe die Fehlermeldung im VS-Code-Terminal."
+    },
+    "summary": {
+      "activeStudents": {
+        "title": "AKTIVE SCHÜLER",
+        "description": "Aktive Schüler dieser Klasse"
+      },
+      "elifbaCompleted": {
+        "title": "ELIF-BĀ ABGESCHLOSSEN",
+        "description": "Schüler, die alle {total} aktiven Elif-Bā-Lektionen abgeschlossen haben"
+      },
+      "quranStarted": {
+        "title": "KORAN BEGONNEN",
+        "description": "Schüler mit erfasstem Datum des Koranbeginns"
+      },
+      "memorizationAverage": {
+        "title": "Ø AUSWENDIGLERNEN",
+        "description": "Durchschnittlich auswendig gelernte Inhalte pro Schüler"
+      }
+    },
+    "filters": {
+      "eyebrow": "SCHNELLFILTER",
+      "title": "Lerngruppe auswählen",
+      "description": "Grenze die Klasse nach dem aktuellen Lernstand der Schüler ein.",
+      "clear": "Filter zurücksetzen",
+      "options": {
+        "all": "Alle",
+        "elifba": "Elif-Bā-Lernende",
+        "quran": "Koran begonnen",
+        "learning": "Beim Auswendiglernen",
+        "overdue": "30+ Tage Nachverfolgung"
+      }
+    },
+    "students": {
+      "eyebrow": "LERNFORTSCHRITT",
+      "title": "Klassenübersicht Auswendiglernen & Koran",
+      "description": "{shown} von {total} Schülern werden angezeigt."
+    },
+    "table": {
+      "student": "Schüler",
+      "memorization": "Auswendiglernen",
+      "nextTarget": "Nächstes Ziel",
+      "nextTargetValue": "Als Nächstes: {target}",
+      "memorizationCompleted": "Alle Lerninhalte abgeschlossen",
+      "learningCount": "In Arbeit: {count}",
+      "elifba": "Elif-Bā",
+      "quran": "Koran",
+      "lastReading": "Letztes Lesen",
+      "action": "Aktion",
+      "elifbaInProgress": "Elif-Bā in Arbeit",
+      "quranStarted": "Koran begonnen",
+      "juz": "Dschuz {value}",
+      "page": "Seite {value}",
+      "positionMissing": "Keine Position erfasst",
+      "lastReadingValue": "Letztes Lesen: {date}",
+      "lastReadingMissing": "Noch kein Lesedatum erfasst",
+      "followUpNeeded": "Nachverfolgung nötig"
+    },
+    "readingLevels": {
+      "letterByLetter": "Liest Buchstabe für Buchstabe",
+      "syllabic": "Liest silbenweise",
+      "slowAccurate": "Langsam, aber korrekt",
+      "fluent": "Liest flüssig",
+      "basicTajweed": "Wendet grundlegendes Tadschwīd an",
+      "fluentTajweed": "Flüssig mit Tadschwīd"
+    },
+    "empty": {
+      "noStudents": {
+        "title": "Keine aktiven Schüler gefunden",
+        "description": "In dieser Klasse gibt es derzeit keine aktiven Schüler für die Lernstandserfassung."
+      },
+      "noFilterResult": {
+        "title": "Keine Schüler für diesen Filter",
+        "description": "Kein Schüler entspricht dieser Lerngruppe. Setze den Filter zurück, um die ganze Klasse zu sehen."
+      }
+    },
+    "privacyNotice": "Auswendiglernen, Elif-Bā, Koranlesestufe und Lehrkraftnotizen sind Bildungsdaten und nur für berechtigte Administratoren und zugewiesene Lehrkräfte sichtbar."
   }
 }
