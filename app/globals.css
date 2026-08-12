@@ -263,10 +263,11 @@ body {
     padding-top: 10px !important;
   }
 }
-/* Compact single-page student registration form */
+
+/* Student registration form — balanced single-page A4 print layout */
 @page student-registration {
   size: A4 portrait;
-  margin: 4.5mm;
+  margin: 7mm;
 }
 
 .student-registration-print-page,
@@ -284,22 +285,25 @@ body {
 @media print {
   .student-registration-document.registration-a4 {
     page: student-registration;
+    display: flex !important;
     width: 100% !important;
     max-width: none !important;
-    min-height: 0 !important;
+    min-height: 281mm !important;
     margin: 0 !important;
     padding: 0 !important;
+    flex-direction: column !important;
     overflow: visible !important;
     border: 0 !important;
     border-radius: 0 !important;
     background: white !important;
     box-shadow: none !important;
-    font-size: 7.4px !important;
-    line-height: 1.12 !important;
+    font-size: 10px !important;
+    line-height: 1.28 !important;
+    box-sizing: border-box !important;
   }
 
   .student-registration-document .registration-top {
-    padding: 5px 7px !important;
+    padding: 10px 12px !important;
   }
 
   .student-registration-document .registration-header-row {
@@ -307,29 +311,36 @@ body {
     flex-direction: row !important;
     align-items: flex-start !important;
     justify-content: space-between !important;
-    gap: 7px !important;
+    gap: 12px !important;
   }
 
   .student-registration-document .registration-logo {
-    width: 34px !important;
-    height: 34px !important;
-    border-radius: 4px !important;
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 5px !important;
   }
 
   .student-registration-document .registration-meta {
-    width: 188px !important;
-    padding: 4px 6px !important;
-    column-gap: 7px !important;
-    row-gap: 2px !important;
-    border-radius: 4px !important;
+    width: 205px !important;
+    padding: 7px 9px !important;
+    column-gap: 10px !important;
+    row-gap: 4px !important;
+    border-radius: 5px !important;
   }
 
   .student-registration-document .registration-introduction {
-    display: none !important;
+    display: block !important;
+    max-width: 330px !important;
+    font-size: 7.5px !important;
+    line-height: 1.3 !important;
   }
 
   .student-registration-document .registration-body {
-    padding: 5px 7px !important;
+    display: flex !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    flex-direction: column !important;
+    padding: 10px 12px !important;
   }
 
   .student-registration-document .registration-primary-grid,
@@ -340,7 +351,7 @@ body {
     display: grid !important;
     width: 100% !important;
     min-width: 0 !important;
-    gap: 5px !important;
+    gap: 9px !important;
   }
 
   .student-registration-document .registration-primary-grid {
@@ -363,82 +374,83 @@ body {
   .student-registration-document .registration-secondary-grid,
   .student-registration-document .registration-compliance-grid,
   .student-registration-document .registration-mandate,
-  .student-registration-document .registration-signature-section,
   .student-registration-document .registration-footer {
-    margin-top: 5px !important;
+    margin-top: 9px !important;
   }
 
   .student-registration-document .registration-section {
     min-width: 0 !important;
-    padding: 4px 5px !important;
-    border-radius: 4px !important;
+    padding: 8px 9px !important;
+    border-radius: 5px !important;
     break-inside: avoid !important;
     page-break-inside: avoid !important;
   }
 
   .student-registration-document .registration-section-title {
-    font-size: 6.2px !important;
-    line-height: 1.05 !important;
-    letter-spacing: 0.06em !important;
+    font-size: 8px !important;
+    line-height: 1.12 !important;
+    letter-spacing: 0.075em !important;
   }
 
   .student-registration-document .registration-field-label {
-    font-size: 5.5px !important;
-    line-height: 1.05 !important;
-    letter-spacing: 0.035em !important;
+    font-size: 7px !important;
+    line-height: 1.1 !important;
+    letter-spacing: 0.045em !important;
   }
 
   .student-registration-document .registration-field-value {
-    margin-top: 0.5px !important;
+    margin-top: 1.5px !important;
     overflow-wrap: anywhere !important;
-    font-size: 7.2px !important;
-    line-height: 1.08 !important;
+    font-size: 9.2px !important;
+    line-height: 1.2 !important;
   }
 
   .student-registration-document .registration-fee-card {
     min-width: 0 !important;
-    padding: 2.5px 3.5px !important;
-    border-radius: 3px !important;
+    padding: 5px 6px !important;
+    border-radius: 4px !important;
   }
 
   .student-registration-document .registration-fee-card p:first-child {
-    font-size: 5px !important;
-    line-height: 1.05 !important;
-    letter-spacing: 0.025em !important;
+    font-size: 6.4px !important;
+    line-height: 1.08 !important;
+    letter-spacing: 0.035em !important;
   }
 
   .student-registration-document .registration-fee-card p:last-child {
-    margin-top: 1px !important;
-    font-size: 7.8px !important;
-    line-height: 1 !important;
+    margin-top: 2px !important;
+    font-size: 10.2px !important;
+    line-height: 1.05 !important;
   }
 
   .student-registration-document .registration-mandate {
-    padding: 4px 5px !important;
+    padding: 7px 9px !important;
   }
 
   .student-registration-document .registration-mandate p {
-    font-size: 5.8px !important;
-    line-height: 1.14 !important;
+    font-size: 7.2px !important;
+    line-height: 1.3 !important;
   }
 
   .student-registration-document .registration-signature-section {
-    padding-top: 5px !important;
+    margin-top: 12px !important;
+    padding-top: 12px !important;
   }
 
   .student-registration-document .registration-signature-space {
-    height: 11px !important;
+    height: 30px !important;
   }
 
   .student-registration-document .registration-signature-section p {
-    margin-top: 2px !important;
-    font-size: 6px !important;
-    line-height: 1.05 !important;
+    margin-top: 4px !important;
+    font-size: 8px !important;
+    line-height: 1.1 !important;
   }
 
   .student-registration-document .registration-footer {
-    padding-top: 3px !important;
-    font-size: 5.3px !important;
-    line-height: 1.05 !important;
+    margin-top: auto !important;
+    padding-top: 7px !important;
+    font-size: 6.5px !important;
+    line-height: 1.15 !important;
   }
 }
