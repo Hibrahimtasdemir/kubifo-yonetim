@@ -2595,7 +2595,8 @@
     "actions": {
       "backToClass": "Sınıfa Dön",
       "backToDashboard": "Dashboard’a Dön",
-      "openTracking": "Ezber & Kur’an Takibini Aç"
+      "openTracking": "Ezber & Kur’an Takibini Aç",
+      "openEducationOverview": "Eğitim Özetini Aç"
     },
     "errors": {
       "title": "Bazı sınıf eğitim verileri alınamadı.",
@@ -2676,5 +2677,117 @@
       }
     },
     "privacyNotice": "Ezber, Elif-Bâ, Kur’an okuma seviyesi ve öğretmen notları eğitim verisidir; yalnızca yetkili yönetici ve atanmış öğretmenler tarafından görüntülenir."
+  },
+  "StudentEducationOverview": {
+    "header": {
+      "eyebrow": "ÖĞRENCİ EĞİTİM ÖZETİ",
+      "title": "{name} — Eğitim Özeti",
+      "description": "Öğrencinin müfredat kazanımları, ezber ilerlemesi, Elif-Bâ durumu ve Kur’an okuma profilini tek ekranda incele."
+    },
+    "actions": {
+      "backToClassOverview": "{className} Özetine Dön",
+      "openStudentProfile": "Öğrenci Profilini Aç",
+      "backToDashboard": "Dashboard’a Dön",
+      "openLearningHistory": "Gelişim Geçmişini Aç",
+      "openMemorization": "Ezber Takibini Aç",
+      "openQuranTracking": "Elif-Bâ & Kur’an Takibini Aç"
+    },
+    "summary": {
+      "learning": {
+        "title": "EĞİTİM GELİŞİMİ",
+        "description": "Son durumu bulunan ders alanları"
+      },
+      "memorization": {
+        "title": "EZBER",
+        "description": "Ortak katalogdaki tamamlanan ezberler",
+        "learning": "{count} ezber üzerinde çalışılıyor"
+      },
+      "elifba": {
+        "title": "ELİF-BÂ",
+        "description": "Tamamlanan Elif-Bâ dersleri",
+        "completed": "Elif-Bâ tamamlandı"
+      },
+      "quran": {
+        "title": "KUR’AN OKUMA",
+        "description": "Güncel yüzüne okuma seviyesi",
+        "followUpNeeded": "30+ gündür kontrol gerekli"
+      }
+    },
+    "learning": {
+      "eyebrow": "EĞİTİM GELİŞİMİ",
+      "title": "Müfredat Kazanım Özeti",
+      "description": "İtikat, Siyer, Ahlak ve İbadet alanlarındaki son değerlendirmeler.",
+      "descriptionWithDate": "İtikat, Siyer, Ahlak ve İbadet alanlarındaki son değerlendirmeler. Son kayıt: {date}.",
+      "week": "Hafta {number}",
+      "notAssessed": "Henüz değerlendirilmedi",
+      "empty": {
+        "title": "Henüz kazanım değerlendirmesi yok",
+        "description": "Öğrencinin haftalık değerlendirmeleri kaydedildiğinde son durum burada görünecek."
+      }
+    },
+    "subjects": {
+      "itikat": "İTİKAT",
+      "siyer": "SİYER",
+      "ahlak": "AHLAK",
+      "ibadet": "İBADET"
+    },
+    "statuses": {
+      "achieved": "Kazanıldı",
+      "developing": "Geliştiriliyor",
+      "reviewNeeded": "Tekrar gerekli"
+    },
+    "memorization": {
+      "eyebrow": "EZBER TAKİBİ",
+      "title": "Ezber İlerlemesi",
+      "description": "Genel dualar, namaz duaları ve Kur’an sureleri/ayetlerindeki güncel durum.",
+      "completed": "EZBERLENEN",
+      "nextTarget": "SIRADAKİ HEDEF",
+      "allCompleted": "Tüm ezberler tamamlandı",
+      "learningCount": "{count} içerik öğreniliyor",
+      "categories": {
+        "general_dua": "Genel Dualar",
+        "prayer_dua": "Namaz Duaları",
+        "quran_memorization": "Kur’an Sureleri ve Ayetleri"
+      }
+    },
+    "quran": {
+      "eyebrow": "ELİF-BÂ VE KUR’AN",
+      "title": "Okuma Gelişimi",
+      "description": "Elif-Bâ tamamlanma durumu ve güncel Kur’an yüzüne okuma profili.",
+      "elifbaProgress": "ELİF-BÂ İLERLEMESİ",
+      "nextStage": "Sıradaki ders: {stage}",
+      "elifbaCompleted": "Elif-Bâ tamamlandı",
+      "readingProfile": "KUR’AN OKUMA PROFİLİ",
+      "startedNoLevel": "Kur’an’a geçti",
+      "elifbaInProgress": "Elif-Bâ çalışıyor",
+      "followUpNeeded": "Takip gerekli",
+      "position": "Son konum",
+      "lastReading": "Son okuma",
+      "juz": "{value}. Cüz",
+      "page": "Sayfa {value}",
+      "positionMissing": "Konum kaydedilmemiş",
+      "noReadingDate": "Henüz okuma tarihi yok",
+      "notStartedDescription": "Öğrenci henüz Kur’an yüzüne okuma aşamasına geçmemiş. Elif-Bâ ilerlemesi yukarıda gösterilir."
+    },
+    "readingLevels": {
+      "letterByLetter": "Harf harf okuyor",
+      "syllabic": "Heceleyerek okuyor",
+      "slowAccurate": "Yavaş fakat doğru okuyor",
+      "fluent": "Akıcı okuyor",
+      "basicTajweed": "Temel tecvid uyguluyor",
+      "fluentTajweed": "Tecvidli ve akıcı okuyor"
+    },
+    "errors": {
+      "title": "Eğitim özetinin bazı verileri alınamadı.",
+      "description": "Sayfadaki diğer bilgiler kullanılabilir; terminaldeki veritabanı hatasını kontrol et."
+    },
+    "inactive": {
+      "title": "Bu öğrenci şu anda pasif.",
+      "description": "Geçmiş eğitim, ezber ve Kur’an kayıtları yalnızca görüntülenir ve korunmaya devam eder."
+    },
+    "fallbacks": {
+      "class": "Sınıf"
+    },
+    "privacyNotice": "Bu ekran yalnızca eğitim verilerini gösterir; finans, SEPA ve veli bilgileri burada yer almaz."
   }
 }
