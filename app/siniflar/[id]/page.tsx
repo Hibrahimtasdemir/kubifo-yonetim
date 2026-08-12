@@ -174,11 +174,13 @@ export default async function ClassDetailPage({
     locale === "de"
       ? {
           open: "Auswendiglernen öffnen",
+          overview: "Auswendiglernen & Koran – Übersicht",
           studentDescription:
             "Für Anwesenheit sowie Auswendiglern- und Koranfortschritt sichtbar.",
         }
       : {
           open: "Ezber Takibini Aç",
+          overview: "Ezber & Kur’an Özeti",
           studentDescription:
             "Yoklama ile ezber ve Kur’an gelişimi için görüntülenir.",
         };
@@ -468,6 +470,15 @@ export default async function ClassDetailPage({
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
                 >
                   Yıllık Plan
+                </Link>
+              )}
+
+              {canAccessQuranTracking && (
+                <Link
+                  href={`/siniflar/${classRoom.id}/ezber-kuran`}
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-center text-sm font-bold text-teal-700 transition hover:bg-teal-100"
+                >
+                  {quranTrackingUi.overview}
                 </Link>
               )}
 
