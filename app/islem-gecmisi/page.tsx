@@ -77,6 +77,12 @@ function actionLabel(action: string) {
     curriculum_lesson_resource_deleted: "Ders kaynağı silindi",
     student_curriculum_assessments_saved:
       "Öğrenci gelişim değerlendirmeleri kaydedildi",
+    student_memorization_progress_saved:
+      "Öğrenci ezber takibi kaydedildi",
+    student_quran_stage_progress_saved:
+      "Elif-Bâ ve Kur’an’a geçiş takibi kaydedildi",
+    student_quran_reading_saved:
+      "Kur’an yüzüne okuma takibi kaydedildi",
   };
 
   return labels[action] ?? action;
@@ -125,6 +131,12 @@ function actionClassName(action: string) {
     curriculum_lesson_resource_deleted: "bg-red-100 text-red-800",
     student_curriculum_assessments_saved:
       "bg-emerald-100 text-emerald-800",
+    student_memorization_progress_saved:
+      "bg-violet-100 text-violet-800",
+    student_quran_stage_progress_saved:
+      "bg-emerald-100 text-emerald-800",
+    student_quran_reading_saved:
+      "bg-cyan-100 text-cyan-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -152,6 +164,9 @@ function entityLabel(entityType: string) {
     curriculum_lesson_resource: "Ders kaynağı",
     class_curriculum_week_assessment:
       "Haftalık öğrenci değerlendirmeleri",
+    student_memorization_progress: "Öğrenci ezber takibi",
+    student_quran_stage_progress: "Elif-Bâ ve Kur’an’a geçiş",
+    student_quran_reading: "Kur’an yüzüne okuma",
   };
 
   return labels[entityType] ?? entityType;

@@ -754,6 +754,30 @@
         "openHistory": "Lernverlauf öffnen",
         "emptyTitle": "Noch keine Lernstandsbewertung vorhanden",
         "emptyDescription": "Sobald für den Schüler eine Bewertung zu einer Lehrplanwoche gespeichert wird, erscheint die Zusammenfassung hier."
+      },
+      "memorizationTracking": {
+        "eyebrow": "AUSWENDIGLERNEN UND KORAN",
+        "title": "Übersicht zum Lernstand",
+        "description": "Aktueller Stand bei allgemeinen Bittgebeten, Gebetsbittgebeten sowie Suren und Versen.",
+        "memorized": {
+          "title": "AUSWENDIG GELERNT",
+          "description": "Selbstständig und korrekt vorgetragene Inhalte"
+        },
+        "learning": {
+          "title": "WIRD GELERNT",
+          "description": "Inhalte, an denen weitergearbeitet wird"
+        },
+        "withHelp": {
+          "title": "MIT HILFE",
+          "description": "Mit Erinnerung oder Unterstützung vorgetragene Inhalte"
+        },
+        "reviewNeeded": {
+          "title": "WIEDERHOLUNG NÖTIG",
+          "description": "Inhalte, die erneut geübt werden sollten"
+        },
+        "openTracking": "Lernübersicht öffnen",
+        "emptyTitle": "Noch keine Bewertung zum Auswendiglernen vorhanden",
+        "emptyDescription": "Nach der ersten Bewertung eines Bittgebets, einer Sure oder eines Verses erscheint die Übersicht hier."
       }
     },
     "new": {
@@ -2331,5 +2355,235 @@
     },
     "inactiveNotice": "Dieser Schüler ist derzeit inaktiv. Frühere Lernstandsbewertungen bleiben erhalten und können weiterhin von der Verwaltung eingesehen werden.",
     "privacyNotice": "Lehrkraftnotizen sind nur für berechtigte Administratoren und Lehrkräfte sichtbar, die der aktiven Klasse des Schülers zugewiesen sind."
+  },
+  "StudentMemorizationTracking": {
+    "header": {
+      "eyebrow": "AUSWENDIGLERNEN UND KORAN",
+      "title": "{name} — Lernübersicht",
+      "description": "Markiere unabhängig von Alter oder Klasse bereits bekannte Bittgebete, Suren und Verse im gemeinsamen Katalog und setze am tatsächlichen Lernstand fort."
+    },
+    "intro": {
+      "eyebrow": "GEMEINSAMER LERNKATALOG",
+      "title": "Bittgebete, Suren und Verse",
+      "description": "Alle Schüler verwenden dieselbe Liste. Fehlt ein Fortschrittseintrag, gilt der Inhalt als „Noch nicht begonnen“. Bereits bekannte Inhalte neuer Schüler können schnell markiert werden.",
+      "catalogCount": "{count} Lerninhalte"
+    },
+    "categories": {
+      "generalDua": "Allgemeine Bittgebete",
+      "prayerDua": "Gebetsbittgebete",
+      "quranMemorization": "Koransuren und Verse"
+    },
+    "categoryProgress": "{completed} / {total} auswendig gelernt",
+    "accordion": {
+      "open": "Kategorie öffnen",
+      "close": "Kategorie schließen"
+    },
+    "statuses": {
+      "notStarted": "Noch nicht begonnen",
+      "learning": "Wird gelernt",
+      "withHelp": "Kann mit Hilfe vortragen",
+      "memorized": "Auswendig gelernt",
+      "reviewNeeded": "Wiederholung nötig"
+    },
+    "summary": {
+      "total": "GESAMT",
+      "memorized": "AUSWENDIG",
+      "learning": "WIRD GELERNT",
+      "withHelp": "MIT HILFE",
+      "reviewNeeded": "WIEDERHOLUNG",
+      "notStarted": "NICHT BEGONNEN"
+    },
+    "recommendation": {
+      "eyebrow": "EMPFOHLENER NÄCHSTER SCHRITT",
+      "title": "{item}",
+      "completed": "Alle Inhalte des Katalogs wurden abgeschlossen.",
+      "reviewPriority": "Priorität: Dieser bereits gelernte Inhalt sollte wiederholt werden.",
+      "continueLearning": "Priorität: Am aktuell bearbeiteten Inhalt weiterarbeiten.",
+      "nextItem": "Der erste noch nicht begonnene Inhalt in der Reihenfolge."
+    },
+    "item": {
+      "source": "Quelle",
+      "difficulty": "Schwierigkeit",
+      "quickMemorized": "Auswendig",
+      "details": "Notiz und Bewertungsdetails",
+      "teacherNote": "Notiz der Lehrkraft",
+      "teacherNotePlaceholder": "Aussprache, Flüssigkeit, verwechselte Stelle oder Wiederholungshinweis...",
+      "startedAt": "Begonnen am",
+      "memorizedAt": "Erstmals auswendig",
+      "lastReviewedAt": "Letzte Kontrolle",
+      "assessedBy": "Bewertet von",
+      "assessedAt": "Aktualisiert am",
+      "noValue": "Noch nicht vorhanden",
+      "recommended": "EMPFOHLEN"
+    },
+    "actions": {
+      "backToProfile": "Zurück zum Schülerprofil",
+      "backToClass": "Zurück zur Klasse {className}",
+      "backToDashboard": "Zurück zum Dashboard",
+      "save": "Änderungen speichern",
+      "saving": "Wird gespeichert...",
+      "noChanges": "Keine Änderungen zu speichern",
+      "changesPending": "Es gibt noch nicht gespeicherte Änderungen.",
+      "readOnly": "Für diesen Schüler können nur die bisherigen Einträge angezeigt werden."
+    },
+    "toast": {
+      "saved": {
+        "title": "Lernstand wurde gespeichert.",
+        "description": "Die geänderten Zustände der Bittgebete, Suren und Verse wurden dem Schülerprofil zugeordnet."
+      },
+      "noChanges": {
+        "title": "Keine Änderung festgestellt.",
+        "description": "Die Lernstände entsprechen den bereits gespeicherten Einträgen."
+      },
+      "stagesSaved": {
+        "title": "Elif-Bā- und Übergangsstand wurde gespeichert.",
+        "description": "Die geänderten Lernstufen wurden dem Schülerprofil zugeordnet."
+      },
+      "noStageChanges": {
+        "title": "Keine Änderung bei den Elif-Bā-Stufen.",
+        "description": "Die übermittelten Stufen entsprechen den vorhandenen Einträgen."
+      },
+      "readingProfileSaved": {
+        "title": "Das Koranleseprofil wurde gespeichert.",
+        "description": "Lesestufe und aktuelle Position wurden aktualisiert."
+      },
+      "readingLogSaved": {
+        "title": "Die Koranlesestunde wurde gespeichert.",
+        "description": "Das aktuelle Profil wurde aktualisiert und ein Verlaufseintrag angelegt."
+      },
+      "noReadingChanges": {
+        "title": "Keine Änderung beim Koranlesen.",
+        "description": "Das aktuelle Profil entspricht dem vorhandenen Eintrag."
+      }
+    },
+    "errors": {
+      "title": "Die Lernübersicht konnte nicht verarbeitet werden.",
+      "database": "Der Lernkatalog oder die Fortschrittsdaten konnten nicht geladen werden. Prüfe die Terminalmeldung.",
+      "codes": {
+        "invalidPayload": "Die übertragenen Lerndaten sind ungültig. Lade die Seite neu und versuche es erneut.",
+        "studentNotFound": "Der Schülerdatensatz wurde nicht gefunden.",
+        "inactiveStudent": "Der Lernstand eines inaktiven Schülers kann nicht geändert werden.",
+        "catalogLoadFailed": "Der Lernkatalog konnte nicht geprüft werden.",
+        "progressLoadFailed": "Der bisherige Lernstand konnte nicht geladen werden.",
+        "invalidCatalogItem": "Der Lernkatalog wurde möglicherweise geändert. Lade die Seite neu.",
+        "saveFailed": "Der Lernstand konnte nicht gespeichert werden.",
+        "clearFailed": "Die auf „Nicht begonnen“ gesetzten Einträge konnten nicht entfernt werden.",
+        "invalidStagePayload": "Die übertragenen Elif-Bā-Daten sind ungültig.",
+        "stageCatalogLoadFailed": "Die Elif-Bā-Lernstufen konnten nicht geprüft werden.",
+        "stageProgressLoadFailed": "Der bisherige Elif-Bā-Stand konnte nicht geladen werden.",
+        "invalidStageItem": "Der Elif-Bā-Katalog wurde möglicherweise geändert. Lade die Seite neu.",
+        "stageSaveFailed": "Der Elif-Bā-Stand konnte nicht gespeichert werden.",
+        "stageClearFailed": "Die auf „Nicht begonnen“ gesetzten Elif-Bā-Einträge konnten nicht entfernt werden.",
+        "invalidReadingPayload": "Die Angaben zum Koranlesen sind ungültig.",
+        "readingLogFieldsRequired": "Für einen Verlaufseintrag sind Lesedatum und Lesestufe erforderlich.",
+        "readingProfileLoadFailed": "Das Koranleseprofil konnte nicht geladen werden.",
+        "readingProfileSaveFailed": "Das Koranleseprofil konnte nicht gespeichert werden.",
+        "readingLogSaveFailed": "Der Eintrag zur Koranlesestunde konnte nicht erstellt werden."
+      }
+    },
+    "inactive": {
+      "title": "Dieser Schüler ist inaktiv.",
+      "description": "Bisherige Einträge können angezeigt werden; Änderungen sind erst nach einer Reaktivierung möglich."
+    },
+    "empty": {
+      "title": "Kein aktiver Lernkatalog vorhanden",
+      "description": "Prüfe die Katalog-Migration und die aktiven Lerninhalte."
+    },
+    "fallbacks": {
+      "formerUser": "Ehemaliger Benutzer",
+      "class": "Klasse"
+    },
+    "privacyNotice": "Notizen der Lehrkräfte sind nur für berechtigte Administratoren und zugewiesene Lehrkräfte sichtbar.",
+    "tabs": {
+      "label": "Bereiche für Auswendiglernen und Koran",
+      "memorization": "Auswendiglernen",
+      "quran": "Elif-Bā und Koranlesen"
+    },
+    "quranIntro": {
+      "eyebrow": "ELIF-BĀ UND KORANLESEN",
+      "title": "Individuelle Begleitung von den Buchstaben bis zum Koran",
+      "description": "Dokumentiere unabhängig von Alter und Klasse die Elif-Bā-Kompetenzen, den Übergang zum Koran und die Entwicklung beim Lesen.",
+      "stageCount": "{count} Lernstufen"
+    },
+    "quran": {
+      "groups": {
+        "letters": "Arabische Buchstaben",
+        "vowels": "Vokalzeichen und Wortlesen",
+        "readingSigns": "Grundlegende Lesezeichen",
+        "advancedElifba": "Fortgeschrittenes Elif-Bā",
+        "quranTransition": "Übergang zum Koran"
+      },
+      "statuses": {
+        "notStarted": "Noch nicht begonnen",
+        "working": "Wird geübt",
+        "withHelp": "Mit Hilfe möglich",
+        "independent": "Selbstständig möglich",
+        "completed": "Abgeschlossen",
+        "reviewNeeded": "Wiederholung nötig"
+      },
+      "summary": {
+        "total": "GESAMT",
+        "completed": "ABGESCHLOSSEN",
+        "working": "IN ARBEIT",
+        "independent": "SELBSTSTÄNDIG",
+        "reviewNeeded": "WIEDERHOLUNG",
+        "notStarted": "NICHT BEGONNEN"
+      },
+      "stage": {
+        "progress": "{completed} / {total} abgeschlossen",
+        "details": "Notiz und Bewertungsdetails",
+        "quickComplete": "Abgeschlossen",
+        "teacherNote": "Notiz der Lehrkraft",
+        "teacherNotePlaceholder": "Aussprache, verwechselte Buchstaben oder Zeichen, Wiederholungshinweis...",
+        "startedAt": "Begonnen am",
+        "completedAt": "Erstmals abgeschlossen",
+        "lastReviewedAt": "Letzte Kontrolle",
+        "assessedBy": "Bewertet von",
+        "assessedAt": "Aktualisiert am",
+        "noValue": "Noch nicht vorhanden",
+        "completeGroup": "Diese Gruppe als abgeschlossen markieren",
+        "completeAll": "Alle Lernstufen als abgeschlossen markieren"
+      },
+      "actions": {
+        "saveStages": "Elif-Bā-Änderungen speichern",
+        "saveProfile": "Aktuelles Profil speichern",
+        "saveAndLog": "Speichern und als Unterrichtseintrag hinzufügen",
+        "saving": "Wird gespeichert...",
+        "noChanges": "Keine Änderungen zu speichern",
+        "pendingChanges": "Es gibt noch nicht gespeicherte Änderungen.",
+        "readOnly": "Für diesen Schüler können nur bisherige Einträge angezeigt werden."
+      },
+      "reading": {
+        "eyebrow": "KORANLESEN",
+        "title": "Profil zum Lesen im Koran",
+        "description": "Speichere den Beginn des Koranlesens, die aktuelle Lesestufe sowie die zuletzt erreichte Dschuz-, Seiten- oder Surenposition. Ein Unterrichtseintrag wird zusätzlich im Verlauf gespeichert.",
+        "quranStartedAt": "Beginn des Koranlesens",
+        "currentJuz": "Aktueller Dschuz",
+        "currentPage": "Zuletzt gelesene Seite",
+        "currentSurah": "Zuletzt gelesene Sure",
+        "lastReadingDate": "Letztes Lesedatum",
+        "readingLevel": "Lesestufe",
+        "teacherNote": "Notiz der Lehrkraft",
+        "teacherNotePlaceholder": "Flüssigkeit, Aussprache, Tadschwīd oder Wiederholungshinweis...",
+        "lastAssessment": "Letzte Aktualisierung",
+        "assessedBy": "Bewertet von",
+        "levels": {
+          "letterByLetter": "Liest Buchstabe für Buchstabe",
+          "syllabic": "Liest silbenweise",
+          "slowAccurate": "Liest langsam, aber korrekt",
+          "fluent": "Liest flüssig",
+          "basicTajweed": "Wendet grundlegenden Tadschwīd an",
+          "fluentTajweed": "Liest flüssig mit Tadschwīd"
+        },
+        "logTitle": "Verlauf der Koranlesestunden",
+        "logDescription": "Die letzten Leseeinträge bleiben auch bei einem Klassenwechsel historisch erhalten.",
+        "noLogs": "Noch kein Eintrag zum Koranlesen vorhanden.",
+        "position": "Position"
+      },
+      "empty": {
+        "title": "Kein Elif-Bā-Katalog vorhanden",
+        "description": "Prüfe die Migration der Lernstufen und die aktiven Einträge."
+      }
+    }
   }
 }

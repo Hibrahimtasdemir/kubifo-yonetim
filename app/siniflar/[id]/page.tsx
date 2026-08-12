@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { requireClassViewAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -154,7 +155,10 @@ export default async function ClassDetailPage({
   searchParams,
 }: ClassDetailPageProps) {
   const { id } = await params;
-  const currentUser = await requireClassViewAccess(id);
+  const [currentUser, locale] = await Promise.all([
+    requireClassViewAccess(id),
+    getLocale(),
+  ]);
   const { success } = await searchParams;
   const successMessage = getClassDetailSuccessMessage(success);
   const isAdmin = currentUser.role === "admin";
@@ -164,6 +168,20 @@ export default async function ClassDetailPage({
     currentUser.role === "admin" || currentUser.role === "finance";
   const canTakeAttendance =
     currentUser.role === "admin" || currentUser.role === "teacher";
+  const canAccessQuranTracking =
+    currentUser.role === "admin" || currentUser.role === "teacher";
+  const quranTrackingUi =
+    locale === "de"
+      ? {
+          open: "Auswendiglernen öffnen",
+          studentDescription:
+            "Für Anwesenheit sowie Auswendiglern- und Koranfortschritt sichtbar.",
+        }
+      : {
+          open: "Ezber Takibini Aç",
+          studentDescription:
+            "Yoklama ile ezber ve Kur’an gelişimi için görüntülenir.",
+        };
 
   const currentMonth = getCurrentMonthStart();
 
@@ -712,17 +730,26 @@ export default async function ClassDetailPage({
                             {row.student.first_name} {row.student.last_name}
                           </p>
                           <p className="mt-1 text-xs leading-5 text-slate-500">
-                            Yalnızca yoklama işlemleri için görüntülenir.
+                            {quranTrackingUi.studentDescription}
                           </p>
                         </div>
                       </div>
 
-                      <Link
-                        href={`/siniflar/${classRoom.id}/yoklama`}
-                        className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-                      >
-                        Yoklamaya Git
-                      </Link>
+                      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                        <Link
+                          href={`/siniflar/${classRoom.id}/yoklama`}
+                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                        >
+                          Yoklamaya Git
+                        </Link>
+
+                        <Link
+                          href={`/ogrenciler/${row.student.id}/ezber-kuran`}
+                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                        >
+                          {quranTrackingUi.open}
+                        </Link>
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -748,12 +775,20 @@ export default async function ClassDetailPage({
                             {row.student.first_name} {row.student.last_name}
                           </td>
                           <td className="py-4">
-                            <Link
-                              href={`/siniflar/${classRoom.id}/yoklama`}
-                              className="font-semibold text-violet-700 hover:underline"
-                            >
-                              Yoklamaya Git
-                            </Link>
+                            <div className="flex flex-wrap gap-x-4 gap-y-2">
+                              <Link
+                                href={`/siniflar/${classRoom.id}/yoklama`}
+                                className="font-semibold text-violet-700 hover:underline"
+                              >
+                                Yoklamaya Git
+                              </Link>
+                              <Link
+                                href={`/ogrenciler/${row.student.id}/ezber-kuran`}
+                                className="font-semibold text-emerald-700 hover:underline"
+                              >
+                                {quranTrackingUi.open}
+                              </Link>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -818,12 +853,27 @@ export default async function ClassDetailPage({
                         </div>
                       </dl>
 
-                      <Link
-                        href={`/ogrenciler/${row.student.id}`}
-                        className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                      <div
+                        className={`mt-4 grid gap-2 ${
+                          canAccessQuranTracking ? "sm:grid-cols-2" : ""
+                        }`}
                       >
-                        Öğrenci Detayı
-                      </Link>
+                        <Link
+                          href={`/ogrenciler/${row.student.id}`}
+                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                        >
+                          Öğrenci Detayı
+                        </Link>
+
+                        {canAccessQuranTracking && (
+                          <Link
+                            href={`/ogrenciler/${row.student.id}/ezber-kuran`}
+                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                          >
+                            {quranTrackingUi.open}
+                          </Link>
+                        )}
+                      </div>
                     </article>
                   ))}
                 </div>
@@ -878,12 +928,22 @@ export default async function ClassDetailPage({
                             </span>
                           </td>
                           <td className="py-4">
-                            <Link
-                              href={`/ogrenciler/${row.student.id}`}
-                              className="font-semibold text-blue-600 hover:underline"
-                            >
-                              Detay
-                            </Link>
+                            <div className="flex flex-col items-start gap-2">
+                              <Link
+                                href={`/ogrenciler/${row.student.id}`}
+                                className="font-semibold text-blue-600 hover:underline"
+                              >
+                                Detay
+                              </Link>
+                              {canAccessQuranTracking && (
+                                <Link
+                                  href={`/ogrenciler/${row.student.id}/ezber-kuran`}
+                                  className="font-semibold text-emerald-700 hover:underline"
+                                >
+                                  {quranTrackingUi.open}
+                                </Link>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       ))}
