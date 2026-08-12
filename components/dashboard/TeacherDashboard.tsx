@@ -7,7 +7,6 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
-import type { LessonPreparationStatus } from "@/lib/curriculum/lesson-preparation";
 
 type AppLocale = "tr" | "de";
 
@@ -75,10 +74,23 @@ type CurriculumScheduleRow = {
   schedule_status: "planned" | "cancelled" | "unscheduled";
 };
 
-type CurriculumPreparationRow = {
+type CurriculumAssessmentRow = {
+  student_id: string;
   class_curriculum_assignment_id: string;
   curriculum_week_id: string;
-  status: LessonPreparationStatus;
+  subject_area: "itikat" | "siyer" | "ahlak" | "ibadet";
+  status: "developing" | "achieved" | "review_needed";
+};
+
+type MemorizationProgressRow = {
+  student_id: string;
+  status: "learning" | "memorized";
+};
+
+type QuranReadingProfileRow = {
+  student_id: string;
+  quran_started_at: string | null;
+  last_reading_date: string | null;
 };
 
 type StatCardTone =
@@ -127,6 +139,38 @@ const copyByLocale = {
       attendance: "Yoklama",
       attendanceDescription: "Bu haftanın yoklamasını al veya güncelle.",
     },
+    weeklyFocus: {
+      eyebrow: "BU HAFTA",
+      title: "Ders günü öncelikleri",
+      description:
+        "Müfredat, öğrenci değerlendirmeleri, ezber/Kur’an takibi ve yoklamada sıradaki işleri sınıf bazında gör.",
+      thisWeek: "Bu hafta",
+      nextLesson: "Sıradaki ders",
+      week: "Hafta",
+      curriculum: "Müfredat",
+      curriculumComplete: "Hafta tamamlandı",
+      curriculumPending: "Hafta açık",
+      noCurriculum: "Müfredat yok",
+      assessment: "Öğrenci değerlendirmesi",
+      assessmentComplete: "Tüm öğrenciler değerlendirildi",
+      assessmentPending: "{count} öğrenci bekliyor",
+      reviewNeeded: "{count} öğrenci tekrar gerektiriyor",
+      memorization: "Ezber",
+      memorizationLearning: "{count} öğrenci ezber çalışıyor",
+      memorizationClear: "Aktif ezber çalışması yok",
+      quran: "Kur’an",
+      quranOverdue: "{count} öğrenci 30+ gündür kontrol edilmedi",
+      quranClear: "Gecikmiş Kur’an kontrolü yok",
+      attendance: "Yoklama",
+      attendanceComplete: "Tamamlandı",
+      attendancePending: "Bekliyor",
+      noStudents: "Aktif öğrenci yok",
+      ready: "Hazır",
+      attention: "{count} takip",
+      openWeek: "Haftayı Aç",
+      assessStudents: "Öğrencileri Değerlendir",
+      openQuran: "Ezber & Kur’an",
+    },
     curriculumSection: {
       eyebrow: "BU HAFTANIN MÜFREDATI",
       title: "Sınıf bazında ders özeti",
@@ -148,11 +192,6 @@ const copyByLocale = {
       noStudents: "Aktif öğrenci yok",
       nextTopic: "Sonraki konu",
       openWeek: "Haftayı Aç",
-      openPreparation: "Plan ve Kaynakları Aç",
-      preparation: "Ders planı",
-      preparationNotStarted: "Ders planı yok",
-      preparationDraft: "Ders planı yok",
-      preparationCompleted: "Ders planı yüklendi",
       subjects: {
         itikat: "İtikat",
         siyer: "Siyer",
@@ -215,6 +254,38 @@ const copyByLocale = {
       attendance: "Anwesenheit",
       attendanceDescription: "Anwesenheit dieser Woche erfassen oder aktualisieren.",
     },
+    weeklyFocus: {
+      eyebrow: "DIESE WOCHE",
+      title: "Prioritäten für den Unterrichtstag",
+      description:
+        "Sieh je Klasse die nächsten Aufgaben zu Lehrplan, Schülerbewertungen, Auswendiglernen/Koran und Anwesenheit.",
+      thisWeek: "Diese Woche",
+      nextLesson: "Nächster Unterricht",
+      week: "Woche",
+      curriculum: "Lehrplan",
+      curriculumComplete: "Woche abgeschlossen",
+      curriculumPending: "Woche offen",
+      noCurriculum: "Kein Lehrplan",
+      assessment: "Schülerbewertungen",
+      assessmentComplete: "Alle Schüler bewertet",
+      assessmentPending: "{count} Schüler offen",
+      reviewNeeded: "{count} Schüler brauchen Wiederholung",
+      memorization: "Auswendiglernen",
+      memorizationLearning: "{count} Schüler lernen aktuell",
+      memorizationClear: "Keine aktive Lernaufgabe",
+      quran: "Koran",
+      quranOverdue: "{count} Schüler seit 30+ Tagen nicht geprüft",
+      quranClear: "Keine überfällige Koran-Kontrolle",
+      attendance: "Anwesenheit",
+      attendanceComplete: "Abgeschlossen",
+      attendancePending: "Offen",
+      noStudents: "Keine aktiven Schüler",
+      ready: "Bereit",
+      attention: "{count} offen",
+      openWeek: "Woche öffnen",
+      assessStudents: "Schüler bewerten",
+      openQuran: "Auswendiglernen & Koran",
+    },
     curriculumSection: {
       eyebrow: "LEHRPLAN DIESER WOCHE",
       title: "Unterrichtsübersicht nach Klasse",
@@ -236,11 +307,6 @@ const copyByLocale = {
       noStudents: "Keine aktiven Schüler",
       nextTopic: "Nächstes Thema",
       openWeek: "Woche öffnen",
-      openPreparation: "Plan und Materialien öffnen",
-      preparation: "Unterrichtsplan",
-      preparationNotStarted: "Kein Unterrichtsplan",
-      preparationDraft: "Kein Unterrichtsplan",
-      preparationCompleted: "Unterrichtsplan hochgeladen",
       subjects: {
         itikat: "Glaubenslehre",
         siyer: "Sira",
@@ -320,6 +386,16 @@ function getWeekRange(today: string) {
     start: start.toISOString().slice(0, 10),
     end: end.toISOString().slice(0, 10),
   };
+}
+
+function getDateDaysAgo(today: string, days: number) {
+  const date = new Date(`${today}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+
+function interpolateCount(template: string, count: number) {
+  return template.replace("{count}", String(count));
 }
 
 function formatDate(value: string, locale: AppLocale) {
@@ -510,7 +586,6 @@ export default async function TeacherDashboard({
     curriculumWeeksResponse,
     curriculumProgressResponse,
     curriculumScheduleResponse,
-    curriculumPreparationResponse,
   ] = await Promise.all([
     curriculumProgramIds.length > 0
       ? supabaseAdmin
@@ -561,20 +636,6 @@ export default async function TeacherDashboard({
           data: [] as CurriculumScheduleRow[],
           error: null,
         }),
-    curriculumAssignmentIds.length > 0
-      ? supabaseAdmin
-          .from("class_curriculum_week_preparations")
-          .select(
-            "class_curriculum_assignment_id, curriculum_week_id, status"
-          )
-          .in(
-            "class_curriculum_assignment_id",
-            curriculumAssignmentIds
-          )
-      : Promise.resolve({
-          data: [] as CurriculumPreparationRow[],
-          error: null,
-        }),
   ]);
 
   const enrollments =
@@ -592,7 +653,7 @@ export default async function TeacherDashboard({
           .eq("is_active", true)
       : { data: [] as StudentRow[], error: null };
 
-  const databaseError =
+  const baseDatabaseError =
     assignmentsResponse.error ||
     classesResponse.error ||
     enrollmentsResponse.error ||
@@ -602,24 +663,7 @@ export default async function TeacherDashboard({
     curriculumWeeksResponse.error ||
     curriculumProgressResponse.error ||
     curriculumScheduleResponse.error ||
-    curriculumPreparationResponse.error ||
     studentsResponse.error;
-
-  if (databaseError) {
-    console.error("[Teacher dashboard database error]", {
-      assignmentsError: assignmentsResponse.error,
-      classesError: classesResponse.error,
-      enrollmentsError: enrollmentsResponse.error,
-      attendanceError: attendanceResponse.error,
-      curriculumAssignmentsError: curriculumAssignmentsResponse.error,
-      curriculumProgramsError: curriculumProgramsResponse.error,
-      curriculumWeeksError: curriculumWeeksResponse.error,
-      curriculumProgressError: curriculumProgressResponse.error,
-      curriculumScheduleError: curriculumScheduleResponse.error,
-      curriculumPreparationError: curriculumPreparationResponse.error,
-      studentsError: studentsResponse.error,
-    });
-  }
 
   const classes = (classesResponse.data ?? []) as ClassRoom[];
   const students = (studentsResponse.data ?? []) as StudentRow[];
@@ -683,8 +727,6 @@ export default async function TeacherDashboard({
     (curriculumProgressResponse.data ?? []) as CurriculumProgressRow[];
   const curriculumScheduleRows =
     (curriculumScheduleResponse.data ?? []) as CurriculumScheduleRow[];
-  const curriculumPreparationRows =
-    (curriculumPreparationResponse.data ?? []) as CurriculumPreparationRow[];
 
   const curriculumAssignmentByClassId = new Map(
     curriculumAssignments.map((assignment) => [assignment.class_id, assignment])
@@ -715,7 +757,6 @@ export default async function TeacherDashboard({
         completedCount: 0,
         totalWeeks: 0,
         progressPercentage: 0,
-        preparationStatus: null,
         attendanceState:
           !attendanceRow || attendanceRow.expectedCount === 0
             ? "no-students"
@@ -777,13 +818,6 @@ export default async function TeacherDashboard({
               week.week_number > focusWeek.week_number &&
               !progressByWeekId.get(week.id)?.is_completed
           ) ?? null;
-    const preparationStatus = focusWeek
-      ? curriculumPreparationRows.find(
-          (preparation) =>
-            preparation.class_curriculum_assignment_id === assignment.id &&
-            preparation.curriculum_week_id === focusWeek.id
-        )?.status ?? null
-      : null;
     const completedCount = weeks.filter(
       (week) => progressByWeekId.get(week.id)?.is_completed
     ).length;
@@ -804,7 +838,6 @@ export default async function TeacherDashboard({
       completedCount,
       totalWeeks,
       progressPercentage,
-      preparationStatus,
       attendanceState:
         !attendanceRow || attendanceRow.expectedCount === 0
           ? "no-students"
@@ -813,6 +846,154 @@ export default async function TeacherDashboard({
             : "pending",
     } as const;
   });
+
+  const focusWeekIds = Array.from(
+    new Set(
+      curriculumRows
+        .map((row) => row.focusWeek?.id)
+        .filter((weekId): weekId is string => Boolean(weekId))
+    )
+  );
+  const activeAssignedStudentIds = Array.from(activeStudentIds);
+
+  const [
+    curriculumAssessmentsResponse,
+    memorizationProgressResponse,
+    quranReadingProfilesResponse,
+  ] = await Promise.all([
+    curriculumAssignmentIds.length > 0 && focusWeekIds.length > 0
+      ? supabaseAdmin
+          .from("student_curriculum_assessments")
+          .select(
+            "student_id, class_curriculum_assignment_id, curriculum_week_id, subject_area, status"
+          )
+          .in("class_curriculum_assignment_id", curriculumAssignmentIds)
+          .in("curriculum_week_id", focusWeekIds)
+      : Promise.resolve({
+          data: [] as CurriculumAssessmentRow[],
+          error: null,
+        }),
+    activeAssignedStudentIds.length > 0
+      ? supabaseAdmin
+          .from("student_memorization_progress")
+          .select("student_id, status")
+          .in("student_id", activeAssignedStudentIds)
+          .eq("status", "learning")
+      : Promise.resolve({
+          data: [] as MemorizationProgressRow[],
+          error: null,
+        }),
+    activeAssignedStudentIds.length > 0
+      ? supabaseAdmin
+          .from("student_quran_reading_profiles")
+          .select("student_id, quran_started_at, last_reading_date")
+          .in("student_id", activeAssignedStudentIds)
+      : Promise.resolve({
+          data: [] as QuranReadingProfileRow[],
+          error: null,
+        }),
+  ]);
+
+  const curriculumAssessments =
+    (curriculumAssessmentsResponse.data ?? []) as CurriculumAssessmentRow[];
+  const memorizationProgressRows =
+    (memorizationProgressResponse.data ?? []) as MemorizationProgressRow[];
+  const quranReadingProfiles =
+    (quranReadingProfilesResponse.data ?? []) as QuranReadingProfileRow[];
+  const quranProfileByStudentId = new Map(
+    quranReadingProfiles.map((profile) => [profile.student_id, profile])
+  );
+  const quranOverdueCutoff = getDateDaysAgo(today, 30);
+
+  const weeklyPriorityRows = curriculumRows.map((row) => {
+    const classStudentIds = studentIdsByClassId.get(row.classRoom.id) ?? new Set<string>();
+    const classStudentIdList = Array.from(classStudentIds);
+    const assessmentRows =
+      row.assignment && row.focusWeek
+        ? curriculumAssessments.filter(
+            (assessment) =>
+              assessment.class_curriculum_assignment_id === row.assignment!.id &&
+              assessment.curriculum_week_id === row.focusWeek!.id &&
+              classStudentIds.has(assessment.student_id)
+          )
+        : [];
+    const assessedSubjectsByStudentId = new Map<string, Set<string>>();
+
+    assessmentRows.forEach((assessment) => {
+      const subjects =
+        assessedSubjectsByStudentId.get(assessment.student_id) ?? new Set<string>();
+      subjects.add(assessment.subject_area);
+      assessedSubjectsByStudentId.set(assessment.student_id, subjects);
+    });
+
+    const pendingAssessmentStudentCount = row.focusWeek
+      ? classStudentIdList.filter(
+          (studentId) =>
+            (assessedSubjectsByStudentId.get(studentId)?.size ?? 0) < 4
+        ).length
+      : 0;
+    const reviewNeededStudentCount = new Set(
+      assessmentRows
+        .filter((assessment) => assessment.status === "review_needed")
+        .map((assessment) => assessment.student_id)
+    ).size;
+    const memorizationLearningStudentCount = new Set(
+      memorizationProgressRows
+        .filter((progress) => classStudentIds.has(progress.student_id))
+        .map((progress) => progress.student_id)
+    ).size;
+    const quranOverdueStudentCount = classStudentIdList.filter((studentId) => {
+      const profile = quranProfileByStudentId.get(studentId);
+
+      if (!profile?.quran_started_at) {
+        return false;
+      }
+
+      return (
+        !profile.last_reading_date ||
+        profile.last_reading_date < quranOverdueCutoff
+      );
+    }).length;
+    const attentionCount =
+      (row.attendanceState === "pending" ? 1 : 0) +
+      (pendingAssessmentStudentCount > 0 ? 1 : 0) +
+      (reviewNeededStudentCount > 0 ? 1 : 0) +
+      (quranOverdueStudentCount > 0 ? 1 : 0);
+
+    return {
+      ...row,
+      studentCount: classStudentIds.size,
+      pendingAssessmentStudentCount,
+      reviewNeededStudentCount,
+      memorizationLearningStudentCount,
+      quranOverdueStudentCount,
+      attentionCount,
+    };
+  });
+
+  const databaseError =
+    baseDatabaseError ||
+    curriculumAssessmentsResponse.error ||
+    memorizationProgressResponse.error ||
+    quranReadingProfilesResponse.error;
+
+  if (databaseError) {
+    console.error("[Teacher dashboard database error]", {
+      assignmentsError: assignmentsResponse.error,
+      classesError: classesResponse.error,
+      enrollmentsError: enrollmentsResponse.error,
+      attendanceError: attendanceResponse.error,
+      curriculumAssignmentsError: curriculumAssignmentsResponse.error,
+      curriculumProgramsError: curriculumProgramsResponse.error,
+      curriculumWeeksError: curriculumWeeksResponse.error,
+      curriculumProgressError: curriculumProgressResponse.error,
+      curriculumScheduleError: curriculumScheduleResponse.error,
+      studentsError: studentsResponse.error,
+      curriculumAssessmentsError: curriculumAssessmentsResponse.error,
+      memorizationProgressError: memorizationProgressResponse.error,
+      quranReadingProfilesError: quranReadingProfilesResponse.error,
+    });
+  }
 
   const totalStudentCount = new Set(
     Array.from(studentIdsByClassId.values()).flatMap((ids) => Array.from(ids))
@@ -927,6 +1108,176 @@ export default async function TeacherDashboard({
               description={copy.actions.attendanceDescription}
               tone="brand"
             />
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          className="mb-6"
+          eyebrow={copy.weeklyFocus.eyebrow}
+          title={copy.weeklyFocus.title}
+          description={copy.weeklyFocus.description}
+        >
+          <div className="grid gap-4 xl:grid-cols-2">
+            {weeklyPriorityRows.map((row) => {
+              const attendanceLabel =
+                row.attendanceState === "complete"
+                  ? copy.weeklyFocus.attendanceComplete
+                  : row.attendanceState === "pending"
+                    ? copy.weeklyFocus.attendancePending
+                    : copy.weeklyFocus.noStudents;
+              const attendanceTone =
+                row.attendanceState === "complete"
+                  ? "success"
+                  : row.attendanceState === "pending"
+                    ? "warning"
+                    : "neutral";
+              const focusLabel = row.isThisWeek
+                ? copy.weeklyFocus.thisWeek
+                : copy.weeklyFocus.nextLesson;
+
+              return (
+                <article
+                  key={row.classRoom.id}
+                  className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
+                >
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <p className="text-xs font-black tracking-[0.14em] text-violet-600">
+                        {row.classRoom.academic_year}
+                      </p>
+                      <h3 className="mt-1 truncate text-lg font-black text-slate-950">
+                        {row.classRoom.name}
+                      </h3>
+                      {row.focusWeek ? (
+                        <p className="mt-1 text-sm font-semibold leading-6 text-slate-600">
+                          {focusLabel} · {copy.weeklyFocus.week} {row.focusWeek.week_number} ·{" "}
+                          {row.focusWeek.main_theme}
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-sm font-semibold text-slate-500">
+                          {copy.weeklyFocus.noCurriculum}
+                        </p>
+                      )}
+                    </div>
+
+                    <StatusPill tone={row.attentionCount > 0 ? "warning" : "success"}>
+                      {row.attentionCount > 0
+                        ? interpolateCount(copy.weeklyFocus.attention, row.attentionCount)
+                        : copy.weeklyFocus.ready}
+                    </StatusPill>
+                  </div>
+
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                      <p className="text-xs font-black tracking-[0.08em] text-slate-500">
+                        {copy.weeklyFocus.curriculum}
+                      </p>
+                      <p className="mt-1 text-sm font-black text-slate-900">
+                        {row.focusWeek
+                          ? `${copy.weeklyFocus.week} ${row.focusWeek.week_number} · ${row.completedCount}/${row.totalWeeks}`
+                          : copy.weeklyFocus.noCurriculum}
+                      </p>
+                      {row.focusWeek && (
+                        <p className="mt-1 text-xs font-semibold text-slate-500">
+                          {copy.weeklyFocus.curriculumPending}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl border border-sky-100 bg-sky-50 p-3">
+                      <p className="text-xs font-black tracking-[0.08em] text-sky-700">
+                        {copy.weeklyFocus.assessment}
+                      </p>
+                      <p className="mt-1 text-sm font-black text-sky-950">
+                        {!row.focusWeek
+                          ? copy.weeklyFocus.noCurriculum
+                          : row.pendingAssessmentStudentCount > 0
+                            ? interpolateCount(
+                                copy.weeklyFocus.assessmentPending,
+                                row.pendingAssessmentStudentCount
+                              )
+                            : copy.weeklyFocus.assessmentComplete}
+                      </p>
+                      {row.reviewNeededStudentCount > 0 && (
+                        <p className="mt-1 text-xs font-bold text-amber-700">
+                          {interpolateCount(
+                            copy.weeklyFocus.reviewNeeded,
+                            row.reviewNeededStudentCount
+                          )}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-100 bg-emerald-50 p-3">
+                      <p className="text-xs font-black tracking-[0.08em] text-emerald-700">
+                        {copy.weeklyFocus.memorization}
+                      </p>
+                      <p className="mt-1 text-sm font-black text-emerald-950">
+                        {row.memorizationLearningStudentCount > 0
+                          ? interpolateCount(
+                              copy.weeklyFocus.memorizationLearning,
+                              row.memorizationLearningStudentCount
+                            )
+                          : copy.weeklyFocus.memorizationClear}
+                      </p>
+                    </div>
+
+                    <div className="rounded-xl border border-amber-100 bg-amber-50 p-3">
+                      <p className="text-xs font-black tracking-[0.08em] text-amber-700">
+                        {copy.weeklyFocus.quran}
+                      </p>
+                      <p className="mt-1 text-sm font-black text-amber-950">
+                        {row.quranOverdueStudentCount > 0
+                          ? interpolateCount(
+                              copy.weeklyFocus.quranOverdue,
+                              row.quranOverdueStudentCount
+                            )
+                          : copy.weeklyFocus.quranClear}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-black text-slate-500">
+                      {copy.weeklyFocus.attendance}:
+                    </span>
+                    <StatusPill tone={attendanceTone}>{attendanceLabel}</StatusPill>
+                    <span className="text-xs font-semibold text-slate-400">
+                      {row.studentCount} {copy.studentCount.toLocaleLowerCase()}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 grid gap-2 border-t border-slate-100 pt-4 sm:grid-cols-3">
+                    <Link
+                      href={
+                        row.focusWeek
+                          ? `/siniflar/${row.classRoom.id}/mufredat?week=${row.focusWeek.week_number}`
+                          : `/siniflar/${row.classRoom.id}/mufredat`
+                      }
+                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
+                    >
+                      {copy.weeklyFocus.openWeek}
+                    </Link>
+                    {row.focusWeek ? (
+                      <Link
+                        href={`/siniflar/${row.classRoom.id}/mufredat/${row.focusWeek.id}/degerlendirmeler`}
+                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3 text-center text-sm font-bold text-sky-700 transition hover:bg-sky-100"
+                      >
+                        {copy.weeklyFocus.assessStudents}
+                      </Link>
+                    ) : (
+                      <span className="hidden sm:block" />
+                    )}
+                    <Link
+                      href={`/siniflar/${row.classRoom.id}/ezber-kuran`}
+                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
+                    >
+                      {copy.weeklyFocus.openQuran}
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </SectionCard>
 
@@ -1127,32 +1478,16 @@ export default async function TeacherDashboard({
                       {attendanceLabel}
                     </StatusPill>
 
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      {row.focusWeek && (
-                        <Link
-                          href={`/siniflar/${row.classRoom.id}/mufredat/${row.focusWeek.id}/ders-hazirligi`}
-                          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-sm font-bold text-violet-800 transition hover:bg-violet-100"
-                        >
-                          {copy.curriculumSection.openPreparation} ·{" "}
-                          {row.preparationStatus === "completed"
-                            ? copy.curriculumSection.preparationCompleted
-                            : row.preparationStatus === "draft"
-                              ? copy.curriculumSection.preparationDraft
-                              : copy.curriculumSection.preparationNotStarted}
-                        </Link>
-                      )}
-
-                      <Link
-                        href={
-                          row.focusWeek
-                            ? `/siniflar/${row.classRoom.id}/mufredat?week=${row.focusWeek.week_number}`
-                            : `/siniflar/${row.classRoom.id}/mufredat`
-                        }
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1d3441]"
-                      >
-                        {copy.curriculumSection.openWeek}
-                      </Link>
-                    </div>
+                    <Link
+                      href={
+                        row.focusWeek
+                          ? `/siniflar/${row.classRoom.id}/mufredat?week=${row.focusWeek.week_number}`
+                          : `/siniflar/${row.classRoom.id}/mufredat`
+                      }
+                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1d3441]"
+                    >
+                      {copy.curriculumSection.openWeek}
+                    </Link>
                   </div>
                 </article>
               );
