@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
+import { requireEmailCommunicationModuleEnabled } from "@/lib/communication/feature";
 import {
   filterRecipientsForAudience,
   loadCommunicationRecipientDirectory,
@@ -97,6 +98,8 @@ function selectChosenRecipients(
 }
 
 export async function createEmailDraft(formData: FormData) {
+  requireEmailCommunicationModuleEnabled();
+
   const currentUser = await requirePermission("communication.email.send");
 
   const rawAudienceType = getText(formData, "audienceType");
