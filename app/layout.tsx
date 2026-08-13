@@ -9,6 +9,7 @@ import {
 import "./globals.css";
 import AppNavigation from "@/components/AppNavigation";
 import { getCurrentAppUser } from "@/lib/auth";
+import { isEmailCommunicationModuleEnabled } from "@/lib/communication/feature";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,8 +42,7 @@ export default async function RootLayout({
   ]);
 
   const emailCommunicationModuleEnabled =
-    process.env.EMAIL_COMMUNICATION_MODULE_ENABLED?.trim().toLowerCase() ===
-    "true";
+    isEmailCommunicationModuleEnabled();
 
   const navigationUser =
     currentUser &&
