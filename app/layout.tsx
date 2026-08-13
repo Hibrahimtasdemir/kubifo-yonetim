@@ -40,6 +40,10 @@ export default async function RootLayout({
     getMessages(),
   ]);
 
+  const emailCommunicationModuleEnabled =
+    process.env.EMAIL_COMMUNICATION_MODULE_ENABLED?.trim().toLowerCase() ===
+    "true";
+
   const navigationUser =
     currentUser &&
     currentUser.isActive &&
@@ -64,7 +68,10 @@ export default async function RootLayout({
           messages={messages}
           timeZone="Europe/Berlin"
         >
-          <AppNavigation user={navigationUser} />
+          <AppNavigation
+            user={navigationUser}
+            emailCommunicationModuleEnabled={emailCommunicationModuleEnabled}
+          />
           {children}
         </NextIntlClientProvider>
       </body>

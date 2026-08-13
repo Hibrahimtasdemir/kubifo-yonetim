@@ -38,6 +38,7 @@ type NavigationGroup = {
 
 type AppNavigationProps = {
   user: NavigationUser | null;
+  emailCommunicationModuleEnabled: boolean;
 };
 
 function isActiveRoute(
@@ -117,6 +118,7 @@ function MenuIcon({
 
 export default function AppNavigation({
   user,
+  emailCommunicationModuleEnabled,
 }: AppNavigationProps) {
   const t = useTranslations("Navigation");
   const locale = useLocale();
@@ -416,7 +418,10 @@ export default function AppNavigation({
 
   const communicationItems: NavigationItem[] = [];
 
-  if (can("communication.email.view")) {
+  if (
+    emailCommunicationModuleEnabled &&
+    can("communication.email.view")
+  ) {
     communicationItems.push({
       href: "/iletisim",
       label:
