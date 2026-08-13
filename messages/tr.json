@@ -809,7 +809,7 @@
         "eyebrow": "04 · ONAY VE NOTLAR",
         "title": "Veri koruma ve dahili açıklamalar",
         "consentTitle": "Veri koruma bilgilendirmesini onaylıyorum.",
-        "consentDescription": "Öğrenci ve veli bilgileri yalnızca dernek faaliyetleri, eğitim programı, iletişim ve kayıt süreçleri için işlenir. Yazdırılabilir formda SEPA/Lastschrift alanları yer alır; IBAN ve BIC bilgileri bu uygulamada saklanmaz."
+        "consentDescription": "Öğrenci ve veli bilgileri dernek faaliyetleri, eğitim programı, iletişim ve kayıt süreçlerinin yürütülmesi amacıyla işlenir. SEPA otomatik tahsilat yetkisi verilmesi hâlinde hesap sahibine ait banka bilgileri de ödeme işlemlerinin yönetimi ve verilen yetkinin belgelenmesi amacıyla işlenir. Tam IBAN şifreli olarak saklanır ve yalnızca yetkili kullanıcılar tarafından gerekli işlemler kapsamında kullanılabilir. Uygulama doğrudan herhangi bir banka hesabına bağlı değildir ve kendi başına tahsilat başlatmaz."
       },
       "fields": {
         "studentFirstName": {
@@ -1425,7 +1425,7 @@
       },
       "sepaSection": {
         "title": "SEPA BANKA BİLGİLERİ",
-        "description": "Bu banka bilgileri uygulamada saklanmaz. Veli, yazdırılan belge üzerinde gerekli alanları elle doldurur.",
+        "description": "SEPA otomatik tahsilat yetkisi kaydedildiğinde hesap sahibine ait banka bilgileri ödeme işlemlerinin yönetimi ve yetkinin belgelenmesi amacıyla uygulamada işlenir. Tam IBAN şifreli olarak saklanır; erişim yetkili kullanıcılarla sınırlandırılır. Uygulama doğrudan herhangi bir banka hesabına bağlı değildir ve kendi başına tahsilat başlatmaz.",
         "bankName": "Banka Adı",
         "accountHolder": "Hesap Sahibi",
         "iban": "IBAN",
