@@ -809,7 +809,7 @@
         "eyebrow": "04 · EINWILLIGUNG UND NOTIZEN",
         "title": "Datenschutz und interne Hinweise",
         "consentTitle": "Ich bestätige die Datenschutzhinweise.",
-        "consentDescription": "Die Daten des Schülers und der Erziehungsberechtigten werden ausschließlich für Vereinsaktivitäten, das Bildungsprogramm, die Kommunikation und die Anmeldung verarbeitet. Das druckbare Formular enthält Felder für SEPA/Lastschrift; IBAN und BIC werden in dieser Anwendung nicht gespeichert."
+        "consentDescription": "Die Daten des Schülers und der Erziehungsberechtigten werden zur Durchführung der Vereinsaktivitäten, des Bildungsangebots, der Kommunikation und der Anmeldung verarbeitet. Wird ein SEPA-Lastschriftmandat erteilt, werden auch die Bankdaten des Kontoinhabers zur Verwaltung der Zahlungen und zur Dokumentation des erteilten Mandats verarbeitet. Die vollständige IBAN wird verschlüsselt gespeichert und darf nur von berechtigten Benutzern im Rahmen der erforderlichen Vorgänge verwendet werden. Die Anwendung ist nicht direkt mit einem Bankkonto verbunden und löst selbst keine Lastschrift aus."
       },
       "fields": {
         "studentFirstName": {
@@ -1425,7 +1425,7 @@
       },
       "sepaSection": {
         "title": "SEPA-BANKVERBINDUNG",
-        "description": "Diese Bankdaten werden nicht in der Anwendung gespeichert. Die erforderlichen Felder werden von der erziehungsberechtigten Person auf dem ausgedruckten Dokument handschriftlich ausgefüllt.",
+        "description": "Wird ein SEPA-Lastschriftmandat erfasst, werden die Bankdaten des Kontoinhabers zur Verwaltung der Zahlungen und zur Dokumentation des Mandats in der Anwendung verarbeitet. Die vollständige IBAN wird verschlüsselt gespeichert; der Zugriff ist auf berechtigte Benutzer beschränkt. Die Anwendung ist nicht direkt mit einem Bankkonto verbunden und löst selbst keine Lastschrift aus.",
         "bankName": "Name der Bank",
         "accountHolder": "Kontoinhaber/in",
         "iban": "IBAN",
