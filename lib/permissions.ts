@@ -78,6 +78,7 @@ const ROLE_PERMISSIONS: Record<
     "finance.payments.manage",
     "finance.expenses.manage",
     "finance.cashBank.view",
+    "finance.feeTracking.view",
     "finance.reports.view",
     "association.members.view",
     "association.members.manage",
