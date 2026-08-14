@@ -158,6 +158,36 @@ export async function updateManagedUser(formData: FormData) {
     }
   }
 
+  const newTeacherId = role === "teacher" ? teacherId : null;
+
+  const { data: updatedProfile, error: profileUpdateError } =
+    await supabaseAdmin
+      .from("user_profiles")
+      .update({
+        full_name: fullName,
+        role,
+        teacher_id: newTeacherId,
+        is_active: isActive,
+      })
+      .eq("id", userId)
+      .select("id")
+      .maybeSingle();
+
+  if (profileUpdateError || !updatedProfile) {
+    console.error("[Kullanıcı profil güncelleme hatası]", {
+      userId,
+      message: profileUpdateError?.message,
+      code: profileUpdateError?.code,
+      details: profileUpdateError?.details,
+      profileFound: Boolean(updatedProfile),
+    });
+
+    redirectToEditUserForm(
+      userId,
+      "Kullanıcı rolü veya profil bilgileri kaydedilemedi."
+    );
+  }
+
   const authUpdatePayload: {
     user_metadata: {
       full_name: string;
@@ -180,32 +210,43 @@ export async function updateManagedUser(formData: FormData) {
     );
 
   if (authUpdateError) {
-    console.error("[Auth kullanıcı güncelleme hatası]", authUpdateError);
+    console.error("[Auth kullanıcı güncelleme hatası]", {
+      userId,
+      message: authUpdateError.message,
+      status: authUpdateError.status,
+    });
+
+    const { data: rolledBackProfile, error: profileRollbackError } =
+      await supabaseAdmin
+        .from("user_profiles")
+        .update({
+          full_name: targetProfile.full_name,
+          role: targetProfile.role,
+          teacher_id: targetProfile.teacher_id,
+          is_active: targetProfile.is_active,
+        })
+        .eq("id", userId)
+        .select("id")
+        .maybeSingle();
+
+    if (profileRollbackError || !rolledBackProfile) {
+      console.error("[Kullanıcı profil geri alma hatası]", {
+        userId,
+        message: profileRollbackError?.message,
+        code: profileRollbackError?.code,
+        details: profileRollbackError?.details,
+        profileFound: Boolean(rolledBackProfile),
+      });
+
+      redirectToEditUserForm(
+        userId,
+        "Kullanıcı hesabı güncellenemedi ve profil değişiklikleri otomatik olarak geri alınamadı. Yöneticiye haber verin."
+      );
+    }
 
     redirectToEditUserForm(
       userId,
-      "Kullanıcı hesabı güncellenemedi. Lütfen tekrar deneyin."
-    );
-  }
-
-  const newTeacherId = role === "teacher" ? teacherId : null;
-
-  const { error: profileUpdateError } = await supabaseAdmin
-    .from("user_profiles")
-    .update({
-      full_name: fullName,
-      role,
-      teacher_id: newTeacherId,
-      is_active: isActive,
-    })
-    .eq("id", userId);
-
-  if (profileUpdateError) {
-    console.error("[Kullanıcı profil güncelleme hatası]", profileUpdateError);
-
-    redirectToEditUserForm(
-      userId,
-      "Kullanıcı rolü veya profil bilgileri kaydedilemedi."
+      "Kullanıcı hesabı güncellenemedi. Profil değişiklikleri geri alındı; lütfen tekrar deneyin."
     );
   }
 
