@@ -112,7 +112,7 @@ export async function createManagedUser(formData: FormData) {
 
   const userId = createdUserData.user.id;
 
-  const { error: profileError } = await supabaseAdmin
+  const { data: updatedProfile, error: profileError } = await supabaseAdmin
     .from("user_profiles")
     .update({
       full_name: fullName,
@@ -120,13 +120,36 @@ export async function createManagedUser(formData: FormData) {
       teacher_id: role === "teacher" ? teacherId : null,
       is_active: isActive,
     })
-    .eq("id", userId);
+    .eq("id", userId)
+    .select("id")
+    .maybeSingle();
 
-  if (profileError) {
-    console.error("[Kullanıcı profili güncelleme hatası]", profileError);
+  if (profileError || !updatedProfile) {
+    console.error("[Kullanıcı profili güncelleme hatası]", {
+      userId,
+      message: profileError?.message,
+      code: profileError?.code,
+      details: profileError?.details,
+      profileFound: Boolean(updatedProfile),
+    });
+
+    const { error: cleanupError } =
+      await supabaseAdmin.auth.admin.deleteUser(userId);
+
+    if (cleanupError) {
+      console.error("[Eksik kullanıcı hesabı temizlenemedi]", {
+        userId,
+        message: cleanupError.message,
+        status: cleanupError.status,
+      });
+
+      redirectToNewUserForm(
+        "Kullanıcı profili kaydedilemedi ve oluşturulan hesap otomatik olarak temizlenemedi. Yöneticiye haber verin."
+      );
+    }
 
     redirectToNewUserForm(
-      "Kullanıcı oluşturuldu fakat rol bilgisi kaydedilemedi. Yöneticiye haber verin."
+      "Kullanıcı profili kaydedilemedi. Oluşturulan hesap geri alındı; lütfen tekrar deneyin."
     );
   }
 
