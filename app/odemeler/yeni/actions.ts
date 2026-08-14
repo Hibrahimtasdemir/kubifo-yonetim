@@ -449,10 +449,14 @@ export async function createGeneralPayment(
     data: createdPaymentId,
     error: paymentCreateError,
   } = await supabaseAdmin.rpc(
-    "create_payment",
+    "create_general_payment",
     {
       p_student_id:
         studentIdForPayment,
+      p_association_member_id:
+        associationMemberIdForPayment,
+      p_donor_id:
+        donorIdForPayment,
       p_payment_type: paymentType,
       p_payment_method:
         paymentMethod,
@@ -464,7 +468,9 @@ export async function createGeneralPayment(
           : null,
       p_note: note || null,
       p_payer_name:
-        payerNameForPayment,
+        paymentType === "other"
+          ? payerName
+          : null,
     }
   );
 
@@ -494,48 +500,13 @@ export async function createGeneralPayment(
 
   if (!createdPaymentIdText) {
     console.error(
-      "[Ödeme RPC geçerli bir kayıt kimliği döndürmedi]",
+      "[Genel ödeme RPC geçerli bir kayıt kimliği döndürmedi]",
       createdPaymentId
     );
 
     redirectToPaymentFormWithError(
       "Ödeme oluşturuldu ancak kayıt kimliği alınamadı. Lütfen sistem yöneticisine bildir."
     );
-  }
-
-  if (
-    associationMemberIdForPayment ||
-    donorIdForPayment
-  ) {
-    const {
-      error:
-        paymentRelationUpdateError,
-    } = await supabaseAdmin
-      .from("payments")
-      .update({
-        association_member_id:
-          associationMemberIdForPayment,
-        donor_id:
-          donorIdForPayment,
-        for_month:
-          requiresRelatedMonth
-            ? forMonth
-            : null,
-      })
-      .eq("id", createdPaymentIdText);
-
-    if (
-      paymentRelationUpdateError
-    ) {
-      console.error(
-        "[Ödeme üye/bağışçı bağlantısı güncellenemedi]",
-        paymentRelationUpdateError
-      );
-
-      redirectToPaymentFormWithError(
-        "Ödeme oluşturuldu ancak üye veya bağışçı bağlantısı tamamlanamadı. Aynı ödemeyi yeniden kaydetmeden önce sistem yöneticisine bildir."
-      );
-    }
   }
 
   const payerLabel =
