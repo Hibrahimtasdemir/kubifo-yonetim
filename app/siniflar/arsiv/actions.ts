@@ -40,20 +40,23 @@ export async function restoreArchivedClass(formData: FormData) {
     redirect("/siniflar/arsiv?error=class-already-active");
   }
 
-  const { error: updateError } = await supabaseAdmin
+  const { data: restoredClass, error: updateError } = await supabaseAdmin
     .from("classes")
     .update({
       is_active: true,
     })
     .eq("id", classId)
-    .eq("is_active", false);
+    .eq("is_active", false)
+    .select("id")
+    .maybeSingle();
 
-  if (updateError) {
+  if (updateError || !restoredClass) {
     console.error("[Sınıf yeniden aktifleştirilemedi]", {
-      message: updateError.message,
-      code: updateError.code,
-      details: updateError.details,
-      hint: updateError.hint,
+      message: updateError?.message,
+      code: updateError?.code,
+      details: updateError?.details,
+      hint: updateError?.hint,
+      classFound: Boolean(restoredClass),
     });
 
     redirect("/siniflar/arsiv?error=class-restore-failed");
@@ -81,6 +84,7 @@ export async function restoreArchivedClass(formData: FormData) {
 
   redirect(`/siniflar/${classId}?success=class-restored`);
 }
+
 export async function deleteArchivedClass(formData: FormData) {
   const currentUser = await requireAnyRole("admin");
 
@@ -116,52 +120,19 @@ export async function deleteArchivedClass(formData: FormData) {
     redirect("/siniflar/arsiv?error=class-must-be-archived");
   }
 
-  const assignmentDeleteResponse = await supabaseAdmin
-    .from("class_teacher_assignments")
-    .delete()
-    .eq("class_id", classId);
+  const { error: deleteError } = await supabaseAdmin.rpc(
+    "delete_archived_class_atomic",
+    {
+      p_class_id: classId,
+    }
+  );
 
-  if (assignmentDeleteResponse.error) {
-    console.error("[Sınıf öğretmen bağlantıları silinemedi]", {
-      message: assignmentDeleteResponse.error.message,
-      code: assignmentDeleteResponse.error.code,
-    });
-
-    redirect(
-      "/siniflar/arsiv?error=class-related-records-update-failed"
-    );
-  }
-
-  const enrollmentUpdateResponse = await supabaseAdmin
-    .from("enrollments")
-    .update({
-      class_id: null,
-    })
-    .eq("class_id", classId);
-
-  if (enrollmentUpdateResponse.error) {
-    console.error("[Sınıf enrollment bağlantıları kaldırılamadı]", {
-      message: enrollmentUpdateResponse.error.message,
-      code: enrollmentUpdateResponse.error.code,
-    });
-
-    redirect(
-      "/siniflar/arsiv?error=class-related-records-update-failed"
-    );
-  }
-
-  const classDeleteResponse = await supabaseAdmin
-    .from("classes")
-    .delete()
-    .eq("id", classId)
-    .eq("is_active", false);
-
-  if (classDeleteResponse.error) {
-    console.error("[Arşivlenmiş sınıf tamamen silinemedi]", {
-      message: classDeleteResponse.error.message,
-      code: classDeleteResponse.error.code,
-      details: classDeleteResponse.error.details,
-      hint: classDeleteResponse.error.hint,
+  if (deleteError) {
+    console.error("[Arşivlenmiş sınıf atomik olarak silinemedi]", {
+      message: deleteError.message,
+      code: deleteError.code,
+      details: deleteError.details,
+      hint: deleteError.hint,
     });
 
     redirect("/siniflar/arsiv?error=class-delete-failed");
@@ -175,6 +146,7 @@ export async function deleteArchivedClass(formData: FormData) {
     summary: `Arşivlenmiş sınıf tamamen silindi: ${classRoom.name}.`,
     metadata: {
       class_name: classRoom.name,
+      deletion_mode: "atomic_hard_delete",
     },
   });
 

@@ -1,7 +1,9 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
+import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function getStringValue(formData: FormData, key: string) {
@@ -10,18 +12,40 @@ function getStringValue(formData: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function getTodayDate() {
-  return new Date().toISOString().slice(0, 10);
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  return `${year}-${month}-${day}`;
 }
 
-function redirectWithError(teacherId: string, message: string) {
+function redirectWithError(teacherId: string, message: string): never {
   redirect(
     `/ogretmenler/${teacherId}/sil?error=${encodeURIComponent(message)}`
   );
 }
 
+function revalidateTeacherLifecyclePaths(teacherId: string) {
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/ogretmenler");
+  revalidatePath(`/ogretmenler/${teacherId}`);
+  revalidatePath("/siniflar");
+  revalidatePath("/yoklama");
+  revalidatePath("/kullanicilar");
+  revalidatePath("/islem-gecmisi");
+}
+
 export async function deleteTeacherPermanently(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const teacherId = getStringValue(formData, "teacherId");
   const confirmed = formData.get("confirmDelete") === "on";
@@ -40,7 +64,7 @@ export async function deleteTeacherPermanently(formData: FormData) {
   const [teacherResponse, assignmentsResponse] = await Promise.all([
     supabaseAdmin
       .from("teachers")
-      .select("id")
+      .select("id, display_name")
       .eq("id", teacherId)
       .maybeSingle(),
 
@@ -51,6 +75,10 @@ export async function deleteTeacherPermanently(formData: FormData) {
   ]);
 
   if (teacherResponse.error || !teacherResponse.data) {
+    if (teacherResponse.error) {
+      console.error("[Silinecek öğretmen alınamadı]", teacherResponse.error);
+    }
+
     redirect("/ogretmenler?error=teacher-not-found");
   }
 
@@ -74,15 +102,22 @@ export async function deleteTeacherPermanently(formData: FormData) {
     );
   }
 
-  const teacherDeleteResponse = await supabaseAdmin
-    .from("teachers")
-    .delete()
-    .eq("id", teacherId);
+  const {
+    data: deactivatedLinkedProfileCount,
+    error: deleteError,
+  } = await supabaseAdmin.rpc(
+    "delete_teacher_permanently_atomic",
+    {
+      p_teacher_id: teacherId,
+    }
+  );
 
-  if (teacherDeleteResponse.error) {
+  if (deleteError) {
     console.error("[Öğretmen tamamen silinemedi]", {
-      message: teacherDeleteResponse.error.message,
-      code: teacherDeleteResponse.error.code,
+      message: deleteError.message,
+      code: deleteError.code,
+      details: deleteError.details,
+      hint: deleteError.hint,
     });
 
     redirectWithError(
@@ -91,11 +126,29 @@ export async function deleteTeacherPermanently(formData: FormData) {
     );
   }
 
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "teacher_deleted",
+    entityType: "teacher",
+    entityId: teacherId,
+    summary: `Öğretmen tamamen silindi: ${teacherResponse.data.display_name}.`,
+    metadata: {
+      deletion_mode: "hard_delete",
+      had_class_assignment_history: false,
+      deactivated_linked_user_profile_count:
+        typeof deactivatedLinkedProfileCount === "number"
+          ? deactivatedLinkedProfileCount
+          : 0,
+    },
+  });
+
+  revalidateTeacherLifecyclePaths(teacherId);
+
   redirect("/ogretmenler?success=teacher-deleted");
 }
 
 export async function archiveTeacherInstead(formData: FormData) {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyRole("admin");
 
   const teacherId = getStringValue(formData, "teacherId");
   const reason =
@@ -106,31 +159,45 @@ export async function archiveTeacherInstead(formData: FormData) {
     redirect("/ogretmenler");
   }
 
-  const inactiveAt = getTodayDate();
+  const { data: teacher, error: teacherError } = await supabaseAdmin
+    .from("teachers")
+    .select("id, display_name, is_active")
+    .eq("id", teacherId)
+    .maybeSingle();
 
-  const [teacherResponse, assignmentsResponse] = await Promise.all([
-    supabaseAdmin
-      .from("teachers")
-      .update({
-        is_active: false,
-        inactive_at: inactiveAt,
-        inactive_reason: reason,
-      })
-      .eq("id", teacherId),
+  if (teacherError || !teacher) {
+    if (teacherError) {
+      console.error("[Pasife alınacak öğretmen alınamadı]", teacherError);
+    }
 
-    supabaseAdmin
-      .from("class_teacher_assignments")
-      .update({
-        is_active: false,
-      })
-      .eq("teacher_id", teacherId)
-      .eq("is_active", true),
-  ]);
+    redirect("/ogretmenler?error=teacher-not-found");
+  }
 
-  if (teacherResponse.error || assignmentsResponse.error) {
+  if (!teacher.is_active) {
+    redirectWithError(
+      teacherId,
+      "Öğretmen zaten pasif durumda."
+    );
+  }
+
+  const inactiveAt = getTodayInBerlin();
+
+  const { error: deactivateError } = await supabaseAdmin.rpc(
+    "deactivate_teacher",
+    {
+      p_teacher_id: teacherId,
+      p_inactive_date: inactiveAt,
+      p_reason: reason,
+      p_actor_user_id: currentUser.id,
+    }
+  );
+
+  if (deactivateError) {
     console.error("[Öğretmen arşivlenemedi]", {
-      teacherError: teacherResponse.error,
-      assignmentsError: assignmentsResponse.error,
+      message: deactivateError.message,
+      code: deactivateError.code,
+      details: deactivateError.details,
+      hint: deactivateError.hint,
     });
 
     redirectWithError(
@@ -138,6 +205,21 @@ export async function archiveTeacherInstead(formData: FormData) {
       "Öğretmen pasife alınamadı. Lütfen tekrar dene."
     );
   }
+
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "teacher_deactivated",
+    entityType: "teacher",
+    entityId: teacherId,
+    summary: `Öğretmen pasife alındı: ${teacher.display_name}.`,
+    metadata: {
+      inactive_date: inactiveAt,
+      reason,
+      source: "safe_delete_flow",
+    },
+  });
+
+  revalidateTeacherLifecyclePaths(teacherId);
 
   redirect("/ogretmenler?success=teacher-deactivated");
 }
