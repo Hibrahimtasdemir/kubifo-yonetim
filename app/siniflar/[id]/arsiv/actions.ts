@@ -105,13 +105,13 @@ export async function archiveClassRoom(formData: FormData) {
   const [enrollmentsResponse, assignmentsResponse] = await Promise.all([
     supabaseAdmin
       .from("enrollments")
-      .select("id, student_id")
+      .select("id", { count: "exact", head: true })
       .eq("class_id", classId)
       .eq("is_active", true),
 
     supabaseAdmin
       .from("class_teacher_assignments")
-      .select("id, teacher_id")
+      .select("id", { count: "exact", head: true })
       .eq("class_id", classId)
       .eq("is_active", true),
   ]);
@@ -128,71 +128,30 @@ export async function archiveClassRoom(formData: FormData) {
     );
   }
 
-  const enrollmentCount = enrollmentsResponse.data?.length ?? 0;
-  const assignmentCount = assignmentsResponse.data?.length ?? 0;
+  const enrollmentCount = enrollmentsResponse.count ?? 0;
+  const assignmentCount = assignmentsResponse.count ?? 0;
 
-  if (enrollmentCount > 0) {
-    const enrollmentUpdateResponse = await supabaseAdmin
-      .from("enrollments")
-      .update({
-        class_id:
-          transferMode === "transfer" ? targetClassId : null,
-      })
-      .eq("class_id", classId)
-      .eq("is_active", true);
-
-    if (enrollmentUpdateResponse.error) {
-      console.error("[Sınıf öğrencileri aktarılamadı]", {
-        message: enrollmentUpdateResponse.error.message,
-        code: enrollmentUpdateResponse.error.code,
-      });
-
-      redirectWithError(
-        classId,
-        "Sınıfa bağlı öğrenciler aktarılamadı."
-      );
+  const { error: archiveError } = await supabaseAdmin.rpc(
+    "archive_class_room_atomic",
+    {
+      p_class_id: classId,
+      p_transfer_mode: transferMode,
+      p_target_class_id:
+        transferMode === "transfer" ? targetClassId : null,
     }
-  }
+  );
 
-  if (assignmentCount > 0) {
-    const assignmentUpdateResponse = await supabaseAdmin
-      .from("class_teacher_assignments")
-      .update({
-        is_active: false,
-      })
-      .eq("class_id", classId)
-      .eq("is_active", true);
-
-    if (assignmentUpdateResponse.error) {
-      console.error("[Sınıf öğretmen atamaları kapatılamadı]", {
-        message: assignmentUpdateResponse.error.message,
-        code: assignmentUpdateResponse.error.code,
-      });
-
-      redirectWithError(
-        classId,
-        "Sınıfın öğretmen atamaları pasife alınamadı."
-      );
-    }
-  }
-
-  const classUpdateResponse = await supabaseAdmin
-    .from("classes")
-    .update({
-      is_active: false,
-    })
-    .eq("id", classId)
-    .eq("is_active", true);
-
-  if (classUpdateResponse.error) {
-    console.error("[Sınıf arşive alınamadı]", {
-      message: classUpdateResponse.error.message,
-      code: classUpdateResponse.error.code,
+  if (archiveError) {
+    console.error("[Sınıf atomik olarak arşive alınamadı]", {
+      message: archiveError.message,
+      code: archiveError.code,
+      details: archiveError.details,
+      hint: archiveError.hint,
     });
 
     redirectWithError(
       classId,
-      "Sınıf arşive alınamadı. Lütfen tekrar dene."
+      "Sınıf arşive alınamadı. Hiçbir kısmi değişiklik kaydedilmedi; lütfen tekrar dene."
     );
   }
 
