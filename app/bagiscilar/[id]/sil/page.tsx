@@ -51,12 +51,24 @@ export default async function DeleteDonorPage({
 
   const donor = data as Donor;
 
-  const { count: paymentCount } = await supabaseAdmin
+  const {
+    count: paymentCount,
+    error: paymentCountError,
+  } = await supabaseAdmin
     .from("payments")
     .select("id", { count: "exact", head: true })
     .eq("donor_id", donor.id);
 
-  const hasPayments = (paymentCount ?? 0) > 0;
+  if (paymentCountError) {
+    console.error("[Bağışçı ödeme geçmişi kontrol edilemedi]", {
+      donorId: donor.id,
+      message: paymentCountError.message,
+      code: paymentCountError.code,
+    });
+  }
+
+  const paymentHistoryChecked = !paymentCountError;
+  const hasPayments = paymentHistoryChecked && (paymentCount ?? 0) > 0;
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -88,6 +100,18 @@ export default async function DeleteDonorPage({
           </div>
         )}
 
+        {paymentCountError && (
+          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+            <p className="font-bold">
+              Bağış geçmişi kontrol edilemedi.
+            </p>
+            <p className="mt-1 text-sm">
+              Güvenlik nedeniyle silme işlemi şu anda devre dışı bırakıldı.
+              Lütfen tekrar dene.
+            </p>
+          </div>
+        )}
+
         <section className="rounded-2xl bg-white p-6 shadow-sm">
           <div className="rounded-2xl bg-slate-50 p-5">
             <p className="text-xs font-bold tracking-widest text-slate-500">
@@ -107,21 +131,27 @@ export default async function DeleteDonorPage({
 
           <div
             className={`mt-6 rounded-2xl border p-5 ${
-              hasPayments
-                ? "border-amber-200 bg-amber-50 text-amber-900"
-                : "border-red-200 bg-red-50 text-red-900"
+              !paymentHistoryChecked
+                ? "border-red-200 bg-red-50 text-red-900"
+                : hasPayments
+                  ? "border-amber-200 bg-amber-50 text-amber-900"
+                  : "border-red-200 bg-red-50 text-red-900"
             }`}
           >
             <p className="font-bold">
-              {hasPayments
-                ? "Bu bağışçıya bağlı bağış geçmişi var."
-                : "Bu bağışçıya bağlı bağış geçmişi yok."}
+              {!paymentHistoryChecked
+                ? "Bağış geçmişi doğrulanamadı."
+                : hasPayments
+                  ? "Bu bağışçıya bağlı bağış geçmişi var."
+                  : "Bu bağışçıya bağlı bağış geçmişi yok."}
             </p>
 
             <p className="mt-2 text-sm leading-6">
-              {hasPayments
-                ? "Bu nedenle kayıt tamamen silinmez. Kişisel bilgiler temizlenir ve bağışçı kaydı silinmiş olarak gizlenir."
-                : "Bu nedenle kayıt tamamen silinebilir."}
+              {!paymentHistoryChecked
+                ? "Bağlı finans kayıtlarının durumu bilinmediği için silme işlemi güvenli biçimde devam ettirilemez."
+                : hasPayments
+                  ? "Bu nedenle kayıt tamamen silinmez. Kişisel bilgiler temizlenir ve bağışçı kaydı silinmiş olarak gizlenir."
+                  : "Bu nedenle kayıt tamamen silinebilir."}
             </p>
           </div>
 
@@ -140,8 +170,9 @@ export default async function DeleteDonorPage({
               name="deletionReason"
               required
               rows={4}
+              disabled={!paymentHistoryChecked}
               placeholder="Örn. Bağışçı kendi talebiyle kaydının silinmesini istedi."
-              className="w-full resize-none rounded-xl border border-red-200 px-4 py-3 outline-none focus:border-red-500"
+              className="w-full resize-none rounded-xl border border-red-200 px-4 py-3 outline-none focus:border-red-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
             />
 
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -154,7 +185,8 @@ export default async function DeleteDonorPage({
 
               <button
                 type="submit"
-                className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
+                disabled={!paymentHistoryChecked}
+                className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-400"
               >
                 Bağışçı Kaydını Sil
               </button>
