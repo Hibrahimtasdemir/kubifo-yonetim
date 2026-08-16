@@ -1541,7 +1541,7 @@
       "form": {
         "reasonLabel": "İptal Sebebi",
         "reasonPlaceholder": "Örn. Aynı ödeme yanlışlıkla iki kez kaydedildi.",
-        "reasonHelp": "Bu açıklama daha sonra ödeme geçmişinde görünür."
+        "reasonHelp": "En az 10, en fazla 500 karakter. Bu açıklama daha sonra ödeme geçmişinde görünür."
       },
       "submit": {
         "label": "Ödemeyi İptal Et",
@@ -1553,7 +1553,8 @@
         "studentNotFound": "Öğrenci kaydı bulunamadı.",
         "paymentDoesNotBelongToStudent": "Bu ödeme seçili öğrenciye ait değil.",
         "alreadyCancelled": "Bu ödeme zaten iptal edilmiş.",
-        "cancelFailed": "Ödeme iptal edilemedi. Lütfen tekrar dene."
+        "cancelFailed": "Ödeme iptal edilemedi. Lütfen tekrar dene.",
+        "invalidReasonLength": "İptal sebebi 10 ile 500 karakter arasında olmalıdır."
       }
     }
   },

@@ -1541,7 +1541,7 @@
       "form": {
         "reasonLabel": "Stornierungsgrund",
         "reasonPlaceholder": "z. B. Die Zahlung wurde versehentlich doppelt erfasst.",
-        "reasonHelp": "Diese Begründung wird später im Zahlungsverlauf angezeigt."
+        "reasonHelp": "Mindestens 10 und höchstens 500 Zeichen. Diese Begründung wird später im Zahlungsverlauf angezeigt."
       },
       "submit": {
         "label": "Zahlung stornieren",
@@ -1553,7 +1553,8 @@
         "studentNotFound": "Der Schülerdatensatz wurde nicht gefunden.",
         "paymentDoesNotBelongToStudent": "Diese Zahlung gehört nicht zum ausgewählten Schüler.",
         "alreadyCancelled": "Diese Zahlung wurde bereits storniert.",
-        "cancelFailed": "Die Zahlung konnte nicht storniert werden. Bitte versuche es erneut."
+        "cancelFailed": "Die Zahlung konnte nicht storniert werden. Bitte versuche es erneut.",
+        "invalidReasonLength": "Der Stornierungsgrund muss zwischen 10 und 500 Zeichen lang sein."
       }
     }
   },

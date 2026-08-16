@@ -7,6 +7,8 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
+type PaymentStatus = "posted" | "cancelled";
+
 function getTextValue(
   formData: FormData,
   fieldName: string
@@ -27,6 +29,15 @@ function redirectToCancellationPage(
     `/ogrenciler/${studentId}/odemeler/${paymentId}/iptal?error=${encodeURIComponent(
       message
     )}`
+  );
+}
+
+function redirectToAlreadyCancelledPage(
+  studentId: string,
+  paymentId: string
+): never {
+  redirect(
+    `/ogrenciler/${studentId}/odemeler/${paymentId}/iptal`
   );
 }
 
@@ -69,16 +80,19 @@ export async function cancelPayment(
       "cancellationReason"
     );
 
+  if (!studentId || !paymentId) {
+    redirect("/odemeler");
+  }
+
   if (
-    !studentId ||
-    !paymentId ||
-    !cancellationReason
+    cancellationReason.length < 10 ||
+    cancellationReason.length > 500
   ) {
     redirectToCancellationPage(
       studentId,
       paymentId,
       t(
-        "serverErrors.reasonRequired"
+        "serverErrors.invalidReasonLength"
       )
     );
   }
@@ -159,19 +173,30 @@ export async function cancelPayment(
     );
   }
 
+  const paymentStatus =
+    payment.status as PaymentStatus;
+
   if (
-    payment.status === "cancelled"
+    paymentStatus ===
+    "cancelled"
   ) {
+    redirectToAlreadyCancelledPage(
+      studentId,
+      paymentId
+    );
+  }
+
+  if (paymentStatus !== "posted") {
     redirectToCancellationPage(
       studentId,
       paymentId,
       t(
-        "serverErrors.alreadyCancelled"
+        "serverErrors.cancelFailed"
       )
     );
   }
 
-  const { error } =
+  const { error: cancellationError } =
     await supabaseAdmin.rpc(
       "cancel_payment",
       {
@@ -181,16 +206,45 @@ export async function cancelPayment(
       }
     );
 
-  if (error) {
+  if (cancellationError) {
     console.error(
       "[Öğrenci ödeme iptal hatası]",
       {
-        code: error.code,
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
+        code: cancellationError.code,
+        message:
+          cancellationError.message,
+        details:
+          cancellationError.details,
+        hint: cancellationError.hint,
       }
     );
+
+    const {
+      data: latestPayment,
+      error: latestPaymentError,
+    } = await supabaseAdmin
+      .from("payments")
+      .select("status")
+      .eq("id", paymentId)
+      .eq("student_id", studentId)
+      .maybeSingle();
+
+    if (latestPaymentError) {
+      console.error(
+        "[İptal sonrası öğrenci ödeme durumu alınamadı]",
+        latestPaymentError
+      );
+    }
+
+    if (
+      latestPayment?.status ===
+      "cancelled"
+    ) {
+      redirectToAlreadyCancelledPage(
+        studentId,
+        paymentId
+      );
+    }
 
     redirectToCancellationPage(
       studentId,
@@ -201,43 +255,58 @@ export async function cancelPayment(
     );
   }
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "payment_cancelled",
-    entityType: "payment",
-    entityId: paymentId,
-    summary: `Öğrenci ödemesi iptal edildi: ${student.first_name} ${
-      student.last_name
-    } · ${formatAmountForAudit(
-      payment.amount
-    )}.`,
-    metadata: {
-      student_id: studentId,
-      payment_type:
-        payment.payment_type,
-      payment_method:
-        payment.payment_method,
-      amount: payment.amount,
-      payment_date:
-        payment.payment_date,
-      for_month:
-        payment.for_month,
-      receipt_number:
-        payment.receipt_number,
-      cancellation_reason:
-        cancellationReason,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "payment_cancelled",
+      entityType: "payment",
+      entityId: paymentId,
+      summary: `Öğrenci ödemesi iptal edildi: ${student.first_name} ${
+        student.last_name
+      } · ${formatAmountForAudit(
+        payment.amount
+      )}.`,
+      metadata: {
+        student_id: studentId,
+        payment_type:
+          payment.payment_type,
+        payment_method:
+          payment.payment_method,
+        amount: payment.amount,
+        payment_date:
+          payment.payment_date,
+        for_month:
+          payment.for_month,
+        receipt_number:
+          payment.receipt_number,
+        cancellation_reason:
+          cancellationReason,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Öğrenci ödeme iptal audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
 
   revalidatePath("/");
   revalidatePath("/dashboard");
   revalidatePath("/ogrenciler");
   revalidatePath("/odemeler");
   revalidatePath(
-    "/finans-raporlari"
+    `/odemeler/${paymentId}`
   );
   revalidatePath(
     `/ogrenciler/${studentId}`
+  );
+  revalidatePath(
+    `/ogrenciler/${studentId}/odemeler/${paymentId}/iptal`
+  );
+  revalidatePath("/aidat-takip");
+  revalidatePath("/kasa-banka");
+  revalidatePath(
+    "/finans-raporlari"
   );
   revalidatePath(
     "/islem-gecmisi"
