@@ -10,6 +10,25 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
+type PermanentDeleteResult = {
+  deleted: boolean;
+  reason: string;
+  protected_history_count?: number;
+  payment_count?: number;
+  attendance_count?: number;
+  sepa_mandate_count?: number;
+  learning_assessment_count?: number;
+  memorization_progress_count?: number;
+  quran_stage_progress_count?: number;
+  quran_reading_profile_count?: number;
+  quran_reading_log_count?: number;
+  deleted_enrollment_count?: number;
+  deleted_guardian_link_count?: number;
+  deleted_registration_detail_count?: number;
+  deleted_course_selection_count?: number;
+  deleted_orphan_guardian_count?: number;
+};
+
 function getStringValue(
   formData: FormData,
   key: string
@@ -61,6 +80,28 @@ function redirectWithError(
     `/ogrenciler/${studentId}/sil?error=${encodeURIComponent(
       message
     )}`
+  );
+}
+
+function isPermanentDeleteResult(
+  value: unknown
+): value is PermanentDeleteResult {
+  if (
+    typeof value !== "object" ||
+    value === null
+  ) {
+    return false;
+  }
+
+  const result = value as Record<
+    string,
+    unknown
+  >;
+
+  return (
+    typeof result.deleted ===
+      "boolean" &&
+    typeof result.reason === "string"
   );
 }
 
@@ -131,103 +172,23 @@ export async function deleteStudentPermanently(
     );
   }
 
-  const [
-    studentResponse,
-    paymentsResponse,
-    attendanceResponse,
-    enrollmentsResponse,
-    guardianLinksResponse,
-    registrationDetailsResponse,
-    courseSelectionsResponse,
-  ] = await Promise.all([
-    supabaseAdmin
-      .from("students")
-      .select(
-        "id, first_name, last_name, is_active"
-      )
-      .eq("id", studentId)
-      .maybeSingle(),
+  const {
+    data: student,
+    error: studentError,
+  } = await supabaseAdmin
+    .from("students")
+    .select(
+      "id, first_name, last_name, is_active"
+    )
+    .eq("id", studentId)
+    .maybeSingle();
 
-    supabaseAdmin
-      .from("payments")
-      .select("id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("student_id", studentId),
-
-    supabaseAdmin
-      .from("attendance_records")
-      .select("id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("student_id", studentId),
-
-    supabaseAdmin
-      .from("enrollments")
-      .select("id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("student_id", studentId),
-
-    supabaseAdmin
-      .from("student_guardians")
-      .select("student_id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("student_id", studentId),
-
-    supabaseAdmin
-      .from(
-        "student_registration_details"
-      )
-      .select("student_id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("student_id", studentId),
-
-    supabaseAdmin
-      .from(
-        "student_course_selections"
-      )
-      .select("student_id", {
-        count: "exact",
-        head: true,
-      })
-      .eq("student_id", studentId),
-  ]);
-
-  const validationError =
-    studentResponse.error ||
-    paymentsResponse.error ||
-    attendanceResponse.error ||
-    enrollmentsResponse.error ||
-    guardianLinksResponse.error ||
-    registrationDetailsResponse.error ||
-    courseSelectionsResponse.error;
-
-  if (validationError) {
+  if (studentError) {
     console.error(
-      "[Öğrenci kalıcı silme ön kontrol hatası]",
+      "[Kalıcı silinecek öğrenci alınamadı]",
       {
-        studentError:
-          studentResponse.error,
-        paymentsError:
-          paymentsResponse.error,
-        attendanceError:
-          attendanceResponse.error,
-        enrollmentsError:
-          enrollmentsResponse.error,
-        guardianLinksError:
-          guardianLinksResponse.error,
-        registrationDetailsError:
-          registrationDetailsResponse.error,
-        courseSelectionsError:
-          courseSelectionsResponse.error,
+        message: studentError.message,
+        code: studentError.code,
       }
     );
 
@@ -239,141 +200,69 @@ export async function deleteStudentPermanently(
     );
   }
 
-  const student =
-    studentResponse.data;
-
   if (!student) {
     redirect("/ogrenciler");
   }
 
-  const paymentCount =
-    paymentsResponse.count ?? 0;
-
-  const attendanceCount =
-    attendanceResponse.count ?? 0;
-
-  if (
-    paymentCount > 0 ||
-    attendanceCount > 0
-  ) {
-    redirectWithError(
-      studentId,
-      t(
-        "serverErrors.protectedHistory"
-      )
-    );
-  }
-
-  const deleteCourseSelectionsResponse =
-    await supabaseAdmin
-      .from(
-        "student_course_selections"
-      )
-      .delete()
-      .eq("student_id", studentId);
-
-  if (
-    deleteCourseSelectionsResponse.error
-  ) {
-    console.error(
-      "[Öğrenci eğitim seçimleri silinemedi]",
-      deleteCourseSelectionsResponse.error
-    );
-
-    redirectWithError(
-      studentId,
-      t(
-        "serverErrors.courseSelectionsDeleteFailed"
-      )
-    );
-  }
-
-  const deleteRegistrationDetailsResponse =
-    await supabaseAdmin
-      .from(
-        "student_registration_details"
-      )
-      .delete()
-      .eq("student_id", studentId);
-
-  if (
-    deleteRegistrationDetailsResponse.error
-  ) {
-    console.error(
-      "[Öğrenci kayıt detayları silinemedi]",
-      deleteRegistrationDetailsResponse.error
-    );
-
-    redirectWithError(
-      studentId,
-      t(
-        "serverErrors.registrationDetailsDeleteFailed"
-      )
-    );
-  }
-
-  const deleteGuardianLinksResponse =
-    await supabaseAdmin
-      .from("student_guardians")
-      .delete()
-      .eq("student_id", studentId);
-
-  if (
-    deleteGuardianLinksResponse.error
-  ) {
-    console.error(
-      "[Öğrenci veli bağlantıları silinemedi]",
-      deleteGuardianLinksResponse.error
-    );
-
-    redirectWithError(
-      studentId,
-      t(
-        "serverErrors.guardianLinksDeleteFailed"
-      )
-    );
-  }
-
-  const deleteEnrollmentsResponse =
-    await supabaseAdmin
-      .from("enrollments")
-      .delete()
-      .eq("student_id", studentId);
-
-  if (
-    deleteEnrollmentsResponse.error
-  ) {
-    console.error(
-      "[Öğrenci eğitim kayıtları silinemedi]",
-      deleteEnrollmentsResponse.error
-    );
-
-    redirectWithError(
-      studentId,
-      t(
-        "serverErrors.enrollmentsDeleteFailed"
-      )
-    );
-  }
-
   const {
-    data: deletedStudent,
-    error: studentDeleteError,
-  } = await supabaseAdmin
-    .from("students")
-    .delete()
-    .eq("id", studentId)
-    .select("id")
-    .maybeSingle();
+    data: rawDeleteResult,
+    error: deleteError,
+  } = await supabaseAdmin.rpc(
+    "delete_student_permanently_atomic",
+    {
+      p_student_id: studentId,
+    }
+  );
+
+  if (deleteError) {
+    console.error(
+      "[Öğrenci atomik olarak tamamen silinemedi]",
+      {
+        code: deleteError.code,
+        message: deleteError.message,
+        details: deleteError.details,
+        hint: deleteError.hint,
+      }
+    );
+
+    redirectWithError(
+      studentId,
+      t(
+        "serverErrors.studentDeleteFailed"
+      )
+    );
+  }
 
   if (
-    studentDeleteError ||
-    !deletedStudent
+    !isPermanentDeleteResult(
+      rawDeleteResult
+    )
   ) {
     console.error(
-      "[Öğrenci tamamen silinemedi]",
-      studentDeleteError
+      "[Öğrenci kalıcı silme RPC geçersiz sonuç döndürdü]",
+      rawDeleteResult
     );
+
+    redirectWithError(
+      studentId,
+      t(
+        "serverErrors.studentDeleteFailed"
+      )
+    );
+  }
+
+  if (!rawDeleteResult.deleted) {
+    if (
+      rawDeleteResult.reason ===
+      "protected_history"
+    ) {
+      redirectWithError(
+        studentId,
+        t(
+          "serverErrors.protectedHistory"
+        )
+      );
+    }
 
     redirectWithError(
       studentId,
@@ -390,24 +279,28 @@ export async function deleteStudentPermanently(
         "student_permanently_deleted",
       entityType: "student",
       entityId: studentId,
-      summary: `Öğrenci kalıcı olarak silindi: ${student.first_name} ${student.last_name}.`,
+      summary:
+        "Öğrenci kaydı kalıcı olarak silindi.",
       metadata: {
         student_id: studentId,
-        student_name:
-          `${student.first_name} ${student.last_name}`.trim(),
         was_active:
           student.is_active,
+        deletion_mode:
+          "atomic_hard_delete",
         deleted_enrollment_count:
-          enrollmentsResponse.count ??
+          rawDeleteResult.deleted_enrollment_count ??
           0,
         deleted_guardian_link_count:
-          guardianLinksResponse.count ??
+          rawDeleteResult.deleted_guardian_link_count ??
           0,
         deleted_registration_detail_count:
-          registrationDetailsResponse.count ??
+          rawDeleteResult.deleted_registration_detail_count ??
           0,
         deleted_course_selection_count:
-          courseSelectionsResponse.count ??
+          rawDeleteResult.deleted_course_selection_count ??
+          0,
+        deleted_orphan_guardian_count:
+          rawDeleteResult.deleted_orphan_guardian_count ??
           0,
       },
     });
