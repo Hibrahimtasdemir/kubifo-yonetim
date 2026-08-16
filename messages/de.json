@@ -1246,7 +1246,7 @@
     "delete": {
       "header": {
         "eyebrow": "SICHERE LÖSCHPRÜFUNG",
-        "description": "Vor einer endgültigen Löschung werden Finanzverlauf, Anwesenheit und weitere verknüpfte Schülerdaten geprüft."
+        "description": "Vor einer endgültigen Löschung werden Finanzverlauf, Anwesenheit, SEPA-Daten, Lernfortschritt und weitere verknüpfte Schülerdaten geprüft."
       },
       "actions": {
         "backToProfile": "Zurück zum Schülerprofil"
@@ -1284,7 +1284,7 @@
       "permanentDelete": {
         "eyebrow": "ENDGÜLTIGES LÖSCHEN MÖGLICH",
         "title": "Dieser Schüler kann vollständig gelöscht werden",
-        "description": "Da keine Zahlungs- oder Anwesenheitsdaten vorhanden sind, kann der Schülerdatensatz endgültig aus dem System entfernt werden.",
+        "description": "Da keine schützenswerten Finanz-, Anwesenheits-, SEPA- oder Lernverlaufsdaten vorhanden sind, kann der Schülerdatensatz endgültig aus dem System entfernt werden.",
         "badge": "Nicht rückgängig zu machen",
         "warningTitle": "Achtung: Dieser Vorgang kann nicht rückgängig gemacht werden.",
         "warningDescription": "Zusammen mit dem Schülerdatensatz werden auch {count} löschbare Verknüpfungen zu Erziehungsberechtigten, Bildungsdaten oder Anmeldeformularen entfernt.",
@@ -1296,10 +1296,10 @@
       "archiveInstead": {
         "eyebrow": "ENDGÜLTIGES LÖSCHEN GESPERRT",
         "title": "Bisherige Datensätze müssen erhalten bleiben",
-        "description": "Schüler mit Zahlungs- oder Anwesenheitsverlauf können nicht endgültig gelöscht werden. Stattdessen wird der Schüler deaktiviert.",
+        "description": "Schüler mit schützenswertem Finanz-, Anwesenheits-, SEPA- oder Lernverlauf können nicht endgültig gelöscht werden. Stattdessen wird der Schüler deaktiviert.",
         "badge": "Archivierung erforderlich",
         "whyTitle": "Warum ist endgültiges Löschen nicht möglich?",
-        "whyDescription": "Für diesen Schüler bestehen {paymentCount} Zahlungs- und {attendanceCount} Anwesenheitseinträge. Zur Wahrung der Finanz- und Zeitraumhistorie müssen diese Datensätze erhalten bleiben.",
+        "whyDescription": "Für diesen Schüler bestehen schützenswerte Finanz-, Anwesenheits-, SEPA- oder Lernverlaufsdaten. Deshalb darf der Datensatz nicht endgültig gelöscht werden.",
         "reasonLabel": "Grund der Deaktivierung",
         "defaultReason": "Ende des Zeitraums / Ende der Vereinszugehörigkeit.",
         "reasonHelp": "Mindestens 10 und höchstens 500 Zeichen.",
@@ -1309,7 +1309,7 @@
       "alreadyInactive": {
         "eyebrow": "SCHÜLERARCHIV",
         "title": "Der Schüler ist bereits inaktiv",
-        "description": "Eine endgültige Löschung ist aufgrund des geschützten Zahlungs- oder Anwesenheitsverlaufs nicht möglich.",
+        "description": "Eine endgültige Löschung ist aufgrund schützenswerter historischer Schülerdaten nicht möglich.",
         "badge": "Inaktiver Schüler",
         "inactiveDateLabel": "AUSTRITTSDATUM",
         "reasonLabel": "GRUND DER DEAKTIVIERUNG"
@@ -1327,7 +1327,7 @@
         "deleteConfirmationRequired": "Für das endgültige Löschen muss das Kontrollkästchen bestätigt werden.",
         "invalidConfirmationWord": "Gib zur Bestätigung des endgültigen Löschens {word} ein.",
         "relationsValidationFailed": "Die verknüpften Schülerdaten konnten nicht überprüft werden. Bitte versuche es erneut.",
-        "protectedHistory": "Dieser Schüler kann aufgrund vorhandener Zahlungs- oder Anwesenheitsdaten nicht endgültig gelöscht werden.",
+        "protectedHistory": "Dieser Schüler kann aufgrund schützenswerter Finanz-, Anwesenheits-, SEPA- oder Lernverlaufsdaten nicht endgültig gelöscht werden.",
         "courseSelectionsDeleteFailed": "Die Bildungsauswahl des Schülers konnte nicht gelöscht werden.",
         "registrationDetailsDeleteFailed": "Die Anmeldedaten des Schülers konnten nicht gelöscht werden.",
         "guardianLinksDeleteFailed": "Die Verknüpfungen zu den erziehungsberechtigten Personen konnten nicht gelöscht werden.",

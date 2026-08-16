@@ -1246,7 +1246,7 @@
     "delete": {
       "header": {
         "eyebrow": "GÜVENLİ SİLME KONTROLÜ",
-        "description": "Kalıcı silmeden önce finansal geçmiş, yoklama ve öğrenciye bağlı diğer kayıtlar kontrol edilir."
+        "description": "Kalıcı silmeden önce finansal geçmiş, yoklama, SEPA, eğitim gelişimi ve öğrenciye bağlı diğer kayıtlar kontrol edilir."
       },
       "actions": {
         "backToProfile": "Öğrenci Profiline Dön"
@@ -1284,7 +1284,7 @@
       "permanentDelete": {
         "eyebrow": "KALICI SİLME MÜMKÜN",
         "title": "Bu öğrenci tamamen silinebilir",
-        "description": "Ödeme ve yoklama geçmişi bulunmadığı için öğrenci kaydı sistemden kalıcı olarak kaldırılabilir.",
+        "description": "Korunması gereken finansal, yoklama, SEPA veya eğitim gelişim geçmişi bulunmadığı için öğrenci kaydı sistemden kalıcı olarak kaldırılabilir.",
         "badge": "Geri alınamaz",
         "warningTitle": "Dikkat: Bu işlem geri alınamaz.",
         "warningDescription": "Öğrenci kaydıyla birlikte {count} adet silinebilir veli, eğitim veya kayıt formu bağlantısı da temizlenir.",
@@ -1296,10 +1296,10 @@
       "archiveInstead": {
         "eyebrow": "KALICI SİLME ENGELLENDİ",
         "title": "Geçmiş kayıtlar korunmalıdır",
-        "description": "Ödeme veya yoklama geçmişi bulunan öğrenciler kalıcı olarak silinemez. Bunun yerine öğrenci pasife alınır.",
+        "description": "Korunması gereken finansal, yoklama, SEPA veya eğitim gelişim geçmişi bulunan öğrenciler kalıcı olarak silinemez. Bunun yerine öğrenci pasife alınır.",
         "badge": "Arşivleme gerekli",
         "whyTitle": "Neden kalıcı silinemez?",
-        "whyDescription": "Bu öğrenciye ait {paymentCount} ödeme ve {attendanceCount} yoklama kaydı bulunuyor. Finansal ve dönemsel geçmişin bütünlüğü için bu kayıtlar korunmalıdır.",
+        "whyDescription": "Bu öğrenciye ait korunması gereken finansal, yoklama, SEPA veya eğitim gelişim geçmişi bulunduğu için kayıt kalıcı olarak silinemez.",
         "reasonLabel": "Pasife Alma Nedeni",
         "defaultReason": "Dönem sonu / dernek ilişiği sona erdi.",
         "reasonHelp": "En az 10, en fazla 500 karakter.",
@@ -1309,7 +1309,7 @@
       "alreadyInactive": {
         "eyebrow": "ÖĞRENCİ ARŞİVİ",
         "title": "Öğrenci zaten pasif durumda",
-        "description": "Kalıcı silme, öğrencinin korunan ödeme veya yoklama geçmişi nedeniyle kullanılamaz.",
+        "description": "Kalıcı silme, öğrencinin korunması gereken geçmiş kayıtları nedeniyle kullanılamaz.",
         "badge": "Pasif öğrenci",
         "inactiveDateLabel": "AYRILMA TARİHİ",
         "reasonLabel": "PASİFE ALMA NEDENİ"
@@ -1327,7 +1327,7 @@
         "deleteConfirmationRequired": "Kalıcı silme için onay kutusunu işaretlemelisin.",
         "invalidConfirmationWord": "Kalıcı silmeyi onaylamak için {word} yazmalısın.",
         "relationsValidationFailed": "Öğrencinin bağlı kayıtları doğrulanamadı. Lütfen tekrar dene.",
-        "protectedHistory": "Bu öğrencinin ödeme veya yoklama geçmişi bulunduğu için kalıcı silme yapılamaz.",
+        "protectedHistory": "Bu öğrencinin korunması gereken finansal, yoklama, SEPA veya eğitim gelişim geçmişi bulunduğu için kalıcı silme yapılamaz.",
         "courseSelectionsDeleteFailed": "Öğrencinin eğitim seçimleri silinemedi.",
         "registrationDetailsDeleteFailed": "Öğrencinin kayıt detayları silinemedi.",
         "guardianLinksDeleteFailed": "Öğrencinin veli bağlantıları silinemedi.",

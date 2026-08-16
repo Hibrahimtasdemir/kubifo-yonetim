@@ -86,6 +86,12 @@ export default async function DeleteStudentPage({
     guardianLinksResponse,
     registrationDetailsResponse,
     courseSelectionsResponse,
+    sepaMandatesResponse,
+    learningAssessmentsResponse,
+    memorizationProgressResponse,
+    quranStageProgressResponse,
+    quranReadingProfilesResponse,
+    quranReadingLogsResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
@@ -146,6 +152,64 @@ export default async function DeleteStudentPage({
         head: true,
       })
       .eq("student_id", id),
+
+    supabaseAdmin
+      .from("student_sepa_mandates")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
+
+    supabaseAdmin
+      .from(
+        "student_curriculum_assessments"
+      )
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
+
+    supabaseAdmin
+      .from(
+        "student_memorization_progress"
+      )
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
+
+    supabaseAdmin
+      .from(
+        "student_quran_stage_progress"
+      )
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
+
+    supabaseAdmin
+      .from(
+        "student_quran_reading_profiles"
+      )
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
+
+    supabaseAdmin
+      .from(
+        "student_quran_reading_logs"
+      )
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
   ]);
 
   if (studentResponse.error) {
@@ -171,7 +235,13 @@ export default async function DeleteStudentPage({
     enrollmentsResponse.error ||
     guardianLinksResponse.error ||
     registrationDetailsResponse.error ||
-    courseSelectionsResponse.error;
+    courseSelectionsResponse.error ||
+    sepaMandatesResponse.error ||
+    learningAssessmentsResponse.error ||
+    memorizationProgressResponse.error ||
+    quranStageProgressResponse.error ||
+    quranReadingProfilesResponse.error ||
+    quranReadingLogsResponse.error;
 
   if (databaseError) {
     console.error(
@@ -189,6 +259,18 @@ export default async function DeleteStudentPage({
           registrationDetailsResponse.error,
         courseSelectionsError:
           courseSelectionsResponse.error,
+        sepaMandatesError:
+          sepaMandatesResponse.error,
+        learningAssessmentsError:
+          learningAssessmentsResponse.error,
+        memorizationProgressError:
+          memorizationProgressResponse.error,
+        quranStageProgressError:
+          quranStageProgressResponse.error,
+        quranReadingProfilesError:
+          quranReadingProfilesResponse.error,
+        quranReadingLogsError:
+          quranReadingLogsResponse.error,
       }
     );
   }
@@ -211,6 +293,20 @@ export default async function DeleteStudentPage({
   const courseSelectionCount =
     courseSelectionsResponse.count ?? 0;
 
+  const sepaMandateCount =
+    sepaMandatesResponse.count ?? 0;
+
+  const protectedEducationCount =
+    (learningAssessmentsResponse.count ?? 0) +
+    (memorizationProgressResponse.count ?? 0) +
+    (quranStageProgressResponse.count ?? 0) +
+    (quranReadingProfilesResponse.count ?? 0) +
+    (quranReadingLogsResponse.count ?? 0);
+
+  const additionalProtectedHistoryCount =
+    sepaMandateCount +
+    protectedEducationCount;
+
   const removableRelationCount =
     enrollmentCount +
     guardianLinkCount +
@@ -224,7 +320,8 @@ export default async function DeleteStudentPage({
 
   const hasProtectedHistory =
     paymentCount > 0 ||
-    attendanceCount > 0;
+    attendanceCount > 0 ||
+    additionalProtectedHistoryCount > 0;
 
   const canDeletePermanently =
     !databaseError &&
@@ -524,11 +621,7 @@ export default async function DeleteStudentPage({
 
               <p className="mt-2 text-sm leading-6">
                 {t(
-                  "archiveInstead.whyDescription",
-                  {
-                    paymentCount,
-                    attendanceCount,
-                  }
+                  "archiveInstead.whyDescription"
                 )}
               </p>
             </div>
