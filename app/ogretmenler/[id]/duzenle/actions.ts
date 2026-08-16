@@ -118,21 +118,23 @@ export async function updateTeacher(formData: FormData) {
     );
   }
 
-  const nextValues = {
-    display_name: displayName,
-    phone: phone || null,
-    email: email || null,
-    start_date: startDate || null,
-    notes: notes || null,
-  };
-
-  const { error: updateError } = await supabaseAdmin
-    .from("teachers")
-    .update(nextValues)
-    .eq("id", teacherId);
+  const {
+    data: linkedUserProfileCount,
+    error: updateError,
+  } = await supabaseAdmin.rpc(
+    "update_teacher_profile_atomic",
+    {
+      p_teacher_id: teacherId,
+      p_display_name: displayName,
+      p_phone: phone || null,
+      p_email: email || null,
+      p_start_date: startDate || null,
+      p_notes: notes || null,
+    }
+  );
 
   if (updateError) {
-    console.error("[Öğretmen güncellenemedi]", {
+    console.error("[Öğretmen atomik olarak güncellenemedi]", {
       message: updateError.message,
       code: updateError.code,
       details: updateError.details,
@@ -141,27 +143,17 @@ export async function updateTeacher(formData: FormData) {
 
     redirectToEditPage(
       teacherId,
-      "Öğretmen bilgileri güncellenemedi. Lütfen tekrar deneyin."
+      "Öğretmen bilgileri güncellenemedi. Hiçbir kısmi değişiklik kaydedilmedi; lütfen tekrar deneyin."
     );
   }
 
-  const {
-    data: linkedUserProfiles,
-    error: linkedUserProfileError,
-  } = await supabaseAdmin
-    .from("user_profiles")
-    .update({
-      full_name: displayName,
-    })
-    .eq("teacher_id", teacherId)
-    .select("id");
-
-  if (linkedUserProfileError) {
-    console.error(
-      "[Bağlı öğretmen kullanıcı adı güncellenemedi]",
-      linkedUserProfileError
-    );
-  }
+  const nextValues = {
+    display_name: displayName,
+    phone: phone || null,
+    email: email || null,
+    start_date: startDate || null,
+    notes: notes || null,
+  };
 
   try {
     await createAuditLog({
@@ -173,17 +165,23 @@ export async function updateTeacher(formData: FormData) {
       metadata: {
         before: {
           display_name: currentTeacher.display_name,
-          phone: currentTeacher.phone,
-          email: currentTeacher.email,
           start_date: currentTeacher.start_date,
-          notes: currentTeacher.notes,
+          had_phone: Boolean(currentTeacher.phone),
+          had_email: Boolean(currentTeacher.email),
+          had_notes: Boolean(currentTeacher.notes),
         },
-        after: nextValues,
+        after: {
+          display_name: nextValues.display_name,
+          start_date: nextValues.start_date,
+          has_phone: Boolean(nextValues.phone),
+          has_email: Boolean(nextValues.email),
+          has_notes: Boolean(nextValues.notes),
+        },
         teacher_status: currentTeacher.is_active ? "active" : "inactive",
         linked_user_profile_count:
-          linkedUserProfiles?.length ?? 0,
-        linked_user_profile_sync_failed:
-          Boolean(linkedUserProfileError),
+          typeof linkedUserProfileCount === "number"
+            ? linkedUserProfileCount
+            : 0,
       },
     });
   } catch (auditError) {

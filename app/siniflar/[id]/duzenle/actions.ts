@@ -13,6 +13,15 @@ function getStringValue(formData: FormData, key: string) {
   return typeof value === "string" ? value.trim() : "";
 }
 
+const VALID_MEETING_DAYS = new Set([
+  "Pazartesi",
+  "Salı",
+  "Çarşamba",
+  "Perşembe",
+  "Cuma",
+  "Cumartesi",
+  "Pazar",
+]);
 
 function redirectToEditPageWithError(
   classId: string,
@@ -60,6 +69,13 @@ export async function updateClassRoom(formData: FormData) {
     );
   }
 
+  if (!VALID_MEETING_DAYS.has(meetingDay)) {
+    redirectToEditPageWithError(
+      classId,
+      "Geçerli ve belirli bir ders günü seçmelisin."
+    );
+  }
+
   if (!startTime || !endTime) {
     redirectToEditPageWithError(
       classId,
@@ -96,7 +112,7 @@ export async function updateClassRoom(formData: FormData) {
     redirect("/siniflar?error=class-not-found");
   }
 
-  const { error: updateError } = await supabaseAdmin
+  const { data: updatedClass, error: updateError } = await supabaseAdmin
     .from("classes")
     .update({
       name,
@@ -107,14 +123,18 @@ export async function updateClassRoom(formData: FormData) {
       room: room || null,
       notes: notes || null,
     })
-    .eq("id", classId);
+    .eq("id", classId)
+    .eq("is_active", true)
+    .select("id")
+    .maybeSingle();
 
-  if (updateError) {
+  if (updateError || !updatedClass) {
     console.error("[Sınıf güncellenemedi]", {
-      message: updateError.message,
-      code: updateError.code,
-      details: updateError.details,
-      hint: updateError.hint,
+      message: updateError?.message,
+      code: updateError?.code,
+      details: updateError?.details,
+      hint: updateError?.hint,
+      classFound: Boolean(updatedClass),
     });
 
     redirectToEditPageWithError(
