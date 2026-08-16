@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createAuditLog } from "@/lib/audit";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const UUID_PATTERN =
@@ -61,6 +61,13 @@ type FixedBreakInput = {
   key: FixedBreakKey;
   startsOn: string;
   endsOn: string;
+};
+
+type DatabaseErrorLike = {
+  code?: string;
+  message?: string;
+  details?: string;
+  hint?: string;
 };
 
 function getTextValue(formData: FormData, fieldName: string) {
@@ -187,6 +194,23 @@ function revalidateTermManagementPages() {
   revalidatePath("/islem-gecmisi");
 }
 
+function isSingleActiveYearViolation(error: DatabaseErrorLike | null) {
+  if (error?.code !== "23505") {
+    return false;
+  }
+
+  const searchableText = [
+    error.message,
+    error.details,
+    error.hint,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+  return searchableText.includes("one_active_academic_year");
+}
+
 async function hasAnotherActiveAcademicYear(currentAcademicYearId?: string) {
   let query = supabaseAdmin
     .from("academic_years")
@@ -213,7 +237,7 @@ async function hasAnotherActiveAcademicYear(currentAcademicYearId?: string) {
 }
 
 export async function createAcademicYear(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("education.term.manage");
   const input = parseAcademicYearInput(formData);
 
   if (!input) {
@@ -244,6 +268,10 @@ export async function createAcademicYear(formData: FormData) {
       details: error?.details,
     });
 
+    if (isSingleActiveYearViolation(error)) {
+      redirectToError("active-year-exists");
+    }
+
     redirectToError(
       error?.code === "23505"
         ? "academic-year-already-exists"
@@ -269,7 +297,7 @@ export async function createAcademicYear(formData: FormData) {
 }
 
 export async function updateAcademicYear(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("education.term.manage");
   const academicYearId = getTextValue(formData, "academicYearId");
   const input = parseAcademicYearInput(formData);
 
@@ -324,6 +352,10 @@ export async function updateAcademicYear(formData: FormData) {
       details: error?.details,
     });
 
+    if (isSingleActiveYearViolation(error)) {
+      redirectToError("active-year-exists");
+    }
+
     redirectToError("academic-year-update-failed");
   }
 
@@ -345,7 +377,7 @@ export async function updateAcademicYear(formData: FormData) {
 }
 
 export async function updateAcademicYearStatus(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("education.term.manage");
   const academicYearId = getTextValue(formData, "academicYearId");
   const status = getTextValue(formData, "status") as AcademicYearStatus;
 
@@ -374,7 +406,12 @@ export async function updateAcademicYearStatus(formData: FormData) {
     console.error("[Eğitim yılı durumu güncellenemedi]", {
       message: error?.message,
       code: error?.code,
+      details: error?.details,
     });
+
+    if (isSingleActiveYearViolation(error)) {
+      redirectToError("active-year-exists");
+    }
 
     redirectToError("academic-year-status-failed");
   }
@@ -393,7 +430,7 @@ export async function updateAcademicYearStatus(formData: FormData) {
 }
 
 export async function saveFixedSchoolBreaks(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("education.term.manage");
   const academicYearId = getTextValue(formData, "academicYearId");
   const fixedBreakInputs = parseFixedBreaks(formData);
 
@@ -472,10 +509,13 @@ export async function saveFixedSchoolBreaks(formData: FormData) {
     entityId: academicYearId,
     summary: `${academicYear.label} için dört temel NRW tatili kaydedildi.`,
     metadata: Object.fromEntries(
-      fixedBreakInputs.map((item) => [item.key, {
-        startsOn: item.startsOn,
-        endsOn: item.endsOn,
-      }]),
+      fixedBreakInputs.map((item) => [
+        item.key,
+        {
+          startsOn: item.startsOn,
+          endsOn: item.endsOn,
+        },
+      ]),
     ),
   });
 
