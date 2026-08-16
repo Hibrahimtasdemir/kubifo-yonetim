@@ -351,6 +351,8 @@ export default async function CancelPaymentPage({
               id="cancellationReason"
               name="cancellationReason"
               required
+              minLength={10}
+              maxLength={500}
               rows={4}
               placeholder={t(
                 "form.reasonPlaceholder"
