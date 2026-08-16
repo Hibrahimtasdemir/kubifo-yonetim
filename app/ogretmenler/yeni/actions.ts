@@ -116,10 +116,10 @@ export async function createTeacher(formData: FormData) {
       entityId: teacher.id,
       summary: `Öğretmen oluşturuldu: ${displayName}.`,
       metadata: {
-        phone: phone || null,
-        email: email || null,
         start_date: startDate || null,
-        notes: notes || null,
+        has_phone: Boolean(phone),
+        has_email: Boolean(email),
+        has_notes: Boolean(notes),
       },
     });
   } catch (auditError) {
