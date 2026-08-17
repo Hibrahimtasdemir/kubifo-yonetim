@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
   createExpenseCategory,
@@ -36,7 +36,9 @@ function getSuccessMessage(success?: string) {
 export default async function ExpenseCategoriesPage({
   searchParams,
 }: ExpenseCategoriesPageProps) {
-  await requireAnyRole("admin");
+  await requirePermission(
+  "finance.expenseCategories.manage"
+);
 
   const { success, error: formError } = await searchParams;
 
@@ -193,6 +195,7 @@ export default async function ExpenseCategoriesPage({
                 id="description"
                 name="description"
                 rows={3}
+                maxLength={500}
                 placeholder="Bu kategoriye hangi tür giderler girilmeli?"
                 className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
               />

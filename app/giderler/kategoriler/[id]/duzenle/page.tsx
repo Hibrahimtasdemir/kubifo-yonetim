@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateExpenseCategory } from "../../actions";
 
@@ -25,7 +25,7 @@ export default async function EditExpenseCategoryPage({
   params,
   searchParams,
 }: EditExpenseCategoryPageProps) {
-  await requireAnyRole("admin");
+  await requirePermission("finance.expenseCategories.manage");
 
   const { id } = await params;
   const { error: formError } = await searchParams;
@@ -131,6 +131,7 @@ export default async function EditExpenseCategoryPage({
                 id="description"
                 name="description"
                 rows={4}
+                maxLength={500}
                 defaultValue={category.description ?? ""}
                 className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
               />
