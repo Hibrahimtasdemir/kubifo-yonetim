@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { endBoardAssignment } from "../../../actions";
 
@@ -26,8 +26,23 @@ type BoardAssignment = {
   } | null;
 };
 
-function getToday() {
-  return new Date().toISOString().slice(0, 10);
+function getTodayInBerlin() {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  if (!year || !month || !day) {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  return `${year}-${month}-${day}`;
 }
 
 function formatDate(dateValue: string) {
@@ -44,7 +59,7 @@ export default async function EndBoardAssignmentPage({
   params,
   searchParams,
 }: EndBoardAssignmentPageProps) {
-  await requireAnyRole("admin");
+  await requirePermission("association.board.manage");
 
   const { id } = await params;
   const { error: formError } = await searchParams;
@@ -167,7 +182,7 @@ export default async function EndBoardAssignmentPage({
               type="date"
               required
               min={assignment.start_date}
-              defaultValue={getToday()}
+              defaultValue={getTodayInBerlin()}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-red-500"
             />
           </div>
@@ -184,9 +199,14 @@ export default async function EndBoardAssignmentPage({
               id="terminationNote"
               name="terminationNote"
               rows={4}
+              maxLength={500}
               placeholder="Örn. Yeni dönem yönetim seçimi nedeniyle görev devri yapıldı."
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-red-500"
             />
+
+            <p className="mt-2 text-xs text-slate-500">
+              En fazla 500 karakter.
+            </p>
           </div>
 
           <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
