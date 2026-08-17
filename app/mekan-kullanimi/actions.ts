@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
@@ -10,6 +10,10 @@ function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
 
   return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeSingleLine(value: string) {
+  return value.replace(/\s+/g, " ").trim();
 }
 
 function parseOptionalPositiveInteger(value: string) {
@@ -37,9 +41,16 @@ function parseSortOrder(value: string) {
 
   const numberValue = Number(value);
 
-  return Number.isInteger(numberValue) && Number.isFinite(numberValue)
-    ? numberValue
-    : 0;
+  if (
+    !Number.isInteger(numberValue) ||
+    !Number.isFinite(numberValue) ||
+    numberValue < 0 ||
+    numberValue > 9999
+  ) {
+    return null;
+  }
+
+  return numberValue;
 }
 
 function redirectToFacilityPage(message: string): never {
@@ -47,15 +58,23 @@ function redirectToFacilityPage(message: string): never {
 }
 
 export async function createFacilityArea(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("venue.areas.manage");
 
-  const name = getTextValue(formData, "name");
+  const name = normalizeSingleLine(getTextValue(formData, "name"));
   const description = getTextValue(formData, "description");
   const capacityText = getTextValue(formData, "capacity");
   const sortOrderText = getTextValue(formData, "sortOrder");
 
-  if (!name) {
-    redirectToFacilityPage("Lütfen alan adını girin.");
+  if (name.length < 2 || name.length > 100) {
+    redirectToFacilityPage(
+      "Alan adı 2 ile 100 karakter arasında olmalıdır."
+    );
+  }
+
+  if (description.length > 500) {
+    redirectToFacilityPage(
+      "Alan açıklaması en fazla 500 karakter olabilir."
+    );
   }
 
   const capacity = parseOptionalPositiveInteger(capacityText);
@@ -67,6 +86,12 @@ export async function createFacilityArea(formData: FormData) {
   }
 
   const sortOrder = parseSortOrder(sortOrderText);
+
+  if (sortOrder === null) {
+    redirectToFacilityPage(
+      "Sıralama değeri 0 ile 9999 arasında bir tam sayı olmalıdır."
+    );
+  }
 
   const { data: area, error } = await supabaseAdmin
     .from("facility_areas")
@@ -85,10 +110,19 @@ export async function createFacilityArea(formData: FormData) {
       code: error?.code,
       message: error?.message,
       details: error?.details,
+      hint: error?.hint,
     });
 
     if (error?.code === "23505") {
-      redirectToFacilityPage("Bu isimde bir alan zaten mevcut.");
+      redirectToFacilityPage(
+        "Bu isimde bir alan zaten mevcut."
+      );
+    }
+
+    if (error?.code === "23514") {
+      redirectToFacilityPage(
+        "Alan bilgilerinden biri izin verilen sınırların dışında."
+      );
     }
 
     redirectToFacilityPage(
@@ -96,20 +130,26 @@ export async function createFacilityArea(formData: FormData) {
     );
   }
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "facility_area_created",
-    entityType: "facility_area",
-    entityId: area.id,
-    summary: `Mekân kullanım alanı oluşturuldu: ${name}.`,
-    metadata: {
-      name,
-      capacity,
-      sort_order: sortOrder,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "facility_area_created",
+      entityType: "facility_area",
+      entityId: area.id,
+      summary: `Mekân kullanım alanı oluşturuldu: ${name}.`,
+      metadata: {
+        name,
+        capacity,
+        sort_order: sortOrder,
+        has_description: Boolean(description),
+      },
+    });
+  } catch (auditError) {
+    console.error("[Mekân alanı audit kaydı oluşturulamadı]", auditError);
+  }
 
   revalidatePath("/mekan-kullanimi");
+  revalidatePath("/mekan-kullanimi/rezervasyonlar");
   revalidatePath("/islem-gecmisi");
 
   redirect("/mekan-kullanimi?success=area-created");

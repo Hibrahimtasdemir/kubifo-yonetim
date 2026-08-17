@@ -173,12 +173,14 @@ export default async function FacilityManagementPage({
                   </label>
 
                   <input
-                    id="name"
-                    name="name"
-                    required
-                    placeholder="Örn. Seminarraum"
-                    className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
-                  />
+  id="name"
+  name="name"
+  required
+  minLength={2}
+  maxLength={100}
+  placeholder="Örn. Seminarraum"
+  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
+/>
                 </div>
 
                 <div>
@@ -193,6 +195,7 @@ export default async function FacilityManagementPage({
                     id="description"
                     name="description"
                     rows={3}
+                    maxLength={500}
                     placeholder="Örn. Toplantılar, veli görüşmeleri ve küçük grup çalışmaları için."
                     className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                   />
@@ -229,6 +232,8 @@ export default async function FacilityManagementPage({
                       id="sortOrder"
                       name="sortOrder"
                       type="number"
+                      min="0"
+                      max="9999"
                       defaultValue="0"
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                     />

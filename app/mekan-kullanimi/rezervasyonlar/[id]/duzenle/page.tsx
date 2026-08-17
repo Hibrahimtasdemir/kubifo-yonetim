@@ -228,6 +228,9 @@ export default async function EditFacilityBookingPage({
               id="purpose"
               name="purpose"
               required
+              minLength={2}
+              maxLength={200}
+              placeholder="Örn. Veli toplantısı / Kurs / Seminer"
               defaultValue={booking.purpose}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
             />
@@ -246,6 +249,8 @@ export default async function EditFacilityBookingPage({
                 id="responsibleName"
                 name="responsibleName"
                 required
+                minLength={2}
+                maxLength={150}
                 defaultValue={booking.responsible_name}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
               />
@@ -264,6 +269,7 @@ export default async function EditFacilityBookingPage({
                 name="responsiblePhone"
                 type="tel"
                 required
+                maxLength={50}
                 defaultValue={booking.responsible_phone}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
               />
@@ -281,6 +287,7 @@ export default async function EditFacilityBookingPage({
                 id="responsibleEmail"
                 name="responsibleEmail"
                 type="email"
+                maxLength={254}
                 defaultValue={booking.responsible_email ?? ""}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
               />
@@ -327,6 +334,7 @@ export default async function EditFacilityBookingPage({
               id="note"
               name="note"
               rows={4}
+              maxLength={1000}
               defaultValue={booking.note ?? ""}
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
             />
