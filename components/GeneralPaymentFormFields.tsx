@@ -35,6 +35,8 @@ type GeneralPaymentFormFieldsProps = {
   members: AssociationMember[];
   donors: Donor[];
   today: string;
+  defaultPaymentType?: PaymentType;
+  defaultAssociationMemberId?: string;
 };
 
 type PaymentTypeOption = {
@@ -122,9 +124,19 @@ export default function GeneralPaymentFormFields({
   members = [],
   donors = [],
   today,
+  defaultPaymentType = "course_fee",
+  defaultAssociationMemberId = "",
 }: GeneralPaymentFormFieldsProps) {
   const [paymentType, setPaymentType] =
-    useState<PaymentType>("course_fee");
+    useState<PaymentType>(defaultPaymentType);
+
+  const validDefaultAssociationMemberId =
+    members.some(
+      (member) =>
+        member.id === defaultAssociationMemberId
+    )
+      ? defaultAssociationMemberId
+      : "";
 
   const isCourseFee =
     paymentType === "course_fee";
@@ -320,7 +332,7 @@ export default function GeneralPaymentFormFields({
                 id="associationMemberId"
                 name="associationMemberId"
                 required
-                defaultValue=""
+                defaultValue={validDefaultAssociationMemberId}
                 disabled={members.length === 0}
                 className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:bg-slate-100"
               >

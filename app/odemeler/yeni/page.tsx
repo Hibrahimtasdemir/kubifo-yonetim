@@ -29,6 +29,8 @@ type Donor = {
 type NewGeneralPaymentPageProps = {
   searchParams: Promise<{
     error?: string;
+    paymentType?: string;
+    memberId?: string;
   }>;
 };
 
@@ -58,7 +60,11 @@ export default async function NewGeneralPaymentPage({
 }: NewGeneralPaymentPageProps) {
   await requireAnyRole("admin", "finance");
 
-  const { error: formError } = await searchParams;
+  const {
+  error: formError,
+  paymentType,
+  memberId,
+} = await searchParams;
 
   const [
     studentsResponse,
@@ -111,8 +117,18 @@ export default async function NewGeneralPaymentPage({
   const members =
     (membersResponse.data ??
       []) as AssociationMember[];
+    const defaultPaymentType =
+  paymentType === "membership_fee"
+    ? "membership_fee"
+    : "course_fee";
+
+const defaultAssociationMemberId =
+  defaultPaymentType === "membership_fee" &&
+  memberId &&
+  members.some((member) => member.id === memberId)
+  ? memberId : "";
   const donors =
-    (donorsResponse.data ?? []) as Donor[];
+  (donorsResponse.data ?? []) as Donor[];
 
   const today = getTodayInBerlin();
 
@@ -232,11 +248,15 @@ export default async function NewGeneralPaymentPage({
         >
           <form action={createGeneralPayment}>
             <GeneralPaymentFormFields
-              students={students}
-              members={members}
-              donors={donors}
-              today={today}
-            />
+  students={students}
+  members={members}
+  donors={donors}
+  today={today}
+  defaultPaymentType={defaultPaymentType}
+  defaultAssociationMemberId={
+    defaultAssociationMemberId
+  }
+/>
           </form>
         </SectionCard>
       </div>

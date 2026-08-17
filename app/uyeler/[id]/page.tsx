@@ -7,6 +7,10 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import {
+  isMembershipSupportLevel,
+  membershipSupportLevelLabel,
+} from "@/lib/membership/support-levels";
 
 type AssociationMember = {
   id: string;
@@ -19,8 +23,9 @@ type AssociationMember = {
   postal_code: string | null;
   city: string | null;
   joined_date: string;
-  membership_fee_amount: number | string;
-  membership_fee_period: "monthly" | "yearly";
+  membership_support_level: string;
+membership_fee_amount: number | string;
+membership_fee_period: "monthly" | "yearly";
   status: "active" | "inactive";
   inactive_at: string | null;
   inactive_reason: string | null;
@@ -298,7 +303,7 @@ export default async function MemberDetailPage({
     supabaseAdmin
       .from("association_members")
       .select(
-        "id, member_number, first_name, last_name, phone, email, street_address, postal_code, city, joined_date, membership_fee_amount, membership_fee_period, status, inactive_at, inactive_reason, note"
+        "id, member_number, first_name, last_name, phone, email, street_address, postal_code, city, joined_date, membership_support_level, membership_fee_amount, membership_fee_period, status, inactive_at, inactive_reason, note"
       )
       .eq("id", id)
       .is("deleted_at", null)
@@ -341,6 +346,15 @@ export default async function MemberDetailPage({
 
   const member =
     memberResponse.data as AssociationMember;
+    const supportLevel =
+  isMembershipSupportLevel(
+    member.membership_support_level
+  )
+    ? member.membership_support_level
+    : "custom";
+
+const supportLevelLabel =
+  membershipSupportLevelLabel(supportLevel);
 
   const payments =
     (paymentsResponse.data ??
@@ -478,11 +492,18 @@ export default async function MemberDetailPage({
               >
                 Üyelere Dön
               </Link>
-
+{member.status === "active" && (
+  <Link
+    href={`/uyeler/${member.id}/aidat-duzenle`}
+    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
+  >
+    Aidat Planını Düzenle
+  </Link>
+)}
               {member.status ===
                 "active" && (
                 <Link
-                  href="/odemeler/yeni"
+                  href={`/odemeler/yeni?paymentType=membership_fee&memberId=${member.id}`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
                 >
                   + Üyelik Ödemesi Kaydet
@@ -564,15 +585,15 @@ export default async function MemberDetailPage({
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="AİDAT PLANI"
-            value={formatEuro(
-              member.membership_fee_amount
-            )}
-            description={`${periodLabel(
-              member.membership_fee_period
-            )} üyelik aidatı`}
-            tone="brand"
-          />
+  title="AİDAT PLANI"
+  value={formatEuro(
+    member.membership_fee_amount
+  )}
+  description={`${supportLevelLabel} · ${periodLabel(
+    member.membership_fee_period
+  )}`}
+  tone="brand"
+/>
 
           <StatCard
             title={`${currentYear} ÖDENEN`}
