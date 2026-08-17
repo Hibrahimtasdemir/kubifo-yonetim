@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
@@ -24,10 +24,17 @@ type BoardAssignmentLookup = {
   member_id: string;
 };
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
 
   return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeSingleLine(value: string) {
+  return value.replace(/\s+/g, " ").trim();
 }
 
 function redirectToBoardPage(message: string): never {
@@ -36,6 +43,10 @@ function redirectToBoardPage(message: string): never {
 
 function redirectToBoardPageWithSuccess(success: string): never {
   redirect(`/yonetim-kurulu?success=${encodeURIComponent(success)}`);
+}
+
+function isValidUuid(value: string) {
+  return UUID_PATTERN.test(value);
 }
 
 function isValidDate(value: string) {
@@ -63,10 +74,17 @@ function parseInteger(value: string, fallback: number) {
     : null;
 }
 
-export async function createBoardPosition(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+function revalidateBoardPages() {
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/yonetim-kurulu");
+  revalidatePath("/islem-gecmisi");
+}
 
-  const title = getTextValue(formData, "title");
+export async function createBoardPosition(formData: FormData) {
+  const currentUser = await requirePermission("association.board.manage");
+
+  const title = normalizeSingleLine(getTextValue(formData, "title"));
   const responsibilities = getTextValue(formData, "responsibilities");
   const description = getTextValue(formData, "description");
 
@@ -77,15 +95,30 @@ export async function createBoardPosition(formData: FormData) {
 
   const sortOrder = parseInteger(getTextValue(formData, "sortOrder"), 0);
 
-  if (!title || !responsibilities) {
-    redirectToBoardPage("Görev unvanı ve sorumluluk açıklaması zorunludur.");
+  if (title.length < 2 || title.length > 100) {
+    redirectToBoardPage("Görev unvanı 2 ile 100 karakter arasında olmalıdır.");
+  }
+
+  if (
+    responsibilities.length < 5 ||
+    responsibilities.length > 1000
+  ) {
+    redirectToBoardPage(
+      "Görev sorumlulukları 5 ile 1000 karakter arasında olmalıdır."
+    );
+  }
+
+  if (description.length > 500) {
+    redirectToBoardPage("Ek açıklama en fazla 500 karakter olabilir.");
   }
 
   if (
     hierarchyLevel === null ||
     hierarchyLevel < 1 ||
     hierarchyLevel > 10 ||
-    sortOrder === null
+    sortOrder === null ||
+    sortOrder < 0 ||
+    sortOrder > 9999
   ) {
     redirectToBoardPage("Görev seviyesi veya sıralama bilgisi geçerli değil.");
   }
@@ -104,10 +137,19 @@ export async function createBoardPosition(formData: FormData) {
     .single();
 
   if (error || !position) {
-    console.error("[Yönetim görevi oluşturma hatası]", error);
+    console.error("[Yönetim görevi oluşturma hatası]", {
+      message: error?.message,
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+    });
 
     if (error?.code === "23505") {
       redirectToBoardPage("Bu görev unvanı zaten kayıtlı.");
+    }
+
+    if (error?.code === "23514") {
+      redirectToBoardPage("Görev alanlarından biri izin verilen sınırların dışında.");
     }
 
     redirectToBoardPage("Görev kaydedilemedi.");
@@ -126,22 +168,32 @@ export async function createBoardPosition(formData: FormData) {
     },
   });
 
-  revalidatePath("/yonetim-kurulu");
-  revalidatePath("/islem-gecmisi");
-
+  revalidateBoardPages();
   redirectToBoardPageWithSuccess("position-created");
 }
 
 export async function createBoardMember(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("association.board.manage");
 
-  const fullName = getTextValue(formData, "fullName");
+  const fullName = normalizeSingleLine(getTextValue(formData, "fullName"));
   const phone = getTextValue(formData, "phone");
   const email = getTextValue(formData, "email");
   const note = getTextValue(formData, "note");
 
-  if (!fullName) {
-    redirectToBoardPage("Üyenin ad soyad bilgisi zorunludur.");
+  if (fullName.length < 2 || fullName.length > 150) {
+    redirectToBoardPage("Üyenin ad soyad bilgisi 2 ile 150 karakter arasında olmalıdır.");
+  }
+
+  if (phone.length > 50) {
+    redirectToBoardPage("Telefon bilgisi en fazla 50 karakter olabilir.");
+  }
+
+  if (email.length > 254) {
+    redirectToBoardPage("E-posta adresi en fazla 254 karakter olabilir.");
+  }
+
+  if (note.length > 500) {
+    redirectToBoardPage("Dahili not en fazla 500 karakter olabilir.");
   }
 
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -177,7 +229,17 @@ export async function createBoardMember(formData: FormData) {
     .single();
 
   if (error || !member) {
-    console.error("[Yönetim üyesi oluşturma hatası]", error);
+    console.error("[Yönetim üyesi oluşturma hatası]", {
+      message: error?.message,
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+    });
+
+    if (error?.code === "23514") {
+      redirectToBoardPage("Üye alanlarından biri izin verilen sınırların dışında.");
+    }
+
     redirectToBoardPage("Yönetim üyesi kaydedilemedi.");
   }
 
@@ -192,24 +254,31 @@ export async function createBoardMember(formData: FormData) {
     },
   });
 
-  revalidatePath("/yonetim-kurulu");
-  revalidatePath("/islem-gecmisi");
-
+  revalidateBoardPages();
   redirectToBoardPageWithSuccess("member-created");
 }
 
 export async function createBoardAssignment(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("association.board.manage");
 
   const positionId = getTextValue(formData, "positionId");
   const memberId = getTextValue(formData, "memberId");
   const startDate = getTextValue(formData, "startDate");
   const note = getTextValue(formData, "assignmentNote");
 
-  if (!positionId || !memberId || !startDate || !isValidDate(startDate)) {
+  if (
+    !isValidUuid(positionId) ||
+    !isValidUuid(memberId) ||
+    !startDate ||
+    !isValidDate(startDate)
+  ) {
     redirectToBoardPage(
       "Görev, üye ve geçerli başlangıç tarihi bilgileri zorunludur."
     );
+  }
+
+  if (note.length > 500) {
+    redirectToBoardPage("Atama notu en fazla 500 karakter olabilir.");
   }
 
   const [
@@ -282,7 +351,12 @@ export async function createBoardAssignment(formData: FormData) {
     .single();
 
   if (error || !assignment) {
-    console.error("[Yönetim görevlendirme hatası]", error);
+    console.error("[Yönetim görevlendirme hatası]", {
+      message: error?.message,
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+    });
 
     if (error?.code === "23505") {
       redirectToBoardPage(
@@ -305,12 +379,11 @@ export async function createBoardAssignment(formData: FormData) {
       member_id: memberId,
       member_name: member.full_name,
       start_date: startDate,
+      has_note: Boolean(note),
     },
   });
 
-  revalidatePath("/yonetim-kurulu");
-  revalidatePath("/islem-gecmisi");
-
+  revalidateBoardPages();
   redirectToBoardPageWithSuccess("assignment-created");
 }
 
@@ -326,16 +399,27 @@ function redirectToEndAssignmentPage(
 }
 
 export async function endBoardAssignment(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission("association.board.manage");
 
   const assignmentId = getTextValue(formData, "assignmentId");
   const endDate = getTextValue(formData, "endDate");
   const terminationNote = getTextValue(formData, "terminationNote");
 
-  if (!assignmentId || !endDate || !isValidDate(endDate)) {
+  if (
+    !isValidUuid(assignmentId) ||
+    !endDate ||
+    !isValidDate(endDate)
+  ) {
     redirectToEndAssignmentPage(
       assignmentId,
       "Geçerli bir görev bitiş tarihi zorunludur."
+    );
+  }
+
+  if (terminationNote.length > 500) {
+    redirectToEndAssignmentPage(
+      assignmentId,
+      "Görev sonlandırma notu en fazla 500 karakter olabilir."
     );
   }
 
@@ -409,7 +493,12 @@ export async function endBoardAssignment(formData: FormData) {
     .maybeSingle();
 
   if (error || !updatedAssignment) {
-    console.error("[Yönetim görevi sonlandırma hatası]", error);
+    console.error("[Yönetim görevi sonlandırma hatası]", {
+      message: error?.message,
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+    });
 
     redirectToEndAssignmentPage(
       assignmentId,
@@ -432,14 +521,10 @@ export async function endBoardAssignment(formData: FormData) {
       member_name: member?.full_name ?? null,
       start_date: assignment.start_date,
       end_date: endDate,
-      termination_note: terminationNote || null,
+      has_termination_note: Boolean(terminationNote),
     },
   });
 
-  revalidatePath("/");
-  revalidatePath("/dashboard");
-  revalidatePath("/yonetim-kurulu");
-  revalidatePath("/islem-gecmisi");
-
+  revalidateBoardPages();
   redirect("/yonetim-kurulu?success=assignment-ended");
 }
