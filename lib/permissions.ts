@@ -42,6 +42,8 @@ export const APP_PERMISSIONS = [
 
   "association.board.view",
   "association.board.manage",
+  "association.boardMinutes.view",
+  "association.boardMinutes.manage",
   "association.members.view",
   "association.members.manage",
   "association.members.viewFinancial",

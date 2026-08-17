@@ -13,6 +13,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import BoardMinutesOverview from "@/components/board/BoardMinutesOverview";
 
 type BoardPosition = {
   id: string;
@@ -453,7 +454,7 @@ export default async function BoardPage({
             />
           )}
         </SectionCard>
-
+        <BoardMinutesOverview />
         {canManageBoard && (
           <section
             id="yonetim-islemleri"
