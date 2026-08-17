@@ -188,6 +188,8 @@ export default async function CancelFacilityBookingPage({
               name="cancellationReason"
               required
               rows={4}
+              minLength={5}
+              maxLength={500}
               placeholder="Örn. Etkinlik ertelendi, katılım yetersiz kaldı veya sorumlu kişi iptal etti."
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-red-500"
             />

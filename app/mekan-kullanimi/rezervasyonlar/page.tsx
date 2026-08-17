@@ -42,7 +42,22 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 function getToday() {
-  return new Date().toISOString().slice(0, 10);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+  const day = parts.find((part) => part.type === "day")?.value;
+
+  if (!year || !month || !day) {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  return `${year}-${month}-${day}`;
 }
 
 function formatDate(dateValue: string) {
@@ -285,6 +300,8 @@ export default async function FacilityBookingsPage({
                     id="purpose"
                     name="purpose"
                     required
+                    minLength={2}
+                    maxLength={200}
                     placeholder="Örn. Veli toplantısı / Kurs / Seminer"
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                   />
@@ -302,6 +319,8 @@ export default async function FacilityBookingsPage({
                     id="responsibleName"
                     name="responsibleName"
                     required
+                    minLength={2}
+                    maxLength={150}
                     placeholder="Örn. Halil İbrahim Taşdemir"
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                   />
@@ -321,6 +340,7 @@ export default async function FacilityBookingsPage({
                       name="responsiblePhone"
                       type="tel"
                       required
+                      maxLength={50}
                       placeholder="Örn. 0151 12345678"
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                     />
@@ -338,6 +358,7 @@ export default async function FacilityBookingsPage({
                       id="responsibleEmail"
                       name="responsibleEmail"
                       type="email"
+                      maxLength={254}
                       placeholder="ornek@email.de"
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                     />
@@ -384,6 +405,7 @@ export default async function FacilityBookingsPage({
                     id="note"
                     name="note"
                     rows={3}
+                    maxLength={1000}
                     placeholder="Örn. Masa düzeni, anahtar teslimi veya özel ihtiyaçlar"
                     className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                   />

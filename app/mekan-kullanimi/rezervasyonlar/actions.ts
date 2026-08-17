@@ -11,10 +11,17 @@ import {
   isValid24HourTime,
 } from "@/lib/time";
 
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 function getTextValue(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
 
   return typeof value === "string" ? value.trim() : "";
+}
+
+function normalizeSingleLine(value: string) {
+  return value.replace(/\s+/g, " ").trim();
 }
 
 function redirectToBookingPage(message: string, date?: string): never {
@@ -27,6 +34,10 @@ function redirectToBookingPage(message: string, date?: string): never {
   }
 
   redirect(`/mekan-kullanimi/rezervasyonlar?${params.toString()}`);
+}
+
+function isValidUuid(value: string) {
+  return UUID_PATTERN.test(value);
 }
 
 function isValidDate(value: string) {
@@ -49,9 +60,11 @@ export async function createFacilityBooking(formData: FormData) {
   const usageDate = getTextValue(formData, "usageDate");
   const startTime = get24HourTimeFromForm(formData, "startTime");
   const endTime = get24HourTimeFromForm(formData, "endTime");
-  const purpose = getTextValue(formData, "purpose");
+  const purpose = normalizeSingleLine(getTextValue(formData, "purpose"));
 
-  const responsibleName = getTextValue(formData, "responsibleName");
+  const responsibleName = normalizeSingleLine(
+    getTextValue(formData, "responsibleName")
+  );
   const responsiblePhone = getTextValue(formData, "responsiblePhone");
   const responsibleEmail = getTextValue(formData, "responsibleEmail");
 
@@ -65,16 +78,19 @@ export async function createFacilityBooking(formData: FormData) {
     : "planned";
 
   if (
-    !areaId ||
+    !isValidUuid(areaId) ||
     !usageDate ||
     !isValidDate(usageDate) ||
     !startTime ||
     !isValid24HourTime(startTime) ||
     !endTime ||
     !isValid24HourTime(endTime) ||
-    !purpose ||
-    !responsibleName ||
-    !responsiblePhone
+    purpose.length < 2 ||
+    purpose.length > 200 ||
+    responsibleName.length < 2 ||
+    responsibleName.length > 150 ||
+    !responsiblePhone ||
+    responsiblePhone.length > 50
   ) {
     redirectToBookingPage(
       "Lütfen tüm zorunlu alanları doğru şekilde doldurun.",
@@ -89,6 +105,13 @@ export async function createFacilityBooking(formData: FormData) {
     );
   }
 
+  if (responsibleEmail.length > 254) {
+    redirectToBookingPage(
+      "E-posta adresi en fazla 254 karakter olabilir.",
+      usageDate
+    );
+  }
+
   if (
     responsibleEmail &&
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(responsibleEmail)
@@ -99,8 +122,34 @@ export async function createFacilityBooking(formData: FormData) {
     );
   }
 
+  if (note.length > 1000) {
+    redirectToBookingPage(
+      "Rezervasyon notu en fazla 1000 karakter olabilir.",
+      usageDate
+    );
+  }
+
   if (!["planned", "confirmed"].includes(status)) {
     redirectToBookingPage("Geçersiz rezervasyon durumu.", usageDate);
+  }
+
+  const { data: area, error: areaError } = await supabaseAdmin
+    .from("facility_areas")
+    .select("id, name")
+    .eq("id", areaId)
+    .eq("is_active", true)
+    .maybeSingle();
+
+  if (areaError || !area) {
+    console.error("[Rezervasyon alanı doğrulanamadı]", {
+      message: areaError?.message,
+      code: areaError?.code,
+    });
+
+    redirectToBookingPage(
+      "Seçilen alan bulunamadı veya artık aktif değil.",
+      usageDate
+    );
   }
 
   const { data: booking, error } = await supabaseAdmin
@@ -136,26 +185,39 @@ export async function createFacilityBooking(formData: FormData) {
       );
     }
 
+    if (error?.code === "23514") {
+      redirectToBookingPage(
+        "Rezervasyon alanlarından biri izin verilen sınırların dışında.",
+        usageDate
+      );
+    }
+
     redirectToBookingPage(
       "Rezervasyon kaydedilemedi. Bilgileri kontrol edip tekrar deneyin.",
       usageDate
     );
   }
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "facility_booking_created",
-    entityType: "facility_booking",
-    entityId: booking.id,
-    summary: `Mekân rezervasyonu oluşturuldu (${usageDate} · ${startTime}–${endTime}).`,
-    metadata: {
-      area_id: areaId,
-      usage_date: usageDate,
-      start_time: startTime,
-      end_time: endTime,
-      status,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "facility_booking_created",
+      entityType: "facility_booking",
+      entityId: booking.id,
+      summary: `Mekân rezervasyonu oluşturuldu (${usageDate} · ${startTime}–${endTime}).`,
+      metadata: {
+        area_id: areaId,
+        area_name: area.name,
+        usage_date: usageDate,
+        start_time: startTime,
+        end_time: endTime,
+        status,
+        has_note: Boolean(note),
+      },
+    });
+  } catch (auditError) {
+    console.error("[Rezervasyon audit kaydı oluşturulamadı]", auditError);
+  }
 
   revalidatePath("/mekan-kullanimi");
   revalidatePath("/mekan-kullanimi/rezervasyonlar");
