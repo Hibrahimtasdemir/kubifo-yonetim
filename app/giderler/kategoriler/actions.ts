@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -38,6 +38,18 @@ function parseSortOrder(value: string) {
   return parsedValue;
 }
 
+function parseBooleanField(value: string) {
+  if (value === "true") {
+    return true;
+  }
+
+  if (value === "false") {
+    return false;
+  }
+
+  return null;
+}
+
 function redirectToCategories(message: string): never {
   redirect(`/giderler/kategoriler?error=${encodeURIComponent(message)}`);
 }
@@ -58,6 +70,10 @@ function getDatabaseErrorMessage(error: { code?: string } | null) {
     return "Bu isimde bir gider kategorisi zaten bulunuyor.";
   }
 
+  if (error?.code === "23514") {
+    return "Kategori alanlarından biri izin verilen sınırların dışında.";
+  }
+
   return "İşlem tamamlanamadı. Lütfen tekrar deneyin.";
 }
 
@@ -70,7 +86,9 @@ function revalidateExpenseCategoryPages() {
 }
 
 export async function createExpenseCategory(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission(
+    "finance.expenseCategories.manage"
+  );
 
   const name = normalizeCategoryName(getTextValue(formData, "name"));
   const description = getTextValue(formData, "description");
@@ -78,8 +96,12 @@ export async function createExpenseCategory(formData: FormData) {
 
   if (!name || name.length < 2 || name.length > 100 || sortOrder === null) {
     redirectToCategories(
-      "Kategori adı en az 2 karakter olmalı ve sıralama değeri geçerli bir sayı olmalı."
+      "Kategori adı 2 ile 100 karakter arasında olmalı ve sıralama değeri geçerli bir sayı olmalı."
     );
+  }
+
+  if (description.length > 500) {
+    redirectToCategories("Kategori açıklaması en fazla 500 karakter olabilir.");
   }
 
   const { data: categoryData, error } = await supabaseAdmin
@@ -96,7 +118,12 @@ export async function createExpenseCategory(formData: FormData) {
   const category = categoryData as ExpenseCategory | null;
 
   if (error || !category) {
-    console.error("[Gider kategorisi oluşturulamadı]", error);
+    console.error("[Gider kategorisi oluşturulamadı]", {
+      message: error?.message,
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+    });
 
     redirectToCategories(getDatabaseErrorMessage(error));
   }
@@ -116,29 +143,41 @@ export async function createExpenseCategory(formData: FormData) {
   });
 
   revalidateExpenseCategoryPages();
-
   redirect("/giderler/kategoriler?success=category-created");
 }
 
 export async function updateExpenseCategory(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission(
+    "finance.expenseCategories.manage"
+  );
 
   const categoryId = getTextValue(formData, "categoryId");
   const name = normalizeCategoryName(getTextValue(formData, "name"));
   const description = getTextValue(formData, "description");
   const sortOrder = parseSortOrder(getTextValue(formData, "sortOrder"));
 
-  if (!categoryId || !name || name.length < 2 || name.length > 100) {
+  if (!categoryId) {
+    redirectToCategories("Gider kategorisi bulunamadı.");
+  }
+
+  if (!name || name.length < 2 || name.length > 100) {
     redirectToEditCategory(
       categoryId,
-      "Kategori adı en az 2 karakter olmalıdır."
+      "Kategori adı 2 ile 100 karakter arasında olmalıdır."
     );
   }
 
   if (sortOrder === null) {
     redirectToEditCategory(
       categoryId,
-      "Sıralama değeri geçerli bir tam sayı olmalıdır."
+      "Sıralama değeri 0 ile 9999 arasında bir tam sayı olmalıdır."
+    );
+  }
+
+  if (description.length > 500) {
+    redirectToEditCategory(
+      categoryId,
+      "Kategori açıklaması en fazla 500 karakter olabilir."
     );
   }
 
@@ -151,7 +190,10 @@ export async function updateExpenseCategory(formData: FormData) {
   const existingCategory = existingData as ExpenseCategory | null;
 
   if (existingError || !existingCategory) {
-    console.error("[Gider kategorisi bulunamadı]", existingError);
+    console.error("[Gider kategorisi bulunamadı]", {
+      message: existingError?.message,
+      code: existingError?.code,
+    });
 
     redirectToCategories("Gider kategorisi bulunamadı.");
   }
@@ -165,12 +207,17 @@ export async function updateExpenseCategory(formData: FormData) {
     })
     .eq("id", categoryId)
     .select("id, name, description, sort_order, is_active")
-    .single();
+    .maybeSingle();
 
   const updatedCategory = updatedData as ExpenseCategory | null;
 
   if (updateError || !updatedCategory) {
-    console.error("[Gider kategorisi güncellenemedi]", updateError);
+    console.error("[Gider kategorisi güncellenemedi]", {
+      message: updateError?.message,
+      code: updateError?.code,
+      details: updateError?.details,
+      hint: updateError?.hint,
+    });
 
     redirectToEditCategory(
       categoryId,
@@ -199,18 +246,25 @@ export async function updateExpenseCategory(formData: FormData) {
   });
 
   revalidateExpenseCategoryPages();
-
   redirect("/giderler/kategoriler?success=category-updated");
 }
 
 export async function setExpenseCategoryStatus(formData: FormData) {
-  const currentUser = await requireAnyRole("admin");
+  const currentUser = await requirePermission(
+    "finance.expenseCategories.manage"
+  );
 
   const categoryId = getTextValue(formData, "categoryId");
-  const nextIsActive = getTextValue(formData, "nextIsActive") === "true";
+  const nextIsActive = parseBooleanField(
+    getTextValue(formData, "nextIsActive")
+  );
 
   if (!categoryId) {
     redirectToCategories("Gider kategorisi bulunamadı.");
+  }
+
+  if (nextIsActive === null) {
+    redirectToCategories("Geçersiz kategori durumu gönderildi.");
   }
 
   const { data: categoryData, error: categoryError } = await supabaseAdmin
@@ -222,9 +276,20 @@ export async function setExpenseCategoryStatus(formData: FormData) {
   const category = categoryData as ExpenseCategory | null;
 
   if (categoryError || !category) {
-    console.error("[Gider kategorisi durumu alınamadı]", categoryError);
+    console.error("[Gider kategorisi durumu alınamadı]", {
+      message: categoryError?.message,
+      code: categoryError?.code,
+    });
 
     redirectToCategories("Gider kategorisi bulunamadı.");
+  }
+
+  if (category.is_active === nextIsActive) {
+    redirect(
+      `/giderler/kategoriler?success=${
+        nextIsActive ? "category-activated" : "category-deactivated"
+      }`
+    );
   }
 
   const { data: updatedData, error: updateError } = await supabaseAdmin
@@ -233,16 +298,22 @@ export async function setExpenseCategoryStatus(formData: FormData) {
       is_active: nextIsActive,
     })
     .eq("id", categoryId)
+    .eq("is_active", !nextIsActive)
     .select("id, name, description, sort_order, is_active")
-    .single();
+    .maybeSingle();
 
   const updatedCategory = updatedData as ExpenseCategory | null;
 
   if (updateError || !updatedCategory) {
-    console.error("[Gider kategorisi durumu güncellenemedi]", updateError);
+    console.error("[Gider kategorisi durumu güncellenemedi]", {
+      message: updateError?.message,
+      code: updateError?.code,
+      details: updateError?.details,
+      hint: updateError?.hint,
+    });
 
     redirectToCategories(
-      "Kategori durumu güncellenemedi. Lütfen tekrar deneyin."
+      "Kategori durumu güncellenemedi. Sayfayı yenileyip tekrar deneyin."
     );
   }
 
@@ -258,7 +329,8 @@ export async function setExpenseCategoryStatus(formData: FormData) {
     }: ${updatedCategory.name}.`,
     metadata: {
       name: updatedCategory.name,
-      is_active: nextIsActive,
+      previous_is_active: category.is_active,
+      is_active: updatedCategory.is_active,
     },
   });
 
