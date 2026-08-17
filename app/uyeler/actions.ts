@@ -2,8 +2,16 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
+import {
+  getMinimumMembershipFee,
+  getPresetMembershipFeeAmount,
+  isMembershipFeePeriod,
+  isMembershipSupportLevel,
+  membershipFeePeriodLabel,
+  membershipSupportLevelLabel,
+} from "@/lib/membership/support-levels";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function getTextValue(formData: FormData, fieldName: string) {
@@ -29,7 +37,7 @@ function isValidDate(value: string) {
   );
 }
 
-function parseNonNegativeMoney(value: string) {
+function parseMoney(value: string) {
   const normalizedValue = value.trim().replace(",", ".");
 
   if (!/^\d+(\.\d{1,2})?$/.test(normalizedValue)) {
@@ -52,8 +60,57 @@ function formatEuro(amount: number) {
   }).format(amount);
 }
 
+function resolveMembershipFeePlan(formData: FormData) {
+  const supportLevelText = getTextValue(
+    formData,
+    "membershipSupportLevel"
+  );
+  const feePeriodText = getTextValue(
+    formData,
+    "membershipFeePeriod"
+  );
+  const feeAmountText = getTextValue(
+    formData,
+    "membershipFeeAmount"
+  );
+
+  if (
+    !isMembershipSupportLevel(supportLevelText) ||
+    !isMembershipFeePeriod(feePeriodText)
+  ) {
+    return null;
+  }
+
+  const presetAmount = getPresetMembershipFeeAmount(
+    supportLevelText,
+    feePeriodText
+  );
+
+  const amount =
+    presetAmount ?? parseMoney(feeAmountText);
+
+  if (amount === null) {
+    return null;
+  }
+
+  const minimumAmount =
+    getMinimumMembershipFee(feePeriodText);
+
+  if (amount < minimumAmount) {
+    return null;
+  }
+
+  return {
+    supportLevel: supportLevelText,
+    period: feePeriodText,
+    amount,
+  };
+}
+
 export async function createAssociationMember(formData: FormData) {
-  const currentUser = await requireAnyRole("admin", "finance");
+  const currentUser = await requirePermission(
+    "association.members.manage"
+  );
 
   const memberNumber = getTextValue(formData, "memberNumber");
   const firstName = getTextValue(formData, "firstName");
@@ -64,30 +121,27 @@ export async function createAssociationMember(formData: FormData) {
   const postalCode = getTextValue(formData, "postalCode");
   const city = getTextValue(formData, "city");
   const joinedDate = getTextValue(formData, "joinedDate");
-  const membershipFeeAmountText = getTextValue(
-    formData,
-    "membershipFeeAmount"
-  );
-  const membershipFeePeriod = getTextValue(formData, "membershipFeePeriod");
   const note = getTextValue(formData, "note");
 
-  const membershipFeeAmount = parseNonNegativeMoney(
-    membershipFeeAmountText || "0"
-  );
+  const feePlan = resolveMembershipFeePlan(formData);
 
   if (
     !firstName ||
     !lastName ||
     !joinedDate ||
     !isValidDate(joinedDate) ||
-    membershipFeeAmount === null ||
-    !["monthly", "yearly"].includes(membershipFeePeriod)
+    !feePlan
   ) {
     redirectToNewMemberForm(
-      "Lütfen zorunlu alanları doğru şekilde doldurun."
+      "Lütfen zorunlu alanları ve aidat planını doğru şekilde doldurun."
     );
   }
-  
+
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    redirectToNewMemberForm(
+      "Geçerli bir e-posta adresi girin."
+    );
+  }
 
   const { data: member, error } = await supabaseAdmin
     .from("association_members")
@@ -101,8 +155,9 @@ export async function createAssociationMember(formData: FormData) {
       postal_code: postalCode || null,
       city: city || null,
       joined_date: joinedDate,
-      membership_fee_amount: membershipFeeAmount,
-      membership_fee_period: membershipFeePeriod,
+      membership_support_level: feePlan.supportLevel,
+      membership_fee_amount: feePlan.amount,
+      membership_fee_period: feePlan.period,
       status: "active",
       note: note || null,
       created_by_user_id: currentUser.id,
@@ -111,7 +166,18 @@ export async function createAssociationMember(formData: FormData) {
     .single();
 
   if (error || !member) {
-    console.error("[Üye oluşturma hatası]", error);
+    console.error("[Üye oluşturma hatası]", {
+      message: error?.message,
+      code: error?.code,
+      details: error?.details,
+      hint: error?.hint,
+    });
+
+    if (error?.code === "23514") {
+      redirectToNewMemberForm(
+        "Aidat planı izin verilen üyelik kurallarına uymuyor."
+      );
+    }
 
     redirectToNewMemberForm(
       "Üye kaydedilemedi. Üye numarası daha önce kullanılmış olabilir."
@@ -130,9 +196,14 @@ export async function createAssociationMember(formData: FormData) {
       member_number: memberNumber || null,
       full_name: fullName,
       joined_date: joinedDate,
-      membership_fee_amount: membershipFeeAmount,
-      membership_fee_period: membershipFeePeriod,
-      membership_fee_amount_text: formatEuro(membershipFeeAmount),
+      membership_support_level: feePlan.supportLevel,
+      membership_support_level_text:
+        membershipSupportLevelLabel(feePlan.supportLevel),
+      membership_fee_amount: feePlan.amount,
+      membership_fee_period: feePlan.period,
+      membership_fee_period_text:
+        membershipFeePeriodLabel(feePlan.period),
+      membership_fee_amount_text: formatEuro(feePlan.amount),
     },
   });
 
@@ -141,8 +212,11 @@ export async function createAssociationMember(formData: FormData) {
 
   redirect("/uyeler?success=member-created");
 }
+
 export async function deleteAssociationMember(formData: FormData) {
-  const currentUser = await requireAnyRole("admin", "finance");
+  const currentUser = await requirePermission(
+    "association.members.manage"
+  );
 
   const memberId = getTextValue(formData, "memberId");
   const deletionReason = getTextValue(formData, "deletionReason");
@@ -168,13 +242,17 @@ export async function deleteAssociationMember(formData: FormData) {
     redirect("/uyeler?error=member-not-found");
   }
 
-  const { count: paymentCount, error: paymentCountError } = await supabaseAdmin
-    .from("payments")
-    .select("id", { count: "exact", head: true })
-    .eq("association_member_id", memberId);
+  const { count: paymentCount, error: paymentCountError } =
+    await supabaseAdmin
+      .from("payments")
+      .select("id", { count: "exact", head: true })
+      .eq("association_member_id", memberId);
 
   if (paymentCountError) {
-    console.error("[Üye ödeme bağlantısı kontrol edilemedi]", paymentCountError);
+    console.error(
+      "[Üye ödeme bağlantısı kontrol edilemedi]",
+      paymentCountError
+    );
 
     redirect(
       `/uyeler/${memberId}/sil?error=${encodeURIComponent(
@@ -197,6 +275,7 @@ export async function deleteAssociationMember(formData: FormData) {
         street_address: null,
         postal_code: null,
         city: null,
+        membership_support_level: "custom",
         membership_fee_amount: 0,
         status: "inactive",
         inactive_at: new Date().toISOString().slice(0, 10),

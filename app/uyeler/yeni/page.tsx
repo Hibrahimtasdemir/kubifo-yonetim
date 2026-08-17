@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { requireAnyRole } from "@/lib/auth";
+import { requirePermission } from "@/lib/auth";
+import MembershipSupportSelector from "@/components/members/MembershipSupportSelector";
 import { createAssociationMember } from "../actions";
 
 type NewMemberPageProps = {
@@ -26,7 +27,7 @@ function getTodayInBerlin() {
 export default async function NewMemberPage({
   searchParams,
 }: NewMemberPageProps) {
-  await requireAnyRole("admin", "finance");
+  await requirePermission("association.members.manage");
 
   const { error: formError } = await searchParams;
   const today = getTodayInBerlin();
@@ -224,53 +225,27 @@ export default async function NewMemberPage({
           <div className="my-8 border-t border-slate-200" />
 
           <section>
-            <h2 className="text-xl font-bold">Aidat Bilgisi</h2>
+            <div>
+              <h2 className="text-xl font-bold">Aidat Bilgisi</h2>
 
-            <div className="mt-6 grid gap-5 md:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="membershipFeeAmount"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Üyelik Aidatı (€)
-                </label>
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+  Temel üyelik aidatı aylık 10 € olarak belirlenmiştir. Daha yüksek destek
+  seviyeleri gönüllüdür ve üyelik haklarını değiştirmez.
+</p>
+            </div>
 
-                <input
-                  id="membershipFeeAmount"
-                  name="membershipFeeAmount"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  defaultValue="0"
-                  className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#264253]"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="membershipFeePeriod"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  Aidat Periyodu
-                </label>
-
-                <select
-                  id="membershipFeePeriod"
-                  name="membershipFeePeriod"
-                  defaultValue="yearly"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[#264253]"
-                >
-                  <option value="yearly">Yıllık</option>
-                  <option value="monthly">Aylık</option>
-                </select>
-              </div>
+            <div className="mt-6">
+              <MembershipSupportSelector />
             </div>
           </section>
 
           <div className="my-8 border-t border-slate-200" />
 
           <section>
-            <label htmlFor="note" className="mb-2 block text-sm font-semibold">
+            <label
+              htmlFor="note"
+              className="mb-2 block text-sm font-semibold"
+            >
               Dahili Not
             </label>
 
