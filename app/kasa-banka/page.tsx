@@ -1585,6 +1585,7 @@ export default async function CashBankPage({
                                 id={`note-${row.account.id}`}
                                 name="note"
                                 rows={3}
+                                maxLength={500}
                                 defaultValue={
                                   row
                                     .openingBalance
@@ -1594,6 +1595,9 @@ export default async function CashBankPage({
                                 placeholder="Örn. Banka ekstresi kapanış bakiyesi."
                                 className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                               />
+                              <p className="mt-2 text-xs text-slate-500">
+                                 En fazla 500 karakter.
+                              </p>
                             </div>
 
                             <button

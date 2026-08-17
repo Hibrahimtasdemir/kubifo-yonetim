@@ -76,9 +76,20 @@ export async function saveOpeningBalance(formData: FormData) {
 
   const amount = parseMoney(amountText);
 
-  if (!accountId || !balanceDate || !isValidDate(balanceDate) || amount === null) {
+  if (
+    !accountId ||
+    !balanceDate ||
+    !isValidDate(balanceDate) ||
+    amount === null
+  ) {
     redirectToCashBankPage(
       "Lütfen başlangıç tarihi ve tutar alanlarını doğru doldurun."
+    );
+  }
+
+  if (note.length > 500) {
+    redirectToCashBankPage(
+      "Başlangıç bakiyesi notu en fazla 500 karakter olabilir."
     );
   }
 
@@ -101,63 +112,29 @@ export async function saveOpeningBalance(formData: FormData) {
     redirectToCashBankPage("Kasa başlangıç bakiyesi negatif olamaz.");
   }
 
-  const { data: existingBalance, error: existingBalanceError } =
-    await supabaseAdmin
-      .from("finance_opening_balances")
-      .select("id")
-      .eq("account_id", accountId)
-      .maybeSingle();
+  const { data: savedBalanceId, error: saveError } = await supabaseAdmin.rpc(
+    "save_finance_opening_balance",
+    {
+      p_account_id: accountId,
+      p_balance_date: balanceDate,
+      p_amount: amount,
+      p_note: note || null,
+      p_actor_user_id: currentUser.id,
+    }
+  );
 
-  if (existingBalanceError) {
-    console.error(
-      "[Mevcut başlangıç bakiyesi kontrol edilemedi]",
-      existingBalanceError
-    );
-
-    redirectToCashBankPage(
-      "Başlangıç bakiyesi kontrol edilemedi. Lütfen tekrar deneyin."
-    );
-  }
-
-  let savedBalanceId: string | null = null;
-  let saveError: unknown = null;
-
-  if (existingBalance) {
-    const { data, error } = await supabaseAdmin
-      .from("finance_opening_balances")
-      .update({
-        balance_date: balanceDate,
-        amount,
-        note: note || null,
-        updated_at: new Date().toISOString(),
-        updated_by_user_id: currentUser.id,
-      })
-      .eq("id", existingBalance.id)
-      .select("id")
-      .single();
-
-    savedBalanceId = data?.id ?? null;
-    saveError = error;
-  } else {
-    const { data, error } = await supabaseAdmin
-      .from("finance_opening_balances")
-      .insert({
-        account_id: accountId,
-        balance_date: balanceDate,
-        amount,
-        note: note || null,
-        created_by_user_id: currentUser.id,
-        updated_by_user_id: currentUser.id,
-      })
-      .select("id")
-      .single();
-
-    savedBalanceId = data?.id ?? null;
-    saveError = error;
-  }
-
-  if (saveError || !savedBalanceId) {
-    console.error("[Başlangıç bakiyesi kaydedilemedi]", saveError);
+  if (
+    saveError ||
+    typeof savedBalanceId !== "string" ||
+    !savedBalanceId
+  ) {
+    console.error("[Başlangıç bakiyesi kaydedilemedi]", {
+      message: saveError?.message,
+      code: saveError?.code,
+      details: saveError?.details,
+      hint: saveError?.hint,
+      balanceSaved: Boolean(savedBalanceId),
+    });
 
     redirectToCashBankPage(
       "Başlangıç bakiyesi kaydedilemedi. Lütfen tekrar deneyin."
@@ -178,7 +155,7 @@ export async function saveOpeningBalance(formData: FormData) {
       account_name: account.name,
       balance_date: balanceDate,
       amount,
-      note: note || null,
+      has_note: Boolean(note),
     },
   });
 
