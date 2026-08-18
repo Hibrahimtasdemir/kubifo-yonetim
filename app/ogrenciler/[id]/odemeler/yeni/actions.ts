@@ -214,6 +214,161 @@ export async function createStudentPayment(
     );
   }
 
+  if (
+    paymentType === "course_fee"
+  ) {
+    const {
+      data: activeEnrollment,
+      error: activeEnrollmentError,
+    } = await supabaseAdmin
+      .from("enrollments")
+      .select(
+        "start_date, monthly_fee"
+      )
+      .eq(
+        "student_id",
+        studentId
+      )
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (activeEnrollmentError) {
+      console.error(
+        "[Aktif öğrenci kaydı alınamadı]",
+        activeEnrollmentError
+      );
+
+      redirectToPaymentFormWithError(
+        studentId,
+        t(
+          "serverErrors.createFailed"
+        )
+      );
+    }
+
+    if (
+      !activeEnrollment ||
+      !activeEnrollment.start_date
+    ) {
+      redirectToPaymentFormWithError(
+        studentId,
+        t(
+          "serverErrors.activeEnrollmentNotFound"
+        )
+      );
+    }
+
+    const feeStartMonth =
+      `${activeEnrollment.start_date.slice(
+        0,
+        7
+      )}-01`;
+
+    if (
+      forMonth &&
+      forMonth < feeStartMonth
+    ) {
+      redirectToPaymentFormWithError(
+        studentId,
+        t(
+          "serverErrors.beforeFeeStartMonth"
+        )
+      );
+    }
+
+    if (forMonth) {
+      const {
+        data: existingPayments,
+        error: existingPaymentsError,
+      } = await supabaseAdmin
+        .from("payments")
+        .select("amount")
+        .eq(
+          "student_id",
+          studentId
+        )
+        .eq(
+          "payment_type",
+          "course_fee"
+        )
+        .eq(
+          "for_month",
+          forMonth
+        )
+        .eq(
+          "status",
+          "posted"
+        );
+
+      if (existingPaymentsError) {
+        console.error(
+          "[Mevcut aidat ödemeleri alınamadı]",
+          existingPaymentsError
+        );
+
+        redirectToPaymentFormWithError(
+          studentId,
+          t(
+            "serverErrors.createFailed"
+          )
+        );
+      }
+
+      const monthlyFee = Number(
+        activeEnrollment.monthly_fee ?? 0
+      );
+
+      const alreadyPaid = (
+        existingPayments ?? []
+      ).reduce(
+        (total, payment) =>
+          total +
+          Number(
+            payment.amount ?? 0
+          ),
+        0
+      );
+
+      const remainingAmount =
+        Math.round(
+          Math.max(
+            monthlyFee -
+              alreadyPaid,
+            0
+          ) * 100
+        ) / 100;
+
+      if (
+        remainingAmount <= 0
+      ) {
+        redirectToPaymentFormWithError(
+          studentId,
+          t(
+            "serverErrors.courseFeeAlreadyPaid"
+          )
+        );
+      }
+
+      if (
+        amount >
+        remainingAmount
+      ) {
+        redirectToPaymentFormWithError(
+          studentId,
+          t(
+            "serverErrors.courseFeeExceedsOutstanding",
+            {
+              amount:
+                formatAmountForAudit(
+                  remainingAmount
+                ),
+            }
+          )
+        );
+      }
+    }
+  }
+
   const {
     data: createdPaymentId,
     error,

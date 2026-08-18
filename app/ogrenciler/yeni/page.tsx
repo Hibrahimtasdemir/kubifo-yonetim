@@ -772,15 +772,16 @@ export default async function NewStudentPage({
               </div>
 
               <LocalizedDateInput
-                id="registrationDate"
-                name="registrationDate"
-                label={t(
-                  "fields.registrationDate.label"
-                )}
-                locale={locale}
-                defaultValue={today}
-                required
-              />
+  id="registrationDate"
+  name="registrationDate"
+  label={t(
+    "fields.registrationDate.label"
+  )}
+  locale={locale}
+  defaultValue={today}
+  max={today}
+  required
+/>
             </div>
           </SectionCard>
 

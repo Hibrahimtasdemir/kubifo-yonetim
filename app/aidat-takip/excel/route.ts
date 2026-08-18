@@ -253,13 +253,26 @@ export async function GET(request: Request) {
       );
     });
 
-  const rows: FeeRow[] = enrollments
-    .flatMap((enrollment) => {
-      if (!enrollment.students) {
-        return [];
-      }
+ const rows: FeeRow[] = enrollments
+  .flatMap((enrollment) => {
+    if (!enrollment.students) {
+      return [];
+    }
 
-      const monthlyFee = toNumber(enrollment.monthly_fee);
+    const enrollmentStartMonth =
+      `${enrollment.start_date.slice(0, 7)}-01`;
+
+    if (
+      enrollmentStartMonth >
+      selectedMonth
+    ) {
+      return [];
+    }
+
+    const monthlyFee =
+      toNumber(
+        enrollment.monthly_fee
+      );
       const paidAmount = paidAmountByStudentId.get(enrollment.student_id) ?? 0;
       const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
 

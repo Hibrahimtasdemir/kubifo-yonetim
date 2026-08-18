@@ -89,6 +89,7 @@ type LearningProgressSummaryRow = {
 type MemorizationProgressSummaryRow = {
   status: "learning" | "with_help" | "memorized" | "review_needed";
 };
+const PAYMENT_PREVIEW_LIMIT = 6;
 
 type StudentDetailPageProps = {
   params: Promise<{
@@ -96,6 +97,7 @@ type StudentDetailPageProps = {
   }>;
   searchParams: Promise<{
     success?: string;
+    payments?: string;
   }>;
 };
 
@@ -245,7 +247,14 @@ export default async function StudentDetailPage({
   const isAdmin = currentUser.role === "admin";
 
   const { id } = await params;
-  const { success } = await searchParams;
+
+const {
+  success,
+  payments: paymentsView,
+} = await searchParams;
+
+const showAllPayments =
+  paymentsView === "all";
 
   const successMessages: Record<
     string,
@@ -548,6 +557,17 @@ export default async function StudentDetailPage({
   const guardian = guardianLink?.guardians;
 
   const payments = (paymentsResponse.data ?? []) as Payment[];
+  const visiblePayments =
+  showAllPayments
+    ? payments
+    : payments.slice(
+        0,
+        PAYMENT_PREVIEW_LIMIT
+      );
+
+const hasMorePayments =
+  payments.length >
+  PAYMENT_PREVIEW_LIMIT;
 
   const sepaMandate = sepaResponse.data as SepaMandate | null;
 
@@ -1394,9 +1414,10 @@ export default async function StudentDetailPage({
           }
         >
           {payments.length > 0 ? (
+            
             <>
               <div className="grid gap-4 lg:hidden">
-                {payments.map((payment) => (
+                {visiblePayments.map((payment) => (
                   <article
                     key={payment.id}
                     className="rounded-2xl border border-slate-200 bg-white p-5"
@@ -1529,7 +1550,7 @@ export default async function StudentDetailPage({
                   </thead>
 
                   <tbody>
-                    {payments.map((payment) => (
+                    {visiblePayments.map((payment) => (
                       <tr
                         key={payment.id}
                         className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
@@ -1614,6 +1635,54 @@ export default async function StudentDetailPage({
                   </tbody>
                 </table>
               </div>
+              {hasMorePayments && (
+  <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+    <p className="text-sm font-semibold text-slate-500">
+      {showAllPayments
+        ? t(
+            "payments.showingAll",
+            {
+              count:
+                payments.length,
+            }
+          )
+        : t(
+            "payments.showingRecent",
+            {
+              visible:
+                visiblePayments.length,
+              total:
+                payments.length,
+            }
+          )}
+    </p>
+
+    <Link
+      href={
+        showAllPayments
+          ? `/ogrenciler/${student.id}`
+          : `/ogrenciler/${student.id}?payments=all`
+      }
+      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+    >
+      {showAllPayments
+        ? t(
+            "payments.showRecent",
+            {
+              count:
+                PAYMENT_PREVIEW_LIMIT,
+            }
+          )
+        : t(
+            "payments.showAll",
+            {
+              count:
+                payments.length,
+            }
+          )}
+    </Link>
+  </div>
+)}
             </>
           ) : (
             <EmptyState

@@ -58,6 +58,7 @@ type AidatTakipPageProps = {
   searchParams: Promise<{
     month?: string;
     status?: string;
+    quickStatus?: string;
     classId?: string;
     q?: string;
   }>;
@@ -151,10 +152,17 @@ export default async function AidatTakipPage({
 }: AidatTakipPageProps) {
   await requireAnyRole("admin", "finance");
 
-  const { month, status, classId, q } = await searchParams;
+  const { month, status, quickStatus, classId, q } = await searchParams;
 
 const selectedMonth = normalizeMonth(month);
-const selectedStatus: FeeStatus | "" = isFeeStatus(status) ? status : "";
+const selectedStatus: FeeStatus | "" =
+  quickStatus === "all"
+    ? ""
+    : isFeeStatus(quickStatus)
+      ? quickStatus
+      : isFeeStatus(status)
+        ? status
+        : "";
 const selectedClassId = typeof classId === "string" ? classId : "";
 const searchQuery = typeof q === "string" ? q.trim() : "";
 const normalizedSearchQuery = searchQuery.toLocaleLowerCase("tr-TR");
@@ -221,7 +229,20 @@ const normalizedSearchQuery = searchQuery.toLocaleLowerCase("tr-TR");
       return [];
     }
 
-    const monthlyFee = toNumber(enrollment.monthly_fee);
+    const enrollmentStartMonth =
+      `${enrollment.start_date.slice(0, 7)}-01`;
+
+    if (
+      enrollmentStartMonth >
+      selectedMonth
+    ) {
+      return [];
+    }
+
+    const monthlyFee =
+      toNumber(
+        enrollment.monthly_fee
+      );
     const paidAmount = paidAmountByStudentId.get(enrollment.student_id) ?? 0;
     const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
 
@@ -350,25 +371,6 @@ const feeRows = allRows
       tone: "red",
     },
   ];
-  function createStatusHref(statusValue: FeeStatus | "") {
-  const params = new URLSearchParams();
-
-  params.set("month", toMonthInputValue(selectedMonth));
-
-  if (statusValue) {
-    params.set("status", statusValue);
-  }
-
-  if (selectedClassId) {
-    params.set("classId", selectedClassId);
-  }
-
-  if (searchQuery) {
-    params.set("q", searchQuery);
-  }
-
-  return `/aidat-takip?${params.toString()}`;
-}
 function createExcelHref() {
   const params = new URLSearchParams();
 
@@ -461,8 +463,11 @@ function createExcelHref() {
           description="Ay ve ödeme durumuna göre öğrencileri filtrele."
         >
          <div className="mb-5 flex flex-wrap gap-2">
-  <Link
-    href={createStatusHref("")}
+  <button
+    type="submit"
+    form="aidat-filter-form"
+    name="quickStatus"
+    value="all"
     className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
       selectedStatus === ""
         ? "bg-slate-800 text-white"
@@ -470,10 +475,13 @@ function createExcelHref() {
     }`}
   >
     Tümü
-  </Link>
+  </button>
 
-  <Link
-    href={createStatusHref("unpaid")}
+  <button
+    type="submit"
+    form="aidat-filter-form"
+    name="quickStatus"
+    value="unpaid"
     className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
       selectedStatus === "unpaid"
         ? "bg-red-700 text-white"
@@ -481,10 +489,13 @@ function createExcelHref() {
     }`}
   >
     Açık Aidatlar
-  </Link>
+  </button>
 
-  <Link
-    href={createStatusHref("partial")}
+  <button
+    type="submit"
+    form="aidat-filter-form"
+    name="quickStatus"
+    value="partial"
     className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
       selectedStatus === "partial"
         ? "bg-amber-600 text-white"
@@ -492,10 +503,13 @@ function createExcelHref() {
     }`}
   >
     Kısmi Ödeme
-  </Link>
+  </button>
 
-  <Link
-    href={createStatusHref("paid")}
+  <button
+    type="submit"
+    form="aidat-filter-form"
+    name="quickStatus"
+    value="paid"
     className={`inline-flex h-10 items-center justify-center rounded-xl px-4 text-sm font-bold transition ${
       selectedStatus === "paid"
         ? "bg-emerald-700 text-white"
@@ -503,11 +517,11 @@ function createExcelHref() {
     }`}
   >
     Ödendi
-  </Link>
+  </button>
 </div>
 
 <form
-
+  id="aidat-filter-form"
   action="/aidat-takip"
   className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
 >
