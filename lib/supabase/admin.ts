@@ -12,6 +12,32 @@ if (!supabaseSecretKey) {
   throw new Error("SUPABASE_SECRET_KEY tanımlı değil.");
 }
 
+function getRequestMethod(
+  input: RequestInfo | URL,
+  init?: RequestInit
+) {
+  if (input instanceof Request) {
+    return input.method;
+  }
+
+  return init?.method ?? "GET";
+}
+
+function getSafeRequestPath(input: RequestInfo | URL) {
+  const requestUrl =
+    input instanceof Request
+      ? input.url
+      : input instanceof URL
+        ? input.toString()
+        : String(input);
+
+  try {
+    return new URL(requestUrl).pathname;
+  } catch {
+    return "[unavailable]";
+  }
+}
+
 export const supabaseAdmin = createClient(
   supabaseUrl,
   supabaseSecretKey,
@@ -23,39 +49,20 @@ export const supabaseAdmin = createClient(
     },
 
     global: {
-  fetch: async (input, init) => {
-    const requestUrl =
-      input instanceof Request ? input.url : String(input);
+      fetch: async (input, init) => {
+        const response = await globalThis.fetch(input, init);
 
-    const requestMethod =
-      input instanceof Request
-        ? input.method
-        : init?.method ?? "GET";
+        if (!response.ok) {
+          console.error("[Supabase HTTP Hatası]", {
+            method: getRequestMethod(input, init),
+            status: response.status,
+            statusText: response.statusText,
+            path: getSafeRequestPath(input),
+          });
+        }
 
-    const response = await globalThis.fetch(input, init);
-
-    if (!response.ok) {
-      let responseBody = "";
-
-      try {
-        responseBody = await response.clone().text();
-      } catch {
-        responseBody = "Hata cevabı okunamadı.";
-      }
-
-      console.error(
-        [
-          "[Supabase HTTP Hatası]",
-          `Method: ${requestMethod}`,
-          `Status: ${response.status} ${response.statusText}`,
-          `URL: ${requestUrl}`,
-          `Body: ${responseBody}`,
-        ].join("\n")
-      );
-    }
-
-    return response;
-  },
-},
+        return response;
+      },
+    },
   }
 );
