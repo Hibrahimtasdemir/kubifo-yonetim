@@ -695,8 +695,12 @@
       "payments": {
         "eyebrow": "ZAHLUNGSVERLAUF",
         "title": "Erfasste Zahlungen",
-        "description": "Alle gültigen und stornierten Zahlungen dieses Schülers.",
+        "description": "Gültige und stornierte Zahlungen dieses Schülers.",
         "inactiveBlocked": "Für inaktive Schüler können keine Zahlungen erfasst werden",
+        "showingRecent": "Die letzten {visible} Einträge werden angezeigt. Insgesamt sind {total} Zahlungen vorhanden.",
+"showingAll": "Alle {count} Zahlungseinträge werden angezeigt.",
+"showAll": "Alle {count} Zahlungen anzeigen",
+"showRecent": "Letzte {count} Einträge anzeigen",
         "paymentDate": "Zahlungsdatum",
         "feeMonth": "Beitragsmonat",
         "cancellationReason": "STORNIERUNGSGRUND",
@@ -1499,7 +1503,11 @@
         "forMonthRequired": "Für den Bildungsbeitrag muss der zugehörige Monat ausgewählt werden.",
         "studentNotFound": "Der Schülerdatensatz wurde nicht gefunden.",
         "inactiveStudent": "Für einen inaktiven Schüler kann keine neue Zahlung erfasst werden. Aktiviere den Schüler zuerst erneut.",
-        "createFailed": "Die Zahlung konnte nicht gespeichert werden. Bitte prüfe die Angaben und versuche es erneut."
+        "activeEnrollmentNotFound": "Für den Schüler wurde keine aktive Bildungsanmeldung gefunden. Ein Bildungsbeitrag kann nicht erfasst werden.",
+        "beforeFeeStartMonth": "Der ausgewählte Monat darf nicht vor dem Beginn der Beitragspflicht des Schülers liegen.",
+        "createFailed": "Die Zahlung konnte nicht gespeichert werden. Bitte prüfe die Angaben und versuche es erneut.",
+        "courseFeeAlreadyPaid": "Der Kursbeitrag für den ausgewählten Monat ist bereits vollständig bezahlt.",
+        "courseFeeExceedsOutstanding": "Für den ausgewählten Monat sind noch {amount} offen. Ein höherer Betrag kann nicht erfasst werden."
       }
     },
     "paymentCancel": {

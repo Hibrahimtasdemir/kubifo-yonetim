@@ -218,7 +218,9 @@ export async function createStudentRegistration(
           feePlanUnavailable:
             "Der ausgewählte Gebührentarif ist nicht mehr aktiv oder wurde nicht gefunden. Bitte lade das Formular neu.",
           feePlanOutsideValidity:
-            "Das Anmeldedatum liegt außerhalb des Gültigkeitszeitraums des aktiven Gebührentarifs.",
+  "Das Anmeldedatum liegt nach dem Ende des aktiven Gebührentarifs.",
+registrationDateFuture:
+  "Das Anmeldedatum darf nicht in der Zukunft liegen.",
           feePlanInvalidAmounts:
             "Die Gebühren im aktiven Tarif sind ungültig. Bitte prüfe den Gebührentarif.",
           feePlanLoadFailed:
@@ -254,7 +256,9 @@ export async function createStudentRegistration(
           feePlanUnavailable:
             "Seçilen ücret tarifesi artık aktif değil veya bulunamadı. Formu yenileyerek tekrar deneyin.",
           feePlanOutsideValidity:
-            "Kayıt tarihi aktif ücret tarifesinin geçerlilik döneminin dışında kalıyor.",
+  "Kayıt tarihi aktif ücret tarifesinin bitiş tarihinden sonra olamaz.",
+registrationDateFuture:
+  "Kayıt tarihi gelecekte olamaz.",
           feePlanInvalidAmounts:
             "Aktif tarifedeki ücret tutarları geçerli değil. Ücret tarifesini kontrol edin.",
           feePlanLoadFailed:
@@ -634,20 +638,27 @@ export async function createStudentRegistration(
       localMessages.sepaRequired
     );
   }
+const today =
+  getTodayInBerlin();
 
-  const today =
-    getTodayInBerlin();
+if (
+  registrationDate > today
+) {
+  redirectToFormWithError(
+    localMessages.registrationDateFuture
+  );
+}
 
-  if (
-    !isValidDate(
-      sepaMandateDate
-    ) ||
-    sepaMandateDate > today
-  ) {
-    redirectToFormWithError(
-      localMessages.invalidMandateDate
-    );
-  }
+if (
+  !isValidDate(
+    sepaMandateDate
+  ) ||
+  sepaMandateDate > today
+) {
+  redirectToFormWithError(
+    localMessages.invalidMandateDate
+  );
+}
 
   let normalizedBic:
     | string
@@ -852,16 +863,14 @@ export async function createStudentRegistration(
   const activeFeePlan =
     feePlanResponse.data as EducationFeePlan;
 
-  if (
-    registrationDate <
-      activeFeePlan.valid_from ||
-    registrationDate >
-      activeFeePlan.valid_until
-  ) {
-    redirectToFormWithError(
-      localMessages.feePlanOutsideValidity
-    );
-  }
+if (
+  registrationDate >
+    activeFeePlan.valid_until
+) {
+  redirectToFormWithError(
+    localMessages.feePlanOutsideValidity
+  );
+}
 
   if (
     !isFeePlanAmountValid(

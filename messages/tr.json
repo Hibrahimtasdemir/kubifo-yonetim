@@ -695,8 +695,12 @@
       "payments": {
         "eyebrow": "ÖDEME GEÇMİŞİ",
         "title": "Kayıtlı Ödemeler",
-        "description": "Öğrenciye ait geçerli ve iptal edilmiş tüm ödeme hareketleri.",
+        "description": "Öğrenciye ait geçerli ve iptal edilmiş ödeme hareketleri.",
         "inactiveBlocked": "Pasif öğrenciye ödeme eklenemez",
+        "showingRecent": "Son {visible} kayıt gösteriliyor. Toplam {total} ödeme hareketi var.",
+"showingAll": "{count} ödeme kaydının tamamı gösteriliyor.",
+"showAll": "Tüm {count} ödeme kaydını göster",
+"showRecent": "Son {count} kaydı göster",
         "paymentDate": "Ödeme tarihi",
         "feeMonth": "Aidat ayı",
         "cancellationReason": "İPTAL GEREKÇESİ",
@@ -1499,7 +1503,11 @@
         "forMonthRequired": "Eğitim aidatı için hangi aya ait olduğunu seçmelisin.",
         "studentNotFound": "Öğrenci kaydı bulunamadı.",
         "inactiveStudent": "Pasif durumdaki öğrenci için yeni ödeme kaydı oluşturulamaz. Önce öğrenciyi yeniden aktif etmelisin.",
-        "createFailed": "Ödeme kaydedilemedi. Bilgileri kontrol edip tekrar dene."
+        "activeEnrollmentNotFound": "Öğrencinin aktif eğitim kaydı bulunamadı. Eğitim aidatı kaydedilemez.",
+        "beforeFeeStartMonth": "Seçilen ay, öğrencinin eğitim aidatı başlangıç ayından önce olamaz.",
+        "createFailed": "Ödeme kaydedilemedi. Bilgileri kontrol edip tekrar dene.",
+        "courseFeeAlreadyPaid": "Seçilen ayın eğitim aidatı zaten tamamen ödenmiş.",
+        "courseFeeExceedsOutstanding": "Seçilen ay için kalan aidat {amount}. Daha yüksek tutar kaydedilemez."
       }
     },
     "paymentCancel": {

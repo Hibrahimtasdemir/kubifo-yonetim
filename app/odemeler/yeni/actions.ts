@@ -341,13 +341,118 @@ export async function createGeneralPayment(
     }
 
     if (!student.is_active) {
-      redirectToPaymentFormWithError(
-        "Pasif öğrenci için yeni ödeme oluşturulamaz. Önce öğrenciyi yeniden aktif etmelisin."
-      );
-    }
+  redirectToPaymentFormWithError(
+    "Pasif öğrenci için yeni ödeme oluşturulamaz. Önce öğrenciyi yeniden aktif etmelisin."
+  );
+}
 
-    studentName =
-      `${student.first_name} ${student.last_name}`.trim();
+const {
+  data: activeEnrollment,
+  error: activeEnrollmentError,
+} = await supabaseAdmin
+  .from("enrollments")
+  .select("start_date, monthly_fee")
+  .eq(
+    "student_id",
+    studentId
+  )
+  .eq("is_active", true)
+  .maybeSingle();
+
+if (activeEnrollmentError) {
+  console.error(
+    "[Aktif öğrenci kaydı alınamadı]",
+    activeEnrollmentError
+  );
+
+  redirectToPaymentFormWithError(
+    "Öğrencinin aktif eğitim kaydı kontrol edilemedi. Lütfen tekrar dene."
+  );
+}
+
+if (
+  !activeEnrollment ||
+  !activeEnrollment.start_date
+) {
+  redirectToPaymentFormWithError(
+    "Öğrencinin aktif eğitim kaydı bulunamadı. Eğitim aidatı kaydedilemez."
+  );
+}
+
+const feeStartMonth =
+  `${activeEnrollment.start_date.slice(
+    0,
+    7
+  )}-01`;
+
+if (
+  forMonth &&
+  forMonth < feeStartMonth
+) {
+  redirectToPaymentFormWithError(
+    "Seçilen ay, öğrencinin eğitim aidatı başlangıç ayından önce olamaz."
+  );
+}
+if (forMonth) {
+  const {
+    data: existingPayments,
+    error: existingPaymentsError,
+  } = await supabaseAdmin
+    .from("payments")
+    .select("amount")
+    .eq("student_id", studentId)
+    .eq("payment_type", "course_fee")
+    .eq("for_month", forMonth)
+    .eq("status", "posted");
+
+  if (existingPaymentsError) {
+    console.error(
+      "[Mevcut aidat ödemeleri alınamadı]",
+      existingPaymentsError
+    );
+
+    redirectToPaymentFormWithError(
+      "Öğrencinin mevcut aidat ödemeleri kontrol edilemedi. Lütfen tekrar dene."
+    );
+  }
+
+  const monthlyFee = Number(
+    activeEnrollment.monthly_fee ?? 0
+  );
+
+  const alreadyPaid = (
+    existingPayments ?? []
+  ).reduce(
+    (total, payment) =>
+      total + Number(payment.amount ?? 0),
+    0
+  );
+
+  const remainingAmount =
+    Math.round(
+      Math.max(
+        monthlyFee - alreadyPaid,
+        0
+      ) * 100
+    ) / 100;
+
+  if (remainingAmount <= 0) {
+    redirectToPaymentFormWithError(
+      "Bu öğrencinin seçilen ay eğitim aidatı zaten tamamen ödenmiş."
+    );
+  }
+
+  if (amount > remainingAmount) {
+    redirectToPaymentFormWithError(
+      `Seçilen ay için kalan aidat ${formatAmountForAudit(
+        remainingAmount
+      )}. Daha yüksek tutar kaydedilemez.`
+    );
+  }
+}
+
+studentName =
+  `${student.first_name} ${student.last_name}`.trim();
   }
 
   if (

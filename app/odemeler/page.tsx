@@ -6,6 +6,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type PaymentStatus =
   | "posted"
@@ -989,27 +990,13 @@ export default async function PaymentsPage({
           }
         />
 
-        {successMessage && (
-          <div
-            role="status"
-            className={`mb-6 rounded-2xl border p-4 ${
-              successMessage.tone ===
-              "success"
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-amber-200 bg-amber-50 text-amber-900"
-            }`}
-          >
-            <p className="font-bold">
-              {successMessage.title}
-            </p>
-
-            <p className="mt-1 text-sm leading-6">
-              {
-                successMessage.description
-              }
-            </p>
-          </div>
-        )}
+       {successMessage && (
+  <ToastNotification
+    type={successMessage.tone}
+    title={successMessage.title}
+    description={successMessage.description}
+  />
+)}
 
         {databaseError && (
           <div
