@@ -10,13 +10,7 @@ const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const MEMORIZATION_STATUSES = ["learning", "memorized"] as const;
-const STAGE_STATUSES = [
-  "working",
-  "with_help",
-  "independent",
-  "completed",
-  "review_needed",
-] as const;
+const STAGE_STATUSES = ["completed"] as const;
 const READING_LEVELS = [
   "letter_by_letter",
   "syllabic",

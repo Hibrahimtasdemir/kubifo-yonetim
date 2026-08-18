@@ -14,12 +14,7 @@ type StageGroup =
   | "advanced_elifba"
   | "quran_transition";
 
-type StageStatus =
-  | "working"
-  | "with_help"
-  | "independent"
-  | "completed"
-  | "review_needed";
+type StageStatus = "completed";
 
 type ReadingLevel =
   | "letter_by_letter"
@@ -78,21 +73,11 @@ type Props = {
   labels: {
     groups: Record<StageGroup, string>;
     statuses: {
-      notStarted: string;
-      working: string;
-      withHelp: string;
-      independent: string;
-      completed: string;
-      reviewNeeded: string;
-    };
+  completed: string;
+};
     summary: {
-      total: string;
-      completed: string;
-      working: string;
-      independent: string;
-      reviewNeeded: string;
-      notStarted: string;
-    };
+  completed: string;
+};
     stage: {
       progress: string;
       details: string;

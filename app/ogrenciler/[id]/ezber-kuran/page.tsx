@@ -30,21 +30,13 @@ const MEMORIZATION_CATEGORIES = [
 type MemorizationCategory = (typeof MEMORIZATION_CATEGORIES)[number];
 type MemorizationStatus =
   | "learning"
-  | "with_help"
   | "memorized"
-  | "review_needed";
 type StageGroup =
   | "letters"
   | "vowels"
   | "reading_signs"
   | "advanced_elifba"
   | "quran_transition";
-type StageStatus =
-  | "working"
-  | "with_help"
-  | "independent"
-  | "completed"
-  | "review_needed";
 type ReadingLevel =
   | "letter_by_letter"
   | "syllabic"
@@ -87,7 +79,7 @@ type StageRow = {
 };
 type StageProgressRow = {
   quran_learning_stage_id: string;
-  status: StageStatus;
+  status: string;
   started_at: string | null;
   completed_at: string | null;
   last_reviewed_at: string | null;
@@ -245,7 +237,10 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
       title: locale === "de" ? stage.title_de : stage.title_tr,
       sortOrder: stage.sort_order,
       progress: {
-        status: progress?.status ?? "",
+        status:
+  progress?.status === "completed"
+    ? "completed"
+    : "",
         teacherNote: progress?.teacher_note ?? "",
         startedAtLabel: formatDate(progress?.started_at ?? null, locale),
         completedAtLabel: formatDate(progress?.completed_at ?? null, locale),
@@ -354,8 +349,12 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
             {quranStageItems.length > 0 ? (
               <StudentQuranLearningTracker studentId={student.id} stages={quranStageItems} readingProfile={readingProfile} readingLogs={readingLogs} canManage={canManage} labels={{
                 groups: { letters: t("quran.groups.letters"), vowels: t("quran.groups.vowels"), reading_signs: t("quran.groups.readingSigns"), advanced_elifba: t("quran.groups.advancedElifba"), quran_transition: t("quran.groups.quranTransition") },
-                statuses: { notStarted: t("quran.statuses.notStarted"), working: t("quran.statuses.working"), withHelp: t("quran.statuses.withHelp"), independent: t("quran.statuses.independent"), completed: t("quran.statuses.completed"), reviewNeeded: t("quran.statuses.reviewNeeded") },
-                summary: { total: t("quran.summary.total"), completed: t("quran.summary.completed"), working: t("quran.summary.working"), independent: t("quran.summary.independent"), reviewNeeded: t("quran.summary.reviewNeeded"), notStarted: t("quran.summary.notStarted") },
+                statuses: {
+  completed: t("quran.statuses.completed"),
+},
+summary: {
+  completed: t("quran.summary.completed"),
+},
                 stage: { progress: t("quran.stage.progress", { completed: "{completed}", total: "{total}" }), details: t("quran.stage.details"), quickComplete: t("quran.stage.quickComplete"), completeGroup: t("quran.stage.completeGroup"), completeAll: t("quran.stage.completeAll"), teacherNote: t("quran.stage.teacherNote"), teacherNotePlaceholder: t("quran.stage.teacherNotePlaceholder"), startedAt: t("quran.stage.startedAt"), completedAt: t("quran.stage.completedAt"), lastReviewedAt: t("quran.stage.lastReviewedAt"), assessedBy: t("quran.stage.assessedBy"), assessedAt: t("quran.stage.assessedAt"), noValue: t("quran.stage.noValue") },
                 actions: { saveStages: t("quran.actions.saveStages"), saveProfile: t("quran.actions.saveProfile"), saveAndLog: t("quran.actions.saveAndLog"), saving: t("quran.actions.saving"), noChanges: t("quran.actions.noChanges"), pendingChanges: t("quran.actions.pendingChanges"), readOnly: t("quran.actions.readOnly") },
                 reading: {
