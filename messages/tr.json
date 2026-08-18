@@ -87,9 +87,9 @@
         "description": "Kasa ve banka bakiyesi"
       },
       "feeTracking": {
-        "label": "Aidat Takip",
-        "description": "Üye aidatlarının takibi"
-      },
+  "label": "Aidat Takip",
+  "description": "Öğrenci eğitim aidatlarının aylık takibi"
+},
       "financeReport": {
         "label": "Finans Raporu",
         "description": "Aylık rapor ve Excel çıktısı",

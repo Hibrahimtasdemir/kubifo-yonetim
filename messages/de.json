@@ -87,9 +87,9 @@
         "description": "Kassen- und Bankbestand"
       },
       "feeTracking": {
-        "label": "Beitragsübersicht",
-        "description": "Übersicht der Mitgliedsbeiträge"
-      },
+  "label": "Beitragsübersicht",
+  "description": "Monatliche Übersicht der Bildungsbeiträge"
+},
       "financeReport": {
         "label": "Finanzbericht",
         "description": "Monatsbericht und Excel-Export",
