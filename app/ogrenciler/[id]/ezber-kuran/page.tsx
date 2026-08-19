@@ -18,6 +18,9 @@ import StudentQuranLearningTracker, {
   type QuranReadingProfile,
   type QuranStageTrackerItem,
 } from "@/components/quran/StudentQuranLearningTracker";
+import StudentTajweedTracker, {
+  type TajweedTrackerSection,
+} from "@/components/quran/StudentTajweedTracker";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -80,6 +83,33 @@ type StageRow = {
 type StageProgressRow = {
   quran_learning_stage_id: string;
   status: string;
+  started_at: string | null;
+  completed_at: string | null;
+  last_reviewed_at: string | null;
+  teacher_note: string | null;
+  assessed_by_user_id: string | null;
+  assessed_at: string;
+};
+type TajweedStatus = "learning" | "completed";
+type TajweedSectionRow = {
+  id: string;
+  title_tr: string;
+  title_de: string;
+  sort_order: number;
+};
+type TajweedTopicRow = {
+  id: string;
+  section_id: string;
+  title_tr: string;
+  title_de: string;
+  source_page_start: number;
+  source_page_end: number;
+  difficulty_level: number;
+  sort_order: number;
+};
+type TajweedProgressRow = {
+  tajweed_topic_id: string;
+  status: TajweedStatus;
   started_at: string | null;
   completed_at: string | null;
   last_reviewed_at: string | null;
@@ -152,7 +182,12 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
   if (!UUID_PATTERN.test(id)) notFound();
 
   const currentUser = await requireStudentQuranTrackingViewAccess(id);
-  const activeTab = query.tab === "quran" ? "quran" : "memorization";
+  const activeTab =
+    query.tab === "quran"
+      ? "quran"
+      : query.tab === "tajweed"
+        ? "tajweed"
+        : "memorization";
 
   const [
     studentResponse,
@@ -161,6 +196,9 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     enrollmentResponse,
     stagesResponse,
     stageProgressResponse,
+    tajweedSectionsResponse,
+    tajweedTopicsResponse,
+    tajweedProgressResponse,
     readingProfileResponse,
     readingLogsResponse,
   ] = await Promise.all([
@@ -170,6 +208,9 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     supabaseAdmin.from("enrollments").select("class_id, classes(name)").eq("student_id", id).eq("is_active", true).order("start_date", { ascending: false }).limit(1).maybeSingle(),
     supabaseAdmin.from("quran_learning_stages").select("id, stage_group, title_tr, title_de, sort_order").eq("is_active", true).order("sort_order"),
     supabaseAdmin.from("student_quran_stage_progress").select("quran_learning_stage_id, status, started_at, completed_at, last_reviewed_at, teacher_note, assessed_by_user_id, assessed_at").eq("student_id", id),
+    supabaseAdmin.from("tajweed_sections").select("id, title_tr, title_de, sort_order").eq("is_active", true).order("sort_order"),
+    supabaseAdmin.from("tajweed_topics").select("id, section_id, title_tr, title_de, source_page_start, source_page_end, difficulty_level, sort_order").eq("is_active", true).order("sort_order"),
+    supabaseAdmin.from("student_tajweed_progress").select("tajweed_topic_id, status, started_at, completed_at, last_reviewed_at, teacher_note, assessed_by_user_id, assessed_at").eq("student_id", id),
     supabaseAdmin.from("student_quran_reading_profiles").select("quran_started_at, current_juz, current_page, current_surah, last_reading_date, reading_level, teacher_note, assessed_by_user_id, assessed_at").eq("student_id", id).maybeSingle(),
     supabaseAdmin.from("student_quran_reading_logs").select("id, lesson_date, class_name_snapshot, juz_number, page_number, surah_name, reading_level, teacher_note, assessed_by_user_id").eq("student_id", id).order("lesson_date", { ascending: false }).order("created_at", { ascending: false }).limit(20),
   ]);
@@ -182,12 +223,16 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
   const progressRows = (progressResponse.data ?? []) as ProgressRow[];
   const stages = (stagesResponse.data ?? []) as StageRow[];
   const stageProgressRows = (stageProgressResponse.data ?? []) as StageProgressRow[];
+  const tajweedSectionRows = (tajweedSectionsResponse.data ?? []) as TajweedSectionRow[];
+  const tajweedTopicRows = (tajweedTopicsResponse.data ?? []) as TajweedTopicRow[];
+  const tajweedProgressRows = (tajweedProgressResponse.data ?? []) as TajweedProgressRow[];
   const readingProfileRow = readingProfileResponse.data as ReadingProfileRow | null;
   const readingLogsRows = (readingLogsResponse.data ?? []) as ReadingLogRow[];
 
   const evaluatorIds = Array.from(new Set([
     ...progressRows.map((row) => row.assessed_by_user_id),
     ...stageProgressRows.map((row) => row.assessed_by_user_id),
+    ...tajweedProgressRows.map((row) => row.assessed_by_user_id),
     readingProfileRow?.assessed_by_user_id ?? null,
     ...readingLogsRows.map((row) => row.assessed_by_user_id),
   ].filter((value): value is string => Boolean(value))));
@@ -251,6 +296,61 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     };
   });
 
+  const tajweedProgressByTopicId = new Map(
+    tajweedProgressRows.map((row) => [row.tajweed_topic_id, row]),
+  );
+  const tajweedSections: TajweedTrackerSection[] = tajweedSectionRows
+    .sort((a, b) => a.sort_order - b.sort_order)
+    .map((section) => ({
+      id: section.id,
+      title: locale === "de" ? section.title_de : section.title_tr,
+      sortOrder: section.sort_order,
+      topics: tajweedTopicRows
+        .filter((topic) => topic.section_id === section.id)
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map((topic) => {
+          const progress = tajweedProgressByTopicId.get(topic.id);
+          return {
+            id: topic.id,
+            title: locale === "de" ? topic.title_de : topic.title_tr,
+            sourcePageStart: topic.source_page_start,
+            sourcePageEnd: topic.source_page_end,
+            difficultyLevel: topic.difficulty_level,
+            sortOrder: topic.sort_order,
+            progress: {
+              status:
+                progress?.status === "completed"
+                  ? "completed"
+                  : progress?.status === "learning"
+                    ? "learning"
+                    : "",
+              teacherNote: progress?.teacher_note ?? "",
+              startedAtLabel: formatDate(progress?.started_at ?? null, locale),
+              completedAtLabel: formatDate(
+                progress?.completed_at ?? null,
+                locale,
+              ),
+              lastReviewedAtLabel: formatDate(
+                progress?.last_reviewed_at ?? null,
+                locale,
+              ),
+              assessedByName: progress?.assessed_by_user_id
+                ? evaluatorNameById.get(progress.assessed_by_user_id) ??
+                  t("fallbacks.formerUser")
+                : null,
+              assessedAtLabel: formatDateTime(
+                progress?.assessed_at ?? null,
+                locale,
+              ),
+            },
+          };
+        }),
+    }));
+  const tajweedTopicCount = tajweedSections.reduce(
+    (total, section) => total + section.topics.length,
+    0,
+  );
+
   const readingProfile: QuranReadingProfile = {
     quranStartedAt: readingProfileRow?.quran_started_at ?? "",
     currentJuz: readingProfileRow?.current_juz?.toString() ?? "",
@@ -290,6 +390,8 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     "reading-profile-saved": { title: t("toast.readingProfileSaved.title"), description: t("toast.readingProfileSaved.description") },
     "reading-log-saved": { title: t("toast.readingLogSaved.title"), description: t("toast.readingLogSaved.description") },
     "no-reading-changes": { title: t("toast.noReadingChanges.title"), description: t("toast.noReadingChanges.description") },
+    "tajweed-saved": { title: t("toast.tajweedSaved.title"), description: t("toast.tajweedSaved.description") },
+    "no-tajweed-changes": { title: t("toast.noTajweedChanges.title"), description: t("toast.noTajweedChanges.description") },
   };
   const successMessage = query.success ? successMessages[query.success] ?? null : null;
 
@@ -297,11 +399,12 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     "invalidPayload", "studentNotFound", "inactiveStudent", "catalogLoadFailed", "progressLoadFailed", "invalidCatalogItem", "saveFailed", "clearFailed",
     "invalidStagePayload", "stageCatalogLoadFailed", "stageProgressLoadFailed", "invalidStageItem", "stageSaveFailed", "stageClearFailed",
     "invalidReadingPayload", "readingLogFieldsRequired", "readingProfileLoadFailed", "readingProfileSaveFailed", "readingLogSaveFailed",
+    "invalidTajweedPayload", "tajweedCatalogLoadFailed", "tajweedProgressLoadFailed", "invalidTajweedItem", "tajweedSaveFailed", "tajweedClearFailed",
   ] as const;
   const codeMap = new Map(errorCodes.map((key) => [key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`), t(`errors.codes.${key}`)]));
   const errorMessage = query.error ? codeMap.get(query.error) ?? null : null;
   const databaseError = Boolean(
-    catalogResponse.error || progressResponse.error || stagesResponse.error || stageProgressResponse.error || readingProfileResponse.error || readingLogsResponse.error,
+    catalogResponse.error || progressResponse.error || stagesResponse.error || stageProgressResponse.error || tajweedSectionsResponse.error || tajweedTopicsResponse.error || tajweedProgressResponse.error || readingProfileResponse.error || readingLogsResponse.error,
   );
 
   return (
@@ -324,9 +427,10 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
         {(errorMessage || databaseError) && <div role="alert" className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"><p className="font-black">{t("errors.title")}</p><p className="mt-1 text-sm leading-6">{errorMessage ?? t("errors.database")}</p></div>}
         {!student.is_active && <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"><p className="font-black">{t("inactive.title")}</p><p className="mt-1 text-sm leading-6">{t("inactive.description")}</p></div>}
 
-        <nav className="mb-6 grid gap-2 rounded-2xl border border-slate-200 bg-white p-2 sm:grid-cols-2" aria-label={t("tabs.label")}>
+        <nav className="mb-6 grid gap-2 rounded-2xl border border-slate-200 bg-white p-2 sm:grid-cols-3" aria-label={t("tabs.label")}>
           <Link href={`/ogrenciler/${student.id}/ezber-kuran?tab=memorization`} className={`inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-black transition ${activeTab === "memorization" ? "bg-[#264253] text-white" : "text-slate-600 hover:bg-slate-50"}`}>{t("tabs.memorization")}</Link>
           <Link href={`/ogrenciler/${student.id}/ezber-kuran?tab=quran`} className={`inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-black transition ${activeTab === "quran" ? "bg-emerald-600 text-white" : "text-slate-600 hover:bg-slate-50"}`}>{t("tabs.quran")}</Link>
+          <Link href={`/ogrenciler/${student.id}/ezber-kuran?tab=tajweed`} className={`inline-flex min-h-12 items-center justify-center rounded-xl px-4 text-sm font-black transition ${activeTab === "tajweed" ? "bg-amber-600 text-white" : "text-slate-600 hover:bg-slate-50"}`}>{t("tabs.tajweed")}</Link>
         </nav>
 
         {activeTab === "memorization" ? (
@@ -344,7 +448,7 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
               }} />
             ) : <EmptyState title={t("empty.title")} description={t("empty.description")} />}
           </SectionCard>
-        ) : (
+        ) : activeTab === "quran" ? (
           <SectionCard eyebrow={t("quranIntro.eyebrow")} title={t("quranIntro.title")} description={t("quranIntro.description")} actions={<span className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-black text-emerald-700">{t("quranIntro.stageCount", { count: quranStageItems.length })}</span>}>
             {quranStageItems.length > 0 ? (
               <StudentQuranLearningTracker studentId={student.id} stages={quranStageItems} readingProfile={readingProfile} readingLogs={readingLogs} canManage={canManage} labels={{
@@ -362,6 +466,87 @@ summary: {
                 },
               }} />
             ) : <EmptyState title={t("quran.empty.title")} description={t("quran.empty.description")} />}
+          </SectionCard>
+        ) : (
+          <SectionCard
+            eyebrow={t("tajweedIntro.eyebrow")}
+            title={t("tajweedIntro.title")}
+            description={t("tajweedIntro.description")}
+            actions={
+              <span className="inline-flex rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-black text-amber-800">
+                {t("tajweedIntro.topicCount", { count: tajweedTopicCount })}
+              </span>
+            }
+          >
+            {tajweedTopicCount > 0 ? (
+              <StudentTajweedTracker
+                studentId={student.id}
+                sections={tajweedSections}
+                canManage={canManage}
+                labels={{
+                  statuses: {
+                    notStarted: t("tajweed.statuses.notStarted"),
+                    learning: t("tajweed.statuses.learning"),
+                    completed: t("tajweed.statuses.completed"),
+                  },
+                  summary: {
+                    total: t("tajweed.summary.total"),
+                    completed: t("tajweed.summary.completed"),
+                    learning: t("tajweed.summary.learning"),
+                    notStarted: t("tajweed.summary.notStarted"),
+                  },
+                  section: {
+                    progress: t("tajweed.section.progress", {
+                      completed: "{completed}",
+                      total: "{total}",
+                    }),
+                    open: t("tajweed.section.open"),
+                    close: t("tajweed.section.close"),
+                  },
+                  recommendation: {
+                    eyebrow: t("tajweed.recommendation.eyebrow"),
+                    title: t("tajweed.recommendation.title", {
+                      item: "{item}",
+                    }),
+                    completed: t("tajweed.recommendation.completed"),
+                    continueLearning: t(
+                      "tajweed.recommendation.continueLearning",
+                    ),
+                    nextTopic: t("tajweed.recommendation.nextTopic"),
+                  },
+                  item: {
+                    sourcePage: t("tajweed.item.sourcePage", {
+                      pages: "{pages}",
+                    }),
+                    difficulty: t("tajweed.item.difficulty"),
+                    details: t("tajweed.item.details"),
+                    teacherNote: t("tajweed.item.teacherNote"),
+                    teacherNotePlaceholder: t(
+                      "tajweed.item.teacherNotePlaceholder",
+                    ),
+                    startedAt: t("tajweed.item.startedAt"),
+                    completedAt: t("tajweed.item.completedAt"),
+                    lastReviewedAt: t("tajweed.item.lastReviewedAt"),
+                    assessedBy: t("tajweed.item.assessedBy"),
+                    assessedAt: t("tajweed.item.assessedAt"),
+                    noValue: t("tajweed.item.noValue"),
+                    recommended: t("tajweed.item.recommended"),
+                  },
+                  actions: {
+                    save: t("tajweed.actions.save"),
+                    saving: t("tajweed.actions.saving"),
+                    noChanges: t("tajweed.actions.noChanges"),
+                    changesPending: t("tajweed.actions.changesPending"),
+                    readOnly: t("tajweed.actions.readOnly"),
+                  },
+                }}
+              />
+            ) : (
+              <EmptyState
+                title={t("tajweed.empty.title")}
+                description={t("tajweed.empty.description")}
+              />
+            )}
           </SectionCard>
         )}
 

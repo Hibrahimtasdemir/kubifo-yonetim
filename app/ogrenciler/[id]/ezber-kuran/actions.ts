@@ -11,6 +11,7 @@ const UUID_PATTERN =
 
 const MEMORIZATION_STATUSES = ["learning", "memorized"] as const;
 const STAGE_STATUSES = ["completed"] as const;
+const TAJWEED_STATUSES = ["learning", "completed"] as const;
 const READING_LEVELS = [
   "letter_by_letter",
   "syllabic",
@@ -22,6 +23,7 @@ const READING_LEVELS = [
 
 type MemorizationStatus = (typeof MEMORIZATION_STATUSES)[number];
 type StageStatus = (typeof STAGE_STATUSES)[number];
+type TajweedStatus = (typeof TAJWEED_STATUSES)[number];
 type ReadingLevel = (typeof READING_LEVELS)[number];
 
 type MemorizationPayloadEntry = {
@@ -32,6 +34,11 @@ type MemorizationPayloadEntry = {
 type StagePayloadEntry = {
   stageId: string;
   status: StageStatus | "";
+  teacherNote: string;
+};
+type TajweedPayloadEntry = {
+  topicId: string;
+  status: TajweedStatus | "";
   teacherNote: string;
 };
 
@@ -47,6 +54,14 @@ type ExistingStageRow = {
   id: string;
   quran_learning_stage_id: string;
   status: StageStatus;
+  started_at: string | null;
+  completed_at: string | null;
+  teacher_note: string | null;
+};
+type ExistingTajweedRow = {
+  id: string;
+  tajweed_topic_id: string;
+  status: TajweedStatus;
   started_at: string | null;
   completed_at: string | null;
   teacher_note: string | null;
@@ -103,6 +118,9 @@ function isMemorizationStatus(value: unknown): value is MemorizationStatus {
 function isStageStatus(value: unknown): value is StageStatus {
   return typeof value === "string" && STAGE_STATUSES.includes(value as StageStatus);
 }
+function isTajweedStatus(value: unknown): value is TajweedStatus {
+  return typeof value === "string" && TAJWEED_STATUSES.includes(value as TajweedStatus);
+}
 function isReadingLevel(value: string): value is ReadingLevel {
   return READING_LEVELS.includes(value as ReadingLevel);
 }
@@ -113,7 +131,7 @@ function redirectToTrackingError(studentId: string, errorCode: string, tab = "me
 
 function parsePayload<T extends { teacherNote: string }>(
   rawPayload: string,
-  idField: "itemId" | "stageId",
+  idField: "itemId" | "stageId" | "topicId",
   maxEntries: number,
   statusValidator: (value: unknown) => boolean,
 ): T[] | null {
@@ -143,7 +161,7 @@ function parsePayload<T extends { teacherNote: string }>(
 
 async function loadStudentAndEnrollment(
   studentId: string,
-  tab: "memorization" | "quran" = "memorization",
+  tab: "memorization" | "quran" | "tajweed" = "memorization",
 ) {
   const [studentResponse, enrollmentResponse] = await Promise.all([
     supabaseAdmin
@@ -329,6 +347,152 @@ export async function saveStudentQuranStageProgress(formData: FormData) {
   });
   revalidateTrackingPaths(studentId, enrollment?.class_id ?? null);
   redirect(`/ogrenciler/${studentId}/ezber-kuran?tab=quran&success=stages-saved`);
+}
+
+export async function saveStudentTajweedProgress(formData: FormData) {
+  const studentId = getTextValue(formData, "studentId");
+  const rawPayload = getTextValue(formData, "tajweedPayload");
+  if (!isValidUuid(studentId)) redirect("/ogrenciler");
+
+  const payload = parsePayload<TajweedPayloadEntry>(
+    rawPayload,
+    "topicId",
+    100,
+    isTajweedStatus,
+  );
+  if (!payload) {
+    redirectToTrackingError(studentId, "invalid-tajweed-payload", "tajweed");
+  }
+
+  const currentUser = await requireStudentQuranTrackingManageAccess(studentId);
+  const { student, enrollment } = await loadStudentAndEnrollment(
+    studentId,
+    "tajweed",
+  );
+
+  const [catalogResponse, existingResponse] = await Promise.all([
+    supabaseAdmin.from("tajweed_topics").select("id").eq("is_active", true),
+    supabaseAdmin
+      .from("student_tajweed_progress")
+      .select(
+        "id, tajweed_topic_id, status, started_at, completed_at, teacher_note",
+      )
+      .eq("student_id", studentId),
+  ]);
+
+  if (catalogResponse.error) {
+    redirectToTrackingError(
+      studentId,
+      "tajweed-catalog-load-failed",
+      "tajweed",
+    );
+  }
+  if (existingResponse.error) {
+    redirectToTrackingError(
+      studentId,
+      "tajweed-progress-load-failed",
+      "tajweed",
+    );
+  }
+
+  const validIds = new Set((catalogResponse.data ?? []).map((row) => row.id));
+  if (
+    payload.length !== validIds.size ||
+    payload.some((entry) => !validIds.has(entry.topicId))
+  ) {
+    redirectToTrackingError(studentId, "invalid-tajweed-item", "tajweed");
+  }
+
+  const existingById = new Map(
+    ((existingResponse.data ?? []) as ExistingTajweedRow[]).map((row) => [
+      row.tajweed_topic_id,
+      row,
+    ]),
+  );
+  const today = getTodayInBerlin();
+  const assessedAt = new Date().toISOString();
+  const upsertRows: Record<string, unknown>[] = [];
+  const deleteIds: string[] = [];
+
+  for (const entry of payload) {
+    const existing = existingById.get(entry.topicId);
+
+    if (!entry.status) {
+      if (existing) deleteIds.push(existing.id);
+      continue;
+    }
+
+    if (
+      existing &&
+      existing.status === entry.status &&
+      (existing.teacher_note?.trim() ?? "") === entry.teacherNote
+    ) {
+      continue;
+    }
+
+    upsertRows.push({
+      student_id: studentId,
+      tajweed_topic_id: entry.topicId,
+      status: entry.status,
+      started_at: existing?.started_at ?? today,
+      completed_at:
+        entry.status === "completed"
+          ? existing?.completed_at ?? today
+          : existing?.completed_at ?? null,
+      last_reviewed_at: today,
+      teacher_note: entry.teacherNote || null,
+      assessed_by_user_id: currentUser.id,
+      assessed_at: assessedAt,
+    });
+  }
+
+  if (upsertRows.length > 0) {
+    const { error } = await supabaseAdmin
+      .from("student_tajweed_progress")
+      .upsert(upsertRows, {
+        onConflict: "student_id,tajweed_topic_id",
+      });
+
+    if (error) {
+      redirectToTrackingError(studentId, "tajweed-save-failed", "tajweed");
+    }
+  }
+
+  if (deleteIds.length > 0) {
+    const { error } = await supabaseAdmin
+      .from("student_tajweed_progress")
+      .delete()
+      .in("id", deleteIds);
+
+    if (error) {
+      redirectToTrackingError(studentId, "tajweed-clear-failed", "tajweed");
+    }
+  }
+
+  if (upsertRows.length === 0 && deleteIds.length === 0) {
+    redirect(
+      `/ogrenciler/${studentId}/ezber-kuran?tab=tajweed&success=no-tajweed-changes`,
+    );
+  }
+
+  const studentFullName = `${student.first_name} ${student.last_name}`.trim();
+  await createAuditLog({
+    actorUserId: currentUser.id,
+    action: "student_tajweed_progress_saved",
+    entityType: "student_tajweed_progress",
+    entityId: studentId,
+    summary: `${studentFullName} adlı öğrencinin Tecvid takibi güncellendi.`,
+    metadata: {
+      student_id: studentId,
+      saved_topic_count: upsertRows.length,
+      cleared_topic_count: deleteIds.length,
+    },
+  });
+
+  revalidateTrackingPaths(studentId, enrollment?.class_id ?? null);
+  redirect(
+    `/ogrenciler/${studentId}/ezber-kuran?tab=tajweed&success=tajweed-saved`,
+  );
 }
 
 export async function saveStudentQuranReadingProfile(formData: FormData) {

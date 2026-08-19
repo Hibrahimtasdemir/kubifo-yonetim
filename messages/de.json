@@ -2463,11 +2463,19 @@
       "noReadingChanges": {
         "title": "Keine Änderung beim Koranlesen.",
         "description": "Das aktuelle Profil entspricht dem vorhandenen Eintrag."
+      },
+      "tajweedSaved": {
+        "title": "Der Tadschwīd-Lernstand wurde gespeichert.",
+        "description": "Die geänderten Tadschwīd-Themen wurden dem Schülerprofil zugeordnet."
+      },
+      "noTajweedChanges": {
+        "title": "Keine Änderung beim Tadschwīd.",
+        "description": "Die übermittelten Tadschwīd-Stände entsprechen den vorhandenen Einträgen."
       }
     },
     "errors": {
       "title": "Die Lernübersicht konnte nicht verarbeitet werden.",
-      "database": "Der Lernkatalog oder die Fortschrittsdaten konnten nicht geladen werden. Prüfe die Terminalmeldung.",
+      "database": "Ein Teil der Daten zu Auswendiglernen, Elif-Bā/Koran oder Tadschwīd konnte nicht geladen werden. Prüfe die Terminalmeldung.",
       "codes": {
         "invalidPayload": "Die übertragenen Lerndaten sind ungültig. Lade die Seite neu und versuche es erneut.",
         "studentNotFound": "Der Schülerdatensatz wurde nicht gefunden.",
@@ -2487,7 +2495,13 @@
         "readingLogFieldsRequired": "Für einen Verlaufseintrag sind Lesedatum und Lesestufe erforderlich.",
         "readingProfileLoadFailed": "Das Koranleseprofil konnte nicht geladen werden.",
         "readingProfileSaveFailed": "Das Koranleseprofil konnte nicht gespeichert werden.",
-        "readingLogSaveFailed": "Der Eintrag zur Koranlesestunde konnte nicht erstellt werden."
+        "readingLogSaveFailed": "Der Eintrag zur Koranlesestunde konnte nicht erstellt werden.",
+        "invalidTajweedPayload": "Die übertragenen Tadschwīd-Daten sind ungültig. Lade die Seite neu und versuche es erneut.",
+        "tajweedCatalogLoadFailed": "Der Tadschwīd-Themenkatalog konnte nicht geprüft werden.",
+        "tajweedProgressLoadFailed": "Der bisherige Tadschwīd-Lernstand konnte nicht geladen werden.",
+        "invalidTajweedItem": "Der Tadschwīd-Katalog wurde möglicherweise geändert. Lade die Seite neu.",
+        "tajweedSaveFailed": "Der Tadschwīd-Lernstand konnte nicht gespeichert werden.",
+        "tajweedClearFailed": "Die auf „Nicht begonnen“ gesetzten Tadschwīd-Einträge konnten nicht entfernt werden."
       }
     },
     "inactive": {
@@ -2506,13 +2520,20 @@
     "tabs": {
       "label": "Bereiche für Auswendiglernen und Koran",
       "memorization": "Auswendiglernen",
-      "quran": "Elif-Bā und Koranlesen"
+      "quran": "Elif-Bā und Koranlesen",
+      "tajweed": "Tadschwīd"
     },
     "quranIntro": {
       "eyebrow": "ELIF-BĀ UND KORANLESEN",
       "title": "Individuelle Begleitung von den Buchstaben bis zum Koran",
       "description": "Dokumentiere unabhängig von Alter und Klasse die Elif-Bā-Kompetenzen, den Übergang zum Koran und die Entwicklung beim Lesen.",
       "stageCount": "{count} Lernstufen"
+    },
+    "tajweedIntro": {
+      "eyebrow": "TADSCHWĪD-LERNSTAND",
+      "title": "Regeln lernen und beim Lesen anwenden",
+      "description": "Verfolge anhand des geordneten Themenkatalogs aus der Tadschwīd-PDF, welche Regeln der Schüler abgeschlossen hat, aktuell übt und welche Hinweise die Lehrkraft festhält.",
+      "topicCount": "{count} Tadschwīd-Themen"
     },
     "quran": {
       "groups": {
@@ -2591,7 +2612,57 @@
       },
       "empty": {
         "title": "Kein Elif-Bā-Katalog vorhanden",
-        "description": "Prüfe die Migration der Lernstufen und die aktiven Einträge."
+        "description": "Prüfe die Migration der Koran-Lernstufen und die aktiven Lernstufen."
+      }
+    },
+    "tajweed": {
+      "statuses": {
+        "notStarted": "Noch nicht begonnen",
+        "learning": "Wird gelernt",
+        "completed": "Abgeschlossen"
+      },
+      "summary": {
+        "total": "GESAMT",
+        "completed": "ABGESCHLOSSEN",
+        "learning": "WIRD GELERNT",
+        "notStarted": "NICHT BEGONNEN"
+      },
+      "section": {
+        "progress": "{completed} / {total} abgeschlossen",
+        "open": "Bereich öffnen",
+        "close": "Bereich schließen"
+      },
+      "recommendation": {
+        "eyebrow": "EMPFOHLENER NÄCHSTER SCHRITT",
+        "title": "{item}",
+        "completed": "Alle Tadschwīd-Themen des Katalogs wurden abgeschlossen.",
+        "continueLearning": "Priorität: Am aktuell geübten Tadschwīd-Thema weiterarbeiten.",
+        "nextTopic": "Das erste noch nicht begonnene Tadschwīd-Thema."
+      },
+      "item": {
+        "sourcePage": "Tadschwīd-PDF · S. {pages}",
+        "difficulty": "Schwierigkeitsstufe",
+        "details": "Notiz und Bewertungsdetails",
+        "teacherNote": "Notiz der Lehrkraft",
+        "teacherNotePlaceholder": "Regelverständnis, Anwendung, Aussprache oder Wiederholungshinweis...",
+        "startedAt": "Begonnen am",
+        "completedAt": "Erstmals abgeschlossen",
+        "lastReviewedAt": "Letzte Kontrolle",
+        "assessedBy": "Bewertet von",
+        "assessedAt": "Aktualisiert am",
+        "noValue": "Noch nicht vorhanden",
+        "recommended": "EMPFOHLEN"
+      },
+      "actions": {
+        "save": "Tadschwīd-Änderungen speichern",
+        "saving": "Wird gespeichert...",
+        "noChanges": "Keine Änderungen zu speichern",
+        "changesPending": "Es gibt noch nicht gespeicherte Tadschwīd-Änderungen.",
+        "readOnly": "Für diesen Schüler können nur bisherige Tadschwīd-Einträge angezeigt werden."
+      },
+      "empty": {
+        "title": "Kein aktiver Tadschwīd-Katalog vorhanden",
+        "description": "Prüfe die Tadschwīd-Migration und die aktiven Themen."
       }
     }
   },

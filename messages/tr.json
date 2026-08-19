@@ -2463,11 +2463,19 @@
       "noReadingChanges": {
         "title": "Kur’an okuma bilgilerinde değişiklik yok.",
         "description": "Güncel profil mevcut kayıtla aynı kaldı."
+      },
+      "tajweedSaved": {
+        "title": "Tecvid takibi kaydedildi.",
+        "description": "Değiştirilen Tecvid konu durumları öğrenci profiline işlendi."
+      },
+      "noTajweedChanges": {
+        "title": "Tecvid bilgilerinde değişiklik yok.",
+        "description": "Gönderilen Tecvid durumları mevcut kayıtlarla aynı kaldı."
       }
     },
     "errors": {
       "title": "Ezber takibi tamamlanamadı.",
-      "database": "Ezber kataloğu veya öğrenci ilerleme kayıtları alınamadı. Terminal mesajını kontrol et.",
+      "database": "Ezber, Elif-Bâ/Kur’an veya Tecvid verilerinin bir kısmı alınamadı. Terminal mesajını kontrol et.",
       "codes": {
         "invalidPayload": "Gönderilen ezber bilgileri geçerli değil. Sayfayı yenileyip tekrar dene.",
         "studentNotFound": "Öğrenci kaydı bulunamadı.",
@@ -2487,7 +2495,13 @@
         "readingLogFieldsRequired": "Ders geçmişi için son okuma tarihi ve okuma seviyesi zorunludur.",
         "readingProfileLoadFailed": "Kur’an okuma profili alınamadı.",
         "readingProfileSaveFailed": "Kur’an okuma profili kaydedilemedi.",
-        "readingLogSaveFailed": "Kur’an okuma ders kaydı oluşturulamadı."
+        "readingLogSaveFailed": "Kur’an okuma ders kaydı oluşturulamadı.",
+        "invalidTajweedPayload": "Gönderilen Tecvid bilgileri geçerli değil. Sayfayı yenileyip tekrar dene.",
+        "tajweedCatalogLoadFailed": "Tecvid konu kataloğu doğrulanamadı.",
+        "tajweedProgressLoadFailed": "Mevcut Tecvid ilerlemesi alınamadı.",
+        "invalidTajweedItem": "Tecvid kataloğu değişmiş olabilir. Sayfayı yenileyip tekrar dene.",
+        "tajweedSaveFailed": "Tecvid ilerlemesi kaydedilemedi.",
+        "tajweedClearFailed": "Başlanmadı durumuna alınan Tecvid kayıtları temizlenemedi."
       }
     },
     "inactive": {
@@ -2506,13 +2520,20 @@
     "tabs": {
       "label": "Ezber ve Kur’an takip bölümleri",
       "memorization": "Ezber Takibi",
-      "quran": "Elif-Bâ ve Kur’an Takibi"
+      "quran": "Elif-Bâ ve Kur’an Takibi",
+      "tajweed": "Tecvid Takibi"
     },
     "quranIntro": {
       "eyebrow": "ELİF-BÂ VE KUR’AN OKUMA",
       "title": "Harflerden Kur’an’a Geçişe Kadar Bireysel Takip",
       "description": "Öğrencinin yaşından ve sınıfından bağımsız olarak Elif-Bâ kazanımlarını, Kur’an’a geçiş durumunu ve yüzüne okuma gelişimini kaydet.",
       "stageCount": "{count} öğrenme basamağı"
+    },
+    "tajweedIntro": {
+      "eyebrow": "TECVİD ÖĞRENİM TAKİBİ",
+      "title": "Kuralları Öğrenme ve Uygulama Gelişimi",
+      "description": "Tecvid PDF’sindeki sıralı konu kataloğu üzerinden öğrencinin hangi kuralları öğrendiğini, üzerinde çalıştığı konuları ve öğretmen notlarını takip et.",
+      "topicCount": "{count} Tecvid konusu"
     },
     "quran": {
       "groups": {
@@ -2592,6 +2613,56 @@
       "empty": {
         "title": "Elif-Bâ kataloğu bulunamadı",
         "description": "Quran learning stages migration’ını ve aktif öğrenme basamaklarını kontrol et."
+      }
+    },
+    "tajweed": {
+      "statuses": {
+        "notStarted": "Başlanmadı",
+        "learning": "Öğreniyor",
+        "completed": "Tamamlandı"
+      },
+      "summary": {
+        "total": "TOPLAM",
+        "completed": "TAMAMLANDI",
+        "learning": "ÖĞRENİYOR",
+        "notStarted": "BAŞLANMADI"
+      },
+      "section": {
+        "progress": "{completed} / {total} tamamlandı",
+        "open": "Bölümü aç",
+        "close": "Bölümü kapat"
+      },
+      "recommendation": {
+        "eyebrow": "ÖNERİLEN SONRAKİ ADIM",
+        "title": "{item}",
+        "completed": "Katalogdaki bütün Tecvid konuları tamamlandı.",
+        "continueLearning": "Öncelik: Öğrencinin hâlen çalıştığı Tecvid konusuna devam et.",
+        "nextTopic": "Sıradaki ilk başlanmamış Tecvid konusu."
+      },
+      "item": {
+        "sourcePage": "Tecvid PDF · s. {pages}",
+        "difficulty": "Zorluk Seviyesi",
+        "details": "Not ve değerlendirme ayrıntıları",
+        "teacherNote": "Öğretmen Notu",
+        "teacherNotePlaceholder": "Kuralı anlama, uygulama, telaffuz veya tekrar önerisi...",
+        "startedAt": "Başlama Tarihi",
+        "completedAt": "İlk Tamamlama",
+        "lastReviewedAt": "Son Kontrol",
+        "assessedBy": "Değerlendiren",
+        "assessedAt": "Güncelleme Zamanı",
+        "noValue": "Henüz yok",
+        "recommended": "ÖNERİLEN"
+      },
+      "actions": {
+        "save": "Tecvid Değişikliklerini Kaydet",
+        "saving": "Kaydediliyor...",
+        "noChanges": "Kaydedilecek değişiklik yok",
+        "changesPending": "Kaydedilmemiş Tecvid değişiklikleri var.",
+        "readOnly": "Bu öğrenci için yalnızca geçmiş Tecvid kayıtlarını görüntüleyebilirsin."
+      },
+      "empty": {
+        "title": "Aktif Tecvid kataloğu bulunamadı",
+        "description": "Tecvid migration’ını ve aktif konu kayıtlarını kontrol et."
       }
     }
   },
