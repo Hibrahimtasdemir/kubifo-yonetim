@@ -87,9 +87,9 @@
         "description": "Kasa ve banka bakiyesi"
       },
       "feeTracking": {
-  "label": "Aidat Takip",
-  "description": "Öğrenci eğitim aidatlarının aylık takibi"
-},
+        "label": "Aidat Takip",
+        "description": "Öğrenci eğitim aidatlarının aylık takibi"
+      },
       "financeReport": {
         "label": "Finans Raporu",
         "description": "Aylık rapor ve Excel çıktısı",
@@ -107,6 +107,10 @@
       "donors": {
         "label": "Bağışçılar",
         "description": "Bağışçı kayıtları"
+      },
+      "announcements": {
+        "label": "Duyurular",
+        "description": "Uygulama içi duyurular ve bilgilendirmeler"
       },
       "venues": {
         "label": "Mekânlar",
@@ -140,6 +144,357 @@
     "mobileMenu": {
       "open": "Menüyü aç",
       "close": "Menüyü kapat"
+    }
+  },
+  "Announcements": {
+    "create": {
+      "success": {
+        "published": "Duyuru başarıyla yayınlandı.",
+        "draftCreated": "Duyuru taslak olarak kaydedildi."
+      },
+      "header": {
+        "eyebrow": "DUYURU YÖNETİMİ",
+        "title": "Yeni Duyuru",
+        "description": "Duyuru içeriğini, yayın zamanını ve hedef kitlesini belirle.",
+        "back": "Duyurulara Dön"
+      },
+      "content": {
+        "eyebrow": "İÇERİK",
+        "title": "Duyuru Metni",
+        "description": "En az bir dilde başlık ve metin gir. İki dil de doldurulursa kullanıcı kendi uygulama dilindeki içeriği görür.",
+        "turkish": "Türkçe",
+        "german": "Almanca",
+        "optional": "İsteğe bağlı",
+        "titleLabel": "Başlık",
+        "titlePlaceholderTr": "Örn. Cumartesi ders saatlerinde değişiklik",
+        "titlePlaceholderDe": "z. B. Änderung der Unterrichtszeiten am Samstag",
+        "bodyLabel": "Duyuru metni",
+        "bodyPlaceholderTr": "Velilere, öğretmenlere veya ilgili sınıflara iletilecek bilgiyi yaz...",
+        "bodyPlaceholderDe": "Information für Eltern, Lehrkräfte oder die betreffenden Klassen eingeben...",
+        "previewEyebrow": "CANLI ÖNİZLEME",
+        "previewTitle": "Duyuru Önizlemesi",
+        "previewDescription": "Başlık ve metni yazdıkça duyurunun kullanıcıya nasıl görüneceğini burada kontrol edebilirsin.",
+        "previewEmptyTitle": "Duyuru başlığı burada görünecek",
+        "previewEmptyBody": "Duyuru metnini yazmaya başladığında önizleme burada görünecek.",
+        "previewLanguage": "Önizleme dili"
+      },
+      "settings": {
+        "eyebrow": "YAYIN AYARLARI",
+        "title": "Öncelik ve Yayın Süresi",
+        "description": "Duyurunun önem seviyesini ve ne zaman görünür olacağını belirle.",
+        "priority": "Öncelik",
+        "priorities": {
+          "normal": "Normal",
+          "important": "Önemli",
+          "urgent": "Acil"
+        },
+        "publishDate": "Yayın başlangıç tarihi",
+        "publishTime": "Yayın başlangıç saati",
+        "publishHint": "Başlangıç boş bırakılır ve 'Yayınla' seçilirse duyuru hemen görünür olur. Taslakta tarih daha sonra kullanılmak üzere saklanabilir.",
+        "expiresDate": "Yayın bitiş tarihi",
+        "expiresTime": "Yayın bitiş saati",
+        "expiresHint": "Bitiş boş bırakılırsa duyuru süresiz kalır. Bitiş zamanı başlangıçtan sonra olmalıdır."
+      },
+      "targeting": {
+        "eyebrow": "HEDEF KİTLE",
+        "title": "Kimler Görecek?",
+        "description": "Duyuruyu genel, rol bazlı veya belirli sınıflara yönelik yayınla.",
+        "all": "Herkes",
+        "allDescription": "Uygulamadaki tüm aktif kullanıcılar.",
+        "teachers": "Tüm Öğretmenler",
+        "teachersDescription": "Bütün aktif öğretmen kullanıcıları.",
+        "guardians": "Tüm Veliler",
+        "guardiansDescription": "Veli portalı açıldığında tüm aktif veliler.",
+        "classes": "Belirli Sınıflar",
+        "classesDescription": "Seçilen sınıflarla ilişkili kişilere yönelik duyuru.",
+        "classAudience": "Seçilen sınıflarda kimler?",
+        "relatedAll": "Öğretmenler ve veliler",
+        "relatedTeachers": "Sadece öğretmenler",
+        "relatedGuardians": "Sadece veliler",
+        "chooseClasses": "Sınıfları seç",
+        "futureGuardianNote": "Veli hedefleri veri modelinde bugünden saklanır; veli portalı aktif olduğunda aynı duyurular otomatik olarak ilgili velilere gösterilebilecek."
+      },
+      "actions": {
+        "new": "Yeni Duyuru",
+        "draft": "Taslak Kaydet",
+        "publish": "Yayınla",
+        "saving": "Kaydediliyor...",
+        "draftHint": "Taslak kaydedersen hedef kullanıcılara görünmez.",
+        "publishHint": "Yayınla seçeneği duyuruyu belirtilen başlangıç zamanında aktif eder."
+      },
+      "classLoadError": {
+        "title": "Sınıf listesi alınamadı.",
+        "description": "Sınıfa özel hedefleme geçici olarak kullanılamıyor. VS Code terminalindeki hata mesajını kontrol et."
+      },
+      "errors": {
+        "title": "Duyuru kaydedilemedi.",
+        "invalid-submit-mode": "Geçersiz kayıt işlemi.",
+        "invalid-priority": "Geçerli bir öncelik seç.",
+        "invalid-target": "Geçerli bir hedef kitle seç.",
+        "content-required": "En az bir dilde başlık ve duyuru metni girmelisin.",
+        "incomplete-language": "Bir dili kullanıyorsan o dilde hem başlık hem duyuru metni doldurulmalıdır.",
+        "invalid-title": "Başlık 2 ile 250 karakter arasında olmalıdır.",
+        "invalid-body": "Duyuru metni 2 ile 12000 karakter arasında olmalıdır.",
+        "invalid-publish-time": "Yayın başlangıç tarihi ve saati geçerli değil.",
+        "invalid-expiry-time": "Yayın bitiş tarihi ve saati geçerli değil.",
+        "invalid-window": "Yayın bitiş zamanı başlangıç zamanından sonra olmalıdır.",
+        "class-required": "Sınıfa özel duyuruda en az bir sınıf seçmelisin.",
+        "class-validation-failed": "Seçilen sınıflar doğrulanamadı.",
+        "invalid-class": "Seçilen sınıflardan biri aktif değil veya bulunamadı.",
+        "save-failed": "Duyuru veritabanına kaydedilemedi.",
+        "unknown": "İşlem tamamlanamadı. Lütfen bilgileri kontrol edip tekrar dene."
+      }
+    },
+    "header": {
+      "eyebrow": "KUBIFO İLETİŞİM",
+      "title": "Duyurular",
+      "adminDescription": "Taslak, yayınlanmış ve arşivlenmiş duyuruları merkezi olarak takip et.",
+      "viewerDescription": "Sana veya görevli olduğun sınıflara gönderilen güncel duyuruları görüntüle.",
+      "adminMode": "Yönetim görünümü",
+      "unreadBadge": "{count} yeni duyuru",
+      "allRead": "Tümü görüldü"
+    },
+    "organization": {
+      "adminDescription": "Duyurular durum ve tarihe göre gruplandırılır; eski kayıtlar gerektiğinde açılabilir.",
+      "viewerDescription": "Yeni ve önemli duyurular önde, diğer duyurular tarih grupları altında düzenli tutulur.",
+      "tabs": {
+        "active": "Aktif",
+        "drafts": "Taslaklar",
+        "history": "Geçmiş"
+      },
+      "groups": {
+        "scheduled": {
+          "title": "Planlanmış Duyurular",
+          "description": "Yayın zamanı henüz gelmemiş duyurular."
+        },
+        "week": {
+          "title": "Bu Haftanın Duyuruları",
+          "description": "İçinde bulunduğumuz takvim haftasına ait duyurular."
+        },
+        "month": {
+          "title": "Bu Ayın Diğer Duyuruları",
+          "description": "Bu ay içinde yayınlanan, bu haftanın dışında kalan duyurular."
+        },
+        "older": {
+          "title": "Eski Duyurular",
+          "description": "Önceki aylardan kalan duyurular."
+        },
+        "historyOlder": {
+          "title": "Daha Eski Geçmiş Kayıtlar",
+          "description": "Önceki aylarda sona ermiş veya arşivlenmiş duyurular."
+        },
+        "unread": {
+          "title": "Okunmamış Duyurular",
+          "description": "Henüz detayını açmadığın duyurular."
+        },
+        "important": {
+          "title": "Önemli Duyurular",
+          "description": "Okunmuş olsa bile önem seviyesi yüksek duyurular."
+        }
+      },
+      "empty": {
+        "admin": {
+          "active": {
+            "title": "Aktif duyuru yok",
+            "description": "Şu anda yayınlanmış veya ileri tarihe planlanmış bir duyuru bulunmuyor."
+          },
+          "drafts": {
+            "title": "Taslak duyuru yok",
+            "description": "Henüz yayınlanmayı bekleyen bir duyuru taslağı bulunmuyor."
+          },
+          "history": {
+            "title": "Geçmiş duyuru yok",
+            "description": "Süresi dolmuş veya arşivlenmiş bir duyuru bulunmuyor."
+          }
+        }
+      }
+    },
+    "detail": {
+      "header": {
+        "eyebrow": "DUYURU DETAYI",
+        "description": "Duyurunun tam içeriğini, hedef kitlesini ve yayın bilgilerini görüntüle.",
+        "back": "Duyurulara Dön"
+      },
+      "content": {
+        "eyebrow": "DUYURU İÇERİĞİ",
+        "title": "Tam Duyuru",
+        "description": "Hedef kullanıcılara gösterilen duyuru metni."
+      },
+      "timing": {
+        "eyebrow": "YAYIN BİLGİLERİ",
+        "title": "Zamanlama",
+        "description": "Duyurunun oluşturulma, yayın ve bitiş zamanları.",
+        "created": "OLUŞTURULDU",
+        "published": "YAYIN BAŞLANGICI",
+        "expires": "YAYIN BİTİŞİ",
+        "updated": "SON GÜNCELLEME"
+      },
+      "analytics": {
+        "uniqueReaders": "GÖRÜNTÜLEYEN KİŞİ",
+        "uniqueReadersDescription": "Duyuruyu en az bir kez gerçekten açan benzersiz kullanıcılar",
+        "totalOpens": "TOPLAM AÇILIŞ",
+        "totalOpensDescription": "Hedef kullanıcıların duyuruyu toplam açma sayısı",
+        "eyebrow": "OKUNMA ANALİZİ",
+        "title": "Kimler Görüntüledi?",
+        "description": "Yönetim amaçlı admin görüntülemeleri bu istatistiğe dahil edilmez.",
+        "person": "KİŞİ",
+        "role": "ROL",
+        "firstRead": "İLK GÖRÜNTÜLEME",
+        "lastRead": "SON GÖRÜNTÜLEME",
+        "openCount": "AÇILIŞ",
+        "emptyTitle": "Henüz görüntüleyen olmadı",
+        "emptyDescription": "Hedef kullanıcılardan biri duyuruyu detay sayfasında açtığında burada görünecek.",
+        "unknownUser": "Bilinmeyen kullanıcı"
+      },
+      "status": {
+        "draft": "Taslak",
+        "published": "Yayınlandı",
+        "archived": "Arşivlendi"
+      },
+      "priority": {
+        "normal": "Normal",
+        "important": "Önemli",
+        "urgent": "Acil"
+      },
+      "audience": {
+        "all": "Herkes",
+        "teachers": "Öğretmenler",
+        "guardians": "Veliler"
+      },
+      "roles": {
+        "admin": "Yönetici",
+        "finance": "Finans",
+        "teacher": "Öğretmen",
+        "guardian": "Veli",
+        "pending": "Onay Bekliyor"
+      },
+      "fallbacks": {
+        "unknownClass": "Bilinmeyen sınıf",
+        "immediate": "Hemen",
+        "noExpiry": "Süresiz"
+      },
+      "lifecycle": {
+        "actions": {
+          "edit": "Düzenle",
+          "publish": "Yayınla",
+          "archive": "Arşivle",
+          "restore": "Taslağa Geri Al",
+          "copy": "Yeni Duyuru Olarak Kopyala"
+        },
+        "confirm": {
+          "publish": "Bu taslağı yayınlamak istediğine emin misin? Başlangıç zamanı boşsa duyuru hemen aktif olur.",
+          "archive": "Bu duyuruyu arşivlemek istediğine emin misin? Hedef kullanıcılardan gizlenecek, okunma geçmişi korunacak.",
+          "restore": "Bu duyuruyu taslağa geri almak istediğine emin misin? Eski yayın başlangıç ve bitiş zamanları temizlenecek.",
+          "copy": "Bu arşivlenmiş duyuruyu yeni bir taslak olarak kopyalamak istediğine emin misin? Eski yayın tarihleri ve okunma geçmişi kopyalanmayacak."
+        },
+        "success": {
+          "updated": "Duyuru başarıyla güncellendi.",
+          "published": "Duyuru başarıyla yayınlandı.",
+          "archived": "Duyuru arşive alındı.",
+          "restored": "Duyuru taslağa geri alındı."
+        },
+        "errors": {
+          "title": "İşlem tamamlanamadı.",
+          "archivedReadonly": "Arşivlenmiş duyuru doğrudan düzenlenemez. Önce taslağa geri almalısın.",
+          "publishNotAllowed": "Yalnızca taslak durumundaki duyurular yayınlanabilir.",
+          "publishFailed": "Duyuru yayınlanamadı. İçerik, hedef kitle ve yayın zamanını kontrol et.",
+          "archiveNotAllowed": "Bu duyuru mevcut durumunda arşivlenemiyor.",
+          "archiveFailed": "Duyuru arşivlenemedi.",
+          "restoreNotAllowed": "Yalnızca arşivlenmiş duyurular taslağa geri alınabilir.",
+          "restoreFailed": "Duyuru taslağa geri alınamadı.",
+          "unknown": "İşlem tamamlanamadı. Lütfen tekrar dene.",
+          "copyNotAllowed": "Yalnızca arşivlenmiş duyurular yeni bir taslak olarak kopyalanabilir.",
+          "copyFailed": "Duyuru kopyalanamadı. Lütfen tekrar dene."
+        }
+      }
+    },
+    "databaseError": {
+      "title": "Duyuru verileri alınamadı.",
+      "description": "VS Code terminalindeki hata mesajını kontrol et."
+    },
+    "stats": {
+      "total": "TOPLAM DUYURU",
+      "totalDescription": "Sistemdeki tüm duyuru kayıtları",
+      "published": "YAYINLANMIŞ",
+      "publishedDescription": "Yayın durumundaki duyurular",
+      "drafts": "TASLAK",
+      "draftsDescription": "Henüz yayınlanmamış duyurular",
+      "opens": "TOPLAM AÇILIŞ",
+      "opensDescription": "Duyuru detaylarının toplam açılma sayısı",
+      "visible": "AKTİF DUYURU",
+      "visibleDescription": "Şu anda sana gösterilen duyurular",
+      "unread": "YENİ",
+      "unreadDescription": "Henüz açmadığın duyurular"
+    },
+    "list": {
+      "adminEyebrow": "DUYURU YÖNETİMİ",
+      "adminTitle": "Tüm Duyurular",
+      "adminDescription": "Durum, hedef kitle, yayın süresi ve okunma hareketlerini tek ekrandan izle.",
+      "viewerEyebrow": "GÜNCEL BİLGİLENDİRMELER",
+      "viewerTitle": "Sana Gönderilen Duyurular",
+      "viewerDescription": "Genel, rolüne veya görevli olduğun sınıflara yönelik aktif duyurular.",
+      "newBadge": "Yeni",
+      "publishAt": "YAYIN BAŞLANGICI",
+      "expiresAt": "YAYIN BİTİŞİ",
+      "readSummary": "OKUNMA",
+      "readSummaryValue": "{readers} kişi · {opens} açılış",
+      "noTarget": "Hedef kitle tanımlanmamış",
+      "openDetail": "Detayı Gör"
+    },
+    "status": {
+      "draft": "Taslak",
+      "published": "Yayınlandı",
+      "archived": "Arşivlendi"
+    },
+    "priority": {
+      "normal": "Normal",
+      "important": "Önemli",
+      "urgent": "Acil"
+    },
+    "audience": {
+      "all": "Herkes",
+      "teachers": "Öğretmenler",
+      "guardians": "Veliler"
+    },
+    "empty": {
+      "adminTitle": "Henüz duyuru yok",
+      "adminDescription": "İlk duyuru oluşturulduğunda burada görünecek.",
+      "viewerTitle": "Güncel duyuru bulunmuyor",
+      "viewerDescription": "Şu anda sana veya sınıflarına yönelik aktif bir duyuru yok."
+    },
+    "fallbacks": {
+      "missingContent": "İçerik bulunamadı",
+      "missingBody": "Bu dil için duyuru metni bulunamadı.",
+      "unknownClass": "Bilinmeyen sınıf",
+      "immediate": "Hemen",
+      "noExpiry": "Süresiz"
+    },
+    "edit": {
+      "header": {
+        "eyebrow": "DUYURU YÖNETİMİ",
+        "title": "Duyuruyu Düzenle",
+        "description": "İçeriği, önceliği, yayın zamanını ve hedef kitlesini güncelle.",
+        "back": "Duyuruya Dön"
+      },
+      "settings": {
+        "publishHint": "Yayın başlangıç zamanını değiştirebilirsin. Taslakta boş bırakılırsa yayınlama sırasında hemen başlayacak şekilde ayarlanır."
+      },
+      "actions": {
+        "save": "Değişiklikleri Kaydet",
+        "saving": "Kaydediliyor...",
+        "hint": "Kaydetmek duyurunun mevcut durumunu değiştirmez. Taslak taslak kalır, yayınlanmış duyuru yayınlanmış kalır."
+      },
+      "success": {
+        "copied": "Arşivlenmiş duyuru yeni bir taslak olarak kopyalandı. Yayınlamadan önce içeriği ve tarihleri kontrol et."
+      }
+    },
+    "success": {
+      "published": "Duyuru başarıyla yayınlandı.",
+      "draftCreated": "Duyuru taslak olarak kaydedildi."
+    },
+    "errors": {
+      "accessTitle": "Duyuru açılamadı",
+      "unavailable": "Bu duyuru artık senin için erişilebilir değil. Duyuru arşivlenmiş, süresi dolmuş veya hedef kitlesi değişmiş olabilir."
     }
   },
   "Dashboard": {
@@ -698,9 +1053,9 @@
         "description": "Öğrenciye ait geçerli ve iptal edilmiş ödeme hareketleri.",
         "inactiveBlocked": "Pasif öğrenciye ödeme eklenemez",
         "showingRecent": "Son {visible} kayıt gösteriliyor. Toplam {total} ödeme hareketi var.",
-"showingAll": "{count} ödeme kaydının tamamı gösteriliyor.",
-"showAll": "Tüm {count} ödeme kaydını göster",
-"showRecent": "Son {count} kaydı göster",
+        "showingAll": "{count} ödeme kaydının tamamı gösteriliyor.",
+        "showAll": "Tüm {count} ödeme kaydını göster",
+        "showRecent": "Son {count} kaydı göster",
         "paymentDate": "Ödeme tarihi",
         "feeMonth": "Aidat ayı",
         "cancellationReason": "İPTAL GEREKÇESİ",

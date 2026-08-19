@@ -418,6 +418,14 @@ export default function AppNavigation({
 
   const communicationItems: NavigationItem[] = [];
 
+  if (can("communication.announcements.view")) {
+    communicationItems.push({
+      href: "/duyurular",
+      label: t("items.announcements.label"),
+      description: t("items.announcements.description"),
+    });
+  }
+
   if (
     emailCommunicationModuleEnabled &&
     can("communication.email.view")

@@ -87,9 +87,9 @@
         "description": "Kassen- und Bankbestand"
       },
       "feeTracking": {
-  "label": "Beitragsübersicht",
-  "description": "Monatliche Übersicht der Bildungsbeiträge"
-},
+        "label": "Beitragsübersicht",
+        "description": "Monatliche Übersicht der Bildungsbeiträge"
+      },
       "financeReport": {
         "label": "Finanzbericht",
         "description": "Monatsbericht und Excel-Export",
@@ -107,6 +107,10 @@
       "donors": {
         "label": "Spender",
         "description": "Spenderverwaltung"
+      },
+      "announcements": {
+        "label": "Mitteilungen",
+        "description": "Interne Mitteilungen und Informationen"
       },
       "venues": {
         "label": "Räume",
@@ -140,6 +144,357 @@
     "mobileMenu": {
       "open": "Menü öffnen",
       "close": "Menü schließen"
+    }
+  },
+  "Announcements": {
+    "create": {
+      "success": {
+        "published": "Die Mitteilung wurde erfolgreich veröffentlicht.",
+        "draftCreated": "Die Mitteilung wurde als Entwurf gespeichert."
+      },
+      "header": {
+        "eyebrow": "MITTEILUNGSVERWALTUNG",
+        "title": "Neue Mitteilung",
+        "description": "Inhalt, Veröffentlichungszeit und Zielgruppe der Mitteilung festlegen.",
+        "back": "Zurück zu Mitteilungen"
+      },
+      "content": {
+        "eyebrow": "INHALT",
+        "title": "Mitteilungstext",
+        "description": "Gib Titel und Text in mindestens einer Sprache ein. Sind beide Sprachen vorhanden, sieht der Benutzer den Inhalt in seiner Anwendungssprache.",
+        "turkish": "Türkisch",
+        "german": "Deutsch",
+        "optional": "Optional",
+        "titleLabel": "Titel",
+        "titlePlaceholderTr": "z. B. Cumartesi ders saatlerinde değişiklik",
+        "titlePlaceholderDe": "z. B. Änderung der Unterrichtszeiten am Samstag",
+        "bodyLabel": "Mitteilungstext",
+        "bodyPlaceholderTr": "Velilere, öğretmenlere veya ilgili sınıflara iletilecek bilgiyi yaz...",
+        "bodyPlaceholderDe": "Information für Eltern, Lehrkräfte oder die betreffenden Klassen eingeben...",
+        "previewEyebrow": "LIVE-VORSCHAU",
+        "previewTitle": "Mitteilungsvorschau",
+        "previewDescription": "Während du Titel und Text eingibst, siehst du hier sofort, wie die Mitteilung für Benutzer erscheint.",
+        "previewEmptyTitle": "Der Titel der Mitteilung erscheint hier",
+        "previewEmptyBody": "Sobald du den Mitteilungstext eingibst, erscheint die Vorschau hier.",
+        "previewLanguage": "Vorschau-Sprache"
+      },
+      "settings": {
+        "eyebrow": "VERÖFFENTLICHUNG",
+        "title": "Priorität und Zeitraum",
+        "description": "Lege Wichtigkeit und Sichtbarkeitszeitraum der Mitteilung fest.",
+        "priority": "Priorität",
+        "priorities": {
+          "normal": "Normal",
+          "important": "Wichtig",
+          "urgent": "Dringend"
+        },
+        "publishDate": "Startdatum",
+        "publishTime": "Startzeit",
+        "publishHint": "Bleibt der Start leer und du wählst 'Veröffentlichen', wird die Mitteilung sofort sichtbar. Bei einem Entwurf kann der Termin für später gespeichert werden.",
+        "expiresDate": "Enddatum",
+        "expiresTime": "Endzeit",
+        "expiresHint": "Ohne Endzeit bleibt die Mitteilung unbegrenzt aktiv. Das Ende muss nach dem Start liegen."
+      },
+      "targeting": {
+        "eyebrow": "ZIELGRUPPE",
+        "title": "Wer soll die Mitteilung sehen?",
+        "description": "Veröffentliche allgemein, rollenbezogen oder für bestimmte Klassen.",
+        "all": "Alle",
+        "allDescription": "Alle aktiven Benutzer der Anwendung.",
+        "teachers": "Alle Lehrkräfte",
+        "teachersDescription": "Alle aktiven Benutzer mit Lehrkraft-Rolle.",
+        "guardians": "Alle Eltern",
+        "guardiansDescription": "Alle aktiven Eltern, sobald das Elternportal verfügbar ist.",
+        "classes": "Bestimmte Klassen",
+        "classesDescription": "Mitteilung für Personen mit Bezug zu den ausgewählten Klassen.",
+        "classAudience": "Wer in den ausgewählten Klassen?",
+        "relatedAll": "Lehrkräfte und Eltern",
+        "relatedTeachers": "Nur Lehrkräfte",
+        "relatedGuardians": "Nur Eltern",
+        "chooseClasses": "Klassen auswählen",
+        "futureGuardianNote": "Eltern-Ziele werden bereits jetzt gespeichert. Sobald das Elternportal aktiv ist, können dieselben Mitteilungen automatisch den betreffenden Eltern angezeigt werden."
+      },
+      "actions": {
+        "new": "Neue Mitteilung",
+        "draft": "Als Entwurf speichern",
+        "publish": "Veröffentlichen",
+        "saving": "Wird gespeichert...",
+        "draftHint": "Ein Entwurf ist für die Zielgruppe noch nicht sichtbar.",
+        "publishHint": "Beim Veröffentlichen wird die Mitteilung zum angegebenen Startzeitpunkt aktiv."
+      },
+      "classLoadError": {
+        "title": "Die Klassen konnten nicht geladen werden.",
+        "description": "Klassenbezogene Zielgruppen sind vorübergehend nicht verfügbar. Prüfe die Fehlermeldung im VS-Code-Terminal."
+      },
+      "errors": {
+        "title": "Die Mitteilung konnte nicht gespeichert werden.",
+        "invalid-submit-mode": "Ungültige Speicheraktion.",
+        "invalid-priority": "Wähle eine gültige Priorität.",
+        "invalid-target": "Wähle eine gültige Zielgruppe.",
+        "content-required": "Titel und Mitteilungstext müssen in mindestens einer Sprache ausgefüllt sein.",
+        "incomplete-language": "Wenn eine Sprache verwendet wird, müssen Titel und Text in dieser Sprache ausgefüllt sein.",
+        "invalid-title": "Der Titel muss zwischen 2 und 250 Zeichen lang sein.",
+        "invalid-body": "Der Mitteilungstext muss zwischen 2 und 12000 Zeichen lang sein.",
+        "invalid-publish-time": "Startdatum oder Startzeit sind ungültig.",
+        "invalid-expiry-time": "Enddatum oder Endzeit sind ungültig.",
+        "invalid-window": "Das Veröffentlichungsende muss nach dem Start liegen.",
+        "class-required": "Für eine klassenbezogene Mitteilung muss mindestens eine Klasse ausgewählt werden.",
+        "class-validation-failed": "Die ausgewählten Klassen konnten nicht geprüft werden.",
+        "invalid-class": "Eine ausgewählte Klasse wurde nicht gefunden oder ist nicht aktiv.",
+        "save-failed": "Die Mitteilung konnte nicht in der Datenbank gespeichert werden.",
+        "unknown": "Die Aktion konnte nicht abgeschlossen werden. Prüfe die Angaben und versuche es erneut."
+      }
+    },
+    "header": {
+      "eyebrow": "KUBIFO KOMMUNIKATION",
+      "title": "Mitteilungen",
+      "adminDescription": "Entwürfe, veröffentlichte und archivierte Mitteilungen zentral verfolgen.",
+      "viewerDescription": "Aktuelle Mitteilungen für dich oder deine zugewiesenen Klassen anzeigen.",
+      "adminMode": "Verwaltungsansicht",
+      "unreadBadge": "{count} neue Mitteilungen",
+      "allRead": "Alles angesehen"
+    },
+    "organization": {
+      "adminDescription": "Mitteilungen werden nach Status und Zeitraum geordnet; ältere Einträge lassen sich bei Bedarf aufklappen.",
+      "viewerDescription": "Neue und wichtige Mitteilungen stehen oben, weitere Mitteilungen werden übersichtlich nach Zeitraum gruppiert.",
+      "tabs": {
+        "active": "Aktiv",
+        "drafts": "Entwürfe",
+        "history": "Verlauf"
+      },
+      "groups": {
+        "scheduled": {
+          "title": "Geplante Mitteilungen",
+          "description": "Mitteilungen, deren Veröffentlichungszeit noch nicht erreicht ist."
+        },
+        "week": {
+          "title": "Mitteilungen dieser Woche",
+          "description": "Mitteilungen aus der aktuellen Kalenderwoche."
+        },
+        "month": {
+          "title": "Weitere Mitteilungen dieses Monats",
+          "description": "Mitteilungen aus diesem Monat außerhalb der aktuellen Woche."
+        },
+        "older": {
+          "title": "Ältere Mitteilungen",
+          "description": "Mitteilungen aus früheren Monaten."
+        },
+        "historyOlder": {
+          "title": "Ältere Verlaufseinträge",
+          "description": "Abgelaufene oder archivierte Mitteilungen aus früheren Monaten."
+        },
+        "unread": {
+          "title": "Ungelesene Mitteilungen",
+          "description": "Mitteilungen, deren Detailseite du noch nicht geöffnet hast."
+        },
+        "important": {
+          "title": "Wichtige Mitteilungen",
+          "description": "Bereits gelesene Mitteilungen mit hoher Priorität."
+        }
+      },
+      "empty": {
+        "admin": {
+          "active": {
+            "title": "Keine aktiven Mitteilungen",
+            "description": "Zurzeit gibt es keine veröffentlichten oder geplanten Mitteilungen."
+          },
+          "drafts": {
+            "title": "Keine Entwürfe",
+            "description": "Zurzeit gibt es keine Mitteilungsentwürfe, die auf Veröffentlichung warten."
+          },
+          "history": {
+            "title": "Kein Verlauf",
+            "description": "Zurzeit gibt es keine abgelaufenen oder archivierten Mitteilungen."
+          }
+        }
+      }
+    },
+    "detail": {
+      "header": {
+        "eyebrow": "MITTEILUNGSDETAILS",
+        "description": "Vollständigen Inhalt, Zielgruppe und Veröffentlichungsinformationen anzeigen.",
+        "back": "Zurück zu Mitteilungen"
+      },
+      "content": {
+        "eyebrow": "MITTEILUNGSINHALT",
+        "title": "Vollständige Mitteilung",
+        "description": "Der Mitteilungstext, der der Zielgruppe angezeigt wird."
+      },
+      "timing": {
+        "eyebrow": "VERÖFFENTLICHUNG",
+        "title": "Zeitplanung",
+        "description": "Erstellung, Veröffentlichung und Ablauf der Mitteilung.",
+        "created": "ERSTELLT",
+        "published": "VERÖFFENTLICHUNG",
+        "expires": "ENDE",
+        "updated": "LETZTE ÄNDERUNG"
+      },
+      "analytics": {
+        "uniqueReaders": "PERSONEN",
+        "uniqueReadersDescription": "Eindeutige Zielbenutzer, die die Mitteilung mindestens einmal wirklich geöffnet haben",
+        "totalOpens": "ÖFFNUNGEN GESAMT",
+        "totalOpensDescription": "Gesamtzahl der Öffnungen durch Zielbenutzer",
+        "eyebrow": "LESEANALYSE",
+        "title": "Wer hat die Mitteilung angesehen?",
+        "description": "Kontrollaufrufe durch Administratoren werden nicht in die Statistik aufgenommen.",
+        "person": "PERSON",
+        "role": "ROLLE",
+        "firstRead": "ERSTER AUFRUF",
+        "lastRead": "LETZTER AUFRUF",
+        "openCount": "AUFRUFE",
+        "emptyTitle": "Noch keine Aufrufe",
+        "emptyDescription": "Sobald ein Zielbenutzer die Detailseite der Mitteilung öffnet, erscheint der Eintrag hier.",
+        "unknownUser": "Unbekannter Benutzer"
+      },
+      "status": {
+        "draft": "Entwurf",
+        "published": "Veröffentlicht",
+        "archived": "Archiviert"
+      },
+      "priority": {
+        "normal": "Normal",
+        "important": "Wichtig",
+        "urgent": "Dringend"
+      },
+      "audience": {
+        "all": "Alle",
+        "teachers": "Lehrkräfte",
+        "guardians": "Eltern"
+      },
+      "roles": {
+        "admin": "Administrator",
+        "finance": "Finanzen",
+        "teacher": "Lehrkraft",
+        "guardian": "Elternteil",
+        "pending": "Freigabe ausstehend"
+      },
+      "fallbacks": {
+        "unknownClass": "Unbekannte Klasse",
+        "immediate": "Sofort",
+        "noExpiry": "Unbegrenzt"
+      },
+      "lifecycle": {
+        "actions": {
+          "edit": "Bearbeiten",
+          "publish": "Veröffentlichen",
+          "archive": "Archivieren",
+          "restore": "Als Entwurf wiederherstellen",
+          "copy": "Als neue Mitteilung kopieren"
+        },
+        "confirm": {
+          "publish": "Möchtest du diesen Entwurf wirklich veröffentlichen? Ohne Startzeit wird die Mitteilung sofort aktiv.",
+          "archive": "Möchtest du diese Mitteilung wirklich archivieren? Sie wird für die Zielgruppe ausgeblendet, die Lesestatistik bleibt erhalten.",
+          "restore": "Möchtest du diese Mitteilung wirklich als Entwurf wiederherstellen? Die bisherigen Start- und Endzeiten werden entfernt.",
+          "copy": "Möchtest du diese archivierte Mitteilung wirklich als neuen Entwurf kopieren? Frühere Veröffentlichungszeiten und Lesestatistiken werden nicht übernommen."
+        },
+        "success": {
+          "updated": "Die Mitteilung wurde erfolgreich aktualisiert.",
+          "published": "Die Mitteilung wurde erfolgreich veröffentlicht.",
+          "archived": "Die Mitteilung wurde archiviert.",
+          "restored": "Die Mitteilung wurde als Entwurf wiederhergestellt."
+        },
+        "errors": {
+          "title": "Die Aktion konnte nicht abgeschlossen werden.",
+          "archivedReadonly": "Archivierte Mitteilungen können nicht direkt bearbeitet werden. Stelle sie zuerst als Entwurf wieder her.",
+          "publishNotAllowed": "Nur Mitteilungen im Entwurfsstatus können veröffentlicht werden.",
+          "publishFailed": "Die Mitteilung konnte nicht veröffentlicht werden. Prüfe Inhalt, Zielgruppe und Veröffentlichungszeit.",
+          "archiveNotAllowed": "Diese Mitteilung kann in ihrem aktuellen Status nicht archiviert werden.",
+          "archiveFailed": "Die Mitteilung konnte nicht archiviert werden.",
+          "restoreNotAllowed": "Nur archivierte Mitteilungen können als Entwurf wiederhergestellt werden.",
+          "restoreFailed": "Die Mitteilung konnte nicht als Entwurf wiederhergestellt werden.",
+          "unknown": "Die Aktion konnte nicht abgeschlossen werden. Bitte versuche es erneut.",
+          "copyNotAllowed": "Nur archivierte Mitteilungen können als neuer Entwurf kopiert werden.",
+          "copyFailed": "Die Mitteilung konnte nicht kopiert werden. Bitte versuche es erneut."
+        }
+      }
+    },
+    "databaseError": {
+      "title": "Die Mitteilungen konnten nicht geladen werden.",
+      "description": "Prüfe die Fehlermeldung im VS-Code-Terminal."
+    },
+    "stats": {
+      "total": "MITTEILUNGEN GESAMT",
+      "totalDescription": "Alle Mitteilungen im System",
+      "published": "VERÖFFENTLICHT",
+      "publishedDescription": "Mitteilungen mit Veröffentlichungsstatus",
+      "drafts": "ENTWÜRFE",
+      "draftsDescription": "Noch nicht veröffentlichte Mitteilungen",
+      "opens": "ÖFFNUNGEN GESAMT",
+      "opensDescription": "Gesamtzahl der geöffneten Mitteilungsdetails",
+      "visible": "AKTIVE MITTEILUNGEN",
+      "visibleDescription": "Mitteilungen, die dir aktuell angezeigt werden",
+      "unread": "NEU",
+      "unreadDescription": "Mitteilungen, die du noch nicht geöffnet hast"
+    },
+    "list": {
+      "adminEyebrow": "MITTEILUNGSVERWALTUNG",
+      "adminTitle": "Alle Mitteilungen",
+      "adminDescription": "Status, Zielgruppe, Veröffentlichungszeitraum und Leseaktivität zentral verfolgen.",
+      "viewerEyebrow": "AKTUELLE INFORMATIONEN",
+      "viewerTitle": "Mitteilungen für dich",
+      "viewerDescription": "Aktive allgemeine, rollen- oder klassenbezogene Mitteilungen.",
+      "newBadge": "Neu",
+      "publishAt": "VERÖFFENTLICHUNG",
+      "expiresAt": "ENDE",
+      "readSummary": "GELESEN",
+      "readSummaryValue": "{readers} Personen · {opens} Öffnungen",
+      "noTarget": "Keine Zielgruppe definiert",
+      "openDetail": "Details anzeigen"
+    },
+    "status": {
+      "draft": "Entwurf",
+      "published": "Veröffentlicht",
+      "archived": "Archiviert"
+    },
+    "priority": {
+      "normal": "Normal",
+      "important": "Wichtig",
+      "urgent": "Dringend"
+    },
+    "audience": {
+      "all": "Alle",
+      "teachers": "Lehrkräfte",
+      "guardians": "Eltern"
+    },
+    "empty": {
+      "adminTitle": "Noch keine Mitteilungen",
+      "adminDescription": "Die erste erstellte Mitteilung wird hier angezeigt.",
+      "viewerTitle": "Keine aktuellen Mitteilungen",
+      "viewerDescription": "Zurzeit gibt es keine aktive Mitteilung für dich oder deine Klassen."
+    },
+    "fallbacks": {
+      "missingContent": "Inhalt nicht gefunden",
+      "missingBody": "Für diese Sprache ist kein Mitteilungstext vorhanden.",
+      "unknownClass": "Unbekannte Klasse",
+      "immediate": "Sofort",
+      "noExpiry": "Unbegrenzt"
+    },
+    "edit": {
+      "header": {
+        "eyebrow": "MITTEILUNGSVERWALTUNG",
+        "title": "Mitteilung bearbeiten",
+        "description": "Inhalt, Priorität, Veröffentlichungszeit und Zielgruppe aktualisieren.",
+        "back": "Zurück zur Mitteilung"
+      },
+      "settings": {
+        "publishHint": "Du kannst den Veröffentlichungsbeginn ändern. Bleibt er bei einem Entwurf leer, beginnt die Veröffentlichung beim Freigeben sofort."
+      },
+      "actions": {
+        "save": "Änderungen speichern",
+        "saving": "Wird gespeichert...",
+        "hint": "Das Speichern ändert den Status nicht. Ein Entwurf bleibt Entwurf, eine veröffentlichte Mitteilung bleibt veröffentlicht."
+      },
+      "success": {
+        "copied": "Die archivierte Mitteilung wurde als neuer Entwurf kopiert. Prüfe Inhalt und Zeiten vor der Veröffentlichung."
+      }
+    },
+    "success": {
+      "published": "Die Mitteilung wurde erfolgreich veröffentlicht.",
+      "draftCreated": "Die Mitteilung wurde als Entwurf gespeichert."
+    },
+    "errors": {
+      "accessTitle": "Mitteilung nicht verfügbar",
+      "unavailable": "Diese Mitteilung ist für dich nicht mehr verfügbar. Sie wurde möglicherweise archiviert, ist abgelaufen oder die Zielgruppe wurde geändert."
     }
   },
   "Dashboard": {
@@ -698,9 +1053,9 @@
         "description": "Gültige und stornierte Zahlungen dieses Schülers.",
         "inactiveBlocked": "Für inaktive Schüler können keine Zahlungen erfasst werden",
         "showingRecent": "Die letzten {visible} Einträge werden angezeigt. Insgesamt sind {total} Zahlungen vorhanden.",
-"showingAll": "Alle {count} Zahlungseinträge werden angezeigt.",
-"showAll": "Alle {count} Zahlungen anzeigen",
-"showRecent": "Letzte {count} Einträge anzeigen",
+        "showingAll": "Alle {count} Zahlungseinträge werden angezeigt.",
+        "showAll": "Alle {count} Zahlungen anzeigen",
+        "showRecent": "Letzte {count} Einträge anzeigen",
         "paymentDate": "Zahlungsdatum",
         "feeMonth": "Beitragsmonat",
         "cancellationReason": "STORNIERUNGSGRUND",
