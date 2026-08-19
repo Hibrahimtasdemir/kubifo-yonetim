@@ -2627,6 +2627,16 @@
         "learning": "ÖĞRENİYOR",
         "notStarted": "BAŞLANMADI"
       },
+      "learningContent": {
+        "ruleTitle": "BU KURAL NEDİR?",
+        "explanationTitle": "NASIL OKUNUR?",
+        "ruleLetters": "KURAL HARFLERİ",
+        "exampleTitle": "OKUMA ÖRNEĞİ",
+        "pronunciation": "OKUNUŞ",
+        "exampleExplanation": "BU ÖRNEKTE NE OLUYOR?",
+        "teacherTip": "ÖĞRETMEN İÇİN UYGULAMA İPUCU",
+        "comingSoon": "Bu konu için öğretici açıklama hazırlanıyor."
+      },
       "section": {
         "progress": "{completed} / {total} tamamlandı",
         "open": "Bölümü aç",

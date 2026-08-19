@@ -3,6 +3,9 @@
 import { useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveStudentTajweedProgress } from "@/app/ogrenciler/[id]/ezber-kuran/actions";
+import TajweedLearningContent, {
+  type TajweedLearningContentData,
+} from "@/components/quran/TajweedLearningContent";
 
 type TajweedStatus = "learning" | "completed";
 
@@ -23,6 +26,7 @@ export type TajweedTrackerTopic = {
   sourcePageEnd: number;
   difficultyLevel: number;
   sortOrder: number;
+  content: TajweedLearningContentData | null;
   progress: ProgressSnapshot;
 };
 
@@ -65,6 +69,16 @@ type Props = {
       completed: string;
       continueLearning: string;
       nextTopic: string;
+    };
+    learningContent: {
+      ruleTitle: string;
+      explanationTitle: string;
+      ruleLetters: string;
+      exampleTitle: string;
+      pronunciation: string;
+      exampleExplanation: string;
+      teacherTip: string;
+      comingSoon: string;
     };
     item: {
       sourcePage: string;
@@ -436,7 +450,12 @@ export default function StudentTajweedTracker({
                               </span>
                             </div>
 
-                            <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                            <TajweedLearningContent
+                              content={topic.content}
+                              labels={labels.learningContent}
+                            />
+
+                            <div className="mt-4 grid gap-2 sm:grid-cols-3">
                               {(
                                 [
                                   ["", labels.statuses.notStarted],
