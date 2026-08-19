@@ -117,6 +117,17 @@ type TajweedProgressRow = {
   assessed_by_user_id: string | null;
   assessed_at: string;
 };
+type TajweedTopicContentRow = {
+  tajweed_topic_id: string;
+  short_description: string;
+  explanation: string;
+  rule_letters: string | null;
+  example_arabic: string | null;
+  example_transliteration: string | null;
+  example_explanation: string | null;
+  teaching_tip: string | null;
+  visual_key: string | null;
+};
 type ReadingProfileRow = {
   quran_started_at: string | null;
   current_juz: number | null;
@@ -199,6 +210,7 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     tajweedSectionsResponse,
     tajweedTopicsResponse,
     tajweedProgressResponse,
+    tajweedContentResponse,
     readingProfileResponse,
     readingLogsResponse,
   ] = await Promise.all([
@@ -211,6 +223,7 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     supabaseAdmin.from("tajweed_sections").select("id, title_tr, title_de, sort_order").eq("is_active", true).order("sort_order"),
     supabaseAdmin.from("tajweed_topics").select("id, section_id, title_tr, title_de, source_page_start, source_page_end, difficulty_level, sort_order").eq("is_active", true).order("sort_order"),
     supabaseAdmin.from("student_tajweed_progress").select("tajweed_topic_id, status, started_at, completed_at, last_reviewed_at, teacher_note, assessed_by_user_id, assessed_at").eq("student_id", id),
+    supabaseAdmin.from("tajweed_topic_content").select("tajweed_topic_id, short_description, explanation, rule_letters, example_arabic, example_transliteration, example_explanation, teaching_tip, visual_key").eq("locale", locale === "de" ? "de" : "tr").eq("is_active", true),
     supabaseAdmin.from("student_quran_reading_profiles").select("quran_started_at, current_juz, current_page, current_surah, last_reading_date, reading_level, teacher_note, assessed_by_user_id, assessed_at").eq("student_id", id).maybeSingle(),
     supabaseAdmin.from("student_quran_reading_logs").select("id, lesson_date, class_name_snapshot, juz_number, page_number, surah_name, reading_level, teacher_note, assessed_by_user_id").eq("student_id", id).order("lesson_date", { ascending: false }).order("created_at", { ascending: false }).limit(20),
   ]);
@@ -226,6 +239,7 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
   const tajweedSectionRows = (tajweedSectionsResponse.data ?? []) as TajweedSectionRow[];
   const tajweedTopicRows = (tajweedTopicsResponse.data ?? []) as TajweedTopicRow[];
   const tajweedProgressRows = (tajweedProgressResponse.data ?? []) as TajweedProgressRow[];
+  const tajweedContentRows = (tajweedContentResponse.data ?? []) as TajweedTopicContentRow[];
   const readingProfileRow = readingProfileResponse.data as ReadingProfileRow | null;
   const readingLogsRows = (readingLogsResponse.data ?? []) as ReadingLogRow[];
 
@@ -296,6 +310,9 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
     };
   });
 
+  const tajweedContentByTopicId = new Map(
+    tajweedContentRows.map((row) => [row.tajweed_topic_id, row]),
+  );
   const tajweedProgressByTopicId = new Map(
     tajweedProgressRows.map((row) => [row.tajweed_topic_id, row]),
   );
@@ -310,6 +327,7 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
         .sort((a, b) => a.sort_order - b.sort_order)
         .map((topic) => {
           const progress = tajweedProgressByTopicId.get(topic.id);
+          const learningContent = tajweedContentByTopicId.get(topic.id);
           return {
             id: topic.id,
             title: locale === "de" ? topic.title_de : topic.title_tr,
@@ -317,6 +335,19 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
             sourcePageEnd: topic.source_page_end,
             difficultyLevel: topic.difficulty_level,
             sortOrder: topic.sort_order,
+            content: learningContent
+              ? {
+                  shortDescription: learningContent.short_description,
+                  explanation: learningContent.explanation,
+                  ruleLetters: learningContent.rule_letters,
+                  exampleArabic: learningContent.example_arabic,
+                  exampleTransliteration:
+                    learningContent.example_transliteration,
+                  exampleExplanation: learningContent.example_explanation,
+                  teachingTip: learningContent.teaching_tip,
+                  visualKey: learningContent.visual_key,
+                }
+              : null,
             progress: {
               status:
                 progress?.status === "completed"
@@ -404,7 +435,7 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
   const codeMap = new Map(errorCodes.map((key) => [key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`), t(`errors.codes.${key}`)]));
   const errorMessage = query.error ? codeMap.get(query.error) ?? null : null;
   const databaseError = Boolean(
-    catalogResponse.error || progressResponse.error || stagesResponse.error || stageProgressResponse.error || tajweedSectionsResponse.error || tajweedTopicsResponse.error || tajweedProgressResponse.error || readingProfileResponse.error || readingLogsResponse.error,
+    catalogResponse.error || progressResponse.error || stagesResponse.error || stageProgressResponse.error || tajweedSectionsResponse.error || tajweedTopicsResponse.error || tajweedProgressResponse.error || tajweedContentResponse.error || readingProfileResponse.error || readingLogsResponse.error,
   );
 
   return (
@@ -513,6 +544,22 @@ summary: {
                       "tajweed.recommendation.continueLearning",
                     ),
                     nextTopic: t("tajweed.recommendation.nextTopic"),
+                  },
+                  learningContent: {
+                    ruleTitle: t("tajweed.learningContent.ruleTitle"),
+                    explanationTitle: t(
+                      "tajweed.learningContent.explanationTitle",
+                    ),
+                    ruleLetters: t("tajweed.learningContent.ruleLetters"),
+                    exampleTitle: t("tajweed.learningContent.exampleTitle"),
+                    pronunciation: t(
+                      "tajweed.learningContent.pronunciation",
+                    ),
+                    exampleExplanation: t(
+                      "tajweed.learningContent.exampleExplanation",
+                    ),
+                    teacherTip: t("tajweed.learningContent.teacherTip"),
+                    comingSoon: t("tajweed.learningContent.comingSoon"),
                   },
                   item: {
                     sourcePage: t("tajweed.item.sourcePage", {

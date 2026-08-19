@@ -2627,6 +2627,16 @@
         "learning": "WIRD GELERNT",
         "notStarted": "NICHT BEGONNEN"
       },
+      "learningContent": {
+        "ruleTitle": "WAS BEDEUTET DIESE REGEL?",
+        "explanationTitle": "WIE WIRD SIE GELESEN?",
+        "ruleLetters": "REGELBUCHSTABEN",
+        "exampleTitle": "LESEBEISPIEL",
+        "pronunciation": "LESUNG",
+        "exampleExplanation": "WAS PASSIERT IN DIESEM BEISPIEL?",
+        "teacherTip": "HINWEIS FÜR DIE LEHRKRAFT",
+        "comingSoon": "Für dieses Thema wird der Lerninhalt vorbereitet."
+      },
       "section": {
         "progress": "{completed} / {total} abgeschlossen",
         "open": "Bereich öffnen",
