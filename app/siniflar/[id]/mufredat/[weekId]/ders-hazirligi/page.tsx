@@ -623,7 +623,7 @@ export default async function LessonPreparationPage({ params }: PageProps) {
           </div>
         </section>
 
-        <details className="mb-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+        <details className="group mb-6 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
           <summary className="cursor-pointer list-none px-5 py-4 font-black text-slate-800 transition hover:bg-slate-50 sm:px-6">
             <span className="flex items-center justify-between gap-4">
               <span>
@@ -632,7 +632,10 @@ export default async function LessonPreparationPage({ params }: PageProps) {
                   {copy.curriculum.description}
                 </span>
               </span>
-              <span aria-hidden="true" className="shrink-0 text-sm">
+              <span
+                aria-hidden="true"
+                className="shrink-0 text-sm transition-transform duration-200 group-open:rotate-180"
+              >
                 ▼
               </span>
             </span>
