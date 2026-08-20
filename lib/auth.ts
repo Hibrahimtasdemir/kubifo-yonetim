@@ -23,6 +23,7 @@ export type AppUser = {
   fullName: string;
   role: AppUserRole;
   teacherId: string | null;
+  guardianId: string | null;
   isActive: boolean;
 };
 
@@ -31,6 +32,7 @@ type UserProfileRow = {
   full_name: string;
   role: string;
   teacher_id: string | null;
+  guardian_id: string | null;
   is_active: boolean;
 };
 
@@ -39,6 +41,7 @@ export function roleLabel(role: AppUserRole) {
     admin: "Yönetici",
     finance: "Kasa Sorumlusu",
     teacher: "Öğretmen",
+    guardian: "Veli",
     pending: "Yetki Bekliyor",
   };
 
@@ -61,7 +64,7 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
 
   const { data: profileData, error: profileError } = await supabaseAdmin
     .from("user_profiles")
-    .select("id, full_name, role, teacher_id, is_active")
+    .select("id, full_name, role, teacher_id, guardian_id, is_active")
     .eq("id", userId)
     .maybeSingle();
 
@@ -104,7 +107,7 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
               onConflict: "id",
             }
           )
-          .select("id, full_name, role, teacher_id, is_active")
+          .select("id, full_name, role, teacher_id, guardian_id, is_active")
           .single();
 
       if (restoreError || !restoredProfile) {
@@ -124,6 +127,7 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
         fullName: restoredProfile.full_name,
         role: "admin",
         teacherId: null,
+        guardianId: null,
         isActive: true,
       };
     }
@@ -134,6 +138,7 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
       fullName: "",
       role: "pending",
       teacherId: null,
+      guardianId: null,
       isActive: false,
     };
   }
@@ -146,6 +151,7 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
     fullName: profile.full_name,
     role: isAppUserRole(profile.role) ? profile.role : "pending",
     teacherId: profile.teacher_id,
+    guardianId: profile.guardian_id,
     isActive: profile.is_active,
   };
 }

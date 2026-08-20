@@ -12,6 +12,7 @@ import ClassOverviewGrid, {
   type DashboardClassOverview,
 } from "@/components/dashboard/ClassOverviewGrid";
 import TeacherDashboard from "@/components/dashboard/TeacherDashboard";
+import ParentDashboard from "@/components/dashboard/ParentDashboard";
 
 type StudentRow = {
   id: string;
@@ -252,7 +253,7 @@ function getRecentPaymentName(
 
 export default async function Home() {
   const [currentUser, locale, t, navigationT] = await Promise.all([
-    requireAnyRole("admin", "finance", "teacher"),
+    requireAnyRole("admin", "finance", "teacher", "guardian"),
     getLocale(),
     getTranslations("Dashboard"),
     getTranslations("Navigation"),
@@ -324,6 +325,10 @@ export default async function Home() {
 
   if (currentUser.role === "teacher") {
     return <TeacherDashboard currentUser={currentUser} />;
+  }
+
+  if (currentUser.role === "guardian") {
+    return <ParentDashboard currentUser={currentUser} />;
   }
 
   const [

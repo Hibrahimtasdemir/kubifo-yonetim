@@ -2,6 +2,7 @@ export const APP_USER_ROLES = [
   "admin",
   "finance",
   "teacher",
+  "guardian",
   "pending",
 ] as const;
 
@@ -112,6 +113,11 @@ const ROLE_PERMISSIONS: Record<
     "venue.view",
     "venue.bookings.create",
     "venue.bookings.manageOwn",
+  ]),
+
+  guardian: new Set<AppPermission>([
+    "dashboard.view",
+    "communication.announcements.view",
   ]),
 
   pending: new Set<AppPermission>(),

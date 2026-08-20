@@ -9,6 +9,7 @@ type UserProfile = {
   full_name: string;
   role: string;
   teacher_id: string | null;
+  guardian_id: string | null;
   is_active: boolean;
   created_at: string;
 };
@@ -16,6 +17,14 @@ type UserProfile = {
 type Teacher = {
   id: string;
   display_name: string;
+};
+
+type Guardian = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  phone: string;
 };
 
 type EditManagedUserPageProps = {
@@ -28,7 +37,7 @@ type EditManagedUserPageProps = {
   }>;
 };
 
-const manageableRoles = ["admin", "finance", "teacher"] as const;
+const manageableRoles = ["admin", "finance", "teacher", "guardian"] as const;
 
 type ManageableRole = (typeof manageableRoles)[number];
 
@@ -67,11 +76,15 @@ export default async function EditManagedUserPage({
   const { id } = await params;
   const { success, error: formError } = await searchParams;
 
-  const [profileResponse, teachersResponse, authUserResponse] =
-    await Promise.all([
+  const [
+    profileResponse,
+    teachersResponse,
+    guardiansResponse,
+    authUserResponse,
+  ] = await Promise.all([
       supabaseAdmin
         .from("user_profiles")
-        .select("id, full_name, role, teacher_id, is_active, created_at")
+        .select("id, full_name, role, teacher_id, guardian_id, is_active, created_at")
         .eq("id", id)
         .maybeSingle(),
 
@@ -80,6 +93,12 @@ export default async function EditManagedUserPage({
         .select("id, display_name")
         .eq("is_active", true)
         .order("display_name"),
+
+      supabaseAdmin
+        .from("guardians")
+        .select("id, first_name, last_name, email, phone")
+        .order("last_name")
+        .order("first_name"),
 
       supabaseAdmin.auth.admin.getUserById(id),
     ]);
@@ -90,17 +109,22 @@ export default async function EditManagedUserPage({
 
   const profile = profileResponse.data as UserProfile;
   const teachers = (teachersResponse.data ?? []) as Teacher[];
+  const guardians = (guardiansResponse.data ?? []) as Guardian[];
   const authUser = authUserResponse.data?.user;
 
   const role = getSafeRole(profile.role);
   const email = authUser?.email ?? "E-posta bulunamadı";
   const lastSignInAt = authUser?.last_sign_in_at ?? null;
 
-  const teachersError = teachersResponse.error || authUserResponse.error;
+  const teachersError =
+    teachersResponse.error ||
+    guardiansResponse.error ||
+    authUserResponse.error;
 
   if (teachersError) {
     console.error("[Kullanıcı düzenleme sayfası veri hatası]", {
       teachersError: teachersResponse.error,
+      guardiansError: guardiansResponse.error,
       authUserError: authUserResponse.error,
     });
   }
@@ -223,6 +247,7 @@ export default async function EditManagedUserPage({
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
                 <option value="teacher">Öğretmen</option>
+                <option value="guardian">Veli</option>
                 <option value="finance">Kasa Sorumlusu</option>
                 <option value="admin">Yönetici</option>
               </select>
@@ -253,6 +278,40 @@ export default async function EditManagedUserPage({
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
                 Rol “Öğretmen” seçilirse bu alan zorunludur.
+              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="guardianId"
+                className="mb-2 block text-sm font-bold text-slate-700"
+              >
+                Bağlı Veli
+              </label>
+
+              <select
+                id="guardianId"
+                name="guardianId"
+                defaultValue={profile.guardian_id ?? ""}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
+              >
+                <option value="">Veli değilse boş bırak</option>
+
+                {guardians.map((guardian) => {
+                  const contact =
+                    guardian.email?.trim() || guardian.phone;
+
+                  return (
+                    <option key={guardian.id} value={guardian.id}>
+                      {guardian.first_name} {guardian.last_name}
+                      {contact ? ` · ${contact}` : ""}
+                    </option>
+                  );
+                })}
+              </select>
+
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Rol “Veli” seçilirse bu alan zorunludur.
               </p>
             </div>
 

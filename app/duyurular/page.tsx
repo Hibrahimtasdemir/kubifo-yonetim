@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { getAnnouncementTeacherAssignedClassIds } from "@/lib/announcements/access";
+import { getGuardianActiveClassIds } from "@/lib/guardian/access";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -140,6 +141,7 @@ function matchesTarget(
   if (!target.class_id) {
     if (target.audience === "all") return true;
     if (target.audience === "teachers") return role === "teacher";
+    if (target.audience === "guardians") return role === "guardian";
     return false;
   }
 
@@ -151,6 +153,13 @@ function matchesTarget(
     return (
       target.audience === "all" ||
       target.audience === "teachers"
+    );
+  }
+
+  if (role === "guardian") {
+    return (
+      target.audience === "all" ||
+      target.audience === "guardians"
     );
   }
 
@@ -282,7 +291,11 @@ export default async function AnnouncementsPage({
             currentUser,
           ),
         )
-      : new Set<string>();
+      : currentUser.role === "guardian"
+        ? new Set(
+            await getGuardianActiveClassIds(currentUser),
+          )
+        : new Set<string>();
 
   const announcementQuery = supabaseAdmin
     .from("announcements")

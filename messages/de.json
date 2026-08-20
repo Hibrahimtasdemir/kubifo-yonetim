@@ -18,6 +18,7 @@
       "admin": "Administrator",
       "finance": "Finanzen",
       "teacher": "Lehrkraft",
+      "guardian": "Erziehungsberechtigte/r",
       "pending": "Freigabe ausstehend"
     },
     "groups": {

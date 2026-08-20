@@ -18,6 +18,7 @@
       "admin": "Yönetici",
       "finance": "Finans",
       "teacher": "Öğretmen",
+      "guardian": "Veli",
       "pending": "Onay Bekliyor"
     },
     "groups": {

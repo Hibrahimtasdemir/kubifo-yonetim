@@ -107,6 +107,29 @@ function getWelcomeCards(role: AppUserRole): WelcomeCard[] {
     ];
   }
 
+  if (role === "guardian") {
+    return [
+      {
+        href: "/dashboard",
+        eyebrow: "VELİ PORTALI",
+        title: "Veli Dashboard'u",
+        description:
+          "Çocuklarının sınıf bilgilerini ve KUBIFO duyurularını tek yerden takip et.",
+        buttonLabel: "Veli Portalını Aç",
+        style: "border-violet-200 bg-violet-50 text-violet-800",
+      },
+      {
+        href: "/duyurular",
+        eyebrow: "İLETİŞİM",
+        title: "Duyurular",
+        description:
+          "KUBIFO ve çocuğunun sınıfıyla ilgili yayınlanan duyuruları takip et.",
+        buttonLabel: "Duyuruları Aç",
+        style: "border-sky-200 bg-sky-50 text-sky-800",
+      },
+    ];
+  }
+
   return [
     {
       href: "/siniflar",
