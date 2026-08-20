@@ -6,7 +6,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
-const manageableRoles = ["admin", "finance", "teacher"] as const;
+const manageableRoles = ["admin", "finance", "teacher", "guardian"] as const;
 
 type ManageableRole = (typeof manageableRoles)[number];
 
@@ -15,6 +15,7 @@ type ManagedUserProfile = {
   full_name: string | null;
   role: ManageableRole;
   teacher_id: string | null;
+  guardian_id: string | null;
   is_active: boolean;
 };
 
@@ -33,6 +34,7 @@ function roleLabel(role: ManageableRole) {
     admin: "Yönetici",
     finance: "Finans",
     teacher: "Öğretmen",
+    guardian: "Veli",
   };
 
   return labels[role];
@@ -51,6 +53,7 @@ export async function updateManagedUser(formData: FormData) {
   const fullName = getTextValue(formData, "fullName");
   const roleValue = getTextValue(formData, "role");
   const teacherId = getTextValue(formData, "teacherId");
+  const guardianId = getTextValue(formData, "guardianId");
   const newPassword = getTextValue(formData, "newPassword");
   const isActive = formData.get("isActive") === "on";
 
@@ -71,6 +74,13 @@ export async function updateManagedUser(formData: FormData) {
     redirectToEditUserForm(
       userId,
       "Öğretmen rolü için listeden bir öğretmen seçmelisin."
+    );
+  }
+
+  if (role === "guardian" && !guardianId) {
+    redirectToEditUserForm(
+      userId,
+      "Veli rolü için listeden mevcut bir veli kaydı seçmelisin."
     );
   }
 
@@ -100,7 +110,7 @@ export async function updateManagedUser(formData: FormData) {
   const { data: targetProfileData, error: targetProfileError } =
     await supabaseAdmin
       .from("user_profiles")
-      .select("id, full_name, role, teacher_id, is_active")
+      .select("id, full_name, role, teacher_id, guardian_id, is_active")
       .eq("id", userId)
       .maybeSingle();
 
@@ -158,7 +168,52 @@ export async function updateManagedUser(formData: FormData) {
     }
   }
 
+  if (role === "guardian") {
+    const { data: guardian, error: guardianError } = await supabaseAdmin
+      .from("guardians")
+      .select("id")
+      .eq("id", guardianId)
+      .maybeSingle();
+
+    if (guardianError || !guardian) {
+      redirectToEditUserForm(
+        userId,
+        "Seçilen veli kaydı bulunamadı."
+      );
+    }
+
+    const {
+      data: existingGuardianConnection,
+      error: existingGuardianConnectionError,
+    } = await supabaseAdmin
+      .from("user_profiles")
+      .select("id")
+      .eq("guardian_id", guardianId)
+      .neq("id", userId)
+      .maybeSingle();
+
+    if (existingGuardianConnectionError) {
+      console.error(
+        "[Veli bağlantısı kontrol hatası]",
+        existingGuardianConnectionError
+      );
+
+      redirectToEditUserForm(
+        userId,
+        "Veli bağlantısı kontrol edilemedi."
+      );
+    }
+
+    if (existingGuardianConnection) {
+      redirectToEditUserForm(
+        userId,
+        "Bu veli zaten başka bir kullanıcı hesabına bağlı."
+      );
+    }
+  }
+
   const newTeacherId = role === "teacher" ? teacherId : null;
+  const newGuardianId = role === "guardian" ? guardianId : null;
 
   const { data: updatedProfile, error: profileUpdateError } =
     await supabaseAdmin
@@ -167,6 +222,7 @@ export async function updateManagedUser(formData: FormData) {
         full_name: fullName,
         role,
         teacher_id: newTeacherId,
+        guardian_id: newGuardianId,
         is_active: isActive,
       })
       .eq("id", userId)
@@ -223,6 +279,7 @@ export async function updateManagedUser(formData: FormData) {
           full_name: targetProfile.full_name,
           role: targetProfile.role,
           teacher_id: targetProfile.teacher_id,
+          guardian_id: targetProfile.guardian_id,
           is_active: targetProfile.is_active,
         })
         .eq("id", userId)
@@ -270,6 +327,10 @@ export async function updateManagedUser(formData: FormData) {
     changes.push("öğretmen bağlantısı değiştirildi");
   }
 
+  if (targetProfile.guardian_id !== newGuardianId) {
+    changes.push("veli bağlantısı değiştirildi");
+  }
+
   if (newPassword) {
     changes.push("şifre yenilendi");
   }
@@ -286,12 +347,14 @@ export async function updateManagedUser(formData: FormData) {
           full_name: targetProfile.full_name,
           role: targetProfile.role,
           teacher_id: targetProfile.teacher_id,
+          guardian_id: targetProfile.guardian_id,
           is_active: targetProfile.is_active,
         },
         current: {
           full_name: fullName,
           role,
           teacher_id: newTeacherId,
+          guardian_id: newGuardianId,
           is_active: isActive,
         },
         password_changed: Boolean(newPassword),

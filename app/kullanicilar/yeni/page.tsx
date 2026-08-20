@@ -8,6 +8,14 @@ type Teacher = {
   display_name: string;
 };
 
+type Guardian = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  phone: string;
+};
+
 type NewManagedUserPageProps = {
   searchParams: Promise<{
     error?: string;
@@ -21,17 +29,28 @@ export default async function NewManagedUserPage({
 
   const { error: formError } = await searchParams;
 
-  const { data, error } = await supabaseAdmin
-    .from("teachers")
-    .select("id, display_name")
-    .eq("is_active", true)
-    .order("display_name");
+  const [teachersResponse, guardiansResponse] = await Promise.all([
+    supabaseAdmin
+      .from("teachers")
+      .select("id, display_name")
+      .eq("is_active", true)
+      .order("display_name"),
+    supabaseAdmin
+      .from("guardians")
+      .select("id, first_name, last_name, email, phone")
+      .order("last_name")
+      .order("first_name"),
+  ]);
 
-  if (error) {
-    console.error("[Yeni kullanıcı öğretmen listesi hatası]", error);
+  if (teachersResponse.error || guardiansResponse.error) {
+    console.error("[Yeni kullanıcı bağlantı listeleri hatası]", {
+      teachersError: teachersResponse.error,
+      guardiansError: guardiansResponse.error,
+    });
   }
 
-  const teachers = (data ?? []) as Teacher[];
+  const teachers = (teachersResponse.data ?? []) as Teacher[];
+  const guardians = (guardiansResponse.data ?? []) as Guardian[];
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -140,6 +159,7 @@ export default async function NewManagedUserPage({
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
                 <option value="teacher">Öğretmen</option>
+                <option value="guardian">Veli</option>
                 <option value="finance">Kasa Sorumlusu</option>
                 <option value="admin">Yönetici</option>
               </select>
@@ -169,6 +189,42 @@ export default async function NewManagedUserPage({
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="md:col-span-2">
+              <label
+                htmlFor="guardianId"
+                className="mb-2 block text-sm font-bold text-slate-700"
+              >
+                Bağlı Veli
+              </label>
+
+              <select
+                id="guardianId"
+                name="guardianId"
+                defaultValue=""
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
+              >
+                <option value="">
+                  Veli değilse boş bırak
+                </option>
+
+                {guardians.map((guardian) => {
+                  const contact =
+                    guardian.email?.trim() || guardian.phone;
+
+                  return (
+                    <option key={guardian.id} value={guardian.id}>
+                      {guardian.first_name} {guardian.last_name}
+                      {contact ? ` · ${contact}` : ""}
+                    </option>
+                  );
+                })}
+              </select>
+
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                Rol “Veli” seçilirse mevcut veli kaydını seçmek zorunludur.
+              </p>
             </div>
           </div>
 

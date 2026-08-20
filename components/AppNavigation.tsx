@@ -512,6 +512,7 @@ export default function AppNavigation({
     admin: t("roles.admin"),
     finance: t("roles.finance"),
     teacher: t("roles.teacher"),
+    guardian: t("roles.guardian"),
     pending: t("roles.pending"),
   };
 

@@ -17,6 +17,7 @@ type UserProfile = {
   full_name: string;
   role: string;
   teacher_id: string | null;
+  guardian_id: string | null;
   is_active: boolean;
   created_at: string;
 };
@@ -24,6 +25,14 @@ type UserProfile = {
 type Teacher = {
   id: string;
   display_name: string;
+};
+
+type Guardian = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  phone: string;
 };
 
 type AuthUser = {
@@ -70,6 +79,10 @@ function roleTone(role: AppUserRole) {
     return "info" as const;
   }
 
+  if (role === "guardian") {
+    return "neutral" as const;
+  }
+
   return "warning" as const;
 }
 
@@ -85,12 +98,13 @@ export default async function UsersPage() {
   const [
     profilesResponse,
     teachersResponse,
+    guardiansResponse,
     authUsersResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("user_profiles")
       .select(
-        "id, full_name, role, teacher_id, is_active, created_at"
+        "id, full_name, role, teacher_id, guardian_id, is_active, created_at"
       )
       .order("created_at", { ascending: false }),
 
@@ -99,6 +113,12 @@ export default async function UsersPage() {
       .select("id, display_name")
       .eq("is_active", true)
       .order("display_name"),
+
+    supabaseAdmin
+      .from("guardians")
+      .select("id, first_name, last_name, email, phone")
+      .order("last_name")
+      .order("first_name"),
 
     supabaseAdmin.auth.admin.listUsers({
       page: 1,
@@ -109,12 +129,14 @@ export default async function UsersPage() {
   const databaseError =
     profilesResponse.error ||
     teachersResponse.error ||
+    guardiansResponse.error ||
     authUsersResponse.error;
 
   if (databaseError) {
     console.error("[Kullanıcı yönetimi veri hatası]", {
       profilesError: profilesResponse.error,
       teachersError: teachersResponse.error,
+      guardiansError: guardiansResponse.error,
       authUsersError: authUsersResponse.error,
     });
   }
@@ -125,6 +147,9 @@ export default async function UsersPage() {
   const teachers =
     (teachersResponse.data ?? []) as Teacher[];
 
+  const guardians =
+    (guardiansResponse.data ?? []) as Guardian[];
+
   const authUsers =
     (authUsersResponse.data?.users ?? []) as AuthUser[];
 
@@ -132,6 +157,13 @@ export default async function UsersPage() {
     teachers.map((teacher) => [
       teacher.id,
       teacher.display_name,
+    ])
+  );
+
+  const guardianById = new Map(
+    guardians.map((guardian) => [
+      guardian.id,
+      guardian,
     ])
   );
 
@@ -149,6 +181,9 @@ export default async function UsersPage() {
     const connectedTeacherName = profile.teacher_id
       ? teacherNameById.get(profile.teacher_id)
       : null;
+    const connectedGuardian = profile.guardian_id
+      ? guardianById.get(profile.guardian_id)
+      : null;
 
     return {
       id: profile.id,
@@ -164,6 +199,14 @@ export default async function UsersPage() {
       hasValidTeacherConnection: Boolean(
         profile.teacher_id &&
           connectedTeacherName
+      ),
+      guardianId: profile.guardian_id,
+      guardianName: connectedGuardian
+        ? `${connectedGuardian.first_name} ${connectedGuardian.last_name}`.trim()
+        : null,
+      hasValidGuardianConnection: Boolean(
+        profile.guardian_id &&
+          connectedGuardian
       ),
       createdAt: profile.created_at,
       lastSignInAt:
@@ -273,7 +316,7 @@ export default async function UsersPage() {
                     </th>
 
                     <th className="pb-3 font-semibold">
-                      Bağlı Öğretmen
+                      Bağlı Kayıt
                     </th>
 
                     <th className="pb-3 font-semibold">
@@ -327,6 +370,16 @@ export default async function UsersPage() {
                           ) : (
                             <StatusPill tone="warning">
                               Öğretmen bağlantısı eksik
+                            </StatusPill>
+                          )
+                        ) : user.role === "guardian" ? (
+                          user.hasValidGuardianConnection ? (
+                            <StatusPill tone="neutral">
+                              {user.guardianName}
+                            </StatusPill>
+                          ) : (
+                            <StatusPill tone="warning">
+                              Veli bağlantısı eksik
                             </StatusPill>
                           )
                         ) : (

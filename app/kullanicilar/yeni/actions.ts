@@ -6,7 +6,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
-const manageableRoles = ["admin", "finance", "teacher"] as const;
+const manageableRoles = ["admin", "finance", "teacher", "guardian"] as const;
 
 type ManageableRole = (typeof manageableRoles)[number];
 
@@ -25,6 +25,7 @@ function roleLabel(role: ManageableRole) {
     admin: "Yönetici",
     finance: "Finans",
     teacher: "Öğretmen",
+    guardian: "Veli",
   };
 
   return labels[role];
@@ -42,6 +43,7 @@ export async function createManagedUser(formData: FormData) {
   const password = getTextValue(formData, "password");
   const roleValue = getTextValue(formData, "role");
   const teacherId = getTextValue(formData, "teacherId");
+  const guardianId = getTextValue(formData, "guardianId");
   const isActive = formData.get("isActive") === "on";
 
   if (!fullName || !email || !password || !roleValue) {
@@ -68,6 +70,12 @@ export async function createManagedUser(formData: FormData) {
     );
   }
 
+  if (role === "guardian" && !guardianId) {
+    redirectToNewUserForm(
+      "Veli rolü için listeden mevcut bir veli kaydı seçmelisin."
+    );
+  }
+
   if (role === "teacher") {
     const { data: existingTeacherUser, error: existingTeacherUserError } =
       await supabaseAdmin
@@ -88,6 +96,46 @@ export async function createManagedUser(formData: FormData) {
     if (existingTeacherUser) {
       redirectToNewUserForm(
         "Bu öğretmen zaten başka bir kullanıcı hesabına bağlı."
+      );
+    }
+  }
+
+  if (role === "guardian") {
+    const { data: guardian, error: guardianError } = await supabaseAdmin
+      .from("guardians")
+      .select("id")
+      .eq("id", guardianId)
+      .maybeSingle();
+
+    if (guardianError || !guardian) {
+      redirectToNewUserForm(
+        "Seçilen veli kaydı bulunamadı."
+      );
+    }
+
+    const {
+      data: existingGuardianConnection,
+      error: existingGuardianConnectionError,
+    } = await supabaseAdmin
+      .from("user_profiles")
+      .select("id")
+      .eq("guardian_id", guardianId)
+      .maybeSingle();
+
+    if (existingGuardianConnectionError) {
+      console.error(
+        "[Veli kullanıcı bağlantısı kontrol hatası]",
+        existingGuardianConnectionError
+      );
+
+      redirectToNewUserForm(
+        "Veli bağlantısı kontrol edilemedi."
+      );
+    }
+
+    if (existingGuardianConnection) {
+      redirectToNewUserForm(
+        "Bu veli zaten başka bir kullanıcı hesabına bağlı."
       );
     }
   }
@@ -118,6 +166,7 @@ export async function createManagedUser(formData: FormData) {
       full_name: fullName,
       role,
       teacher_id: role === "teacher" ? teacherId : null,
+      guardian_id: role === "guardian" ? guardianId : null,
       is_active: isActive,
     })
     .eq("id", userId)
@@ -162,6 +211,7 @@ export async function createManagedUser(formData: FormData) {
     metadata: {
       role,
       teacher_id: role === "teacher" ? teacherId : null,
+      guardian_id: role === "guardian" ? guardianId : null,
       is_active: isActive,
     },
   });

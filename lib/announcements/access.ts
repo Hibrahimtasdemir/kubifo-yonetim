@@ -2,6 +2,7 @@ import "server-only";
 
 import type { AppUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
+import { getGuardianActiveClassIds } from "@/lib/guardian/access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export type AnnouncementAccessRow = {
@@ -184,7 +185,14 @@ export async function getAnnouncementAccess(
     };
   }
 
-  if (user.role !== "teacher") {
+  const roleAudience =
+    user.role === "teacher"
+      ? "teachers"
+      : user.role === "guardian"
+        ? "guardians"
+        : null;
+
+  if (!roleAudience) {
     return {
       found: true,
       allowed: false,
@@ -197,7 +205,7 @@ export async function getAnnouncementAccess(
     targets.some(
       (target) =>
         target.class_id === null &&
-        target.audience === "teachers",
+        target.audience === roleAudience,
     )
   ) {
     return {
@@ -212,7 +220,7 @@ export async function getAnnouncementAccess(
     (target) =>
       target.class_id &&
       (target.audience === "all" ||
-        target.audience === "teachers"),
+        target.audience === roleAudience),
   );
 
   if (classScopedTargets.length === 0) {
@@ -225,7 +233,9 @@ export async function getAnnouncementAccess(
   }
 
   const assignedClassIds = new Set(
-    await getAnnouncementTeacherAssignedClassIds(user),
+    user.role === "teacher"
+      ? await getAnnouncementTeacherAssignedClassIds(user)
+      : await getGuardianActiveClassIds(user),
   );
 
   const hasClassAccess = classScopedTargets.some(
