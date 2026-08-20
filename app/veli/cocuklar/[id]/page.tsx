@@ -4,7 +4,11 @@ import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { guardianOwnsStudent } from "@/lib/guardian/access";
 import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
+import { getParentChildAttendanceData } from "@/lib/dashboard/parentAttendanceData";
+import { getParentChildFinanceData } from "@/lib/dashboard/parentFinanceData";
 import ParentChildProgress from "@/components/dashboard/parent/ParentChildProgress";
+import ParentChildAttendance from "@/components/dashboard/parent/ParentChildAttendance";
+import ParentChildFinance from "@/components/dashboard/parent/ParentChildFinance";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
@@ -24,7 +28,7 @@ const copy = {
   tr: {
     eyebrow: "VELİ PORTALI",
     description:
-      "Çocuğunun sınıf ve eğitim gelişimini güvenli, salt okunur bir görünümde takip et.",
+      "Çocuğunun sınıf, eğitim gelişimi, yoklama ve ödeme durumunu güvenli, salt okunur bir görünümde takip et.",
     back: "Dashboard'a Dön",
     announcements: "Duyurular",
     classCount: "AKTİF SINIF",
@@ -49,7 +53,7 @@ const copy = {
   de: {
     eyebrow: "ELTERNPORTAL",
     description:
-      "Verfolge Klasse und Lernfortschritt deines Kindes in einer sicheren, schreibgeschützten Ansicht.",
+      "Verfolge Klasse, Lernfortschritt, Anwesenheit und Zahlungsstatus deines Kindes in einer sicheren, schreibgeschützten Ansicht.",
     back: "Zurück zum Dashboard",
     announcements: "Mitteilungen",
     classCount: "AKTIVE KLASSEN",
@@ -103,8 +107,21 @@ export default async function ParentChildDetailPage({
     redirect("/yetkisiz");
   }
 
-  const dashboardData =
-    await getParentDashboardData(currentUser);
+  const [
+    dashboardData,
+    attendanceData,
+    financeData,
+  ] = await Promise.all([
+    getParentDashboardData(currentUser),
+    getParentChildAttendanceData(
+      currentUser,
+      id,
+    ),
+    getParentChildFinanceData(
+      currentUser,
+      id,
+    ),
+  ]);
 
   if (dashboardData.status !== "ready") {
     redirect("/dashboard");
@@ -122,7 +139,8 @@ export default async function ParentChildDetailPage({
   const t = copy[locale];
 
   const curriculumCount = child.classes.filter(
-    (classRoom) => Boolean(classRoom.curriculum),
+    (classRoom) =>
+      Boolean(classRoom.curriculum),
   ).length;
 
   return (
@@ -176,102 +194,135 @@ export default async function ParentChildDetailPage({
         >
           {child.classes.length > 0 ? (
             <div className="grid gap-4 lg:grid-cols-2">
-              {child.classes.map((classRoom) => (
-                <article
-                  key={classRoom.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5"
-                >
-                  <h2 className="text-lg font-black text-slate-950">
-                    {classRoom.name}
-                  </h2>
+              {child.classes.map(
+                (classRoom) => (
+                  <article
+                    key={classRoom.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-5"
+                  >
+                    <h2 className="text-lg font-black text-slate-950">
+                      {classRoom.name}
+                    </h2>
 
-                  <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                    <div>
-                      <dt className="font-bold text-slate-500">
-                        {t.academicYear}
-                      </dt>
-                      <dd className="mt-1 font-semibold text-slate-800">
-                        {classRoom.academicYear}
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt className="font-bold text-slate-500">
-                        {t.meeting}
-                      </dt>
-                      <dd className="mt-1 font-semibold text-slate-800">
-                        {classRoom.meetingDay} ·{" "}
-                        {formatTime(classRoom.startTime)}–
-                        {formatTime(classRoom.endTime)}
-                      </dd>
-                    </div>
-
-                    {classRoom.room && (
-                      <div className="sm:col-span-2">
+                    <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                      <div>
                         <dt className="font-bold text-slate-500">
-                          {t.room}
+                          {t.academicYear}
                         </dt>
                         <dd className="mt-1 font-semibold text-slate-800">
-                          {classRoom.room}
+                          {classRoom.academicYear}
                         </dd>
                       </div>
-                    )}
-                  </dl>
 
-                  {classRoom.curriculum ? (
-                    <div className="mt-5 border-t border-slate-200 pt-5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="text-xs font-black tracking-[0.08em] text-slate-500">
-                            {t.curriculum}
-                          </p>
-                          <p className="mt-1 font-black text-slate-900">
-                            {classRoom.curriculum.programTitle}
-                          </p>
+                      <div>
+                        <dt className="font-bold text-slate-500">
+                          {t.meeting}
+                        </dt>
+                        <dd className="mt-1 font-semibold text-slate-800">
+                          {classRoom.meetingDay} ·{" "}
+                          {formatTime(
+                            classRoom.startTime,
+                          )}
+                          –
+                          {formatTime(
+                            classRoom.endTime,
+                          )}
+                        </dd>
+                      </div>
+
+                      {classRoom.room && (
+                        <div className="sm:col-span-2">
+                          <dt className="font-bold text-slate-500">
+                            {t.room}
+                          </dt>
+                          <dd className="mt-1 font-semibold text-slate-800">
+                            {classRoom.room}
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+
+                    {classRoom.curriculum ? (
+                      <div className="mt-5 border-t border-slate-200 pt-5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-xs font-black tracking-[0.08em] text-slate-500">
+                              {t.curriculum}
+                            </p>
+                            <p className="mt-1 font-black text-slate-900">
+                              {
+                                classRoom
+                                  .curriculum
+                                  .programTitle
+                              }
+                            </p>
+                          </div>
+
+                          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">
+                            {
+                              classRoom
+                                .curriculum
+                                .progressPercentage
+                            }
+                            %
+                          </span>
                         </div>
 
-                        <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">
-                          {classRoom.curriculum.progressPercentage}%
-                        </span>
+                        <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-200">
+                          <div
+                            className="h-full rounded-full bg-violet-500"
+                            style={{
+                              width: `${classRoom.curriculum.progressPercentage}%`,
+                            }}
+                          />
+                        </div>
+
+                        <p className="mt-3 text-sm font-semibold text-slate-600">
+                          {t.annualProgress}:{" "}
+                          {
+                            classRoom
+                              .curriculum
+                              .completedCount
+                          }
+                          /
+                          {
+                            classRoom
+                              .curriculum
+                              .totalWeeks
+                          }{" "}
+                          {t.completed}
+                        </p>
+
+                        <p className="mt-2 text-sm font-semibold text-slate-600">
+                          {classRoom
+                            .curriculum
+                            .nextWeekNumber ? (
+                            <>
+                              {t.nextWeek}:{" "}
+                              {
+                                classRoom
+                                  .curriculum
+                                  .nextWeekNumber
+                              }
+                              {classRoom
+                                .curriculum
+                                .nextWeekTheme
+                                ? ` · ${classRoom.curriculum.nextWeekTheme}`
+                                : ""}
+                            </>
+                          ) : (
+                            t.curriculumCompleted
+                          )}
+                        </p>
                       </div>
-
-                      <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-200">
-                        <div
-                          className="h-full rounded-full bg-violet-500"
-                          style={{
-                            width: `${classRoom.curriculum.progressPercentage}%`,
-                          }}
-                        />
-                      </div>
-
-                      <p className="mt-3 text-sm font-semibold text-slate-600">
-                        {t.annualProgress}:{" "}
-                        {classRoom.curriculum.completedCount}/
-                        {classRoom.curriculum.totalWeeks}{" "}
-                        {t.completed}
+                    ) : (
+                      <p className="mt-5 border-t border-slate-200 pt-5 text-sm font-semibold text-slate-500">
+                        {t.noCurriculum}
                       </p>
-
-                      <p className="mt-2 text-sm font-semibold text-slate-600">
-                        {classRoom.curriculum.nextWeekNumber ? (
-                          <>
-                            {t.nextWeek}:{" "}
-                            {classRoom.curriculum.nextWeekNumber}
-                            {classRoom.curriculum.nextWeekTheme
-                              ? ` · ${classRoom.curriculum.nextWeekTheme}`
-                              : ""}
-                          </>
-                        ) : (
-                          t.curriculumCompleted
-                        )}
-                      </p>
-                    </div>
-                  ) : (
-                    <p className="mt-5 border-t border-slate-200 pt-5 text-sm font-semibold text-slate-500">
-                      {t.noCurriculum}
-                    </p>
-                  )}
-                </article>
-              ))}
+                    )}
+                  </article>
+                ),
+              )}
             </div>
           ) : (
             <p className="rounded-xl border border-dashed border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
@@ -280,10 +331,24 @@ export default async function ParentChildDetailPage({
           )}
         </SectionCard>
 
-        <SectionCard>
+        <SectionCard className="mb-6">
           <ParentChildProgress
             locale={locale}
             progress={child.educationProgress}
+          />
+        </SectionCard>
+
+        <SectionCard className="mb-6">
+          <ParentChildAttendance
+            locale={locale}
+            data={attendanceData}
+          />
+        </SectionCard>
+
+        <SectionCard>
+          <ParentChildFinance
+            locale={locale}
+            data={financeData}
           />
         </SectionCard>
       </div>

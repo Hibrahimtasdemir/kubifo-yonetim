@@ -2,11 +2,13 @@ import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import type { AppUser } from "@/lib/auth";
 import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
+import { getParentDashboardAnnouncementSummary } from "@/lib/dashboard/parentAnnouncements";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import ParentChildProgress from "@/components/dashboard/parent/ParentChildProgress";
+import ParentAnnouncementsPanel from "@/components/dashboard/parent/ParentAnnouncementsPanel";
 
 type AppLocale = "tr" | "de";
 
@@ -21,6 +23,9 @@ const copy = {
     childCountDescription: "Hesabına bağlı aktif öğrenci sayısı",
     classCount: "AKTİF SINIF",
     classCountDescription: "Çocuklarının aktif sınıf bağlantıları",
+    unreadCount: "OKUNMAMIŞ DUYURU",
+    unreadCountDescription:
+      "Henüz detayını açmadığın aktif duyurular",
     sectionEyebrow: "ÇOCUKLARIM",
     sectionTitle: "Sınıf ve eğitim bilgileri",
     sectionDescription:
@@ -56,6 +61,9 @@ const copy = {
     childCountDescription: "Aktive Schüler, die deinem Konto zugeordnet sind",
     classCount: "AKTIVE KLASSEN",
     classCountDescription: "Aktive Klassenzuordnungen deiner Kinder",
+    unreadCount: "UNGELESENE MITTEILUNGEN",
+    unreadCountDescription:
+      "Aktive Mitteilungen, deren Detailansicht du noch nicht geöffnet hast",
     sectionEyebrow: "MEINE KINDER",
     sectionTitle: "Klassen- und Lerninformationen",
     sectionDescription:
@@ -150,7 +158,17 @@ export default async function ParentDashboard({
 }) {
   const locale = getAppLocale(await getLocale());
   const t = copy[locale];
-  const dashboardData = await getParentDashboardData(currentUser);
+
+  const [
+    dashboardData,
+    announcementSummary,
+  ] = await Promise.all([
+    getParentDashboardData(currentUser),
+    getParentDashboardAnnouncementSummary({
+      user: currentUser,
+      locale,
+    }),
+  ]);
 
   if (dashboardData.status === "missing-guardian-link") {
     return (
@@ -197,7 +215,7 @@ export default async function ParentDashboard({
           }
         />
 
-        <section className="mb-6 grid gap-4 sm:grid-cols-2">
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
             title={t.childCount}
             value={dashboardData.children.length}
@@ -211,7 +229,25 @@ export default async function ParentDashboard({
             description={t.classCountDescription}
             tone="blue"
           />
+
+          <StatCard
+            title={t.unreadCount}
+            value={announcementSummary.unreadCount}
+            description={t.unreadCountDescription}
+            tone={
+              announcementSummary.unreadCount > 0
+                ? "amber"
+                : "emerald"
+            }
+          />
         </section>
+
+        <div className="mb-6">
+          <ParentAnnouncementsPanel
+            locale={locale}
+            summary={announcementSummary}
+          />
+        </div>
 
         <SectionCard
           eyebrow={t.sectionEyebrow}
