@@ -6,6 +6,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
+import ParentChildProgress from "@/components/dashboard/parent/ParentChildProgress";
 
 type AppLocale = "tr" | "de";
 
@@ -14,20 +15,27 @@ const copy = {
     eyebrow: "VELİ PORTALI",
     title: "Veli Dashboard'u",
     description:
-      "Çocuklarının sınıf bilgilerini ve KUBIFO duyurularını tek yerden takip et.",
+      "Çocuklarının sınıf bilgilerini, eğitim gelişimini ve KUBIFO duyurularını tek yerden takip et.",
     announcements: "Duyurular",
     childCount: "ÇOCUKLARIM",
     childCountDescription: "Hesabına bağlı aktif öğrenci sayısı",
     classCount: "AKTİF SINIF",
     classCountDescription: "Çocuklarının aktif sınıf bağlantıları",
     sectionEyebrow: "ÇOCUKLARIM",
-    sectionTitle: "Sınıf bilgileri",
+    sectionTitle: "Sınıf ve eğitim bilgileri",
     sectionDescription:
-      "Hesabına bağlı çocukların güncel sınıf bilgilerini burada görebilirsin.",
+      "Çocuklarının güncel sınıf bilgilerini ve öğretmenlerin kaydettiği eğitim ilerlemesini burada görebilirsin.",
     academicYear: "Dönem",
     meeting: "Ders",
     room: "Oda",
+    curriculum: "Müfredat",
+    curriculumProgress: "Yıllık ilerleme",
+    nextWeek: "Sıradaki hafta",
+    completed: "tamamlandı",
+    curriculumCompleted: "Yıllık müfredat tamamlandı",
+    noCurriculum: "Bu sınıfa henüz aktif müfredat atanmadı.",
     noClass: "Aktif sınıf bağlantısı bulunmuyor.",
+    detail: "Detayı Gör",
     missingLinkTitle: "Veli profili bağlantısı eksik",
     missingLinkDescription:
       "Bu kullanıcı hesabı mevcut bir veli kaydıyla eşleştirilmeden çocuk bilgileri gösterilemez.",
@@ -42,20 +50,27 @@ const copy = {
     eyebrow: "ELTERNPORTAL",
     title: "Eltern-Dashboard",
     description:
-      "Behalte Klasseninformationen deiner Kinder und KUBIFO-Mitteilungen an einem Ort im Blick.",
+      "Behalte Klasseninformationen, Lernfortschritt deiner Kinder und KUBIFO-Mitteilungen an einem Ort im Blick.",
     announcements: "Mitteilungen",
     childCount: "MEINE KINDER",
     childCountDescription: "Aktive Schüler, die deinem Konto zugeordnet sind",
     classCount: "AKTIVE KLASSEN",
     classCountDescription: "Aktive Klassenzuordnungen deiner Kinder",
     sectionEyebrow: "MEINE KINDER",
-    sectionTitle: "Klasseninformationen",
+    sectionTitle: "Klassen- und Lerninformationen",
     sectionDescription:
-      "Hier siehst du die aktuellen Klasseninformationen der mit deinem Konto verbundenen Kinder.",
+      "Hier siehst du die aktuellen Klasseninformationen und den von den Lehrkräften erfassten Lernfortschritt deiner Kinder.",
     academicYear: "Schuljahr",
     meeting: "Unterricht",
     room: "Raum",
+    curriculum: "Lehrplan",
+    curriculumProgress: "Jahresfortschritt",
+    nextWeek: "Nächste Woche",
+    completed: "abgeschlossen",
+    curriculumCompleted: "Jahreslehrplan abgeschlossen",
+    noCurriculum: "Dieser Klasse ist noch kein aktiver Lehrplan zugewiesen.",
     noClass: "Keine aktive Klassenzuordnung vorhanden.",
+    detail: "Details",
     missingLinkTitle: "Verknüpfung zum Elternprofil fehlt",
     missingLinkDescription:
       "Kinderinformationen können erst angezeigt werden, wenn dieses Benutzerkonto mit einem bestehenden Elternprofil verknüpft ist.",
@@ -135,8 +150,7 @@ export default async function ParentDashboard({
 }) {
   const locale = getAppLocale(await getLocale());
   const t = copy[locale];
-  const dashboardData =
-    await getParentDashboardData(currentUser);
+  const dashboardData = await getParentDashboardData(currentUser);
 
   if (dashboardData.status === "missing-guardian-link") {
     return (
@@ -204,7 +218,7 @@ export default async function ParentDashboard({
           title={t.sectionTitle}
           description={t.sectionDescription}
         >
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 xl:grid-cols-2">
             {dashboardData.children.map((child) => (
               <article
                 key={child.id}
@@ -220,9 +234,18 @@ export default async function ParentDashboard({
                     </h2>
                   </div>
 
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 font-black text-violet-700">
-                    {child.firstName.charAt(0)}
-                    {child.lastName.charAt(0)}
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/veli/cocuklar/${child.id}`}
+                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
+                    >
+                      {t.detail}
+                    </Link>
+
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 font-black text-violet-700">
+                      {child.firstName.charAt(0)}
+                      {child.lastName.charAt(0)}
+                    </div>
                   </div>
                 </div>
 
@@ -269,6 +292,61 @@ export default async function ParentDashboard({
                             </div>
                           )}
                         </dl>
+
+                        {classRoom.curriculum ? (
+                          <div className="mt-4 border-t border-slate-200 pt-4">
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <p className="text-xs font-black tracking-[0.08em] text-slate-500">
+                                  {t.curriculum}
+                                </p>
+                                <p className="mt-1 text-sm font-black text-slate-900">
+                                  {classRoom.curriculum.programTitle}
+                                </p>
+                              </div>
+
+                              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-black text-violet-700 shadow-sm">
+                                {classRoom.curriculum.progressPercentage}%
+                              </span>
+                            </div>
+
+                            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
+                              <div
+                                className="h-full rounded-full bg-violet-500"
+                                style={{
+                                  width: `${classRoom.curriculum.progressPercentage}%`,
+                                }}
+                              />
+                            </div>
+
+                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
+                              <span>
+                                {t.curriculumProgress}:{" "}
+                                {classRoom.curriculum.completedCount}/
+                                {classRoom.curriculum.totalWeeks}{" "}
+                                {t.completed}
+                              </span>
+
+                              <span>
+                                {classRoom.curriculum.nextWeekNumber ? (
+                                  <>
+                                    {t.nextWeek}:{" "}
+                                    {classRoom.curriculum.nextWeekNumber}
+                                    {classRoom.curriculum.nextWeekTheme
+                                      ? ` · ${classRoom.curriculum.nextWeekTheme}`
+                                      : ""}
+                                  </>
+                                ) : (
+                                  t.curriculumCompleted
+                                )}
+                              </span>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="mt-4 border-t border-slate-200 pt-4 text-xs font-semibold text-slate-500">
+                            {t.noCurriculum}
+                          </p>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -277,6 +355,11 @@ export default async function ParentDashboard({
                     {t.noClass}
                   </p>
                 )}
+
+                <ParentChildProgress
+                  locale={locale}
+                  progress={child.educationProgress}
+                />
               </article>
             ))}
           </div>
