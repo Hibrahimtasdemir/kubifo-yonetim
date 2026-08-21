@@ -7,11 +7,13 @@ import { createClient } from "@/lib/supabase/client";
 type SignOutButtonProps = {
   label?: string;
   className?: string;
+  onBeforeSignOut?: () => void;
 };
 
 export default function SignOutButton({
   label = "Çıkış Yap",
   className = "",
+  onBeforeSignOut,
 }: SignOutButtonProps) {
   const router = useRouter();
 
@@ -19,6 +21,7 @@ export default function SignOutButton({
 
   async function handleSignOut() {
     setIsLoading(true);
+    onBeforeSignOut?.();
 
     const supabase = createClient();
 
