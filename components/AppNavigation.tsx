@@ -39,6 +39,7 @@ type NavigationGroup = {
 type AppNavigationProps = {
   user: NavigationUser | null;
   emailCommunicationModuleEnabled: boolean;
+  notificationUnreadCount: number;
 };
 
 function isActiveRoute(
@@ -116,9 +117,67 @@ function MenuIcon({
   );
 }
 
+function NotificationBell({
+  unreadCount,
+  locale,
+  active,
+}: {
+  unreadCount: number;
+  locale: string;
+  active: boolean;
+}) {
+  const label =
+    locale === "de"
+      ? "Benachrichtigungen"
+      : "Bildirimler";
+
+  const badgeLabel =
+    unreadCount > 99
+      ? "99+"
+      : String(unreadCount);
+
+  return (
+    <Link
+      href="/bildirimler"
+      aria-label={
+        unreadCount > 0
+          ? `${label} (${unreadCount})`
+          : label
+      }
+      title={label}
+      className={`relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition ${
+        active
+          ? "border-violet-300 bg-violet-100 text-violet-700"
+          : "border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:bg-violet-50 hover:text-violet-700"
+      }`}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="h-5 w-5"
+      >
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+        <path d="M13.75 21a2 2 0 0 1-3.5 0" />
+      </svg>
+
+      {unreadCount > 0 && (
+        <span className="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[10px] font-black leading-none text-white shadow-sm">
+          {badgeLabel}
+        </span>
+      )}
+    </Link>
+  );
+}
+
 export default function AppNavigation({
   user,
   emailCommunicationModuleEnabled,
+  notificationUnreadCount,
 }: AppNavigationProps) {
   const t = useTranslations("Navigation");
   const locale = useLocale();
@@ -418,6 +477,20 @@ export default function AppNavigation({
 
   const communicationItems: NavigationItem[] = [];
 
+  if (can("communication.notifications.view")) {
+    communicationItems.push({
+      href: "/bildirimler",
+      label:
+        locale === "de"
+          ? "Benachrichtigungen"
+          : "Bildirimler",
+      description:
+        locale === "de"
+          ? "Neue und ungelesene Hinweise an einem Ort verfolgen"
+          : "Yeni ve okunmamış bildirimleri tek yerden takip et",
+    });
+  }
+
   if (can("communication.announcements.view")) {
     communicationItems.push({
       href: "/duyurular",
@@ -449,8 +522,8 @@ export default function AppNavigation({
       title: locale === "de" ? "KOMMUNIKATION" : "İLETİŞİM",
       description:
         locale === "de"
-          ? "E-Mail-Kommunikation mit Eltern und Vereinsmitgliedern"
-          : "Veli ve üyelerle e-posta iletişimi",
+          ? "Mitteilungen, Benachrichtigungen und Kommunikation zentral verfolgen"
+          : "Duyuru, bildirim ve iletişimi tek merkezden takip et",
       items: communicationItems,
     });
   }
@@ -562,7 +635,7 @@ export default function AppNavigation({
             </span>
           </Link>
 
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 xl:flex">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 2xl:flex">
             {directNavigationItems.map(
               (item) => {
                 const active =
@@ -714,7 +787,13 @@ export default function AppNavigation({
             )}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          <div className="hidden shrink-0 items-center gap-2 2xl:flex">
+            <NotificationBell
+              unreadCount={notificationUnreadCount}
+              locale={locale}
+              active={isActiveRoute(pathname, "/bildirimler")}
+            />
+
             <LanguageSwitcher />
 
             <div className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2">
@@ -739,7 +818,13 @@ export default function AppNavigation({
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 xl:hidden">
+          <div className="flex shrink-0 items-center gap-2 2xl:hidden">
+            <NotificationBell
+              unreadCount={notificationUnreadCount}
+              locale={locale}
+              active={isActiveRoute(pathname, "/bildirimler")}
+            />
+
             <LanguageSwitcher />
 
             <button
@@ -773,7 +858,7 @@ export default function AppNavigation({
         {mobileMenuOpen && (
           <div
             id="kubifo-mobile-navigation"
-            className="border-t border-slate-100 pb-4 pt-4 xl:hidden"
+            className="border-t border-slate-100 pb-4 pt-4 2xl:hidden"
           >
             <div className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-black text-violet-700">

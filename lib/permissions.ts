@@ -51,6 +51,7 @@ export const APP_PERMISSIONS = [
   "association.donors.view",
   "association.donors.manage",
 
+  "communication.notifications.view",
   "communication.announcements.view",
   "communication.announcements.manage",
   "communication.announcements.viewAnalytics",
@@ -79,6 +80,7 @@ const ROLE_PERMISSIONS: Record<
 
   finance: new Set<AppPermission>([
     "dashboard.view",
+    "communication.notifications.view",
     "communication.announcements.view",
     "education.students.viewAll",
     "education.classes.viewAll",
@@ -96,6 +98,7 @@ const ROLE_PERMISSIONS: Record<
 
   teacher: new Set<AppPermission>([
     "dashboard.view",
+    "communication.notifications.view",
     "communication.announcements.view",
     "education.teachers.view",
     "education.students.viewAssigned",
@@ -117,6 +120,7 @@ const ROLE_PERMISSIONS: Record<
 
   guardian: new Set<AppPermission>([
     "dashboard.view",
+    "communication.notifications.view",
     "communication.announcements.view",
   ]),
 

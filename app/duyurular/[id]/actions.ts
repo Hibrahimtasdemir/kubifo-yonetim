@@ -276,8 +276,39 @@ export async function markAnnouncementRead(
     };
   }
 
+  const { error: notificationStateError } =
+    await supabaseAdmin
+      .from("notification_user_states")
+      .upsert(
+        {
+          user_id: currentUser.id,
+          notification_type: "announcement",
+          source_id: announcementId,
+          read_at: new Date().toISOString(),
+        },
+        {
+          onConflict:
+            "user_id,notification_type,source_id",
+        },
+      );
+
+  if (notificationStateError) {
+    console.error(
+      "[Duyuru bildirim durumu güncellenemedi]",
+      {
+        announcementId,
+        userId: currentUser.id,
+        message: notificationStateError.message,
+        code: notificationStateError.code,
+      },
+    );
+  }
+
   revalidatePath("/duyurular");
+  revalidatePath("/bildirimler");
+  revalidatePath("/dashboard");
   revalidatePath(`/duyurular/${announcementId}`);
+  revalidatePath("/", "layout");
 
   return {
     ok: true,
