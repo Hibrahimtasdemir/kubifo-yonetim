@@ -31,6 +31,7 @@ const copy = {
       "Çocuğunun sınıf, eğitim gelişimi, yoklama ve ödeme durumunu güvenli, salt okunur bir görünümde takip et.",
     back: "Dashboard'a Dön",
     announcements: "Duyurular",
+    developmentPassport: "Gelişim Pasaportu",
     classCount: "AKTİF SINIF",
     classCountDescription: "Çocuğun aktif sınıf bağlantıları",
     curriculumCount: "AKTİF MÜFREDAT",
@@ -56,6 +57,7 @@ const copy = {
       "Verfolge Klasse, Lernfortschritt, Anwesenheit und Zahlungsstatus deines Kindes in einer sicheren, schreibgeschützten Ansicht.",
     back: "Zurück zum Dashboard",
     announcements: "Mitteilungen",
+    developmentPassport: "Entwicklungspass",
     classCount: "AKTIVE KLASSEN",
     classCountDescription: "Aktive Klassenzuordnungen des Kindes",
     curriculumCount: "AKTIVE LEHRPLÄNE",
@@ -158,6 +160,13 @@ export default async function ParentChildDetailPage({
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
               >
                 {t.back}
+              </Link>
+
+              <Link
+                href={`/veli/cocuklar/${id}/gelisim-pasaportu`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+              >
+                {t.developmentPassport}
               </Link>
 
               <Link
