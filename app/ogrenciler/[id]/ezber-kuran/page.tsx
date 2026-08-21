@@ -447,6 +447,14 @@ export default async function StudentMemorizationPage({ params, searchParams }: 
           description={t("header.description")}
           actions={
             <div className="flex flex-col gap-2 sm:flex-row">
+              <Link
+                href={`/ogrenciler/${student.id}/gelisim-pasaportu`}
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-black text-sky-700 hover:bg-sky-100"
+              >
+                {locale === "de"
+                  ? "Entwicklungspass"
+                  : "Gelişim Pasaportu"}
+              </Link>
               {isAdmin && <Link href={`/ogrenciler/${student.id}`} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 hover:bg-violet-100">{t("actions.backToProfile")}</Link>}
               {enrollment?.class_id && <Link href={`/siniflar/${enrollment.class_id}`} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 hover:bg-emerald-100">{t("actions.backToClass", { className: enrollment.classes?.name ?? t("fallbacks.class") })}</Link>}
               <Link href="/" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 hover:bg-slate-50">{t("actions.backToDashboard")}</Link>

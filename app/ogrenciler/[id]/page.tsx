@@ -754,6 +754,17 @@ const hasMorePayments =
 
               {isAdmin && (
                 <Link
+                  href={`/ogrenciler/${student.id}/gelisim-pasaportu`}
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+                >
+                  {locale === "de"
+                    ? "Entwicklungspass"
+                    : "Gelişim Pasaportu"}
+                </Link>
+              )}
+
+              {isAdmin && (
+                <Link
                   href={`/ogrenciler/${student.id}/duzenle`}
                   className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
                 >
