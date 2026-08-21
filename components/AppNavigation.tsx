@@ -341,6 +341,20 @@ export default function AppNavigation({
     });
   }
 
+  if (can("education.resources.view")) {
+    educationItems.push({
+      href: "/kaynaklar",
+      label:
+        locale === "de"
+          ? "Materialbibliothek"
+          : "Kaynak Kütüphanesi",
+      description:
+        locale === "de"
+          ? "Eigene und gemeinsame Unterrichtsmaterialien"
+          : "Kişisel ve ortak ders materyalleri",
+    });
+  }
+
   if (
     can("education.attendance.manageAll") ||
     can("education.attendance.manageAssigned")
@@ -635,7 +649,7 @@ export default function AppNavigation({
             </span>
           </Link>
 
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 2xl:flex">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 xl:flex">
             {directNavigationItems.map(
               (item) => {
                 const active =
@@ -787,7 +801,7 @@ export default function AppNavigation({
             )}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-2 2xl:flex">
+          <div className="hidden shrink-0 items-center gap-2 xl:flex">
             <NotificationBell
               unreadCount={notificationUnreadCount}
               locale={locale}
@@ -801,7 +815,7 @@ export default function AppNavigation({
                 {initials}
               </div>
 
-              <div className="hidden min-w-0 xl:block">
+              <div className="hidden min-w-0 2xl:block">
                 <p className="max-w-36 truncate text-xs font-bold text-slate-800">
                   {displayName}
                 </p>
@@ -814,11 +828,15 @@ export default function AppNavigation({
 
             <SignOutButton
               label={t("signOut")}
+              onBeforeSignOut={() => {
+                setOpenGroupId(null);
+                setMobileMenuOpen(false);
+              }}
               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 2xl:hidden">
+          <div className="flex shrink-0 items-center gap-2 xl:hidden">
             <NotificationBell
               unreadCount={notificationUnreadCount}
               locale={locale}
@@ -858,7 +876,7 @@ export default function AppNavigation({
         {mobileMenuOpen && (
           <div
             id="kubifo-mobile-navigation"
-            className="border-t border-slate-100 pb-4 pt-4 2xl:hidden"
+            className="border-t border-slate-100 pb-4 pt-4 xl:hidden"
           >
             <div className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-black text-violet-700">
@@ -1033,6 +1051,10 @@ export default function AppNavigation({
             <div className="mt-4 border-t border-slate-100 pt-4">
               <SignOutButton
                 label={t("signOut")}
+                onBeforeSignOut={() => {
+                  setOpenGroupId(null);
+                  setMobileMenuOpen(false);
+                }}
                 className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-black text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
