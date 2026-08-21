@@ -10,6 +10,7 @@ import "./globals.css";
 import AppNavigation from "@/components/AppNavigation";
 import { getCurrentAppUser } from "@/lib/auth";
 import { isEmailCommunicationModuleEnabled } from "@/lib/communication/feature";
+import { getNotificationUnreadCount } from "@/lib/notifications/announcementNotifications";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,6 +56,13 @@ export default async function RootLayout({
         }
       : null;
 
+  const notificationUnreadCount =
+    currentUser &&
+    currentUser.isActive &&
+    currentUser.role !== "pending"
+      ? await getNotificationUnreadCount(currentUser)
+      : 0;
+
   return (
     <html
       lang={locale}
@@ -71,6 +79,7 @@ export default async function RootLayout({
           <AppNavigation
             user={navigationUser}
             emailCommunicationModuleEnabled={emailCommunicationModuleEnabled}
+            notificationUnreadCount={notificationUnreadCount}
           />
           {children}
         </NextIntlClientProvider>
