@@ -3,6 +3,7 @@ import { getLocale } from "next-intl/server";
 import type { AppUser } from "@/lib/auth";
 import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
 import { getParentDashboardAnnouncementSummary } from "@/lib/dashboard/parentAnnouncements";
+import { getFamilyParticipationDashboardSummary } from "@/lib/family-participation/service";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
@@ -19,6 +20,13 @@ const copy = {
     description:
       "Çocuklarının sınıf bilgilerini, eğitim gelişimini ve KUBIFO duyurularını tek yerden takip et.",
     announcements: "Duyurular",
+    familyParticipation: "Aile Katılım Merkezi",
+    familyParticipationCount: "AİLE KATILIMI",
+    familyParticipationCountDescription:
+      "Sana açık aile katılım içerikleri",
+    familyParticipationPending: "BEKLEYEN ONAY",
+    familyParticipationPendingDescription:
+      "Okudum / tamamladım onayı bekleyen içerikler",
     childCount: "ÇOCUKLARIM",
     childCountDescription: "Hesabına bağlı aktif öğrenci sayısı",
     classCount: "AKTİF SINIF",
@@ -57,6 +65,13 @@ const copy = {
     description:
       "Behalte Klasseninformationen, Lernfortschritt deiner Kinder und KUBIFO-Mitteilungen an einem Ort im Blick.",
     announcements: "Mitteilungen",
+    familyParticipation: "Familienzentrum",
+    familyParticipationCount: "FAMILIENBETEILIGUNG",
+    familyParticipationCountDescription:
+      "Für dich sichtbare Familieninhalte",
+    familyParticipationPending: "OFFENE BESTÄTIGUNG",
+    familyParticipationPendingDescription:
+      "Noch zu bestätigende Inhalte",
     childCount: "MEINE KINDER",
     childCountDescription: "Aktive Schüler, die deinem Konto zugeordnet sind",
     classCount: "AKTIVE KLASSEN",
@@ -162,12 +177,14 @@ export default async function ParentDashboard({
   const [
     dashboardData,
     announcementSummary,
+    familyParticipationSummary,
   ] = await Promise.all([
     getParentDashboardData(currentUser),
     getParentDashboardAnnouncementSummary({
       user: currentUser,
       locale,
     }),
+    getFamilyParticipationDashboardSummary(currentUser),
   ]);
 
   if (dashboardData.status === "missing-guardian-link") {
@@ -206,16 +223,24 @@ export default async function ParentDashboard({
           title={t.title}
           description={t.description}
           actions={
-            <Link
-              href="/duyurular"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
-            >
-              {t.announcements}
-            </Link>
+            <div className="flex flex-wrap gap-2">
+              <Link
+                href="/aile-katilimi"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+              >
+                {t.familyParticipation}
+              </Link>
+              <Link
+                href="/duyurular"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+              >
+                {t.announcements}
+              </Link>
+            </div>
           }
         />
 
-        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             title={t.childCount}
             value={dashboardData.children.length}
@@ -236,6 +261,29 @@ export default async function ParentDashboard({
             description={t.unreadCountDescription}
             tone={
               announcementSummary.unreadCount > 0
+                ? "amber"
+                : "emerald"
+            }
+          />
+
+          <StatCard
+            title={
+              familyParticipationSummary.pendingAcknowledgementCount > 0
+                ? t.familyParticipationPending
+                : t.familyParticipationCount
+            }
+            value={
+              familyParticipationSummary.pendingAcknowledgementCount > 0
+                ? familyParticipationSummary.pendingAcknowledgementCount
+                : familyParticipationSummary.visibleCount
+            }
+            description={
+              familyParticipationSummary.pendingAcknowledgementCount > 0
+                ? t.familyParticipationPendingDescription
+                : t.familyParticipationCountDescription
+            }
+            tone={
+              familyParticipationSummary.pendingAcknowledgementCount > 0
                 ? "amber"
                 : "emerald"
             }

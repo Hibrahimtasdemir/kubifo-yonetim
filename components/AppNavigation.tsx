@@ -513,6 +513,20 @@ export default function AppNavigation({
     });
   }
 
+  if (can("communication.familyParticipation.view")) {
+    communicationItems.push({
+      href: "/aile-katilimi",
+      label:
+        locale === "de"
+          ? "Familienzentrum"
+          : "Aile Katılım Merkezi",
+      description:
+        locale === "de"
+          ? "Elterninformationen und Familienmaterialien"
+          : "Veli içerikleri ve aile katılım materyalleri",
+    });
+  }
+
   if (
     emailCommunicationModuleEnabled &&
     can("communication.email.view")
