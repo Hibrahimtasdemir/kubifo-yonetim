@@ -266,12 +266,31 @@ export default function FamilyParticipationWorkspace({
           date: "Tarih",
         };
 
-  const typeLabels = useMemo<
-    Record<FamilyParticipationItemType, string>
-  >(
-    () =>
-      locale === "de"
-        ? {
+  const detailUi =
+    locale === "de"
+      ? {
+          summary: "Inhaltsübersicht",
+          instructions: "Umsetzungshinweis",
+          quickInfo: "Kurzinfos",
+          actions: "Aktionen",
+          actionsHint:
+            "Inhalt öffnen, verwalten oder den Freigabeprozess hier steuern.",
+        }
+      : {
+          summary: "İçerik Özeti",
+          instructions: "Uygulama Notu",
+          quickInfo: "Hızlı Bilgi",
+          actions: "Aksiyonlar",
+          actionsHint:
+            "İçeriği aç, yönet veya onay akışını buradan ilerlet.",
+        };
+
+  const typeLabels: Record<
+    FamilyParticipationItemType,
+    string
+  > =
+    locale === "de"
+      ? {
           family_activity:
             "Haus- / Familienaktivität",
           parent_bulletin: "Elternbulletin",
@@ -289,9 +308,7 @@ export default function FamilyParticipationWorkspace({
           family_visit: "Aile Ziyareti",
           guide: "Veli Rehberi",
           other: "Diğer",
-        },
-    [locale],
-  );
+        };
 
   const typeDescriptions: Record<
     FamilyParticipationItemType,
@@ -376,82 +393,72 @@ export default function FamilyParticipationWorkspace({
     archived: ui.archived,
   };
 
-  const filteredItems = useMemo(() => {
+  const filteredItems = items.filter((item) => {
     const normalizedQuery = query.trim().toLocaleLowerCase(
       locale === "de" ? "de-DE" : "tr-TR",
     );
 
-    return items.filter((item) => {
-      if (
-        typeFilter !== "all" &&
-        item.itemType !== typeFilter
-      ) {
+    if (
+      typeFilter !== "all" &&
+      item.itemType !== typeFilter
+    ) {
+      return false;
+    }
+
+    if (normalizedQuery) {
+      const haystack = [
+        item.title,
+        item.description ?? "",
+        item.instructions ?? "",
+        item.targetLabel,
+        typeLabels[item.itemType],
+      ]
+        .join(" ")
+        .toLocaleLowerCase(
+          locale === "de" ? "de-DE" : "tr-TR",
+        );
+
+      if (!haystack.includes(normalizedQuery)) {
         return false;
       }
+    }
 
-      if (normalizedQuery) {
-        const haystack = [
-          item.title,
-          item.description ?? "",
-          item.instructions ?? "",
-          item.targetLabel,
-          typeLabels[item.itemType],
-        ]
-          .join(" ")
-          .toLocaleLowerCase(
-            locale === "de" ? "de-DE" : "tr-TR",
-          );
+    if (statusFilter === "pending") {
+      return item.approvalStatus === "pending";
+    }
 
-        if (!haystack.includes(normalizedQuery)) {
-          return false;
-        }
-      }
+    if (statusFilter === "drafts") {
+      return (
+        item.status === "draft" &&
+        item.approvalStatus !== "pending"
+      );
+    }
 
-      if (statusFilter === "pending") {
-        return item.approvalStatus === "pending";
-      }
+    if (statusFilter === "archived") {
+      return item.status === "archived";
+    }
 
-      if (statusFilter === "drafts") {
-        return (
-          item.status === "draft" &&
-          item.approvalStatus !== "pending"
-        );
-      }
-
-      if (statusFilter === "archived") {
-        return item.status === "archived";
-      }
-
-      if (statusFilter === "pending_ack") {
-        return (
-          item.status === "published" &&
-          item.requiresAcknowledgement &&
-          !item.acknowledgedAt
-        );
-      }
-
-      if (statusFilter === "history") {
-        return (
-          item.status === "published" &&
-          Boolean(item.dueDate) &&
-          (item.dueDate as string) < today
-        );
-      }
-
+    if (statusFilter === "pending_ack") {
       return (
         item.status === "published" &&
-        (!item.dueDate || item.dueDate >= today)
+        item.requiresAcknowledgement &&
+        !item.acknowledgedAt
       );
-    });
-  }, [
-    items,
-    locale,
-    query,
-    statusFilter,
-    today,
-    typeFilter,
-    typeLabels,
-  ]);
+    }
+
+    if (statusFilter === "history") {
+      return (
+        item.status === "published" &&
+        Boolean(item.dueDate) &&
+        (item.dueDate as string) < today
+      );
+    }
+
+    return (
+      item.status === "published" &&
+      (!item.dueDate || item.dueDate >= today)
+    );
+  });
 
   const visibleItems = filteredItems.slice(
     0,
@@ -1309,363 +1316,349 @@ export default function FamilyParticipationWorkspace({
                 </div>
 
                 {expanded && (
-                  <div className="border-t border-slate-100 bg-slate-50/70 p-4 sm:p-5">
-                    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
-                      <div>
-                        {item.description && (
-                          <p className="text-sm font-semibold leading-6 text-slate-700">
-                            {item.description}
-                          </p>
-                        )}
+                  <div className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+                    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
+                      <div className="min-w-0 space-y-3">
+                        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-black uppercase tracking-[0.08em] text-violet-600">
+                                {detailUi.summary}
+                              </p>
+                              <p className="mt-2 text-sm font-semibold leading-7 text-slate-700">
+                                {item.description ||
+                                  typeDescriptions[item.itemType]}
+                              </p>
+                            </div>
 
-                        {item.instructions && (
-                          <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-sm font-semibold leading-6 text-slate-600">
-                            {item.instructions}
+                            {href && (
+                              <a
+                                href={href}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white shadow-sm transition hover:bg-[#1d3443]"
+                              >
+                                {ui.open} →
+                              </a>
+                            )}
                           </div>
-                        )}
+                        </section>
 
-                        {item.reviewNote && (
-                          <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3">
-                            <p className="text-xs font-black text-amber-800">
-                              {ui.reviewNote}
-                            </p>
-                            <p className="mt-1 text-sm font-semibold text-amber-900">
-                              {item.reviewNote}
-                            </p>
+                        {(item.instructions || item.reviewNote) && (
+                          <div className="grid gap-3 md:grid-cols-2">
+                            {item.instructions && (
+                              <section className="rounded-2xl border border-sky-200 bg-sky-50 p-4">
+                                <p className="text-[11px] font-black uppercase tracking-[0.08em] text-sky-700">
+                                  {detailUi.instructions}
+                                </p>
+                                <p className="mt-2 text-sm font-semibold leading-6 text-sky-950">
+                                  {item.instructions}
+                                </p>
+                              </section>
+                            )}
+
+                            {item.reviewNote && (
+                              <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                                <p className="text-[11px] font-black uppercase tracking-[0.08em] text-amber-800">
+                                  {ui.reviewNote}
+                                </p>
+                                <p className="mt-2 text-sm font-semibold leading-6 text-amber-900">
+                                  {item.reviewNote}
+                                </p>
+                              </section>
+                            )}
                           </div>
                         )}
                       </div>
 
-                      <div className="rounded-xl border border-slate-200 bg-white p-3 text-xs font-semibold text-slate-600">
-                        <p>
-                          <strong>
-                            {ui.target}:
-                          </strong>{" "}
-                          {item.targetLabel || "—"}
-                        </p>
-                        {item.availableFrom && (
-                          <p className="mt-2">
-                            <strong>
-                              {ui.visibleFrom}:
-                            </strong>{" "}
-                            {formatDate(
-                              item.availableFrom,
-                            )}
+                      <aside className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                        <div className="border-b border-slate-100 px-4 py-3">
+                          <p className="text-[11px] font-black uppercase tracking-[0.08em] text-slate-500">
+                            {detailUi.quickInfo}
                           </p>
-                        )}
-                        {item.dueDate && (
-                          <p className="mt-2">
-                            <strong>
-                              {ui.dueDate}:
-                            </strong>{" "}
-                            {formatDate(
-                              item.dueDate,
-                            )}
-                          </p>
-                        )}
-                      </div>
-                    </div>
+                        </div>
 
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {href && (
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white"
-                        >
-                          {ui.open}
-                        </a>
-                      )}
+                        <dl className="divide-y divide-slate-100">
+                          <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-3">
+                            <dt className="text-[11px] font-black uppercase tracking-[0.06em] text-slate-400">
+                              {ui.target}
+                            </dt>
+                            <dd className="text-right text-sm font-black text-slate-800">
+                              {item.targetLabel || "—"}
+                            </dd>
+                          </div>
 
-                      {canAcknowledge &&
-                        item.requiresAcknowledgement &&
-                        item.status ===
-                          "published" &&
-                        (item.acknowledgedAt ? (
-                          <span className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700">
-                            ✓ {ui.acknowledged}
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            disabled={isPending}
-                            onClick={() =>
-                              startTransition(
-                                async () => {
-                                  const result =
-                                    await acknowledgeFamilyParticipationItem(
-                                      item.id,
-                                    );
-                                  if (!result.ok) {
-                                    setMessage(
-                                      result.code,
-                                    );
-                                    return;
+                          {item.availableFrom && (
+                            <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-3">
+                              <dt className="text-[11px] font-black uppercase tracking-[0.06em] text-slate-400">
+                                {ui.visibleFrom}
+                              </dt>
+                              <dd className="text-right text-sm font-black text-slate-800">
+                                {formatDate(item.availableFrom)}
+                              </dd>
+                            </div>
+                          )}
+
+                          {item.dueDate && (
+                            <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 bg-amber-50/60 px-4 py-3">
+                              <dt className="text-[11px] font-black uppercase tracking-[0.06em] text-amber-700">
+                                {ui.dueDate}
+                              </dt>
+                              <dd className="text-right text-sm font-black text-amber-900">
+                                {formatDate(item.dueDate)}
+                              </dd>
+                            </div>
+                          )}
+                        </dl>
+
+                        {(canAcknowledge ||
+                          item.canEdit ||
+                          item.canSubmit ||
+                          canApprove ||
+                          canManage ||
+                          item.canDelete) && (
+                          <div className="border-t border-slate-200 bg-slate-50 p-3">
+                            <div className="flex flex-wrap justify-end gap-2">
+                              {canAcknowledge &&
+                                item.requiresAcknowledgement &&
+                                item.status === "published" &&
+                                (item.acknowledgedAt ? (
+                                  <span className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700">
+                                    ✓ {ui.acknowledged}
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    disabled={isPending}
+                                    onClick={() =>
+                                      startTransition(async () => {
+                                        const result =
+                                          await acknowledgeFamilyParticipationItem(
+                                            item.id,
+                                          );
+                                        if (!result.ok) {
+                                          setMessage(result.code);
+                                          return;
+                                        }
+                                        window.location.reload();
+                                      })
+                                    }
+                                    className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
+                                  >
+                                    {ui.acknowledge}
+                                  </button>
+                                ))}
+
+                              {item.canEdit && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setShowCreate(false);
+                                    setEditingItem(item);
+                                    setEditTargetType(item.targetType);
+                                    window.scrollTo({
+                                      top: 0,
+                                      behavior: "smooth",
+                                    });
+                                  }}
+                                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
+                                >
+                                  {ui.edit}
+                                </button>
+                              )}
+
+                              {item.canSubmit && (
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    startTransition(async () => {
+                                      const result =
+                                        await submitFamilyParticipationForApproval(
+                                          item.id,
+                                        );
+                                      if (!result.ok) {
+                                        setMessage(result.code);
+                                        return;
+                                      }
+                                      window.location.reload();
+                                    })
                                   }
-                                  window.location.reload();
-                                },
-                              )
-                            }
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700"
-                          >
-                            {ui.acknowledge}
-                          </button>
-                        ))}
+                                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-800 transition hover:bg-amber-100"
+                                >
+                                  {ui.submitApproval}
+                                </button>
+                              )}
 
-                      {item.canEdit && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowCreate(false);
-                            setEditingItem(item);
-                            setEditTargetType(
-                              item.targetType,
-                            );
-                            window.scrollTo({
-                              top: 0,
-                              behavior: "smooth",
-                            });
-                          }}
-                          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-black text-violet-700"
-                        >
-                          {ui.edit}
-                        </button>
-                      )}
+                              {canApprove &&
+                                item.approvalStatus === "pending" && (
+                                  <>
+                                    <button
+                                      type="button"
+                                      disabled={isPending}
+                                      onClick={() =>
+                                        startTransition(async () => {
+                                          const result =
+                                            await reviewFamilyParticipationItem(
+                                              item.id,
+                                              "approve",
+                                            );
+                                          if (!result.ok) {
+                                            setMessage(result.code);
+                                            return;
+                                          }
+                                          window.location.reload();
+                                        })
+                                      }
+                                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
+                                    >
+                                      {ui.approve}
+                                    </button>
 
-                      {item.canSubmit && (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() =>
-                            startTransition(
-                              async () => {
-                                const result =
-                                  await submitFamilyParticipationForApproval(
-                                    item.id,
-                                  );
-                                if (!result.ok) {
-                                  setMessage(
-                                    result.code,
-                                  );
-                                  return;
-                                }
-                                window.location.reload();
-                              },
-                            )
-                          }
-                          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-black text-amber-800"
-                        >
-                          {ui.submitApproval}
-                        </button>
-                      )}
+                                    <button
+                                      type="button"
+                                      disabled={isPending}
+                                      onClick={() => {
+                                        const note =
+                                          window.prompt(
+                                            ui.rejectPrompt,
+                                            "",
+                                          );
+                                        if (note === null) {
+                                          return;
+                                        }
 
-                      {canApprove &&
-                        item.approvalStatus ===
-                          "pending" && (
-                          <>
-                            <button
-                              type="button"
-                              disabled={isPending}
-                              onClick={() =>
-                                startTransition(
-                                  async () => {
-                                    const result =
-                                      await reviewFamilyParticipationItem(
-                                        item.id,
-                                        "approve",
-                                      );
+                                        startTransition(async () => {
+                                          const result =
+                                            await reviewFamilyParticipationItem(
+                                              item.id,
+                                              "reject",
+                                              note,
+                                            );
+                                          if (!result.ok) {
+                                            setMessage(result.code);
+                                            return;
+                                          }
+                                          window.location.reload();
+                                        });
+                                      }}
+                                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
+                                    >
+                                      {ui.reject}
+                                    </button>
+                                  </>
+                                )}
+
+                              {canManage &&
+                                item.approvalStatus !== "pending" && (
+                                  <>
+                                    {item.status === "draft" && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          startTransition(async () => {
+                                            const result =
+                                              await setFamilyParticipationStatus(
+                                                item.id,
+                                                "published",
+                                              );
+                                            if (!result.ok) {
+                                              setMessage(result.code);
+                                              return;
+                                            }
+                                            window.location.reload();
+                                          })
+                                        }
+                                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
+                                      >
+                                        {ui.publishAction}
+                                      </button>
+                                    )}
+
+                                    {item.status === "published" && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          startTransition(async () => {
+                                            const result =
+                                              await setFamilyParticipationStatus(
+                                                item.id,
+                                                "archived",
+                                              );
+                                            if (!result.ok) {
+                                              setMessage(result.code);
+                                              return;
+                                            }
+                                            window.location.reload();
+                                          })
+                                        }
+                                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+                                      >
+                                        {ui.archiveAction}
+                                      </button>
+                                    )}
+
+                                    {item.status === "archived" && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          startTransition(async () => {
+                                            const result =
+                                              await setFamilyParticipationStatus(
+                                                item.id,
+                                                "draft",
+                                              );
+                                            if (!result.ok) {
+                                              setMessage(result.code);
+                                              return;
+                                            }
+                                            window.location.reload();
+                                          })
+                                        }
+                                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-700 transition hover:bg-amber-100"
+                                      >
+                                        {ui.restoreDraft}
+                                      </button>
+                                    )}
+                                  </>
+                                )}
+
+                              {item.canDelete && (
+                                <button
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => {
                                     if (
-                                      !result.ok
+                                      !window.confirm(
+                                        ui.deleteConfirm,
+                                      )
                                     ) {
-                                      setMessage(
-                                        result.code,
-                                      );
                                       return;
                                     }
-                                    window.location.reload();
-                                  },
-                                )
-                              }
-                              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-black text-white"
-                            >
-                              {ui.approve}
-                            </button>
 
-                            <button
-                              type="button"
-                              disabled={isPending}
-                              onClick={() => {
-                                const note =
-                                  window.prompt(
-                                    ui.rejectPrompt,
-                                    "",
-                                  );
-                                if (
-                                  note === null
-                                ) {
-                                  return;
-                                }
+                                    startTransition(async () => {
+                                      const result =
+                                        await deleteFamilyParticipationItem(
+                                          item.id,
+                                        );
 
-                                startTransition(
-                                  async () => {
-                                    const result =
-                                      await reviewFamilyParticipationItem(
-                                        item.id,
-                                        "reject",
-                                        note,
-                                      );
-                                    if (
-                                      !result.ok
-                                    ) {
-                                      setMessage(
-                                        result.code,
-                                      );
-                                      return;
-                                    }
-                                    window.location.reload();
-                                  },
-                                );
-                              }}
-                              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-black text-red-700"
-                            >
-                              {ui.reject}
-                            </button>
-                          </>
+                                      if (!result.ok) {
+                                        setMessage(result.code);
+                                        return;
+                                      }
+
+                                      window.location.reload();
+                                    });
+                                  }}
+                                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
+                                >
+                                  {ui.delete}
+                                </button>
+                              )}
+                            </div>
+                          </div>
                         )}
-
-                      {canManage &&
-                        item.approvalStatus !==
-                          "pending" && (
-                          <>
-                            {item.status ===
-                              "draft" && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  startTransition(
-                                    async () => {
-                                      const result =
-                                        await setFamilyParticipationStatus(
-                                          item.id,
-                                          "published",
-                                        );
-                                      if (
-                                        !result.ok
-                                      ) {
-                                        setMessage(
-                                          result.code,
-                                        );
-                                        return;
-                                      }
-                                      window.location.reload();
-                                    },
-                                  )
-                                }
-                                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700"
-                              >
-                                {ui.publishAction}
-                              </button>
-                            )}
-
-                            {item.status ===
-                              "published" && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  startTransition(
-                                    async () => {
-                                      const result =
-                                        await setFamilyParticipationStatus(
-                                          item.id,
-                                          "archived",
-                                        );
-                                      if (
-                                        !result.ok
-                                      ) {
-                                        setMessage(
-                                          result.code,
-                                        );
-                                        return;
-                                      }
-                                      window.location.reload();
-                                    },
-                                  )
-                                }
-                                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700"
-                              >
-                                {ui.archiveAction}
-                              </button>
-                            )}
-
-                            {item.status ===
-                              "archived" && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  startTransition(
-                                    async () => {
-                                      const result =
-                                        await setFamilyParticipationStatus(
-                                          item.id,
-                                          "draft",
-                                        );
-                                      if (
-                                        !result.ok
-                                      ) {
-                                        setMessage(
-                                          result.code,
-                                        );
-                                        return;
-                                      }
-                                      window.location.reload();
-                                    },
-                                  )
-                                }
-                                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-black text-amber-700"
-                              >
-                                {ui.restoreDraft}
-                              </button>
-                            )}
-                          </>
-                        )}
-
-                      {item.canDelete && (
-                        <button
-                          type="button"
-                          disabled={isPending}
-                          onClick={() => {
-                            if (
-                              !window.confirm(
-                                ui.deleteConfirm,
-                              )
-                            ) {
-                              return;
-                            }
-
-                            startTransition(
-                              async () => {
-                                const result =
-                                  await deleteFamilyParticipationItem(
-                                    item.id,
-                                  );
-
-                                if (!result.ok) {
-                                  setMessage(
-                                    result.code,
-                                  );
-                                  return;
-                                }
-
-                                window.location.reload();
-                              },
-                            );
-                          }}
-                          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-black text-red-700"
-                        >
-                          {ui.delete}
-                        </button>
-                      )}
+                      </aside>
                     </div>
                   </div>
                 )}

@@ -8,8 +8,7 @@ type AppLocale = "tr" | "de";
 const copy = {
   tr: {
     title: "Eğitim gelişimi",
-    description:
-      "Öğretmenlerin kaydettiği güncel eğitim ilerlemesinin kısa özeti.",
+    summary: "Ezber, ElifBâ/Kur’an ve tecvid özeti",
     memorization: "Ezber",
     memorized: "tamamlandı",
     learning: "çalışılıyor",
@@ -35,8 +34,7 @@ const copy = {
   },
   de: {
     title: "Lernfortschritt",
-    description:
-      "Kurzübersicht des von den Lehrkräften erfassten aktuellen Lernstands.",
+    summary: "Auswendiglernen, ElifBâ/Koran und Tadschwīd",
     memorization: "Auswendiglernen",
     memorized: "abgeschlossen",
     learning: "in Arbeit",
@@ -64,9 +62,7 @@ const copy = {
 } as const;
 
 function percentage(completed: number, total: number) {
-  if (total <= 0) {
-    return 0;
-  }
+  if (total <= 0) return 0;
 
   return Math.min(
     100,
@@ -78,9 +74,7 @@ function formatDate(
   value: string | null,
   locale: AppLocale,
 ) {
-  if (!value) {
-    return null;
-  }
+  if (!value) return null;
 
   return new Intl.DateTimeFormat(
     locale === "de" ? "de-DE" : "tr-TR",
@@ -103,30 +97,30 @@ function ProgressBox({
   progress: number;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <div className="flex items-start justify-between gap-3">
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+      <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-xs font-black tracking-[0.08em] text-slate-500">
+          <p className="text-[10px] font-black uppercase tracking-[0.06em] text-slate-500">
             {title}
           </p>
-          <p className="mt-1 text-lg font-black text-slate-950">
+          <p className="mt-1 text-sm font-black text-slate-950">
             {value}
           </p>
         </div>
 
-        <span className="rounded-full bg-white px-2.5 py-1 text-xs font-black text-slate-600 shadow-sm">
+        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-violet-700">
           {progress}%
         </span>
       </div>
 
-      <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
         <div
-          className="h-full rounded-full bg-violet-500 transition-[width]"
+          className="h-full rounded-full bg-violet-600"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <p className="mt-2 text-xs font-semibold text-slate-500">
+      <p className="mt-2 text-[11px] font-semibold leading-5 text-slate-500">
         {detail}
       </p>
     </div>
@@ -137,26 +131,24 @@ function readingLevelLabel(
   level: ParentQuranReadingLevel | null,
   locale: AppLocale,
 ) {
-  if (!level) {
-    return null;
-  }
-
-  return copy[locale].levels[level];
+  return level ? copy[locale].levels[level] : null;
 }
 
 export default function ParentChildProgress({
   locale,
   progress,
+  compact = false,
 }: {
   locale: AppLocale;
   progress: ParentDashboardEducationProgress | null;
+  compact?: boolean;
 }) {
   const t = copy[locale];
 
   if (!progress) {
     return (
-      <div className="mt-5 rounded-xl border border-dashed border-amber-200 bg-amber-50 p-4">
-        <p className="text-sm font-bold text-amber-900">
+      <div className="mt-4 rounded-xl border border-dashed border-amber-200 bg-amber-50 p-3">
+        <p className="text-xs font-bold text-amber-900">
           {t.notAvailable}
         </p>
       </div>
@@ -196,32 +188,21 @@ export default function ParentChildProgress({
     levelLabel,
   ].filter((value): value is string => Boolean(value));
 
-  return (
-    <section className="mt-5 border-t border-slate-200 pt-5">
-      <div>
-        <h3 className="text-base font-black text-slate-950">
-          {t.title}
-        </h3>
-        <p className="mt-1 text-sm font-medium leading-6 text-slate-500">
-          {t.description}
-        </p>
-      </div>
-
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+  const content = (
+    <>
+      <div className="grid gap-2 sm:grid-cols-3">
         <ProgressBox
           title={t.memorization}
           value={`${progress.memorization.memorizedCount}/${progress.memorization.totalCount}`}
           detail={`${progress.memorization.memorizedCount} ${t.memorized} · ${progress.memorization.learningCount} ${t.learning}`}
           progress={memorizationPercentage}
         />
-
         <ProgressBox
           title={t.quran}
           value={`${progress.quran.completedStageCount}/${progress.quran.totalStageCount}`}
           detail={`${progress.quran.completedStageCount} ${t.stage}`}
           progress={quranPercentage}
         />
-
         <ProgressBox
           title={t.tajweed}
           value={`${progress.tajweed.completedCount}/${progress.tajweed.totalCount}`}
@@ -230,29 +211,66 @@ export default function ParentChildProgress({
         />
       </div>
 
-      <div className="mt-3 rounded-xl border border-sky-100 bg-sky-50 p-4">
-        <p className="text-xs font-black tracking-[0.08em] text-sky-700">
+      <div className="mt-2 rounded-xl border border-sky-100 bg-sky-50 p-3">
+        <p className="text-[10px] font-black uppercase tracking-[0.06em] text-sky-700">
           {t.currentPosition}
         </p>
 
         {currentReadingParts.length > 0 ? (
           <>
-            <p className="mt-1 font-black text-sky-950">
+            <p className="mt-1 text-xs font-black leading-5 text-sky-950">
               {currentReadingParts.join(" · ")}
             </p>
-
             {lastReadingLabel && (
-              <p className="mt-1 text-xs font-semibold text-sky-700">
+              <p className="mt-1 text-[11px] font-semibold text-sky-700">
                 {t.lastReading}: {lastReadingLabel}
               </p>
             )}
           </>
         ) : (
-          <p className="mt-1 text-sm font-semibold text-sky-900">
+          <p className="mt-1 text-xs font-semibold text-sky-900">
             {t.noReadingPosition}
           </p>
         )}
       </div>
+    </>
+  );
+
+  if (compact) {
+    return (
+      <details className="group mt-4 rounded-xl border border-slate-200 bg-slate-50/70">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-3 py-3">
+          <span>
+            <span className="block text-xs font-black text-slate-900">
+              {t.title}
+            </span>
+            <span className="mt-0.5 block text-[11px] font-semibold text-slate-500">
+              {t.summary}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-sm font-black text-slate-400 transition group-open:rotate-180"
+          >
+            ▼
+          </span>
+        </summary>
+        <div className="border-t border-slate-200 p-3">
+          {content}
+        </div>
+      </details>
+    );
+  }
+
+  return (
+    <section className="mt-5 border-t border-slate-200 pt-5">
+      <h3 className="text-base font-black text-slate-950">
+        {t.title}
+      </h3>
+      <p className="mt-1 text-sm font-medium leading-6 text-slate-500">
+        {t.summary}
+      </p>
+      <div className="mt-4">{content}</div>
     </section>
   );
 }
