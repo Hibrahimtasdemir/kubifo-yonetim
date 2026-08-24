@@ -1,0 +1,257 @@
+import "server-only";
+
+import { sendPushToUser } from "@/lib/push/server";
+import {
+  getAnnouncementPushRecipientUserIds,
+  getFamilyParticipationPushRecipientUserIds,
+} from "@/lib/push/recipients";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
+type AnnouncementRow = {
+  id: string;
+  status: string;
+  publish_at: string | null;
+};
+
+type FamilyItemRow = {
+  id: string;
+  status: string;
+  approval_status: string;
+  published_at: string | null;
+};
+
+function isPublishTimeReached(
+  publishAt: string | null,
+) {
+  if (!publishAt) {
+    return true;
+  }
+
+  const time = new Date(
+    publishAt,
+  ).getTime();
+
+  return (
+    Number.isFinite(time) &&
+    time <= Date.now() + 5000
+  );
+}
+
+async function claimEvent(
+  eventKey: string,
+  eventType: string,
+  sourceId: string,
+) {
+  const { error } = await supabaseAdmin
+    .from("push_delivery_events")
+    .insert({
+      event_key: eventKey,
+      event_type: eventType,
+      source_id: sourceId,
+    });
+
+  if (!error) {
+    return true;
+  }
+
+  if (error.code === "23505") {
+    return false;
+  }
+
+  throw error;
+}
+
+async function releaseEvent(
+  eventKey: string,
+) {
+  await supabaseAdmin
+    .from("push_delivery_events")
+    .delete()
+    .eq("event_key", eventKey);
+}
+
+async function sendToUsers(
+  userIds: string[],
+  payload: {
+    title: string;
+    body: string;
+    href: string;
+    tag: string;
+  },
+) {
+  for (const userId of userIds) {
+    try {
+      await sendPushToUser(
+        userId,
+        payload,
+      );
+    } catch (error) {
+      console.error(
+        "[Kullanıcı push gönderimi hata verdi]",
+        {
+          userId,
+          error:
+            error instanceof Error
+              ? error.message
+              : String(error),
+        },
+      );
+    }
+  }
+}
+
+export async function notifyAnnouncementPublished(
+  announcementId: string,
+) {
+  try {
+    const { data, error } =
+      await supabaseAdmin
+        .from("announcements")
+        .select(
+          "id, status, publish_at",
+        )
+        .eq("id", announcementId)
+        .maybeSingle();
+
+    if (error || !data) {
+      return;
+    }
+
+    const announcement =
+      data as AnnouncementRow;
+
+    if (
+      announcement.status !==
+        "published" ||
+      !isPublishTimeReached(
+        announcement.publish_at,
+      )
+    ) {
+      return;
+    }
+
+    const eventStamp =
+      announcement.publish_at ??
+      "immediate";
+
+    const eventKey =
+      `announcement:${announcement.id}:${eventStamp}`;
+
+    const claimed = await claimEvent(
+      eventKey,
+      "announcement_published",
+      announcement.id,
+    );
+
+    if (!claimed) {
+      return;
+    }
+
+    try {
+      const userIds =
+        await getAnnouncementPushRecipientUserIds(
+          announcement.id,
+        );
+
+      await sendToUsers(userIds, {
+        title: "KUBIFO · Yeni duyuru",
+        body:
+          "Yeni bir duyuru yayınlandı.",
+        href: `/duyurular/${announcement.id}`,
+        tag: `announcement-${announcement.id}`,
+      });
+    } catch (error) {
+      await releaseEvent(eventKey);
+      throw error;
+    }
+  } catch (error) {
+    console.error(
+      "[Duyuru push bildirimi oluşturulamadı]",
+      {
+        announcementId,
+        error:
+          error instanceof Error
+            ? error.message
+            : String(error),
+      },
+    );
+  }
+}
+
+export async function notifyFamilyParticipationPublished(
+  itemId: string,
+) {
+  try {
+    const { data, error } =
+      await supabaseAdmin
+        .from(
+          "family_participation_items",
+        )
+        .select(
+          "id, status, approval_status, published_at",
+        )
+        .eq("id", itemId)
+        .maybeSingle();
+
+    if (error || !data) {
+      return;
+    }
+
+    const item =
+      data as FamilyItemRow;
+
+    if (
+      item.status !== "published" ||
+      item.approval_status !==
+        "approved" ||
+      !item.published_at
+    ) {
+      return;
+    }
+
+    const eventKey =
+      `family_participation:${item.id}:${item.published_at}`;
+
+    const claimed = await claimEvent(
+      eventKey,
+      "family_participation_published",
+      item.id,
+    );
+
+    if (!claimed) {
+      return;
+    }
+
+    try {
+      const userIds =
+        await getFamilyParticipationPushRecipientUserIds(
+          item.id,
+        );
+
+      await sendToUsers(userIds, {
+        title:
+          "KUBIFO · Aile Katılımı",
+        body:
+          "Yeni bir aile katılım içeriği yayınlandı.",
+        href:
+          `/aile-katilimi?focus=${encodeURIComponent(item.id)}`,
+        tag:
+          `family-participation-${item.id}`,
+      });
+    } catch (error) {
+      await releaseEvent(eventKey);
+      throw error;
+    }
+  } catch (error) {
+    console.error(
+      "[Aile Katılımı push bildirimi oluşturulamadı]",
+      {
+        itemId,
+        error:
+          error instanceof Error
+            ? error.message
+            : String(error),
+      },
+    );
+  }
+}

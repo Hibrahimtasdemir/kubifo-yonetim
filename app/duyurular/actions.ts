@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { notifyAnnouncementPublished } from "@/lib/push/events";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -390,6 +391,12 @@ export async function createAnnouncement(formData: FormData) {
       expires_at: expiresAt,
     },
   });
+
+  if (submitMode === "publish") {
+    await notifyAnnouncementPublished(
+      announcementId,
+    );
+  }
 
   revalidatePath("/duyurular");
   revalidatePath("/dashboard");
