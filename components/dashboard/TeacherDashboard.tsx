@@ -17,42 +17,42 @@ const copyByLocale = {
   tr: {
     eyebrow: "ÖĞRETMEN PANELİ",
     dashboardTitle: "Öğretmen Dashboard'u",
-    description:
-      "Sınıflarını, öğrencilerini, haftanın müfredatını ve yoklama durumunu tek ekrandan takip et.",
-    attendanceAction: "Yoklamaya Git",
+    description: "Sınıflarını, öğrencilerini, haftanın müfredatını ve yoklama durumunu tek ekrandan takip et.",
     classesAction: "Sınıflarım",
+    quickEyebrow: "HIZLI İŞLEMLER",
+    quickTitle: "Sık kullandığın alanlar",
+    quickDescription: "Ders öncesi ve sonrası en çok kullandığın bölümlere doğrudan ulaş.",
+    resources: "Kaynak Kütüphanesi",
+    students: "Öğrencilerim",
+    family: "Aile Katılımı",
     noAssignmentTitle: "Henüz atanmış sınıf bulunmuyor",
-    noAssignmentDescription:
-      "Öğretmen hesabın aktif; ancak sana atanmış bir sınıf bulunmuyor. Yönetici sınıf atamasını tamamladığında burada görünecek.",
+    noAssignmentDescription: "Öğretmen hesabın aktif; ancak sana atanmış bir sınıf bulunmuyor. Yönetici sınıf atamasını tamamladığında burada görünecek.",
     noActiveClassesTitle: "Aktif sınıf bulunmuyor",
-    noActiveClassesDescription:
-      "Sana ait sınıf ataması var; ancak atanmış sınıfların hiçbiri şu anda aktif değil. Gerekirse yöneticiyle sınıf durumunu kontrol et.",
+    noActiveClassesDescription: "Sana ait sınıf ataması var; ancak atanmış sınıfların hiçbiri şu anda aktif değil. Gerekirse yöneticiyle sınıf durumunu kontrol et.",
     profileMissingTitle: "Öğretmen profili bağlantısı eksik",
-    profileMissingDescription:
-      "Bu kullanıcı hesabı bir öğretmen kaydıyla eşleştirilmeden sınıf ve yoklama verileri gösterilemez.",
+    profileMissingDescription: "Bu kullanıcı hesabı bir öğretmen kaydıyla eşleştirilmeden sınıf ve yoklama verileri gösterilemez.",
     databaseErrorTitle: "Öğretmen dashboard verileri alınamadı.",
-    databaseErrorDescription:
-      "Sayfayı yenile. Sorun devam ederse terminal veya Vercel loglarını kontrol et.",
+    databaseErrorDescription: "Sayfayı yenile. Sorun devam ederse terminal veya Vercel loglarını kontrol et.",
   },
   de: {
     eyebrow: "LEHRKRAFT-DASHBOARD",
     dashboardTitle: "Lehrkraft-Dashboard",
-    description:
-      "Behalte deine Klassen, Schüler, den Wochenlehrplan und den Anwesenheitsstatus auf einer Seite im Blick.",
-    attendanceAction: "Zur Anwesenheit",
+    description: "Behalte deine Klassen, Schüler, den Wochenlehrplan und den Anwesenheitsstatus auf einer Seite im Blick.",
     classesAction: "Meine Klassen",
+    quickEyebrow: "SCHNELLZUGRIFF",
+    quickTitle: "Häufig verwendete Bereiche",
+    quickDescription: "Direkter Zugriff auf wichtige Bereiche vor und nach dem Unterricht.",
+    resources: "Materialbibliothek",
+    students: "Meine Schüler",
+    family: "Familienzentrum",
     noAssignmentTitle: "Noch keine Klasse zugewiesen",
-    noAssignmentDescription:
-      "Dein Lehrkraftkonto ist aktiv, aber derzeit ist dir keine Klasse zugewiesen. Nach der Zuweisung erscheint sie hier.",
+    noAssignmentDescription: "Dein Lehrkraftkonto ist aktiv, aber derzeit ist dir keine Klasse zugewiesen. Nach der Zuweisung erscheint sie hier.",
     noActiveClassesTitle: "Keine aktive Klasse vorhanden",
-    noActiveClassesDescription:
-      "Dir ist eine Klasse zugewiesen, aber derzeit ist keine dieser Klassen aktiv. Prüfe den Klassenstatus bei Bedarf mit der Verwaltung.",
+    noActiveClassesDescription: "Dir ist eine Klasse zugewiesen, aber derzeit ist keine dieser Klassen aktiv. Prüfe den Klassenstatus bei Bedarf mit der Verwaltung.",
     profileMissingTitle: "Verknüpfung zum Lehrkraftprofil fehlt",
-    profileMissingDescription:
-      "Klassen- und Anwesenheitsdaten können erst angezeigt werden, wenn dieses Benutzerkonto mit einer Lehrkraft verknüpft ist.",
+    profileMissingDescription: "Klassen- und Anwesenheitsdaten können erst angezeigt werden, wenn dieses Benutzerkonto mit einer Lehrkraft verknüpft ist.",
     databaseErrorTitle: "Die Dashboard-Daten der Lehrkraft konnten nicht geladen werden.",
-    databaseErrorDescription:
-      "Lade die Seite neu. Wenn das Problem bleibt, prüfe die Terminal- oder Vercel-Logs.",
+    databaseErrorDescription: "Lade die Seite neu. Wenn das Problem bleibt, prüfe die Terminal- oder Vercel-Logs.",
   },
 } as const;
 
@@ -60,13 +60,7 @@ function getAppLocale(locale: string): TeacherDashboardLocale {
   return locale === "de" ? "de" : "tr";
 }
 
-function EmptyTeacherDashboard({
-  locale,
-  reason,
-}: {
-  locale: TeacherDashboardLocale;
-  reason: "profile" | "assignment" | "inactive" | "load";
-}) {
+function EmptyTeacherDashboard({ locale, reason }: { locale: TeacherDashboardLocale; reason: "profile" | "assignment" | "inactive" | "load" }) {
   const copy = copyByLocale[locale];
 
   return (
@@ -78,35 +72,15 @@ function EmptyTeacherDashboard({
           title={copy.dashboardTitle}
           description={copy.description}
           actions={
-            <Link
-              href="/siniflar"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1d3441]"
-            >
+            <Link href="/siniflar" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white">
               {copy.classesAction}
             </Link>
           }
         />
-
         <SectionCard>
           <EmptyState
-            title={
-              reason === "profile"
-                ? copy.profileMissingTitle
-                : reason === "assignment"
-                  ? copy.noAssignmentTitle
-                  : reason === "inactive"
-                    ? copy.noActiveClassesTitle
-                    : copy.databaseErrorTitle
-            }
-            description={
-              reason === "profile"
-                ? copy.profileMissingDescription
-                : reason === "assignment"
-                  ? copy.noAssignmentDescription
-                  : reason === "inactive"
-                    ? copy.noActiveClassesDescription
-                    : copy.databaseErrorDescription
-            }
+            title={reason === "profile" ? copy.profileMissingTitle : reason === "assignment" ? copy.noAssignmentTitle : reason === "inactive" ? copy.noActiveClassesTitle : copy.databaseErrorTitle}
+            description={reason === "profile" ? copy.profileMissingDescription : reason === "assignment" ? copy.noAssignmentDescription : reason === "inactive" ? copy.noActiveClassesDescription : copy.databaseErrorDescription}
           />
         </SectionCard>
       </div>
@@ -114,92 +88,23 @@ function EmptyTeacherDashboard({
   );
 }
 
-export default async function TeacherDashboard({
-  currentUser,
-}: {
-  currentUser: AppUser;
-}) {
+export default async function TeacherDashboard({ currentUser }: { currentUser: AppUser }) {
   const locale = getAppLocale(await getLocale());
   const copy = copyByLocale[locale];
-  const dashboardData = await getTeacherDashboardData({
-    currentUser,
-    locale,
-  });
+  const dashboardData = await getTeacherDashboardData({ currentUser, locale });
 
-  if (dashboardData.status === "missing-profile") {
-    return (
-      <EmptyTeacherDashboard
-        locale={locale}
-        reason="profile"
-      />
-    );
-  }
-
-  if (dashboardData.status === "no-assignment") {
-    return (
-      <EmptyTeacherDashboard
-        locale={locale}
-        reason="assignment"
-      />
-    );
-  }
-
-  if (dashboardData.status === "no-active-classes") {
-    return (
-      <EmptyTeacherDashboard
-        locale={locale}
-        reason="inactive"
-      />
-    );
-  }
-
-  if (dashboardData.status === "load-error") {
-    return (
-      <EmptyTeacherDashboard
-        locale={locale}
-        reason="load"
-      />
-    );
-  }
+  if (dashboardData.status === "missing-profile") return <EmptyTeacherDashboard locale={locale} reason="profile" />;
+  if (dashboardData.status === "no-assignment") return <EmptyTeacherDashboard locale={locale} reason="assignment" />;
+  if (dashboardData.status === "no-active-classes") return <EmptyTeacherDashboard locale={locale} reason="inactive" />;
+  if (dashboardData.status === "load-error") return <EmptyTeacherDashboard locale={locale} reason="load" />;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+    <main className="min-h-screen overflow-x-clip bg-[#f6f8fa] p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1440px]">
-        <PageHeader
-          className="mb-6"
-          eyebrow={copy.eyebrow}
-          title={copy.dashboardTitle}
-          description={copy.description}
-          actions={
-            <>
-              <Link
-                href={`/yoklama?date=${dashboardData.attendanceDate}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
-              >
-                {copy.attendanceAction}
-              </Link>
-
-              <Link
-                href="/siniflar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
-              >
-                {copy.classesAction}
-              </Link>
-            </>
-          }
-        />
-
         {dashboardData.databaseError && (
-          <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
-          >
-            <p className="font-bold">
-              {copy.databaseErrorTitle}
-            </p>
-            <p className="mt-1 text-sm leading-6">
-              {copy.databaseErrorDescription}
-            </p>
+          <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">
+            <p className="font-bold">{copy.databaseErrorTitle}</p>
+            <p className="mt-1 text-sm leading-6">{copy.databaseErrorDescription}</p>
           </div>
         )}
 
@@ -208,38 +113,40 @@ export default async function TeacherDashboard({
           teacherName={currentUser.fullName}
           classCount={dashboardData.classCount}
           studentCount={dashboardData.studentCount}
-          completedAttendanceCount={
-            dashboardData.completedAttendanceCount
-          }
+          completedAttendanceCount={dashboardData.completedAttendanceCount}
           totalClassCount={dashboardData.classCount}
           followUpCount={dashboardData.followUpCount}
-          unreadAnnouncementCount={
-            dashboardData.announcementSummary.unreadCount
-          }
+          unreadAnnouncementCount={dashboardData.announcementSummary.unreadCount}
           attendanceDate={dashboardData.attendanceDate}
         />
 
-        <TeacherAnnouncementsPanel
-          locale={locale}
-          unreadCount={
-            dashboardData.announcementSummary.unreadCount
-          }
-          items={dashboardData.announcementSummary.items}
-          hasError={
-            dashboardData.announcementSummary.error
-          }
-        />
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+          <div className="min-w-0 space-y-5">
+            <TeacherAttentionCenter locale={locale} items={dashboardData.attentionItems} />
+            <TeacherClassWorkspace locale={locale} attendanceDate={dashboardData.attendanceDate} items={dashboardData.workspaceItems} />
+          </div>
 
-        <TeacherAttentionCenter
-          locale={locale}
-          items={dashboardData.attentionItems}
-        />
+          <aside className="min-w-0 space-y-4">
+            <TeacherAnnouncementsPanel
+              locale={locale}
+              unreadCount={dashboardData.announcementSummary.unreadCount}
+              items={dashboardData.announcementSummary.items}
+              hasError={dashboardData.announcementSummary.error}
+            />
 
-        <TeacherClassWorkspace
-          locale={locale}
-          attendanceDate={dashboardData.attendanceDate}
-          items={dashboardData.workspaceItems}
-        />
+            <section className="rounded-2xl bg-[#264253] p-4 text-white">
+              <p className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-300">{copy.quickEyebrow}</p>
+              <h2 className="mt-1 text-lg font-black">{copy.quickTitle}</h2>
+              <p className="mt-1 text-xs font-semibold leading-5 text-slate-300">{copy.quickDescription}</p>
+
+              <div className="mt-4 grid gap-2">
+                <Link href="/kaynaklar" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{copy.resources}</Link>
+                <Link href="/ogrenciler" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{copy.students}</Link>
+                <Link href="/aile-katilimi" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{copy.family}</Link>
+              </div>
+            </section>
+          </aside>
+        </div>
       </div>
     </main>
   );

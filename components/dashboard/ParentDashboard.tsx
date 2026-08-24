@@ -7,7 +7,6 @@ import { getFamilyParticipationDashboardSummary } from "@/lib/family-participati
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
-import StatCard from "@/components/ui/StatCard";
 import ParentChildProgress from "@/components/dashboard/parent/ParentChildProgress";
 import ParentAnnouncementsPanel from "@/components/dashboard/parent/ParentAnnouncementsPanel";
 
@@ -16,39 +15,47 @@ type AppLocale = "tr" | "de";
 const copy = {
   tr: {
     eyebrow: "VELİ PORTALI",
-    title: "Veli Dashboard'u",
+    title: "Merhaba, ailenizin KUBIFO özeti",
     description:
-      "Çocuklarının sınıf bilgilerini, eğitim gelişimini ve KUBIFO duyurularını tek yerden takip et.",
-    announcements: "Duyurular",
-    familyParticipation: "Aile Katılım Merkezi",
-    familyParticipationCount: "AİLE KATILIMI",
-    familyParticipationCountDescription:
-      "Sana açık aile katılım içerikleri",
-    familyParticipationPending: "BEKLEYEN ONAY",
-    familyParticipationPendingDescription:
-      "Okudum / tamamladım onayı bekleyen içerikler",
+      "Çocuklarınla ilgili güncel bilgiler, bekleyen işler ve duyurular tek ekranda.",
+    familyParticipation: "Aile Katılımı",
+    notifications: "Bildirimler",
     childCount: "ÇOCUKLARIM",
-    childCountDescription: "Hesabına bağlı aktif öğrenci sayısı",
+    childCountDescription: "Aktif öğrenci",
     classCount: "AKTİF SINIF",
-    classCountDescription: "Çocuklarının aktif sınıf bağlantıları",
-    unreadCount: "OKUNMAMIŞ DUYURU",
-    unreadCountDescription:
-      "Henüz detayını açmadığın aktif duyurular",
-    sectionEyebrow: "ÇOCUKLARIM",
-    sectionTitle: "Sınıf ve eğitim bilgileri",
-    sectionDescription:
-      "Çocuklarının güncel sınıf bilgilerini ve öğretmenlerin kaydettiği eğitim ilerlemesini burada görebilirsin.",
-    academicYear: "Dönem",
-    meeting: "Ders",
-    room: "Oda",
-    curriculum: "Müfredat",
-    curriculumProgress: "Yıllık ilerleme",
+    classCountDescription: "Güncel sınıf bağlantısı",
+    unreadCount: "OKUNMAMIŞ",
+    unreadCountDescription: "Yeni bildirim",
+    pending: "BEKLEYEN",
+    pendingDescription: "Okudum / tamamladım",
+    todayEyebrow: "BUGÜN SENİN İÇİN",
+    todayTitle: "Dikkat edilmesi gerekenler",
+    newLabel: "yeni",
+    familyPendingTitle: "Aile katılım içeriğini tamamla",
+    familyPendingDescription:
+      "Okudum / tamamladım onayı bekleyen içerik var.",
+    announcementTitle: "Yeni duyuru yayınlandı",
+    announcementDescription:
+      "Henüz açmadığın duyurular bulunuyor.",
+    allClearTitle: "Şu anda bekleyen işlem yok",
+    allClearDescription:
+      "Yeni bir duyuru veya tamamlanması gereken aile katılım içeriği bulunmuyor.",
+    childrenEyebrow: "ÇOCUKLARIM",
+    childrenTitle: "Sınıf ve eğitim gelişimi",
+    childrenAll: "Tümünü Gör",
+    detail: "Detayı Gör",
+    studentsFallback: "Öğrenci",
+    curriculumProgress: "Yıllık müfredat ilerlemesi",
     nextWeek: "Sıradaki hafta",
     completed: "tamamlandı",
     curriculumCompleted: "Yıllık müfredat tamamlandı",
-    noCurriculum: "Bu sınıfa henüz aktif müfredat atanmadı.",
+    noCurriculum: "Aktif müfredat atanmadı",
     noClass: "Aktif sınıf bağlantısı bulunmuyor.",
-    detail: "Detayı Gör",
+    quickTitle: "Ailen için hızlı erişim",
+    quickDescription: "Sık kullanılan alanlara doğrudan ulaş.",
+    quickFamily: "Aile Katılım Merkezi",
+    quickChildren: "Çocuklarım",
+    quickAnnouncements: "Duyurular",
     missingLinkTitle: "Veli profili bağlantısı eksik",
     missingLinkDescription:
       "Bu kullanıcı hesabı mevcut bir veli kaydıyla eşleştirilmeden çocuk bilgileri gösterilemez.",
@@ -61,39 +68,47 @@ const copy = {
   },
   de: {
     eyebrow: "ELTERNPORTAL",
-    title: "Eltern-Dashboard",
+    title: "Hallo, eure KUBIFO-Familienübersicht",
     description:
-      "Behalte Klasseninformationen, Lernfortschritt deiner Kinder und KUBIFO-Mitteilungen an einem Ort im Blick.",
-    announcements: "Mitteilungen",
+      "Aktuelle Informationen, offene Aufgaben und Mitteilungen zu deinen Kindern auf einer Seite.",
     familyParticipation: "Familienzentrum",
-    familyParticipationCount: "FAMILIENBETEILIGUNG",
-    familyParticipationCountDescription:
-      "Für dich sichtbare Familieninhalte",
-    familyParticipationPending: "OFFENE BESTÄTIGUNG",
-    familyParticipationPendingDescription:
-      "Noch zu bestätigende Inhalte",
+    notifications: "Benachrichtigungen",
     childCount: "MEINE KINDER",
-    childCountDescription: "Aktive Schüler, die deinem Konto zugeordnet sind",
+    childCountDescription: "Aktive Schüler",
     classCount: "AKTIVE KLASSEN",
-    classCountDescription: "Aktive Klassenzuordnungen deiner Kinder",
-    unreadCount: "UNGELESENE MITTEILUNGEN",
-    unreadCountDescription:
-      "Aktive Mitteilungen, deren Detailansicht du noch nicht geöffnet hast",
-    sectionEyebrow: "MEINE KINDER",
-    sectionTitle: "Klassen- und Lerninformationen",
-    sectionDescription:
-      "Hier siehst du die aktuellen Klasseninformationen und den von den Lehrkräften erfassten Lernfortschritt deiner Kinder.",
-    academicYear: "Schuljahr",
-    meeting: "Unterricht",
-    room: "Raum",
-    curriculum: "Lehrplan",
-    curriculumProgress: "Jahresfortschritt",
+    classCountDescription: "Aktuelle Klassenzuordnungen",
+    unreadCount: "UNGELESEN",
+    unreadCountDescription: "Neue Benachrichtigungen",
+    pending: "OFFEN",
+    pendingDescription: "Lesen / erledigen",
+    todayEyebrow: "HEUTE FÜR DICH",
+    todayTitle: "Wichtige Hinweise",
+    newLabel: "neu",
+    familyPendingTitle: "Familieninhalt abschließen",
+    familyPendingDescription:
+      "Ein Inhalt wartet noch auf deine Bestätigung.",
+    announcementTitle: "Neue Mitteilung veröffentlicht",
+    announcementDescription:
+      "Es gibt Mitteilungen, die du noch nicht geöffnet hast.",
+    allClearTitle: "Keine offenen Aufgaben",
+    allClearDescription:
+      "Zurzeit gibt es keine neue Mitteilung oder offene Familienaktivität.",
+    childrenEyebrow: "MEINE KINDER",
+    childrenTitle: "Klasse und Lernfortschritt",
+    childrenAll: "Alle anzeigen",
+    detail: "Details",
+    studentsFallback: "Schüler",
+    curriculumProgress: "Jahreslehrplan",
     nextWeek: "Nächste Woche",
     completed: "abgeschlossen",
     curriculumCompleted: "Jahreslehrplan abgeschlossen",
-    noCurriculum: "Dieser Klasse ist noch kein aktiver Lehrplan zugewiesen.",
+    noCurriculum: "Kein aktiver Lehrplan",
     noClass: "Keine aktive Klassenzuordnung vorhanden.",
-    detail: "Details",
+    quickTitle: "Schnellzugriff für deine Familie",
+    quickDescription: "Direkter Zugriff auf häufig genutzte Bereiche.",
+    quickFamily: "Familienzentrum",
+    quickChildren: "Meine Kinder",
+    quickAnnouncements: "Mitteilungen",
     missingLinkTitle: "Verknüpfung zum Elternprofil fehlt",
     missingLinkDescription:
       "Kinderinformationen können erst angezeigt werden, wenn dieses Benutzerkonto mit einem bestehenden Elternprofil verknüpft ist.",
@@ -112,6 +127,39 @@ function getAppLocale(locale: string): AppLocale {
 
 function formatTime(value: string) {
   return value.slice(0, 5);
+}
+
+function MetricCard({
+  label,
+  value,
+  description,
+  tone,
+}: {
+  label: string;
+  value: string | number;
+  description: string;
+  tone: "violet" | "sky" | "amber" | "emerald";
+}) {
+  const tones = {
+    violet: "bg-violet-50",
+    sky: "bg-sky-50",
+    amber: "bg-amber-50",
+    emerald: "bg-emerald-50",
+  } as const;
+
+  return (
+    <div className={`min-w-0 rounded-2xl p-4 ${tones[tone]}`}>
+      <p className="text-[10px] font-black uppercase tracking-[0.08em] text-slate-500">
+        {label}
+      </p>
+      <p className="mt-1 text-2xl font-black text-slate-950">
+        {value}
+      </p>
+      <p className="mt-1 text-xs font-semibold text-slate-500">
+        {description}
+      </p>
+    </div>
+  );
 }
 
 function EmptyParentDashboard({
@@ -147,19 +195,16 @@ function EmptyParentDashboard({
           description={t.description}
           actions={
             <Link
-              href="/duyurular"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+              href="/bildirimler"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
             >
-              {t.announcements}
+              {t.notifications}
             </Link>
           }
         />
 
         <SectionCard>
-          <EmptyState
-            title={title}
-            description={description}
-          />
+          <EmptyState title={title} description={description} />
         </SectionCard>
       </div>
     </main>
@@ -214,240 +259,336 @@ export default async function ParentDashboard({
     );
   }
 
+  const pendingFamilyCount =
+    familyParticipationSummary.pendingAcknowledgementCount;
+  const unreadCount = announcementSummary.unreadCount;
+  const attentionCount =
+    (pendingFamilyCount > 0 ? 1 : 0) +
+    (unreadCount > 0 ? 1 : 0);
+
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-[1200px]">
-        <PageHeader
-          className="mb-6"
-          eyebrow={t.eyebrow}
-          title={t.title}
-          description={t.description}
-          actions={
+    <main className="min-h-screen overflow-x-clip bg-[#f6f8fa] p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1440px]">
+        <header className="mb-5 rounded-2xl bg-white p-5 sm:p-6">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0">
+              <p className="text-[10px] font-black uppercase tracking-[0.12em] text-violet-600">
+                {t.eyebrow}
+              </p>
+              <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                {t.title}
+              </h1>
+              <p className="mt-2 max-w-3xl text-sm font-medium leading-6 text-slate-500">
+                {t.description}
+              </p>
+            </div>
+
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/aile-katilimi"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
               >
                 {t.familyParticipation}
+                {pendingFamilyCount > 0 && (
+                  <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+                    {pendingFamilyCount}
+                  </span>
+                )}
               </Link>
+
               <Link
-                href="/duyurular"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+                href="/bildirimler"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white transition hover:bg-[#1b3140]"
               >
-                {t.announcements}
+                {t.notifications}
+                {unreadCount > 0 && (
+                  <span className="ml-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-[#264253]">
+                    {unreadCount}
+                  </span>
+                )}
               </Link>
             </div>
-          }
-        />
+          </div>
+        </header>
 
-        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            title={t.childCount}
+        <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <MetricCard
+            label={t.childCount}
             value={dashboardData.children.length}
             description={t.childCountDescription}
             tone="violet"
           />
-
-          <StatCard
-            title={t.classCount}
+          <MetricCard
+            label={t.classCount}
             value={dashboardData.activeClassCount}
             description={t.classCountDescription}
-            tone="blue"
+            tone="sky"
           />
-
-          <StatCard
-            title={t.unreadCount}
-            value={announcementSummary.unreadCount}
+          <MetricCard
+            label={t.unreadCount}
+            value={unreadCount}
             description={t.unreadCountDescription}
-            tone={
-              announcementSummary.unreadCount > 0
-                ? "amber"
-                : "emerald"
-            }
+            tone={unreadCount > 0 ? "amber" : "emerald"}
           />
-
-          <StatCard
-            title={
-              familyParticipationSummary.pendingAcknowledgementCount > 0
-                ? t.familyParticipationPending
-                : t.familyParticipationCount
-            }
-            value={
-              familyParticipationSummary.pendingAcknowledgementCount > 0
-                ? familyParticipationSummary.pendingAcknowledgementCount
-                : familyParticipationSummary.visibleCount
-            }
-            description={
-              familyParticipationSummary.pendingAcknowledgementCount > 0
-                ? t.familyParticipationPendingDescription
-                : t.familyParticipationCountDescription
-            }
-            tone={
-              familyParticipationSummary.pendingAcknowledgementCount > 0
-                ? "amber"
-                : "emerald"
-            }
+          <MetricCard
+            label={t.pending}
+            value={pendingFamilyCount}
+            description={t.pendingDescription}
+            tone={pendingFamilyCount > 0 ? "amber" : "emerald"}
           />
         </section>
 
-        <div className="mb-6">
-          <ParentAnnouncementsPanel
-            locale={locale}
-            summary={announcementSummary}
-          />
-        </div>
-
-        <SectionCard
-          eyebrow={t.sectionEyebrow}
-          title={t.sectionTitle}
-          description={t.sectionDescription}
-        >
-          <div className="grid gap-4 xl:grid-cols-2">
-            {dashboardData.children.map((child) => (
-              <article
-                key={child.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <p className="text-xs font-black tracking-[0.12em] text-violet-600">
-                      {t.childCount}
-                    </p>
-                    <h2 className="mt-1 text-xl font-black text-slate-950">
-                      {child.firstName} {child.lastName}
-                    </h2>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/veli/cocuklar/${child.id}`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
-                    >
-                      {t.detail}
-                    </Link>
-
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-violet-100 font-black text-violet-700">
-                      {child.firstName.charAt(0)}
-                      {child.lastName.charAt(0)}
-                    </div>
-                  </div>
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
+          <div className="min-w-0 space-y-5">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
+                    {t.todayEyebrow}
+                  </p>
+                  <h2 className="mt-1 text-lg font-black text-slate-950">
+                    {t.todayTitle}
+                  </h2>
                 </div>
 
-                {child.classes.length > 0 ? (
-                  <div className="mt-4 space-y-3">
-                    {child.classes.map((classRoom) => (
-                      <div
-                        key={classRoom.id}
-                        className="rounded-xl border border-slate-200 bg-slate-50 p-4"
-                      >
-                        <p className="font-black text-slate-900">
-                          {classRoom.name}
-                        </p>
-
-                        <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
-                          <div>
-                            <dt className="font-bold text-slate-500">
-                              {t.academicYear}
-                            </dt>
-                            <dd className="mt-1 font-semibold text-slate-800">
-                              {classRoom.academicYear}
-                            </dd>
-                          </div>
-
-                          <div>
-                            <dt className="font-bold text-slate-500">
-                              {t.meeting}
-                            </dt>
-                            <dd className="mt-1 font-semibold text-slate-800">
-                              {classRoom.meetingDay} ·{" "}
-                              {formatTime(classRoom.startTime)}–
-                              {formatTime(classRoom.endTime)}
-                            </dd>
-                          </div>
-
-                          {classRoom.room && (
-                            <div className="sm:col-span-2">
-                              <dt className="font-bold text-slate-500">
-                                {t.room}
-                              </dt>
-                              <dd className="mt-1 font-semibold text-slate-800">
-                                {classRoom.room}
-                              </dd>
-                            </div>
-                          )}
-                        </dl>
-
-                        {classRoom.curriculum ? (
-                          <div className="mt-4 border-t border-slate-200 pt-4">
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <p className="text-xs font-black tracking-[0.08em] text-slate-500">
-                                  {t.curriculum}
-                                </p>
-                                <p className="mt-1 text-sm font-black text-slate-900">
-                                  {classRoom.curriculum.programTitle}
-                                </p>
-                              </div>
-
-                              <span className="rounded-full bg-white px-2.5 py-1 text-xs font-black text-violet-700 shadow-sm">
-                                {classRoom.curriculum.progressPercentage}%
-                              </span>
-                            </div>
-
-                            <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200">
-                              <div
-                                className="h-full rounded-full bg-violet-500"
-                                style={{
-                                  width: `${classRoom.curriculum.progressPercentage}%`,
-                                }}
-                              />
-                            </div>
-
-                            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
-                              <span>
-                                {t.curriculumProgress}:{" "}
-                                {classRoom.curriculum.completedCount}/
-                                {classRoom.curriculum.totalWeeks}{" "}
-                                {t.completed}
-                              </span>
-
-                              <span>
-                                {classRoom.curriculum.nextWeekNumber ? (
-                                  <>
-                                    {t.nextWeek}:{" "}
-                                    {classRoom.curriculum.nextWeekNumber}
-                                    {classRoom.curriculum.nextWeekTheme
-                                      ? ` · ${classRoom.curriculum.nextWeekTheme}`
-                                      : ""}
-                                  </>
-                                ) : (
-                                  t.curriculumCompleted
-                                )}
-                              </span>
-                            </div>
-                          </div>
-                        ) : (
-                          <p className="mt-4 border-t border-slate-200 pt-4 text-xs font-semibold text-slate-500">
-                            {t.noCurriculum}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="mt-4 rounded-xl border border-dashed border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-                    {t.noClass}
-                  </p>
+                {attentionCount > 0 && (
+                  <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-700">
+                    {attentionCount} {t.newLabel}
+                  </span>
                 )}
+              </div>
 
-                <ParentChildProgress
-                  locale={locale}
-                  progress={child.educationProgress}
-                />
-              </article>
-            ))}
+              {attentionCount === 0 ? (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                  <p className="font-black text-emerald-950">
+                    {t.allClearTitle}
+                  </p>
+                  <p className="mt-1 text-sm font-semibold leading-6 text-emerald-800">
+                    {t.allClearDescription}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {pendingFamilyCount > 0 && (
+                    <Link
+                      href="/aile-katilimi"
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-emerald-200 hover:bg-emerald-50/30"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-sm font-black text-emerald-600"
+                      >
+                        ✓
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-black text-slate-900">
+                          {t.familyPendingTitle}
+                        </span>
+                        <span className="mt-0.5 block text-xs font-semibold text-slate-500">
+                          {pendingFamilyCount} ·{" "}
+                          {t.familyPendingDescription}
+                        </span>
+                      </span>
+                      <span className="text-xl font-black text-slate-400 group-hover:text-emerald-600">
+                        ›
+                      </span>
+                    </Link>
+                  )}
+
+                  {unreadCount > 0 && (
+                    <Link
+                      href="/bildirimler"
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-sky-200 hover:bg-sky-50/30"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sm font-black text-sky-600"
+                      >
+                        i
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-black text-slate-900">
+                          {t.announcementTitle}
+                        </span>
+                        <span className="mt-0.5 block text-xs font-semibold text-slate-500">
+                          {unreadCount} ·{" "}
+                          {t.announcementDescription}
+                        </span>
+                      </span>
+                      <span className="text-xl font-black text-slate-400 group-hover:text-sky-600">
+                        ›
+                      </span>
+                    </Link>
+                  )}
+                </div>
+              )}
+            </section>
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
+                    {t.childrenEyebrow}
+                  </p>
+                  <h2 className="mt-1 text-lg font-black text-slate-950">
+                    {t.childrenTitle}
+                  </h2>
+                </div>
+
+                <Link
+                  href="/veli/cocuklar"
+                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253] transition hover:bg-slate-50"
+                >
+                  {t.childrenAll}
+                </Link>
+              </div>
+
+              <div className="grid gap-3 xl:grid-cols-2">
+                {dashboardData.children.map((child) => {
+                  const primaryClass = child.classes[0] ?? null;
+                  const curriculum = primaryClass?.curriculum ?? null;
+                  const childName =
+                    `${child.firstName} ${child.lastName}`.trim();
+                  const initials =
+                    `${child.firstName.charAt(0)}${child.lastName.charAt(0)}`.toUpperCase();
+
+                  return (
+                    <article
+                      key={child.id}
+                      className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-violet-50 text-sm font-black text-violet-700">
+                          {initials || t.studentsFallback.charAt(0)}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <h3 className="truncate text-base font-black text-slate-950">
+                            {childName}
+                          </h3>
+                          <p className="mt-1 truncate text-xs font-semibold text-slate-500">
+                            {primaryClass
+                              ? `${primaryClass.name} · ${primaryClass.meetingDay} ${formatTime(
+                                  primaryClass.startTime,
+                                )}–${formatTime(primaryClass.endTime)}`
+                              : t.noClass}
+                          </p>
+                        </div>
+
+                        <Link
+                          href={`/veli/cocuklar/${child.id}`}
+                          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253] transition hover:bg-slate-50"
+                        >
+                          {t.detail}
+                        </Link>
+                      </div>
+
+                      {curriculum ? (
+                        <div className="mt-4">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <p className="text-[11px] font-black text-slate-500">
+                                {t.curriculumProgress}
+                              </p>
+                              <p className="mt-1 text-sm font-black text-slate-900">
+                                {curriculum.completedCount}/
+                                {curriculum.totalWeeks} {t.completed}
+                              </p>
+                            </div>
+
+                            <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[11px] font-black text-violet-700">
+                              {curriculum.progressPercentage}%
+                            </span>
+                          </div>
+
+                          <div
+                            className="mt-3 h-2 overflow-hidden rounded-full bg-slate-200"
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={
+                              curriculum.progressPercentage
+                            }
+                          >
+                            <div
+                              className="h-full rounded-full bg-violet-600"
+                              style={{
+                                width: `${Math.min(
+                                  100,
+                                  Math.max(
+                                    0,
+                                    curriculum.progressPercentage,
+                                  ),
+                                )}%`,
+                              }}
+                            />
+                          </div>
+
+                          <p className="mt-3 line-clamp-2 text-xs font-semibold text-slate-500">
+                            {curriculum.nextWeekNumber
+                              ? `${t.nextWeek}: ${curriculum.nextWeekNumber}${
+                                  curriculum.nextWeekTheme
+                                    ? ` · ${curriculum.nextWeekTheme}`
+                                    : ""
+                                }`
+                              : t.curriculumCompleted}
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-3 text-xs font-semibold text-slate-500">
+                          {t.noCurriculum}
+                        </p>
+                      )}
+
+                      <ParentChildProgress
+                        locale={locale}
+                        progress={child.educationProgress}
+                        compact
+                      />
+                    </article>
+                  );
+                })}
+              </div>
+            </section>
           </div>
-        </SectionCard>
+
+          <aside className="min-w-0 space-y-4">
+            <ParentAnnouncementsPanel
+              locale={locale}
+              summary={announcementSummary}
+            />
+
+            <section className="rounded-2xl bg-[#264253] p-4 text-white">
+              <h2 className="text-lg font-black">
+                {t.quickTitle}
+              </h2>
+              <p className="mt-1 text-xs font-semibold leading-5 text-slate-300">
+                {t.quickDescription}
+              </p>
+
+              <div className="mt-4 grid gap-2">
+                <Link
+                  href="/aile-katilimi"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+                >
+                  {t.quickFamily}
+                </Link>
+                <Link
+                  href="/veli/cocuklar"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+                >
+                  {t.quickChildren}
+                </Link>
+                <Link
+                  href="/duyurular"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+                >
+                  {t.quickAnnouncements}
+                </Link>
+              </div>
+            </section>
+          </aside>
+        </div>
       </div>
     </main>
   );

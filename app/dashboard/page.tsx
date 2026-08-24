@@ -1024,6 +1024,300 @@ export default async function Home() {
         unpaidCount: feeSummary.unpaidCount,
       };
     });
+  /* KUBIFO_ADMIN_DASHBOARD_V2 */
+  if (isAdmin) {
+    const adminUi =
+      locale === "de"
+        ? {
+            eyebrow: "VERWALTUNGSPORTAL",
+            title: "Guten Morgen, die Verwaltungsübersicht ist bereit",
+            description: "Bildung, Finanzen und offene Vorgänge auf einen Blick.",
+            notifications: "Benachrichtigungen",
+            newStudent: "Neuer Schüler",
+            todayEyebrow: "HEUTE",
+            todayTitle: "Offene Vorgänge",
+            openFees: "Offene Bildungsbeiträge",
+            openFeesDescription: "Schüler mit offenem oder teilweisem Beitrag",
+            unassigned: "Schüler ohne Klasse",
+            unassignedDescription: "Aktive Schüler ohne Klassenzuordnung",
+            bookings: "Bevorstehende Reservierungen",
+            bookingsDescription: "Geplante oder bestätigte Raumnutzungen",
+            educationEyebrow: "BILDUNG",
+            educationTitle: "Operative Übersicht",
+            students: "Schüler",
+            classes: "Klassen",
+            teachers: "Lehrkräfte",
+            classAction: "Klassen öffnen",
+            attendanceAction: "Anwesenheit",
+            curriculumAction: "Lehrplan",
+            financeEyebrow: "FINANZEN",
+            financeTitle: "Monatsübersicht",
+            income: "Einnahmen",
+            expense: "Ausgaben",
+            net: "Netto",
+            reports: "Finanzberichte",
+            currentEyebrow: "AKTUELL",
+            currentTitle: "Letzte Vorgänge",
+            quickTitle: "Schnellaktionen",
+            quickDescription: "Häufig verwendete Verwaltungsaktionen.",
+            detailedFinance: "Detaillierte Finanzen",
+            feeTracking: "Beitragsübersicht",
+            classOverview: "Klassenübersicht",
+          }
+        : {
+            eyebrow: "YÖNETİM PORTALI",
+            title: "Günaydın, yönetim özeti hazır",
+            description: "Eğitim, finans ve bekleyen operasyonları tek bakışta takip et.",
+            notifications: "Bildirimler",
+            newStudent: "Yeni Öğrenci",
+            todayEyebrow: "BUGÜN",
+            todayTitle: "Dikkat gerektiren işler",
+            openFees: "Açık eğitim aidatları",
+            openFeesDescription: "Eksik veya kısmi ödemesi bulunan öğrenciler",
+            unassigned: "Sınıfa atanmamış öğrenciler",
+            unassignedDescription: "Aktif olup sınıf bağlantısı olmayan öğrenciler",
+            bookings: "Yaklaşan rezervasyonlar",
+            bookingsDescription: "Planlanan veya onaylanan mekan kullanımları",
+            educationEyebrow: "EĞİTİM",
+            educationTitle: "Operasyon özeti",
+            students: "Öğrenciler",
+            classes: "Sınıflar",
+            teachers: "Öğretmenler",
+            classAction: "Sınıfları Aç",
+            attendanceAction: "Yoklama",
+            curriculumAction: "Müfredat",
+            financeEyebrow: "FİNANS",
+            financeTitle: "Aylık özet",
+            income: "Gelir",
+            expense: "Gider",
+            net: "Net",
+            reports: "Finans Raporları",
+            currentEyebrow: "GÜNCEL",
+            currentTitle: "Son hareketler",
+            quickTitle: "Hızlı İşlemler",
+            quickDescription: "En sık kullanılan yönetim işlemleri.",
+            detailedFinance: "Detaylı Finans",
+            feeTracking: "Aidat Takip",
+            classOverview: "Sınıf Özeti",
+          };
+
+    const criticalCount =
+      (openStudentCount > 0 ? 1 : 0) +
+      (studentsWithoutClass > 0 ? 1 : 0) +
+      (upcomingBookings.length > 0 ? 1 : 0);
+
+    return (
+      <main className="min-h-screen overflow-x-clip bg-[#f6f8fa] p-4 text-slate-900 sm:p-6 md:p-8">
+        <div className="mx-auto max-w-[1440px]">
+          <header className="mb-5 rounded-2xl bg-white p-5 sm:p-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0">
+                <p className="text-[10px] font-black uppercase tracking-[0.12em] text-violet-600">{adminUi.eyebrow}</p>
+                <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{adminUi.title}</h1>
+                <p className="mt-2 text-sm font-medium leading-6 text-slate-500">{adminUi.description}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link href="/bildirimler" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{adminUi.notifications}</Link>
+                <Link href="/ogrenciler/yeni" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white transition hover:bg-[#1b3140]">{adminUi.newStudent}</Link>
+              </div>
+            </div>
+          </header>
+
+          {databaseError && (
+            <div role="alert" className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">
+              <p className="font-bold">{t("page.databaseError.title")}</p>
+              <p className="mt-1 text-sm leading-6">{t("page.databaseError.description")}</p>
+            </div>
+          )}
+
+          <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {summaryCards.map((card) => (
+              <StatCard key={card.title} title={card.title} value={card.value} description={card.description} tone={card.tone} className="min-w-0" />
+            ))}
+          </section>
+
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
+            <div className="min-w-0 space-y-5">
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
+                <div className="mb-3 flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.todayEyebrow}</p>
+                    <h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.todayTitle}</h2>
+                  </div>
+                  {criticalCount > 0 && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-700">{criticalCount}</span>}
+                </div>
+                <div className="space-y-2">
+                  {openStudentCount > 0 && (
+                    <Link href="/aidat-takip" className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-red-200 hover:bg-red-50/30">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-black text-red-600">!</span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.openFees}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{openStudentCount} · {adminUi.openFeesDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
+                    </Link>
+                  )}
+                  {studentsWithoutClass > 0 && (
+                    <Link href="/ogrenciler" className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-amber-200 hover:bg-amber-50/30">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-sm font-black text-amber-600">!</span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.unassigned}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{studentsWithoutClass} · {adminUi.unassignedDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
+                    </Link>
+                  )}
+                  {upcomingBookings.length > 0 && (
+                    <Link href="/mekan-kullanimi/rezervasyonlar" className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-sky-200 hover:bg-sky-50/30">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sm font-black text-sky-600">i</span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.bookings}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{upcomingBookings.length} · {adminUi.bookingsDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
+                    </Link>
+                  )}
+                  {criticalCount === 0 && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">✓</div>}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
+                <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.educationEyebrow}</p>
+                <h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.educationTitle}</h2>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-2xl bg-violet-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.students}</p><p className="mt-1 text-2xl font-black text-slate-950">{students.length}</p></div>
+                  <div className="rounded-2xl bg-sky-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.classes}</p><p className="mt-1 text-2xl font-black text-slate-950">{classes.length}</p></div>
+                  <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.teachers}</p><p className="mt-1 text-2xl font-black text-slate-950">{teachers.length}</p></div>
+                </div>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <Link href="/siniflar" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.classAction}</Link>
+                  <Link href="/yoklama" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.attendanceAction}</Link>
+                  <Link href="/mufredat" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.curriculumAction}</Link>
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.financeEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.financeTitle}</h2></div><Link href="/finans-raporlari" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.reports}</Link></div>
+                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.income}</p><p className="mt-1 text-xl font-black text-emerald-800">{formatEuro(monthIncome)}</p></div>
+                  <div className="rounded-2xl bg-red-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.expense}</p><p className="mt-1 text-xl font-black text-red-800">{formatEuro(monthExpense)}</p></div>
+                  <div className="rounded-2xl bg-sky-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.net}</p><p className="mt-1 text-xl font-black text-[#264253]">{formatEuro(monthNetBalance)}</p></div>
+                </div>
+                <details className="group mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md open:border-violet-200 open:ring-2 open:ring-violet-100">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition hover:bg-violet-50/40">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-base font-black text-violet-700">
+                      €
+                    </span>
+
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-black text-slate-900">
+                        {adminUi.detailedFinance}
+                      </span>
+                      <span className="mt-0.5 block text-xs font-semibold text-slate-500">
+                        {formatMonthLabel(currentMonth)} · {formatEuro(monthNetBalance)}
+                      </span>
+                    </span>
+
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-black text-slate-500 transition group-open:rotate-180 group-open:bg-violet-100 group-open:text-violet-700">
+                      ▼
+                    </span>
+                  </summary>
+
+                  <div className="border-t border-slate-200 p-4">
+                    <FinanceOverviewChart
+                      income={monthIncome}
+                      expense={monthExpense}
+                      net={monthNetBalance}
+                      monthLabel={formatMonthLabel(currentMonth)}
+                    />
+                  </div>
+                </details>
+              </section>
+
+              <details className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-amber-200 hover:shadow-md open:border-amber-200 open:ring-2 open:ring-amber-100">
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 transition hover:bg-amber-50/40">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-base font-black text-amber-700">
+                    €
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-black text-slate-900 sm:text-base">
+                      {adminUi.feeTracking}
+                    </span>
+                    <span className="mt-0.5 block text-xs font-semibold text-slate-500">
+                      {openStudentCount} · {formatEuro(totalOutstandingAmount)}
+                    </span>
+                  </span>
+
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-black text-slate-500 transition group-open:rotate-180 group-open:bg-amber-100 group-open:text-amber-700">
+                    ▼
+                  </span>
+                </summary>
+
+                <div className="border-t border-slate-200 p-5">
+                  <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                    <FeeStatusDonutChart
+                      completedCount={completedPaymentsCount}
+                      partialCount={partialPaymentsCount}
+                      unpaidCount={unpaidPaymentsCount}
+                      monthLabel={formatMonthLabel(currentMonth)}
+                    />
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="rounded-xl bg-emerald-50 p-4">
+                        <p className="text-xs font-black text-emerald-700">
+                          {formatEuro(totalPaidAmount)}
+                        </p>
+                      </div>
+
+                      <div className="rounded-xl bg-red-50 p-4">
+                        <p className="text-xs font-black text-red-700">
+                          {formatEuro(totalOutstandingAmount)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </details>
+
+              <details className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md open:border-sky-200 open:ring-2 open:ring-sky-100">
+                <summary className="flex cursor-pointer list-none items-center gap-3 p-4 sm:p-5 transition hover:bg-sky-50/40">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-base font-black text-sky-700">
+                    #
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-black text-slate-900 sm:text-base">
+                      {adminUi.classOverview}
+                    </span>
+                    <span className="mt-0.5 block text-xs font-semibold text-slate-500">
+                      {classes.length} {adminUi.classes} · {students.length} {adminUi.students}
+                    </span>
+                  </span>
+
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-xs font-black text-slate-500 transition group-open:rotate-180 group-open:bg-sky-100 group-open:text-sky-700">
+                    ▼
+                  </span>
+                </summary>
+
+                <div className="border-t border-slate-200 p-5">
+                  <ClassOverviewGrid
+                    classes={classOverviewRows}
+                    monthLabel={formatMonthLabel(currentMonth)}
+                  />
+                </div>
+              </details>
+            </div>
+
+            <aside className="min-w-0 space-y-4">
+              <section className="rounded-2xl border border-slate-200 bg-white p-4">
+                <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.currentEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.currentTitle}</h2>
+                <div className="mt-3 space-y-3">
+                  {paymentActivities.slice(0, 2).map((item) => <Link key={item.id} href={item.href} className="block rounded-xl border border-emerald-100 bg-emerald-50 p-3"><p className="truncate text-sm font-black text-slate-900">{item.title}</p><p className="mt-1 text-xs font-semibold text-slate-500">{item.meta} · {formatEuro(item.amount)}</p></Link>)}
+                  {expenseActivities.slice(0, 2).map((item) => <Link key={item.id} href={item.href} className="block rounded-xl border border-red-100 bg-red-50 p-3"><p className="truncate text-sm font-black text-slate-900">{item.title}</p><p className="mt-1 text-xs font-semibold text-slate-500">{item.meta} · {formatEuro(item.amount)}</p></Link>)}
+                  {bookingActivities.slice(0, 1).map((item) => <Link key={item.id} href={item.href} className="block rounded-xl border border-sky-100 bg-sky-50 p-3"><p className="truncate text-sm font-black text-slate-900">{item.title}</p><p className="mt-1 text-xs font-semibold text-slate-500">{item.meta}</p></Link>)}
+                </div>
+              </section>
+
+              <section className="rounded-2xl bg-[#264253] p-4 text-white"><h2 className="text-lg font-black">{adminUi.quickTitle}</h2><p className="mt-1 text-xs font-semibold text-slate-300">{adminUi.quickDescription}</p><div className="mt-4 grid gap-2">{quickActions.map((action) => <Link key={action.href} href={action.href} className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253]">{action.title}</Link>)}</div></section>
+            </aside>
+          </div>
+
+
+        </div>
+      </main>
+    );
+  }
+
+
 
   return (
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
