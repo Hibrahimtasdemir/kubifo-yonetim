@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { getActiveClasses } from "@/lib/campaigns/service";
 import PageHeader from "@/components/ui/PageHeader";
-import CampaignCreateForm from "@/components/campaigns/CampaignCreateForm";
+import ToastNotification from "@/components/ui/ToastNotification";
+import CampaignEditorForm from "@/components/campaigns/CampaignEditorForm";
 
 type Props = {
   searchParams: Promise<{
@@ -60,12 +61,14 @@ export default async function NewCampaignPage({
         />
 
         {errorMessage && (
-          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800">
-            {errorMessage}
-          </div>
+          <ToastNotification
+            type="error"
+            title="Kampanya kaydedilemedi."
+            description={errorMessage}
+          />
         )}
 
-        <CampaignCreateForm classes={classes} />
+        <CampaignEditorForm classes={classes} />
       </div>
     </main>
   );

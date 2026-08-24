@@ -97,6 +97,16 @@ function actionLabel(action: string) {
       "Elif-Bâ ve Kur’an’a geçiş takibi kaydedildi",
     student_quran_reading_saved:
       "Kur’an yüzüne okuma takibi kaydedildi",
+    student_family_campaign_draft_created:
+  "Kampanya taslağı oluşturuldu",
+student_family_campaign_draft_updated:
+  "Kampanya taslağı güncellendi",
+student_family_campaign_published:
+  "Kampanya yayınlandı",
+student_family_campaign_completed:
+  "Kampanya tamamlandı",
+student_family_campaign_archived:
+  "Kampanya arşivlendi",  
   };
 
   return labels[action] ?? action;
@@ -165,6 +175,16 @@ function actionClassName(action: string) {
       "bg-emerald-100 text-emerald-800",
     student_quran_reading_saved:
       "bg-cyan-100 text-cyan-800",
+      student_family_campaign_draft_created:
+  "bg-amber-100 text-amber-800",
+student_family_campaign_draft_updated:
+  "bg-blue-100 text-blue-800",
+student_family_campaign_published:
+  "bg-emerald-100 text-emerald-800",
+student_family_campaign_completed:
+  "bg-cyan-100 text-cyan-800",
+student_family_campaign_archived:
+  "bg-slate-200 text-slate-700",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -198,6 +218,8 @@ function entityLabel(entityType: string) {
     student_memorization_progress: "Öğrenci ezber takibi",
     student_quran_stage_progress: "Elif-Bâ ve Kur’an’a geçiş",
     student_quran_reading: "Kur’an yüzüne okuma",
+    student_family_campaign:
+  "Öğrenci & Aile Kampanyası",
   };
 
   return labels[entityType] ?? entityType;

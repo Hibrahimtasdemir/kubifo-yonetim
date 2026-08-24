@@ -5,6 +5,10 @@ import { getAnnouncementTeacherAssignedClassIds } from "@/lib/announcements/acce
 import { getGuardianActiveClassIds } from "@/lib/guardian/access";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import {
+  CAMPAIGN_NOTIFICATION_TYPE,
+  loadCampaignNotifications,
+} from "@/lib/notifications/campaignNotifications";
 
 export type NotificationPriority =
   | "normal"
@@ -13,7 +17,7 @@ export type NotificationPriority =
 
 export type NotificationCenterItem = {
   id: string;
-  type: "announcement" | "family_participation";
+  type: "announcement" | "family_participation" | "campaign";
   notificationType: string;
   priority: NotificationPriority;
   title: string;
@@ -669,6 +673,8 @@ export async function markNotificationRead({
 }) {
   const allowed =
     notificationType === "announcement" ||
+    notificationType ===
+      CAMPAIGN_NOTIFICATION_TYPE ||
     FAMILY_NOTIFICATION_TYPES.includes(
       notificationType as FamilyNotificationType,
     );
@@ -717,23 +723,32 @@ export async function getNotificationCenterData({
 }): Promise<NotificationCenterData> {
   const readState = await loadReadStates(user.id);
 
-  const [announcements, familyParticipation] =
-    await Promise.all([
-      loadAnnouncementNotifications({
-        user,
-        locale,
-        readKeys: readState.keys,
-      }),
-      loadFamilyParticipationNotifications({
-        user,
-        locale,
-        readKeys: readState.keys,
-      }),
-    ]);
+  const [
+    announcements,
+    familyParticipation,
+    campaigns,
+  ] = await Promise.all([
+    loadAnnouncementNotifications({
+      user,
+      locale,
+      readKeys: readState.keys,
+    }),
+    loadFamilyParticipationNotifications({
+      user,
+      locale,
+      readKeys: readState.keys,
+    }),
+    loadCampaignNotifications({
+      user,
+      locale,
+      readKeys: readState.keys,
+    }),
+  ]);
 
   const items = [
     ...announcements.items,
     ...familyParticipation.items,
+    ...campaigns.items,
   ]
     .sort((a, b) => {
       const aTime = a.publishedAt
@@ -754,7 +769,8 @@ export async function getNotificationCenterData({
     error:
       readState.error ||
       announcements.error ||
-      familyParticipation.error,
+      familyParticipation.error ||
+      campaigns.error,
   };
 }
 

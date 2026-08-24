@@ -116,6 +116,24 @@ export async function getCampaignDetail({
     "education.campaigns.viewOwnFamily",
   );
 
+  const hasTrackingPermission =
+    hasPermission(
+      user.role,
+      "education.campaigns.manageAll",
+    ) ||
+    hasPermission(
+      user.role,
+      "education.campaigns.trackAssigned",
+    ) ||
+    hasPermission(
+      user.role,
+      "education.campaigns.trackOwnFamily",
+    );
+
+  const canTrack =
+    campaign.status === "published" &&
+    hasTrackingPermission;
+
   if (
     !canViewAll &&
     !["published", "completed"].includes(campaign.status)
@@ -349,19 +367,7 @@ export async function getCampaignDetail({
           : "Öğrenci yok",
       tasks,
       students: [],
-      canTrack:
-        hasPermission(
-          user.role,
-          "education.campaigns.manageAll",
-        ) ||
-        hasPermission(
-          user.role,
-          "education.campaigns.trackAssigned",
-        ) ||
-        hasPermission(
-          user.role,
-          "education.campaigns.trackOwnFamily",
-        ),
+      canTrack,
     };
   }
 
@@ -545,18 +551,6 @@ export async function getCampaignDetail({
       : classNames.join(", "),
     tasks,
     students,
-    canTrack:
-      hasPermission(
-        user.role,
-        "education.campaigns.manageAll",
-      ) ||
-      hasPermission(
-        user.role,
-        "education.campaigns.trackAssigned",
-      ) ||
-      hasPermission(
-        user.role,
-        "education.campaigns.trackOwnFamily",
-      ),
+    canTrack,
   };
 }

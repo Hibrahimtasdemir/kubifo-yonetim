@@ -3,10 +3,14 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { requireAnyPermission } from "@/lib/auth";
 import { getCampaignDetail } from "@/lib/campaigns/detail";
+import { markNotificationRead } from "@/lib/notifications/announcementNotifications";
+import { CAMPAIGN_NOTIFICATION_TYPE } from "@/lib/notifications/campaignNotifications";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
 import CampaignProgressPanel from "@/components/campaigns/CampaignProgressPanel";
+import CampaignLifecycleActions from "@/components/campaigns/CampaignLifecycleActions";
 
 type Props = {
   params: Promise<{
@@ -15,6 +19,8 @@ type Props = {
   searchParams: Promise<{
     success?: string;
     error?: string;
+    notificationType?: string;
+    sourceId?: string;
   }>;
 };
 
@@ -60,18 +66,60 @@ export default async function CampaignDetailPage({
     notFound();
   }
 
+  if (
+    query.notificationType ===
+      CAMPAIGN_NOTIFICATION_TYPE &&
+    query.sourceId === campaign.id
+  ) {
+    await markNotificationRead({
+      user,
+      notificationType:
+        CAMPAIGN_NOTIFICATION_TYPE,
+      sourceId: campaign.id,
+    });
+  }
+
   const successMessage =
     query.success === "progress-updated"
       ? locale === "de"
         ? "Fortschritt wurde aktualisiert."
         : "İlerleme güncellendi."
-      : null;
+      : query.success === "draft-updated"
+        ? locale === "de"
+          ? "Der Entwurf wurde aktualisiert."
+          : "Kampanya taslağı güncellendi."
+        : query.success === "published"
+          ? locale === "de"
+            ? "Die Kampagne wurde veröffentlicht."
+            : "Kampanya yayınlandı."
+          : query.success === "completed"
+            ? locale === "de"
+              ? "Die Kampagne wurde abgeschlossen."
+              : "Kampanya tamamlandı."
+            : query.success === "archived"
+              ? locale === "de"
+                ? "Die Kampagne wurde archiviert."
+                : "Kampanya arşivlendi."
+              : null;
 
-  const errorMessage = query.error
-    ? locale === "de"
-      ? "Der Fortschritt konnte nicht gespeichert werden."
-      : "İlerleme kaydedilemedi."
-    : null;
+  const errorMessage =
+    query.error === "edit-only-draft"
+      ? locale === "de"
+        ? "Nur Entwürfe können strukturell bearbeitet werden."
+        : "Yalnızca taslak kampanyaların yapısı düzenlenebilir."
+      : query.error === "invalid-transition"
+        ? locale === "de"
+          ? "Dieser Statuswechsel ist nicht mehr möglich."
+          : "Bu durum geçişi artık mümkün değil."
+        : query.error === "transition-failed"
+          ? locale === "de"
+            ? "Der Kampagnenstatus konnte nicht geändert werden."
+            : "Kampanya durumu değiştirilemedi."
+          : query.error
+            ? locale === "de"
+              ? "Der Fortschritt konnte nicht gespeichert werden."
+              : "İlerleme kaydedilemedi."
+            : null;
 
   return (
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
@@ -86,28 +134,45 @@ export default async function CampaignDetailPage({
           title={campaign.title}
           description={campaign.description}
           actions={
-            <Link
-              href="/kampanyalar"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700"
-            >
-              ←{" "}
-              {locale === "de"
-                ? "Kampagnen"
-                : "Kampanyalar"}
-            </Link>
+            <div className="flex flex-wrap justify-end gap-2">
+              {user.role === "admin" && (
+                <CampaignLifecycleActions
+                  campaignId={campaign.id}
+                  status={campaign.status}
+                  locale={locale}
+                />
+              )}
+
+              <Link
+                href="/kampanyalar"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700"
+              >
+                ←{" "}
+                {locale === "de"
+                  ? "Kampagnen"
+                  : "Kampanyalar"}
+              </Link>
+            </div>
           }
         />
 
         {successMessage && (
-          <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">
-            {successMessage}
-          </div>
+          <ToastNotification
+            type="success"
+            title={successMessage}
+          />
         )}
 
         {errorMessage && (
-          <div className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-bold text-red-800">
-            {errorMessage}
-          </div>
+          <ToastNotification
+            type="error"
+            title={
+              locale === "de"
+                ? "Vorgang konnte nicht abgeschlossen werden."
+                : "İşlem tamamlanamadı."
+            }
+            description={errorMessage}
+          />
         )}
 
         <section className="mb-6 grid gap-4 md:grid-cols-3">
@@ -157,7 +222,9 @@ export default async function CampaignDetailPage({
                     ? "success"
                     : campaign.status === "draft"
                       ? "warning"
-                      : "info"
+                      : campaign.status === "completed"
+                        ? "info"
+                        : "neutral"
                 }
               >
                 {campaign.status === "published"
@@ -168,9 +235,13 @@ export default async function CampaignDetailPage({
                     ? locale === "de"
                       ? "Entwurf"
                       : "Taslak"
-                    : locale === "de"
-                      ? "Abgeschlossen"
-                      : "Tamamlandı"}
+                    : campaign.status === "completed"
+                      ? locale === "de"
+                        ? "Abgeschlossen"
+                        : "Tamamlandı"
+                      : locale === "de"
+                        ? "Archiv"
+                        : "Arşiv"}
               </StatusPill>
             </div>
           </div>

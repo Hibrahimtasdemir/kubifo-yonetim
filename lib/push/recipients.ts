@@ -7,6 +7,11 @@ type AnnouncementTarget = {
   class_id: string | null;
 };
 
+type CampaignTarget = {
+  target_type: "all_students" | "class";
+  class_id: string | null;
+};
+
 type UserProfileRow = {
   id: string;
   role: string;
@@ -60,10 +65,16 @@ async function getTeacherClassMap(
           profile.role === "teacher" &&
           Boolean(profile.teacher_id),
       )
-      .map((profile) => profile.teacher_id as string),
+      .map(
+        (profile) =>
+          profile.teacher_id as string,
+      ),
   );
 
-  const result = new Map<string, Set<string>>();
+  const result = new Map<
+    string,
+    Set<string>
+  >();
 
   if (teacherIds.length === 0) {
     return result;
@@ -79,7 +90,8 @@ async function getTeacherClassMap(
     throw error;
   }
 
-  for (const row of (data ?? []) as TeacherAssignmentRow[]) {
+  for (const row of (data ??
+    []) as TeacherAssignmentRow[]) {
     const set =
       result.get(row.teacher_id) ??
       new Set<string>();
@@ -101,19 +113,26 @@ async function getGuardianClassMap(
           profile.role === "guardian" &&
           Boolean(profile.guardian_id),
       )
-      .map((profile) => profile.guardian_id as string),
+      .map(
+        (profile) =>
+          profile.guardian_id as string,
+      ),
   );
 
-  const result = new Map<string, Set<string>>();
+  const result = new Map<
+    string,
+    Set<string>
+  >();
 
   if (guardianIds.length === 0) {
     return result;
   }
 
-  const guardianResponse = await supabaseAdmin
-    .from("student_guardians")
-    .select("guardian_id, student_id")
-    .in("guardian_id", guardianIds);
+  const guardianResponse =
+    await supabaseAdmin
+      .from("student_guardians")
+      .select("guardian_id, student_id")
+      .in("guardian_id", guardianIds);
 
   if (guardianResponse.error) {
     throw guardianResponse.error;
@@ -131,12 +150,13 @@ async function getGuardianClassMap(
     return result;
   }
 
-  const enrollmentResponse = await supabaseAdmin
-    .from("enrollments")
-    .select("student_id, class_id")
-    .in("student_id", studentIds)
-    .eq("is_active", true)
-    .not("class_id", "is", null);
+  const enrollmentResponse =
+    await supabaseAdmin
+      .from("enrollments")
+      .select("student_id, class_id")
+      .in("student_id", studentIds)
+      .eq("is_active", true)
+      .not("class_id", "is", null);
 
   if (enrollmentResponse.error) {
     throw enrollmentResponse.error;
@@ -196,6 +216,31 @@ async function getGuardianClassMap(
   return result;
 }
 
+function announcementAudienceMatchesRole(
+  audience: AnnouncementTarget["audience"],
+  role: string,
+) {
+  if (audience === "all") {
+    return true;
+  }
+
+  if (
+    audience === "teachers" &&
+    role === "teacher"
+  ) {
+    return true;
+  }
+
+  if (
+    audience === "guardians" &&
+    role === "guardian"
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 function targetMatchesProfile({
   target,
   profile,
@@ -214,8 +259,10 @@ function targetMatchesProfile({
   >;
 }) {
   if (
-    target.audience !== "all" &&
-    target.audience !== profile.role
+    !announcementAudienceMatchesRole(
+      target.audience,
+      profile.role,
+    )
   ) {
     return false;
   }
@@ -346,7 +393,9 @@ export async function getFamilyParticipationPushRecipientUserIds(
     targets
       .map((target) => target.class_id)
       .filter(
-        (classId): classId is string =>
+        (
+          classId,
+        ): classId is string =>
           Boolean(classId),
       ),
   );
@@ -381,6 +430,118 @@ export async function getFamilyParticipationPushRecipientUserIds(
         ).some((classId) =>
           classes.has(classId),
         );
+      })
+      .map((profile) => profile.id),
+  );
+}
+
+export async function getCampaignPushRecipientUserIds(
+  campaignId: string,
+) {
+  const [profiles, targetResponse] =
+    await Promise.all([
+      getActiveRecipientProfiles(),
+      supabaseAdmin
+        .from(
+          "student_family_campaign_targets",
+        )
+        .select("target_type, class_id")
+        .eq("campaign_id", campaignId),
+    ]);
+
+  if (targetResponse.error) {
+    throw targetResponse.error;
+  }
+
+  const targets =
+    (targetResponse.data ??
+      []) as CampaignTarget[];
+
+  if (targets.length === 0) {
+    return [];
+  }
+
+  const [
+    teacherClassMap,
+    guardianClassMap,
+  ] = await Promise.all([
+    getTeacherClassMap(profiles),
+    getGuardianClassMap(profiles),
+  ]);
+
+  const allStudents = targets.some(
+    (target) =>
+      target.target_type ===
+      "all_students",
+  );
+
+  const targetClassIds = new Set(
+    targets
+      .filter(
+        (target) =>
+          target.target_type === "class",
+      )
+      .map((target) => target.class_id)
+      .filter(
+        (
+          classId,
+        ): classId is string =>
+          Boolean(classId),
+      ),
+  );
+
+  return unique(
+    profiles
+      .filter((profile) => {
+        if (
+          profile.role === "teacher" &&
+          profile.teacher_id
+        ) {
+          const classes =
+            teacherClassMap.get(
+              profile.teacher_id,
+            );
+
+          if (!classes || classes.size === 0) {
+            return false;
+          }
+
+          if (allStudents) {
+            return true;
+          }
+
+          return Array.from(
+            targetClassIds,
+          ).some((classId) =>
+            classes.has(classId),
+          );
+        }
+
+        if (
+          profile.role === "guardian" &&
+          profile.guardian_id
+        ) {
+          const classes =
+            guardianClassMap.get(
+              profile.guardian_id,
+            );
+
+          if (!classes || classes.size === 0) {
+            return false;
+          }
+
+          if (allStudents) {
+            return true;
+          }
+
+          return Array.from(
+            targetClassIds,
+          ).some((classId) =>
+            classes.has(classId),
+          );
+        }
+
+        return false;
       })
       .map((profile) => profile.id),
   );

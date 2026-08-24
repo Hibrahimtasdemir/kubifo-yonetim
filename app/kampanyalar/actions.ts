@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { notifyCampaignPublished } from "@/lib/push/events";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -283,6 +284,10 @@ export async function createCampaign(formData: FormData) {
       locales: contents.map((content) => content?.locale),
     },
   });
+
+  if (status === "published") {
+    await notifyCampaignPublished(campaignId);
+  }
 
   revalidatePath("/kampanyalar");
   revalidatePath("/dashboard");
