@@ -20,6 +20,7 @@ import {
 } from "@/lib/family-participation/service";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { notifyFamilyParticipationPublished } from "@/lib/push/events";
 
 const ACCEPTED_MIME_TYPES = [
   "image/jpeg",
@@ -509,6 +510,12 @@ export async function createFamilyParticipationFile(
     },
   });
 
+  if (workflow.status === "published") {
+    await notifyFamilyParticipationPublished(
+      insertResponse.data.id,
+    );
+  }
+
   revalidateFamilyParticipation();
   return {
     ok: true,
@@ -608,6 +615,12 @@ export async function createFamilyParticipationLink(
       status: workflow.status,
     },
   });
+
+  if (workflow.status === "published") {
+    await notifyFamilyParticipationPublished(
+      insertResponse.data.id,
+    );
+  }
 
   revalidateFamilyParticipation();
   return {
@@ -843,6 +856,15 @@ export async function updateFamilyParticipationItem(
       : `Aile katılım içeriği güncellendi: ${validated.value.titleTr}`,
   });
 
+  if (
+    workflow.status === "published" &&
+    manageable.item.status !== "published"
+  ) {
+    await notifyFamilyParticipationPublished(
+      itemId,
+    );
+  }
+
   revalidateFamilyParticipation();
   return { ok: true, id: itemId };
 }
@@ -1003,6 +1025,12 @@ export async function reviewFamilyParticipationItem(
       reviewNote: note,
     },
   });
+
+  if (approved) {
+    await notifyFamilyParticipationPublished(
+      itemId,
+    );
+  }
 
   revalidateFamilyParticipation();
   return { ok: true };
@@ -1166,6 +1194,12 @@ export async function setFamilyParticipationStatus(
       ok: false,
       code: "status-update-failed",
     };
+  }
+
+  if (status === "published") {
+    await notifyFamilyParticipationPublished(
+      itemId,
+    );
   }
 
   revalidateFamilyParticipation();

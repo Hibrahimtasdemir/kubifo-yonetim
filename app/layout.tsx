@@ -11,6 +11,7 @@ import AppNavigation from "@/components/AppNavigation";
 import { getCurrentAppUser } from "@/lib/auth";
 import { isEmailCommunicationModuleEnabled } from "@/lib/communication/feature";
 import { getNotificationUnreadCount } from "@/lib/notifications/announcementNotifications";
+import PushOptInBanner from "@/components/PushOptInBanner";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -81,6 +82,12 @@ export default async function RootLayout({
             emailCommunicationModuleEnabled={emailCommunicationModuleEnabled}
             notificationUnreadCount={notificationUnreadCount}
           />
+          {currentUser &&
+  currentUser.isActive &&
+  (currentUser.role === "teacher" ||
+    currentUser.role === "guardian") && (
+    <PushOptInBanner />
+  )}
           {children}
         </NextIntlClientProvider>
       </body>
