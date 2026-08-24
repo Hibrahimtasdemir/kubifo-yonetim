@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import MembershipSupportSelector from "@/components/members/MembershipSupportSelector";
+import MemberSepaFields from "@/components/members/MemberSepaFields";
 import { createAssociationMember } from "../actions";
 
 type NewMemberPageProps = {
@@ -229,15 +230,19 @@ export default async function NewMemberPage({
               <h2 className="text-xl font-bold">Aidat Bilgisi</h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-  Temel üyelik aidatı aylık 10 € olarak belirlenmiştir. Daha yüksek destek
-  seviyeleri gönüllüdür ve üyelik haklarını değiştirmez.
-</p>
+                Temel üyelik aidatı aylık 10 € olarak belirlenmiştir. Daha yüksek
+                destek seviyeleri gönüllüdür ve üyelik haklarını değiştirmez.
+              </p>
             </div>
 
             <div className="mt-6">
               <MembershipSupportSelector />
             </div>
           </section>
+
+          <div className="my-8 border-t border-slate-200" />
+
+          <MemberSepaFields today={today} />
 
           <div className="my-8 border-t border-slate-200" />
 

@@ -7,6 +7,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import MemberIbanReveal from "@/components/members/MemberIbanReveal";
 import {
   isMembershipSupportLevel,
   membershipSupportLevelLabel,
@@ -31,6 +32,25 @@ membership_fee_period: "monthly" | "yearly";
   inactive_reason: string | null;
   note: string | null;
 };
+
+type MemberSepaMandate = {
+  id: string;
+  mandate_reference: string;
+  account_holder: string;
+  iban_last4: string;
+  iban_country_code: string;
+  bic: string | null;
+  bank_name: string | null;
+  mandate_place: string;
+  mandate_signed_date: string;
+  collection_day: number;
+  authorization_version: string;
+  is_active: boolean;
+  revoked_at: string | null;
+  revoked_reason: string | null;
+};
+
+/* KUBIFO_MEMBER_SEPA_DETAIL_V3 */
 
 type Payment = {
   id: string;
@@ -284,6 +304,27 @@ function getAddress(
   ].filter(Boolean);
 }
 
+function formatMaskedIban(
+  countryCode: string,
+  last4: string,
+) {
+  const safeCountryCode = countryCode
+    .trim()
+    .toUpperCase()
+    .slice(0, 2);
+
+  const safeLast4 = last4
+    .trim()
+    .toUpperCase()
+    .slice(-4);
+
+  if (!safeCountryCode || !safeLast4) {
+    return "••••";
+  }
+
+  return `${safeCountryCode}•• •••• •••• •••• ${safeLast4}`;
+}
+
 export default async function MemberDetailPage({
   params,
 }: MemberDetailPageProps) {
@@ -299,6 +340,7 @@ export default async function MemberDetailPage({
   const [
     memberResponse,
     paymentsResponse,
+    sepaResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("association_members")
@@ -328,6 +370,16 @@ export default async function MemberDetailPage({
       .order("receipt_number", {
         ascending: false,
       }),
+  
+
+    supabaseAdmin
+      .from("association_member_sepa_mandates")
+      .select(
+        "id, mandate_reference, account_holder, iban_last4, iban_country_code, bic, bank_name, mandate_place, mandate_signed_date, collection_day, authorization_version, is_active, revoked_at, revoked_reason",
+      )
+      .eq("association_member_id", id)
+      .eq("is_active", true)
+      .maybeSingle(),
   ]);
 
   if (
@@ -343,6 +395,14 @@ export default async function MemberDetailPage({
       paymentsResponse.error
     );
   }
+  if (sepaResponse.error) {
+    console.error(
+      "[Üye SEPA bilgisi alınamadı]",
+      sepaResponse.error,
+    );
+  }
+
+
 
   const member =
     memberResponse.data as AssociationMember;
@@ -355,6 +415,18 @@ export default async function MemberDetailPage({
 
 const supportLevelLabel =
   membershipSupportLevelLabel(supportLevel);
+  const sepaMandate =
+    (sepaResponse.data ??
+      null) as MemberSepaMandate | null;
+
+  const maskedIban = sepaMandate
+    ? formatMaskedIban(
+        sepaMandate.iban_country_code,
+        sepaMandate.iban_last4,
+      )
+    : null;
+
+
 
   const payments =
     (paymentsResponse.data ??
@@ -854,6 +926,102 @@ const supportLevelLabel =
             </p>
           </SectionCard>
         </section>
+        <SectionCard
+          className="mb-8"
+          eyebrow="SEPA / BANKA"
+          title="Otomatik tahsilat bilgileri"
+          description="Tam IBAN yalnızca yetkili kullanıcı istediğinde çözülür; varsayılan görünüm maskelidir."
+        >
+          {sepaResponse.error ? (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+              SEPA bilgisi şu anda görüntülenemedi.
+            </div>
+          ) : sepaMandate && maskedIban ? (
+            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)]">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black tracking-wider text-slate-500">
+                      IBAN
+                    </p>
+
+                    <div className="mt-2">
+                      <MemberIbanReveal
+                        memberId={member.id}
+                        maskedIban={maskedIban}
+                      />
+                    </div>
+                  </div>
+
+                  <StatusPill tone="success">
+                    SEPA Aktif
+                  </StatusPill>
+                </div>
+
+                <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs font-semibold leading-5 text-blue-900">
+                  “IBAN&apos;ı Göster” işlemi audit log&apos;a kaydedilir. Tam IBAN normal sayfa verisine veya işlem geçmişine yazılmaz.
+                </div>
+              </div>
+
+              <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-wider text-slate-500">
+                    HESAP SAHİBİ
+                  </dt>
+                  <dd className="mt-2 font-bold text-slate-900">
+                    {sepaMandate.account_holder}
+                  </dd>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-wider text-slate-500">
+                    MANDAT REFERANSI
+                  </dt>
+                  <dd className="mt-2 break-all font-mono text-sm font-bold text-slate-900">
+                    {sepaMandate.mandate_reference}
+                  </dd>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-wider text-slate-500">
+                    BIC / BANKA
+                  </dt>
+                  <dd className="mt-2 font-bold text-slate-900">
+                    {[sepaMandate.bic, sepaMandate.bank_name]
+                      .filter(Boolean)
+                      .join(" · ") || "—"}
+                  </dd>
+                </div>
+
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <dt className="text-xs font-black tracking-wider text-slate-500">
+                    TALİMAT
+                  </dt>
+                  <dd className="mt-2 font-bold text-slate-900">
+                    {formatDate(
+                      sepaMandate.mandate_signed_date,
+                    )}
+                    {" · "}
+                    {sepaMandate.mandate_place}
+                    {" · "}
+                    Her ayın {sepaMandate.collection_day}. günü
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6">
+              <p className="font-black text-slate-800">
+                Bu üye için SEPA bilgisi yok.
+              </p>
+              <p className="mt-2 text-sm leading-6 text-slate-500">
+                Üye aidatı havale, elden veya başka bir yöntemle takip edilebilir.
+              </p>
+            </div>
+          )}
+        </SectionCard>
+
+
 
         <SectionCard
           eyebrow="ÖDEME GEÇMİŞİ"
