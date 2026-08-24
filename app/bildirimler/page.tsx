@@ -51,6 +51,7 @@ const copy = {
     categories: {
       announcement: "Duyuru",
       family_participation: "Aile Katılımı",
+      campaign: "Kampanya",
     },
     priorities: {
       normal: "Bilgi",
@@ -88,6 +89,7 @@ const copy = {
     categories: {
       announcement: "Mitteilung",
       family_participation: "Familienbeteiligung",
+      campaign: "Kampagne",
     },
     priorities: {
       normal: "Info",

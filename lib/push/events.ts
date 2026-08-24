@@ -3,6 +3,7 @@ import "server-only";
 import { sendPushToUser } from "@/lib/push/server";
 import {
   getAnnouncementPushRecipientUserIds,
+  getCampaignPushRecipientUserIds,
   getFamilyParticipationPushRecipientUserIds,
 } from "@/lib/push/recipients";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -17,6 +18,12 @@ type FamilyItemRow = {
   id: string;
   status: string;
   approval_status: string;
+  published_at: string | null;
+};
+
+type CampaignRow = {
+  id: string;
+  status: string;
   published_at: string | null;
 };
 
@@ -247,6 +254,83 @@ export async function notifyFamilyParticipationPublished(
       "[Aile Katılımı push bildirimi oluşturulamadı]",
       {
         itemId,
+        error:
+          error instanceof Error
+            ? error.message
+            : String(error),
+      },
+    );
+  }
+}
+
+export async function notifyCampaignPublished(
+  campaignId: string,
+) {
+  try {
+    const { data, error } =
+      await supabaseAdmin
+        .from(
+          "student_family_campaigns",
+        )
+        .select(
+          "id, status, published_at",
+        )
+        .eq("id", campaignId)
+        .maybeSingle();
+
+    if (error || !data) {
+      return;
+    }
+
+    const campaign =
+      data as CampaignRow;
+
+    if (
+      campaign.status !==
+        "published" ||
+      !campaign.published_at
+    ) {
+      return;
+    }
+
+    const eventKey =
+      `student-family-campaign:${campaign.id}:${campaign.published_at}`;
+
+    const claimed = await claimEvent(
+      eventKey,
+      "student_family_campaign_published",
+      campaign.id,
+    );
+
+    if (!claimed) {
+      return;
+    }
+
+    try {
+      const userIds =
+        await getCampaignPushRecipientUserIds(
+          campaign.id,
+        );
+
+      await sendToUsers(userIds, {
+        title:
+          "KUBIFO · Yeni kampanya",
+        body:
+          "Yeni bir öğrenci ve aile kampanyası yayınlandı.",
+        href:
+          `/kampanyalar/${campaign.id}?notificationType=student_family_campaign_publish&sourceId=${encodeURIComponent(campaign.id)}`,
+        tag:
+          `student-family-campaign-${campaign.id}`,
+      });
+    } catch (error) {
+      await releaseEvent(eventKey);
+      throw error;
+    }
+  } catch (error) {
+    console.error(
+      "[Kampanya push bildirimi oluşturulamadı]",
+      {
+        campaignId,
         error:
           error instanceof Error
             ? error.message

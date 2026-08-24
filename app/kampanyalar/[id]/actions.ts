@@ -108,12 +108,13 @@ export async function updateCampaignTaskProgress(
   }
 
   if (
-    !canManageAll &&
-    !["published", "completed"].includes(
-      campaignResponse.data.status,
-    )
+    campaignResponse.data.status !==
+    "published"
   ) {
-    redirect("/yetkisiz");
+    fail(
+      campaignId,
+      "campaign-not-active",
+    );
   }
 
   const targets = targetResponse.data ?? [];
