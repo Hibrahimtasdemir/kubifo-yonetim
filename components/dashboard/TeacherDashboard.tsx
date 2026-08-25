@@ -12,6 +12,7 @@ import TeacherPortalCommandCenter from "@/components/dashboard/teacher/TeacherPo
 import TeacherAnnouncementsPanel from "@/components/dashboard/teacher/TeacherAnnouncementsPanel";
 import TeacherAttentionCenter from "@/components/dashboard/teacher/TeacherAttentionCenter";
 import TeacherClassWorkspace from "@/components/dashboard/teacher/TeacherClassWorkspace";
+import CampaignDashboardPanel from "@/components/dashboard/CampaignDashboardPanel";
 
 const copyByLocale = {
   tr: {
@@ -25,6 +26,7 @@ const copyByLocale = {
     resources: "Kaynak Kütüphanesi",
     students: "Öğrencilerim",
     family: "Aile Katılımı",
+    campaigns: "Kampanyalar",
     noAssignmentTitle: "Henüz atanmış sınıf bulunmuyor",
     noAssignmentDescription: "Öğretmen hesabın aktif; ancak sana atanmış bir sınıf bulunmuyor. Yönetici sınıf atamasını tamamladığında burada görünecek.",
     noActiveClassesTitle: "Aktif sınıf bulunmuyor",
@@ -45,6 +47,7 @@ const copyByLocale = {
     resources: "Materialbibliothek",
     students: "Meine Schüler",
     family: "Familienzentrum",
+    campaigns: "Kampagnen",
     noAssignmentTitle: "Noch keine Klasse zugewiesen",
     noAssignmentDescription: "Dein Lehrkraftkonto ist aktiv, aber derzeit ist dir keine Klasse zugewiesen. Nach der Zuweisung erscheint sie hier.",
     noActiveClassesTitle: "Keine aktive Klasse vorhanden",
@@ -134,6 +137,11 @@ export default async function TeacherDashboard({ currentUser }: { currentUser: A
               hasError={dashboardData.announcementSummary.error}
             />
 
+            <CampaignDashboardPanel
+              currentUser={currentUser}
+              locale={locale}
+            />
+
             <section className="rounded-2xl bg-[#264253] p-4 text-white">
               <p className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-300">{copy.quickEyebrow}</p>
               <h2 className="mt-1 text-lg font-black">{copy.quickTitle}</h2>
@@ -143,6 +151,7 @@ export default async function TeacherDashboard({ currentUser }: { currentUser: A
                 <Link href="/kaynaklar" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{copy.resources}</Link>
                 <Link href="/ogrenciler" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{copy.students}</Link>
                 <Link href="/aile-katilimi" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{copy.family}</Link>
+                <Link href="/kampanyalar" className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{copy.campaigns}</Link>
               </div>
             </section>
           </aside>
