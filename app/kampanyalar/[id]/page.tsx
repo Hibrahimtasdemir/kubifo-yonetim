@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { requireAnyPermission } from "@/lib/auth";
 import { getCampaignDetail } from "@/lib/campaigns/detail";
+import { canManageCampaign } from "@/lib/campaigns/access";
 import { markNotificationRead } from "@/lib/notifications/announcementNotifications";
 import { CAMPAIGN_NOTIFICATION_TYPE } from "@/lib/notifications/campaignNotifications";
 import PageHeader from "@/components/ui/PageHeader";
@@ -65,6 +66,12 @@ export default async function CampaignDetailPage({
   if (!campaign) {
     notFound();
   }
+  const canManageLifecycle =
+    await canManageCampaign(
+      user,
+      campaign.id,
+    );
+
 
   if (
     query.notificationType ===
@@ -135,7 +142,7 @@ export default async function CampaignDetailPage({
           description={campaign.description}
           actions={
             <div className="flex flex-wrap justify-end gap-2">
-              {user.role === "admin" && (
+              {canManageLifecycle && (
                 <CampaignLifecycleActions
                   campaignId={campaign.id}
                   status={campaign.status}

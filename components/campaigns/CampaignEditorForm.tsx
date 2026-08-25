@@ -74,10 +74,12 @@ export default function CampaignEditorForm({
   classes,
   mode = "create",
   initialData = null,
+  allowAllStudents = true,
 }: {
   classes: ClassOption[];
   mode?: "create" | "edit";
   initialData?: CampaignEditorInitialData | null;
+  allowAllStudents?: boolean;
 }) {
   const locale = useLocale();
   const editorLocale =
@@ -87,7 +89,9 @@ export default function CampaignEditorForm({
   const [targetMode, setTargetMode] =
     useState<"all_students" | "classes">(
       initialData?.targetMode ??
-        "all_students",
+        (allowAllStudents
+          ? "all_students"
+          : "classes"),
     );
 
   const [showTranslation, setShowTranslation] =
@@ -437,35 +441,37 @@ export default function CampaignEditorForm({
         </div>
 
         <div className="grid gap-3 sm:grid-cols-2">
+          {allowAllStudents && (
           <label
-            className={`cursor-pointer rounded-2xl border p-4 ${
-              targetMode ===
-              "all_students"
-                ? "border-violet-300 bg-violet-50"
-                : "border-slate-200"
-            }`}
-          >
-            <input
-              type="radio"
-              name="targetMode"
-              value="all_students"
-              checked={
+              className={`cursor-pointer rounded-2xl border p-4 ${
                 targetMode ===
                 "all_students"
-              }
-              onChange={() =>
-                setTargetMode(
-                  "all_students",
-                )
-              }
-              className="mr-2"
-            />
-            <span className="font-black text-slate-900">
-              {isGerman
-                ? "Alle Schüler"
-                : "Tüm öğrenciler"}
-            </span>
-          </label>
+                  ? "border-violet-300 bg-violet-50"
+                  : "border-slate-200"
+              }`}
+            >
+              <input
+                type="radio"
+                name="targetMode"
+                value="all_students"
+                checked={
+                  targetMode ===
+                  "all_students"
+                }
+                onChange={() =>
+                  setTargetMode(
+                    "all_students",
+                  )
+                }
+                className="mr-2"
+              />
+              <span className="font-black text-slate-900">
+                {isGerman
+                  ? "Alle Schüler"
+                  : "Tüm öğrenciler"}
+              </span>
+            </label>
+          )}
 
           <label
             className={`cursor-pointer rounded-2xl border p-4 ${

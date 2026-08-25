@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission } from "@/lib/auth";
+import { canUseCampaignTargets } from "@/lib/campaigns/access";
 import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { notifyCampaignPublished } from "@/lib/push/events";
@@ -40,8 +41,9 @@ function fail(code: string): never {
 }
 
 export async function createCampaign(formData: FormData) {
-  const user = await requirePermission(
+  const user = await requireAnyPermission(
     "education.campaigns.manageAll",
+    "education.campaigns.manageAssigned",
   );
 
   const editorLocale =
@@ -107,6 +109,16 @@ export async function createCampaign(formData: FormData) {
         ),
     ),
   );
+
+  if (
+    !(await canUseCampaignTargets({
+      user,
+      targetMode,
+      classIds: selectedClassIds,
+    }))
+  ) {
+    fail("target-not-allowed");
+  }
 
   const targets: Array<{
     target_type: "all_students" | "class";

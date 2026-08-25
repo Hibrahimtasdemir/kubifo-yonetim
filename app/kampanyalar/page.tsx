@@ -98,10 +98,15 @@ export default async function CampaignsPage({
     locale,
   });
 
-  const canManage = hasPermission(
-    user.role,
-    "education.campaigns.manageAll",
-  );
+  const canManage =
+    hasPermission(
+      user.role,
+      "education.campaigns.manageAll",
+    ) ||
+    hasPermission(
+      user.role,
+      "education.campaigns.manageAssigned",
+    );
 
   const activeCount = campaigns.filter(
     (campaign) => campaign.status === "published",
@@ -144,7 +149,9 @@ export default async function CampaignsPage({
                 href="/kampanyalar/yeni"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white transition hover:bg-[#1b3140]"
               >
-                + Yeni Kampanya
+                {locale === "de"
+                  ? "+ Neue Kampagne"
+                  : "+ Yeni Kampanya"}
               </Link>
             ) : undefined
           }

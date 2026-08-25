@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission } from "@/lib/auth";
+import { canManageCampaign, canUseCampaignTargets } from "@/lib/campaigns/access";
 import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -46,8 +47,9 @@ function fail(
 export async function updateDraftCampaign(
   formData: FormData,
 ) {
-  const user = await requirePermission(
+  const user = await requireAnyPermission(
     "education.campaigns.manageAll",
+    "education.campaigns.manageAssigned",
   );
 
   const campaignId = text(
@@ -58,6 +60,12 @@ export async function updateDraftCampaign(
   if (!UUID_PATTERN.test(campaignId)) {
     redirect("/kampanyalar");
   }
+  if (
+    !(await canManageCampaign(user, campaignId))
+  ) {
+    redirect("/yetkisiz");
+  }
+
 
   const editorLocale =
     text(formData, "editorLocale") === "de"
@@ -146,6 +154,16 @@ export async function updateDraftCampaign(
           ),
       ),
     );
+
+  if (
+    !(await canUseCampaignTargets({
+      user,
+      targetMode,
+      classIds: selectedClassIds,
+    }))
+  ) {
+    fail(campaignId, "target-not-allowed");
+  }
 
   const targets: Array<{
     target_type:

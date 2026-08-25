@@ -84,6 +84,11 @@ export async function getVisibleCampaigns({
     user.role,
     "education.campaigns.viewOwnFamily",
   );
+  const canManageAssigned = hasPermission(
+    user.role,
+    "education.campaigns.manageAssigned",
+  );
+
 
   let allowedClassIds: string[] | null = null;
 
@@ -107,7 +112,7 @@ export async function getVisibleCampaigns({
   let campaigns =
     (campaignResponse.data ?? []) as CampaignRow[];
 
-  if (!canViewAll) {
+  if (!canViewAll && !canManageAssigned) {
     campaigns = campaigns.filter((campaign) =>
       ["published", "completed"].includes(campaign.status),
     );
@@ -192,16 +197,33 @@ export async function getVisibleCampaigns({
       (target) => target.campaign_id === campaign.id,
     );
 
-    if (
-      rows.some(
-        (target) => target.target_type === "all_students",
-      )
-    ) {
-      return true;
+    const isPublishedOrCompleted =
+      campaign.status === "published" ||
+      campaign.status === "completed";
+
+    if (isPublishedOrCompleted) {
+      if (
+        rows.some(
+          (target) => target.target_type === "all_students",
+        )
+      ) {
+        return true;
+      }
+
+      return rows.some(
+        (target) =>
+          Boolean(target.class_id) &&
+          Boolean(allowedSet?.has(target.class_id as string)),
+      );
     }
 
-    return rows.some(
+    if (!canManageAssigned || rows.length === 0) {
+      return false;
+    }
+
+    return rows.every(
       (target) =>
+        target.target_type === "class" &&
         Boolean(target.class_id) &&
         Boolean(allowedSet?.has(target.class_id as string)),
     );
