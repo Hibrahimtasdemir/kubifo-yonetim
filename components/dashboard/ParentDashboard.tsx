@@ -9,6 +9,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import ParentChildProgress from "@/components/dashboard/parent/ParentChildProgress";
 import ParentAnnouncementsPanel from "@/components/dashboard/parent/ParentAnnouncementsPanel";
+import CampaignDashboardPanel from "@/components/dashboard/CampaignDashboardPanel";
 
 type AppLocale = "tr" | "de";
 
@@ -54,6 +55,7 @@ const copy = {
     quickTitle: "Ailen için hızlı erişim",
     quickDescription: "Sık kullanılan alanlara doğrudan ulaş.",
     quickFamily: "Aile Katılım Merkezi",
+    quickCampaigns: "Kampanyalar",
     quickChildren: "Çocuklarım",
     quickAnnouncements: "Duyurular",
     missingLinkTitle: "Veli profili bağlantısı eksik",
@@ -107,6 +109,7 @@ const copy = {
     quickTitle: "Schnellzugriff für deine Familie",
     quickDescription: "Direkter Zugriff auf häufig genutzte Bereiche.",
     quickFamily: "Familienzentrum",
+    quickCampaigns: "Kampagnen",
     quickChildren: "Meine Kinder",
     quickAnnouncements: "Mitteilungen",
     missingLinkTitle: "Verknüpfung zum Elternprofil fehlt",
@@ -558,6 +561,11 @@ export default async function ParentDashboard({
               summary={announcementSummary}
             />
 
+            <CampaignDashboardPanel
+              currentUser={currentUser}
+              locale={locale}
+            />
+
             <section className="rounded-2xl bg-[#264253] p-4 text-white">
               <h2 className="text-lg font-black">
                 {t.quickTitle}
@@ -572,6 +580,12 @@ export default async function ParentDashboard({
                   className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
                 >
                   {t.quickFamily}
+                </Link>
+                <Link
+                  href="/kampanyalar"
+                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+                >
+                  {t.quickCampaigns}
                 </Link>
                 <Link
                   href="/veli/cocuklar"

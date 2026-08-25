@@ -356,6 +356,24 @@ export default function AppNavigation({
   }
 
   if (
+    can("education.campaigns.viewAll") ||
+    can("education.campaigns.viewAssigned") ||
+    can("education.campaigns.viewOwnFamily")
+  ) {
+    educationItems.push({
+      href: "/kampanyalar",
+      label:
+        locale === "de"
+          ? "Kampagnen"
+          : "Kampanyalar",
+      description:
+        locale === "de"
+          ? "Aktive Schüler- und Familienkampagnen verfolgen"
+          : "Öğrenci ve aile kampanyalarını takip et",
+    });
+  }
+
+  if (
     can("education.attendance.manageAll") ||
     can("education.attendance.manageAssigned")
   ) {
