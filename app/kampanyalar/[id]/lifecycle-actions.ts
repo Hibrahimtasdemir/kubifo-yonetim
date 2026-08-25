@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requirePermission } from "@/lib/auth";
+import { requireAnyPermission } from "@/lib/auth";
+import { canManageCampaign } from "@/lib/campaigns/access";
 import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { notifyCampaignPublished } from "@/lib/push/events";
@@ -29,8 +30,9 @@ async function transitionCampaign(
   transition: AllowedTransition,
 ) {
   const user =
-    await requirePermission(
+    await requireAnyPermission(
       "education.campaigns.manageAll",
+      "education.campaigns.manageAssigned",
     );
 
   const campaignId = String(
@@ -45,6 +47,12 @@ async function transitionCampaign(
   ) {
     redirect("/kampanyalar");
   }
+  if (
+    !(await canManageCampaign(user, campaignId))
+  ) {
+    redirect("/yetkisiz");
+  }
+
 
   const campaignResponse =
     await supabaseAdmin

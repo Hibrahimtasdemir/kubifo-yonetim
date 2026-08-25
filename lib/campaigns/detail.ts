@@ -115,6 +115,11 @@ export async function getCampaignDetail({
     user.role,
     "education.campaigns.viewOwnFamily",
   );
+  const canManageAssigned = hasPermission(
+    user.role,
+    "education.campaigns.manageAssigned",
+  );
+
 
   const hasTrackingPermission =
     hasPermission(
@@ -133,13 +138,6 @@ export async function getCampaignDetail({
   const canTrack =
     campaign.status === "published" &&
     hasTrackingPermission;
-
-  if (
-    !canViewAll &&
-    !["published", "completed"].includes(campaign.status)
-  ) {
-    return null;
-  }
 
   const [
     contentResponse,
@@ -193,11 +191,22 @@ export async function getCampaignDetail({
     allowedClassIds =
       await getTeacherAssignedClassIds(user);
 
+    const isPublishedOrCompleted =
+      campaign.status === "published" ||
+      campaign.status === "completed";
+
     const campaignAllowed =
-      isAllStudents ||
-      targetClassIds.some((id) =>
-        allowedClassIds?.includes(id),
-      );
+      isPublishedOrCompleted
+        ? isAllStudents ||
+          targetClassIds.some((id) =>
+            allowedClassIds?.includes(id),
+          )
+        : canManageAssigned &&
+          !isAllStudents &&
+          targetClassIds.length > 0 &&
+          targetClassIds.every((id) =>
+            allowedClassIds?.includes(id),
+          );
 
     if (!campaignAllowed) {
       return null;
@@ -205,6 +214,14 @@ export async function getCampaignDetail({
   }
 
   if (!canViewAll && canViewFamily) {
+    if (
+      !["published", "completed"].includes(
+        campaign.status,
+      )
+    ) {
+      return null;
+    }
+
     allowedClassIds =
       await getGuardianActiveClassIds(user);
 
