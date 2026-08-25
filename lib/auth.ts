@@ -217,6 +217,11 @@ export async function getTeacherAssignedClassIds(
       "education.quranTracking.viewAssigned",
       "education.quranTracking.manageAssigned",
       "education.attendance.manageAssigned",
+      "education.campaigns.viewAssigned",
+      "education.campaigns.manageAssigned",
+      "education.campaigns.trackAssigned",
+      "education.calendar.viewAssigned",
+      "education.calendar.manageAssigned",
     ])
   ) {
     redirect("/yetkisiz");

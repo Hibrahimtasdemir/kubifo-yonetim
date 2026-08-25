@@ -37,12 +37,20 @@ export const APP_PERMISSIONS = [
   "education.quranTracking.manageAssigned",
   "education.attendance.manageAll",
   "education.attendance.manageAssigned",
+
   "education.campaigns.viewAll",
   "education.campaigns.manageAll",
   "education.campaigns.viewAssigned",
+  "education.campaigns.manageAssigned",
   "education.campaigns.trackAssigned",
   "education.campaigns.viewOwnFamily",
   "education.campaigns.trackOwnFamily",
+
+  "education.calendar.viewAll",
+  "education.calendar.manageAll",
+  "education.calendar.viewAssigned",
+  "education.calendar.manageAssigned",
+  "education.calendar.viewOwnFamily",
 
   "finance.payments.manage",
   "finance.expenses.manage",
@@ -116,23 +124,33 @@ const ROLE_PERMISSIONS: Record<
     "communication.announcements.view",
     "communication.familyParticipation.view",
     "communication.familyParticipation.manageOwn",
+
     "education.teachers.view",
     "education.students.viewAssigned",
     "education.classes.viewAssigned",
+
     "education.curriculum.manageAssigned",
     "education.lessonPreparations.manageAssigned",
     "education.resources.view",
     "education.resources.manageOwn",
+
     "education.studentProgress.viewAssigned",
     "education.studentProgress.manageAssigned",
     "education.quranTracking.viewAssigned",
     "education.quranTracking.manageAssigned",
     "education.attendance.manageAssigned",
+
     "education.campaigns.viewAssigned",
+    "education.campaigns.manageAssigned",
     "education.campaigns.trackAssigned",
+
+    "education.calendar.viewAssigned",
+    "education.calendar.manageAssigned",
+
     "association.board.view",
     "association.members.view",
     "association.donors.view",
+
     "venue.view",
     "venue.bookings.create",
     "venue.bookings.manageOwn",
@@ -145,6 +163,7 @@ const ROLE_PERMISSIONS: Record<
     "communication.familyParticipation.view",
     "education.campaigns.viewOwnFamily",
     "education.campaigns.trackOwnFamily",
+    "education.calendar.viewOwnFamily",
   ]),
 
   pending: new Set<AppPermission>(),

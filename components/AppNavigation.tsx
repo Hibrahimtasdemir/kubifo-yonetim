@@ -325,54 +325,6 @@ export default function AppNavigation({
     });
   }
 
-  if (can("education.term.manage")) {
-    educationItems.push({
-      href: "/donem-yonetimi",
-      label: t("items.termManagement.label"),
-      description: t("items.termManagement.description"),
-    });
-  }
-
-  if (can("education.curriculum.catalog.view")) {
-    educationItems.push({
-      href: "/mufredat",
-      label: t("items.curriculum.label"),
-      description: t("items.curriculum.description"),
-    });
-  }
-
-  if (can("education.resources.view")) {
-    educationItems.push({
-      href: "/kaynaklar",
-      label:
-        locale === "de"
-          ? "Materialbibliothek"
-          : "Kaynak Kütüphanesi",
-      description:
-        locale === "de"
-          ? "Eigene und gemeinsame Unterrichtsmaterialien"
-          : "Kişisel ve ortak ders materyalleri",
-    });
-  }
-
-  if (
-    can("education.campaigns.viewAll") ||
-    can("education.campaigns.viewAssigned") ||
-    can("education.campaigns.viewOwnFamily")
-  ) {
-    educationItems.push({
-      href: "/kampanyalar",
-      label:
-        locale === "de"
-          ? "Kampagnen"
-          : "Kampanyalar",
-      description:
-        locale === "de"
-          ? "Aktive Schüler- und Familienkampagnen verfolgen"
-          : "Öğrenci ve aile kampanyalarını takip et",
-    });
-  }
-
   if (
     can("education.attendance.manageAll") ||
     can("education.attendance.manageAssigned")
@@ -390,11 +342,127 @@ export default function AppNavigation({
       title: t("groups.education.title"),
       description:
         user.role === "teacher"
-          ? t("groups.education.teacherDescription")
+          ? locale === "de"
+            ? "Eigene Klassen, Schüler und Anwesenheit im Unterricht verwalten"
+            : "Kendi sınıflarını, öğrencilerini ve yoklamayı yönet"
           : user.role === "finance"
             ? t("groups.education.financeDescription")
-            : t("groups.education.description"),
+            : locale === "de"
+              ? "Schüler, Klassen, Lehrkräfte und Anwesenheit verwalten"
+              : "Öğrenci, sınıf, öğretmen ve yoklama işlemlerini yönet",
       items: educationItems,
+    });
+  }
+
+  const educationPlanningItems: NavigationItem[] = [];
+
+  if (can("education.term.manage")) {
+    educationPlanningItems.push({
+      href: "/donem-yonetimi",
+      label: t("items.termManagement.label"),
+      description: t("items.termManagement.description"),
+    });
+  }
+
+  if (
+    can("education.curriculum.catalog.view") ||
+    can("education.curriculum.manageAll") ||
+    can("education.curriculum.manageAssigned")
+  ) {
+    educationPlanningItems.push({
+      href: "/mufredat",
+      label: t("items.curriculum.label"),
+      description:
+        user.role === "teacher"
+          ? locale === "de"
+            ? "Lehrplan und Fortschritt der eigenen Klassen verwalten"
+            : "Kendi sınıflarının müfredatını ve ilerlemesini yönet"
+          : t("items.curriculum.description"),
+    });
+  }
+
+  if (can("education.resources.view")) {
+    educationPlanningItems.push({
+      href: "/kaynaklar",
+      label:
+        locale === "de"
+          ? "Materialbibliothek"
+          : "Kaynak Kütüphanesi",
+      description:
+        locale === "de"
+          ? "Eigene und gemeinsame Unterrichtsmaterialien"
+          : "Kişisel ve ortak ders materyalleri",
+    });
+  }
+
+  if (
+    can("education.campaigns.viewAll") ||
+    can("education.campaigns.viewAssigned") ||
+    can("education.campaigns.viewOwnFamily")
+  ) {
+    educationPlanningItems.push({
+      href: "/kampanyalar",
+      label:
+        locale === "de"
+          ? "Kampagnen"
+          : "Kampanyalar",
+      description:
+        user.role === "teacher"
+          ? locale === "de"
+            ? "Kampagnen für die eigenen Klassen planen und begleiten"
+            : "Kendi sınıflarının kampanyalarını planla ve takip et"
+          : locale === "de"
+            ? "Aktive Schüler- und Familienkampagnen verfolgen"
+            : "Öğrenci ve aile kampanyalarını takip et",
+    });
+  }
+
+  if (
+    can("education.calendar.viewAll") ||
+    can("education.calendar.viewAssigned") ||
+    can("education.calendar.viewOwnFamily")
+  ) {
+    educationPlanningItems.push({
+      href: "/takvim",
+      label:
+        locale === "de"
+          ? "Kalender"
+          : "Takvim",
+      description:
+        user.role === "teacher"
+          ? locale === "de"
+            ? "Termine und Ziele der eigenen Klassen planen"
+            : "Kendi sınıflarının etkinlik ve hedeflerini planla"
+          : locale === "de"
+            ? "Vereins- und Klassentermine zentral verfolgen"
+            : "Dernek ve sınıf etkinliklerini tek yerden takip et",
+    });
+  }
+
+  if (educationPlanningItems.length > 0) {
+    navigationGroups.push({
+      id: "education-planning",
+      title:
+        user.role === "guardian"
+          ? locale === "de"
+            ? "BILDUNGSÜBERSICHT"
+            : "EĞİTİM TAKİBİ"
+          : locale === "de"
+            ? "BILDUNGSPLANUNG"
+            : "EĞİTİM PLANLAMA",
+      description:
+        user.role === "guardian"
+          ? locale === "de"
+            ? "Kalender und Kampagnen rund um die eigenen Kinder verfolgen"
+            : "Çocuklarınla ilgili takvim ve kampanyaları takip et"
+          : user.role === "teacher"
+            ? locale === "de"
+              ? "Lehrplan, Materialien, Kampagnen und Kalender der eigenen Klassen"
+              : "Kendi sınıflarının müfredat, kaynak, kampanya ve takvim planlaması"
+            : locale === "de"
+              ? "Schuljahr, Lehrplan, Materialien, Kampagnen und Kalender planen"
+              : "Dönem, müfredat, kaynak, kampanya ve takvim planlamasını yönet",
+      items: educationPlanningItems,
     });
   }
 
@@ -495,6 +563,20 @@ export default function AppNavigation({
     });
   }
 
+  if (can("venue.view")) {
+    associationItems.push({
+      href: "/mekan-kullanimi",
+      label:
+        locale === "de"
+          ? "Räume & Reservierungen"
+          : "Mekân & Rezervasyonlar",
+      description:
+        locale === "de"
+          ? "Vereinsräume, Bereiche und Reservierungen verwalten"
+          : "Dernek mekânlarını, alanlarını ve rezervasyonları yönet",
+    });
+  }
+
   if (associationItems.length > 0) {
     navigationGroups.push({
       id: "association",
@@ -502,7 +584,9 @@ export default function AppNavigation({
       description:
         user.role === "finance"
           ? t("groups.association.financeDescription")
-          : t("groups.association.description"),
+          : locale === "de"
+            ? "Vereinsorgane, Mitglieder, Spender und Räume verwalten"
+            : "Dernek yönetimi, üyeler, bağışçılar ve mekân işlemlerini yönet",
       items: associationItems,
     });
   }
@@ -571,21 +655,6 @@ export default function AppNavigation({
           ? "Mitteilungen, Benachrichtigungen und Kommunikation zentral verfolgen"
           : "Duyuru, bildirim ve iletişimi tek merkezden takip et",
       items: communicationItems,
-    });
-  }
-
-  if (can("venue.view")) {
-    navigationGroups.push({
-      id: "venue",
-      title: t("groups.venue.title"),
-      description: t("groups.venue.description"),
-      items: [
-        {
-          href: "/mekan-kullanimi",
-          label: t("items.venues.label"),
-          description: t("items.venues.description"),
-        },
-      ],
     });
   }
 
@@ -748,14 +817,10 @@ export default function AppNavigation({
 
                       <span
                         aria-hidden="true"
-                        className={`text-[10px] transition ${
-                          open
-                            ? "rotate-180"
-                            : ""
+                        className={`inline-block h-0 w-0 border-x-[6px] border-x-transparent border-t-[7px] border-t-slate-950 transition-transform ${
+                          open ? "rotate-180" : ""
                         }`}
-                      >
-                        ▼
-                      </span>
+                      />
                     </button>
 
                     {open && (
@@ -1008,14 +1073,10 @@ export default function AppNavigation({
 
                         <span
                           aria-hidden="true"
-                          className={`shrink-0 text-xs transition ${
-                            open
-                              ? "rotate-180"
-                              : ""
+                          className={`inline-block h-0 w-0 shrink-0 border-x-[6px] border-x-transparent border-t-[7px] border-t-slate-950 transition-transform ${
+                            open ? "rotate-180" : ""
                           }`}
-                        >
-                          ▼
-                        </span>
+                        />
                       </button>
 
                       {open && (
