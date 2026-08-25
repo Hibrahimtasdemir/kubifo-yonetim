@@ -15,6 +15,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import StatusPill from "@/components/ui/StatusPill";
+import StudentMobileAccordion from "@/components/people/StudentMobileAccordion";
 
 type StudentRow = {
   id: string;
@@ -523,45 +524,22 @@ export default async function StudentsPage({
 
             {filteredTeacherStudents.length > 0 ? (
               <>
-                <div className="grid gap-3 md:hidden">
-                  {filteredTeacherStudents.map((student) => (
-                    <article
-                      key={student.id}
-                      className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-                    >
-                      <div className="flex min-w-0 flex-col gap-3">
-                        <div className="min-w-0">
-                          <p className="break-words text-base font-black text-slate-950">
-                            {student.first_name} {student.last_name}
-                          </p>
-
-                          <div className="mt-2">
-                            <StatusPill tone="violet">
-                              {student.className}
-                            </StatusPill>
-                          </div>
-                        </div>
-
-                        <div className="rounded-xl bg-slate-50 p-3">
-                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            {t("table.educationProgram")}
-                          </p>
-
-                          <p className="mt-1 break-words text-sm font-semibold leading-6 text-slate-700">
-                            {student.programName}
-                          </p>
-                        </div>
-
-                        <Link
-                          href={`/siniflar/${student.classId}`}
-                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-                        >
-                          {copy.classAction}
-                        </Link>
-                      </div>
-                    </article>
-                  ))}
-                </div>
+                <StudentMobileAccordion
+                  mode="teacher"
+                  students={filteredTeacherStudents.map((student) => ({
+                    id: student.id,
+                    firstName: student.first_name,
+                    lastName: student.last_name,
+                    classId: student.classId,
+                    className: student.className,
+                    programName: student.programName,
+                  }))}
+                  copy={{
+                    classLabel: t("table.class"),
+                    programLabel: t("table.educationProgram"),
+                    classAction: copy.classAction,
+                  }}
+                />
 
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full min-w-[800px] border-collapse text-left">
@@ -1334,107 +1312,52 @@ export default async function StudentsPage({
 
           {filteredStudents.length > 0 ? (
             <>
-              <div className="grid gap-3 md:hidden">
-                {filteredStudents.map((student) => (
-                  <article
-                    key={student.id}
-                    className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-                  >
-                    <div className="flex min-w-0 items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <Link
-                          href={`/ogrenciler/${student.id}`}
-                          className="break-words text-base font-black text-slate-950 transition hover:text-blue-600"
-                        >
-                          {student.first_name} {student.last_name}
-                        </Link>
-
-                        <p className="mt-1 break-words text-sm text-slate-500">
-                          {student.guardianName}
-                        </p>
-                      </div>
-
-                      <StatusPill
-                        tone={studentStatusTone(student.is_active)}
-                        className="shrink-0"
-                      >
-                        {student.is_active
-                          ? status("active")
-                          : status("inactive")}
-                      </StatusPill>
-                    </div>
-
-                    <div className="mt-4 grid gap-3">
-                      <div className="rounded-xl bg-slate-50 p-3">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2">
-                          <StatusPill
-                            tone={student.classId ? "violet" : "warning"}
-                          >
-                            {student.className}
-                          </StatusPill>
-                        </div>
-
-                        <p className="mt-2 break-words text-sm leading-6 text-slate-600">
-                          {student.programName}
-                        </p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="min-w-0 rounded-xl bg-blue-50 p-3">
-                          <p className="text-[11px] font-black tracking-[0.12em] text-blue-700">
-                            {t("table.monthlyFee")}
-                          </p>
-
-                          <p className="mt-1 break-words text-base font-black tabular-nums text-blue-900">
-                            {formatEuro(student.monthlyFee, numberLocale)}
-                          </p>
-                        </div>
-
-                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
-                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
-                            {t("table.currentMonthFeeStatus")}
-                          </p>
-
-                          <div className="mt-1">
-                            <StatusPill tone={feeStatusTone(student.feeStatus)}>
-                              {feeStatusLabels[student.feeStatus]}
-                            </StatusPill>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="rounded-xl border border-slate-200 bg-white p-3">
-                        <p className="text-xs text-slate-500">
-                          {t("table.paidAmount", {
-                            amount: formatEuro(
-                              student.paidAmount,
-                              numberLocale
-                            ),
-                          })}
-                        </p>
-
-                        {student.outstandingAmount > 0 && (
-                          <p className="mt-1 text-xs font-semibold text-red-600">
-                            {t("table.outstandingAmount", {
-                              amount: formatEuro(
-                                student.outstandingAmount,
-                                numberLocale
-                              ),
-                            })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <Link
-                      href={`/ogrenciler/${student.id}`}
-                      className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
-                    >
-                      {actions("details")}
-                    </Link>
-                  </article>
-                ))}
-              </div>
+              <StudentMobileAccordion
+                mode="admin"
+                students={filteredStudents.map((student) => ({
+                  id: student.id,
+                  firstName: student.first_name,
+                  lastName: student.last_name,
+                  guardianName: student.guardianName,
+                  className: student.className,
+                  programName: student.programName,
+                  monthlyFeeLabel: formatEuro(
+                    student.monthlyFee,
+                    numberLocale
+                  ),
+                  paidAmountLabel: formatEuro(
+                    student.paidAmount,
+                    numberLocale
+                  ),
+                  outstandingAmountLabel:
+                    student.outstandingAmount > 0
+                      ? formatEuro(
+                          student.outstandingAmount,
+                          numberLocale
+                        )
+                      : null,
+                  feeStatusLabel:
+                    feeStatusLabels[student.feeStatus],
+                  feeStatusTone:
+                    feeStatusTone(student.feeStatus),
+                  statusLabel: student.is_active
+                    ? status("active")
+                    : status("inactive"),
+                  classAssigned: Boolean(student.classId),
+                }))}
+                copy={{
+                  guardianLabel: t("table.guardian"),
+                  classLabel: t("table.class"),
+                  programLabel: t("table.educationProgram"),
+                  monthlyFeeLabel: t("table.monthlyFee"),
+                  feeStatusLabel: t("table.currentMonthFeeStatus"),
+                  paidLabel:
+                    locale === "de" ? "Bezahlt" : "Ödenen",
+                  outstandingLabel:
+                    locale === "de" ? "Offen" : "Kalan",
+                  details: actions("details"),
+                }}
+              />
 
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full min-w-[1250px] border-collapse text-left">
