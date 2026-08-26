@@ -6,6 +6,7 @@ import { requireAnyPermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
 import { getCalendarAccessContext } from "@/lib/calendar/access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { get24HourTimeFromForm } from "@/lib/time";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -30,22 +31,6 @@ function fail(code: string): never {
   redirect(`/takvim/yeni?error=${encodeURIComponent(code)}`);
 }
 
-function timeValue(
-  formData: FormData,
-  prefix: string,
-) {
-  const hour = text(formData, `${prefix}Hour`);
-  const minute = text(formData, `${prefix}Minute`);
-
-  if (
-    !/^(?:[01]\d|2[0-3])$/.test(hour) ||
-    !/^[0-5]\d$/.test(minute)
-  ) {
-    return null;
-  }
-
-  return `${hour}:${minute}`;
-}
 
 function berlinDateTime(date: string, time: string) {
   // Europe/Berlin offset cannot be safely hard-coded across DST.
@@ -237,8 +222,8 @@ export async function createCalendarEvent(formData: FormData) {
     startsAt = berlinDateTime(startDate, "00:00");
     endsAt = berlinDateTime(endDate, "23:59");
   } else {
-    const startTime = timeValue(formData, "startTime");
-    const endTime = timeValue(formData, "endTime");
+    const startTime = get24HourTimeFromForm(formData, "startTime");
+    const endTime = get24HourTimeFromForm(formData, "endTime");
 
     if (!startTime || !endTime) {
       fail("invalid-time");
