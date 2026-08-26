@@ -1,3 +1,7 @@
+"use client";
+
+import { useLocale } from "next-intl";
+
 type TimeField24hProps = {
   id: string;
   name: string;
@@ -10,16 +14,22 @@ type TimeField24hProps = {
 };
 
 function getDefaultParts(value?: string) {
-  const normalizedValue = value?.slice(0, 5) ?? "";
+  const normalizedValue =
+    value?.slice(0, 5) ?? "";
 
-  if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(normalizedValue)) {
+  if (
+    !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(
+      normalizedValue,
+    )
+  ) {
     return {
       hour: "",
       minute: "",
     };
   }
 
-  const [hour, minute] = normalizedValue.split(":");
+  const [hour, minute] =
+    normalizedValue.split(":");
 
   return {
     hour,
@@ -37,9 +47,22 @@ export default function TimeField24h({
   labelClassName,
   controlClassName,
 }: TimeField24hProps) {
-  const defaults = getDefaultParts(defaultValue);
+  const locale =
+    useLocale() === "de" ? "de" : "tr";
+  const isGerman = locale === "de";
+
+  const defaults =
+    getDefaultParts(defaultValue);
   const hourId = `${id}-hour`;
   const minuteId = `${id}-minute`;
+
+  const hourHelp = isGerman
+    ? "Bitte eine zweistellige Stunde zwischen 00 und 23 eingeben."
+    : "00 ile 23 arasında iki haneli bir saat girin.";
+
+  const minuteHelp = isGerman
+    ? "Bitte zweistellige Minuten zwischen 00 und 59 eingeben."
+    : "00 ile 59 arasında iki haneli bir dakika girin.";
 
   return (
     <fieldset className={className}>
@@ -67,12 +90,25 @@ export default function TimeField24h({
           strokeWidth="1.8"
           className="mr-3 h-5 w-5 shrink-0 text-slate-400"
         >
-          <circle cx="12" cy="12" r="8.5" />
-          <path d="M12 7.5V12l3 2" strokeLinecap="round" strokeLinejoin="round" />
+          <circle
+            cx="12"
+            cy="12"
+            r="8.5"
+          />
+          <path
+            d="M12 7.5V12l3 2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
 
-        <label htmlFor={hourId} className="sr-only">
-          {label} saat
+        <label
+          htmlFor={hourId}
+          className="sr-only"
+        >
+          {isGerman
+            ? `${label} Stunde`
+            : `${label} saat`}
         </label>
 
         <input
@@ -84,18 +120,31 @@ export default function TimeField24h({
           required={required}
           maxLength={2}
           pattern="(?:[01][0-9]|2[0-3])"
-          title="00 ile 23 arasında iki haneli bir saat girin."
+          title={hourHelp}
+          aria-label={
+            isGerman
+              ? `${label} Stunde`
+              : `${label} saat`
+          }
           defaultValue={defaults.hour}
           placeholder="19"
           className="w-9 bg-transparent text-center text-base font-bold tabular-nums text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-300"
         />
 
-        <span aria-hidden="true" className="px-1 text-base font-black text-slate-400">
+        <span
+          aria-hidden="true"
+          className="px-1 text-base font-black text-slate-400"
+        >
           :
         </span>
 
-        <label htmlFor={minuteId} className="sr-only">
-          {label} dakika
+        <label
+          htmlFor={minuteId}
+          className="sr-only"
+        >
+          {isGerman
+            ? `${label} Minute`
+            : `${label} dakika`}
         </label>
 
         <input
@@ -107,12 +156,23 @@ export default function TimeField24h({
           required={required}
           maxLength={2}
           pattern="[0-5][0-9]"
-          title="00 ile 59 arasında iki haneli bir dakika girin."
+          title={minuteHelp}
+          aria-label={
+            isGerman
+              ? `${label} Minute`
+              : `${label} dakika`
+          }
           defaultValue={defaults.minute}
           placeholder="30"
           className="w-9 bg-transparent text-center text-base font-bold tabular-nums text-slate-900 outline-none placeholder:font-medium placeholder:text-slate-300"
         />
       </div>
+
+      <p className="mt-1.5 text-xs font-semibold text-slate-400">
+        {isGerman
+          ? "24-Stunden-Format, z. B. 19:30"
+          : "24 saat formatı, örn. 19:30"}
+      </p>
     </fieldset>
   );
 }
