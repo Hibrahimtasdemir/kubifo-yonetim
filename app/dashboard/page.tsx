@@ -13,6 +13,7 @@ import ClassOverviewGrid, {
 } from "@/components/dashboard/ClassOverviewGrid";
 import TeacherDashboard from "@/components/dashboard/TeacherDashboard";
 import ParentDashboard from "@/components/dashboard/ParentDashboard";
+import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPanel";
 
 type StudentRow = {
   id: string;
@@ -1298,6 +1299,11 @@ export default async function Home() {
             </div>
 
             <aside className="min-w-0 space-y-4">
+              <DashboardCalendarPanel
+                currentUser={currentUser}
+                locale={locale === "de" ? "de" : "tr"}
+              />
+
               <section className="rounded-2xl border border-slate-200 bg-white p-4">
                 <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.currentEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.currentTitle}</h2>
                 <div className="mt-3 space-y-3">

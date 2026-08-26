@@ -10,6 +10,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import ParentChildProgress from "@/components/dashboard/parent/ParentChildProgress";
 import ParentAnnouncementsPanel from "@/components/dashboard/parent/ParentAnnouncementsPanel";
 import CampaignDashboardPanel from "@/components/dashboard/CampaignDashboardPanel";
+import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPanel";
 
 type AppLocale = "tr" | "de";
 
@@ -562,6 +563,11 @@ export default async function ParentDashboard({
             />
 
             <CampaignDashboardPanel
+              currentUser={currentUser}
+              locale={locale}
+            />
+
+            <DashboardCalendarPanel
               currentUser={currentUser}
               locale={locale}
             />

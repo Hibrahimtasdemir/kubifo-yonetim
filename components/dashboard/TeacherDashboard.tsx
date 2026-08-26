@@ -13,6 +13,7 @@ import TeacherAnnouncementsPanel from "@/components/dashboard/teacher/TeacherAnn
 import TeacherAttentionCenter from "@/components/dashboard/teacher/TeacherAttentionCenter";
 import TeacherClassWorkspace from "@/components/dashboard/teacher/TeacherClassWorkspace";
 import CampaignDashboardPanel from "@/components/dashboard/CampaignDashboardPanel";
+import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPanel";
 
 const copyByLocale = {
   tr: {
@@ -138,6 +139,11 @@ export default async function TeacherDashboard({ currentUser }: { currentUser: A
             />
 
             <CampaignDashboardPanel
+              currentUser={currentUser}
+              locale={locale}
+            />
+
+            <DashboardCalendarPanel
               currentUser={currentUser}
               locale={locale}
             />

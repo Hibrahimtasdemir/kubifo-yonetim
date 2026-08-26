@@ -1,5 +1,11 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import Link from "next/link";
-import type { CalendarItem, CalendarItemSource } from "@/lib/calendar/service";
+import type {
+  CalendarItem,
+  CalendarItemSource,
+} from "@/lib/calendar/service";
 
 type Locale = "tr" | "de";
 
@@ -10,13 +16,31 @@ type Props = {
   month: number;
 };
 
-const sourceLabels: Record<Locale, Record<CalendarItemSource, string>> = {
-  tr: { manual: "Etkinlik", class_schedule: "Ders", campaign: "Kampanya" },
-  de: { manual: "Termin", class_schedule: "Unterricht", campaign: "Kampagne" },
+const sourceLabels: Record<
+  Locale,
+  Record<CalendarItemSource, string>
+> = {
+  tr: {
+    manual: "Etkinlik",
+    class_schedule: "Ders",
+    campaign: "Kampanya",
+  },
+  de: {
+    manual: "Termin",
+    class_schedule: "Unterricht",
+    campaign: "Kampagne",
+  },
 };
 
-function keyForDate(year: number, month: number, day: number) {
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+function keyForDate(
+  year: number,
+  month: number,
+  day: number,
+) {
+  return `${year}-${String(month).padStart(
+    2,
+    "0",
+  )}-${String(day).padStart(2, "0")}`;
 }
 
 function itemDateKey(item: CalendarItem) {
@@ -28,77 +52,323 @@ function itemDateKey(item: CalendarItem) {
   }).format(new Date(item.startsAt));
 }
 
-function itemTime(item: CalendarItem, locale: Locale) {
-  if (item.isAllDay) return locale === "de" ? "Ganztägig" : "Tüm gün";
+function itemTime(
+  item: CalendarItem,
+  locale: Locale,
+) {
+  if (item.isAllDay) {
+    return locale === "de"
+      ? "Ganztägig"
+      : "Tüm gün";
+  }
 
-  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-    timeZone: "Europe/Berlin",
-  }).format(new Date(item.startsAt));
+  return new Intl.DateTimeFormat(
+    locale === "de" ? "de-DE" : "tr-TR",
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+      timeZone: "Europe/Berlin",
+    },
+  ).format(new Date(item.startsAt));
 }
 
-function sourceClasses(source: CalendarItemSource) {
-  if (source === "class_schedule") return "border-sky-200 bg-sky-50 text-sky-800";
-  if (source === "campaign") return "border-violet-200 bg-violet-50 text-violet-800";
+function sourceClasses(
+  source: CalendarItemSource,
+) {
+  if (source === "class_schedule") {
+    return "border-sky-200 bg-sky-50 text-sky-800";
+  }
+
+  if (source === "campaign") {
+    return "border-violet-200 bg-violet-50 text-violet-800";
+  }
+
   return "border-emerald-200 bg-emerald-50 text-emerald-800";
 }
 
-export default function CalendarMonthGrid({ items, locale, year, month }: Props) {
-  const firstDay = new Date(Date.UTC(year, month - 1, 1, 12));
-  const daysInMonth = new Date(Date.UTC(year, month, 0, 12)).getUTCDate();
-  const firstWeekday = (firstDay.getUTCDay() + 6) % 7;
+function sourceDot(
+  source: CalendarItemSource,
+) {
+  if (source === "class_schedule") {
+    return "bg-sky-500";
+  }
+
+  if (source === "campaign") {
+    return "bg-violet-500";
+  }
+
+  return "bg-emerald-500";
+}
+
+function formatSelectedDate(
+  dateKey: string,
+  locale: Locale,
+) {
+  return new Intl.DateTimeFormat(
+    locale === "de" ? "de-DE" : "tr-TR",
+    {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/Berlin",
+    },
+  ).format(
+    new Date(`${dateKey}T12:00:00Z`),
+  );
+}
+
+export default function CalendarMonthGrid({
+  items,
+  locale,
+  year,
+  month,
+}: Props) {
+  const [activeSources, setActiveSources] =
+    useState<CalendarItemSource[]>([
+      "manual",
+      "class_schedule",
+      "campaign",
+    ]);
+
+  const todayKey =
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Berlin",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+
+  const currentMonthKey = `${year}-${String(
+    month,
+  ).padStart(2, "0")}`;
+
+  const [selectedDate, setSelectedDate] =
+    useState<string | null>(
+      todayKey.startsWith(currentMonthKey)
+        ? todayKey
+        : null,
+    );
+
+  const filteredItems = useMemo(
+    () =>
+      items.filter((item) =>
+        activeSources.includes(item.source),
+      ),
+    [items, activeSources],
+  );
+
+  const firstDay = new Date(
+    Date.UTC(year, month - 1, 1, 12),
+  );
+  const daysInMonth = new Date(
+    Date.UTC(year, month, 0, 12),
+  ).getUTCDate();
+
+  const firstWeekday =
+    (firstDay.getUTCDay() + 6) % 7;
 
   const weekdayLabels =
     locale === "de"
       ? ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
-      : ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"];
+      : [
+          "Pzt",
+          "Sal",
+          "Çar",
+          "Per",
+          "Cum",
+          "Cmt",
+          "Paz",
+        ];
 
-  const grouped = new Map<string, CalendarItem[]>();
-  for (const item of items) {
+  const grouped = new Map<
+    string,
+    CalendarItem[]
+  >();
+
+  for (const item of filteredItems) {
     const key = itemDateKey(item);
-    grouped.set(key, [...(grouped.get(key) ?? []), item]);
-  }
 
-  const todayKey = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+    grouped.set(key, [
+      ...(grouped.get(key) ?? []),
+      item,
+    ]);
+  }
 
   const cells: Array<
-    | { type: "empty"; key: string }
-    | { type: "day"; key: string; day: number; items: CalendarItem[] }
+    | {
+        type: "empty";
+        key: string;
+      }
+    | {
+        type: "day";
+        key: string;
+        day: number;
+        items: CalendarItem[];
+      }
   > = [];
 
-  for (let index = 0; index < firstWeekday; index += 1) {
-    cells.push({ type: "empty", key: `start-${index}` });
+  for (
+    let index = 0;
+    index < firstWeekday;
+    index += 1
+  ) {
+    cells.push({
+      type: "empty",
+      key: `start-${index}`,
+    });
   }
 
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    const key = keyForDate(year, month, day);
+  for (
+    let day = 1;
+    day <= daysInMonth;
+    day += 1
+  ) {
+    const key = keyForDate(
+      year,
+      month,
+      day,
+    );
+
     cells.push({
       type: "day",
       key,
       day,
-      items: (grouped.get(key) ?? []).sort((a, b) =>
-        a.startsAt.localeCompare(b.startsAt),
+      items: (grouped.get(key) ?? []).sort(
+        (a, b) =>
+          a.startsAt.localeCompare(
+            b.startsAt,
+          ),
       ),
     });
   }
 
   while (cells.length % 7 !== 0) {
-    cells.push({ type: "empty", key: `end-${cells.length}` });
+    cells.push({
+      type: "empty",
+      key: `end-${cells.length}`,
+    });
+  }
+
+  const selectedItems = selectedDate
+    ? (grouped.get(selectedDate) ?? [])
+    : [];
+
+  const filters: Array<{
+    source: CalendarItemSource;
+    label: string;
+  }> = [
+    {
+      source: "manual",
+      label: sourceLabels[locale].manual,
+    },
+    {
+      source: "class_schedule",
+      label:
+        sourceLabels[locale].class_schedule,
+    },
+    {
+      source: "campaign",
+      label: sourceLabels[locale].campaign,
+    },
+  ];
+
+  function toggleSource(
+    source: CalendarItemSource,
+  ) {
+    setActiveSources((current) =>
+      current.includes(source)
+        ? current.filter(
+            (item) => item !== source,
+          )
+        : [...current, source],
+    );
   }
 
   return (
     <>
+      <div className="mb-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">
+              {locale === "de"
+                ? "FILTER"
+                : "FİLTRELER"}
+            </p>
+            <p className="mt-1 text-sm font-semibold text-slate-600">
+              {locale === "de"
+                ? "Kalenderquellen ein- oder ausblenden."
+                : "Takvim kaynaklarını göster veya gizle."}
+            </p>
+          </div>
+
+          {activeSources.length < 3 && (
+            <button
+              type="button"
+              onClick={() =>
+                setActiveSources([
+                  "manual",
+                  "class_schedule",
+                  "campaign",
+                ])
+              }
+              className="text-left text-xs font-black text-[#264253] underline decoration-[#264253]/30 underline-offset-4 sm:text-right"
+            >
+              {locale === "de"
+                ? "Alle anzeigen"
+                : "Tümünü göster"}
+            </button>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          {filters.map((filter) => {
+            const active =
+              activeSources.includes(
+                filter.source,
+              );
+
+            return (
+              <button
+                key={filter.source}
+                type="button"
+                onClick={() =>
+                  toggleSource(filter.source)
+                }
+                aria-pressed={active}
+                className={`inline-flex min-h-9 items-center gap-2 rounded-full border px-3 text-xs font-black transition ${
+                  active
+                    ? sourceClasses(
+                        filter.source,
+                      )
+                    : "border-slate-200 bg-white text-slate-400"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${
+                    active
+                      ? sourceDot(
+                          filter.source,
+                        )
+                      : "bg-slate-300"
+                  }`}
+                />
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
           {weekdayLabels.map((label) => (
-            <div key={label} className="px-2 py-3 text-center text-xs font-black uppercase text-slate-500">
+            <div
+              key={label}
+              className="px-2 py-3 text-center text-xs font-black uppercase text-slate-500"
+            >
               {label}
             </div>
           ))}
@@ -107,57 +377,135 @@ export default function CalendarMonthGrid({ items, locale, year, month }: Props)
         <div className="grid grid-cols-7">
           {cells.map((cell) => {
             if (cell.type === "empty") {
-              return <div key={cell.key} className="min-h-32 border-b border-r border-slate-100 bg-slate-50/40 lg:min-h-36" />;
+              return (
+                <div
+                  key={cell.key}
+                  className="min-h-32 border-b border-r border-slate-100 bg-slate-50/40 lg:min-h-36"
+                />
+              );
             }
 
-            const visibleItems = cell.items.slice(0, 3);
-            const extraCount = cell.items.length - visibleItems.length;
-            const isToday = cell.key === todayKey;
+            const visibleItems =
+              cell.items.slice(0, 3);
+            const extraCount =
+              cell.items.length -
+              visibleItems.length;
+
+            const isToday =
+              cell.key === todayKey;
+
+            const isSelected =
+              cell.key === selectedDate;
 
             return (
               <div
                 key={cell.key}
-                className={`min-h-32 border-b border-r border-slate-100 p-2 lg:min-h-36 ${
-                  isToday ? "bg-amber-50/60" : "bg-white"
+                className={`min-h-32 border-b border-r border-slate-100 p-2 transition lg:min-h-36 ${
+                  isSelected
+                    ? "bg-[#edf4f7]"
+                    : isToday
+                      ? "bg-amber-50/60"
+                      : "bg-white"
                 }`}
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-black ${
-                    isToday ? "bg-[#264253] text-white" : "text-slate-700"
-                  }`}>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setSelectedDate(
+                        cell.key,
+                      )
+                    }
+                    className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-black transition ${
+                      isSelected ||
+                      isToday
+                        ? "bg-[#264253] text-white"
+                        : "text-slate-700 hover:bg-slate-100"
+                    }`}
+                    aria-label={
+                      locale === "de"
+                        ? `Tag ${cell.day} öffnen`
+                        : `${cell.day}. günü aç`
+                    }
+                  >
                     {cell.day}
-                  </span>
+                  </button>
+
                   {cell.items.length > 0 && (
-                    <span className="text-[10px] font-black text-slate-400">{cell.items.length}</span>
+                    <span className="text-[10px] font-black text-slate-400">
+                      {cell.items.length}
+                    </span>
                   )}
                 </div>
 
                 <div className="space-y-1.5">
-                  {visibleItems.map((item) => {
-                    const content = (
-                      <div className={`rounded-lg border px-2 py-1.5 ${sourceClasses(item.source)}`}>
-                        <div className="truncate text-[10px] font-black uppercase opacity-70">
-                          {sourceLabels[locale][item.source]} · {itemTime(item, locale)}
-                        </div>
-                        <div className="mt-0.5 line-clamp-2 text-[11px] font-black leading-4">
-                          {item.title}
-                        </div>
-                      </div>
-                    );
+                  {visibleItems.map(
+                    (item) => {
+                      const content = (
+                        <div
+                          className={`rounded-lg border px-2 py-1.5 ${sourceClasses(
+                            item.source,
+                          )}`}
+                        >
+                          <div className="truncate text-[10px] font-black uppercase opacity-70">
+                            {
+                              sourceLabels[
+                                locale
+                              ][item.source]
+                            }{" "}
+                            ·{" "}
+                            {itemTime(
+                              item,
+                              locale,
+                            )}
+                          </div>
 
-                    return item.href ? (
-                      <Link key={item.id} href={item.href} className="block transition hover:opacity-80">
-                        {content}
-                      </Link>
-                    ) : (
-                      <div key={item.id}>{content}</div>
-                    );
-                  })}
+                          <div className="mt-0.5 line-clamp-2 text-[11px] font-black leading-4">
+                            {item.title}
+                          </div>
+                        </div>
+                      );
+
+                      return item.href ? (
+                        <Link
+                          key={item.id}
+                          href={item.href}
+                          className="block transition hover:opacity-80"
+                        >
+                          {content}
+                        </Link>
+                      ) : (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            setSelectedDate(
+                              cell.key,
+                            )
+                          }
+                          className="block w-full text-left"
+                        >
+                          {content}
+                        </button>
+                      );
+                    },
+                  )}
 
                   {extraCount > 0 && (
-                    <div className="px-1 text-[11px] font-black text-slate-500">
-                      +{extraCount} {locale === "de" ? "weitere" : "daha"}
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setSelectedDate(
+                          cell.key,
+                        )
+                      }
+                      className="px-1 text-left text-[11px] font-black text-slate-500 hover:underline"
+                    >
+                      +{extraCount}{" "}
+                      {locale === "de"
+                        ? "weitere"
+                        : "daha"}
+                    </button>
                   )}
                 </div>
               </div>
@@ -168,58 +516,215 @@ export default function CalendarMonthGrid({ items, locale, year, month }: Props)
 
       <div className="grid grid-cols-7 gap-1.5 md:hidden">
         {weekdayLabels.map((label) => (
-          <div key={label} className="pb-1 text-center text-[10px] font-black uppercase text-slate-400">
+          <div
+            key={label}
+            className="pb-1 text-center text-[10px] font-black uppercase text-slate-400"
+          >
             {label}
           </div>
         ))}
 
         {cells.map((cell) => {
           if (cell.type === "empty") {
-            return <div key={cell.key} className="aspect-square rounded-xl bg-slate-50" />;
+            return (
+              <div
+                key={cell.key}
+                className="aspect-square rounded-xl bg-slate-50"
+              />
+            );
           }
 
-          const isToday = cell.key === todayKey;
-          const sources = Array.from(new Set(cell.items.map((item) => item.source)));
+          const isToday =
+            cell.key === todayKey;
+
+          const isSelected =
+            cell.key === selectedDate;
+
+          const sources = Array.from(
+            new Set(
+              cell.items.map(
+                (item) => item.source,
+              ),
+            ),
+          );
 
           return (
-            <div
+            <button
               key={cell.key}
-              className={`aspect-square min-w-0 rounded-xl border p-1.5 ${
-                isToday
-                  ? "border-[#264253] bg-[#edf4f7]"
-                  : cell.items.length > 0
-                    ? "border-slate-200 bg-white"
-                    : "border-slate-100 bg-slate-50/60"
+              type="button"
+              onClick={() =>
+                setSelectedDate(cell.key)
+              }
+              className={`aspect-square min-w-0 rounded-xl border p-1.5 text-left transition ${
+                isSelected
+                  ? "border-[#264253] bg-[#edf4f7] ring-2 ring-[#264253]/10"
+                  : isToday
+                    ? "border-amber-300 bg-amber-50"
+                    : cell.items.length > 0
+                      ? "border-slate-200 bg-white"
+                      : "border-slate-100 bg-slate-50/60"
               }`}
             >
-              <div className={`text-xs font-black ${isToday ? "text-[#264253]" : "text-slate-700"}`}>
+              <div
+                className={`text-xs font-black ${
+                  isSelected
+                    ? "text-[#264253]"
+                    : "text-slate-700"
+                }`}
+              >
                 {cell.day}
               </div>
 
               {cell.items.length > 0 && (
                 <div className="mt-1 flex flex-wrap gap-0.5">
-                  {sources.slice(0, 3).map((source) => (
-                    <span
-                      key={source}
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        source === "class_schedule"
-                          ? "bg-sky-500"
-                          : source === "campaign"
-                            ? "bg-violet-500"
-                            : "bg-emerald-500"
-                      }`}
-                    />
-                  ))}
+                  {sources
+                    .slice(0, 3)
+                    .map((source) => (
+                      <span
+                        key={source}
+                        className={`h-1.5 w-1.5 rounded-full ${sourceDot(
+                          source,
+                        )}`}
+                      />
+                    ))}
                 </div>
               )}
 
               {cell.items.length > 1 && (
-                <div className="mt-1 text-[9px] font-black text-slate-400">{cell.items.length}</div>
+                <div className="mt-1 text-[9px] font-black text-slate-400">
+                  {cell.items.length}
+                </div>
               )}
-            </div>
+            </button>
           );
         })}
       </div>
+
+      <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="border-b border-slate-200 bg-slate-50 px-4 py-4 sm:px-5">
+          <p className="text-xs font-black uppercase tracking-[0.14em] text-violet-600">
+            {locale === "de"
+              ? "TAGESDETAIL"
+              : "GÜN DETAYI"}
+          </p>
+
+          <h3 className="mt-1 text-lg font-black capitalize text-slate-950">
+            {selectedDate
+              ? formatSelectedDate(
+                  selectedDate,
+                  locale,
+                )
+              : locale === "de"
+                ? "Tag auswählen"
+                : "Bir gün seç"}
+          </h3>
+
+          <p className="mt-1 text-sm font-semibold text-slate-500">
+            {selectedDate
+              ? locale === "de"
+                ? `${selectedItems.length} sichtbare Einträge`
+                : `${selectedItems.length} görünür kayıt`
+              : locale === "de"
+                ? "Wähle einen Tag im Kalender aus."
+                : "Takvimden bir güne dokun veya tıkla."}
+          </p>
+        </div>
+
+        {selectedDate ? (
+          selectedItems.length > 0 ? (
+            <div className="divide-y divide-slate-100">
+              {selectedItems.map((item) => {
+                const content = (
+                  <div className="flex min-w-0 items-start gap-3 p-4 sm:p-5">
+                    <span
+                      className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${sourceClasses(
+                        item.source,
+                      )}`}
+                    >
+                      {
+                        sourceLabels[locale][
+                          item.source
+                        ]
+                      }
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-black text-slate-500">
+                        {itemTime(
+                          item,
+                          locale,
+                        )}
+                      </p>
+
+                      <h4 className="mt-1 break-words font-black text-slate-950">
+                        {item.title}
+                      </h4>
+
+                      {item.description && (
+                        <p className="mt-2 line-clamp-3 text-sm font-semibold leading-6 text-slate-600">
+                          {item.description}
+                        </p>
+                      )}
+
+                      {item.location && (
+                        <p className="mt-2 text-xs font-bold text-slate-500">
+                          {locale === "de"
+                            ? "Ort"
+                            : "Yer"}
+                          : {item.location}
+                        </p>
+                      )}
+                    </div>
+
+                    {item.href && (
+                      <span
+                        aria-hidden="true"
+                        className="shrink-0 text-lg font-black text-slate-400"
+                      >
+                        →
+                      </span>
+                    )}
+                  </div>
+                );
+
+                return item.href ? (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className="block transition hover:bg-slate-50"
+                  >
+                    {content}
+                  </Link>
+                ) : (
+                  <article key={item.id}>
+                    {content}
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="p-6 text-center">
+              <p className="font-black text-slate-700">
+                {locale === "de"
+                  ? "Keine Einträge"
+                  : "Kayıt bulunmuyor"}
+              </p>
+
+              <p className="mt-1 text-sm font-semibold text-slate-500">
+                {locale === "de"
+                  ? "Für diesen Tag gibt es mit den aktuellen Filtern keine Einträge."
+                  : "Bu gün için mevcut filtrelerle gösterilecek kayıt yok."}
+              </p>
+            </div>
+          )
+        ) : (
+          <div className="p-6 text-center text-sm font-semibold text-slate-500">
+            {locale === "de"
+              ? "Ein Tag im Monatskalender öffnet hier die Details."
+              : "Aylık takvimden bir gün seçtiğinde detayları burada göreceksin."}
+          </div>
+        )}
+      </section>
     </>
   );
 }

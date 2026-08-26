@@ -272,18 +272,6 @@ export default async function CalendarPage({ searchParams }: Props) {
             </div>
           </div>
 
-          <div className="mb-4 flex flex-wrap gap-2">
-            <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700">
-              {locale === "de" ? "Termin" : "Etkinlik"}
-            </span>
-            <span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-black text-sky-700">
-              {locale === "de" ? "Unterricht" : "Ders"}
-            </span>
-            <span className="rounded-full bg-violet-50 px-3 py-1.5 text-xs font-black text-violet-700">
-              {locale === "de" ? "Kampagne" : "Kampanya"}
-            </span>
-          </div>
-
           <CalendarMonthGrid
             items={items}
             locale={locale}
@@ -293,8 +281,8 @@ export default async function CalendarPage({ searchParams }: Props) {
 
           <p className="mt-3 text-xs font-semibold leading-5 text-slate-500 md:hidden">
             {locale === "de"
-              ? "Punkte markieren Tage mit Einträgen. Die nächsten Termine stehen direkt darunter."
-              : "Noktalar kayıt bulunan günleri gösterir. Yakın tarihlerin detayları hemen aşağıdadır."}
+              ? "Tippe auf einen Tag, um die Einträge direkt im Tagesdetail zu sehen."
+              : "Bir güne dokunarak kayıtları hemen gün detayında görebilirsin."}
           </p>
         </section>
 
