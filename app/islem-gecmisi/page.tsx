@@ -97,6 +97,12 @@ function actionLabel(action: string) {
       "Elif-Bâ ve Kur’an’a geçiş takibi kaydedildi",
     student_quran_reading_saved:
       "Kur’an yüzüne okuma takibi kaydedildi",
+    student_tajweed_progress_saved:
+      "Öğrenci Tecvid takibi kaydedildi",
+    calendar_event_draft_created: "Takvim taslağı oluşturuldu",
+    calendar_event_draft_updated: "Takvim taslağı güncellendi",
+    calendar_event_published: "Takvim etkinliği yayınlandı",
+    calendar_event_cancelled: "Takvim etkinliği iptal edildi",
     student_family_campaign_draft_created:
   "Kampanya taslağı oluşturuldu",
 student_family_campaign_draft_updated:
@@ -175,6 +181,16 @@ function actionClassName(action: string) {
       "bg-emerald-100 text-emerald-800",
     student_quran_reading_saved:
       "bg-cyan-100 text-cyan-800",
+    student_tajweed_progress_saved:
+      "bg-violet-100 text-violet-800",
+    calendar_event_draft_created:
+      "bg-amber-100 text-amber-800",
+    calendar_event_draft_updated:
+      "bg-blue-100 text-blue-800",
+    calendar_event_published:
+      "bg-emerald-100 text-emerald-800",
+    calendar_event_cancelled:
+      "bg-red-100 text-red-800",
       student_family_campaign_draft_created:
   "bg-amber-100 text-amber-800",
 student_family_campaign_draft_updated:
@@ -218,6 +234,8 @@ function entityLabel(entityType: string) {
     student_memorization_progress: "Öğrenci ezber takibi",
     student_quran_stage_progress: "Elif-Bâ ve Kur’an’a geçiş",
     student_quran_reading: "Kur’an yüzüne okuma",
+    student_tajweed_progress: "Öğrenci Tecvid takibi",
+    calendar_event: "Takvim etkinliği",
     student_family_campaign:
   "Öğrenci & Aile Kampanyası",
   };

@@ -518,7 +518,7 @@ export async function getVisibleManualCalendarItems({
         endsAt: event.ends_at,
         isAllDay: event.is_all_day,
         location: event.location,
-        href: null,
+        href: `/takvim/etkinlikler/${event.id}`,
       };
     });
 }
