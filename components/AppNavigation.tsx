@@ -174,6 +174,36 @@ function NotificationBell({
   );
 }
 
+function compactGroupTitle(
+  groupId: string,
+  title: string,
+  locale: string
+) {
+  if (locale === "de") {
+    const labels: Record<string, string> = {
+      education: "BILDUNG",
+      "education-planning": "PLANUNG",
+      finance: "FINANZEN",
+      association: "VEREIN",
+      communication: "KOMM.",
+      system: "SYSTEM",
+    };
+
+    return labels[groupId] ?? title;
+  }
+
+  const labels: Record<string, string> = {
+    education: "EĞİTİM",
+    "education-planning": "EĞİTİM PLANLAMA",
+    finance: "FİNANS",
+    association: "DERNEK",
+    communication: "İLETİŞİM",
+    system: "SİSTEM",
+  };
+
+  return labels[groupId] ?? title;
+}
+
 export default function AppNavigation({
   user,
   emailCommunicationModuleEnabled,
@@ -717,7 +747,7 @@ export default function AppNavigation({
       ref={navigationRef}
       className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur"
     >
-      <div className="mx-auto max-w-[1500px] px-4 sm:px-6 md:px-8">
+      <div className="mx-auto max-w-[1680px] px-4 sm:px-6 md:px-8">
         <div className="flex h-[72px] items-center justify-between gap-3">
           <Link
             href="/"
@@ -750,7 +780,7 @@ export default function AppNavigation({
             </span>
           </Link>
 
-          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 xl:flex">
+          <div className="hidden min-w-0 flex-1 items-center justify-center gap-1 min-[1360px]:flex">
             {directNavigationItems.map(
               (item) => {
                 const active =
@@ -766,7 +796,7 @@ export default function AppNavigation({
                     onClick={() =>
                       setOpenGroupId(null)
                     }
-                    className={`inline-flex min-h-10 items-center rounded-xl px-3.5 py-2 text-sm font-black transition ${
+                    className={`inline-flex min-h-10 items-center rounded-xl px-2.5 py-2 text-[13px] font-black transition min-[1600px]:px-3.5 min-[1600px]:text-sm ${
                       active
                         ? "bg-[#264253] text-white shadow-sm"
                         : "text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
@@ -803,7 +833,7 @@ export default function AppNavigation({
                             : group.id
                         )
                       }
-                      className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-bold transition ${
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-bold transition min-[1600px]:gap-2 min-[1600px]:px-3.5 min-[1600px]:text-sm ${
                         routeActive || open
                           ? "border-[#264253]/15 bg-[#edf4f7] text-[#264253]"
                           : "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
@@ -811,7 +841,15 @@ export default function AppNavigation({
                       aria-expanded={open}
                       aria-haspopup="menu"
                     >
-                      <span className="whitespace-nowrap">
+                      <span className="whitespace-nowrap min-[1600px]:hidden">
+                        {compactGroupTitle(
+                          group.id,
+                          group.title,
+                          locale
+                        )}
+                      </span>
+
+                      <span className="hidden whitespace-nowrap min-[1600px]:inline">
                         {group.title}
                       </span>
 
@@ -898,7 +936,7 @@ export default function AppNavigation({
             )}
           </div>
 
-          <div className="hidden shrink-0 items-center gap-2 xl:flex">
+          <div className="hidden shrink-0 items-center gap-1.5 min-[1360px]:flex">
             <NotificationBell
               unreadCount={notificationUnreadCount}
               locale={locale}
@@ -933,7 +971,7 @@ export default function AppNavigation({
             />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 xl:hidden">
+          <div className="flex shrink-0 items-center gap-2 min-[1360px]:hidden">
             <NotificationBell
               unreadCount={notificationUnreadCount}
               locale={locale}
@@ -973,7 +1011,7 @@ export default function AppNavigation({
         {mobileMenuOpen && (
           <div
             id="kubifo-mobile-navigation"
-            className="border-t border-slate-100 pb-4 pt-4 xl:hidden"
+            className="border-t border-slate-100 pb-4 pt-4 min-[1360px]:hidden"
           >
             <div className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-black text-violet-700">
