@@ -2,12 +2,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { requireClassViewAccess } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import TeacherClassEducationHub from "@/components/education/TeacherClassEducationHub";
+import TeacherClassStudentFocusList from "@/components/education/TeacherClassStudentFocusList";
+import { getClassEducationHubSummary } from "@/lib/education/class-hub-summary";
 
 type ClassRoom = {
   id: string;
@@ -170,6 +174,28 @@ export default async function ClassDetailPage({
     currentUser.role === "admin" || currentUser.role === "teacher";
   const canAccessQuranTracking =
     currentUser.role === "admin" || currentUser.role === "teacher";
+  const canViewResources = hasPermission(
+    currentUser.role,
+    "education.resources.view",
+  );
+  const canViewCampaigns =
+    hasPermission(
+      currentUser.role,
+      "education.campaigns.viewAll",
+    ) ||
+    hasPermission(
+      currentUser.role,
+      "education.campaigns.viewAssigned",
+    );
+  const canViewCalendar =
+    hasPermission(
+      currentUser.role,
+      "education.calendar.viewAll",
+    ) ||
+    hasPermission(
+      currentUser.role,
+      "education.calendar.viewAssigned",
+    );
   const quranTrackingUi =
     locale === "de"
       ? {
@@ -397,6 +423,16 @@ export default async function ClassDetailPage({
     (row) => row.feeStatus !== "paid"
   ).length;
 
+  const educationHubSummary =
+    isAdmin || isTeacher
+      ? await getClassEducationHubSummary({
+          classId: classRoom.id,
+          studentIds: studentRows.map(
+            (row) => row.student.id,
+          ),
+        })
+      : null;
+
   const summaryCards: SummaryCard[] = canSeeFinance
     ? [
         {
@@ -455,33 +491,6 @@ export default async function ClassDetailPage({
           )}`}
           actions={
             <div className="grid w-full min-w-0 gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:justify-end">
-              {canTakeAttendance && (
-                <Link
-                  href={`/siniflar/${classRoom.id}/yoklama`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-violet-700"
-                >
-                  Yoklama Al
-                </Link>
-              )}
-
-              {canViewCurriculum && (
-                <Link
-                  href={`/siniflar/${classRoom.id}/mufredat`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
-                >
-                  Yıllık Plan
-                </Link>
-              )}
-
-              {canAccessQuranTracking && (
-                <Link
-                  href={`/siniflar/${classRoom.id}/ezber-kuran`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-center text-sm font-bold text-teal-700 transition hover:bg-teal-100"
-                >
-                  {quranTrackingUi.overview}
-                </Link>
-              )}
-
               {!isTeacher && (
                 <Link
                   href={`/ogrenciler?classId=${classRoom.id}`}
@@ -582,6 +591,37 @@ export default async function ClassDetailPage({
             />
           ))}
         </section>
+
+        {(isAdmin || isTeacher) && (
+          <TeacherClassEducationHub
+            locale={locale === "de" ? "de" : "tr"}
+            className={classRoom.name}
+            classId={classRoom.id}
+            canTakeAttendance={canTakeAttendance}
+            canViewCurriculum={canViewCurriculum}
+            canAccessQuranTracking={canAccessQuranTracking}
+            canViewResources={canViewResources}
+            canViewCampaigns={canViewCampaigns}
+            canViewCalendar={canViewCalendar}
+            summary={
+              educationHubSummary ?? {
+                nextLesson: {
+                  date: null,
+                  weekNumber: null,
+                  theme: null,
+                },
+                curriculum: {
+                  currentWeekNumber: null,
+                  totalWeeks: 0,
+                  completedWeeks: 0,
+                  preparationStatus: null,
+                },
+                attentionStudentCount: 0,
+                attentionStudents: [],
+              }
+            }
+          />
+        )}
 
         <section className="mb-8 grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           <SectionCard
@@ -702,111 +742,43 @@ export default async function ClassDetailPage({
         )}
 
         <SectionCard
-          eyebrow="ÖĞRENCİ LİSTESİ"
-          title={`${classRoom.name} Öğrencileri`}
+          eyebrow={locale === "de" ? "SCHÜLERLISTE" : "ÖĞRENCİ LİSTESİ"}
+          title={
+            locale === "de"
+              ? `Schüler · ${classRoom.name}`
+              : `${classRoom.name} Öğrencileri`
+          }
           description={
             isTeacher
-              ? "Sınıfta kayıtlı öğrenciler. Öğrenci finans ve veli bilgileri öğretmen ekranında gösterilmez."
+              ? locale === "de"
+                ? "Schüler der Klasse mit direktem Zugang zu Entwicklungspass und Koran-Fortschritt. Finanz- und Kontaktdaten bleiben ausgeblendet."
+                : "Sınıftaki öğrenciler; gelişim pasaportu ve Ezber & Kur’an takibine doğrudan erişimle gösterilir. Finans ve veli bilgileri gizli kalır."
               : `${formatMonthLabel(
                   currentMonth,
                 )} aidat durumuyla birlikte gösterilir.`
           }
           actions={
-            canTakeAttendance ? (
+            !isTeacher && canTakeAttendance ? (
               <Link
                 href={`/siniflar/${classRoom.id}/yoklama`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
               >
-                Yoklama Al
+                {locale === "de" ? "Anwesenheit" : "Yoklama Al"}
               </Link>
             ) : null
           }
         >
           {studentRows.length > 0 ? (
             isTeacher ? (
-              <>
-                <div className="grid gap-3 md:hidden">
-                  {studentRows.map((row, index) => (
-                    <article
-                      key={row.student.id}
-                      className="rounded-2xl border border-slate-200 bg-white p-4"
-                    >
-                      <div className="flex min-w-0 items-start gap-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-violet-100 text-sm font-black text-violet-700">
-                          {index + 1}
-                        </span>
-
-                        <div className="min-w-0 flex-1">
-                          <p className="break-words font-black text-slate-950">
-                            {row.student.first_name} {row.student.last_name}
-                          </p>
-                          <p className="mt-1 text-xs leading-5 text-slate-500">
-                            {quranTrackingUi.studentDescription}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                        <Link
-                          href={`/siniflar/${classRoom.id}/yoklama`}
-                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-                        >
-                          Yoklamaya Git
-                        </Link>
-
-                        <Link
-                          href={`/ogrenciler/${row.student.id}/ezber-kuran`}
-                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
-                        >
-                          {quranTrackingUi.open}
-                        </Link>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-
-                <div className="hidden overflow-x-auto md:block">
-                  <table className="w-full min-w-[650px] border-collapse text-left">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-sm text-slate-500">
-                        <th className="pb-3 font-semibold">No</th>
-                        <th className="pb-3 font-semibold">Öğrenci</th>
-                        <th className="pb-3 font-semibold">İşlem</th>
-                      </tr>
-                    </thead>
-
-                    <tbody>
-                      {studentRows.map((row, index) => (
-                        <tr
-                          key={row.student.id}
-                          className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                        >
-                          <td className="py-4 text-slate-500">{index + 1}</td>
-                          <td className="py-4 font-semibold">
-                            {row.student.first_name} {row.student.last_name}
-                          </td>
-                          <td className="py-4">
-                            <div className="flex flex-wrap gap-x-4 gap-y-2">
-                              <Link
-                                href={`/siniflar/${classRoom.id}/yoklama`}
-                                className="font-semibold text-violet-700 hover:underline"
-                              >
-                                Yoklamaya Git
-                              </Link>
-                              <Link
-                                href={`/ogrenciler/${row.student.id}/ezber-kuran`}
-                                className="font-semibold text-emerald-700 hover:underline"
-                              >
-                                {quranTrackingUi.open}
-                              </Link>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </>
+              <TeacherClassStudentFocusList
+                locale={locale === "de" ? "de" : "tr"}
+                students={studentRows.map((row) => ({
+                  id: row.student.id,
+                  firstName: row.student.first_name,
+                  lastName: row.student.last_name,
+                  programName: row.courseName,
+                }))}
+              />
             ) : (
               <>
                 <div className="grid gap-4 lg:hidden">
