@@ -324,10 +324,7 @@ async function requireTeacherStudentAssignment(
     .select("class_id")
     .eq("student_id", studentId)
     .eq("is_active", true)
-    .not("class_id", "is", null)
-    .order("start_date", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+    .not("class_id", "is", null);
 
   if (error) {
     console.error("[Öğrenci aktif sınıf erişimi kontrol edilemedi]", {
@@ -339,13 +336,31 @@ async function requireTeacherStudentAssignment(
     redirect("/yetkisiz");
   }
 
-  const enrollment = data as StudentActiveEnrollmentClassRow | null;
+  const enrollmentClassIds = Array.from(
+    new Set(
+      ((data ?? []) as StudentActiveEnrollmentClassRow[])
+        .map((enrollment) => enrollment.class_id)
+        .filter((classId): classId is string => Boolean(classId))
+    )
+  );
 
-  if (!enrollment?.class_id) {
+  if (enrollmentClassIds.length === 0) {
     redirect("/yetkisiz");
   }
 
-  return requireTeacherClassAssignment(user, enrollment.class_id);
+  const assignedClassIds =
+    await getTeacherAssignedClassIds(user);
+
+  const hasAssignedEnrollment =
+    enrollmentClassIds.some((classId) =>
+      assignedClassIds.includes(classId)
+    );
+
+  if (!hasAssignedEnrollment) {
+    redirect("/yetkisiz");
+  }
+
+  return user;
 }
 
 export async function requireStudentLearningProgressViewAccess(
