@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireFacilityBookingManagementAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -38,10 +39,10 @@ type EditBookingPageProps = {
   }>;
 };
 
-function formatDate(dateValue: string) {
+function formatDate(dateValue: string, locale: string) {
   const date = new Date(`${dateValue}T12:00:00`);
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -53,7 +54,10 @@ export default async function EditFacilityBookingPage({
   params,
   searchParams,
 }: EditBookingPageProps) {
+  const tAudit = await getTranslations("FinalI18nAudit3");
   const { id } = await params;
+  const locale = await getLocale();
+  const isGerman = locale === "de";
   const access =
     await requireFacilityBookingManagementAccess(id);
   const { error: formError } = await searchParams;
@@ -91,11 +95,11 @@ export default async function EditFacilityBookingPage({
       <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-8 shadow-sm">
           <p className="text-sm font-bold tracking-widest text-amber-600">
-            REZERVASYON İPTAL EDİLMİŞ
+            {isGerman ? "RESERVIERUNG STORNIERT" : "REZERVASYON İPTAL EDİLMİŞ"}
           </p>
 
           <h1 className="mt-2 text-2xl font-bold">
-            Bu rezervasyon artık düzenlenemez.
+            {isGerman ? "Diese Reservierung kann nicht mehr bearbeitet werden." : "Bu rezervasyon artık düzenlenemez."}
           </h1>
 
           <p className="mt-3 text-slate-600">
@@ -107,7 +111,7 @@ export default async function EditFacilityBookingPage({
             href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
             className="mt-6 inline-block rounded-xl bg-slate-800 px-5 py-3 font-bold text-white"
           >
-            Günlük plana dön
+            {isGerman ? "Zurück zum Tagesplan" : "Günlük plana dön"}
           </Link>
         </div>
       </main>
@@ -122,30 +126,30 @@ export default async function EditFacilityBookingPage({
             href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Günlük plana dön
+            {isGerman ? "← Zurück zum Tagesplan" : "← Günlük plana dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-            REZERVASYON DÜZENLEME
+            {isGerman ? "RESERVIERUNG BEARBEITEN" : "REZERVASYON DÜZENLEME"}
           </p>
 
           <h1 className="mt-2 text-3xl font-bold">
-            Mekân Kullanımını Güncelle
+            {isGerman ? "Raumnutzung aktualisieren" : "Mekân Kullanımını Güncelle"}
           </h1>
 
           <p className="mt-2 text-slate-500">
-            {formatDate(booking.usage_date)} tarihli{" "}
+            {formatDate(booking.usage_date, locale)}{" "}
             <span className="font-semibold">
-              {booking.facility_areas?.name ?? "mekân"}
+              {booking.facility_areas?.name ?? (isGerman ? "Raum" : "mekân")}
             </span>{" "}
-            rezervasyonunu düzenliyorsun.
+            {isGerman ? "Reservierung bearbeiten." : "rezervasyonunu düzenliyorsun."}
           </p>
         </header>
 
         {formError && (
           <ToastNotification
             type="error"
-            title="Rezervasyon güncellenemedi."
+            title={isGerman ? "Reservierung konnte nicht aktualisiert werden." : "Rezervasyon güncellenemedi."}
             description={formError}
           />
         )}
@@ -162,7 +166,7 @@ export default async function EditFacilityBookingPage({
                 htmlFor="areaId"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Kullanılacak Alan *
+                {isGerman ? "Zu verwendender Raum *" : "Kullanılacak Alan *"}
               </label>
 
               <select
@@ -175,7 +179,7 @@ export default async function EditFacilityBookingPage({
                 {areas.map((area) => (
                   <option key={area.id} value={area.id}>
                     {area.name}
-                    {area.capacity ? ` · Kapasite: ${area.capacity}` : ""}
+                    {area.capacity ? ` · ${isGerman ? "Kapazität" : "Kapasite"}: ${area.capacity}` : ""}
                   </option>
                 ))}
               </select>
@@ -186,7 +190,7 @@ export default async function EditFacilityBookingPage({
                 htmlFor="usageDate"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Tarih *
+                {isGerman ? "Datum *" : "Tarih *"}
               </label>
 
               <input
@@ -202,7 +206,7 @@ export default async function EditFacilityBookingPage({
             <TimeField24h
               id="startTime"
               name="startTime"
-              label="Başlangıç Saati"
+              label={isGerman ? "Startzeit" : "Başlangıç Saati"}
               defaultValue={booking.start_time}
               required
             />
@@ -210,7 +214,7 @@ export default async function EditFacilityBookingPage({
             <TimeField24h
               id="endTime"
               name="endTime"
-              label="Bitiş Saati"
+              label={isGerman ? "Endzeit" : "Bitiş Saati"}
               defaultValue={booking.end_time}
               required
             />
@@ -221,7 +225,7 @@ export default async function EditFacilityBookingPage({
               htmlFor="purpose"
               className="mb-2 block text-sm font-bold text-slate-700"
             >
-              Kullanım Amacı *
+              {isGerman ? "Nutzungszweck *" : "Kullanım Amacı *"}
             </label>
 
             <input
@@ -230,7 +234,7 @@ export default async function EditFacilityBookingPage({
               required
               minLength={2}
               maxLength={200}
-              placeholder="Örn. Veli toplantısı / Kurs / Seminer"
+              placeholder={isGerman ? "z. B. Elterngespräch / Kurs / Seminar" : "Örn. Veli toplantısı / Kurs / Seminer"}
               defaultValue={booking.purpose}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
             />
@@ -242,7 +246,7 @@ export default async function EditFacilityBookingPage({
                 htmlFor="responsibleName"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Sorumlu Kişi *
+                {isGerman ? "Verantwortliche Person *" : "Sorumlu Kişi *"}
               </label>
 
               <input
@@ -280,7 +284,7 @@ export default async function EditFacilityBookingPage({
                 htmlFor="responsibleEmail"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                E-posta
+                {isGerman ? "E-Mail" : "E-posta"}
               </label>
 
               <input
@@ -299,7 +303,7 @@ export default async function EditFacilityBookingPage({
                   htmlFor="status"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Durum *
+                  {isGerman ? "Status *" : "Durum *"}
                 </label>
 
                 <select
@@ -308,8 +312,8 @@ export default async function EditFacilityBookingPage({
                   defaultValue={booking.status}
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
                 >
-                  <option value="planned">Planlandı</option>
-                  <option value="confirmed">Onaylandı</option>
+                  <option value="planned">{tAudit("bookings.planned")}</option>
+                  <option value="confirmed">{tAudit("bookings.confirmed")}</option>
                 </select>
               </div>
             ) : (
@@ -327,7 +331,7 @@ export default async function EditFacilityBookingPage({
               htmlFor="note"
               className="mb-2 block text-sm font-bold text-slate-700"
             >
-              Not
+              {isGerman ? "Notiz" : "Not"}
             </label>
 
             <textarea
@@ -345,14 +349,14 @@ export default async function EditFacilityBookingPage({
               href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 hover:bg-slate-50"
             >
-              Vazgeç
+              {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
             <button
               type="submit"
               className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
             >
-              Değişiklikleri Kaydet
+              {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
             </button>
           </div>
         </form>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -29,8 +30,8 @@ type CancelExpensePageProps = {
   }>;
 };
 
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat("tr-TR", {
+function formatDate(value: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     dateStyle: "medium",
   }).format(new Date(`${value}T12:00:00`));
 }
@@ -42,10 +43,10 @@ function formatEuro(amount: number | string) {
   }).format(Number(amount));
 }
 
-function paymentMethodLabel(paymentMethod: string) {
+function paymentMethodLabel(paymentMethod: string, isGerman: boolean) {
   const labels: Record<string, string> = {
-    cash: "Elden",
-    manual_bank: "Manuel banka",
+    cash: isGerman ? "Bar" : "Elden",
+    manual_bank: isGerman ? "Manuelle Bankzahlung" : "Manuel banka",
   };
 
   return labels[paymentMethod] ?? paymentMethod;
@@ -63,6 +64,9 @@ export default async function CancelExpensePage({
   searchParams,
 }: CancelExpensePageProps) {
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error: formError, month } = await searchParams;
@@ -94,25 +98,25 @@ export default async function CancelExpensePage({
             href={returnUrl}
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Gider listesine dön
+            {isGerman ? "← Zurück zur Ausgabenliste" : "← Gider listesine dön"}
           </Link>
 
           <p className="mt-6 text-sm font-bold tracking-widest text-slate-500">
-            GİDER İPTALİ
+            {isGerman ? "AUSGABE STORNIEREN" : "GİDER İPTALİ"}
           </p>
 
           <h1 className="mt-2 text-2xl font-bold">
-            Bu gider zaten iptal edilmiş
+            {isGerman ? "Diese Ausgabe wurde bereits storniert" : "Bu gider zaten iptal edilmiş"}
           </h1>
 
           <p className="mt-3 text-slate-600">
-            Aynı gider ikinci kez iptal edilemez.
+            {isGerman ? "Dieselbe Ausgabe kann nicht erneut storniert werden." : "Aynı gider ikinci kez iptal edilemez."}
           </p>
 
           {expense.cancellation_reason && (
             <div className="mt-5 rounded-xl bg-slate-50 p-4">
               <p className="text-sm font-bold text-slate-700">
-                İptal nedeni
+                {isGerman ? "Stornierungsgrund" : "İptal nedeni"}
               </p>
               <p className="mt-1 text-sm text-slate-600">
                 {expense.cancellation_reason}
@@ -140,18 +144,17 @@ export default async function CancelExpensePage({
           </p>
 
           <h1 className="mt-2 text-3xl font-bold">
-            Gider kaydını iptal et
+            {isGerman ? "Ausgabeneintrag stornieren" : "Gider kaydını iptal et"}
           </h1>
 
           <p className="mt-2 text-slate-500">
-            Bu işlem gideri silmez. Gider geçmişte korunur ancak finans
-            toplamlarından çıkarılır.
+            {isGerman ? "Dieser Vorgang löscht die Ausgabe nicht. Der Eintrag bleibt im Verlauf erhalten, wird aber aus den Finanzsummen entfernt." : "Bu işlem gideri silmez. Gider geçmişte korunur ancak finans toplamlarından çıkarılır."}
           </p>
         </header>
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Gider iptal edilemedi.</p>
+            <p className="font-bold">{isGerman ? "Ausgabe konnte nicht storniert werden." : "Gider iptal edilemedi."}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -160,16 +163,16 @@ export default async function CancelExpensePage({
           <div className="grid gap-5 rounded-2xl bg-slate-50 p-5 sm:grid-cols-2">
             <div>
               <p className="text-xs font-bold tracking-widest text-slate-500">
-                KATEGORİ
+                {isGerman ? "KATEGORIE" : "KATEGORİ"}
               </p>
               <p className="mt-1 font-bold">
-                {expense.expense_categories?.name ?? "Kategori yok"}
+                {expense.expense_categories?.name ?? (isGerman ? "Keine Kategorie" : "Kategori yok")}
               </p>
             </div>
 
             <div>
               <p className="text-xs font-bold tracking-widest text-slate-500">
-                TUTAR
+                {isGerman ? "BETRAG" : "TUTAR"}
               </p>
               <p className="mt-1 text-xl font-black text-red-700">
                 {formatEuro(expense.amount)}
@@ -178,32 +181,32 @@ export default async function CancelExpensePage({
 
             <div>
               <p className="text-xs font-bold tracking-widest text-slate-500">
-                TARİH
+                {isGerman ? "DATUM" : "TARİH"}
               </p>
               <p className="mt-1 font-semibold">
-                {formatDate(expense.expense_date)}
+                {formatDate(expense.expense_date, locale)}
               </p>
             </div>
 
             <div>
               <p className="text-xs font-bold tracking-widest text-slate-500">
-                ÖDEME YAPILAN
+                {isGerman ? "ZAHLUNGSEMPFÄNGER" : "ÖDEME YAPILAN"}
               </p>
               <p className="mt-1 font-semibold">{expense.payee_name}</p>
             </div>
 
             <div>
               <p className="text-xs font-bold tracking-widest text-slate-500">
-                ÖDEME YÖNTEMİ
+                {isGerman ? "ZAHLUNGSMETHODE" : "ÖDEME YÖNTEMİ"}
               </p>
               <p className="mt-1 font-semibold">
-                {paymentMethodLabel(expense.payment_method)}
+                {paymentMethodLabel(expense.payment_method, isGerman)}
               </p>
             </div>
 
             <div>
               <p className="text-xs font-bold tracking-widest text-slate-500">
-                BELGE NUMARASI
+                {isGerman ? "BELEGNUMMER" : "BELGE NUMARASI"}
               </p>
               <p className="mt-1 font-semibold">
                 {expense.reference_number ?? "—"}
@@ -219,7 +222,7 @@ export default async function CancelExpensePage({
               htmlFor="cancellationReason"
               className="mb-2 block text-sm font-semibold"
             >
-              İptal Nedeni *
+              {isGerman ? "Stornierungsgrund *" : "İptal Nedeni *"}
             </label>
 
             <textarea
@@ -227,12 +230,12 @@ export default async function CancelExpensePage({
               name="cancellationReason"
               rows={4}
               required
-              placeholder="Örn. Aynı gider iki kez kaydedildi."
+              placeholder={isGerman ? "z. B. Dieselbe Ausgabe wurde doppelt erfasst." : "Örn. Aynı gider iki kez kaydedildi."}
               className="w-full resize-none rounded-xl border border-red-200 px-4 py-3 outline-none focus:border-red-500"
             />
 
             <p className="mt-2 text-sm text-slate-500">
-              Bu açıklama işlem geçmişinde saklanır.
+              {isGerman ? "Diese Begründung wird im Vorgangsverlauf gespeichert." : "Bu açıklama işlem geçmişinde saklanır."}
             </p>
 
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -240,14 +243,14 @@ export default async function CancelExpensePage({
                 href={returnUrl}
                 className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                Vazgeç
+                {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
                 type="submit"
                 className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
               >
-                Gideri İptal Et
+                {isGerman ? "Ausgabe stornieren" : "Gideri İptal Et"}
               </button>
             </div>
           </form>

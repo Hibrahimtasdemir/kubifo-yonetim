@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
@@ -15,21 +16,24 @@ export default async function NewTeacherPage({
 }: NewTeacherPageProps) {
   await requireAnyRole("admin");
 
+  const locale = await getLocale();
+  const isGerman = locale === "de";
+
   const { error } = await searchParams;
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-3xl">
         <PageHeader
-          eyebrow="ÖĞRETMEN YÖNETİMİ"
-          title="Yeni Öğretmen Ekle"
-          description="Öğretmenin iletişim ve görev başlangıç bilgilerini kaydet. Sınıf görevi daha sonra sınıf detayından tanımlanabilir."
+          eyebrow={isGerman ? "LEHRKRÄFTEVERWALTUNG" : "ÖĞRETMEN YÖNETİMİ"}
+          title={isGerman ? "Neue Lehrkraft hinzufügen" : "Yeni Öğretmen Ekle"}
+          description={isGerman ? "Kontaktdaten und Dienstbeginn der Lehrkraft erfassen. Die Klassenzuweisung kann später in der Klassendetailansicht vorgenommen werden." : "Öğretmenin iletişim ve görev başlangıç bilgilerini kaydet. Sınıf görevi daha sonra sınıf detayından tanımlanabilir."}
           actions={
             <Link
               href="/ogretmenler"
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
-              Öğretmenlere Dön
+              {isGerman ? "Zurück zu Lehrkräften" : "Öğretmenlere Dön"}
             </Link>
           }
         />
@@ -39,15 +43,15 @@ export default async function NewTeacherPage({
             role="alert"
             className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">Öğretmen kaydedilemedi.</p>
+            <p className="font-bold">{isGerman ? "Lehrkraft konnte nicht gespeichert werden." : "Öğretmen kaydedilemedi."}</p>
             <p className="mt-1 text-sm">{error}</p>
           </div>
         )}
 
         <SectionCard
-          eyebrow="YENİ KAYIT"
-          title="Öğretmen Bilgileri"
-          description="Ad soyad zorunludur. İletişim, başlangıç tarihi ve not alanları isteğe bağlıdır."
+          eyebrow={isGerman ? "NEUER EINTRAG" : "YENİ KAYIT"}
+          title={isGerman ? "Lehrkraftdaten" : "Öğretmen Bilgileri"}
+          description={isGerman ? "Vor- und Nachname sind Pflichtfelder. Kontakt, Startdatum und Notizen sind optional." : "Ad soyad zorunludur. İletişim, başlangıç tarihi ve not alanları isteğe bağlıdır."}
         >
           <form action={createTeacher} className="space-y-6">
             <div>
@@ -55,7 +59,7 @@ export default async function NewTeacherPage({
                 htmlFor="displayName"
                 className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
               >
-                Öğretmen adı soyadı *
+                {isGerman ? "Name der Lehrkraft *" : "Öğretmen adı soyadı *"}
               </label>
 
               <input
@@ -66,7 +70,7 @@ export default async function NewTeacherPage({
                 minLength={2}
                 maxLength={120}
                 autoComplete="name"
-                placeholder="Örn. Ahmet Yılmaz"
+                placeholder={isGerman ? "z. B. Ahmet Yılmaz" : "Örn. Ahmet Yılmaz"}
                 className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
             </div>
@@ -77,7 +81,7 @@ export default async function NewTeacherPage({
                   htmlFor="phone"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Telefon
+                  {isGerman ? "Telefon" : "Telefon"}
                 </label>
 
                 <input
@@ -86,7 +90,7 @@ export default async function NewTeacherPage({
                   type="tel"
                   maxLength={50}
                   autoComplete="tel"
-                  placeholder="Örn. +49 151 12345678"
+                  placeholder={isGerman ? "z. B. +49 151 12345678" : "Örn. +49 151 12345678"}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
@@ -96,7 +100,7 @@ export default async function NewTeacherPage({
                   htmlFor="email"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  E-posta
+                  {isGerman ? "E-Mail" : "E-posta"}
                 </label>
 
                 <input
@@ -105,7 +109,7 @@ export default async function NewTeacherPage({
                   type="email"
                   maxLength={254}
                   autoComplete="email"
-                  placeholder="Örn. ahmet@example.com"
+                  placeholder={isGerman ? "z. B. ahmet@example.com" : "Örn. ahmet@example.com"}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 />
               </div>
@@ -116,7 +120,7 @@ export default async function NewTeacherPage({
                 htmlFor="startDate"
                 className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
               >
-                Göreve başlama tarihi
+                {isGerman ? "Dienstbeginn" : "Göreve başlama tarihi"}
               </label>
 
               <input
@@ -127,8 +131,7 @@ export default async function NewTeacherPage({
               />
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Bu alan öğretmenin gerçek görev başlangıcını gösterir ve
-                sistemdeki teknik oluşturulma tarihinden bağımsızdır.
+                {isGerman ? "Dieses Feld zeigt den tatsächlichen Dienstbeginn der Lehrkraft und ist vom technischen Erstellungsdatum im System unabhängig." : "Bu alan öğretmenin gerçek görev başlangıcını gösterir ve sistemdeki teknik oluşturulma tarihinden bağımsızdır."}
               </p>
             </div>
 
@@ -137,7 +140,7 @@ export default async function NewTeacherPage({
                 htmlFor="notes"
                 className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
               >
-                Notlar
+                {isGerman ? "Notizen" : "Notlar"}
               </label>
 
               <textarea
@@ -145,20 +148,19 @@ export default async function NewTeacherPage({
                 name="notes"
                 rows={5}
                 maxLength={2000}
-                placeholder="Öğretmenin görevleri veya dikkate alınması gereken bilgiler..."
+                placeholder={isGerman ? "Aufgaben der Lehrkraft oder wichtige Hinweise..." : "Öğretmenin görevleri veya dikkate alınması gereken bilgiler..."}
                 className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
 
               <p className="mt-2 text-xs text-slate-500">
-                En fazla 2000 karakter.
+                {isGerman ? "Maximal 2000 Zeichen." : "En fazla 2000 karakter."}
               </p>
             </div>
 
             <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
-              <p className="font-bold">Bilgi</p>
+              <p className="font-bold">{isGerman ? "Hinweis" : "Bilgi"}</p>
               <p className="mt-1">
-                Bu işlem öğretmen profilini oluşturur. Öğretmeni bir sınıfa
-                bağlamak için sınıf detayındaki “Öğretmen Ata” işlemini kullan.
+                {isGerman ? "Dieser Vorgang erstellt das Lehrkraftprofil. Um die Lehrkraft einer Klasse zuzuweisen, verwende die Funktion „Lehrkraft zuweisen“ in den Klassendetails." : "Bu işlem öğretmen profilini oluşturur. Öğretmeni bir sınıfa bağlamak için sınıf detayındaki “Öğretmen Ata” işlemini kullan."}
               </p>
             </div>
 
@@ -167,14 +169,14 @@ export default async function NewTeacherPage({
                 href="/ogretmenler"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
-                Vazgeç
+                {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
                 type="submit"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
               >
-                Öğretmeni Kaydet
+                {isGerman ? "Lehrkraft speichern" : "Öğretmeni Kaydet"}
               </button>
             </div>
           </form>

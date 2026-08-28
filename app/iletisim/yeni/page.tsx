@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import {
   filterRecipientsForAudience,
@@ -39,6 +39,7 @@ function getAudienceType(value?: string): CommunicationAudienceType {
 export default async function NewCommunicationPage({
   searchParams,
 }: NewCommunicationPageProps) {
+  const tAudit = await getTranslations("FinalI18nAudit2");
   await requirePermission("communication.email.send");
 
   const locale = await getLocale();
@@ -124,7 +125,7 @@ export default async function NewCommunicationPage({
         },
       }
     : {
-        eyebrow: "YENİ E-POSTA",
+        eyebrow: tAudit("newEmail.eyebrow"),
         title: "E-posta Hazırla",
         description:
           "Alıcı grubunu seç, gerçek alıcıları kontrol et ve mesaj içeriğini taslak olarak kaydet.",
@@ -499,7 +500,7 @@ export default async function NewCommunicationPage({
                     required
                     className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   >
-                    <option value="tr">Türkçe</option>
+                    <option value="tr">{tAudit("common.turkish")}</option>
                     <option value="de">Deutsch</option>
                   </select>
                 </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { updateCalendarEventDraft } from "@/app/takvim/actions";
 import TimeField24h from "@/components/ui/TimeField24h";
 
@@ -38,6 +38,7 @@ export default function CalendarEventEditForm({
   canManageAll: boolean;
   initialValues: InitialValues;
 }) {
+  const tAudit4 = useTranslations("FinalI18nAudit4");
   const locale =
     useLocale() === "de" ? "de" : "tr";
   const isGerman = locale === "de";
@@ -416,7 +417,7 @@ export default function CalendarEventEditForm({
             defaultValue={
               initialValues.titleTr
             }
-            placeholder="Türkçe başlık"
+            placeholder={tAudit4("calendarEdit.turkishTitle")}
             className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold"
           />
 
@@ -427,7 +428,7 @@ export default function CalendarEventEditForm({
             defaultValue={
               initialValues.descriptionTr
             }
-            placeholder="Türkçe açıklama"
+            placeholder={tAudit4("calendarEdit.turkishDescription")}
             className="mt-3 w-full rounded-xl border border-slate-300 bg-white p-3 text-sm font-semibold"
           />
 

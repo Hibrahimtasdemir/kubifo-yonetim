@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -23,8 +24,8 @@ type Donor = {
   is_active: boolean;
 };
 
-function donorTypeLabel(type: Donor["donor_type"]) {
-  return type === "organization" ? "Kurum" : "Kişi";
+function donorTypeLabel(type: Donor["donor_type"], isGerman: boolean) {
+  return type === "organization" ? (isGerman ? "Organisation" : "Kurum") : (isGerman ? "Person" : "Kişi");
 }
 
 export default async function DeleteDonorPage({
@@ -32,6 +33,9 @@ export default async function DeleteDonorPage({
   searchParams,
 }: DeleteDonorPageProps) {
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error: formError } = await searchParams;
@@ -78,14 +82,14 @@ export default async function DeleteDonorPage({
             href="/bagiscilar"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Bağışçılara dön
+            {isGerman ? "← Zurück zu Spendern" : "← Bağışçılara dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-red-700">
-            BAĞIŞÇI KAYDI SİLME
+            {isGerman ? "SPENDEREINTRAG LÖSCHEN" : "BAĞIŞÇI KAYDI SİLME"}
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Bağışçı kaydını sil</h1>
+          <h1 className="mt-2 text-3xl font-bold">{isGerman ? "Spendereintrag löschen" : "Bağışçı kaydını sil"}</h1>
 
           <p className="mt-2 text-slate-500">
             Bu işlem geri alınamaz. Bağış geçmişi varsa kişisel bilgiler
@@ -95,7 +99,7 @@ export default async function DeleteDonorPage({
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Silme işlemi tamamlanamadı.</p>
+            <p className="font-bold">{isGerman ? "Löschvorgang konnte nicht abgeschlossen werden." : "Silme işlemi tamamlanamadı."}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -103,7 +107,7 @@ export default async function DeleteDonorPage({
         {paymentCountError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
             <p className="font-bold">
-              Bağış geçmişi kontrol edilemedi.
+              {isGerman ? "Spendenhistorie konnte nicht geprüft werden." : "Bağış geçmişi kontrol edilemedi."}
             </p>
             <p className="mt-1 text-sm">
               Güvenlik nedeniyle silme işlemi şu anda devre dışı bırakıldı.
@@ -115,17 +119,17 @@ export default async function DeleteDonorPage({
         <section className="rounded-2xl bg-white p-6 shadow-sm">
           <div className="rounded-2xl bg-slate-50 p-5">
             <p className="text-xs font-bold tracking-widest text-slate-500">
-              SİLİNECEK BAĞIŞÇI
+              {isGerman ? "ZU LÖSCHENDER SPENDER" : "SİLİNECEK BAĞIŞÇI"}
             </p>
 
             <h2 className="mt-2 text-2xl font-black">{donor.display_name}</h2>
 
             <div className="mt-4 grid gap-3 text-sm text-slate-600 sm:grid-cols-2">
-              <p>Tür: {donorTypeLabel(donor.donor_type)}</p>
-              <p>Durum: {donor.is_active ? "Aktif" : "Pasif"}</p>
-              <p>İrtibat: {donor.contact_person_name ?? "—"}</p>
-              <p>Telefon: {donor.phone ?? "—"}</p>
-              <p>E-posta: {donor.email ?? "—"}</p>
+              <p>{isGerman ? "Typ" : "Tür"}: {donorTypeLabel(donor.donor_type, isGerman)}</p>
+              <p>{isGerman ? "Status" : "Durum"}: {donor.is_active ? (isGerman ? "Aktiv" : "Aktif") : (isGerman ? "Inaktiv" : "Pasif")}</p>
+              <p>{isGerman ? "Kontakt" : "İrtibat"}: {donor.contact_person_name ?? "—"}</p>
+              <p>{isGerman ? "Telefon" : "Telefon"}: {donor.phone ?? "—"}</p>
+              <p>{isGerman ? "E-Mail" : "E-posta"}: {donor.email ?? "—"}</p>
             </div>
           </div>
 
@@ -162,7 +166,7 @@ export default async function DeleteDonorPage({
               htmlFor="deletionReason"
               className="mb-2 block text-sm font-semibold"
             >
-              Silme Nedeni *
+              {isGerman ? "Löschgrund *" : "Silme Nedeni *"}
             </label>
 
             <textarea
@@ -171,7 +175,7 @@ export default async function DeleteDonorPage({
               required
               rows={4}
               disabled={!paymentHistoryChecked}
-              placeholder="Örn. Bağışçı kendi talebiyle kaydının silinmesini istedi."
+              placeholder={isGerman ? "z. B. Der Spender hat die Löschung seines Eintrags verlangt." : "Örn. Bağışçı kendi talebiyle kaydının silinmesini istedi."}
               className="w-full resize-none rounded-xl border border-red-200 px-4 py-3 outline-none focus:border-red-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
             />
 
@@ -180,7 +184,7 @@ export default async function DeleteDonorPage({
                 href="/bagiscilar"
                 className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                Vazgeç
+                {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
@@ -188,7 +192,7 @@ export default async function DeleteDonorPage({
                 disabled={!paymentHistoryChecked}
                 className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-400"
               >
-                Bağışçı Kaydını Sil
+                {isGerman ? "Spendereintrag löschen" : "Bağışçı Kaydını Sil"}
               </button>
             </div>
           </form>

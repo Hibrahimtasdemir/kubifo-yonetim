@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useLocale } from "next-intl";
 
 type Props = {
   today: string;
@@ -9,6 +10,7 @@ type Props = {
 export default function MemberSepaFields({
   today,
 }: Props) {
+  const isGerman = useLocale() === "de";
   const [enabled, setEnabled] =
     useState(false);
 
@@ -17,13 +19,10 @@ export default function MemberSepaFields({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-xl font-bold">
-            SEPA / Banka Bilgileri
+            {isGerman ? "SEPA / Bankdaten" : "SEPA / Banka Bilgileri"}
           </h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Üyelik aidatı otomatik tahsilat ile
-            alınacaksa banka bilgilerini güvenli
-            biçimde kaydet. Tam IBAN şifreli
-            saklanır.
+            {isGerman ? "Wenn der Mitgliedsbeitrag per Lastschrift eingezogen wird, Bankdaten sicher speichern. Die vollständige IBAN wird verschlüsselt gespeichert." : "Üyelik aidatı otomatik tahsilat ile alınacaksa banka bilgilerini güvenli biçimde kaydet. Tam IBAN şifreli saklanır."}
           </p>
         </div>
 
@@ -39,15 +38,13 @@ export default function MemberSepaFields({
             }
             className="h-4 w-4"
           />
-          SEPA kullanılacak
+          {isGerman ? "SEPA verwenden" : "SEPA kullanılacak"}
         </label>
       </div>
 
       {!enabled ? (
         <div className="mt-5 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm font-semibold leading-6 text-slate-500">
-          Bu üye için SEPA otomatik tahsilat
-          kullanılmayacak. Banka bilgisi
-          kaydedilmeyecek.
+          {isGerman ? "Für dieses Mitglied wird kein SEPA-Lastschrifteinzug verwendet. Bankdaten werden nicht gespeichert." : "Bu üye için SEPA otomatik tahsilat kullanılmayacak. Banka bilgisi kaydedilmeyecek."}
         </div>
       ) : (
         <div className="mt-5 grid gap-5 md:grid-cols-2">
@@ -56,7 +53,7 @@ export default function MemberSepaFields({
               htmlFor="sepaAccountHolder"
               className="mb-2 block text-sm font-semibold"
             >
-              Hesap Sahibi *
+              {isGerman ? "Kontoinhaber *" : "Hesap Sahibi *"}
             </label>
             <input
               id="sepaAccountHolder"
@@ -106,7 +103,7 @@ export default function MemberSepaFields({
               htmlFor="sepaBankName"
               className="mb-2 block text-sm font-semibold"
             >
-              Banka
+              {isGerman ? "Bank" : "Banka"}
             </label>
             <input
               id="sepaBankName"
@@ -120,7 +117,7 @@ export default function MemberSepaFields({
               htmlFor="sepaMandatePlace"
               className="mb-2 block text-sm font-semibold"
             >
-              Talimatın Verildiği Yer *
+              {isGerman ? "Ort der Mandatserteilung *" : "Talimatın Verildiği Yer *"}
             </label>
             <input
               id="sepaMandatePlace"
@@ -136,7 +133,7 @@ export default function MemberSepaFields({
               htmlFor="sepaMandateDate"
               className="mb-2 block text-sm font-semibold"
             >
-              Talimat Tarihi *
+              {isGerman ? "Mandatsdatum *" : "Talimat Tarihi *"}
             </label>
             <input
               id="sepaMandateDate"
@@ -154,7 +151,7 @@ export default function MemberSepaFields({
               htmlFor="sepaCollectionDay"
               className="mb-2 block text-sm font-semibold"
             >
-              Planlanan Tahsilat Günü *
+              {isGerman ? "Geplanter Einzugstag *" : "Planlanan Tahsilat Günü *"}
             </label>
             <input
               id="sepaCollectionDay"
@@ -176,18 +173,13 @@ export default function MemberSepaFields({
               className="mt-1 h-4 w-4 shrink-0"
             />
             <span>
-              Üye tarafından SEPA otomatik
-              tahsilat yetkisinin verildiğini
-              ve banka bilgilerinin bu amaçla
-              kaydedilmesini onaylıyorum.
+              {isGerman ? "Ich bestätige, dass das Mitglied die SEPA-Lastschriftermächtigung erteilt hat und die Bankdaten zu diesem Zweck gespeichert werden dürfen." : "Üye tarafından SEPA otomatik tahsilat yetkisinin verildiğini ve banka bilgilerinin bu amaçla kaydedilmesini onaylıyorum."}
             </span>
           </label>
 
           <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900 md:col-span-2">
-            <strong>Veri güvenliği:</strong>{" "}
-            Tam IBAN uygulamada açık metin
-            olarak tutulmaz. AES-256-GCM ile
-            şifrelenerek saklanır.
+            <strong>{isGerman ? "Datensicherheit:" : "Veri güvenliği:"}</strong>{" "}
+            {isGerman ? "Die vollständige IBAN wird in der Anwendung nicht im Klartext gespeichert. Sie wird mit AES-256-GCM verschlüsselt." : "Tam IBAN uygulamada açık metin olarak tutulmaz. AES-256-GCM ile şifrelenerek saklanır."}
           </div>
         </div>
       )}

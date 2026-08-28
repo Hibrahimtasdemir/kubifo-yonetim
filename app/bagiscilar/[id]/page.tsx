@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -69,7 +70,8 @@ function formatEuro(
 }
 
 function formatDate(
-  value: string | null
+  value: string | null,
+  locale: string
 ) {
   if (!value) {
     return "—";
@@ -83,25 +85,27 @@ function formatDate(
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     dateStyle: "medium",
   }).format(date);
 }
 
 function donorTypeLabel(
-  type: Donor["donor_type"]
+  type: Donor["donor_type"],
+  isGerman: boolean
 ) {
   return type === "organization"
-    ? "Kurum"
-    : "Kişi";
+    ? (isGerman ? "Organisation" : "Kurum")
+    : (isGerman ? "Person" : "Kişi");
 }
 
 function paymentMethodLabel(
-  paymentMethod: string
+  paymentMethod: string,
+  isGerman: boolean
 ) {
   const labels: Record<string, string> = {
-    cash: "Elden",
-    manual_bank: "Manuel Banka",
+    cash: isGerman ? "Bar" : "Elden",
+    manual_bank: isGerman ? "Manuelle Bankzahlung" : "Manuel Banka",
   };
 
   return (
@@ -128,6 +132,8 @@ export default async function DonorDetailPage({
   );
 
   const isAdmin = currentUser.role === "admin";
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
 
@@ -241,7 +247,7 @@ export default async function DonorDetailPage({
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl">
         <PageHeader
-          eyebrow="BAĞIŞÇI DETAYI"
+          eyebrow={isGerman ? "SPENDERDETAILS" : "BAĞIŞÇI DETAYI"}
           title={
             <div className="flex flex-wrap items-center gap-3">
               <span className="min-w-0 break-words">
@@ -256,20 +262,21 @@ export default async function DonorDetailPage({
                 }
               >
                 {donor.is_active
-                  ? "Aktif"
-                  : "Pasif"}
+                  ? (isGerman ? "Aktiv" : "Aktif")
+                  : (isGerman ? "Inaktiv" : "Pasif")}
               </StatusPill>
             </div>
           }
           description={
             <>
-              Bağışçı iletişim bilgileri,
-              bağış performansı ve makbuz
-              geçmişi tek ekranda yönetilir.
+              {isGerman
+                ? "Spenderkontaktdaten, Spendenentwicklung und Belegverlauf werden zentral verwaltet."
+                : "Bağışçı iletişim bilgileri, bağış performansı ve makbuz geçmişi tek ekranda yönetilir."}
               <span className="mt-1 block font-semibold text-slate-700">
-                Bağışçı türü:{" "}
+                {isGerman ? "Spendertyp" : "Bağışçı türü"}:{" "}
                 {donorTypeLabel(
-                  donor.donor_type
+                  donor.donor_type,
+                  isGerman
                 )}
               </span>
             </>
@@ -280,7 +287,7 @@ export default async function DonorDetailPage({
                 href="/bagiscilar"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Bağışçılara Dön
+                {isGerman ? "Zurück zu Spendern" : "Bağışçılara Dön"}
               </Link>
 
               {donor.is_active && (
@@ -288,7 +295,7 @@ export default async function DonorDetailPage({
                   href="/odemeler/yeni"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
                 >
-                  + Bağış Kaydet
+                  {isGerman ? "+ Spende erfassen" : "+ Bağış Kaydet"}
                 </Link>
               )}
 
@@ -302,14 +309,15 @@ export default async function DonorDetailPage({
             className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950"
           >
             <p className="font-black">
-              Bağış geçmişi tam olarak
-              görüntülenemedi.
+              {isGerman
+                ? "Der Spendenverlauf konnte nicht vollständig angezeigt werden."
+                : "Bağış geçmişi tam olarak görüntülenemedi."}
             </p>
 
             <p className="mt-2 text-sm leading-6">
-              Bağışçı bilgileri açıldı ancak
-              ödeme sorgusunda hata oluştu.
-              Terminal mesajını kontrol et.
+              {isGerman
+                ? "Die Spenderdaten wurden geladen, bei der Zahlungsabfrage ist jedoch ein Fehler aufgetreten. Bitte prüfe das Terminal."
+                : "Bağışçı bilgileri açıldı ancak ödeme sorgusunda hata oluştu. Terminal mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -319,20 +327,18 @@ export default async function DonorDetailPage({
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="font-black">
-                  Bu bağışçı pasif durumda.
+                  {isGerman ? "Dieser Spender ist inaktiv." : "Bu bağışçı pasif durumda."}
                 </p>
 
                 <p className="mt-2 text-sm leading-6">
-                  Yeni bağış kaydı
-                  oluşturulmadan önce bağışçı
-                  durumu kontrol edilmelidir.
-                  Mevcut bağış ve makbuz
-                  geçmişi korunur.
+                  {isGerman
+                    ? "Vor der Erfassung einer neuen Spende muss der Spenderstatus geprüft werden. Bestehende Spenden und Belege bleiben erhalten."
+                    : "Yeni bağış kaydı oluşturulmadan önce bağışçı durumu kontrol edilmelidir. Mevcut bağış ve makbuz geçmişi korunur."}
                 </p>
               </div>
 
               <StatusPill tone="warning">
-                Pasif Bağışçı
+                {isGerman ? "Inaktiver Spender" : "Pasif Bağışçı"}
               </StatusPill>
             </div>
           </div>
@@ -340,43 +346,48 @@ export default async function DonorDetailPage({
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="BAĞIŞÇI TÜRÜ"
+            title={isGerman ? "SPENDERTYP" : "BAĞIŞÇI TÜRÜ"}
             value={donorTypeLabel(
-              donor.donor_type
+              donor.donor_type,
+              isGerman
             )}
             description={
-              donor.donor_type ===
-              "organization"
-                ? "Kurum veya kuruluş bağışçısı"
-                : "Bireysel bağışçı"
+              donor.donor_type === "organization"
+                ? isGerman
+                  ? "Organisation oder institutioneller Spender"
+                  : "Kurum veya kuruluş bağışçısı"
+                : isGerman
+                  ? "Privatspender"
+                  : "Bireysel bağışçı"
             }
             tone="violet"
           />
 
           <StatCard
-            title="TOPLAM BAĞIŞ"
+            title={isGerman ? "GESAMTSPENDEN" : "TOPLAM BAĞIŞ"}
             value={formatEuro(
               totalDonation
             )}
-            description={`${postedPayments.length} geçerli bağış kaydı`}
+            description={isGerman ? `${postedPayments.length} gültige Spenden` : `${postedPayments.length} geçerli bağış kaydı`}
             tone="emerald"
           />
 
           <StatCard
-            title={`${currentYear} BAĞIŞI`}
+            title={isGerman ? `SPENDEN ${currentYear}` : `${currentYear} BAĞIŞI`}
             value={formatEuro(
               currentYearDonation
             )}
-            description={`${currentYearPayments.length} geçerli kayıt`}
+            description={isGerman ? `${currentYearPayments.length} gültige Einträge` : `${currentYearPayments.length} geçerli kayıt`}
             tone="blue"
           />
 
           <StatCard
-            title="SON BAĞIŞ"
+            title={isGerman ? "LETZTE SPENDE" : "SON BAĞIŞ"}
             value={
               lastPayment
                 ? formatDate(
-                    lastPayment.payment_date
+                    lastPayment.payment_date,
+                    locale
                   )
                 : "—"
             }
@@ -385,7 +396,9 @@ export default async function DonorDetailPage({
                 ? `${formatEuro(
                     lastPayment.amount
                   )} · ${lastPayment.receipt_number}`
-                : "Henüz geçerli bağış bulunmuyor"
+                : isGerman
+                  ? "Noch keine gültige Spende vorhanden"
+                  : "Henüz geçerli bağış bulunmuyor"
             }
             tone="slate"
           />
@@ -393,14 +406,14 @@ export default async function DonorDetailPage({
 
         <section className="mb-8 grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
           <SectionCard
-            eyebrow="BAĞIŞÇI BİLGİLERİ"
-            title="İletişim ve profil bilgileri"
-            description="Bağışçının temel iletişim ve irtibat bilgileri."
+            eyebrow={isGerman ? "SPENDERDATEN" : "BAĞIŞÇI BİLGİLERİ"}
+            title={isGerman ? "Kontakt- und Profildaten" : "İletişim ve profil bilgileri"}
+            description={isGerman ? "Grundlegende Kontakt- und Profildaten des Spenders." : "Bağışçının temel iletişim ve irtibat bilgileri."}
           >
             <dl className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  BAĞIŞÇI / KURUM ADI
+                  {isGerman ? "SPENDER / ORGANISATION" : "BAĞIŞÇI / KURUM ADI"}
                 </dt>
 
                 <dd className="mt-2 break-words text-lg font-black text-slate-950">
@@ -410,19 +423,20 @@ export default async function DonorDetailPage({
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  BAĞIŞÇI TÜRÜ
+                  {isGerman ? "SPENDERTYP" : "BAĞIŞÇI TÜRÜ"}
                 </dt>
 
                 <dd className="mt-2 font-bold text-slate-900">
                   {donorTypeLabel(
-                    donor.donor_type
+                    donor.donor_type,
+                    isGerman
                   )}
                 </dd>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  İRTİBAT KİŞİSİ
+                  {isGerman ? "ANSPRECHPERSON" : "İRTİBAT KİŞİSİ"}
                 </dt>
 
                 <dd className="mt-2 break-words font-bold text-slate-900">
@@ -452,7 +466,7 @@ export default async function DonorDetailPage({
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  E-POSTA
+                  {isGerman ? "E-MAIL" : "E-POSTA"}
                 </dt>
 
                 <dd className="mt-2 break-all font-bold text-slate-900">
@@ -471,7 +485,7 @@ export default async function DonorDetailPage({
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  ŞEHİR
+                  {isGerman ? "STADT" : "ŞEHİR"}
                 </dt>
 
                 <dd className="mt-2 break-words font-bold text-slate-900">
@@ -482,14 +496,14 @@ export default async function DonorDetailPage({
           </SectionCard>
 
           <SectionCard
-            eyebrow="BAĞIŞ ÖZETİ"
-            title="Bağış performansı"
-            description="İptal edilmiş kayıtlar finansal toplamlara dahil edilmez."
+            eyebrow={isGerman ? "SPENDENÜBERSICHT" : "BAĞIŞ ÖZETİ"}
+            title={isGerman ? "Spendenübersicht" : "Bağış performansı"}
+            description={isGerman ? "Stornierte Einträge werden nicht in die finanziellen Summen einbezogen." : "İptal edilmiş kayıtlar finansal toplamlara dahil edilmez."}
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 p-5">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  ORTALAMA BAĞIŞ
+                  {isGerman ? "DURCHSCHNITTLICHE SPENDE" : "ORTALAMA BAĞIŞ"}
                 </p>
 
                 <p className="mt-3 text-2xl font-black text-violet-800">
@@ -499,14 +513,15 @@ export default async function DonorDetailPage({
                 </p>
 
                 <p className="mt-2 text-sm text-slate-500">
-                  Geçerli bağış kayıtlarının
-                  ortalaması
+                  {isGerman
+                    ? "Durchschnitt der gültigen Spenden"
+                    : "Geçerli bağış kayıtlarının ortalaması"}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 p-5">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  TÜM KAYITLAR
+                  {isGerman ? "ALLE EINTRÄGE" : "TÜM KAYITLAR"}
                 </p>
 
                 <p className="mt-3 text-2xl font-black text-blue-800">
@@ -514,16 +529,19 @@ export default async function DonorDetailPage({
                 </p>
 
                 <p className="mt-2 text-sm text-slate-500">
-                  {postedPayments.length} geçerli
-                  {cancelledPayments.length >
-                    0 &&
-                    ` · ${cancelledPayments.length} iptal`}
+                  {isGerman
+                    ? `${postedPayments.length} gültig`
+                    : `${postedPayments.length} geçerli`}
+                  {cancelledPayments.length > 0 &&
+                    (isGerman
+                      ? ` · ${cancelledPayments.length} storniert`
+                      : ` · ${cancelledPayments.length} iptal`)}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 p-5 sm:col-span-2">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  SON GEÇERLİ BAĞIŞ
+                  {isGerman ? "LETZTE GÜLTIGE SPENDE" : "SON GEÇERLİ BAĞIŞ"}
                 </p>
 
                 {lastPayment ? (
@@ -537,12 +555,14 @@ export default async function DonorDetailPage({
 
                       <p className="mt-2 text-sm text-slate-500">
                         {formatDate(
-                          lastPayment.payment_date
-                        )}{" "}
+                    lastPayment.payment_date,
+                    locale
+                  )}{" "}
                         ·{" "}
                         {paymentMethodLabel(
-                          lastPayment.payment_method
-                        )}
+  lastPayment.payment_method,
+  isGerman
+)}
                       </p>
                     </div>
 
@@ -550,13 +570,14 @@ export default async function DonorDetailPage({
                       href={`/odemeler/${lastPayment.id}`}
                       className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
                     >
-                      Makbuzu Aç
+                      {isGerman ? "Beleg öffnen" : "Makbuzu Aç"}
                     </Link>
                   </div>
                 ) : (
                   <p className="mt-3 text-sm leading-6 text-slate-500">
-                    Bu bağışçıya ait geçerli
-                    bağış kaydı bulunmuyor.
+                    {isGerman
+                      ? "Für diesen Spender gibt es noch keine gültige Spende."
+                      : "Bu bağışçıya ait geçerli bağış kaydı bulunmuyor."}
                   </p>
                 )}
               </div>
@@ -564,29 +585,26 @@ export default async function DonorDetailPage({
 
             <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
               <p className="font-black">
-                Bağış toplamı güvenli
-                hesaplanıyor
+                {isGerman ? "Spendensumme wird sicher berechnet" : "Bağış toplamı güvenli hesaplanıyor"}
               </p>
 
               <p className="mt-2 text-sm leading-6">
-                Yalnızca bağışçıya bağlı,
-                ödeme türü “Bağış” olan ve
-                iptal edilmemiş kayıtlar
-                toplam bağış tutarına dahil
-                edilir.
+                {isGerman
+                  ? "In die Spendensumme fließen nur diesem Spender zugeordnete, nicht stornierte Zahlungen vom Typ „Spende“ ein."
+                  : "Yalnızca bağışçıya bağlı, ödeme türü “Bağış” olan ve iptal edilmemiş kayıtlar toplam bağış tutarına dahil edilir."}
               </p>
             </div>
           </SectionCard>
         </section>
 
         <SectionCard
-          eyebrow="BAĞIŞ GEÇMİŞİ"
-          title="Bağış ve makbuz kayıtları"
-          description="Bu bağışçıya bağlı geçerli ve iptal edilmiş bağış kayıtları."
+          eyebrow={isGerman ? "SPENDENHISTORIE" : "BAĞIŞ GEÇMİŞİ"}
+          title={isGerman ? "Spenden- und Belegeinträge" : "Bağış ve makbuz kayıtları"}
+          description={isGerman ? "Gültige und stornierte Spenden dieses Spenders." : "Bu bağışçıya bağlı geçerli ve iptal edilmiş bağış kayıtları."}
           actions={
             <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-center">
               <p className="text-xs font-black tracking-widest text-emerald-700">
-                TOPLAM
+                {isGerman ? "GESAMT" : "TOPLAM"}
               </p>
 
               <p className="mt-1 text-2xl font-black text-emerald-900">
@@ -628,10 +646,13 @@ export default async function DonorDetailPage({
                                 : "danger"
                             }
                           >
-                            {payment.status ===
-                            "posted"
-                              ? "Kaydedildi"
-                              : "İptal edildi"}
+                            {payment.status === "posted"
+                              ? isGerman
+                                ? "Gebucht"
+                                : "Kaydedildi"
+                              : isGerman
+                                ? "Storniert"
+                                : "İptal edildi"}
                           </StatusPill>
                         </div>
 
@@ -659,38 +680,43 @@ export default async function DonorDetailPage({
                     <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       <div className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs font-black tracking-wider text-slate-500">
-                          BAĞIŞ TARİHİ
+                          {isGerman ? "SPENDENDATUM" : "BAĞIŞ TARİHİ"}
                         </dt>
 
                         <dd className="mt-2 font-bold text-slate-900">
                           {formatDate(
-                            payment.payment_date
-                          )}
+                    payment.payment_date,
+                    locale
+                  )}
                         </dd>
                       </div>
 
                       <div className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs font-black tracking-wider text-slate-500">
-                          ÖDEME YÖNTEMİ
+                          {isGerman ? "ZAHLUNGSART" : "ÖDEME YÖNTEMİ"}
                         </dt>
 
                         <dd className="mt-2 font-bold text-slate-900">
                           {paymentMethodLabel(
-                            payment.payment_method
-                          )}
+                        payment.payment_method,
+                        isGerman
+                      )}
                         </dd>
                       </div>
 
                       <div className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs font-black tracking-wider text-slate-500">
-                          DURUM
+                          {isGerman ? "STATUS" : "DURUM"}
                         </dt>
 
                         <dd className="mt-2 font-bold text-slate-900">
-                          {payment.status ===
-                          "posted"
-                            ? "Geçerli bağış"
-                            : "İptal edilmiş bağış"}
+                          {payment.status === "posted"
+                            ? isGerman
+                              ? "Gültige Spende"
+                              : "Geçerli bağış"
+                            : isGerman
+                              ? "Stornierte Spende"
+                              : "İptal edilmiş bağış"}
                         </dd>
                       </div>
                     </dl>
@@ -699,21 +725,24 @@ export default async function DonorDetailPage({
                       "cancelled" && (
                       <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
                         <p className="text-xs font-black tracking-wider">
-                          İPTAL BİLGİSİ
+                          {isGerman ? "STORNIERUNGSINFO" : "İPTAL BİLGİSİ"}
                         </p>
 
                         <p className="mt-2 text-sm leading-6">
                           {payment.cancellation_reason ??
-                            "İptal sebebi belirtilmemiş."}
+                            (isGerman
+                              ? "Kein Stornierungsgrund angegeben."
+                              : "İptal sebebi belirtilmemiş.")}
                         </p>
 
                         {payment.cancelled_at && (
                           <p className="mt-2 text-xs text-red-700">
-                            İptal tarihi:{" "}
-                            {formatDate(
-                              payment.cancelled_at
-                            )}
-                          </p>
+  {isGerman ? "Storniert am" : "İptal tarihi"}:{" "}
+  {formatDate(
+    payment.cancelled_at,
+    locale
+  )}
+</p>
                         )}
                       </div>
                     )}
@@ -723,7 +752,7 @@ export default async function DonorDetailPage({
                         href={`/odemeler/${payment.id}`}
                         className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
                       >
-                        Makbuzu Aç
+                        {isGerman ? "Beleg öffnen" : "Makbuzu Aç"}
                       </Link>
                     </div>
                   </article>
@@ -732,15 +761,15 @@ export default async function DonorDetailPage({
             </div>
           ) : (
             <EmptyState
-              title="Henüz bağış kaydı bulunmuyor"
-              description="Bu bağışçıya ait ilk bağış kaydı oluşturulduğunda burada görüntülenecektir."
+              title={isGerman ? "Noch keine Spenden vorhanden" : "Henüz bağış kaydı bulunmuyor"}
+              description={isGerman ? "Die erste Spende dieses Spenders wird hier angezeigt, sobald sie erfasst wurde." : "Bu bağışçıya ait ilk bağış kaydı oluşturulduğunda burada görüntülenecektir."}
               action={
                 donor.is_active ? (
                   <Link
                     href="/odemeler/yeni"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
                   >
-                    İlk Bağışı Kaydet
+                    {isGerman ? "Erste Spende erfassen" : "İlk Bağışı Kaydet"}
                   </Link>
                 ) : undefined
               }
@@ -751,22 +780,22 @@ export default async function DonorDetailPage({
         {isAdmin && (
           <SectionCard
             className="mt-8 border-red-200 bg-red-50/40"
-            eyebrow="KRİTİK İŞLEMLER"
-            title="Bağışçı kaydı üzerinde dikkat gerektiren işlemler"
-            description="Kalıcı silme öncesinde bağlı bağış ve makbuz geçmişi kontrol edilir."
+            eyebrow={isGerman ? "KRITISCHE AKTIONEN" : "KRİTİK İŞLEMLER"}
+            title={isGerman ? "Sensible Aktionen am Spenderdatensatz" : "Bağışçı kaydı üzerinde dikkat gerektiren işlemler"}
+            description={isGerman ? "Vor einer endgültigen Löschung werden verknüpfte Spenden und Belege geprüft." : "Kalıcı silme öncesinde bağlı bağış ve makbuz geçmişi kontrol edilir."}
             actions={
               <Link
                 href={`/bagiscilar/${donor.id}/sil`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-white px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
               >
-                Silme Kontrolüne Git
+                {isGerman ? "Löschprüfung öffnen" : "Silme Kontrolüne Git"}
               </Link>
             }
           >
             <p className="text-sm leading-6 text-red-800">
-              Bu alan yalnızca yönetici hesabında görünür. Bağışçı kaydı
-              silinmeden önce geçmiş bağışlar, makbuzlar ve kişisel veri etkileri
-              ayrı onay ekranında gösterilir.
+              {isGerman
+                ? "Dieser Bereich ist nur für Administratoren sichtbar. Vor dem Löschen des Spenderdatensatzes werden frühere Spenden, Belege und Auswirkungen auf personenbezogene Daten in einem separaten Bestätigungsbildschirm angezeigt."
+                : "Bu alan yalnızca yönetici hesabında görünür. Bağışçı kaydı silinmeden önce geçmiş bağışlar, makbuzlar ve kişisel veri etkileri ayrı onay ekranında gösterilir."}
             </p>
           </SectionCard>
         )}

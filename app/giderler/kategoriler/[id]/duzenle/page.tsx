@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -26,6 +27,8 @@ export default async function EditExpenseCategoryPage({
   searchParams,
 }: EditExpenseCategoryPageProps) {
   await requirePermission("finance.expenseCategories.manage");
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error: formError } = await searchParams;
@@ -50,26 +53,27 @@ export default async function EditExpenseCategoryPage({
             href="/giderler/kategoriler"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Gider kategorilerine dön
+            {isGerman ? "← Zurück zu Ausgabenkategorien" : "← Gider kategorilerine dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-            GİDER KATEGORİSİ
+            {isGerman ? "AUSGABENKATEGORIE" : "GİDER KATEGORİSİ"}
           </p>
 
           <h1 className="mt-2 text-3xl font-bold">
-            Kategoriyi düzenle
+            {isGerman ? "Kategorie bearbeiten" : "Kategoriyi düzenle"}
           </h1>
 
           <p className="mt-2 text-slate-500">
-            Kategori adı, açıklaması ve sıralama değeri güncellenebilir.
-            Geçmiş gider kayıtları korunur.
+            {isGerman
+              ? "Kategoriename, Beschreibung und Reihenfolge können geändert werden. Bestehende Ausgabeneinträge bleiben erhalten."
+              : "Kategori adı, açıklaması ve sıralama değeri güncellenebilir. Geçmiş gider kayıtları korunur."}
           </p>
         </header>
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Kategori güncellenemedi.</p>
+            <p className="font-bold">{isGerman ? "Kategorie konnte nicht aktualisiert werden." : "Kategori güncellenemedi."}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -86,7 +90,7 @@ export default async function EditExpenseCategoryPage({
                 htmlFor="name"
                 className="mb-2 block text-sm font-bold"
               >
-                Kategori Adı *
+                {isGerman ? "Kategoriename *" : "Kategori Adı *"}
               </label>
 
               <input
@@ -104,7 +108,7 @@ export default async function EditExpenseCategoryPage({
                 htmlFor="sortOrder"
                 className="mb-2 block text-sm font-bold"
               >
-                Sıralama *
+                {isGerman ? "Reihenfolge *" : "Sıralama *"}
               </label>
 
               <input
@@ -124,7 +128,7 @@ export default async function EditExpenseCategoryPage({
                 htmlFor="description"
                 className="mb-2 block text-sm font-bold"
               >
-                Açıklama
+                {isGerman ? "Beschreibung" : "Açıklama"}
               </label>
 
               <textarea
@@ -143,14 +147,14 @@ export default async function EditExpenseCategoryPage({
               href="/giderler/kategoriler"
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
             >
-              Vazgeç
+              {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
             <button
               type="submit"
               className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
             >
-              Değişiklikleri Kaydet
+              {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
             </button>
           </div>
         </form>

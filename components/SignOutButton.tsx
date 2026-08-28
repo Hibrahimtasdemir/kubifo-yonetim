@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -11,10 +13,12 @@ type SignOutButtonProps = {
 };
 
 export default function SignOutButton({
-  label = "Çıkış Yap",
+  label,
   className = "",
   onBeforeSignOut,
 }: SignOutButtonProps) {
+  const tAudit4 = useTranslations("FinalI18nAudit4");
+  const resolvedLabel = label ?? tAudit4("signOut.label");
   const router = useRouter();
 
   const [isLoading, setIsLoading] = useState(false);
@@ -59,7 +63,7 @@ export default function SignOutButton({
     </svg>
   </span>
 
-  <span>{isLoading ? "Çıkış yapılıyor..." : label}</span>
+  <span>{isLoading ? tAudit4("signOut.loading") : resolvedLabel}</span>
 </button>
   );
 }

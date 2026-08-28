@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -48,22 +49,22 @@ function isValidMonth(value: string | undefined): value is string {
   );
 }
 
-function formatDate(value: string | null) {
+function formatDate(value: string | null, locale: string) {
   if (!value) {
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     dateStyle: "long",
   }).format(new Date(`${value}T12:00:00`));
 }
 
-function formatDateTime(value: string | null) {
+function formatDateTime(value: string | null, locale: string) {
   if (!value) {
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     timeZone: "Europe/Berlin",
     dateStyle: "medium",
     timeStyle: "short",
@@ -93,10 +94,10 @@ function formatEuro(amount: number | string) {
   }).format(normalizedAmount);
 }
 
-function paymentMethodLabel(paymentMethod: string) {
+function paymentMethodLabel(paymentMethod: string, isGerman: boolean) {
   const labels: Record<string, string> = {
-    cash: "Elden ödeme",
-    manual_bank: "Manuel banka ödemesi",
+    cash: isGerman ? "Barzahlung" : "Elden ödeme",
+    manual_bank: isGerman ? "Manuelle Bankzahlung" : "Manuel banka ödemesi",
   };
 
   return labels[paymentMethod] ?? paymentMethod;
@@ -104,13 +105,14 @@ function paymentMethodLabel(paymentMethod: string) {
 
 function getUserName(
   userId: string | null,
-  userNameById: Map<string, string>
+  userNameById: Map<string, string>,
+  isGerman: boolean
 ) {
   if (!userId) {
-    return "Sistem kaydı / bilinmiyor";
+    return isGerman ? "Systemeintrag / unbekannt" : "Sistem kaydı / bilinmiyor";
   }
 
-  return userNameById.get(userId) ?? "Kullanıcı bilgisi bulunamadı";
+  return userNameById.get(userId) ?? (isGerman ? "Benutzerinformation nicht gefunden" : "Kullanıcı bilgisi bulunamadı");
 }
 
 export default async function ExpenseDetailPage({
@@ -118,6 +120,9 @@ export default async function ExpenseDetailPage({
   searchParams,
 }: ExpenseDetailPageProps) {
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { month } = await searchParams;
@@ -175,17 +180,17 @@ export default async function ExpenseDetailPage({
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-6xl">
         <PageHeader
-          eyebrow="GİDER DETAYI"
+          eyebrow={isGerman ? "AUSGABENDETAILS" : "GİDER DETAYI"}
           title={
             <div className="flex min-w-0 flex-wrap items-center gap-3">
               <span className="min-w-0 break-words">
-                {expense.expense_categories?.name ?? "Kategori belirtilmemiş"}
+                {expense.expense_categories?.name ?? (isGerman ? "Keine Kategorie angegeben" : "Kategori belirtilmemiş")}
               </span>
 
               <StatusPill
                 tone={isCancelled ? "danger" : "success"}
               >
-                {isCancelled ? "İptal edildi" : "Geçerli"}
+                {isCancelled ? (isGerman ? "Storniert" : "İptal edildi") : (isGerman ? "Gültig" : "Geçerli")}
               </StatusPill>
             </div>
           }
@@ -196,7 +201,7 @@ export default async function ExpenseDetailPage({
                 href={returnUrl}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Giderlere Dön
+                {isGerman ? "Zurück zu Ausgaben" : "Giderlere Dön"}
               </Link>
 
               {!isCancelled && (
@@ -206,7 +211,7 @@ export default async function ExpenseDetailPage({
                   }`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
                 >
-                  Gideri Düzenle
+                  {isGerman ? "Ausgabe bearbeiten" : "Gideri Düzenle"}
                 </Link>
               )}
 
@@ -217,7 +222,7 @@ export default async function ExpenseDetailPage({
                   }`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
                 >
-                  Gideri İptal Et
+                  {isGerman ? "Ausgabe stornieren" : "Gideri İptal Et"}
                 </Link>
               )}
             </>
@@ -226,7 +231,7 @@ export default async function ExpenseDetailPage({
 
         <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="TUTAR"
+            title={isGerman ? "BETRAG" : "TUTAR"}
             value={formatEuro(expense.amount)}
             description={
               isCancelled
@@ -237,21 +242,21 @@ export default async function ExpenseDetailPage({
           />
 
           <StatCard
-            title="GİDER TARİHİ"
-            value={formatDate(expense.expense_date)}
+            title={isGerman ? "AUSGABENDATUM" : "GİDER TARİHİ"}
+            value={formatDate(expense.expense_date, locale)}
             description="Giderin gerçekleştiği tarih"
             tone="blue"
           />
 
           <StatCard
-            title="ÖDEME YÖNTEMİ"
-            value={paymentMethodLabel(expense.payment_method)}
+            title={isGerman ? "ZAHLUNGSMETHODE" : "ÖDEME YÖNTEMİ"}
+            value={paymentMethodLabel(expense.payment_method, isGerman)}
             description="Kasa veya banka hareketinin kaynağı"
             tone={expense.payment_method === "cash" ? "amber" : "brand"}
           />
 
           <StatCard
-            title="KAYIT DURUMU"
+            title={isGerman ? "EINTRAGSSTATUS" : "KAYIT DURUMU"}
             value={isCancelled ? "İptal edildi" : "Geçerli"}
             description={
               isCancelled
@@ -264,32 +269,32 @@ export default async function ExpenseDetailPage({
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
           <SectionCard
-            eyebrow="GİDER BİLGİLERİ"
-            title="Kayıt detayları"
+            eyebrow={isGerman ? "AUSGABENINFORMATIONEN" : "GİDER BİLGİLERİ"}
+            title={isGerman ? "Eintragsdetails" : "Kayıt detayları"}
             description="Giderin kategori, alıcı, belge ve açıklama bilgileri."
           >
             <dl className="grid gap-4 sm:grid-cols-2">
               <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                  KATEGORİ
+                  {isGerman ? "KATEGORIE" : "KATEGORİ"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
-                  {expense.expense_categories?.name ?? "Kategori yok"}
+                  {expense.expense_categories?.name ?? (isGerman ? "Keine Kategorie" : "Kategori yok")}
                 </dd>
               </div>
 
               <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                  ÖDEME YÖNTEMİ
+                  {isGerman ? "ZAHLUNGSMETHODE" : "ÖDEME YÖNTEMİ"}
                 </dt>
                 <dd className="mt-2 font-bold text-slate-900">
-                  {paymentMethodLabel(expense.payment_method)}
+                  {paymentMethodLabel(expense.payment_method, isGerman)}
                 </dd>
               </div>
 
               <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                  ÖDEME YAPILAN KİŞİ / KURUM
+                  {isGerman ? "ZAHLUNGSEMPFÄNGER / ORGANISATION" : "ÖDEME YAPILAN KİŞİ / KURUM"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
                   {expense.payee_name}
@@ -298,28 +303,28 @@ export default async function ExpenseDetailPage({
 
               <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                  FATURA / MAKBUZ NUMARASI
+                  {isGerman ? "RECHNUNGS- / BELEGNUMMER" : "FATURA / MAKBUZ NUMARASI"}
                 </dt>
                 <dd className="mt-2 break-all font-mono font-bold text-slate-900">
-                  {expense.reference_number ?? "Belirtilmemiş"}
+                  {expense.reference_number ?? (isGerman ? "Nicht angegeben" : "Belirtilmemiş")}
                 </dd>
               </div>
             </dl>
 
             <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5">
               <p className="text-xs font-black tracking-[0.12em] text-slate-500">
-                AÇIKLAMA / NOT
+                {isGerman ? "BESCHREIBUNG / NOTIZ" : "AÇIKLAMA / NOT"}
               </p>
 
               <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">
-                {expense.note ?? "Bu gider için ek açıklama girilmemiş."}
+                {expense.note ?? (isGerman ? "Für diese Ausgabe wurde keine zusätzliche Beschreibung eingetragen." : "Bu gider için ek açıklama girilmemiş.")}
               </p>
             </div>
 
             {expense.expense_categories?.description && (
               <div className="mt-5 rounded-2xl border border-violet-200 bg-violet-50 p-5">
                 <p className="text-xs font-black tracking-[0.12em] text-violet-700">
-                  KATEGORİ AÇIKLAMASI
+                  {isGerman ? "KATEGORIEBESCHREIBUNG" : "KATEGORİ AÇIKLAMASI"}
                 </p>
 
                 <p className="mt-2 break-words text-sm leading-6 text-violet-900">
@@ -331,27 +336,28 @@ export default async function ExpenseDetailPage({
 
           <div className="grid min-w-0 content-start gap-6">
             <SectionCard
-              eyebrow="KAYIT BİLGİSİ"
-              title="İşlem geçmişi"
+              eyebrow={isGerman ? "EINTRAGSINFORMATIONEN" : "KAYIT BİLGİSİ"}
+              title={isGerman ? "Vorgangsverlauf" : "İşlem geçmişi"}
             >
               <dl className="grid gap-4">
                 <div className="rounded-2xl bg-slate-50 p-4">
                   <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                    KAYIT TARİHİ
+                    {isGerman ? "ERFASSUNGSDATUM" : "KAYIT TARİHİ"}
                   </dt>
                   <dd className="mt-2 break-words text-sm font-bold text-slate-800">
-                    {formatDateTime(expense.created_at)}
+                    {formatDateTime(expense.created_at, locale)}
                   </dd>
                 </div>
 
                 <div className="rounded-2xl bg-slate-50 p-4">
                   <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                    KAYDI OLUŞTURAN
+                    {isGerman ? "ERSTELLT VON" : "KAYDI OLUŞTURAN"}
                   </dt>
                   <dd className="mt-2 break-words text-sm font-bold text-slate-800">
                     {getUserName(
                       expense.created_by_user_id,
-                      userNameById
+                      userNameById,
+                      isGerman
                     )}
                   </dd>
                 </div>
@@ -360,39 +366,40 @@ export default async function ExpenseDetailPage({
 
             {isCancelled && (
               <SectionCard
-                eyebrow="İPTAL BİLGİSİ"
-                title="İptal edilen gider"
+                eyebrow={isGerman ? "STORNOINFORMATION" : "İPTAL BİLGİSİ"}
+                title={isGerman ? "Stornierte Ausgabe" : "İptal edilen gider"}
                 className="border-amber-200 bg-amber-50"
               >
                 <dl className="grid gap-4">
                   <div className="rounded-2xl bg-white/70 p-4">
                     <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
-                      İPTAL TARİHİ
+                      {isGerman ? "STORNODATUM" : "İPTAL TARİHİ"}
                     </dt>
                     <dd className="mt-2 text-sm font-bold text-amber-950">
-                      {formatDateTime(expense.cancelled_at)}
+                      {formatDateTime(expense.cancelled_at, locale)}
                     </dd>
                   </div>
 
                   <div className="rounded-2xl bg-white/70 p-4">
                     <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
-                      İPTAL EDEN
+                      {isGerman ? "STORNIERT VON" : "İPTAL EDEN"}
                     </dt>
                     <dd className="mt-2 break-words text-sm font-bold text-amber-950">
                       {getUserName(
                         expense.cancelled_by_user_id,
-                        userNameById
+                        userNameById,
+                        isGerman
                       )}
                     </dd>
                   </div>
 
                   <div className="rounded-2xl bg-white/70 p-4">
                     <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
-                      İPTAL NEDENİ
+                      {isGerman ? "STORNIERUNGSGRUND" : "İPTAL NEDENİ"}
                     </dt>
                     <dd className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-amber-950">
                       {expense.cancellation_reason ??
-                        "İptal nedeni belirtilmemiş."}
+                        (isGerman ? "Kein Stornierungsgrund angegeben." : "İptal nedeni belirtilmemiş.")}
                     </dd>
                   </div>
                 </dl>

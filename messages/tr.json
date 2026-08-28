@@ -3235,5 +3235,252 @@
       "class": "Sınıf"
     },
     "privacyNotice": "Bu ekran yalnızca eğitim verilerini gösterir; finans, SEPA ve veli bilgileri burada yer almaz."
+  },
+  "WelcomePage": {
+    "fallbackUser": "Kubifo Kullanıcısı",
+    "hero": {
+      "eyebrow": "KUBIFO İÇ YÖNETİM ALANI",
+      "greeting": "Hoş geldin, {name}",
+      "description": "Kubifo dernek yönetim alanına başarıyla giriş yaptın. Başlamak istediğin bölümü aşağıdan seçebilirsin.",
+      "userRole": "KULLANICI ROLÜ",
+      "systemStatus": "SİSTEM DURUMU",
+      "secureAccess": "Güvenli erişim aktif"
+    },
+    "quickAccess": {
+      "eyebrow": "HIZLI ERİŞİM",
+      "title": "Nereden devam etmek istersin?",
+      "description": "Bu karşılama ekranında hassas finans veya öğrenci özeti gösterilmez. Detaylı bilgilere ilgili ekranlardan ulaşırsın."
+    },
+    "roles": {
+      "admin": "Yönetici",
+      "finance": "Kasa Sorumlusu",
+      "teacher": "Öğretmen",
+      "guardian": "Veli",
+      "pending": "Yetki Bekliyor"
+    },
+    "cards": {
+      "eyebrows": {
+        "reporting": "RAPORLAMA",
+        "registrationManagement": "KAYIT YÖNETİMİ",
+        "finance": "FİNANS",
+        "educationManagement": "EĞİTİM YÖNETİMİ",
+        "dailyTracking": "GÜNLÜK TAKİP",
+        "registrationTracking": "KAYIT TAKİBİ",
+        "classes": "SINIFLAR",
+        "parentPortal": "VELİ PORTALI",
+        "communication": "İLETİŞİM",
+        "education": "EĞİTİM"
+      },
+      "common": {
+        "dashboard": "Dashboard",
+        "openDashboard": "Dashboard’u Aç",
+        "students": "Öğrenciler",
+        "goStudents": "Öğrencilere Git",
+        "payments": "Ödemeler",
+        "openPayments": "Ödemeleri Aç",
+        "classes": "Sınıflar",
+        "goClasses": "Sınıflara Git",
+        "announcements": "Duyurular",
+        "openAnnouncements": "Duyuruları Aç"
+      },
+      "admin": {
+        "dashboardDescription": "Öğrenci, aidat, ödeme ve sınıf özetlerini detaylı olarak incele.",
+        "studentsDescription": "Öğrenci, veli, kurs ve sınıf kayıtlarını görüntüle veya yönet.",
+        "paymentsDescription": "Aidat, üyelik, bağış ve diğer tahsilatları takip et.",
+        "classesDescription": "Sınıfları, öğretmen dağılımını ve öğrenci durumlarını incele.",
+        "attendanceTitle": "Genel Yoklama",
+        "attendanceDescription": "Tüm sınıflardaki devamsızlıkları ve yoklama durumlarını gör.",
+        "attendanceButton": "Yoklama Havuzunu Aç"
+      },
+      "finance": {
+        "dashboardDescription": "Öğrenci, sınıf ve aylık tahsilat özetlerini detaylı olarak incele.",
+        "studentsDescription": "Öğrenci kayıtlarını, veli bilgilerini ve aidat durumlarını incele.",
+        "paymentsDescription": "Aidat, üyelik ve bağış ödemelerini kaydet veya takip et.",
+        "classesDescription": "Sınıflardaki öğrenci ve aidat durumlarını sınıf bazında incele."
+      },
+      "guardian": {
+        "dashboardTitle": "Veli Dashboard'u",
+        "dashboardDescription": "Çocuklarının sınıf bilgilerini ve KUBIFO duyurularını tek yerden takip et.",
+        "dashboardButton": "Veli Portalını Aç",
+        "announcementsDescription": "KUBIFO ve çocuğunun sınıfıyla ilgili yayınlanan duyuruları takip et."
+      },
+      "teacher": {
+        "classesTitle": "Sınıflarım",
+        "classesDescription": "Sana atanmış sınıfları görüntüle, öğrenci listesini kontrol et ve yoklama al.",
+        "classesButton": "Sınıflarıma Git"
+      }
+    }
+  },
+  "ManagedUsers": {
+    "common": {
+      "backToUsers": "← Kullanıcılara dön",
+      "systemManagement": "SİSTEM YÖNETİMİ",
+      "cancel": "Vazgeç"
+    },
+    "roles": {
+      "teacher": "Öğretmen",
+      "guardian": "Veli",
+      "finance": "Kasa Sorumlusu",
+      "admin": "Yönetici"
+    },
+    "fields": {
+      "fullName": "Ad Soyad",
+      "email": "E-posta Adresi",
+      "initialPassword": "İlk Şifre",
+      "newPassword": "Yeni Şifre",
+      "role": "Rol",
+      "linkedTeacher": "Bağlı Öğretmen",
+      "linkedGuardian": "Bağlı Veli",
+      "accountActive": "Hesap aktif olsun"
+    },
+    "placeholders": {
+      "fullName": "Örn. Ayşe Yılmaz",
+      "minimumPassword": "En az 8 karakter",
+      "noTeacher": "Öğretmen değilse boş bırak",
+      "noGuardian": "Veli değilse boş bırak",
+      "passwordUnchanged": "Şifre değişmeyecekse boş bırak"
+    },
+    "new": {
+      "title": "Yeni Kullanıcı Oluştur",
+      "description": "Kullanıcıya ilk şifresini güvenli şekilde ilet. Öğretmen rolünde mutlaka ilgili öğretmen kaydını seç.",
+      "createFailed": "Kullanıcı oluşturulamadı.",
+      "guardianRequired": "Rol “Veli” seçilirse mevcut veli kaydını seçmek zorunludur.",
+      "inactiveHint": "Pasif hesap sisteme giriş yapsa bile hiçbir operasyon ekranına erişemez.",
+      "submit": "Kullanıcı Oluştur"
+    },
+    "edit": {
+      "title": "Kullanıcıyı Düzenle",
+      "description": "Rol, öğretmen bağlantısı, aktiflik durumu ve şifre ayarlarını buradan güncelleyebilirsin.",
+      "updated": "Kullanıcı bilgileri güncellendi.",
+      "updatedHint": "Yeni yetkiler kullanıcının bir sonraki sayfa yenilemesinde aktif olur.",
+      "updateFailed": "Kullanıcı güncellenemedi.",
+      "partialDataError": "Bazı kullanıcı bilgileri alınamadı.",
+      "partialDataHint": "Öğretmen listesi veya son giriş bilgisi eksik görünebilir.",
+      "emailNotFound": "E-posta bulunamadı",
+      "currentRole": "Mevcut Rol",
+      "lastSignIn": "Son Giriş",
+      "neverSignedIn": "Henüz giriş yapmadı",
+      "unknown": "Bilinmiyor",
+      "teacherRequired": "Rol “Öğretmen” seçilirse bu alan zorunludur.",
+      "guardianRequired": "Rol “Veli” seçilirse bu alan zorunludur.",
+      "passwordHint": "Yeni şifre girersen kullanıcının eski şifresi geçersiz olur. Şifre en az 8 karakter olmalıdır.",
+      "inactiveHint": "Pasif kullanıcı giriş yapsa bile sistem ekranlarına erişemez.",
+      "submit": "Değişiklikleri Kaydet"
+    }
+  },
+  "FeeTrackingFilters": {
+    "allClasses": "Tüm sınıflar",
+    "allStatuses": "Tüm durumlar",
+    "statusOpen": "Açık",
+    "statusPartial": "Kısmi ödeme",
+    "statusPaid": "Ödendi"
+  },
+  "FinalI18nAudit": {
+    "donors": {
+      "allTypes": "Tüm türler",
+      "person": "Kişi",
+      "allStatuses": "Tüm durumlar",
+      "active": "Aktif bağışçılar",
+      "inactive": "Pasif bağışçılar"
+    },
+    "calendar": {
+      "meeting": "Toplantı",
+      "specialProgram": "Özel program",
+      "assessment": "Sınav / Değerlendirme",
+      "classActivity": "Sınıf etkinliği",
+      "custom": "Diğer"
+    },
+    "feePlans": {
+      "logicEyebrow": "ÇALIŞMA MANTIĞI",
+      "newPlanEyebrow": "YENİ TARİFE",
+      "notePlaceholder": "Örn. 2026/2027 eğitim dönemi yönetim kurulu kararı.",
+      "historyEyebrow": "TARİFE GEÇMİŞİ"
+    },
+    "newClass": {
+      "tuesday": "Salı",
+      "wednesday": "Çarşamba",
+      "thursday": "Perşembe"
+    },
+    "members": {
+      "allStatuses": "Tüm durumlar",
+      "active": "Aktif üyeler",
+      "inactive": "Pasif üyeler"
+    }
+  },
+  "FinalI18nAudit2": {
+    "attendance": {
+      "filtersEyebrow": "FİLTRELER",
+      "lateOnly": "Sadece geç gelenler",
+      "allRecords": "Tüm yoklama kayıtları"
+    },
+    "expenseCategories": {
+      "namePlaceholder": "Örn. Vergi ve Resmî Harçlar",
+      "descriptionPlaceholder": "Bu kategoriye hangi tür giderler girilmeli?"
+    },
+    "campaigns": {
+      "communicationEyebrow": "İLETİŞİM"
+    },
+    "newEmail": {
+      "eyebrow": "YENİ E-POSTA"
+    },
+    "users": {
+      "systemManagement": "SİSTEM YÖNETİMİ",
+      "userList": "KULLANICI LİSTESİ"
+    },
+    "common": {
+      "turkish": "Türkçe"
+    }
+  },
+  "FinalI18nAudit3": {
+    "bookings": {
+      "planned": "Planlandı",
+      "confirmed": "Onaylandı"
+    },
+    "classes": {
+      "managementEyebrow": "SINIF YÖNETİMİ",
+      "saturdayProgramEyebrow": "CUMARTESİ PROGRAMI"
+    },
+    "classAttendance": {
+      "managementEyebrow": "YOKLAMA YÖNETİMİ",
+      "notePlaceholder": "Örn. Veli önceden haber verdi"
+    },
+    "notificationSettings": {
+      "eyebrow": "BİLDİRİM AYARLARI",
+      "installApp": "Uygulamayı yükle"
+    }
+  },
+  "FinalI18nAudit4": {
+    "calendarEdit": {
+      "turkishTitle": "Türkçe başlık",
+      "turkishDescription": "Türkçe açıklama"
+    },
+    "donor": {
+      "person": "Kişi"
+    },
+    "expense": {
+      "manualBank": "Manuel banka ödemesi"
+    },
+    "classEdit": {
+      "weekdays": "Hafta içi"
+    },
+    "teacherAssignment": {
+      "quranTeacher": "Kur’an Öğretmeni"
+    },
+    "board": {
+      "finalApproved": "Kesin / Onaylı"
+    },
+    "signOut": {
+      "label": "Çıkış Yap",
+      "loading": "Çıkış yapılıyor..."
+    },
+    "globe": {
+      "ariaLabel": "Siegburg konumunu gösteren dönen dünya",
+      "dragHint": "Dünyayı sürükleyerek çevirebilirsin"
+    }
+  },
+  "FinalI18nAudit5": {
+    "classDetail": {
+      "teachersEyebrow": "ÖĞRETMENLER"
+    }
   }
 }

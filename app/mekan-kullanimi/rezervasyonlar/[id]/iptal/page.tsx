@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireFacilityBookingManagementAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -29,10 +30,10 @@ type CancelBookingPageProps = {
   }>;
 };
 
-function formatDate(dateValue: string) {
+function formatDate(dateValue: string, locale: string) {
   const date = new Date(`${dateValue}T12:00:00`);
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -40,9 +41,9 @@ function formatDate(dateValue: string) {
   }).format(date);
 }
 
-function formatDateTime(dateValue: string | null) {
+function formatDateTime(dateValue: string | null, locale: string, isGerman: boolean) {
   if (!dateValue) {
-    return "Belirtilmemiş";
+    return isGerman ? "Nicht angegeben" : "Belirtilmemiş";
   }
 
   const date = new Date(dateValue);
@@ -51,7 +52,7 @@ function formatDateTime(dateValue: string | null) {
     return "Belirtilmemiş";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -66,6 +67,8 @@ export default async function CancelFacilityBookingPage({
   searchParams,
 }: CancelBookingPageProps) {
   const { id } = await params;
+  const locale = await getLocale();
+  const isGerman = locale === "de";
   await requireFacilityBookingManagementAccess(id);
   const { error: formError } = await searchParams;
 
@@ -88,28 +91,28 @@ export default async function CancelFacilityBookingPage({
       <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-8 shadow-sm">
           <p className="text-sm font-bold tracking-widest text-amber-600">
-            REZERVASYON ZATEN İPTAL EDİLMİŞ
+            {isGerman ? "RESERVIERUNG BEREITS STORNIERT" : "REZERVASYON ZATEN İPTAL EDİLMİŞ"}
           </p>
 
           <h1 className="mt-2 text-2xl font-bold">
-            Bu rezervasyon aktif değil.
+            {isGerman ? "Diese Reservierung ist nicht aktiv." : "Bu rezervasyon aktif değil."}
           </h1>
 
-          <p className="mt-5 text-sm text-slate-500">İptal tarihi</p>
+          <p className="mt-5 text-sm text-slate-500">{isGerman ? "Stornodatum" : "İptal tarihi"}</p>
           <p className="mt-1 font-bold">
-            {formatDateTime(booking.cancelled_at)}
+            {formatDateTime(booking.cancelled_at, locale, isGerman)}
           </p>
 
-          <p className="mt-4 text-sm text-slate-500">İptal nedeni</p>
+          <p className="mt-4 text-sm text-slate-500">{isGerman ? "Stornierungsgrund" : "İptal nedeni"}</p>
           <p className="mt-1 font-bold">
-            {booking.cancellation_reason || "Belirtilmemiş"}
+            {booking.cancellation_reason || (isGerman ? "Nicht angegeben" : "Belirtilmemiş")}
           </p>
 
           <Link
             href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
             className="mt-6 inline-block rounded-xl bg-slate-800 px-5 py-3 font-bold text-white"
           >
-            Günlük plana dön
+            {isGerman ? "Zurück zum Tagesplan" : "Günlük plana dön"}
           </Link>
         </div>
       </main>
@@ -124,34 +127,34 @@ export default async function CancelFacilityBookingPage({
             href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Günlük plana dön
+            {isGerman ? "← Zurück zum Tagesplan" : "← Günlük plana dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-red-600">
-            REZERVASYON İPTALİ
+            {isGerman ? "RESERVIERUNG STORNIEREN" : "REZERVASYON İPTALİ"}
           </p>
 
           <h1 className="mt-2 text-3xl font-bold">
-            Rezervasyonu İptal Et
+            {isGerman ? "Reservierung stornieren" : "Rezervasyonu İptal Et"}
           </h1>
 
           <div className="mt-5 rounded-2xl bg-slate-50 p-5">
-            <p className="text-sm text-slate-500">Alan</p>
+            <p className="text-sm text-slate-500">{isGerman ? "Raum" : "Alan"}</p>
             <p className="mt-1 text-lg font-bold">
-              {booking.facility_areas?.name ?? "Alan bulunamadı"}
+              {booking.facility_areas?.name ?? (isGerman ? "Raum nicht gefunden" : "Alan bulunamadı")}
             </p>
 
-            <p className="mt-4 text-sm text-slate-500">Tarih ve saat</p>
+            <p className="mt-4 text-sm text-slate-500">{isGerman ? "Datum und Uhrzeit" : "Tarih ve saat"}</p>
             <p className="mt-1 font-bold">
-              {formatDate(booking.usage_date)} ·{" "}
+              {formatDate(booking.usage_date, locale)} ·{" "}
               {booking.start_time.slice(0, 5)}–
               {booking.end_time.slice(0, 5)}
             </p>
 
-            <p className="mt-4 text-sm text-slate-500">Kullanım amacı</p>
+            <p className="mt-4 text-sm text-slate-500">{isGerman ? "Nutzungszweck" : "Kullanım amacı"}</p>
             <p className="mt-1 font-bold">{booking.purpose}</p>
 
-            <p className="mt-4 text-sm text-slate-500">Sorumlu kişi</p>
+            <p className="mt-4 text-sm text-slate-500">{isGerman ? "Verantwortliche Person" : "Sorumlu kişi"}</p>
             <p className="mt-1 font-bold">{booking.responsible_name}</p>
           </div>
         </header>
@@ -159,7 +162,7 @@ export default async function CancelFacilityBookingPage({
         {formError && (
           <ToastNotification
             type="error"
-            title="İptal işlemi tamamlanamadı."
+            title={isGerman ? "Stornierung konnte nicht abgeschlossen werden." : "İptal işlemi tamamlanamadı."}
             description={formError}
           />
         )}
@@ -171,8 +174,7 @@ export default async function CancelFacilityBookingPage({
           <input type="hidden" name="bookingId" value={booking.id} />
 
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
-            Bu işlem rezervasyonu silmez. Kayıt geçmişte korunur, ancak aynı
-            alan ve saat aralığı yeni rezervasyonlara tekrar açılır.
+            {isGerman ? "Dieser Vorgang löscht die Reservierung nicht. Der Eintrag bleibt im Verlauf erhalten, der Raum und Zeitraum werden jedoch wieder für neue Reservierungen freigegeben." : "Bu işlem rezervasyonu silmez. Kayıt geçmişte korunur, ancak aynı alan ve saat aralığı yeni rezervasyonlara tekrar açılır."}
           </div>
 
           <div className="mt-6">
@@ -180,7 +182,7 @@ export default async function CancelFacilityBookingPage({
               htmlFor="cancellationReason"
               className="mb-2 block text-sm font-bold"
             >
-              İptal Nedeni *
+              {isGerman ? "Stornierungsgrund *" : "İptal Nedeni *"}
             </label>
 
             <textarea
@@ -190,7 +192,7 @@ export default async function CancelFacilityBookingPage({
               rows={4}
               minLength={5}
               maxLength={500}
-              placeholder="Örn. Etkinlik ertelendi, katılım yetersiz kaldı veya sorumlu kişi iptal etti."
+              placeholder={isGerman ? "z. B. Veranstaltung verschoben, zu geringe Teilnahme oder Absage durch die verantwortliche Person." : "Örn. Etkinlik ertelendi, katılım yetersiz kaldı veya sorumlu kişi iptal etti."}
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-red-500"
             />
           </div>
@@ -200,14 +202,14 @@ export default async function CancelFacilityBookingPage({
               href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 hover:bg-slate-50"
             >
-              Vazgeç
+              {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
             <button
               type="submit"
               className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white hover:bg-red-700"
             >
-              Rezervasyonu İptal Et
+              {isGerman ? "Reservierung stornieren" : "Rezervasyonu İptal Et"}
             </button>
           </div>
         </form>

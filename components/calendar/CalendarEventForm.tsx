@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { createCalendarEvent } from "@/app/takvim/actions";
 import TimeField24h from "@/components/ui/TimeField24h";
 
@@ -19,6 +19,7 @@ export default function CalendarEventForm({
   canManageAll: boolean;
 }) {
   const locale = useLocale() === "de" ? "de" : "tr";
+  const tAudit = useTranslations("FinalI18nAudit");
   const isGerman = locale === "de";
   const [scope, setScope] = useState<"association" | "class">(
     canManageAll ? "association" : "class",
@@ -177,13 +178,13 @@ export default function CalendarEventForm({
                 className="min-h-11 w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 pr-10 text-sm font-semibold"
               >
                 <option value="general">{isGerman ? "Allgemein" : "Genel"}</option>
-                <option value="meeting">{isGerman ? "Besprechung" : "Toplantı"}</option>
+                <option value="meeting">{tAudit("calendar.meeting")}</option>
                 <option value="trip">{isGerman ? "Ausflug" : "Gezi"}</option>
-                <option value="special_program">{isGerman ? "Sonderprogramm" : "Özel program"}</option>
-                <option value="assessment">{isGerman ? "Prüfung / Bewertung" : "Sınav / Değerlendirme"}</option>
-                <option value="class_activity">{isGerman ? "Klassenaktivität" : "Sınıf etkinliği"}</option>
+                <option value="special_program">{tAudit("calendar.specialProgram")}</option>
+                <option value="assessment">{tAudit("calendar.assessment")}</option>
+                <option value="class_activity">{tAudit("calendar.classActivity")}</option>
                 <option value="deadline">{isGerman ? "Frist / Ziel" : "Son tarih / Hedef"}</option>
-                <option value="custom">{isGerman ? "Sonstiges" : "Diğer"}</option>
+                <option value="custom">{tAudit("calendar.custom")}</option>
               </select>
               <span
                 aria-hidden="true"

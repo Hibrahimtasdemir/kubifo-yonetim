@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -158,6 +158,7 @@ function buildPageHref({
 export default async function CampaignHistoryPage({
   searchParams,
 }: CampaignHistoryPageProps) {
+  const tAudit = await getTranslations("FinalI18nAudit2");
   await requirePermission("communication.email.viewHistory");
 
   const locale = await getLocale();
@@ -232,7 +233,7 @@ export default async function CampaignHistoryPage({
         } satisfies Record<CampaignAudienceType, string>,
       }
     : {
-        eyebrow: "İLETİŞİM",
+        eyebrow: tAudit("campaigns.communicationEyebrow"),
         title: "Kampanya Geçmişi",
         description:
           "Tüm e-posta taslaklarını ve gönderim işlemlerini kompakt biçimde ara, filtrele ve sayfa sayfa görüntüle.",
@@ -444,7 +445,7 @@ export default async function CampaignHistoryPage({
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">{copy.allLanguages}</option>
-                <option value="tr">Türkçe</option>
+                <option value="tr">{tAudit("common.turkish")}</option>
                 <option value="de">Deutsch</option>
               </select>
             </div>

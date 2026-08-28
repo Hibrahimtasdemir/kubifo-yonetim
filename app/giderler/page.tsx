@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -144,10 +145,11 @@ function getMonthBounds(
 }
 
 function formatMonth(
-  monthValue: string
+  monthValue: string,
+  locale: string
 ) {
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       month: "long",
       year: "numeric",
@@ -159,7 +161,7 @@ function formatMonth(
   );
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: string) {
   const date = new Date(
     `${value.slice(
       0,
@@ -174,7 +176,7 @@ function formatDate(value: string) {
   }
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       dateStyle: "medium",
     }
@@ -231,24 +233,26 @@ function formatEuro(
 }
 
 function normalizeSearchValue(
-  value: string
+  value: string,
+  locale: string
 ) {
   return value
     .trim()
-    .toLocaleLowerCase("tr-TR")
+    .toLocaleLowerCase(locale === "de" ? "de-DE" : "tr-TR")
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "");
 }
 
 function paymentMethodLabel(
-  paymentMethod: string
+  paymentMethod: string,
+  isGerman: boolean
 ) {
   const labels: Record<
     string,
     string
   > = {
-    cash: "Elden",
-    manual_bank: "Manuel Banka",
+    cash: isGerman ? "Bar" : "Elden",
+    manual_bank: isGerman ? "Manuelle Bankzahlung" : "Manuel Banka",
   };
 
   return (
@@ -277,11 +281,12 @@ function paymentMethodTone(
 }
 
 function expenseStatusLabel(
-  status: ExpenseStatus
+  status: ExpenseStatus,
+  isGerman: boolean
 ) {
   return status === "posted"
-    ? "Geçerli"
-    : "İptal edildi";
+    ? (isGerman ? "Gültig" : "Geçerli")
+    : (isGerman ? "Storniert" : "İptal edildi");
 }
 
 function expenseStatusTone(
@@ -293,34 +298,38 @@ function expenseStatusTone(
 }
 
 function filterLabel(
-  status: ExpenseStatusFilter
+  status: ExpenseStatusFilter,
+  isGerman: boolean
 ) {
   const labels: Record<
     ExpenseStatusFilter,
     string
   > = {
-    all: "Tüm kayıtlar",
-    posted: "Geçerli giderler",
+    all: isGerman ? "Alle Einträge" : "Tüm kayıtlar",
+    posted: isGerman ? "Gültige Ausgaben" : "Geçerli giderler",
     cancelled:
-      "İptal edilen giderler",
+      isGerman ? "Stornierte Ausgaben" : "İptal edilen giderler",
   };
 
   return labels[status];
 }
 
 function getExpenseCategoryName(
-  expense: Expense
+  expense: Expense,
+  isGerman: boolean
 ) {
   return (
     expense.expense_categories
       ?.name ??
-    "Kategori belirtilmemiş"
+    (isGerman ? "Keine Kategorie angegeben" : "Kategori belirtilmemiş")
   );
 }
 
 function matchesExpenseSearch(
   expense: Expense,
-  query: string
+  query: string,
+  locale: string,
+  isGerman: boolean
 ) {
   if (!query) {
     return true;
@@ -334,23 +343,26 @@ function matchesExpenseSearch(
         expense.note,
         expense.cancellation_reason,
         getExpenseCategoryName(
-          expense
+          expense,
+          isGerman
         ),
         paymentMethodLabel(
-          expense.payment_method
+          expense.payment_method,
+          isGerman
         ),
       ]
         .filter(Boolean)
-        .join(" ")
+        .join(" "),
+      locale
     );
 
   return searchableValue.includes(
-    normalizeSearchValue(query)
+    normalizeSearchValue(query, locale)
   );
 }
 
 
-function getExpenseToast(success?: string) {
+function getExpenseToast(success: string | undefined, isGerman: boolean) {
   const messages: Record<
     string,
     {
@@ -361,27 +373,27 @@ function getExpenseToast(success?: string) {
   > = {
     "expense-created": {
       type: "success",
-      title: "Gider başarıyla kaydedildi.",
+      title: isGerman ? "Ausgabe wurde erfolgreich erfasst." : "Gider başarıyla kaydedildi.",
       description:
-        "Yeni gider finans toplamlarına ve ilgili kasa/banka hesabına yansıtıldı.",
+        isGerman ? "Die neue Ausgabe wurde in den Finanzsummen und im entsprechenden Kassen-/Bankkonto berücksichtigt." : "Yeni gider finans toplamlarına ve ilgili kasa/banka hesabına yansıtıldı.",
     },
     "expense-updated": {
       type: "success",
-      title: "Gider başarıyla güncellendi.",
+      title: isGerman ? "Ausgabe wurde erfolgreich aktualisiert." : "Gider başarıyla güncellendi.",
       description:
-        "Finans toplamları, kasa/banka bakiyesi ve raporlar yeni bilgilere göre hesaplanır.",
+        isGerman ? "Finanzsummen, Kassen-/Banksaldo und Berichte werden anhand der neuen Angaben berechnet." : "Finans toplamları, kasa/banka bakiyesi ve raporlar yeni bilgilere göre hesaplanır.",
     },
     "expense-cancelled": {
       type: "success",
-      title: "Gider iptal edildi.",
+      title: isGerman ? "Ausgabe wurde storniert." : "Gider iptal edildi.",
       description:
-        "Kayıt silinmedi; işlem geçmişi korunarak finans toplamlarından çıkarıldı.",
+        isGerman ? "Der Eintrag wurde nicht gelöscht; die Historie bleibt erhalten und die Ausgabe wurde aus den Finanzsummen entfernt." : "Kayıt silinmedi; işlem geçmişi korunarak finans toplamlarından çıkarıldı.",
     },
     "expense-not-found": {
       type: "error",
-      title: "Gider kaydı bulunamadı.",
+      title: isGerman ? "Ausgabeneintrag wurde nicht gefunden." : "Gider kaydı bulunamadı.",
       description:
-        "İşlem yapılmak istenen gider silinmiş veya artık erişilemiyor olabilir.",
+        isGerman ? "Die gewünschte Ausgabe wurde möglicherweise gelöscht oder ist nicht mehr erreichbar." : "İşlem yapılmak istenen gider silinmiş veya artık erişilemiyor olabilir.",
     },
   };
 
@@ -395,6 +407,9 @@ export default async function ExpensesPage({
     "admin",
     "finance"
   );
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const {
     month,
@@ -540,7 +555,9 @@ export default async function ExpensesPage({
           matchesCategory &&
           matchesExpenseSearch(
             expense,
-            rawSearchQuery
+            rawSearchQuery,
+            locale,
+            isGerman
           )
         );
       }
@@ -604,7 +621,7 @@ export default async function ExpensesPage({
   const categoryCount =
     new Set(
       postedExpenses.map(
-        getExpenseCategoryName
+        (expense) => getExpenseCategoryName(expense, isGerman)
       )
     ).size;
 
@@ -616,42 +633,42 @@ export default async function ExpensesPage({
         selectedStatus !== "all"
     );
 
-  const expenseToast = getExpenseToast(success);
+  const expenseToast = getExpenseToast(success, isGerman);
 
   const expenseSummaryCards = [
     {
-      title: "TOPLAM GİDER",
+      title: isGerman ? "GESAMTAUSGABEN" : "TOPLAM GİDER",
       value: formatEuro(
         totalExpense
       ),
-      description: `${formatMonth(
-        selectedMonth
-      )} dönemi ve aktif filtrelerdeki geçerli giderler`,
+      description: isGerman
+  ? `${formatMonth(selectedMonth, locale)} Zeitraum und gültige Ausgaben in den aktiven Filtern`
+  : `${formatMonth(selectedMonth, locale)} dönemi ve aktif filtrelerdeki geçerli giderler`,
       tone: "red",
     },
     {
-      title: "GEÇERLİ KAYIT",
+      title: isGerman ? "GÜLTIGE EINTRÄGE" : "GEÇERLİ KAYIT",
       value:
         postedExpenses.length.toString(),
-      description: `${categoryCount} farklı gider kategorisi`,
+      description: isGerman ? `${categoryCount} verschiedene Ausgabenkategorien` : `${categoryCount} farklı gider kategorisi`,
       tone: "slate",
     },
     {
-      title: "ELDEN ÖDENEN",
+      title: isGerman ? "BAR BEZAHLT" : "ELDEN ÖDENEN",
       value: formatEuro(
         cashExpenseTotal
       ),
       description:
-        "Kasa üzerinden yapılan geçerli giderler",
+        isGerman ? "Gültige Ausgaben aus der Kasse" : "Kasa üzerinden yapılan geçerli giderler",
       tone: "amber",
     },
     {
-      title: "BANKADAN ÖDENEN",
+      title: isGerman ? "ÜBER BANK BEZAHLT" : "BANKADAN ÖDENEN",
       value: formatEuro(
         bankExpenseTotal
       ),
       description:
-        "Manuel banka yöntemiyle yapılan geçerli giderler",
+        isGerman ? "Gültige Ausgaben über manuelle Bankzahlung" : "Manuel banka yöntemiyle yapılan geçerli giderler",
       tone: "brand",
     },
   ] as const;
@@ -660,30 +677,30 @@ export default async function ExpensesPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="FİNANS YÖNETİMİ"
-          title="Gider Yönetimi"
-          description="Dernek giderlerini kategori, ödeme yöntemi, belge bilgileri ve işlem geçmişiyle takip et."
+          eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
+          title={isGerman ? "Ausgabenverwaltung" : "Gider Yönetimi"}
+          description={isGerman ? "Vereinsausgaben nach Kategorie, Zahlungsmethode, Belegdaten und Verlauf verwalten." : "Dernek giderlerini kategori, ödeme yöntemi, belge bilgileri ve işlem geçmişiyle takip et."}
           actions={
             <>
               <Link
                 href={`/finans-raporlari?month=${selectedMonth}`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                Finans Raporu
+                {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
 
               <Link
                 href="/giderler/kategoriler"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
               >
-                Kategoriler
+                {isGerman ? "Kategorien" : "Kategoriler"}
               </Link>
 
               <Link
                 href="/giderler/yeni"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-red-700"
               >
-                + Yeni Gider
+                {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider"}
               </Link>
             </>
           }
@@ -703,12 +720,11 @@ export default async function ExpensesPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Gider listesi alınamadı.
+              {isGerman ? "Ausgabenliste konnte nicht geladen werden." : "Gider listesi alınamadı."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
-              VS Code terminalindeki hata
-              mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -731,9 +747,9 @@ export default async function ExpensesPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="ARAMA VE FİLTRELEME"
-          title="Gider kayıtlarını bul"
-          description="Dönem, durum, ödeme yöntemi, kategori, ödeme yapılan kişi veya belge numarasıyla filtrele."
+          eyebrow={isGerman ? "SUCHE UND FILTER" : "ARAMA VE FİLTRELEME"}
+          title={isGerman ? "Ausgaben finden" : "Gider kayıtlarını bul"}
+          description={isGerman ? "Nach Zeitraum, Status, Zahlungsmethode, Kategorie, Zahlungsempfänger oder Belegnummer filtern." : "Dönem, durum, ödeme yöntemi, kategori, ödeme yapılan kişi veya belge numarasıyla filtrele."}
         >
           <form
             method="get"
@@ -744,7 +760,7 @@ export default async function ExpensesPage({
                 htmlFor="q"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Gider ara
+                {isGerman ? "Ausgabe suchen" : "Gider ara"}
               </label>
 
               <input
@@ -754,7 +770,7 @@ export default async function ExpensesPage({
                 defaultValue={
                   rawSearchQuery
                 }
-                placeholder="Ödeme yapılan, belge no, kategori veya not"
+                placeholder={isGerman ? "Empfänger, Belegnummer, Kategorie oder Notiz" : "Ödeme yapılan, belge no, kategori veya not"}
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
               />
             </div>
@@ -764,7 +780,7 @@ export default async function ExpensesPage({
                 htmlFor="month"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Gider dönemi
+                {isGerman ? "Ausgabenzeitraum" : "Gider dönemi"}
               </label>
 
               <input
@@ -783,7 +799,7 @@ export default async function ExpensesPage({
                 htmlFor="status"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Kayıt durumu
+                {isGerman ? "Eintragsstatus" : "Kayıt durumu"}
               </label>
 
               <select
@@ -795,15 +811,15 @@ export default async function ExpensesPage({
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
               >
                 <option value="all">
-                  Tüm kayıtlar
+                  {isGerman ? "Alle Einträge" : "Tüm kayıtlar"}
                 </option>
 
                 <option value="posted">
-                  Yalnızca geçerli
+                  {isGerman ? "Nur gültige" : "Yalnızca geçerli"}
                 </option>
 
                 <option value="cancelled">
-                  Yalnızca iptal edilen
+                  {isGerman ? "Nur stornierte" : "Yalnızca iptal edilen"}
                 </option>
               </select>
             </div>
@@ -813,7 +829,7 @@ export default async function ExpensesPage({
                 htmlFor="category"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Kategori
+                {isGerman ? "Kategorie" : "Kategori"}
               </label>
 
               <select
@@ -825,7 +841,7 @@ export default async function ExpensesPage({
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
               >
                 <option value="">
-                  Tüm kategoriler
+                  {isGerman ? "Alle Kategorien" : "Tüm kategoriler"}
                 </option>
 
                 {categoryOptions.map(
@@ -847,7 +863,7 @@ export default async function ExpensesPage({
                       UNCATEGORIZED_FILTER
                     }
                   >
-                    Kategori belirtilmemiş
+                    {isGerman ? "Keine Kategorie angegeben" : "Kategori belirtilmemiş"}
                   </option>
                 )}
               </select>
@@ -858,7 +874,7 @@ export default async function ExpensesPage({
                 htmlFor="paymentMethod"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Ödeme yöntemi
+                {isGerman ? "Zahlungsmethode" : "Ödeme yöntemi"}
               </label>
 
               <select
@@ -870,15 +886,15 @@ export default async function ExpensesPage({
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-red-500 focus:ring-4 focus:ring-red-500/10"
               >
                 <option value="">
-                  Tüm yöntemler
+                  {isGerman ? "Alle Methoden" : "Tüm yöntemler"}
                 </option>
 
                 <option value="cash">
-                  Elden
+                  {isGerman ? "Bar" : "Elden"}
                 </option>
 
                 <option value="manual_bank">
-                  Manuel Banka
+                  {isGerman ? "Manuelle Bankzahlung" : "Manuel Banka"}
                 </option>
               </select>
             </div>
@@ -889,7 +905,7 @@ export default async function ExpensesPage({
                   href={`/giderler?month=${selectedMonth}`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Filtreleri Temizle
+                  {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                 </Link>
               )}
 
@@ -897,28 +913,28 @@ export default async function ExpensesPage({
                 type="submit"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
               >
-                Filtrele
+                {isGerman ? "Filtern" : "Filtrele"}
               </button>
             </div>
           </form>
         </SectionCard>
 
         <SectionCard
-          eyebrow="GİDER LİSTESİ"
-          title={`${formatMonth(
-            selectedMonth
-          )} Giderleri`}
+          eyebrow={isGerman ? "AUSGABENLISTE" : "GİDER LİSTESİ"}
+          title={isGerman ? `${formatMonth(selectedMonth, locale)} Ausgaben` : `${formatMonth(selectedMonth, locale)} Giderleri`}
           description={
             hasActiveFilter
-              ? `${visibleExpenses.length} kayıt aktif filtrelere uyuyor. İptal edilmiş giderler finans toplamlarına dâhil edilmez.`
-              : `${filterLabel(
-                  selectedStatus
-                )} gösteriliyor. İptal edilmiş giderler finans toplamlarına dâhil edilmez.`
+              ? isGerman
+                ? `${visibleExpenses.length} Einträge entsprechen den aktiven Filtern. Stornierte Ausgaben werden nicht in die Finanzsummen einbezogen.`
+                : `${visibleExpenses.length} kayıt aktif filtrelere uyuyor. İptal edilmiş giderler finans toplamlarına dâhil edilmez.`
+              : isGerman
+                ? `${filterLabel(selectedStatus, isGerman)} werden angezeigt. Stornierte Ausgaben werden nicht in die Finanzsummen einbezogen.`
+                : `${filterLabel(selectedStatus, isGerman)} gösteriliyor. İptal edilmiş giderler finans toplamlarına dâhil edilmez.`
           }
           actions={
             <>
               <StatusPill tone="success">
-                Geçerli:{" "}
+                {isGerman ? "Gültig" : "Geçerli"}:{" "}
                 {postedExpenses.length}
               </StatusPill>
 
@@ -930,14 +946,14 @@ export default async function ExpensesPage({
                     : "neutral"
                 }
               >
-                İptal:{" "}
+                {isGerman ? "Storniert" : "İptal"}:{" "}
                 {
                   cancelledExpenses.length
                 }
               </StatusPill>
 
               <StatusPill tone="info">
-                Gösterilen:{" "}
+                {isGerman ? "Angezeigt" : "Gösterilen"}:{" "}
                 {visibleExpenses.length}
               </StatusPill>
             </>
@@ -965,7 +981,8 @@ export default async function ExpensesPage({
                         <div className="min-w-0 flex-1">
                           <p className="text-xs font-black tracking-[0.12em] text-slate-400">
                             {formatDate(
-                              expense.expense_date
+                              expense.expense_date,
+                              locale
                             )}
                           </p>
 
@@ -977,8 +994,9 @@ export default async function ExpensesPage({
 
                           <p className="mt-1 break-words text-sm font-semibold text-slate-500">
                             {getExpenseCategoryName(
-                              expense
-                            )}
+  expense,
+  isGerman
+)}
                           </p>
                         </div>
 
@@ -993,7 +1011,8 @@ export default async function ExpensesPage({
                           className="shrink-0"
                         >
                           {expenseStatusLabel(
-                            expense.status
+                            expense.status,
+                            isGerman
                           )}
                         </StatusPill>
                       </div>
@@ -1005,13 +1024,14 @@ export default async function ExpensesPage({
                           )}
                         >
                           {paymentMethodLabel(
-                            expense.payment_method
+                            expense.payment_method,
+                            isGerman
                           )}
                         </StatusPill>
 
                         {expense.reference_number && (
                           <StatusPill tone="neutral">
-                            Belge:{" "}
+                            {isGerman ? "Beleg" : "Belge"}:{" "}
                             {
                               expense.reference_number
                             }
@@ -1022,12 +1042,12 @@ export default async function ExpensesPage({
                       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
                         <div className="min-w-0 rounded-xl bg-slate-50 p-3 sm:col-span-2">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            AÇIKLAMA / NOT
+                            {isGerman ? "BESCHREIBUNG / NOTIZ" : "AÇIKLAMA / NOT"}
                           </p>
 
                           <p className="mt-2 break-words text-sm leading-6 text-slate-700">
                             {expense.note ??
-                              "Not girilmemiş."}
+                              (isGerman ? "Keine Notiz vorhanden." : "Not girilmemiş.")}
                           </p>
                         </div>
 
@@ -1045,7 +1065,7 @@ export default async function ExpensesPage({
                                 : "text-red-700"
                             }`}
                           >
-                            TUTAR
+                            {isGerman ? "BETRAG" : "TUTAR"}
                           </p>
 
                           <p
@@ -1065,7 +1085,7 @@ export default async function ExpensesPage({
                       {expense.cancellation_reason && (
                         <div className="mt-3 min-w-0 rounded-xl border border-rose-200 bg-rose-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-rose-700">
-                            İPTAL GEREKÇESİ
+                            {isGerman ? "STORNIERUNGSGRUND" : "İPTAL GEREKÇESİ"}
                           </p>
 
                           <p className="mt-1 break-words text-sm leading-6 text-rose-800">
@@ -1081,7 +1101,7 @@ export default async function ExpensesPage({
                           href={`/giderler/${expense.id}?month=${selectedMonth}`}
                           className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
                         >
-                          Gider Detayı
+                          {isGerman ? "Ausgabendetails" : "Gider Detayı"}
                         </Link>
 
                         {expense.status === "posted" ? (
@@ -1090,24 +1110,24 @@ export default async function ExpensesPage({
                               href={`/giderler/${expense.id}/duzenle?month=${selectedMonth}`}
                               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
                             >
-                              Gideri Düzenle
+                              {isGerman ? "Ausgabe bearbeiten" : "Gideri Düzenle"}
                             </Link>
 
                             <Link
                               href={`/giderler/${expense.id}/iptal?month=${selectedMonth}`}
                               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
                             >
-                              Gideri İptal Et
+                              {isGerman ? "Ausgabe stornieren" : "Gideri İptal Et"}
                             </Link>
                           </>
                         ) : (
                           <>
                             <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-semibold text-slate-400">
-                              Düzenlenemez
+                              {isGerman ? "Nicht bearbeitbar" : "Düzenlenemez"}
                             </span>
 
                             <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-center text-sm font-semibold text-slate-400">
-                              Başka işlem yok
+                              {isGerman ? "Keine weitere Aktion" : "Başka işlem yok"}
                             </span>
                           </>
                         )}
@@ -1121,18 +1141,18 @@ export default async function ExpensesPage({
             <EmptyState
               title={
                 hasActiveFilter
-                  ? "Filtreye uygun gider bulunamadı"
-                  : "Gider kaydı bulunamadı"
+                  ? (isGerman ? "Keine passenden Ausgaben gefunden" : "Filtreye uygun gider bulunamadı")
+                  : (isGerman ? "Keine Ausgaben gefunden" : "Gider kaydı bulunamadı")
               }
               description={
-                hasActiveFilter
-                  ? `${formatMonth(
-                      selectedMonth
-                    )} dönemi ve seçilen filtreler için gösterilecek gider kaydı bulunmuyor.`
-                  : `${formatMonth(
-                      selectedMonth
-                    )} döneminde henüz gider kaydı bulunmuyor.`
-              }
+  hasActiveFilter
+    ? isGerman
+      ? `${formatMonth(selectedMonth, locale)} Zeitraum: Für die ausgewählten Filter sind keine Ausgaben vorhanden.`
+      : `${formatMonth(selectedMonth, locale)} dönemi ve seçilen filtreler için gösterilecek gider kaydı bulunmuyor.`
+    : isGerman
+      ? `${formatMonth(selectedMonth, locale)} Zeitraum: Noch keine Ausgaben vorhanden.`
+      : `${formatMonth(selectedMonth, locale)} dönemi için henüz gider kaydı bulunmuyor.`
+}
               action={
                 hasActiveFilter ? (
                   <Link
@@ -1146,7 +1166,7 @@ export default async function ExpensesPage({
                     href="/giderler/yeni"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
                   >
-                    + Yeni Gider Ekle
+                    {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider Ekle"}
                   </Link>
                 )
               }

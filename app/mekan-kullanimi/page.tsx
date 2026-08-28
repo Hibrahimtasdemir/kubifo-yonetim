@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -30,6 +31,8 @@ export default async function FacilityManagementPage({
   searchParams,
 }: FacilityManagementPageProps) {
   const currentUser = await requirePermission("venue.view");
+  const locale = await getLocale();
+  const isGerman = locale === "de";
   const canManageAreas = hasPermission(
     currentUser.role,
     "venue.areas.manage"
@@ -66,19 +69,19 @@ export default async function FacilityManagementPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1440px]">
         <PageHeader
-          eyebrow="KUBIFO MEKÂN KULLANIMI"
-          title="Alanlar ve Kullanım Planı"
+          eyebrow={isGerman ? "KUBIFO RAUMNUTZUNG" : "KUBIFO MEKÂN KULLANIMI"}
+          title={isGerman ? "Räume und Nutzungsplan" : "Alanlar ve Kullanım Planı"}
           description={
             canManageAreas
-              ? "Kullanılabilir alanları tanımla ve rezervasyon planına geç."
-              : "Dernekte rezervasyon yapılabilen aktif alanları görüntüle ve kullanım planını takip et."
+              ? (isGerman ? "Verfügbare Räume definieren und zum Reservierungsplan wechseln." : "Kullanılabilir alanları tanımla ve rezervasyon planına geç.")
+              : (isGerman ? "Aktive reservierbare Räume anzeigen und den Nutzungsplan verfolgen." : "Dernekte rezervasyon yapılabilen aktif alanları görüntüle ve kullanım planını takip et.")
           }
           actions={
             <Link
               href="/mekan-kullanimi/rezervasyonlar"
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
             >
-              Rezervasyon Planı
+              {isGerman ? "Reservierungsplan" : "Rezervasyon Planı"}
             </Link>
           }
         />
@@ -86,15 +89,15 @@ export default async function FacilityManagementPage({
         {canManageAreas && success === "area-created" && (
           <ToastNotification
             type="success"
-            title="Alan başarıyla eklendi."
-            description="Bu alan artık rezervasyon planında kullanılabilir."
+            title={isGerman ? "Raum wurde erfolgreich hinzugefügt." : "Alan başarıyla eklendi."}
+            description={isGerman ? "Dieser Raum kann jetzt im Reservierungsplan verwendet werden." : "Bu alan artık rezervasyon planında kullanılabilir."}
           />
         )}
 
         {canManageAreas && formError && (
           <ToastNotification
             type="error"
-            title="Alan eklenemedi."
+            title={isGerman ? "Raum konnte nicht hinzugefügt werden." : "Alan eklenemedi."}
             description={formError}
           />
         )}
@@ -104,20 +107,20 @@ export default async function FacilityManagementPage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">Alan listesi alınamadı.</p>
+            <p className="font-bold">{isGerman ? "Raumliste konnte nicht geladen werden." : "Alan listesi alınamadı."}</p>
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
 
         {!canManageAreas && (
           <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
-            <p className="font-bold">Öğretmen rezervasyon erişimi</p>
+            <p className="font-bold">{isGerman ? "Reservierungszugriff für Lehrkräfte" : "Öğretmen rezervasyon erişimi"}</p>
             <p className="mt-1 text-sm leading-6">
-              Aktif alanları ve bütün rezervasyon planını görüntüleyebilirsin.
+              {isGerman ? "Du kannst aktive Räume und den gesamten Reservierungsplan anzeigen." : "Aktif alanları ve bütün rezervasyon planını görüntüleyebilirsin."}
               {canCreateBooking
-                ? " Yeni rezervasyon oluşturabilir, kendi rezervasyonlarını düzenleyebilir veya iptal edebilirsin."
+                ? (isGerman ? " Du kannst neue Reservierungen erstellen sowie eigene Reservierungen bearbeiten oder stornieren." : " Yeni rezervasyon oluşturabilir, kendi rezervasyonlarını düzenleyebilir veya iptal edebilirsin.")
                 : ""}
             </p>
           </div>
@@ -125,26 +128,26 @@ export default async function FacilityManagementPage({
 
         <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
-            title="AKTİF ALAN"
+            title={isGerman ? "AKTIVE RÄUME" : "AKTİF ALAN"}
             value={activeAreaCount}
-            description="Rezervasyon için kullanılabilir alanlar"
+            description={isGerman ? "Für Reservierungen verfügbare Räume" : "Rezervasyon için kullanılabilir alanlar"}
             tone="brand"
           />
 
           <StatCard
-            title="TOPLAM KAPASİTE"
+            title={isGerman ? "GESAMTKAPAZITÄT" : "TOPLAM KAPASİTE"}
             value={totalCapacity}
-            description="Kapasitesi belirtilen alanların toplamı"
+            description={isGerman ? "Summe der angegebenen Raumkapazitäten" : "Kapasitesi belirtilen alanların toplamı"}
             tone="blue"
           />
 
           <StatCard
-            title="GÖRÜNEN KAYIT"
+            title={isGerman ? "SICHTBARE EINTRÄGE" : "GÖRÜNEN KAYIT"}
             value={areas.length}
             description={
               canManageAreas
-                ? "Aktif ve pasif tüm alan kayıtları"
-                : "Öğretmene açık aktif alan kayıtları"
+                ? (isGerman ? "Alle aktiven und inaktiven Raumeinträge" : "Aktif ve pasif tüm alan kayıtları")
+                : (isGerman ? "Aktive, für Lehrkräfte sichtbare Räume" : "Öğretmene açık aktif alan kayıtları")
             }
             tone="slate"
           />
@@ -159,9 +162,9 @@ export default async function FacilityManagementPage({
         >
           {canManageAreas && (
             <SectionCard
-              eyebrow="YENİ ALAN"
-              title="Kullanılabilir Alan Ekle"
-              description="Seminer odası, sınıf, çok amaçlı salon, mutfak veya bahçe gibi alanları tanımla."
+              eyebrow={isGerman ? "NEUER RAUM" : "YENİ ALAN"}
+              title={isGerman ? "Nutzbaren Raum hinzufügen" : "Kullanılabilir Alan Ekle"}
+              description={isGerman ? "Räume wie Seminarraum, Klassenraum, Mehrzweckraum, Küche oder Garten definieren." : "Seminer odası, sınıf, çok amaçlı salon, mutfak veya bahçe gibi alanları tanımla."}
             >
               <form action={createFacilityArea} className="space-y-5">
                 <div>
@@ -169,7 +172,7 @@ export default async function FacilityManagementPage({
                     htmlFor="name"
                     className="mb-2 block text-sm font-bold text-slate-700"
                   >
-                    Alan Adı *
+                    {isGerman ? "Raumname *" : "Alan Adı *"}
                   </label>
 
                   <input
@@ -178,7 +181,7 @@ export default async function FacilityManagementPage({
   required
   minLength={2}
   maxLength={100}
-  placeholder="Örn. Seminarraum"
+  placeholder={isGerman ? "z. B. Seminarraum" : "Örn. Seminarraum"}
   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
 />
                 </div>
@@ -188,7 +191,7 @@ export default async function FacilityManagementPage({
                     htmlFor="description"
                     className="mb-2 block text-sm font-bold text-slate-700"
                   >
-                    Açıklama
+                    {isGerman ? "Beschreibung" : "Açıklama"}
                   </label>
 
                   <textarea
@@ -196,7 +199,7 @@ export default async function FacilityManagementPage({
                     name="description"
                     rows={3}
                     maxLength={500}
-                    placeholder="Örn. Toplantılar, veli görüşmeleri ve küçük grup çalışmaları için."
+                    placeholder={isGerman ? "z. B. für Besprechungen, Elterngespräche und Kleingruppenarbeit." : "Örn. Toplantılar, veli görüşmeleri ve küçük grup çalışmaları için."}
                     className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                   />
                 </div>
@@ -207,7 +210,7 @@ export default async function FacilityManagementPage({
                       htmlFor="capacity"
                       className="mb-2 block text-sm font-bold text-slate-700"
                     >
-                      Kapasite
+                      {isGerman ? "Kapazität" : "Kapasite"}
                     </label>
 
                     <input
@@ -215,7 +218,7 @@ export default async function FacilityManagementPage({
                       name="capacity"
                       type="number"
                       min="1"
-                      placeholder="Örn. 25"
+                      placeholder={isGerman ? "z. B. 25" : "Örn. 25"}
                       className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
                     />
                   </div>
@@ -225,7 +228,7 @@ export default async function FacilityManagementPage({
                       htmlFor="sortOrder"
                       className="mb-2 block text-sm font-bold text-slate-700"
                     >
-                      Sıralama
+                      {isGerman ? "Reihenfolge" : "Sıralama"}
                     </label>
 
                     <input
@@ -244,18 +247,18 @@ export default async function FacilityManagementPage({
                   type="submit"
                   className="w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
                 >
-                  Alanı Kaydet
+                  {isGerman ? "Raum speichern" : "Alanı Kaydet"}
                 </button>
               </form>
             </SectionCard>
           )}
 
           <SectionCard
-            eyebrow="TANIMLI ALANLAR"
+            eyebrow={isGerman ? "DEFINIERTE RÄUME" : "TANIMLI ALANLAR"}
             title={
               canManageAreas
-                ? "Kubifo Kullanım Alanları"
-                : "Kullanılabilir Alanlar"
+                ? (isGerman ? "Kubifo Nutzungsräume" : "Kubifo Kullanım Alanları")
+                : (isGerman ? "Verfügbare Räume" : "Kullanılabilir Alanlar")
             }
             description={
               canManageAreas
@@ -288,18 +291,18 @@ export default async function FacilityManagementPage({
                         shine={area.is_active}
                         className="shrink-0"
                       >
-                        {area.is_active ? "Aktif" : "Pasif"}
+                        {area.is_active ? (isGerman ? "Aktiv" : "Aktif") : (isGerman ? "Inaktiv" : "Pasif")}
                       </StatusPill>
                     </div>
 
                     <div className="mt-5 flex flex-wrap gap-3 text-sm">
                       <span className="rounded-xl bg-slate-50 px-3 py-2 font-semibold text-slate-700">
-                        Kapasite: {area.capacity ?? "Belirtilmedi"}
+                        {isGerman ? "Kapazität" : "Kapasite"}: {area.capacity ?? (isGerman ? "Nicht angegeben" : "Belirtilmedi")}
                       </span>
 
                       {canManageAreas && (
                         <span className="rounded-xl bg-slate-50 px-3 py-2 font-semibold text-slate-700">
-                          Sıra: {area.sort_order}
+                          {isGerman ? "Reihenfolge" : "Sıra"}: {area.sort_order}
                         </span>
                       )}
                     </div>
@@ -308,7 +311,7 @@ export default async function FacilityManagementPage({
               </div>
             ) : (
               <EmptyState
-                title="Kullanılabilir alan bulunamadı"
+                title={isGerman ? "Keine verfügbaren Räume gefunden" : "Kullanılabilir alan bulunamadı"}
                 description={
                   canManageAreas
                     ? "İlk kullanım alanını soldaki formdan ekleyebilirsin."

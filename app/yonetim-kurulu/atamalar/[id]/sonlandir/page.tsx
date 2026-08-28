@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -45,10 +46,10 @@ function getTodayInBerlin() {
   return `${year}-${month}-${day}`;
 }
 
-function formatDate(dateValue: string) {
+function formatDate(dateValue: string, locale: string) {
   const date = new Date(`${dateValue}T12:00:00`);
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -60,6 +61,8 @@ export default async function EndBoardAssignmentPage({
   searchParams,
 }: EndBoardAssignmentPageProps) {
   await requirePermission("association.board.manage");
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error: formError } = await searchParams;
@@ -83,17 +86,17 @@ export default async function EndBoardAssignmentPage({
       <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
         <div className="mx-auto max-w-2xl rounded-3xl bg-white p-8 shadow-sm">
           <p className="text-sm font-bold tracking-widest text-amber-600">
-            GÖREV ZATEN SONLANDIRILMIŞ
+            {isGerman ? "AUFGABE BEREITS BEENDET" : "GÖREV ZATEN SONLANDIRILMIŞ"}
           </p>
 
           <h1 className="mt-2 text-2xl font-bold">
-            Bu görev artık aktif değil.
+            {isGerman ? "Diese Aufgabe ist nicht mehr aktiv." : "Bu görev artık aktif değil."}
           </h1>
 
           <p className="mt-3 text-slate-600">
-            Görev bitiş tarihi:{" "}
+            {isGerman ? "Enddatum" : "Görev bitiş tarihi"}:{" "}
             <span className="font-bold">
-              {formatDate(assignment.end_date)}
+              {formatDate(assignment.end_date, locale)}
             </span>
           </p>
 
@@ -101,7 +104,7 @@ export default async function EndBoardAssignmentPage({
             href="/yonetim-kurulu"
             className="mt-6 inline-block rounded-xl bg-slate-800 px-5 py-3 font-bold text-white"
           >
-            Yönetim Kuruluna Dön
+            {isGerman ? "Zurück zum Vorstand" : "Yönetim Kuruluna Dön"}
           </Link>
         </div>
       </main>
@@ -109,10 +112,10 @@ export default async function EndBoardAssignmentPage({
   }
 
   const positionTitle =
-    assignment.board_positions?.title ?? "Yönetim kurulu görevi";
+    assignment.board_positions?.title ?? (isGerman ? "Vorstandsaufgabe" : "Yönetim kurulu görevi");
 
   const memberName =
-    assignment.board_members?.full_name ?? "Görevli üye";
+    assignment.board_members?.full_name ?? (isGerman ? "Zugewiesenes Mitglied" : "Görevli üye");
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -122,36 +125,36 @@ export default async function EndBoardAssignmentPage({
             href="/yonetim-kurulu"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Yönetim Kuruluna dön
+            {isGerman ? "← Zurück zum Vorstand" : "← Yönetim Kuruluna dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-red-600">
-            GÖREV SONLANDIRMA
+            {isGerman ? "AUFGABE BEENDEN" : "GÖREV SONLANDIRMA"}
           </p>
 
           <h1 className="mt-2 text-3xl font-bold">
-            Yönetim Görevini Sonlandır
+            {isGerman ? "Vorstandsaufgabe beenden" : "Yönetim Görevini Sonlandır"}
           </h1>
 
           <div className="mt-5 rounded-2xl bg-slate-50 p-5">
-            <p className="text-sm text-slate-500">Görev</p>
+            <p className="text-sm text-slate-500">{isGerman ? "Aufgabe" : "Görev"}</p>
             <p className="mt-1 text-lg font-bold">{positionTitle}</p>
 
-            <p className="mt-4 text-sm text-slate-500">Görevli kişi</p>
+            <p className="mt-4 text-sm text-slate-500">{isGerman ? "Zugewiesene Person" : "Görevli kişi"}</p>
             <p className="mt-1 text-lg font-bold">{memberName}</p>
 
             <p className="mt-4 text-sm text-slate-500">
-              Görev başlangıç tarihi
+              {isGerman ? "Aufgabenbeginn" : "Görev başlangıç tarihi"}
             </p>
             <p className="mt-1 font-bold">
-              {formatDate(assignment.start_date)}
+              {formatDate(assignment.start_date, locale)}
             </p>
           </div>
         </header>
 
         {formError && (
           <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">İşlem tamamlanamadı.</p>
+            <p className="font-bold">{isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -163,9 +166,7 @@ export default async function EndBoardAssignmentPage({
           <input type="hidden" name="assignmentId" value={assignment.id} />
 
           <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
-            Bu işlem kişiyi silmez. Görev geçmişi saklanır; yalnızca aktif
-            görevlendirme bitirilir. Sonrasında aynı göreve yeni kişi
-            atayabilirsin.
+            {isGerman ? "Dieser Vorgang löscht die Person nicht. Die Aufgabenhistorie bleibt erhalten; nur die aktive Zuweisung wird beendet. Danach kann eine neue Person derselben Aufgabe zugewiesen werden." : "Bu işlem kişiyi silmez. Görev geçmişi saklanır; yalnızca aktif görevlendirme bitirilir. Sonrasında aynı göreve yeni kişi atayabilirsin."}
           </div>
 
           <div className="mt-6">
@@ -173,7 +174,7 @@ export default async function EndBoardAssignmentPage({
               htmlFor="endDate"
               className="mb-2 block text-sm font-bold"
             >
-              Görev Bitiş Tarihi *
+              {isGerman ? "Enddatum der Aufgabe *" : "Görev Bitiş Tarihi *"}
             </label>
 
             <input
@@ -192,7 +193,7 @@ export default async function EndBoardAssignmentPage({
               htmlFor="terminationNote"
               className="mb-2 block text-sm font-bold"
             >
-              Ayrılma / Değişiklik Notu
+              {isGerman ? "Austritts- / Änderungsnotiz" : "Ayrılma / Değişiklik Notu"}
             </label>
 
             <textarea
@@ -200,12 +201,12 @@ export default async function EndBoardAssignmentPage({
               name="terminationNote"
               rows={4}
               maxLength={500}
-              placeholder="Örn. Yeni dönem yönetim seçimi nedeniyle görev devri yapıldı."
+              placeholder={isGerman ? "z. B. Aufgabenübergabe aufgrund der Vorstandswahl für die neue Amtsperiode." : "Örn. Yeni dönem yönetim seçimi nedeniyle görev devri yapıldı."}
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-red-500"
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              En fazla 500 karakter.
+              {isGerman ? "Maximal 500 Zeichen." : "En fazla 500 karakter."}
             </p>
           </div>
 
@@ -214,14 +215,14 @@ export default async function EndBoardAssignmentPage({
               href="/yonetim-kurulu"
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 hover:bg-slate-50"
             >
-              Vazgeç
+              {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
             <button
               type="submit"
               className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white hover:bg-red-700"
             >
-              Görevi Sonlandır
+              {isGerman ? "Aufgabe beenden" : "Görevi Sonlandır"}
             </button>
           </div>
         </form>

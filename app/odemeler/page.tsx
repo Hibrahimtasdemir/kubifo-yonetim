@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -155,7 +156,8 @@ function parseDateValue(
 }
 
 function formatDate(
-  dateValue: string
+  dateValue: string,
+  locale: string
 ) {
   const date =
     parseDateValue(dateValue);
@@ -165,7 +167,7 @@ function formatDate(
   }
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       day: "2-digit",
       month: "long",
@@ -175,7 +177,8 @@ function formatDate(
 }
 
 function formatDateTime(
-  dateValue: string | null
+  dateValue: string | null,
+  locale: string
 ) {
   if (!dateValue) {
     return null;
@@ -189,7 +192,7 @@ function formatDateTime(
   }
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       dateStyle: "medium",
       timeStyle: "short",
@@ -198,7 +201,8 @@ function formatDateTime(
 }
 
 function formatMonthLabel(
-  dateValue: string | null
+  dateValue: string | null,
+  locale: string
 ) {
   if (
     !dateValue ||
@@ -213,7 +217,7 @@ function formatMonthLabel(
     dateValue.split("-");
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       month: "long",
       year: "numeric",
@@ -279,17 +283,17 @@ function normalizeSearchValue(
 }
 
 function paymentTypeLabel(
-  paymentType: string
+  paymentType: string,
+  isGerman: boolean
 ) {
   const labels: Record<
     string,
     string
   > = {
-    course_fee: "Eğitim Aidatı",
-    membership_fee:
-      "Üyelik Aidatı",
-    donation: "Spende / Bağış",
-    other: "Diğer Gelir",
+    course_fee: isGerman ? "Bildungsbeitrag" : "Eğitim Aidatı",
+    membership_fee: isGerman ? "Mitgliedsbeitrag" : "Üyelik Aidatı",
+    donation: isGerman ? "Spende" : "Bağış",
+    other: isGerman ? "Sonstige Einnahme" : "Diğer Gelir",
   };
 
   return (
@@ -299,14 +303,15 @@ function paymentTypeLabel(
 }
 
 function paymentMethodLabel(
-  paymentMethod: string
+  paymentMethod: string,
+  isGerman: boolean
 ) {
   const labels: Record<
     string,
     string
   > = {
-    cash: "Elden",
-    manual_bank: "Manuel Banka",
+    cash: isGerman ? "Bar" : "Elden",
+    manual_bank: isGerman ? "Manuelle Bankzahlung" : "Manuel Banka",
   };
 
   return (
@@ -349,19 +354,21 @@ function paymentStatusTone(
 }
 
 function paymentStatusLabel(
-  status: PaymentStatus
+  status: PaymentStatus,
+  isGerman: boolean
 ) {
   return status === "posted"
-    ? "Geçerli"
-    : "İptal edildi";
+    ? (isGerman ? "Gültig" : "Geçerli")
+    : (isGerman ? "Storniert" : "İptal edildi");
 }
 
 function donorTypeLabel(
-  type: DonorRow["donor_type"]
+  type: DonorRow["donor_type"],
+  isGerman: boolean
 ) {
   return type === "organization"
-    ? "Kurum"
-    : "Kişi";
+    ? (isGerman ? "Organisation" : "Kurum")
+    : (isGerman ? "Person" : "Kişi");
 }
 
 function getSuccessMessage(
@@ -405,12 +412,13 @@ function getSuccessMessage(
 }
 
 function buildMemberName(
-  member: AssociationMemberRow
+  member: AssociationMemberRow,
+  isGerman: boolean
 ) {
   if (
     member.personal_data_erased
   ) {
-    return "Silinmiş Üye";
+    return isGerman ? "Gelöschtes Mitglied" : "Silinmiş Üye";
   }
 
   const fullName =
@@ -426,6 +434,7 @@ function getPayerDisplayInfo({
   studentById,
   memberById,
   donorById,
+  isGerman,
 }: {
   payment: PaymentRow;
   studentById: Map<
@@ -434,6 +443,7 @@ function getPayerDisplayInfo({
   >;
   memberById: Map<string, string>;
   donorById: Map<string, string>;
+  isGerman: boolean;
 }) {
   if (
     payment.payment_type ===
@@ -447,11 +457,11 @@ function getPayerDisplayInfo({
         : null;
 
     return {
-      label: "Öğrenci",
+      label: isGerman ? "Schüler" : "Öğrenci",
       name:
         studentName ??
         payment.payer_name ??
-        "Öğrenci bulunamadı",
+        (isGerman ? "Schüler nicht gefunden" : "Öğrenci bulunamadı"),
     };
   }
 
@@ -467,11 +477,11 @@ function getPayerDisplayInfo({
         : null;
 
     return {
-      label: "Üye",
+      label: isGerman ? "Mitglied" : "Üye",
       name:
         memberName ??
         payment.payer_name ??
-        "Üye bulunamadı",
+        (isGerman ? "Mitglied nicht gefunden" : "Üye bulunamadı"),
     };
   }
 
@@ -487,29 +497,30 @@ function getPayerDisplayInfo({
         : null;
 
     return {
-      label: "Bağışçı",
+      label: isGerman ? "Spender" : "Bağışçı",
       name:
         donorName ??
         payment.payer_name ??
-        "Bağışçı bulunamadı",
+        (isGerman ? "Spender nicht gefunden" : "Bağışçı bulunamadı"),
     };
   }
 
   return {
-    label: "Ödeyen",
+    label: isGerman ? "Zahlende Person" : "Ödeyen",
     name:
       payment.payer_name ??
-      "Belirtilmemiş",
+      (isGerman ? "Nicht angegeben" : "Belirtilmemiş"),
   };
 }
 
 function paymentDetailLinks(
-  payment: PaymentRow
+  payment: PaymentRow,
+  isGerman: boolean
 ) {
   const links = [
     {
       href: `/odemeler/${payment.id}`,
-      label: "Makbuz Detayı",
+      label: isGerman ? "Belegdetails" : "Makbuz Detayı",
       className:
         "border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100",
     },
@@ -518,7 +529,7 @@ function paymentDetailLinks(
   if (payment.student_id) {
     links.push({
       href: `/ogrenciler/${payment.student_id}`,
-      label: "Öğrenciye Git",
+      label: isGerman ? "Zum Schüler" : "Öğrenciye Git",
       className:
         "border-slate-200 bg-white text-slate-700 hover:bg-slate-50",
     });
@@ -529,7 +540,7 @@ function paymentDetailLinks(
   ) {
     links.push({
       href: `/uyeler/${payment.association_member_id}`,
-      label: "Üye Detayı",
+      label: isGerman ? "Mitglieddetails" : "Üye Detayı",
       className:
         "border-violet-200 bg-violet-50 text-violet-700 hover:bg-violet-100",
     });
@@ -538,7 +549,7 @@ function paymentDetailLinks(
   if (payment.donor_id) {
     links.push({
       href: `/bagiscilar/${payment.donor_id}`,
-      label: "Bağışçı Detayı",
+      label: isGerman ? "Spenderdetails" : "Bağışçı Detayı",
       className:
         "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100",
     });
@@ -554,6 +565,9 @@ export default async function PaymentsPage({
     "admin",
     "finance"
   );
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const {
     month,
@@ -675,7 +689,7 @@ export default async function PaymentsPage({
   const memberById = new Map(
     members.map((member) => [
       member.id,
-      buildMemberName(member),
+      buildMemberName(member, isGerman),
     ])
   );
 
@@ -683,10 +697,11 @@ export default async function PaymentsPage({
     donors.map((donor) => [
       donor.id,
       donor.personal_data_erased
-        ? "Silinmiş Bağışçı"
+        ? (isGerman ? "Gelöschter Spender" : "Silinmiş Bağışçı")
         : `${donor.display_name} · ${donorTypeLabel(
-            donor.donor_type
-          )}`,
+  donor.donor_type,
+  isGerman
+)}`,
     ])
   );
 
@@ -719,6 +734,7 @@ export default async function PaymentsPage({
           studentById,
           memberById,
           donorById,
+          isGerman,
         });
 
       const searchableText =
@@ -883,42 +899,42 @@ export default async function PaymentsPage({
 
   const paymentSummaryCards = [
     {
-      title: "TOPLAM TAHSİLAT",
+      title: isGerman ? "GESAMTEINNAHMEN" : "TOPLAM TAHSİLAT",
       value: formatEuro(
         totalCollected
       ),
       description:
-        "Filtredeki geçerli ödemelerin toplamı",
+        isGerman ? "Summe der gültigen Zahlungen im Filter" : "Filtredeki geçerli ödemelerin toplamı",
       tone: "emerald",
     },
     {
-      title: "GEÇERLİ KAYIT",
+      title: isGerman ? "GÜLTIGE EINTRÄGE" : "GEÇERLİ KAYIT",
       value:
         postedPayments.length.toString(),
-      description: `${filteredPayments.length} sonuç içinde geçerli ödeme`,
+      description: isGerman ? `${filteredPayments.length} Ergebnisse, davon gültige Zahlungen` : `${filteredPayments.length} sonuç içinde geçerli ödeme`,
       tone: "brand",
     },
     {
-      title: "ELDEN TAHSİLAT",
+      title: isGerman ? "BARZAHLUNGEN" : "ELDEN TAHSİLAT",
       value: formatEuro(cashTotal),
       description:
-        "Elden ödeme yöntemiyle kaydedilenler",
+        isGerman ? "Als Barzahlung erfasste Zahlungen" : "Elden ödeme yöntemiyle kaydedilenler",
       tone: "amber",
     },
     {
-      title: "MANUEL BANKA",
+      title: isGerman ? "MANUELLE BANKZAHLUNGEN" : "MANUEL BANKA",
       value: formatEuro(
         manualBankTotal
       ),
       description:
-        "Banka hareketi kontrol edilerek kaydedilenler",
+        isGerman ? "Nach Prüfung der Bankbewegung erfasste Zahlungen" : "Banka hareketi kontrol edilerek kaydedilenler",
       tone: "blue",
     },
   ] as const;
 
   const paymentTypeSummaries = [
     {
-      label: "Eğitim Aidatı",
+      label: isGerman ? "Bildungsbeitrag" : "Eğitim Aidatı",
       amount: courseFeeTotal,
       count:
         courseFeePayments.length,
@@ -927,7 +943,7 @@ export default async function PaymentsPage({
         "border-blue-200 bg-blue-50 text-blue-900",
     },
     {
-      label: "Üyelik Aidatı",
+      label: isGerman ? "Mitgliedsbeitrag" : "Üyelik Aidatı",
       amount:
         membershipFeeTotal,
       count:
@@ -937,7 +953,7 @@ export default async function PaymentsPage({
         "border-violet-200 bg-violet-50 text-violet-900",
     },
     {
-      label: "Bağış",
+      label: isGerman ? "Spende" : "Bağış",
       amount: donationTotal,
       count:
         donationPayments.length,
@@ -946,7 +962,7 @@ export default async function PaymentsPage({
         "border-emerald-200 bg-emerald-50 text-emerald-900",
     },
     {
-      label: "Diğer Gelir",
+      label: isGerman ? "Sonstige Einnahme" : "Diğer Gelir",
       amount:
         otherIncomeTotal,
       count:
@@ -964,9 +980,9 @@ export default async function PaymentsPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="FİNANS YÖNETİMİ"
-          title="Ödemeler"
-          description="Eğitim aidatı, üyelik aidatı, bağış ve diğer gelir kayıtlarını tek ekrandan takip et."
+          eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
+          title={isGerman ? "Zahlungen" : "Ödemeler"}
+          description={isGerman ? "Bildungsbeiträge, Mitgliedsbeiträge, Spenden und weitere Einnahmen zentral verfolgen." : "Eğitim aidatı, üyelik aidatı, bağış ve diğer gelir kayıtlarını tek ekrandan takip et."}
           actions={
             <>
               <Link
@@ -977,14 +993,14 @@ export default async function PaymentsPage({
                 }
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
               >
-                Finans Raporu
+                {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
 
               <Link
                 href="/odemeler/yeni"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
               >
-                + Yeni Ödeme Kaydet
+                {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme Kaydet"}
               </Link>
             </>
           }
@@ -1004,12 +1020,13 @@ export default async function PaymentsPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Ödeme verileri alınamadı.
+              {isGerman ? "Zahlungsdaten konnten nicht geladen werden." : "Ödeme verileri alınamadı."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
-              VS Code terminalindeki hata
-              mesajını kontrol et.
+              {isGerman
+                ? "Bitte prüfe die Fehlermeldung im Terminal."
+                : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -1032,13 +1049,13 @@ export default async function PaymentsPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="TAHSİLAT DAĞILIMI"
-          title="Ödeme Türlerine Göre Dağılım"
-          description="Aktif filtrelerdeki geçerli ödeme kayıtlarının tür bazında toplamları."
+          eyebrow={isGerman ? "EINNAHMENVERTEILUNG" : "TAHSİLAT DAĞILIMI"}
+          title={isGerman ? "Verteilung nach Zahlungsart" : "Ödeme Türlerine Göre Dağılım"}
+          description={isGerman ? "Summen der gültigen Zahlungen im aktuellen Filter nach Zahlungsart." : "Aktif filtrelerdeki geçerli ödeme kayıtlarının tür bazında toplamları."}
           actions={
             <>
               <StatusPill tone="success">
-                Geçerli:{" "}
+                {isGerman ? "Gültig" : "Geçerli"}:{" "}
                 {postedPayments.length}
               </StatusPill>
 
@@ -1050,7 +1067,7 @@ export default async function PaymentsPage({
                     : "neutral"
                 }
               >
-                İptal:{" "}
+                {isGerman ? "Storniert" : "İptal"}:{" "}
                 {
                   cancelledPayments.length
                 }
@@ -1074,7 +1091,7 @@ export default async function PaymentsPage({
                       tone={summary.tone}
                       className="shrink-0"
                     >
-                      {summary.count} kayıt
+                      {summary.count} {isGerman ? "Einträge" : "kayıt"}
                     </StatusPill>
                   </div>
 
@@ -1091,9 +1108,9 @@ export default async function PaymentsPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="ARAMA VE FİLTRELEME"
-          title="Ödeme kayıtlarını bul"
-          description="Makbuz numarası, öğrenci, üye, bağışçı, tarih, ödeme türü veya durum bilgisiyle filtrele."
+          eyebrow={isGerman ? "SUCHE UND FILTER" : "ARAMA VE FİLTRELEME"}
+          title={isGerman ? "Zahlungen finden" : "Ödeme kayıtlarını bul"}
+          description={isGerman ? "Nach Belegnummer, Schüler, Mitglied, Spender, Datum, Zahlungsart oder Status filtern." : "Makbuz numarası, öğrenci, üye, bağışçı, tarih, ödeme türü veya durum bilgisiyle filtrele."}
         >
           <form
             action="/odemeler"
@@ -1104,7 +1121,7 @@ export default async function PaymentsPage({
                 htmlFor="q"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Makbuz veya kişi ara
+                {isGerman ? "Beleg oder Person suchen" : "Makbuz veya kişi ara"}
               </label>
 
               <input
@@ -1114,7 +1131,7 @@ export default async function PaymentsPage({
                 defaultValue={
                   rawSearchQuery
                 }
-                placeholder="Makbuz no, öğrenci, üye veya bağışçı"
+                placeholder={isGerman ? "Belegnummer, Schüler, Mitglied oder Spender" : "Makbuz no, öğrenci, üye veya bağışçı"}
                 className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
               />
             </div>
@@ -1124,7 +1141,7 @@ export default async function PaymentsPage({
                 htmlFor="month"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Ödeme ayı
+                {isGerman ? "Zahlungsmonat" : "Ödeme ayı"}
               </label>
 
               <input
@@ -1143,7 +1160,7 @@ export default async function PaymentsPage({
                 htmlFor="paymentType"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Ödeme türü
+                {isGerman ? "Zahlungsart" : "Ödeme türü"}
               </label>
 
               <select
@@ -1155,23 +1172,23 @@ export default async function PaymentsPage({
                 className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
               >
                 <option value="">
-                  Tüm türler
+                  {isGerman ? "Alle Arten" : "Tüm türler"}
                 </option>
 
                 <option value="course_fee">
-                  Eğitim Aidatı
+                  {isGerman ? "Bildungsbeitrag" : "Eğitim Aidatı"}
                 </option>
 
                 <option value="membership_fee">
-                  Üyelik Aidatı
+                  {isGerman ? "Mitgliedsbeitrag" : "Üyelik Aidatı"}
                 </option>
 
                 <option value="donation">
-                  Spende / Bağış
+                  {isGerman ? "Spende" : "Bağış"}
                 </option>
 
                 <option value="other">
-                  Diğer Gelir
+                  {isGerman ? "Sonstige Einnahme" : "Diğer Gelir"}
                 </option>
               </select>
             </div>
@@ -1181,7 +1198,7 @@ export default async function PaymentsPage({
                 htmlFor="paymentMethod"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Ödeme yöntemi
+                {isGerman ? "Zahlungsmethode" : "Ödeme yöntemi"}
               </label>
 
               <select
@@ -1193,15 +1210,15 @@ export default async function PaymentsPage({
                 className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
               >
                 <option value="">
-                  Tüm yöntemler
+                  {isGerman ? "Alle Methoden" : "Tüm yöntemler"}
                 </option>
 
                 <option value="cash">
-                  Elden
+                  {isGerman ? "Bar" : "Elden"}
                 </option>
 
                 <option value="manual_bank">
-                  Manuel Banka
+                  {isGerman ? "Manuelle Bankzahlung" : "Manuel Banka"}
                 </option>
               </select>
             </div>
@@ -1211,7 +1228,7 @@ export default async function PaymentsPage({
                 htmlFor="paymentStatus"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Durum
+                {isGerman ? "Status" : "Durum"}
               </label>
 
               <select
@@ -1223,15 +1240,15 @@ export default async function PaymentsPage({
                 className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
               >
                 <option value="">
-                  Tüm durumlar
+                  {isGerman ? "Alle Status" : "Tüm durumlar"}
                 </option>
 
                 <option value="posted">
-                  Geçerli
+                  {isGerman ? "Gültig" : "Geçerli"}
                 </option>
 
                 <option value="cancelled">
-                  İptal edildi
+                  {isGerman ? "Storniert" : "İptal edildi"}
                 </option>
               </select>
             </div>
@@ -1242,7 +1259,7 @@ export default async function PaymentsPage({
                   href="/odemeler"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Filtreleri Temizle
+                  {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                 </Link>
               )}
 
@@ -1250,19 +1267,23 @@ export default async function PaymentsPage({
                 type="submit"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-800 px-6 py-3 text-sm font-bold text-white transition hover:bg-slate-900"
               >
-                Filtrele
+                {isGerman ? "Filtern" : "Filtrele"}
               </button>
             </div>
           </form>
         </SectionCard>
 
         <SectionCard
-          eyebrow="ÖDEME HAREKETLERİ"
-          title="Tüm Kayıtlar"
+          eyebrow={isGerman ? "ZAHLUNGSBEWEGUNGEN" : "ÖDEME HAREKETLERİ"}
+          title={isGerman ? "Alle Einträge" : "Tüm Kayıtlar"}
           description={
             hasActiveFilter
-              ? `Filtrelere uygun ${filteredPayments.length} ödeme kaydı gösteriliyor.`
-              : `Toplam ${filteredPayments.length} ödeme kaydı gösteriliyor.`
+              ? isGerman
+                ? `${filteredPayments.length} Zahlungen entsprechen den Filtern.`
+                : `Filtrelere uygun ${filteredPayments.length} ödeme kaydı gösteriliyor.`
+              : isGerman
+                ? `Insgesamt werden ${filteredPayments.length} Zahlungen angezeigt.`
+                : `Toplam ${filteredPayments.length} ödeme kaydı gösteriliyor.`
           }
           actions={
             <StatusPill
@@ -1272,7 +1293,7 @@ export default async function PaymentsPage({
                   : "neutral"
               }
             >
-              {filteredPayments.length} kayıt
+              {filteredPayments.length} {isGerman ? "Einträge" : "kayıt"}
             </StatusPill>
           }
         >
@@ -1287,11 +1308,13 @@ export default async function PaymentsPage({
                       studentById,
                       memberById,
                       donorById,
+                      isGerman,
                     });
 
                   const cancelledAt =
                     formatDateTime(
-                      payment.cancelled_at
+                      payment.cancelled_at,
+                      locale
                     );
 
                   return (
@@ -1335,7 +1358,8 @@ export default async function PaymentsPage({
                           className="shrink-0"
                         >
                           {paymentStatusLabel(
-                            payment.status
+                            payment.status,
+                            isGerman
                           )}
                         </StatusPill>
                       </div>
@@ -1347,7 +1371,8 @@ export default async function PaymentsPage({
                           )}
                         >
                           {paymentTypeLabel(
-                            payment.payment_type
+                            payment.payment_type,
+                            isGerman
                           )}
                         </StatusPill>
 
@@ -1357,7 +1382,8 @@ export default async function PaymentsPage({
                           )}
                         >
                           {paymentMethodLabel(
-                            payment.payment_method
+                            payment.payment_method,
+                            isGerman
                           )}
                         </StatusPill>
                       </div>
@@ -1365,31 +1391,33 @@ export default async function PaymentsPage({
                       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
                         <div className="min-w-0 rounded-xl bg-slate-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            ÖDEME TARİHİ
+                            {isGerman ? "ZAHLUNGSDATUM" : "ÖDEME TARİHİ"}
                           </p>
 
                           <p className="mt-2 break-words text-sm font-bold text-slate-800">
                             {formatDate(
-                              payment.payment_date
+                              payment.payment_date,
+                              locale
                             )}
                           </p>
                         </div>
 
                         <div className="min-w-0 rounded-xl bg-slate-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            DÖNEM / AY
+                            {isGerman ? "ZEITRAUM / MONAT" : "DÖNEM / AY"}
                           </p>
 
                           <p className="mt-2 break-words text-sm font-bold text-slate-800">
                             {formatMonthLabel(
-                              payment.for_month
+                              payment.for_month,
+                              locale
                             )}
                           </p>
                         </div>
 
                         <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                            TUTAR
+                            {isGerman ? "BETRAG" : "TUTAR"}
                           </p>
 
                           <p
@@ -1410,7 +1438,7 @@ export default async function PaymentsPage({
                       {payment.note && (
                         <div className="mt-3 min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            NOT
+                            {isGerman ? "NOTIZ" : "NOT"}
                           </p>
 
                           <p className="mt-1 break-words text-sm leading-6 text-slate-600">
@@ -1425,7 +1453,7 @@ export default async function PaymentsPage({
                           cancelledAt) && (
                           <div className="mt-3 min-w-0 rounded-xl border border-rose-200 bg-rose-50 p-3">
                             <p className="text-[11px] font-black tracking-[0.12em] text-rose-700">
-                              İPTAL BİLGİSİ
+                              {isGerman ? "STORNOINFORMATION" : "İPTAL BİLGİSİ"}
                             </p>
 
                             {payment.cancellation_reason && (
@@ -1438,7 +1466,7 @@ export default async function PaymentsPage({
 
                             {cancelledAt && (
                               <p className="mt-1 text-xs font-semibold text-rose-600">
-                                İptal zamanı:{" "}
+                                {isGerman ? "Storniert am" : "İptal zamanı"}:{" "}
                                 {cancelledAt}
                               </p>
                             )}
@@ -1447,7 +1475,8 @@ export default async function PaymentsPage({
 
                       <div className="mt-auto flex min-w-0 flex-wrap gap-2 pt-4">
                         {paymentDetailLinks(
-                          payment
+                          payment,
+                          isGerman
                         ).map((link) => (
                           <Link
                             key={link.href}
@@ -1465,11 +1494,15 @@ export default async function PaymentsPage({
             </div>
           ) : (
             <EmptyState
-              title="Ödeme bulunamadı"
+              title={isGerman ? "Keine Zahlung gefunden" : "Ödeme bulunamadı"}
               description={
                 hasActiveFilter
-                  ? "Seçili filtrelere uygun ödeme kaydı bulunamadı. Filtreleri temizleyerek tüm ödemeleri tekrar görüntüleyebilirsin."
-                  : "Henüz ödeme kaydı bulunmuyor. İlk ödeme kaydını oluşturarak başlayabilirsin."
+                  ? isGerman
+                    ? "Für die ausgewählten Filter wurde keine Zahlung gefunden. Setze die Filter zurück, um alle Zahlungen anzuzeigen."
+                    : "Seçili filtrelere uygun ödeme kaydı bulunamadı. Filtreleri temizleyerek tüm ödemeleri tekrar görüntüleyebilirsin."
+                  : isGerman
+                    ? "Es sind noch keine Zahlungen vorhanden. Erfasse die erste Zahlung, um zu beginnen."
+                    : "Henüz ödeme kaydı bulunmuyor. İlk ödeme kaydını oluşturarak başlayabilirsin."
               }
               action={
                 hasActiveFilter ? (
@@ -1477,14 +1510,14 @@ export default async function PaymentsPage({
                     href="/odemeler"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-50"
                   >
-                    Filtreleri Temizle
+                    {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                   </Link>
                 ) : (
                   <Link
                     href="/odemeler/yeni"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
                   >
-                    + Yeni Ödeme Kaydet
+                    {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme Kaydet"}
                   </Link>
                 )
               }

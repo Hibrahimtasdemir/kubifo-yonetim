@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
@@ -75,7 +76,8 @@ function formatInputAmount(
 }
 
 function formatDate(
-  value: string
+  value: string,
+  locale: string,
 ) {
   const date = new Date(
     `${value.slice(
@@ -91,7 +93,7 @@ function formatDate(
   }
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       dateStyle: "medium",
     }
@@ -136,20 +138,25 @@ function getAcademicYearDates(
 }
 
 function getSuccessMessage(
-  success?: string
+  success: string | undefined,
+  isGerman: boolean,
 ) {
   const messages: Record<
     string,
     string
   > = {
-    "fee-plan-created":
-      "Yeni ücret tarifesi oluşturuldu.",
-    "fee-plan-updated":
-      "Ücret tarifesi güncellendi.",
-    "fee-plan-activated":
-      "Ücret tarifesi aktif edildi.",
-    "fee-plan-deactivated":
-      "Ücret tarifesi pasife alındı.",
+    "fee-plan-created": isGerman
+      ? "Neuer Beitragstarif wurde angelegt."
+      : "Yeni ücret tarifesi oluşturuldu.",
+    "fee-plan-updated": isGerman
+      ? "Beitragstarif wurde aktualisiert."
+      : "Ücret tarifesi güncellendi.",
+    "fee-plan-activated": isGerman
+      ? "Beitragstarif wurde aktiviert."
+      : "Ücret tarifesi aktif edildi.",
+    "fee-plan-deactivated": isGerman
+      ? "Beitragstarif wurde deaktiviert."
+      : "Ücret tarifesi pasife alındı.",
   };
 
   return success
@@ -161,6 +168,11 @@ export default async function FeePlansPage({
   searchParams,
 }: FeePlansPageProps) {
   await requireAnyRole("admin");
+  const [tAudit, locale] = await Promise.all([
+    getTranslations("FinalI18nAudit"),
+    getLocale(),
+  ]);
+  const isGerman = locale === "de";
 
   const {
     success,
@@ -223,56 +235,64 @@ export default async function FeePlansPage({
       : 0;
 
   const successMessage =
-    getSuccessMessage(success);
+    getSuccessMessage(success, isGerman);
 
   const summaryCards = [
     {
       title:
-        "AYLIK EĞİTİM AİDATI",
+        isGerman ? "MONATLICHER BILDUNGSBEITRAG" : "AYLIK EĞİTİM AİDATI",
       value: activePlan
         ? formatEuro(
             activePlan.monthly_fee
           )
         : "—",
       description: activePlan
-        ? `${activePlan.academic_year} aktif tarifesi`
-        : "Aktif tarife tanımlanmadı",
+        ? isGerman
+          ? `${activePlan.academic_year} aktiver Tarif`
+          : `${activePlan.academic_year} aktif tarifesi`
+        : isGerman
+          ? "Kein aktiver Tarif definiert"
+          : "Aktif tarife tanımlanmadı",
       tone: "brand",
     },
     {
-      title: "KAYIT ÜCRETİ",
+      title: isGerman ? "ANMELDEGEBÜHR" : "KAYIT ÜCRETİ",
       value: activePlan
         ? formatEuro(
             activePlan.registration_fee
           )
         : "—",
       description:
-        "Bir defaya mahsus Anmeldegebühr",
+        isGerman ? "Einmalige Anmeldegebühr" : "Bir defaya mahsus Anmeldegebühr",
       tone: "violet",
     },
     {
       title:
-        "YILLIK MATERYAL ÜCRETİ",
+        isGerman ? "JÄHRLICHE MATERIALGEBÜHR" : "YILLIK MATERYAL ÜCRETİ",
       value: activePlan
         ? formatEuro(
             activePlan.annual_material_fee
           )
         : "—",
       description:
-        "Her eğitim dönemi için materyal bedeli",
+        isGerman ? "Materialgebühr pro Bildungsjahr" : "Her eğitim dönemi için materyal bedeli",
       tone: "amber",
     },
     {
       title:
-        "İLK TAHSİLAT TOPLAMI",
+        isGerman ? "ERSTE ABBUCHUNG GESAMT" : "İLK TAHSİLAT TOPLAMI",
       value: activePlan
         ? formatEuro(
             activeInitialTotal
           )
         : "—",
       description: activePlan
-        ? `Tahsilat günü: Her ayın ${activePlan.collection_day}. günü`
-        : "Aidat + kayıt + materyal",
+        ? isGerman
+          ? `Abbuchungstag: jeweils am ${activePlan.collection_day}. des Monats`
+          : `Tahsilat günü: Her ayın ${activePlan.collection_day}. günü`
+        : isGerman
+          ? "Beitrag + Anmeldung + Material"
+          : "Aidat + kayıt + materyal",
       tone: "emerald",
     },
   ] as const;
@@ -281,23 +301,27 @@ export default async function FeePlansPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1400px]">
         <PageHeader
-          eyebrow="AYARLAR"
-          title="Ücret Tarifeleri"
-          description="Eğitim dönemlerine göre aylık Eğitim Aidatı, bir defalık kayıt ücreti, yıllık materyal ücreti ve SEPA tahsilat gününü yönet."
+          eyebrow={isGerman ? "EINSTELLUNGEN" : "AYARLAR"}
+          title={isGerman ? "Beitragstarife" : "Ücret Tarifeleri"}
+          description={
+            isGerman
+              ? "Monatlichen Bildungsbeitrag, einmalige Anmeldegebühr, jährliche Materialgebühr und SEPA-Abbuchungstag nach Bildungsjahr verwalten."
+              : "Eğitim dönemlerine göre aylık Eğitim Aidatı, bir defalık kayıt ücreti, yıllık materyal ücreti ve SEPA tahsilat gününü yönet."
+          }
           actions={
             <>
               <Link
                 href="/donem-yonetimi"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                Dönem Yönetimi
+                {isGerman ? "Schuljahresverwaltung" : "Dönem Yönetimi"}
               </Link>
 
               <Link
                 href="/ogrenciler/yeni"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
               >
-                Yeni Öğrenci Kaydı
+                {isGerman ? "Neue Schüleranmeldung" : "Yeni Öğrenci Kaydı"}
               </Link>
             </>
           }
@@ -320,7 +344,7 @@ export default async function FeePlansPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              İşlem tamamlanamadı.
+              {isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}
             </p>
 
             <p className="mt-1 break-words text-sm leading-6">
@@ -335,11 +359,13 @@ export default async function FeePlansPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Ücret tarifeleri alınamadı.
+              {isGerman ? "Beitragstarife konnten nicht geladen werden." : "Ücret tarifeleri alınamadı."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
-              Önce SQL dosyasını Supabase SQL Editor içinde çalıştır ve terminaldeki hata mesajını kontrol et.
+              {isGerman
+                ? "Führe zuerst die SQL-Datei im Supabase SQL Editor aus und prüfe anschließend die Fehlermeldung im Terminal."
+                : "Önce SQL dosyasını Supabase SQL Editor içinde çalıştır ve terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -348,11 +374,13 @@ export default async function FeePlansPage({
           !error && (
           <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
             <p className="font-bold">
-              Aktif ücret tarifesi bulunmuyor.
+              {isGerman ? "Kein aktiver Beitragstarif vorhanden." : "Aktif ücret tarifesi bulunmuyor."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
-              Yeni öğrenci kayıtlarında ücretlerin otomatik gelmesi için aşağıdan bir tarife oluşturup aktif et.
+              {isGerman
+                ? "Lege unten einen Tarif an und aktiviere ihn, damit Gebühren bei neuen Schüleranmeldungen automatisch übernommen werden."
+                : "Yeni öğrenci kayıtlarında ücretlerin otomatik gelmesi için aşağıdan bir tarife oluşturup aktif et."}
             </p>
           </div>
         )}
@@ -375,43 +403,53 @@ export default async function FeePlansPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="ÇALIŞMA MANTIĞI"
-          title="Tarife varsayılan değer sağlar"
-          description="Aktif tarife yeni öğrenci kayıt ekranına otomatik aktarılır. Öğrenci kaydedildiğinde ücretler öğrencinin kendi kayıt verisine kopyalanır; daha sonra tarifeyi değiştirmen eski öğrencilerin ücretlerini değiştirmez."
+          eyebrow={tAudit("feePlans.logicEyebrow")}
+          title={isGerman ? "Tarif liefert Standardwerte" : "Tarife varsayılan değer sağlar"}
+          description={
+            isGerman
+              ? "Der aktive Tarif wird automatisch in die neue Schüleranmeldung übernommen. Nach der Anmeldung werden die Gebühren in den individuellen Schülerdatensatz kopiert; spätere Tarifänderungen verändern bestehende Schülergebühren nicht."
+              : "Aktif tarife yeni öğrenci kayıt ekranına otomatik aktarılır. Öğrenci kaydedildiğinde ücretler öğrencinin kendi kayıt verisine kopyalanır; daha sonra tarifeyi değiştirmen eski öğrencilerin ücretlerini değiştirmez."
+          }
           actions={
             <StatusPill tone="success">
-              Geçmiş kayıtlar korunur
+              {isGerman ? "Historische Einträge bleiben erhalten" : "Geçmiş kayıtlar korunur"}
             </StatusPill>
           }
         >
           <div className="grid min-w-0 gap-3 md:grid-cols-3">
             <article className="rounded-xl border border-blue-200 bg-blue-50 p-4">
               <p className="text-xs font-black tracking-[0.12em] text-blue-700">
-                1. AKTİF TARİFE
+                {isGerman ? "1. AKTIVER TARIF" : "1. AKTİF TARİFE"}
               </p>
 
               <p className="mt-2 text-sm leading-6 text-blue-900">
-                Yönetici eğitim dönemi için varsayılan ücretleri tanımlar.
+                {isGerman
+                  ? "Die Verwaltung definiert die Standardgebühren für das Bildungsjahr."
+                  : "Yönetici eğitim dönemi için varsayılan ücretleri tanımlar."}
               </p>
             </article>
 
             <article className="rounded-xl border border-violet-200 bg-violet-50 p-4">
               <p className="text-xs font-black tracking-[0.12em] text-violet-700">
-                2. YENİ KAYIT
+                {isGerman ? "2. NEUE ANMELDUNG" : "2. YENİ KAYIT"}
               </p>
 
               <p className="mt-2 text-sm leading-6 text-violet-900">
-                Ücretler yeni öğrenci formuna otomatik gelir ve gerektiğinde öğrenciye özel değiştirilebilir.
+                {isGerman
+                  ? "Die Gebühren werden automatisch in das Formular übernommen und können bei Bedarf individuell angepasst werden."
+                  : "Ücretler yeni öğrenci formuna otomatik gelir ve gerektiğinde öğrenciye özel değiştirilebilir."}
               </p>
             </article>
 
             <article className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
               <p className="text-xs font-black tracking-[0.12em] text-emerald-700">
-                3. TARİHÇE
+                {isGerman ? "3. HISTORIE" : "3. TARİHÇE"}
               </p>
 
               <p className="mt-2 text-sm leading-6 text-emerald-900">
-                Yeni tarife eski öğrenci kayıtlarını ve geçmiş kayıt formlarını etkilemez.
+                {isGerman
+                  ? "Ein neuer Tarif verändert weder bestehende Schülerdatensätze noch frühere Anmeldeformulare."
+                  : "Yeni tarife eski öğrenci kayıtlarını ve geçmiş kayıt formlarını etkilemez."}
               </p>
             </article>
           </div>
@@ -419,9 +457,13 @@ export default async function FeePlansPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="YENİ TARİFE"
-          title="Eğitim dönemi ücretlerini tanımla"
-          description="Aynı anda yalnızca bir tarife aktif olabilir. Yeni tarifeyi aktif kaydedersen mevcut aktif tarife otomatik olarak pasife alınır."
+          eyebrow={tAudit("feePlans.newPlanEyebrow")}
+          title={isGerman ? "Gebühren für das Bildungsjahr definieren" : "Eğitim dönemi ücretlerini tanımla"}
+          description={
+            isGerman
+              ? "Es kann jeweils nur ein Tarif aktiv sein. Wird ein neuer Tarif als aktiv gespeichert, wird der bisher aktive Tarif automatisch deaktiviert."
+              : "Aynı anda yalnızca bir tarife aktif olabilir. Yeni tarifeyi aktif kaydedersen mevcut aktif tarife otomatik olarak pasife alınır."
+          }
         >
           <form
             action={
@@ -434,7 +476,7 @@ export default async function FeePlansPage({
                 htmlFor="academicYear"
                 className="mb-2 block text-sm font-bold"
               >
-                Eğitim Dönemi *
+                {isGerman ? "Bildungsjahr *" : "Eğitim Dönemi *"}
               </label>
 
               <input
@@ -455,7 +497,7 @@ export default async function FeePlansPage({
                 htmlFor="monthlyFee"
                 className="mb-2 block text-sm font-bold"
               >
-                Aylık Eğitim Aidatı (€) *
+                {isGerman ? "Monatlicher Bildungsbeitrag (€) *" : "Aylık Eğitim Aidatı (€) *"}
               </label>
 
               <input
@@ -474,7 +516,7 @@ export default async function FeePlansPage({
                 htmlFor="registrationFee"
                 className="mb-2 block text-sm font-bold"
               >
-                Kayıt Ücreti (€) *
+                {isGerman ? "Anmeldegebühr (€) *" : "Kayıt Ücreti (€) *"}
               </label>
 
               <input
@@ -493,7 +535,7 @@ export default async function FeePlansPage({
                 htmlFor="annualMaterialFee"
                 className="mb-2 block text-sm font-bold"
               >
-                Yıllık Materyal Ücreti (€) *
+                {isGerman ? "Jährliche Materialgebühr (€) *" : "Yıllık Materyal Ücreti (€) *"}
               </label>
 
               <input
@@ -512,7 +554,7 @@ export default async function FeePlansPage({
                 htmlFor="collectionDay"
                 className="mb-2 block text-sm font-bold"
               >
-                Aylık Tahsilat Günü *
+                {isGerman ? "Monatlicher Abbuchungstag *" : "Aylık Tahsilat Günü *"}
               </label>
 
               <input
@@ -532,7 +574,7 @@ export default async function FeePlansPage({
                 htmlFor="validFrom"
                 className="mb-2 block text-sm font-bold"
               >
-                Geçerlilik Başlangıcı *
+                {isGerman ? "Gültig ab *" : "Geçerlilik Başlangıcı *"}
               </label>
 
               <input
@@ -552,7 +594,7 @@ export default async function FeePlansPage({
                 htmlFor="validUntil"
                 className="mb-2 block text-sm font-bold"
               >
-                Geçerlilik Bitişi *
+                {isGerman ? "Gültig bis *" : "Geçerlilik Bitişi *"}
               </label>
 
               <input
@@ -577,7 +619,7 @@ export default async function FeePlansPage({
                 className="h-4 w-4 rounded border-emerald-300"
               />
 
-              Aktif tarife yap
+              {isGerman ? "Als aktiven Tarif speichern" : "Aktif tarife yap"}
             </label>
 
             <div className="min-w-0 md:col-span-2 xl:col-span-4">
@@ -585,7 +627,7 @@ export default async function FeePlansPage({
                 htmlFor="note"
                 className="mb-2 block text-sm font-bold"
               >
-                Açıklama / Not
+                {isGerman ? "Beschreibung / Notiz" : "Açıklama / Not"}
               </label>
 
               <textarea
@@ -593,7 +635,7 @@ export default async function FeePlansPage({
                 name="note"
                 rows={3}
                 maxLength={1000}
-                placeholder="Örn. 2026/2027 eğitim dönemi yönetim kurulu kararı."
+                placeholder={tAudit("feePlans.notePlaceholder")}
                 className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
@@ -603,20 +645,24 @@ export default async function FeePlansPage({
                 type="submit"
                 className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-6 py-3 font-bold text-white transition hover:bg-[#1b3140] sm:w-auto"
               >
-                Tarifeyi Kaydet
+                {isGerman ? "Tarif speichern" : "Tarifeyi Kaydet"}
               </button>
             </div>
           </form>
         </SectionCard>
 
         <SectionCard
-          eyebrow="TARİFE GEÇMİŞİ"
-          title="Tüm ücret tarifeleri"
-          description="Tarifeler silinmez. Geçmiş dönemlerin ücret bilgileri korunur ve gerektiğinde yeniden aktif edilebilir."
+          eyebrow={tAudit("feePlans.historyEyebrow")}
+          title={isGerman ? "Alle Beitragstarife" : "Tüm ücret tarifeleri"}
+          description={
+            isGerman
+              ? "Tarife werden nicht gelöscht. Gebühren früherer Bildungsjahre bleiben erhalten und können bei Bedarf erneut aktiviert werden."
+              : "Tarifeler silinmez. Geçmiş dönemlerin ücret bilgileri korunur ve gerektiğinde yeniden aktif edilebilir."
+          }
           actions={
             <>
               <StatusPill tone="success">
-                Aktif:{" "}
+                {isGerman ? "Aktiv" : "Aktif"}:{" "}
                 {
                   feePlans.filter(
                     (plan) =>
@@ -626,7 +672,7 @@ export default async function FeePlansPage({
               </StatusPill>
 
               <StatusPill tone="neutral">
-                Toplam:{" "}
+                {isGerman ? "Gesamt" : "Toplam"}:{" "}
                 {feePlans.length}
               </StatusPill>
             </>
@@ -659,7 +705,7 @@ export default async function FeePlansPage({
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
                           <p className="text-xs font-black tracking-[0.14em] text-slate-400">
-                            EĞİTİM DÖNEMİ
+                            {isGerman ? "BILDUNGSJAHR" : "EĞİTİM DÖNEMİ"}
                           </p>
 
                           <h3 className="mt-2 break-words text-2xl font-black text-slate-950">
@@ -670,11 +716,13 @@ export default async function FeePlansPage({
 
                           <p className="mt-1 text-sm text-slate-500">
                             {formatDate(
-                              plan.valid_from
+                              plan.valid_from,
+                              locale,
                             )}{" "}
                             –{" "}
                             {formatDate(
-                              plan.valid_until
+                              plan.valid_until,
+                              locale,
                             )}
                           </p>
                         </div>
@@ -691,15 +739,19 @@ export default async function FeePlansPage({
                           className="shrink-0"
                         >
                           {plan.is_active
-                            ? "Aktif Tarife"
-                            : "Pasif"}
+                            ? isGerman
+                              ? "Aktiver Tarif"
+                              : "Aktif Tarife"
+                            : isGerman
+                              ? "Inaktiv"
+                              : "Pasif"}
                         </StatusPill>
                       </div>
 
                       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
                         <div className="rounded-xl bg-blue-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.1em] text-blue-700">
-                            AYLIK AİDAT
+                            {isGerman ? "MONATLICHER BEITRAG" : "AYLIK AİDAT"}
                           </p>
 
                           <p className="mt-2 break-words text-lg font-black tabular-nums text-blue-900">
@@ -711,7 +763,7 @@ export default async function FeePlansPage({
 
                         <div className="rounded-xl bg-violet-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.1em] text-violet-700">
-                            KAYIT ÜCRETİ
+                            {isGerman ? "ANMELDEGEBÜHR" : "KAYIT ÜCRETİ"}
                           </p>
 
                           <p className="mt-2 break-words text-lg font-black tabular-nums text-violet-900">
@@ -723,7 +775,7 @@ export default async function FeePlansPage({
 
                         <div className="rounded-xl bg-amber-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.1em] text-amber-700">
-                            MATERYAL ÜCRETİ
+                            {isGerman ? "MATERIALGEBÜHR" : "MATERYAL ÜCRETİ"}
                           </p>
 
                           <p className="mt-2 break-words text-lg font-black tabular-nums text-amber-900">
@@ -735,7 +787,7 @@ export default async function FeePlansPage({
 
                         <div className="rounded-xl bg-emerald-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.1em] text-emerald-700">
-                            İLK TAHSİLAT
+                            {isGerman ? "ERSTE ABBUCHUNG" : "İLK TAHSİLAT"}
                           </p>
 
                           <p className="mt-2 break-words text-lg font-black tabular-nums text-emerald-900">
@@ -748,15 +800,15 @@ export default async function FeePlansPage({
 
                       <div className="mt-3 flex min-w-0 flex-wrap gap-2">
                         <StatusPill tone="info">
-                          Her ayın{" "}
+                          {isGerman ? "Jeden Monat am" : "Her ayın"}{" "}
                           {
                             plan.collection_day
-                          }. günü
+                          }. {isGerman ? "" : "günü"}
                         </StatusPill>
 
                         {plan.note && (
                           <StatusPill tone="neutral">
-                            Açıklama mevcut
+                            {isGerman ? "Beschreibung vorhanden" : "Açıklama mevcut"}
                           </StatusPill>
                         )}
                       </div>
@@ -771,11 +823,11 @@ export default async function FeePlansPage({
                         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
                           <div>
                             <p className="font-black text-slate-900">
-                              Tarifeyi Düzenle
+                              {isGerman ? "Tarif bearbeiten" : "Tarifeyi Düzenle"}
                             </p>
 
                             <p className="mt-1 text-xs text-slate-500">
-                              Ücret ve dönem bilgilerini güncelle.
+                              {isGerman ? "Gebühren- und Zeitraumdaten aktualisieren." : "Ücret ve dönem bilgilerini güncelle."}
                             </p>
                           </div>
 
@@ -804,7 +856,7 @@ export default async function FeePlansPage({
                               htmlFor={`academicYear-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Eğitim Dönemi *
+                              {isGerman ? "Bildungsjahr *" : "Eğitim Dönemi *"}
                             </label>
 
                             <input
@@ -824,7 +876,7 @@ export default async function FeePlansPage({
                               htmlFor={`collectionDay-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Tahsilat Günü *
+                              {isGerman ? "Abbuchungstag *" : "Tahsilat Günü *"}
                             </label>
 
                             <input
@@ -846,7 +898,7 @@ export default async function FeePlansPage({
                               htmlFor={`monthlyFee-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Aylık Aidat (€) *
+                              {isGerman ? "Monatlicher Beitrag (€) *" : "Aylık Aidat (€) *"}
                             </label>
 
                             <input
@@ -866,7 +918,7 @@ export default async function FeePlansPage({
                               htmlFor={`registrationFee-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Kayıt Ücreti (€) *
+                              {isGerman ? "Anmeldegebühr (€) *" : "Kayıt Ücreti (€) *"}
                             </label>
 
                             <input
@@ -886,7 +938,7 @@ export default async function FeePlansPage({
                               htmlFor={`annualMaterialFee-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Materyal Ücreti (€) *
+                              {isGerman ? "Materialgebühr (€) *" : "Materyal Ücreti (€) *"}
                             </label>
 
                             <input
@@ -911,7 +963,7 @@ export default async function FeePlansPage({
                               className="h-4 w-4"
                             />
 
-                            Aktif tarife
+                            {isGerman ? "Aktiver Tarif" : "Aktif tarife"}
                           </label>
 
                           <div className="min-w-0">
@@ -919,7 +971,7 @@ export default async function FeePlansPage({
                               htmlFor={`validFrom-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Başlangıç *
+                              {isGerman ? "Beginn *" : "Başlangıç *"}
                             </label>
 
                             <input
@@ -939,7 +991,7 @@ export default async function FeePlansPage({
                               htmlFor={`validUntil-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Bitiş *
+                              {isGerman ? "Ende *" : "Bitiş *"}
                             </label>
 
                             <input
@@ -959,7 +1011,7 @@ export default async function FeePlansPage({
                               htmlFor={`note-${plan.id}`}
                               className="mb-2 block text-sm font-bold"
                             >
-                              Açıklama / Not
+                              {isGerman ? "Beschreibung / Notiz" : "Açıklama / Not"}
                             </label>
 
                             <textarea
@@ -979,7 +1031,7 @@ export default async function FeePlansPage({
                               type="submit"
                               className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700 sm:w-auto"
                             >
-                              Değişiklikleri Kaydet
+                              {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
                             </button>
                           </div>
                         </form>
@@ -1016,8 +1068,12 @@ export default async function FeePlansPage({
                           }`}
                         >
                           {plan.is_active
-                            ? "Tarifeyi Pasife Al"
-                            : "Bu Tarifeyi Aktif Et"}
+                            ? isGerman
+                              ? "Tarif deaktivieren"
+                              : "Tarifeyi Pasife Al"
+                            : isGerman
+                              ? "Diesen Tarif aktivieren"
+                              : "Bu Tarifeyi Aktif Et"}
                         </button>
                       </form>
                     </article>
@@ -1027,8 +1083,12 @@ export default async function FeePlansPage({
             </div>
           ) : (
             <EmptyState
-              title="Henüz ücret tarifesi bulunmuyor"
-              description="İlk eğitim dönemi ücret tarifesini yukarıdaki formdan oluştur."
+              title={isGerman ? "Noch kein Beitragstarif vorhanden" : "Henüz ücret tarifesi bulunmuyor"}
+              description={
+                isGerman
+                  ? "Lege den ersten Beitragstarif für ein Bildungsjahr über das Formular oben an."
+                  : "İlk eğitim dönemi ücret tarifesini yukarıdaki formdan oluştur."
+              }
             />
           )}
         </SectionCard>

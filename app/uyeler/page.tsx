@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -40,14 +41,14 @@ function toNumber(value: number | string | null | undefined) {
   return Number.isFinite(numberValue) ? numberValue : 0;
 }
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: string) {
   const date = new Date(`${value.slice(0, 10)}T12:00:00`);
 
   if (Number.isNaN(date.getTime())) {
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     dateStyle: "medium",
   }).format(date);
 }
@@ -59,12 +60,16 @@ function formatEuro(amount: number | string) {
   }).format(toNumber(amount));
 }
 
-function periodLabel(period?: AssociationMember["membership_fee_period"]) {
-  return period === "monthly" ? "Aylık" : "Yıllık";
+function periodLabel(period: AssociationMember["membership_fee_period"] | undefined, isGerman: boolean) {
+  return period === "monthly"
+    ? (isGerman ? "Monatlich" : "Aylık")
+    : (isGerman ? "Jährlich" : "Yıllık");
 }
 
-function memberStatusLabel(status: AssociationMember["status"]) {
-  return status === "active" ? "Aktif" : "Pasif";
+function memberStatusLabel(status: AssociationMember["status"], isGerman: boolean) {
+  return status === "active"
+    ? (isGerman ? "Aktiv" : "Aktif")
+    : (isGerman ? "Inaktiv" : "Pasif");
 }
 
 function memberStatusTone(status: AssociationMember["status"]) {
@@ -77,10 +82,10 @@ function getExpectedYearlyFee(member: AssociationMember) {
   return member.membership_fee_period === "monthly" ? amount * 12 : amount;
 }
 
-function normalizeSearchValue(value: string) {
+function normalizeSearchValue(value: string, locale: string) {
   return value
     .trim()
-    .toLocaleLowerCase("tr-TR")
+    .toLocaleLowerCase(locale === "de" ? "de-DE" : "tr-TR")
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "");
 }
@@ -93,12 +98,12 @@ function getStatusFilter(value?: string): MemberStatusFilter {
   return "all";
 }
 
-function matchesMemberSearch(member: AssociationMember, query: string) {
+function matchesMemberSearch(member: AssociationMember, query: string, locale: string) {
   if (!query) {
     return true;
   }
 
-  const normalizedQuery = normalizeSearchValue(query);
+  const normalizedQuery = normalizeSearchValue(query, locale);
 
   const searchableValue = normalizeSearchValue(
     [
@@ -110,33 +115,34 @@ function matchesMemberSearch(member: AssociationMember, query: string) {
       member.city,
     ]
       .filter(Boolean)
-      .join(" ")
+      .join(" "),
+    locale
   );
 
   return searchableValue.includes(normalizedQuery);
 }
 
-function getSuccessMessage(success?: string) {
+function getSuccessMessage(success: string | undefined, isGerman: boolean) {
   const messages: Record<string, string> = {
-    "member-created": "Yeni üye başarıyla kaydedildi.",
-    "member-deleted": "Üye kaydı tamamen silindi.",
+    "member-created": isGerman ? "Neues Mitglied wurde erfolgreich gespeichert." : "Yeni üye başarıyla kaydedildi.",
+    "member-deleted": isGerman ? "Mitgliedseintrag wurde vollständig gelöscht." : "Üye kaydı tamamen silindi.",
     "member-archived":
-      "Üye arşive alındı. Finansal geçmişi korundu ve aktif listeden çıkarıldı.",
+      isGerman ? "Das Mitglied wurde archiviert. Die Finanzhistorie bleibt erhalten und der Eintrag wurde aus der aktiven Liste entfernt." : "Üye arşive alındı. Finansal geçmişi korundu ve aktif listeden çıkarıldı.",
   };
 
   return success ? messages[success] ?? null : null;
 }
 
-function getErrorMessage(error?: string) {
+function getErrorMessage(error: string | undefined, isGerman: boolean) {
   const messages: Record<string, string> = {
-    "member-not-found": "Üye kaydı bulunamadı.",
-    "member-delete-failed": "Üye silinemedi. Lütfen tekrar dene.",
+    "member-not-found": isGerman ? "Mitgliedseintrag wurde nicht gefunden." : "Üye kaydı bulunamadı.",
+    "member-delete-failed": isGerman ? "Mitglied konnte nicht gelöscht werden. Bitte erneut versuchen." : "Üye silinemedi. Lütfen tekrar dene.",
     "member-archive-failed":
-      "Üye arşive alınamadı. Lütfen tekrar dene.",
+      isGerman ? "Mitglied konnte nicht archiviert werden. Bitte erneut versuchen." : "Üye arşive alınamadı. Lütfen tekrar dene.",
   };
 
   return error
-    ? messages[error] ?? "İşlem sırasında bir hata oluştu."
+    ? messages[error] ?? (isGerman ? "Beim Vorgang ist ein Fehler aufgetreten." : "İşlem sırasında bir hata oluştu.")
     : null;
 }
 
@@ -144,6 +150,9 @@ export default async function MembersPage({
   searchParams,
 }: MembersPageProps) {
   const currentUser = await requirePermission("association.members.view");
+  const tAudit = await getTranslations("FinalI18nAudit");
+  const locale = await getLocale();
+  const isGerman = locale === "de";
   const canManageMembers = hasPermission(
     currentUser.role,
     "association.members.manage"
@@ -202,23 +211,23 @@ export default async function MembersPage({
     const statusMatches =
       statusFilter === "all" || member.status === statusFilter;
 
-    return statusMatches && matchesMemberSearch(member, query);
+    return statusMatches && matchesMemberSearch(member, query, locale);
   });
 
-  const successMessage = getSuccessMessage(success);
-  const errorMessage = getErrorMessage(pageError);
+  const successMessage = getSuccessMessage(success, isGerman);
+  const errorMessage = getErrorMessage(pageError, isGerman);
   const hasActiveFilters = Boolean(query) || statusFilter !== "all";
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="DERNEK ÜYELERİ"
-          title="Üye Listesi"
+          eyebrow={isGerman ? "VEREINSMITGLIEDER" : "DERNEK ÜYELERİ"}
+          title={isGerman ? "Mitgliederliste" : "Üye Listesi"}
           description={
             canManageMembers
-              ? "Üye kayıtlarını, iletişim bilgilerini, durumlarını ve aidat planlarını tek ekrandan yönet."
-              : "Dernek üyelerinin temel iletişim ve üyelik durumlarını salt okunur olarak görüntüle."
+              ? (isGerman ? "Mitgliedseinträge, Kontaktdaten, Status und Beitragspläne zentral verwalten." : "Üye kayıtlarını, iletişim bilgilerini, durumlarını ve aidat planlarını tek ekrandan yönet.")
+              : (isGerman ? "Grundlegende Kontakt- und Mitgliedschaftsdaten der Vereinsmitglieder schreibgeschützt anzeigen." : "Dernek üyelerinin temel iletişim ve üyelik durumlarını salt okunur olarak görüntüle.")
           }
           actions={
             canManageMembers ? (
@@ -226,10 +235,10 @@ export default async function MembersPage({
                 href="/uyeler/yeni"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
               >
-                + Yeni Üye Ekle
+                {isGerman ? "+ Neues Mitglied" : "+ Yeni Üye Ekle"}
               </Link>
             ) : (
-              <StatusPill tone="info">Salt okunur</StatusPill>
+              <StatusPill tone="info">{isGerman ? "Schreibgeschützt" : "Salt okunur"}</StatusPill>
             )
           }
         />
@@ -241,7 +250,7 @@ export default async function MembersPage({
         {canManageMembers && errorMessage && (
           <ToastNotification
             type="error"
-            title="İşlem tamamlanamadı."
+            title={isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}
             description={errorMessage}
           />
         )}
@@ -251,46 +260,46 @@ export default async function MembersPage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">Üyeler alınamadı.</p>
+            <p className="font-bold">{isGerman ? "Mitglieder konnten nicht geladen werden." : "Üyeler alınamadı."}</p>
             <p className="mt-1 text-sm leading-6">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
 
         {!canManageMembers && (
           <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-blue-800">
-            <p className="font-bold">Salt okunur öğretmen görünümü</p>
+            <p className="font-bold">{isGerman ? "Schreibgeschützte Lehrkraftansicht" : "Salt okunur öğretmen görünümü"}</p>
             <p className="mt-1 text-sm leading-6">
-              Aidat tutarları ve yönetim işlemleri bu görünümde gösterilmez.
+              {isGerman ? "Beitragsbeträge und Verwaltungsaktionen werden in dieser Ansicht nicht angezeigt." : "Aidat tutarları ve yönetim işlemleri bu görünümde gösterilmez."}
             </p>
           </div>
         )}
 
         <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-            title="AKTİF ÜYE"
+            title={isGerman ? "AKTIVE MITGLIEDER" : "AKTİF ÜYE"}
             value={activeMembers.length}
-            description="Aktif üyelik kaydı bulunan kişiler"
+            description={isGerman ? "Personen mit aktiver Mitgliedschaft" : "Aktif üyelik kaydı bulunan kişiler"}
             tone="brand"
           />
 
           <StatCard
-            title="PASİF ÜYE"
+            title={isGerman ? "INAKTIVE MITGLIEDER" : "PASİF ÜYE"}
             value={inactiveMembers.length}
-            description="Geçmişi korunan pasif kayıtlar"
+            description={isGerman ? "Inaktive Einträge mit erhaltener Historie" : "Geçmişi korunan pasif kayıtlar"}
             tone="amber"
           />
 
           <StatCard
-            title="TOPLAM KAYIT"
+            title={isGerman ? "GESAMTE EINTRÄGE" : "TOPLAM KAYIT"}
             value={members.length}
-            description="Arşivlenmemiş tüm üye kayıtları"
+            description={isGerman ? "Alle nicht archivierten Mitgliedseinträge" : "Arşivlenmemiş tüm üye kayıtları"}
             tone="slate"
           />
 
           <StatCard
-            title={canViewFinancial ? "YILLIK BEKLENEN AİDAT" : "ŞEHİR SAYISI"}
+            title={canViewFinancial ? (isGerman ? "ERWARTETER JAHRESBEITRAG" : "YILLIK BEKLENEN AİDAT") : (isGerman ? "ANZAHL STÄDTE" : "ŞEHİR SAYISI")}
             value={
               canViewFinancial
                 ? formatEuro(expectedYearlyMembershipFee)
@@ -298,8 +307,8 @@ export default async function MembersPage({
             }
             description={
               canViewFinancial
-                ? "Aktif üyelerin yıllık aidat planı"
-                : "Üyelerin kayıtlı olduğu farklı şehirler"
+                ? (isGerman ? "Jährlicher Beitragsplan aktiver Mitglieder" : "Aktif üyelerin yıllık aidat planı")
+                : (isGerman ? "Verschiedene Städte mit registrierten Mitgliedern" : "Üyelerin kayıtlı olduğu farklı şehirler")
             }
             tone={canViewFinancial ? "emerald" : "blue"}
           />
@@ -307,9 +316,9 @@ export default async function MembersPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="ARAMA VE FİLTRELEME"
-          title="Üye kayıtlarını bul"
-          description="İsim, üye numarası, telefon, e-posta veya şehir bilgisiyle arama yap."
+          eyebrow={isGerman ? "SUCHE UND FILTER" : "ARAMA VE FİLTRELEME"}
+          title={isGerman ? "Mitglieder finden" : "Üye kayıtlarını bul"}
+          description={isGerman ? "Nach Name, Mitgliedsnummer, Telefon, E-Mail oder Stadt suchen." : "İsim, üye numarası, telefon, e-posta veya şehir bilgisiyle arama yap."}
         >
           <form
             method="get"
@@ -317,7 +326,7 @@ export default async function MembersPage({
           >
             <div className="min-w-0">
               <label htmlFor="member-search" className="sr-only">
-                Üye ara
+                {isGerman ? "Mitglied suchen" : "Üye ara"}
               </label>
 
               <input
@@ -325,14 +334,14 @@ export default async function MembersPage({
                 name="q"
                 type="search"
                 defaultValue={query}
-                placeholder="Üye adı, numarası, telefon, e-posta veya şehir"
+                placeholder={isGerman ? "Name, Nummer, Telefon, E-Mail oder Stadt" : "Üye adı, numarası, telefon, e-posta veya şehir"}
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
             <div>
               <label htmlFor="member-status" className="sr-only">
-                Üye durumu
+                {isGerman ? "Mitgliedsstatus" : "Üye durumu"}
               </label>
 
               <select
@@ -341,9 +350,9 @@ export default async function MembersPage({
                 defaultValue={statusFilter}
                 className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
-                <option value="all">Tüm durumlar</option>
-                <option value="active">Aktif üyeler</option>
-                <option value="inactive">Pasif üyeler</option>
+                <option value="all">{tAudit("members.allStatuses")}</option>
+                <option value="active">{tAudit("members.active")}</option>
+                <option value="inactive">{tAudit("members.inactive")}</option>
               </select>
             </div>
 
@@ -352,7 +361,7 @@ export default async function MembersPage({
                 type="submit"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
               >
-                Filtrele
+                {isGerman ? "Filtern" : "Filtrele"}
               </button>
 
               {hasActiveFilters && (
@@ -360,7 +369,7 @@ export default async function MembersPage({
                   href="/uyeler"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Temizle
+                  {isGerman ? "Zurücksetzen" : "Temizle"}
                 </Link>
               )}
             </div>
@@ -368,16 +377,16 @@ export default async function MembersPage({
         </SectionCard>
 
         <SectionCard
-          eyebrow="ÜYE LİSTESİ"
-          title="Kayıtlı Üyeler"
+          eyebrow={isGerman ? "MITGLIEDERLISTE" : "ÜYE LİSTESİ"}
+          title={isGerman ? "Registrierte Mitglieder" : "Kayıtlı Üyeler"}
           description={
             hasActiveFilters
-              ? `${filteredMembers.length} kayıt filtreye uyuyor.`
-              : "Arşivlenmemiş aktif ve pasif tüm üye kayıtları."
+              ? (isGerman ? `${filteredMembers.length} Einträge entsprechen dem Filter.` : `${filteredMembers.length} kayıt filtreye uyuyor.`)
+              : (isGerman ? "Alle nicht archivierten aktiven und inaktiven Mitgliedseinträge." : "Arşivlenmemiş aktif ve pasif tüm üye kayıtları.")
           }
           actions={
             <StatusPill tone="info">
-              {filteredMembers.length} kayıt
+              {filteredMembers.length} {isGerman ? "Einträge" : "kayıt"}
             </StatusPill>
           }
         >
@@ -396,7 +405,7 @@ export default async function MembersPage({
                     <div className="flex min-w-0 items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
                         <p className="break-words font-mono text-xs font-black tracking-wider text-slate-400">
-                          {member.member_number ?? "ÜYE NO YOK"}
+                          {member.member_number ?? (isGerman ? "KEINE MITGLIEDS-NR." : "ÜYE NO YOK")}
                         </p>
 
                         {canManageMembers ? (
@@ -418,14 +427,14 @@ export default async function MembersPage({
                         shine={member.status === "active"}
                         className="shrink-0"
                       >
-                        {memberStatusLabel(member.status)}
+                        {memberStatusLabel(member.status, isGerman)}
                       </StatusPill>
                     </div>
 
                     <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
                       <div className="min-w-0 rounded-xl bg-slate-50 p-3">
                         <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                          İLETİŞİM
+                          {isGerman ? "KONTAKT" : "İLETİŞİM"}
                         </dt>
 
                         <dd className="mt-2 min-w-0 text-sm">
@@ -455,7 +464,7 @@ export default async function MembersPage({
 
                       <div className="min-w-0 rounded-xl bg-slate-50 p-3">
                         <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                          ŞEHİR / BAŞLANGIÇ
+                          {isGerman ? "STADT / BEGINN" : "ŞEHİR / BAŞLANGIÇ"}
                         </dt>
 
                         <dd className="mt-2 break-words text-sm font-bold text-slate-800">
@@ -463,7 +472,7 @@ export default async function MembersPage({
                         </dd>
 
                         <dd className="mt-1 text-xs text-slate-500">
-                          {formatDate(member.joined_date)}
+                          {formatDate(member.joined_date, locale)}
                         </dd>
                       </div>
                     </dl>
@@ -474,7 +483,7 @@ export default async function MembersPage({
                           <div className="flex min-w-0 items-start justify-between gap-3">
                             <div className="min-w-0">
                               <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                                ÜYELİK AİDATI
+                                {isGerman ? "MITGLIEDSBEITRAG" : "ÜYELİK AİDATI"}
                               </p>
 
                               <p className="mt-1 break-words text-lg font-black tabular-nums text-emerald-900">
@@ -482,13 +491,13 @@ export default async function MembersPage({
                               </p>
 
                               <p className="mt-1 text-xs font-semibold text-emerald-700">
-                                {periodLabel(member.membership_fee_period)}
+                                {periodLabel(member.membership_fee_period, isGerman)}
                               </p>
                             </div>
 
                             <div className="min-w-0 text-right">
                               <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                                YILLIK PLAN
+                                {isGerman ? "JAHRESPLAN" : "YILLIK PLAN"}
                               </p>
 
                               <p className="mt-1 break-words text-sm font-black tabular-nums text-emerald-900">
@@ -505,14 +514,14 @@ export default async function MembersPage({
                           href={`/uyeler/${member.id}`}
                           className="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700"
                         >
-                          Üye Detayı
+                          {isGerman ? "Mitglieddetails" : "Üye Detayı"}
                         </Link>
 
                         <Link
                           href={`/uyeler/${member.id}/sil`}
                           className="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
                         >
-                          Sil / Kontrol Et
+                          {isGerman ? "Löschen / Prüfen" : "Sil / Kontrol Et"}
                         </Link>
                       </div>
                     )}
@@ -524,15 +533,15 @@ export default async function MembersPage({
             <EmptyState
               title={
                 hasActiveFilters
-                  ? "Filtreye uygun üye bulunamadı"
-                  : "Henüz üye kaydı bulunmuyor"
+                  ? (isGerman ? "Keine passenden Mitglieder gefunden" : "Filtreye uygun üye bulunamadı")
+                  : (isGerman ? "Noch keine Mitglieder vorhanden" : "Henüz üye kaydı bulunmuyor")
               }
               description={
                 hasActiveFilters
-                  ? "Arama metnini veya durum filtresini değiştirerek tekrar deneyebilirsin."
+                  ? (isGerman ? "Ändere den Suchtext oder Statusfilter und versuche es erneut." : "Arama metnini veya durum filtresini değiştirerek tekrar deneyebilirsin.")
                   : canManageMembers
-                    ? "İlk dernek üyesini kaydederek üyelik ve aidat takibini başlatabilirsin."
-                    : "Görüntülenecek üye kaydı bulunmuyor."
+                    ? (isGerman ? "Erfasse das erste Vereinsmitglied, um Mitgliedschaft und Beitragsverfolgung zu starten." : "İlk dernek üyesini kaydederek üyelik ve aidat takibini başlatabilirsin.")
+                    : (isGerman ? "Keine Mitgliedseinträge zum Anzeigen vorhanden." : "Görüntülenecek üye kaydı bulunmuyor.")
               }
               action={
                 hasActiveFilters ? (
@@ -540,7 +549,7 @@ export default async function MembersPage({
                     href="/uyeler"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-50"
                   >
-                    Filtreleri Temizle
+                    {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                   </Link>
                 ) : canManageMembers ? (
                   <Link

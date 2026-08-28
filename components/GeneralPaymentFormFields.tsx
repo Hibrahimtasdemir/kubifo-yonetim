@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale } from "next-intl";
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import StatusPill from "@/components/ui/StatusPill";
@@ -51,57 +52,62 @@ type PaymentTypeOption = {
   selectedClassName: string;
 };
 
-const paymentTypeOptions: PaymentTypeOption[] = [
+function getPaymentTypeOptions(isGerman: boolean): PaymentTypeOption[] {
+  return [
   {
     value: "course_fee",
-    title: "Eğitim Aidatı",
+    title: isGerman ? "Bildungsbeitrag" : "Eğitim Aidatı",
     description:
-      "Aktif bir öğrencinin aylık eğitim aidatı.",
+      isGerman ? "Monatlicher Bildungsbeitrag eines aktiven Schülers." : "Aktif bir öğrencinin aylık eğitim aidatı.",
     tone: "info",
     selectedClassName:
       "border-blue-500 bg-blue-50 ring-2 ring-blue-100",
   },
   {
     value: "membership_fee",
-    title: "Üyelik Aidatı",
+    title: isGerman ? "Mitgliedsbeitrag" : "Üyelik Aidatı",
     description:
-      "Aktif dernek üyesinin üyelik aidatı.",
+      isGerman ? "Mitgliedsbeitrag eines aktiven Vereinsmitglieds." : "Aktif dernek üyesinin üyelik aidatı.",
     tone: "violet",
     selectedClassName:
       "border-violet-500 bg-violet-50 ring-2 ring-violet-100",
   },
   {
     value: "donation",
-    title: "Spende / Bağış",
+    title: isGerman ? "Spende" : "Bağış",
     description:
-      "Kayıtlı kişi veya kurum bağışçının ödemesi.",
+      isGerman ? "Zahlung eines registrierten privaten oder institutionellen Spenders." : "Kayıtlı kişi veya kurum bağışçının ödemesi.",
     tone: "success",
     selectedClassName:
       "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-100",
   },
   {
     value: "other",
-    title: "Diğer Gelir",
+    title: isGerman ? "Sonstige Einnahme" : "Diğer Gelir",
     description:
-      "Belirli bir kişi veya kurumdan alınan diğer gelir.",
+      isGerman ? "Sonstige Einnahme von einer bestimmten Person oder Organisation." : "Belirli bir kişi veya kurumdan alınan diğer gelir.",
     tone: "neutral",
     selectedClassName:
       "border-slate-500 bg-slate-50 ring-2 ring-slate-100",
   },
-];
+  ];
+}
 
 function donorTypeLabel(
-  type: Donor["donor_type"]
+  type: Donor["donor_type"],
+  isGerman: boolean
 ) {
   return type === "organization"
-    ? "Kurum"
-    : "Kişi";
+    ? (isGerman ? "Organisation" : "Kurum")
+    : (isGerman ? "Person" : "Kişi");
 }
 
 function SubmitPaymentButton({
   disabled,
+  isGerman,
 }: {
   disabled: boolean;
+  isGerman: boolean;
 }) {
   const { pending } = useFormStatus();
 
@@ -113,8 +119,8 @@ function SubmitPaymentButton({
       className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
     >
       {pending
-        ? "Ödeme Kaydediliyor..."
-        : "Ödemeyi Kaydet"}
+        ? (isGerman ? "Zahlung wird gespeichert..." : "Ödeme Kaydediliyor...")
+        : (isGerman ? "Zahlung speichern" : "Ödemeyi Kaydet")}
     </button>
   );
 }
@@ -127,6 +133,10 @@ export default function GeneralPaymentFormFields({
   defaultPaymentType = "course_fee",
   defaultAssociationMemberId = "",
 }: GeneralPaymentFormFieldsProps) {
+  const locale = useLocale();
+  const isGerman = locale === "de";
+  const paymentTypeOptions = getPaymentTypeOptions(isGerman);
+
   const [paymentType, setPaymentType] =
     useState<PaymentType>(defaultPaymentType);
 
@@ -154,12 +164,16 @@ export default function GeneralPaymentFormFields({
   const defaultMonth = today.slice(0, 7);
 
   const relatedMonthLabel = isDonation
-    ? "Bağış Dönemi / Ayı *"
-    : "Aidat Ayı *";
+    ? (isGerman ? "Spendenzeitraum / Monat *" : "Bağış Dönemi / Ayı *")
+    : (isGerman ? "Beitragsmonat *" : "Aidat Ayı *");
 
   const relatedMonthHelpText = isDonation
-    ? "Bağışın hangi ay veya dönem için kaydedildiğini seç."
-    : "Ödemenin hangi aidat ayına ait olduğunu seç.";
+    ? (isGerman
+        ? "Wähle den Monat oder Zeitraum, für den die Spende erfasst wird."
+        : "Bağışın hangi ay veya dönem için kaydedildiğini seç.")
+    : (isGerman
+        ? "Wähle den Beitragsmonat, zu dem die Zahlung gehört."
+        : "Ödemenin hangi aidat ayına ait olduğunu seç.");
 
   const missingRequiredRelation =
     (isCourseFee && students.length === 0) ||
@@ -171,11 +185,11 @@ export default function GeneralPaymentFormFields({
       <section>
         <div>
           <p className="text-xs font-black tracking-[0.16em] text-blue-600">
-            1. ADIM
+            {isGerman ? "SCHRITT 1" : "1. ADIM"}
           </p>
 
           <h2 className="mt-2 text-xl font-black text-slate-950">
-            Ödeme Türünü Seç
+            {isGerman ? "Zahlungsart wählen" : "Ödeme Türünü Seç"}
           </h2>
 
           <p className="mt-1 text-sm leading-6 text-slate-500">
@@ -193,7 +207,7 @@ export default function GeneralPaymentFormFields({
 
         <div
           role="radiogroup"
-          aria-label="Ödeme türü"
+          aria-label={isGerman ? "Zahlungsart" : "Ödeme türü"}
           className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
         >
           {paymentTypeOptions.map((option) => {
@@ -217,7 +231,7 @@ export default function GeneralPaymentFormFields({
               >
                 <StatusPill tone={option.tone}>
                   {isSelected
-                    ? "Seçili"
+                    ? (isGerman ? "Ausgewählt" : "Seçili")
                     : option.title}
                 </StatusPill>
 
@@ -239,11 +253,11 @@ export default function GeneralPaymentFormFields({
       <section>
         <div>
           <p className="text-xs font-black tracking-[0.16em] text-blue-600">
-            2. ADIM
+            {isGerman ? "SCHRITT 2" : "2. ADIM"}
           </p>
 
           <h2 className="mt-2 text-xl font-black text-slate-950">
-            Tahsilat Bilgilerini Gir
+            {isGerman ? "Zahlungsdaten eingeben" : "Tahsilat Bilgilerini Gir"}
           </h2>
 
           <p className="mt-1 text-sm leading-6 text-slate-500">
@@ -259,7 +273,7 @@ export default function GeneralPaymentFormFields({
               htmlFor="paymentMethod"
               className="mb-2 block text-sm font-bold text-slate-800"
             >
-              Ödeme Yöntemi *
+              {isGerman ? "Zahlungsmethode *" : "Ödeme Yöntemi *"}
             </label>
 
             <select
@@ -270,10 +284,10 @@ export default function GeneralPaymentFormFields({
               className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             >
               <option value="cash">
-                Elden
+                {isGerman ? "Bar" : "Elden"}
               </option>
               <option value="manual_bank">
-                Manuel Banka
+                {isGerman ? "Manuelle Bankzahlung" : "Manuel Banka"}
               </option>
             </select>
           </div>
@@ -284,7 +298,7 @@ export default function GeneralPaymentFormFields({
                 htmlFor="studentId"
                 className="mb-2 block text-sm font-bold text-slate-800"
               >
-                Öğrenci *
+                {isGerman ? "Schüler *" : "Öğrenci *"}
               </label>
 
               <select
@@ -297,8 +311,8 @@ export default function GeneralPaymentFormFields({
               >
                 <option value="" disabled>
                   {students.length > 0
-                    ? "Öğrenci seçiniz"
-                    : "Aktif öğrenci bulunamadı"}
+                    ? (isGerman ? "Schüler auswählen" : "Öğrenci seçiniz")
+                    : (isGerman ? "Keine aktiven Schüler gefunden" : "Aktif öğrenci bulunamadı")}
                 </option>
 
                 {students.map((student) => (
@@ -325,7 +339,7 @@ export default function GeneralPaymentFormFields({
                 htmlFor="associationMemberId"
                 className="mb-2 block text-sm font-bold text-slate-800"
               >
-                Üye *
+                {isGerman ? "Mitglied *" : "Üye *"}
               </label>
 
               <select
@@ -338,8 +352,8 @@ export default function GeneralPaymentFormFields({
               >
                 <option value="" disabled>
                   {members.length > 0
-                    ? "Üye seçiniz"
-                    : "Aktif üye bulunamadı"}
+                    ? (isGerman ? "Mitglied auswählen" : "Üye seçiniz")
+                    : (isGerman ? "Keine aktiven Mitglieder gefunden" : "Aktif üye bulunamadı")}
                 </option>
 
                 {members.map((member) => (
@@ -363,7 +377,7 @@ export default function GeneralPaymentFormFields({
                   href="/uyeler/yeni"
                   className="font-bold text-blue-600 hover:underline"
                 >
-                  Yeni üye ekle
+                  {isGerman ? "Neues Mitglied hinzufügen" : "Yeni üye ekle"}
                 </Link>
               </p>
             </div>
@@ -375,7 +389,7 @@ export default function GeneralPaymentFormFields({
                 htmlFor="donorId"
                 className="mb-2 block text-sm font-bold text-slate-800"
               >
-                Bağışçı *
+                {isGerman ? "Spender *" : "Bağışçı *"}
               </label>
 
               <select
@@ -388,8 +402,8 @@ export default function GeneralPaymentFormFields({
               >
                 <option value="" disabled>
                   {donors.length > 0
-                    ? "Bağışçı seçiniz"
-                    : "Aktif bağışçı bulunamadı"}
+                    ? (isGerman ? "Spender auswählen" : "Bağışçı seçiniz")
+                    : (isGerman ? "Keine aktiven Spender gefunden" : "Aktif bağışçı bulunamadı")}
                 </option>
 
                 {donors.map((donor) => (
@@ -399,7 +413,8 @@ export default function GeneralPaymentFormFields({
                   >
                     {donor.display_name} ·{" "}
                     {donorTypeLabel(
-                      donor.donor_type
+                      donor.donor_type,
+                      isGerman
                     )}
                   </option>
                 ))}
@@ -412,7 +427,7 @@ export default function GeneralPaymentFormFields({
                   href="/bagiscilar/yeni"
                   className="font-bold text-blue-600 hover:underline"
                 >
-                  Yeni bağışçı ekle
+                  {isGerman ? "Neuen Spender hinzufügen" : "Yeni bağışçı ekle"}
                 </Link>
               </p>
             </div>
@@ -424,7 +439,7 @@ export default function GeneralPaymentFormFields({
                 htmlFor="payerName"
                 className="mb-2 block text-sm font-bold text-slate-800"
               >
-                Ödeyen Kişi / Kurum *
+                {isGerman ? "Zahlende Person / Organisation *" : "Ödeyen Kişi / Kurum *"}
               </label>
 
               <input
@@ -432,7 +447,7 @@ export default function GeneralPaymentFormFields({
                 name="payerName"
                 required
                 autoComplete="name"
-                placeholder="Örn. Ahmet Yılmaz veya ABC GmbH"
+                placeholder={isGerman ? "z. B. Ahmet Yılmaz oder ABC GmbH" : "Örn. Ahmet Yılmaz veya ABC GmbH"}
                 className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
 
@@ -448,7 +463,7 @@ export default function GeneralPaymentFormFields({
               htmlFor="amount"
               className="mb-2 block text-sm font-bold text-slate-800"
             >
-              Tutar (€) *
+              {isGerman ? "Betrag (€) *" : "Tutar (€) *"}
             </label>
 
             <input
@@ -459,7 +474,7 @@ export default function GeneralPaymentFormFields({
               min="0.01"
               step="0.01"
               required
-              placeholder="Örn. 40,00"
+              placeholder={isGerman ? "z. B. 40,00" : "Örn. 40,00"}
               className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
@@ -469,7 +484,7 @@ export default function GeneralPaymentFormFields({
               htmlFor="paymentDate"
               className="mb-2 block text-sm font-bold text-slate-800"
             >
-              Ödeme Tarihi *
+              {isGerman ? "Zahlungsdatum *" : "Ödeme Tarihi *"}
             </label>
 
             <input
@@ -537,7 +552,7 @@ export default function GeneralPaymentFormFields({
           htmlFor="note"
           className="mb-2 block text-sm font-bold text-slate-800"
         >
-          Açıklama / Not
+          {isGerman ? "Beschreibung / Notiz" : "Açıklama / Not"}
         </label>
 
         <textarea
@@ -545,7 +560,7 @@ export default function GeneralPaymentFormFields({
           name="note"
           rows={4}
           maxLength={1000}
-          placeholder="Örn. Temmuz eğitim aidatı elden teslim alındı."
+          placeholder={isGerman ? "z. B. Bildungsbeitrag für Juli bar erhalten." : "Örn. Temmuz eğitim aidatı elden teslim alındı."}
           className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
         />
 
@@ -560,11 +575,12 @@ export default function GeneralPaymentFormFields({
           href="/odemeler"
           className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
         >
-          İptal
+          {isGerman ? "Abbrechen" : "İptal"}
         </Link>
 
         <SubmitPaymentButton
           disabled={missingRequiredRelation}
+          isGerman={isGerman}
         />
       </div>
     </>
