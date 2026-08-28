@@ -147,10 +147,6 @@ const ROLE_PERMISSIONS: Record<
     "education.calendar.viewAssigned",
     "education.calendar.manageAssigned",
 
-    "association.board.view",
-    "association.members.view",
-    "association.donors.view",
-
     "venue.view",
     "venue.bookings.create",
     "venue.bookings.manageOwn",
