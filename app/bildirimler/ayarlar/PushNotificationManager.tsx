@@ -5,6 +5,7 @@ import {
   useState,
   useTransition,
 } from "react";
+import { getPublicVapidKey } from "@/lib/env/public";
 import {
   disablePushSubscription,
   savePushSubscription,
@@ -118,8 +119,7 @@ export default function PushNotificationManager() {
     setMessage(null);
 
     const publicKey =
-      process.env
-        .NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      getPublicVapidKey();
 
     if (!publicKey) {
       setMessage(

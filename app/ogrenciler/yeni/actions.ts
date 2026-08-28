@@ -9,6 +9,7 @@ import {
 } from "next-intl/server";
 import { createAuditLog } from "@/lib/audit";
 import { requireAnyRole } from "@/lib/auth";
+import { isSepaEncryptionConfigured } from "@/lib/env/server";
 import {
   assertValidBic,
   encryptIban,
@@ -713,11 +714,7 @@ if (
             ? error.name
             : "UnknownError",
         encryptionKeyConfigured:
-          Boolean(
-            process.env
-              .SEPA_ENCRYPTION_KEY
-              ?.trim()
-          ),
+          isSepaEncryptionConfigured(),
       }
     );
 

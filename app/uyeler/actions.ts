@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
+import { isSepaEncryptionConfigured } from "@/lib/env/server";
 import {
   getMinimumMembershipFee,
   getPresetMembershipFeeAmount,
@@ -271,9 +272,8 @@ export async function createAssociationMember(formData: FormData) {
             error instanceof Error
               ? error.name
               : "UnknownError",
-          encryptionKeyConfigured: Boolean(
-            process.env.SEPA_ENCRYPTION_KEY?.trim()
-          ),
+          encryptionKeyConfigured:
+            isSepaEncryptionConfigured(),
         }
       );
 

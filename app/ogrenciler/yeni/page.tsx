@@ -10,6 +10,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
 import { requireAnyRole } from "@/lib/auth";
+import { isSepaEncryptionConfigured } from "@/lib/env/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createStudentRegistration } from "./actions";
 
@@ -325,11 +326,7 @@ export default async function NewStudentPage({
     annualMaterialFee;
 
   const sepaEncryptionConfigured =
-    Boolean(
-      process.env
-        .SEPA_ENCRYPTION_KEY
-        ?.trim()
-    );
+    isSepaEncryptionConfigured();
 
   const canSubmit =
     classes.length > 0 &&

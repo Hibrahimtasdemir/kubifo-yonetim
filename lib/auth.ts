@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { getKubifoOwnerEmail } from "@/lib/env/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
@@ -79,7 +80,7 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
 
   if (!profileData) {
     const ownerEmail =
-      process.env.KUBIFO_OWNER_EMAIL?.trim().toLowerCase() ?? "";
+      getKubifoOwnerEmail();
 
     const normalizedEmail = email.trim().toLowerCase();
 
