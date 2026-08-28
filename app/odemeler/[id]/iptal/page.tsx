@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -51,8 +52,8 @@ function formatEuro(amount: number | string) {
   }).format(toNumber(amount));
 }
 
-function formatDate(dateValue: string) {
-  return new Intl.DateTimeFormat("tr-TR", {
+function formatDate(dateValue: string, locale: string) {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -61,14 +62,14 @@ function formatDate(dateValue: string) {
   );
 }
 
-function formatMonthLabel(dateValue: string | null) {
+function formatMonthLabel(dateValue: string | null, locale: string) {
   if (!dateValue) {
     return "—";
   }
 
   const [year, month] = dateValue.split("-");
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     month: "long",
     year: "numeric",
   }).format(
@@ -76,12 +77,12 @@ function formatMonthLabel(dateValue: string | null) {
   );
 }
 
-function paymentTypeLabel(paymentType: string) {
+function paymentTypeLabel(paymentType: string, isGerman: boolean) {
   const labels: Record<string, string> = {
-    course_fee: "Eğitim Aidatı",
-    membership_fee: "Üyelik Aidatı",
-    donation: "Spende / Bağış",
-    other: "Diğer Gelir",
+    course_fee: isGerman ? "Bildungsbeitrag" : "Eğitim Aidatı",
+    membership_fee: isGerman ? "Mitgliedsbeitrag" : "Üyelik Aidatı",
+    donation: isGerman ? "Spende" : "Bağış",
+    other: isGerman ? "Sonstige Einnahme" : "Diğer Gelir",
   };
 
   return labels[paymentType] ?? paymentType;
@@ -102,11 +103,12 @@ function paymentTypeTone(paymentType: string) {
 }
 
 function paymentMethodLabel(
-  paymentMethod: PaymentMethod
+  paymentMethod: PaymentMethod,
+  isGerman: boolean
 ) {
   return paymentMethod === "cash"
-    ? "Elden"
-    : "Manuel Banka";
+    ? (isGerman ? "Bar" : "Elden")
+    : (isGerman ? "Manuelle Bankzahlung" : "Manuel Banka");
 }
 
 function paymentMethodTone(
@@ -122,6 +124,9 @@ export default async function CancelPaymentPage({
   searchParams,
 }: CancelPaymentPageProps) {
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error: formError } = await searchParams;
@@ -153,16 +158,16 @@ export default async function CancelPaymentPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-4xl">
         <PageHeader
-          eyebrow="FİNANS YÖNETİMİ"
-          title="Ödemeyi İptal Et"
-          description="İptal işlemi ödeme kaydını silmez; makbuz ve denetim geçmişi korunur."
+          eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
+          title={isGerman ? "Zahlung stornieren" : "Ödemeyi İptal Et"}
+          description={isGerman ? "Die Stornierung löscht den Zahlungseintrag nicht; Beleg und Prüfverlauf bleiben erhalten." : "İptal işlemi ödeme kaydını silmez; makbuz ve denetim geçmişi korunur."}
           actions={
             <>
               <Link
                 href={`/odemeler/${payment.id}`}
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Makbuz Detayına Dön
+                {isGerman ? "Zurück zu den Belegdetails" : "Makbuz Detayına Dön"}
               </Link>
 
               <StatusPill
@@ -174,8 +179,8 @@ export default async function CancelPaymentPage({
                 className="px-4 py-2 text-sm"
               >
                 {isCancelled
-                  ? "İptal edildi"
-                  : "Geçerli ödeme"}
+                  ? (isGerman ? "Storniert" : "İptal edildi")
+                  : (isGerman ? "Gültige Zahlung" : "Geçerli ödeme")}
               </StatusPill>
             </>
           }
@@ -187,7 +192,7 @@ export default async function CancelPaymentPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Ödeme iptal edilemedi.
+              {isGerman ? "Zahlung konnte nicht storniert werden." : "Ödeme iptal edilemedi."}
             </p>
             <p className="mt-1 text-sm">
               {formError}
@@ -197,24 +202,24 @@ export default async function CancelPaymentPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="İPTAL EDİLECEK KAYIT"
+          eyebrow={isGerman ? "ZU STORNIERENDER EINTRAG" : "İPTAL EDİLECEK KAYIT"}
           title={payment.receipt_number}
-          description="İşleme devam etmeden önce aşağıdaki makbuz bilgilerini kontrol et."
+          description={isGerman ? "Bitte prüfe vor dem Fortfahren die folgenden Belegdaten." : "İşleme devam etmeden önce aşağıdaki makbuz bilgilerini kontrol et."}
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                ÖDEYEN
+                {isGerman ? "ZAHLENDE PERSON" : "ÖDEYEN"}
               </p>
               <p className="mt-2 font-black text-slate-900">
                 {payment.payer_name ??
-                  "Belirtilmemiş"}
+                  (isGerman ? "Nicht angegeben" : "Belirtilmemiş")}
               </p>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                ÖDEME TÜRÜ
+                {isGerman ? "ZAHLUNGSART" : "ÖDEME TÜRÜ"}
               </p>
               <div className="mt-2">
                 <StatusPill
@@ -223,7 +228,8 @@ export default async function CancelPaymentPage({
                   )}
                 >
                   {paymentTypeLabel(
-                    payment.payment_type
+                    payment.payment_type,
+                    isGerman
                   )}
                 </StatusPill>
               </div>
@@ -231,7 +237,7 @@ export default async function CancelPaymentPage({
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                ÖDEME YÖNTEMİ
+                {isGerman ? "ZAHLUNGSMETHODE" : "ÖDEME YÖNTEMİ"}
               </p>
               <div className="mt-2">
                 <StatusPill
@@ -240,7 +246,8 @@ export default async function CancelPaymentPage({
                   )}
                 >
                   {paymentMethodLabel(
-                    payment.payment_method
+                    payment.payment_method,
+                    isGerman
                   )}
                 </StatusPill>
               </div>
@@ -248,22 +255,24 @@ export default async function CancelPaymentPage({
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                ÖDEME TARİHİ
+                {isGerman ? "ZAHLUNGSDATUM" : "ÖDEME TARİHİ"}
               </p>
               <p className="mt-2 font-black text-slate-900">
                 {formatDate(
-                  payment.payment_date
+                  payment.payment_date,
+                  locale
                 )}
               </p>
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                DÖNEM / AY
+                {isGerman ? "ZEITRAUM / MONAT" : "DÖNEM / AY"}
               </p>
               <p className="mt-2 font-black text-slate-900">
                 {formatMonthLabel(
-                  payment.for_month
+                  payment.for_month,
+                  locale
                 )}
               </p>
             </div>
@@ -282,7 +291,7 @@ export default async function CancelPaymentPage({
                     : "text-emerald-700"
                 }`}
               >
-                TUTAR
+                {isGerman ? "BETRAG" : "TUTAR"}
               </p>
               <p
                 className={`mt-2 text-2xl font-black ${
@@ -299,7 +308,7 @@ export default async function CancelPaymentPage({
           {payment.note && (
             <div className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-black tracking-wider text-slate-500">
-                AÇIKLAMA / NOT
+                {isGerman ? "BESCHREIBUNG / NOTIZ" : "AÇIKLAMA / NOT"}
               </p>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-slate-700">
                 {payment.note}
@@ -310,8 +319,8 @@ export default async function CancelPaymentPage({
 
         {isCancelled ? (
           <SectionCard
-            eyebrow="İŞLEM DURUMU"
-            title="Bu ödeme zaten iptal edilmiş"
+            eyebrow={isGerman ? "VORGANGSSTATUS" : "İŞLEM DURUMU"}
+            title={isGerman ? "Diese Zahlung wurde bereits storniert" : "Bu ödeme zaten iptal edilmiş"}
             description="Aynı ödeme için yeniden iptal işlemi yapılamaz."
           >
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
@@ -340,8 +349,8 @@ export default async function CancelPaymentPage({
           </SectionCard>
         ) : (
           <SectionCard
-            eyebrow="GERİ ALINAMAZ İŞLEM"
-            title="İptal Gerekçesini Gir"
+            eyebrow={isGerman ? "NICHT RÜCKGÄNGIG ZU MACHENDER VORGANG" : "GERİ ALINAMAZ İŞLEM"}
+            title={isGerman ? "Stornierungsgrund eingeben" : "İptal Gerekçesini Gir"}
             description="Bu işlemden sonra ödeme aidat, tahsilat, kasa/banka ve finans raporlarından çıkarılır."
           >
             <form
@@ -370,7 +379,7 @@ export default async function CancelPaymentPage({
                   htmlFor="cancellationReason"
                   className="mb-2 block text-sm font-bold text-slate-800"
                 >
-                  İptal Sebebi *
+                  {isGerman ? "Stornierungsgrund *" : "İptal Sebebi *"}
                 </label>
 
                 <textarea
@@ -380,7 +389,7 @@ export default async function CancelPaymentPage({
                   required
                   minLength={10}
                   maxLength={500}
-                  placeholder="Örn. Tutar yanlış girildi; doğru tutarla yeni ödeme kaydı oluşturulacak."
+                  placeholder={isGerman ? "z. B. Betrag wurde falsch eingegeben; die Zahlung wird mit dem korrekten Betrag neu erfasst." : "Örn. Tutar yanlış girildi; doğru tutarla yeni ödeme kaydı oluşturulacak."}
                   className="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-red-500 focus:ring-2 focus:ring-red-100"
                 />
 
@@ -418,7 +427,7 @@ export default async function CancelPaymentPage({
                   href={`/odemeler/${payment.id}`}
                   className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
                 >
-                  Vazgeç
+                  {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
 
                 <CancelPaymentSubmitButton />

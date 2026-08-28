@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -24,31 +25,31 @@ type ArchivedClassesPageProps = {
     error?: string;
   }>;
 };
-function getArchiveSuccessMessage(success?: string) {
+function getArchiveSuccessMessage(success: string | undefined, isGerman: boolean) {
   const messages: Record<string, string> = {
-    "class-deleted": "Sınıf tamamen silindi.",
+    "class-deleted": isGerman ? "Klasse wurde vollständig gelöscht." : "Sınıf tamamen silindi.",
   };
 
   return success ? messages[success] : null;
 }
-function getArchiveErrorMessage(error?: string) {
+function getArchiveErrorMessage(error: string | undefined, isGerman: boolean) {
   const messages: Record<string, string> = {
-    "class-not-found": "Arşivlenmiş sınıf bulunamadı.",
-    "class-already-active": "Bu sınıf zaten aktif durumda.",
+    "class-not-found": isGerman ? "Archivierte Klasse wurde nicht gefunden." : "Arşivlenmiş sınıf bulunamadı.",
+    "class-already-active": isGerman ? "Diese Klasse ist bereits aktiv." : "Bu sınıf zaten aktif durumda.",
     "class-restore-failed":
-      "Sınıf yeniden aktifleştirilemedi. Lütfen tekrar dene.",
+      isGerman ? "Klasse konnte nicht reaktiviert werden. Bitte erneut versuchen." : "Sınıf yeniden aktifleştirilemedi. Lütfen tekrar dene.",
     "class-delete-confirmation-required":
-      "Sınıfı tamamen silmek için onay kutusunu işaretlemelisin.",
+      isGerman ? "Zum vollständigen Löschen muss das Bestätigungsfeld markiert werden." : "Sınıfı tamamen silmek için onay kutusunu işaretlemelisin.",
     "class-must-be-archived":
-      "Aktif sınıf doğrudan silinemez. Önce arşive almalısın.",
+      isGerman ? "Eine aktive Klasse kann nicht direkt gelöscht werden. Sie muss zuerst archiviert werden." : "Aktif sınıf doğrudan silinemez. Önce arşive almalısın.",
     "class-related-records-update-failed":
-      "Sınıfa bağlı öğrenci veya öğretmen kayıtları düzenlenemedi.",
+      isGerman ? "Verknüpfte Schüler- oder Lehrkrafteinträge konnten nicht aktualisiert werden." : "Sınıfa bağlı öğrenci veya öğretmen kayıtları düzenlenemedi.",
     "class-delete-failed":
-      "Sınıf tamamen silinemedi. Bağlı kayıtları kontrol et.",
+      isGerman ? "Klasse konnte nicht vollständig gelöscht werden. Bitte verknüpfte Einträge prüfen." : "Sınıf tamamen silinemedi. Bağlı kayıtları kontrol et.",
   };
 
   return error
-    ? messages[error] ?? "İşlem sırasında bir hata oluştu."
+    ? messages[error] ?? (isGerman ? "Beim Vorgang ist ein Fehler aufgetreten." : "İşlem sırasında bir hata oluştu.")
     : null;
 }
 
@@ -57,10 +58,13 @@ export default async function ArchivedClassesPage({
 }: ArchivedClassesPageProps) {
   await requireAnyRole("admin");
 
+  const locale = await getLocale();
+  const isGerman = locale === "de";
+
   const { success, error } = await searchParams;
 
-const successMessage = getArchiveSuccessMessage(success);
-const errorMessage = getArchiveErrorMessage(error);
+const successMessage = getArchiveSuccessMessage(success, isGerman);
+const errorMessage = getArchiveErrorMessage(error, isGerman);
 
   const { data, error: databaseError } = await supabaseAdmin
     .from("classes")
@@ -83,15 +87,15 @@ const errorMessage = getArchiveErrorMessage(error);
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1200px]">
         <PageHeader
-          eyebrow="SINIF YÖNETİMİ"
-          title="Arşivlenmiş Sınıflar"
-          description="Aktif programdan kaldırılmış sınıfları görüntüle ve gerektiğinde yeniden aktifleştir."
+          eyebrow={isGerman ? "KLASSENVERWALTUNG" : "SINIF YÖNETİMİ"}
+          title={isGerman ? "Archivierte Klassen" : "Arşivlenmiş Sınıflar"}
+          description={isGerman ? "Aus dem aktiven Programm entfernte Klassen anzeigen und bei Bedarf reaktivieren." : "Aktif programdan kaldırılmış sınıfları görüntüle ve gerektiğinde yeniden aktifleştir."}
           actions={
             <Link
               href="/siniflar"
               className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
-              Aktif Sınıflara Dön
+              {isGerman ? "Zurück zu aktiven Klassen" : "Aktif Sınıflara Dön"}
             </Link>
           }
         />
@@ -100,7 +104,7 @@ const errorMessage = getArchiveErrorMessage(error);
     key={success}
     type="success"
     title={successMessage}
-    description="Sınıf kaydı ve bağlı sınıf bağlantıları sistemden kaldırıldı."
+    description={isGerman ? "Klasse und zugehörige Klassenverknüpfungen wurden aus dem System entfernt." : "Sınıf kaydı ve bağlı sınıf bağlantıları sistemden kaldırıldı."}
   />
 )}
 
@@ -108,7 +112,7 @@ const errorMessage = getArchiveErrorMessage(error);
           <ToastNotification
             key={error}
             type="error"
-            title="İşlem tamamlanamadı."
+            title={isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}
             description={errorMessage}
           />
         )}
@@ -116,19 +120,19 @@ const errorMessage = getArchiveErrorMessage(error);
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
             <p className="font-bold">
-              Arşivlenmiş sınıflar alınamadı.
+              {isGerman ? "Archivierte Klassen konnten nicht geladen werden." : "Arşivlenmiş sınıflar alınamadı."}
             </p>
 
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
 
         <SectionCard
-          eyebrow="SINIF ARŞİVİ"
-          title="Arşivdeki Sınıflar"
-          description={`Toplam ${archivedClasses.length} arşivlenmiş sınıf bulunuyor.`}
+          eyebrow={isGerman ? "KLASSENARCHIV" : "SINIF ARŞİVİ"}
+          title={isGerman ? "Klassen im Archiv" : "Arşivdeki Sınıflar"}
+          description={isGerman ? `Insgesamt ${archivedClasses.length} archivierte Klassen.` : `Toplam ${archivedClasses.length} arşivlenmiş sınıf bulunuyor.`}
         >
           {archivedClasses.length > 0 ? (
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -140,7 +144,7 @@ const errorMessage = getArchiveErrorMessage(error);
                   <div className="flex items-start justify-between gap-4">
                     <div>
                       <p className="text-xs font-black tracking-widest text-amber-700">
-                        ARŞİVLENDİ
+                        {isGerman ? "ARCHIVIERT" : "ARŞİVLENDİ"}
                       </p>
 
                       <h2 className="mt-2 text-xl font-black">
@@ -153,13 +157,13 @@ const errorMessage = getArchiveErrorMessage(error);
                     </div>
 
                     <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                      Pasif
+                      {isGerman ? "Inaktiv" : "Pasif"}
                     </span>
                   </div>
 
                   <div className="mt-5 space-y-4 text-sm">
                     <div>
-                      <p className="text-slate-500">Ders zamanı</p>
+                      <p className="text-slate-500">{isGerman ? "Unterrichtszeit" : "Ders zamanı"}</p>
 
                       <p className="mt-1 font-bold">
                         {classRoom.meeting_day}{" "}
@@ -169,16 +173,16 @@ const errorMessage = getArchiveErrorMessage(error);
                     </div>
 
                     <div>
-                      <p className="text-slate-500">Derslik</p>
+                      <p className="text-slate-500">{isGerman ? "Unterrichtsraum" : "Derslik"}</p>
 
                       <p className="mt-1 font-bold">
-                        {classRoom.room ?? "Belirtilmemiş"}
+                        {classRoom.room ?? (isGerman ? "Nicht angegeben" : "Belirtilmemiş")}
                       </p>
                     </div>
 
                     {classRoom.notes && (
                       <div>
-                        <p className="text-slate-500">Not</p>
+                        <p className="text-slate-500">{isGerman ? "Notiz" : "Not"}</p>
 
                         <p className="mt-1 line-clamp-3 leading-6 text-slate-700">
                           {classRoom.notes}
@@ -201,7 +205,7 @@ const errorMessage = getArchiveErrorMessage(error);
                       type="submit"
                       className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
                     >
-                      Yeniden Aktifleştir
+                      {isGerman ? "Reaktivieren" : "Yeniden Aktifleştir"}
                     </button>
                   </form>
                   <form
@@ -222,7 +226,7 @@ const errorMessage = getArchiveErrorMessage(error);
     />
 
     <span className="text-sm font-semibold leading-6 text-red-900">
-      Bu sınıfı kalıcı olarak silmek istediğimi onaylıyorum.
+      {isGerman ? "Ich bestätige, dass ich diese Klasse dauerhaft löschen möchte." : "Bu sınıfı kalıcı olarak silmek istediğimi onaylıyorum."}
     </span>
   </label>
 
@@ -230,7 +234,7 @@ const errorMessage = getArchiveErrorMessage(error);
     type="submit"
     className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-red-700 px-4 text-sm font-bold text-white transition hover:bg-red-800"
   >
-    Tamamen Sil
+    {isGerman ? "Vollständig löschen" : "Tamamen Sil"}
   </button>
 </form>
                 </article>
@@ -238,8 +242,8 @@ const errorMessage = getArchiveErrorMessage(error);
             </div>
           ) : (
             <EmptyState
-              title="Arşivlenmiş sınıf bulunmuyor"
-              description="Arşive alınan sınıflar bu sayfada görüntülenecek."
+              title={isGerman ? "Keine archivierten Klassen vorhanden" : "Arşivlenmiş sınıf bulunmuyor"}
+              description={isGerman ? "Archivierte Klassen werden auf dieser Seite angezeigt." : "Arşive alınan sınıflar bu sayfada görüntülenecek."}
               action={
                 <Link
                   href="/siniflar"

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
@@ -22,12 +23,20 @@ type ExpenseCategoriesPageProps = {
   }>;
 };
 
-function getSuccessMessage(success?: string) {
+function getSuccessMessage(success: string | undefined, isGerman: boolean) {
   const messages: Record<string, string> = {
-    "category-created": "Yeni gider kategorisi oluşturuldu.",
-    "category-updated": "Gider kategorisi güncellendi.",
-    "category-activated": "Gider kategorisi yeniden aktif edildi.",
-    "category-deactivated": "Gider kategorisi pasife alındı.",
+    "category-created": isGerman
+      ? "Neue Ausgabenkategorie wurde erstellt."
+      : "Yeni gider kategorisi oluşturuldu.",
+    "category-updated": isGerman
+      ? "Ausgabenkategorie wurde aktualisiert."
+      : "Gider kategorisi güncellendi.",
+    "category-activated": isGerman
+      ? "Ausgabenkategorie wurde wieder aktiviert."
+      : "Gider kategorisi yeniden aktif edildi.",
+    "category-deactivated": isGerman
+      ? "Ausgabenkategorie wurde deaktiviert."
+      : "Gider kategorisi pasife alındı.",
   };
 
   return success ? messages[success] : null;
@@ -36,6 +45,11 @@ function getSuccessMessage(success?: string) {
 export default async function ExpenseCategoriesPage({
   searchParams,
 }: ExpenseCategoriesPageProps) {
+  const [tAudit, locale] = await Promise.all([
+    getTranslations("FinalI18nAudit2"),
+    getLocale(),
+  ]);
+  const isGerman = locale === "de";
   await requirePermission(
   "finance.expenseCategories.manage"
 );
@@ -60,7 +74,7 @@ export default async function ExpenseCategoriesPage({
   ).length;
 
   const passiveCategoryCount = categories.length - activeCategoryCount;
-  const successMessage = getSuccessMessage(success);
+  const successMessage = getSuccessMessage(success, isGerman);
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -71,34 +85,34 @@ export default async function ExpenseCategoriesPage({
               href="/giderler"
               className="text-sm font-semibold text-blue-600 hover:underline"
             >
-              ← Giderlere dön
+              {isGerman ? "← Zurück zu Ausgaben" : "← Giderlere dön"}
             </Link>
 
             <p className="mt-5 text-sm font-bold tracking-widest text-red-700">
-              FİNANS YÖNETİMİ
+              {isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
             </p>
 
             <h1 className="mt-2 text-3xl font-bold">
-              Gider Kategorileri
+              {isGerman ? "Ausgabenkategorien" : "Gider Kategorileri"}
             </h1>
 
             <p className="mt-2 max-w-3xl text-slate-500">
-              Gider kayıtlarında kullanılacak kategori listesini buradan
-              yönetebilirsin. Kullanılmış kategoriler silinmez; gerekirse
-              pasife alınır.
+              {isGerman
+                ? "Hier verwaltest du die Kategorien für Ausgabeneinträge. Bereits verwendete Kategorien werden nicht gelöscht, sondern bei Bedarf deaktiviert."
+                : "Gider kayıtlarında kullanılacak kategori listesini buradan yönetebilirsin. Kullanılmış kategoriler silinmez; gerekirse pasife alınır."}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-3 text-center">
             <div className="rounded-2xl bg-emerald-50 px-5 py-3 text-emerald-800">
-              <p className="text-xs font-bold tracking-widest">AKTİF</p>
+              <p className="text-xs font-bold tracking-widest">{isGerman ? "AKTIV" : "AKTİF"}</p>
               <p className="mt-1 text-2xl font-black">
                 {activeCategoryCount}
               </p>
             </div>
 
             <div className="rounded-2xl bg-slate-100 px-5 py-3 text-slate-700">
-              <p className="text-xs font-bold tracking-widest">PASİF</p>
+              <p className="text-xs font-bold tracking-widest">{isGerman ? "INAKTIV" : "PASİF"}</p>
               <p className="mt-1 text-2xl font-black">
                 {passiveCategoryCount}
               </p>
@@ -116,16 +130,16 @@ export default async function ExpenseCategoriesPage({
         {formError && (
           <ToastNotification
             type="error"
-            title="İşlem tamamlanamadı."
+            title={isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}
             description={formError}
           />
         )}
 
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Gider kategorileri alınamadı.</p>
+            <p className="font-bold">{isGerman ? "Ausgabenkategorien konnten nicht geladen werden." : "Gider kategorileri alınamadı."}</p>
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal." : "VS Code terminalindeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -133,11 +147,11 @@ export default async function ExpenseCategoriesPage({
         <section className="mb-8 rounded-3xl bg-white p-6 shadow-sm">
           <div className="border-b border-slate-200 pb-6">
             <p className="text-sm font-bold tracking-widest text-violet-600">
-              YENİ KATEGORİ
+              {isGerman ? "NEUE KATEGORIE" : "YENİ KATEGORİ"}
             </p>
 
             <h2 className="mt-2 text-2xl font-bold">
-              Gider kategorisi ekle
+              {isGerman ? "Ausgabenkategorie hinzufügen" : "Gider kategorisi ekle"}
             </h2>
           </div>
 
@@ -150,7 +164,7 @@ export default async function ExpenseCategoriesPage({
                 htmlFor="name"
                 className="mb-2 block text-sm font-bold"
               >
-                Kategori Adı *
+                {isGerman ? "Kategoriename *" : "Kategori Adı *"}
               </label>
 
               <input
@@ -158,7 +172,7 @@ export default async function ExpenseCategoriesPage({
                 name="name"
                 required
                 maxLength={100}
-                placeholder="Örn. Vergi ve Resmî Harçlar"
+                placeholder={tAudit("expenseCategories.namePlaceholder")}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
               />
             </div>
@@ -168,7 +182,7 @@ export default async function ExpenseCategoriesPage({
                 htmlFor="sortOrder"
                 className="mb-2 block text-sm font-bold"
               >
-                Sıralama *
+                {isGerman ? "Reihenfolge *" : "Sıralama *"}
               </label>
 
               <input
@@ -188,7 +202,7 @@ export default async function ExpenseCategoriesPage({
                 htmlFor="description"
                 className="mb-2 block text-sm font-bold"
               >
-                Açıklama
+                {isGerman ? "Beschreibung" : "Açıklama"}
               </label>
 
               <textarea
@@ -196,7 +210,7 @@ export default async function ExpenseCategoriesPage({
                 name="description"
                 rows={3}
                 maxLength={500}
-                placeholder="Bu kategoriye hangi tür giderler girilmeli?"
+                placeholder={tAudit("expenseCategories.descriptionPlaceholder")}
                 className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-violet-500"
               />
             </div>
@@ -206,7 +220,7 @@ export default async function ExpenseCategoriesPage({
                 type="submit"
                 className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
               >
-                Kategoriyi Kaydet
+                {isGerman ? "Kategorie speichern" : "Kategoriyi Kaydet"}
               </button>
             </div>
           </form>
@@ -215,11 +229,11 @@ export default async function ExpenseCategoriesPage({
         <section className="rounded-3xl bg-white p-6 shadow-sm">
           <div className="border-b border-slate-200 pb-6">
             <p className="text-sm font-bold tracking-widest text-red-700">
-              KATEGORİ LİSTESİ
+              {isGerman ? "KATEGORIELISTE" : "KATEGORİ LİSTESİ"}
             </p>
 
             <h2 className="mt-2 text-2xl font-bold">
-              Tüm gider kategorileri
+              {isGerman ? "Alle Ausgabenkategorien" : "Tüm gider kategorileri"}
             </h2>
           </div>
 
@@ -228,11 +242,11 @@ export default async function ExpenseCategoriesPage({
               <table className="min-w-[940px] w-full text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
                   <tr>
-                    <th className="px-4 py-3 font-bold">Sıra</th>
-                    <th className="px-4 py-3 font-bold">Kategori</th>
-                    <th className="px-4 py-3 font-bold">Açıklama</th>
-                    <th className="px-4 py-3 font-bold">Durum</th>
-                    <th className="px-4 py-3 text-right font-bold">İşlem</th>
+                    <th className="px-4 py-3 font-bold">{isGerman ? "Reihenfolge" : "Sıra"}</th>
+                    <th className="px-4 py-3 font-bold">{isGerman ? "Kategorie" : "Kategori"}</th>
+                    <th className="px-4 py-3 font-bold">{isGerman ? "Beschreibung" : "Açıklama"}</th>
+                    <th className="px-4 py-3 font-bold">{isGerman ? "Status" : "Durum"}</th>
+                    <th className="px-4 py-3 text-right font-bold">{isGerman ? "Aktion" : "İşlem"}</th>
                   </tr>
                 </thead>
 
@@ -257,11 +271,11 @@ export default async function ExpenseCategoriesPage({
                       <td className="px-4 py-4">
                         {category.is_active ? (
                           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
-                            Aktif
+                            {isGerman ? "Aktiv" : "Aktif"}
                           </span>
                         ) : (
                           <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
-                            Pasif
+                            {isGerman ? "Inaktiv" : "Pasif"}
                           </span>
                         )}
                       </td>
@@ -272,7 +286,7 @@ export default async function ExpenseCategoriesPage({
                             href={`/giderler/kategoriler/${category.id}/duzenle`}
                             className="text-sm font-bold text-blue-600 hover:underline"
                           >
-                            Düzenle
+                            {isGerman ? "Bearbeiten" : "Düzenle"}
                           </Link>
 
                           <form action={setExpenseCategoryStatus}>
@@ -297,8 +311,12 @@ export default async function ExpenseCategoriesPage({
                               }`}
                             >
                               {category.is_active
-                                ? "Pasife Al"
-                                : "Yeniden Aktifleştir"}
+                                ? isGerman
+                                  ? "Deaktivieren"
+                                  : "Pasife Al"
+                                : isGerman
+                                  ? "Reaktivieren"
+                                  : "Yeniden Aktifleştir"}
                             </button>
                           </form>
                         </div>
@@ -310,7 +328,7 @@ export default async function ExpenseCategoriesPage({
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">
-              Henüz gider kategorisi bulunmuyor.
+              {isGerman ? "Noch keine Ausgabenkategorien vorhanden." : "Henüz gider kategorisi bulunmuyor."}
             </div>
           )}
         </section>

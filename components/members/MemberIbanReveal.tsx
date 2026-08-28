@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useLocale } from "next-intl";
 import { useState, useTransition } from "react";
 import { revealAssociationMemberIban } from "@/app/uyeler/[id]/actions";
 
@@ -13,6 +14,7 @@ export default function MemberIbanReveal({
   memberId,
   maskedIban,
 }: Props) {
+  const isGerman = useLocale() === "de";
   const [revealedIban, setRevealedIban] =
     useState<string | null>(null);
   const [message, setMessage] =
@@ -31,7 +33,7 @@ export default function MemberIbanReveal({
 
       if (!result.ok) {
         setMessage(
-          "IBAN şu anda görüntülenemedi.",
+          isGerman ? "IBAN kann derzeit nicht angezeigt werden." : "IBAN şu anda görüntülenemedi.",
         );
         return;
       }
@@ -49,10 +51,10 @@ export default function MemberIbanReveal({
       await navigator.clipboard.writeText(
         revealedIban,
       );
-      setMessage("IBAN kopyalandı.");
+      setMessage(isGerman ? "IBAN wurde kopiert." : "IBAN kopyalandı.");
     } catch {
       setMessage(
-        "IBAN otomatik kopyalanamadı.",
+        isGerman ? "IBAN konnte nicht automatisch kopiert werden." : "IBAN otomatik kopyalanamadı.",
       );
     }
   }
@@ -72,8 +74,8 @@ export default function MemberIbanReveal({
             className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-xs font-black text-white transition hover:bg-[#1b3140] disabled:opacity-60"
           >
             {isPending
-              ? "Açılıyor…"
-              : "IBAN'ı Göster"}
+              ? isGerman ? "Wird geöffnet…" : "Açılıyor…"
+              : isGerman ? "IBAN anzeigen" : "IBAN'ı Göster"}
           </button>
         ) : (
           <>
@@ -82,7 +84,7 @@ export default function MemberIbanReveal({
               onClick={copyIban}
               className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
             >
-              Kopyala
+              {isGerman ? "Kopieren" : "Kopyala"}
             </button>
 
             <button
@@ -93,7 +95,7 @@ export default function MemberIbanReveal({
               }}
               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-black text-slate-700 transition hover:bg-slate-50"
             >
-              Gizle
+              {isGerman ? "Ausblenden" : "Gizle"}
             </button>
           </>
         )}
@@ -102,7 +104,7 @@ export default function MemberIbanReveal({
           href={`/uyeler/${memberId}/sepa`}
           className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
         >
-          SEPA Bilgisini Yönet
+          {isGerman ? "SEPA-Daten verwalten" : "SEPA Bilgisini Yönet"}
         </Link>
       </div>
 

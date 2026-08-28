@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { getCurrentAppUser } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -14,14 +15,14 @@ type BoardMeetingMinuteOverviewRow = {
   status: "draft" | "final";
 };
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: string) {
   const date = new Date(`${value}T12:00:00`);
 
   if (Number.isNaN(date.getTime())) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -29,7 +30,11 @@ function formatDate(value: string) {
 }
 
 export default async function BoardMinutesOverview() {
-  const currentUser = await getCurrentAppUser();
+  const [currentUser, locale] = await Promise.all([
+    getCurrentAppUser(),
+    getLocale(),
+  ]);
+  const isGerman = locale === "de";
 
   if (
     !currentUser ||
@@ -41,7 +46,7 @@ export default async function BoardMinutesOverview() {
 
   const canManage = hasPermission(
     currentUser.role,
-    "association.boardMinutes.manage"
+    "association.boardMinutes.manage",
   );
 
   const { data, error } = await supabaseAdmin
@@ -63,16 +68,20 @@ export default async function BoardMinutesOverview() {
   return (
     <SectionCard
       className="mb-6"
-      eyebrow="KURUL TOPLANTILARI"
-      title="Toplantı Protokolleri"
-      description="Yönetim kurulu toplantılarının son protokolleri ve private dosya arşivi."
+      eyebrow={isGerman ? "VORSTANDSSITZUNGEN" : "KURUL TOPLANTILARI"}
+      title={isGerman ? "Sitzungsprotokolle" : "Toplantı Protokolleri"}
+      description={
+        isGerman
+          ? "Die neuesten Protokolle der Vorstandssitzungen und das private Dateiarchiv."
+          : "Yönetim kurulu toplantılarının son protokolleri ve private dosya arşivi."
+      }
       actions={
         <div className="flex flex-wrap gap-2">
           <Link
             href="/yonetim-kurulu/protokoller"
             className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
           >
-            Tüm Protokoller
+            {isGerman ? "Alle Protokolle" : "Tüm Protokoller"}
           </Link>
 
           {canManage && (
@@ -80,7 +89,7 @@ export default async function BoardMinutesOverview() {
               href="/yonetim-kurulu/protokoller/yeni"
               className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-bold text-white hover:bg-[#1b3140]"
             >
-              Yeni Protokol
+              {isGerman ? "Neues Protokoll" : "Yeni Protokol"}
             </Link>
           )}
         </div>
@@ -88,12 +97,22 @@ export default async function BoardMinutesOverview() {
     >
       {error ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          Protokol özeti alınamadı.
+          {isGerman
+            ? "Die Protokollübersicht konnte nicht geladen werden."
+            : "Protokol özeti alınamadı."}
         </div>
       ) : minutes.length === 0 ? (
         <EmptyState
-          title="Henüz toplantı protokolü yok"
-          description="Yönetim kurulu toplantı protokolleri eklendiğinde burada son kayıtlar görünecek."
+          title={
+            isGerman
+              ? "Noch kein Sitzungsprotokoll vorhanden"
+              : "Henüz toplantı protokolü yok"
+          }
+          description={
+            isGerman
+              ? "Sobald Vorstandsprotokolle hinzugefügt werden, erscheinen hier die neuesten Einträge."
+              : "Yönetim kurulu toplantı protokolleri eklendiğinde burada son kayıtlar görünecek."
+          }
         />
       ) : (
         <div className="grid gap-3 lg:grid-cols-3">
@@ -107,11 +126,17 @@ export default async function BoardMinutesOverview() {
                 <StatusPill
                   tone={minute.status === "final" ? "success" : "warning"}
                 >
-                  {minute.status === "final" ? "Kesin" : "Taslak"}
+                  {minute.status === "final"
+                    ? isGerman
+                      ? "Final"
+                      : "Kesin"
+                    : isGerman
+                      ? "Entwurf"
+                      : "Taslak"}
                 </StatusPill>
 
                 <span className="text-xs font-semibold text-slate-500">
-                  {formatDate(minute.meeting_date)}
+                  {formatDate(minute.meeting_date, locale)}
                 </span>
               </div>
 
@@ -121,7 +146,8 @@ export default async function BoardMinutesOverview() {
 
               {minute.meeting_number && (
                 <p className="mt-2 text-xs font-semibold text-slate-500">
-                  Toplantı No: {minute.meeting_number}
+                  {isGerman ? "Sitzung Nr." : "Toplantı No"}:{" "}
+                  {minute.meeting_number}
                 </p>
               )}
             </Link>

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import createGlobe from "cobe";
 import {
   useEffect,
@@ -11,6 +13,7 @@ import {
 type CobeGlobeInstance = ReturnType<typeof createGlobe>;
 
 export function KubifoGlobe() {
+  const tAudit4 = useTranslations("FinalI18nAudit4");
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
@@ -188,7 +191,7 @@ export function KubifoGlobe() {
         ) : (
           <canvas
             ref={canvasRef}
-            aria-label="Siegburg konumunu gösteren dönen dünya"
+            aria-label={tAudit4("globe.ariaLabel")}
             role="img"
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
@@ -214,7 +217,7 @@ export function KubifoGlobe() {
       </div>
 
       <p className="mt-1 text-center text-xs text-white/40">
-        Dünyayı sürükleyerek çevirebilirsin
+        {tAudit4("globe.dragHint")}
       </p>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { type FormEvent, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
 import {
   createBoardMeetingMinuteUploadTicket,
   finalizeBoardMeetingMinuteUpload,
@@ -25,7 +26,7 @@ type ToastState = {
   description: string;
 };
 
-const ERROR_MESSAGES: Record<string, string> = {
+const ERROR_MESSAGES_TR: Record<string, string> = {
   "invalid-meeting-date": "Geçerli bir toplantı tarihi girin.",
   "invalid-title": "Başlık 2 ile 200 karakter arasında olmalıdır.",
   "meeting-number-too-long": "Toplantı numarası en fazla 50 karakter olabilir.",
@@ -43,6 +44,24 @@ const ERROR_MESSAGES: Record<string, string> = {
   generic: "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
 };
 
+const ERROR_MESSAGES_DE: Record<string, string> = {
+  "invalid-meeting-date": "Bitte ein gültiges Sitzungsdatum eingeben.",
+  "invalid-title": "Der Titel muss zwischen 2 und 200 Zeichen lang sein.",
+  "meeting-number-too-long": "Die Sitzungsnummer darf höchstens 50 Zeichen lang sein.",
+  "location-too-long": "Der Sitzungsort darf höchstens 200 Zeichen lang sein.",
+  "attendees-too-long": "Teilnehmerangaben dürfen höchstens 2000 Zeichen lang sein.",
+  "summary-too-long": "Die Beschreibung darf höchstens 3000 Zeichen lang sein.",
+  "invalid-status": "Bitte einen gültigen Protokollstatus auswählen.",
+  "invalid-file-name": "Bitte eine gültige Datei auswählen.",
+  "invalid-file-size": "Die Datei überschreitet die Grenze von 15 MB.",
+  "unsupported-file-type": "Es können nur PDF- oder DOCX-Dateien hochgeladen werden.",
+  "upload-ticket-failed": "Upload-Link konnte nicht erstellt werden.",
+  "storage-upload-failed": "Datei konnte nicht in Supabase Storage hochgeladen werden.",
+  "invalid-storage-path": "Dateipfad konnte nicht validiert werden.",
+  "metadata-save-failed": "Protokolleintrag konnte nicht erstellt werden.",
+  generic: "Vorgang konnte nicht abgeschlossen werden. Bitte erneut versuchen.",
+};
+
 function getText(formData: FormData, fieldName: string) {
   const value = formData.get(fieldName);
 
@@ -52,7 +71,10 @@ function getText(formData: FormData, fieldName: string) {
 export default function BoardMeetingMinuteUploadForm({
   defaultMeetingDate,
 }: BoardMeetingMinuteUploadFormProps) {
+  const tAudit4 = useTranslations("FinalI18nAudit4");
   const router = useRouter();
+  const isGerman = useLocale() === "de";
+  const errorMessages = isGerman ? ERROR_MESSAGES_DE : ERROR_MESSAGES_TR;
   const [toast, setToast] = useState<ToastState | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -60,8 +82,8 @@ export default function BoardMeetingMinuteUploadForm({
     setToast({
       id: Date.now(),
       type: "error",
-      title: "Protokol kaydedilemedi.",
-      description: ERROR_MESSAGES[code] ?? ERROR_MESSAGES.generic,
+      title: isGerman ? "Protokoll konnte nicht gespeichert werden." : "Protokol kaydedilemedi.",
+      description: errorMessages[code] ?? errorMessages.generic,
     });
   }
 
@@ -164,7 +186,7 @@ export default function BoardMeetingMinuteUploadForm({
               htmlFor="meetingDate"
               className="mb-2 block text-sm font-bold"
             >
-              Toplantı Tarihi *
+              {isGerman ? "Sitzungsdatum *" : "Toplantı Tarihi *"}
             </label>
 
             <input
@@ -182,21 +204,21 @@ export default function BoardMeetingMinuteUploadForm({
               htmlFor="meetingNumber"
               className="mb-2 block text-sm font-bold"
             >
-              Toplantı No
+              {isGerman ? "Sitzungsnr." : "Toplantı No"}
             </label>
 
             <input
               id="meetingNumber"
               name="meetingNumber"
               maxLength={50}
-              placeholder="Örn. 2026/08"
+              placeholder={isGerman ? "z. B. 2026/08" : "Örn. 2026/08"}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#264253]"
             />
           </div>
 
           <div className="md:col-span-2">
             <label htmlFor="title" className="mb-2 block text-sm font-bold">
-              Başlık *
+              {isGerman ? "Titel *" : "Başlık *"}
             </label>
 
             <input
@@ -205,7 +227,7 @@ export default function BoardMeetingMinuteUploadForm({
               required
               minLength={2}
               maxLength={200}
-              placeholder="Örn. Ağustos 2026 Yönetim Kurulu Toplantısı"
+              placeholder={isGerman ? "z. B. Vorstandssitzung August 2026" : "Örn. Ağustos 2026 Yönetim Kurulu Toplantısı"}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#264253]"
             />
           </div>
@@ -215,14 +237,14 @@ export default function BoardMeetingMinuteUploadForm({
               htmlFor="location"
               className="mb-2 block text-sm font-bold"
             >
-              Toplantı Yeri
+              {isGerman ? "Sitzungsort" : "Toplantı Yeri"}
             </label>
 
             <input
               id="location"
               name="location"
               maxLength={200}
-              placeholder="Örn. KUBIFO Dernek Merkezi"
+              placeholder={isGerman ? "z. B. KUBIFO Vereinszentrum" : "Örn. KUBIFO Dernek Merkezi"}
               className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#264253]"
             />
           </div>
@@ -232,7 +254,7 @@ export default function BoardMeetingMinuteUploadForm({
               htmlFor="attendees"
               className="mb-2 block text-sm font-bold"
             >
-              Katılımcılar
+              {isGerman ? "Teilnehmer" : "Katılımcılar"}
             </label>
 
             <textarea
@@ -240,12 +262,12 @@ export default function BoardMeetingMinuteUploadForm({
               name="attendees"
               rows={3}
               maxLength={2000}
-              placeholder="Toplantıya katılan yönetim kurulu üyelerini yazabilirsin."
+              placeholder={isGerman ? "Teilnehmende Vorstandsmitglieder eintragen." : "Toplantıya katılan yönetim kurulu üyelerini yazabilirsin."}
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#264253]"
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              İsteğe bağlı · en fazla 2000 karakter.
+              {isGerman ? "Optional · maximal 2000 Zeichen." : "İsteğe bağlı · en fazla 2000 karakter."}
             </p>
           </div>
 
@@ -254,7 +276,7 @@ export default function BoardMeetingMinuteUploadForm({
               htmlFor="summary"
               className="mb-2 block text-sm font-bold"
             >
-              Kısa Açıklama / Not
+              {isGerman ? "Kurzbeschreibung / Notiz" : "Kısa Açıklama / Not"}
             </label>
 
             <textarea
@@ -262,18 +284,18 @@ export default function BoardMeetingMinuteUploadForm({
               name="summary"
               rows={4}
               maxLength={3000}
-              placeholder="Toplantının ana gündemini veya protokole ilişkin kısa notu yazabilirsin."
+              placeholder={isGerman ? "Hauptthemen der Sitzung oder kurze Protokollnotiz." : "Toplantının ana gündemini veya protokole ilişkin kısa notu yazabilirsin."}
               className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#264253]"
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              İsteğe bağlı · en fazla 3000 karakter.
+              {isGerman ? "Optional · maximal 3000 Zeichen." : "İsteğe bağlı · en fazla 3000 karakter."}
             </p>
           </div>
 
           <div>
             <label htmlFor="status" className="mb-2 block text-sm font-bold">
-              Durum *
+              {isGerman ? "Status *" : "Durum *"}
             </label>
 
             <select
@@ -283,8 +305,8 @@ export default function BoardMeetingMinuteUploadForm({
               defaultValue="final"
               className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none focus:border-[#264253]"
             >
-              <option value="draft">Taslak</option>
-              <option value="final">Kesin / Onaylı</option>
+              <option value="draft">{isGerman ? "Entwurf" : "Taslak"}</option>
+              <option value="final">{tAudit4("board.finalApproved")}</option>
             </select>
           </div>
 
@@ -293,7 +315,7 @@ export default function BoardMeetingMinuteUploadForm({
               htmlFor="protocolFile"
               className="mb-2 block text-sm font-bold"
             >
-              Protokol Dosyası *
+              {isGerman ? "Protokolldatei *" : "Protokol Dosyası *"}
             </label>
 
             <input
@@ -306,14 +328,13 @@ export default function BoardMeetingMinuteUploadForm({
             />
 
             <p className="mt-2 text-xs text-slate-500">
-              PDF veya DOCX · en fazla 15 MB.
+              {isGerman ? "PDF oder DOCX · maximal 15 MB." : "PDF veya DOCX · en fazla 15 MB."}
             </p>
           </div>
         </div>
 
         <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
-          Protokol dosyaları private Supabase Storage alanında saklanır. Bu
-          bölüm ilk sürümde yalnızca yetkili yönetici kullanıcılarına açıktır.
+          {isGerman ? "Protokolldateien werden im privaten Supabase Storage gespeichert. Dieser Bereich ist in der ersten Version nur für berechtigte Administratoren zugänglich." : "Protokol dosyaları private Supabase Storage alanında saklanır. Bu bölüm ilk sürümde yalnızca yetkili yönetici kullanıcılarına açıktır."}
         </div>
 
         <button
@@ -321,7 +342,7 @@ export default function BoardMeetingMinuteUploadForm({
           disabled={isPending}
           className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-5 py-3 font-bold text-white transition hover:bg-[#1b3140] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {isPending ? "Protokol yükleniyor..." : "Protokolü Kaydet"}
+          {isPending ? (isGerman ? "Protokoll wird hochgeladen..." : "Protokol yükleniyor...") : (isGerman ? "Protokoll speichern" : "Protokolü Kaydet")}
         </button>
       </form>
     </>

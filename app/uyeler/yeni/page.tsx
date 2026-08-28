@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import MembershipSupportSelector from "@/components/members/MembershipSupportSelector";
 import MemberSepaFields from "@/components/members/MemberSepaFields";
@@ -30,6 +31,9 @@ export default async function NewMemberPage({
 }: NewMemberPageProps) {
   await requirePermission("association.members.manage");
 
+  const locale = await getLocale();
+  const isGerman = locale === "de";
+
   const { error: formError } = await searchParams;
   const today = getTodayInBerlin();
 
@@ -41,23 +45,23 @@ export default async function NewMemberPage({
             href="/uyeler"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Üyelere dön
+            {isGerman ? "← Zurück zu Mitgliedern" : "← Üyelere dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-            ÜYELİK YÖNETİMİ
+            {isGerman ? "MITGLIEDSVERWALTUNG" : "ÜYELİK YÖNETİMİ"}
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Yeni Üye Ekle</h1>
+          <h1 className="mt-2 text-3xl font-bold">{isGerman ? "Neues Mitglied hinzufügen" : "Yeni Üye Ekle"}</h1>
 
           <p className="mt-2 text-slate-500">
-            Dernek üyesi bilgilerini ve üyelik aidatı takibini burada başlat.
+            {isGerman ? "Mitgliedsdaten erfassen und Beitragsverfolgung starten." : "Dernek üyesi bilgilerini ve üyelik aidatı takibini burada başlat."}
           </p>
         </header>
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Üye kaydedilemedi.</p>
+            <p className="font-bold">{isGerman ? "Mitglied konnte nicht gespeichert werden." : "Üye kaydedilemedi."}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -67,7 +71,7 @@ export default async function NewMemberPage({
           className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
         >
           <section>
-            <h2 className="text-xl font-bold">Üye Bilgileri</h2>
+            <h2 className="text-xl font-bold">{isGerman ? "Mitgliedsdaten" : "Üye Bilgileri"}</h2>
 
             <div className="mt-6 grid gap-5 md:grid-cols-2">
               <div>
@@ -75,13 +79,13 @@ export default async function NewMemberPage({
                   htmlFor="memberNumber"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Üye Numarası
+                  {isGerman ? "Mitgliedsnummer" : "Üye Numarası"}
                 </label>
 
                 <input
                   id="memberNumber"
                   name="memberNumber"
-                  placeholder="Örn. KBF-001"
+                  placeholder={isGerman ? "z. B. KBF-001" : "Örn. KBF-001"}
                   className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-[#264253]"
                 />
               </div>
@@ -91,7 +95,7 @@ export default async function NewMemberPage({
                   htmlFor="joinedDate"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Üyelik Başlangıç Tarihi *
+                  {isGerman ? "Beginn der Mitgliedschaft *" : "Üyelik Başlangıç Tarihi *"}
                 </label>
 
                 <input
@@ -109,7 +113,7 @@ export default async function NewMemberPage({
                   htmlFor="firstName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Ad *
+                  {isGerman ? "Vorname *" : "Ad *"}
                 </label>
 
                 <input
@@ -125,7 +129,7 @@ export default async function NewMemberPage({
                   htmlFor="lastName"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Soyad *
+                  {isGerman ? "Nachname *" : "Soyad *"}
                 </label>
 
                 <input
@@ -141,7 +145,7 @@ export default async function NewMemberPage({
                   htmlFor="phone"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Telefon
+                  {isGerman ? "Telefon" : "Telefon"}
                 </label>
 
                 <input
@@ -157,7 +161,7 @@ export default async function NewMemberPage({
                   htmlFor="email"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  E-posta
+                  {isGerman ? "E-Mail" : "E-posta"}
                 </label>
 
                 <input
@@ -173,7 +177,7 @@ export default async function NewMemberPage({
           <div className="my-8 border-t border-slate-200" />
 
           <section>
-            <h2 className="text-xl font-bold">Adres</h2>
+            <h2 className="text-xl font-bold">{isGerman ? "Adresse" : "Adres"}</h2>
 
             <div className="mt-6 grid gap-5 md:grid-cols-2">
               <div className="md:col-span-2">
@@ -181,7 +185,7 @@ export default async function NewMemberPage({
                   htmlFor="streetAddress"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Cadde / Sokak
+                  {isGerman ? "Straße / Hausnummer" : "Cadde / Sokak"}
                 </label>
 
                 <input
@@ -196,7 +200,7 @@ export default async function NewMemberPage({
                   htmlFor="postalCode"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Posta Kodu
+                  {isGerman ? "Postleitzahl" : "Posta Kodu"}
                 </label>
 
                 <input
@@ -211,7 +215,7 @@ export default async function NewMemberPage({
                   htmlFor="city"
                   className="mb-2 block text-sm font-semibold"
                 >
-                  Şehir
+                  {isGerman ? "Stadt" : "Şehir"}
                 </label>
 
                 <input
@@ -227,11 +231,10 @@ export default async function NewMemberPage({
 
           <section>
             <div>
-              <h2 className="text-xl font-bold">Aidat Bilgisi</h2>
+              <h2 className="text-xl font-bold">{isGerman ? "Beitragsinformationen" : "Aidat Bilgisi"}</h2>
 
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Temel üyelik aidatı aylık 10 € olarak belirlenmiştir. Daha yüksek
-                destek seviyeleri gönüllüdür ve üyelik haklarını değiştirmez.
+                {isGerman ? "Der reguläre Mitgliedsbeitrag beträgt 10 € pro Monat. Höhere Unterstützungsstufen sind freiwillig und verändern die Mitgliedsrechte nicht." : "Temel üyelik aidatı aylık 10 € olarak belirlenmiştir. Daha yüksek destek seviyeleri gönüllüdür ve üyelik haklarını değiştirmez."}
               </p>
             </div>
 
@@ -251,7 +254,7 @@ export default async function NewMemberPage({
               htmlFor="note"
               className="mb-2 block text-sm font-semibold"
             >
-              Dahili Not
+              {isGerman ? "Interne Notiz" : "Dahili Not"}
             </label>
 
             <textarea
@@ -267,14 +270,14 @@ export default async function NewMemberPage({
               href="/uyeler"
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
             >
-              İptal
+              {isGerman ? "Abbrechen" : "İptal"}
             </Link>
 
             <button
               type="submit"
               className="rounded-xl bg-[#264253] px-5 py-3 font-bold text-white transition hover:bg-[#1b3140]"
             >
-              Üyeyi Kaydet
+              {isGerman ? "Mitglied speichern" : "Üyeyi Kaydet"}
             </button>
           </div>
         </form>

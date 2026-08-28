@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -102,7 +103,8 @@ function formatEuro(
 }
 
 function formatDate(
-  value: string | null
+  value: string | null,
+  locale: string
 ) {
   if (!value) {
     return "—";
@@ -116,13 +118,14 @@ function formatDate(
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     dateStyle: "medium",
   }).format(date);
 }
 
 function formatMonthLabel(
-  value: string | null
+  value: string | null,
+  locale: string
 ) {
   if (!value) {
     return "—";
@@ -144,7 +147,7 @@ function formatMonthLabel(
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     month: "long",
     year: "numeric",
   }).format(
@@ -158,19 +161,21 @@ function formatMonthLabel(
 
 function periodLabel(
   period:
-    AssociationMember["membership_fee_period"]
+    AssociationMember["membership_fee_period"],
+  isGerman: boolean
 ) {
   return period === "monthly"
-    ? "Aylık"
-    : "Yıllık";
+    ? (isGerman ? "Monatlich" : "Aylık")
+    : (isGerman ? "Jährlich" : "Yıllık");
 }
 
 function paymentMethodLabel(
-  paymentMethod: string
+  paymentMethod: string,
+  isGerman: boolean
 ) {
   const labels: Record<string, string> = {
-    cash: "Elden",
-    manual_bank: "Manuel Banka",
+    cash: isGerman ? "Bar" : "Elden",
+    manual_bank: isGerman ? "Manuelle Bankzahlung" : "Manuel Banka",
   };
 
   return (
@@ -334,6 +339,8 @@ export default async function MemberDetailPage({
   );
 
   const isAdmin = currentUser.role === "admin";
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
 
@@ -504,10 +511,10 @@ const supportLevelLabel =
 
   const balanceDescription =
     balance > 0
-      ? "Bugüne kadar beklenen aidata göre eksik"
+      ? (isGerman ? "Fehlbetrag gegenüber dem bisher erwarteten Beitrag" : "Bugüne kadar beklenen aidata göre eksik")
       : balance < 0
-        ? "Bugüne kadar beklenen aidata göre fazla ödeme"
-        : "Bugüne kadar aidat dengede";
+        ? (isGerman ? "Überzahlung gegenüber dem bisher erwarteten Beitrag" : "Bugüne kadar beklenen aidata göre fazla ödeme")
+        : (isGerman ? "Beitrag bis heute ausgeglichen" : "Bugüne kadar aidat dengede");
 
   const lastPayment =
     postedPayments[0] ?? null;
@@ -522,7 +529,7 @@ const supportLevelLabel =
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-7xl">
         <PageHeader
-          eyebrow="ÜYE DETAYI"
+          eyebrow={isGerman ? "MITGLIEDDETAILS" : "ÜYE DETAYI"}
           title={
             <div className="flex flex-wrap items-center gap-3">
               <span className="min-w-0 break-words">
@@ -538,19 +545,17 @@ const supportLevelLabel =
                 }
               >
                 {member.status === "active"
-                  ? "Aktif"
-                  : "Pasif"}
+                  ? (isGerman ? "Aktiv" : "Aktif")
+                  : (isGerman ? "Inaktiv" : "Pasif")}
               </StatusPill>
             </div>
           }
           description={
             <>
-              Üye bilgileri, aidat planı ve
-              ödeme geçmişi tek ekranda
-              yönetilir.
+              {isGerman ? "Mitgliedsdaten, Beitragsplan und Zahlungshistorie werden zentral verwaltet." : "Üye bilgileri, aidat planı ve ödeme geçmişi tek ekranda yönetilir."}
               {member.member_number && (
                 <span className="mt-1 block font-semibold text-slate-700">
-                  Üye No:{" "}
+                  {isGerman ? "Mitglieds-Nr." : "Üye No"}:{" "}
                   {member.member_number}
                 </span>
               )}
@@ -562,14 +567,14 @@ const supportLevelLabel =
                 href="/uyeler"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Üyelere Dön
+                {isGerman ? "Zurück zu Mitgliedern" : "Üyelere Dön"}
               </Link>
 {member.status === "active" && (
   <Link
     href={`/uyeler/${member.id}/aidat-duzenle`}
     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
   >
-    Aidat Planını Düzenle
+    {isGerman ? "Beitragsplan bearbeiten" : "Aidat Planını Düzenle"}
   </Link>
 )}
               {member.status ===
@@ -578,7 +583,7 @@ const supportLevelLabel =
                   href={`/odemeler/yeni?paymentType=membership_fee&memberId=${member.id}`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
                 >
-                  + Üyelik Ödemesi Kaydet
+                  {isGerman ? "+ Mitgliedsbeitrag erfassen" : "+ Üyelik Ödemesi Kaydet"}
                 </Link>
               )}
 
@@ -592,14 +597,11 @@ const supportLevelLabel =
             className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950"
           >
             <p className="font-black">
-              Ödeme geçmişi tam olarak
-              görüntülenemedi.
+              {isGerman ? "Zahlungshistorie konnte nicht vollständig angezeigt werden." : "Ödeme geçmişi tam olarak görüntülenemedi."}
             </p>
 
             <p className="mt-2 text-sm leading-6">
-              Üye bilgileri açıldı ancak
-              ödeme sorgusunda hata oluştu.
-              Terminal mesajını kontrol et.
+              {isGerman ? "Die Mitgliedsdaten wurden geladen, bei der Zahlungsabfrage ist jedoch ein Fehler aufgetreten. Bitte prüfe das Terminal." : "Üye bilgileri açıldı ancak ödeme sorgusunda hata oluştu. Terminal mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -610,18 +612,16 @@ const supportLevelLabel =
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="font-black">
-                  Bu üye pasif durumda.
+                  {isGerman ? "Dieses Mitglied ist inaktiv." : "Bu üye pasif durumda."}
                 </p>
 
                 <p className="mt-2 text-sm leading-6">
-                  Yeni üyelik ödemesi
-                  kaydedilmeden önce üyenin
-                  durumu kontrol edilmelidir.
+                  {isGerman ? "Vor der Erfassung eines neuen Mitgliedsbeitrags muss der Mitgliedsstatus geprüft werden." : "Yeni üyelik ödemesi kaydedilmeden önce üyenin durumu kontrol edilmelidir."}
                 </p>
               </div>
 
               <StatusPill tone="warning">
-                Pasif Üye
+                {isGerman ? "Inaktives Mitglied" : "Pasif Üye"}
               </StatusPill>
             </div>
 
@@ -630,19 +630,20 @@ const supportLevelLabel =
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-xl border border-amber-200 bg-white/70 p-4">
                   <p className="text-xs font-black tracking-wider text-amber-800">
-                    PASİFE ALINMA TARİHİ
+                    {isGerman ? "DEAKTIVIERUNGSDATUM" : "PASİFE ALINMA TARİHİ"}
                   </p>
 
                   <p className="mt-2 font-bold">
                     {formatDate(
-                      member.inactive_at
-                    )}
+  member.inactive_at,
+  locale
+)}
                   </p>
                 </div>
 
                 <div className="rounded-xl border border-amber-200 bg-white/70 p-4">
                   <p className="text-xs font-black tracking-wider text-amber-800">
-                    PASİFE ALMA NEDENİ
+                    {isGerman ? "GRUND DER DEAKTIVIERUNG" : "PASİFE ALMA NEDENİ"}
                   </p>
 
                   <p className="mt-2 font-bold">
@@ -657,36 +658,37 @@ const supportLevelLabel =
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
-  title="AİDAT PLANI"
+  title={isGerman ? "BEITRAGSPLAN" : "AİDAT PLANI"}
   value={formatEuro(
     member.membership_fee_amount
   )}
   description={`${supportLevelLabel} · ${periodLabel(
-    member.membership_fee_period
+    member.membership_fee_period,
+    isGerman
   )}`}
   tone="brand"
 />
 
           <StatCard
-            title={`${currentYear} ÖDENEN`}
+            title={isGerman ? `${currentYear} GEZAHLT` : `${currentYear} ÖDENEN`}
             value={formatEuro(
               currentYearPaid
             )}
-            description={`${currentYearPayments.length} geçerli üyelik aidatı kaydı`}
+            description={isGerman ? `${currentYearPayments.length} gültige Beitragszahlungen` : `${currentYearPayments.length} geçerli üyelik aidatı kaydı`}
             tone="blue"
           />
 
           <StatCard
-            title="BUGÜNE KADAR BEKLENEN"
+            title={isGerman ? "BIS HEUTE ERWARTET" : "BUGÜNE KADAR BEKLENEN"}
             value={formatEuro(
               expectedFeeToDate
             )}
-            description={`Üyelik başlangıcı ve ${currentMonth}. ay sonuna göre`}
+            description={isGerman ? `Nach Mitgliedsbeginn und Ende des ${currentMonth}. Monats` : `Üyelik başlangıcı ve ${currentMonth}. ay sonuna göre`}
             tone="slate"
           />
 
           <StatCard
-            title="AİDAT BAKİYESİ"
+            title={isGerman ? "BEITRAGSSALDO" : "AİDAT BAKİYESİ"}
             value={formatEuro(
               balanceAbsolute
             )}
@@ -699,14 +701,14 @@ const supportLevelLabel =
 
         <section className="mb-8 grid gap-6 xl:grid-cols-[0.9fr_1.1fr]">
           <SectionCard
-            eyebrow="ÜYE BİLGİLERİ"
-            title="İletişim ve üyelik bilgileri"
-            description="Üyenin temel iletişim bilgileri ve aidat planı."
+            eyebrow={isGerman ? "MITGLIEDSDATEN" : "ÜYE BİLGİLERİ"}
+            title={isGerman ? "Kontakt- und Mitgliedsdaten" : "İletişim ve üyelik bilgileri"}
+            description={isGerman ? "Grundlegende Kontaktdaten und Beitragsplan des Mitglieds." : "Üyenin temel iletişim bilgileri ve aidat planı."}
           >
             <dl className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  AD SOYAD
+                  {isGerman ? "NAME" : "AD SOYAD"}
                 </dt>
 
                 <dd className="mt-2 break-words font-bold text-slate-900">
@@ -716,7 +718,7 @@ const supportLevelLabel =
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  ÜYE NUMARASI
+                  {isGerman ? "MITGLIEDSNUMMER" : "ÜYE NUMARASI"}
                 </dt>
 
                 <dd className="mt-2 break-words font-mono font-bold text-slate-900">
@@ -746,7 +748,7 @@ const supportLevelLabel =
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  E-POSTA
+                  {isGerman ? "E-MAIL" : "E-POSTA"}
                 </dt>
 
                 <dd className="mt-2 break-all font-bold text-slate-900">
@@ -765,7 +767,7 @@ const supportLevelLabel =
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  ADRES
+                  {isGerman ? "ADRESSE" : "ADRES"}
                 </dt>
 
                 <dd className="mt-2 font-bold leading-6 text-slate-900">
@@ -787,19 +789,20 @@ const supportLevelLabel =
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  ÜYELİK BAŞLANGICI
+                  {isGerman ? "MITGLIEDSBEGINN" : "ÜYELİK BAŞLANGICI"}
                 </dt>
 
                 <dd className="mt-2 font-bold text-slate-900">
                   {formatDate(
-                    member.joined_date
-                  )}
+  member.joined_date,
+  locale
+)}
                 </dd>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  YILLIK AİDAT PLANI
+                  {isGerman ? "JÄHRLICHER BEITRAGSPLAN" : "YILLIK AİDAT PLANI"}
                 </dt>
 
                 <dd className="mt-2 font-bold text-emerald-700">
@@ -813,7 +816,7 @@ const supportLevelLabel =
             {member.note && (
               <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50 p-4">
                 <p className="text-xs font-black tracking-wider text-blue-700">
-                  ÜYE NOTU
+                  {isGerman ? "MITGLIEDSNOTIZ" : "ÜYE NOTU"}
                 </p>
 
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-blue-950">
@@ -824,20 +827,21 @@ const supportLevelLabel =
           </SectionCard>
 
           <SectionCard
-            eyebrow="AİDAT ÖZETİ"
-            title={`${currentYear} üyelik aidatı durumu`}
-            description="Sadece geçerli üyelik aidatı ödemeleri hesaba katılır."
+            eyebrow={isGerman ? "BEITRAGSÜBERSICHT" : "AİDAT ÖZETİ"}
+            title={isGerman ? `Mitgliedsbeiträge ${currentYear}` : `${currentYear} üyelik aidatı durumu`}
+            description={isGerman ? "Es werden nur gültige Mitgliedsbeitragszahlungen berücksichtigt." : "Sadece geçerli üyelik aidatı ödemeleri hesaba katılır."}
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 p-5">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  SON GEÇERLİ ÖDEME
+                  {isGerman ? "LETZTE GÜLTIGE ZAHLUNG" : "SON GEÇERLİ ÖDEME"}
                 </p>
 
                 <p className="mt-3 text-xl font-black text-slate-950">
                   {lastPayment
                     ? formatDate(
-                        lastPayment.payment_date
+                        lastPayment.payment_date,
+                        locale
                       )
                     : "—"}
                 </p>
@@ -847,13 +851,13 @@ const supportLevelLabel =
                     ? `${formatEuro(
                         lastPayment.amount
                       )} · ${lastPayment.receipt_number}`
-                    : "Henüz geçerli ödeme bulunmuyor."}
+                    : (isGerman ? "Noch keine gültige Zahlung vorhanden." : "Henüz geçerli ödeme bulunmuyor.")}
                 </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 p-5">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  TÜM ZAMANLARDA ÖDENEN
+                  {isGerman ? "INSGESAMT GEZAHLT" : "TÜM ZAMANLARDA ÖDENEN"}
                 </p>
 
                 <p className="mt-3 text-xl font-black text-blue-800">
@@ -863,10 +867,13 @@ const supportLevelLabel =
                 </p>
 
                 <p className="mt-2 text-sm text-slate-500">
-                  {postedPayments.length} geçerli kayıt
-                  {cancelledPaymentCount >
-                    0 &&
-                    ` · ${cancelledPaymentCount} iptal`}
+                  {isGerman
+                    ? `${postedPayments.length} gültig`
+                    : `${postedPayments.length} geçerli kayıt`}
+                  {cancelledPaymentCount > 0 &&
+                    (isGerman
+                      ? ` · ${cancelledPaymentCount} storniert`
+                      : ` · ${cancelledPaymentCount} iptal`)}
                 </p>
               </div>
             </div>
@@ -882,22 +889,24 @@ const supportLevelLabel =
                 <div>
                   <p className="font-black">
                     {balance > 0
-                      ? "Aidat bakiyesi bulunuyor"
+                      ? (isGerman ? "Offener Beitragssaldo" : "Aidat bakiyesi bulunuyor")
                       : balance < 0
-                        ? "Fazla ödeme bulunuyor"
-                        : "Aidat dengede"}
+                        ? (isGerman ? "Überzahlung vorhanden" : "Fazla ödeme bulunuyor")
+                        : (isGerman ? "Beitrag ausgeglichen" : "Aidat dengede")}
                   </p>
 
                   <p className="mt-2 text-sm leading-6">
                     {balance > 0
-                      ? `${currentYear} yılı için bugüne kadar beklenen aidattan ${formatEuro(
-                          balanceAbsolute
-                        )} eksik ödeme bulunuyor.`
+                      ? isGerman
+                        ? `Für ${currentYear} fehlen bis heute ${formatEuro(balanceAbsolute)} gegenüber dem erwarteten Beitrag.`
+                        : `${currentYear} yılı için bugüne kadar beklenen aidattan ${formatEuro(balanceAbsolute)} eksik ödeme bulunuyor.`
                       : balance < 0
-                        ? `${currentYear} yılı için bugüne kadar beklenen aidattan ${formatEuro(
-                            balanceAbsolute
-                          )} fazla ödeme bulunuyor.`
-                        : `${currentYear} yılı için bugüne kadar beklenen aidat tamamen karşılanmış.`}
+                        ? isGerman
+                          ? `Für ${currentYear} wurden bis heute ${formatEuro(balanceAbsolute)} mehr als erwartet gezahlt.`
+                          : `${currentYear} yılı için bugüne kadar beklenen aidattan ${formatEuro(balanceAbsolute)} fazla ödeme bulunuyor.`
+                        : isGerman
+                          ? `Der bis heute erwartete Beitrag für ${currentYear} ist vollständig ausgeglichen.`
+                          : `${currentYear} yılı için bugüne kadar beklenen aidat tamamen karşılanmış.`}
                   </p>
                 </div>
 
@@ -909,32 +918,30 @@ const supportLevelLabel =
                   }
                 >
                   {balance > 0
-                    ? "Eksik"
+                    ? (isGerman ? "Offen" : "Eksik")
                     : balance < 0
-                      ? "Fazla"
-                      : "Tamamlandı"}
+                      ? (isGerman ? "Überzahlt" : "Fazla")
+                      : (isGerman ? "Ausgeglichen" : "Tamamlandı")}
                 </StatusPill>
               </div>
             </div>
 
             <p className="mt-4 text-xs leading-5 text-slate-500">
-              Hesaplama takvim yılı,
-              üyelik başlangıç tarihi ve
-              aidat periyodu temel alınarak
-              yapılır. İptal edilmiş
-              ödemeler toplama dahil edilmez.
+              {isGerman
+                ? "Die Berechnung basiert auf Kalenderjahr, Mitgliedsbeginn und Beitragsintervall. Stornierte Zahlungen werden nicht berücksichtigt."
+                : "Hesaplama takvim yılı, üyelik başlangıç tarihi ve aidat periyodu temel alınarak yapılır. İptal edilmiş ödemeler toplama dahil edilmez."}
             </p>
           </SectionCard>
         </section>
         <SectionCard
           className="mb-8"
-          eyebrow="SEPA / BANKA"
-          title="Otomatik tahsilat bilgileri"
-          description="Tam IBAN yalnızca yetkili kullanıcı istediğinde çözülür; varsayılan görünüm maskelidir."
+          eyebrow={isGerman ? "SEPA / BANK" : "SEPA / BANKA"}
+          title={isGerman ? "Informationen zum Lastschrifteinzug" : "Otomatik tahsilat bilgileri"}
+          description={isGerman ? "Die vollständige IBAN wird nur auf Anforderung eines berechtigten Benutzers entschlüsselt; standardmäßig wird sie maskiert angezeigt." : "Tam IBAN yalnızca yetkili kullanıcı istediğinde çözülür; varsayılan görünüm maskelidir."}
         >
           {sepaResponse.error ? (
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-              SEPA bilgisi şu anda görüntülenemedi.
+              {isGerman ? "SEPA-Informationen können derzeit nicht angezeigt werden." : "SEPA bilgisi şu anda görüntülenemedi."}
             </div>
           ) : sepaMandate && maskedIban ? (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(280px,.85fr)]">
@@ -954,19 +961,19 @@ const supportLevelLabel =
                   </div>
 
                   <StatusPill tone="success">
-                    SEPA Aktif
+                    {isGerman ? "SEPA aktiv" : "SEPA Aktif"}
                   </StatusPill>
                 </div>
 
                 <div className="mt-5 rounded-xl border border-blue-100 bg-blue-50 p-4 text-xs font-semibold leading-5 text-blue-900">
-                  “IBAN&apos;ı Göster” işlemi audit log&apos;a kaydedilir. Tam IBAN normal sayfa verisine veya işlem geçmişine yazılmaz.
+                  {isGerman ? "Das Anzeigen der IBAN wird im Audit-Log protokolliert. Die vollständige IBAN wird weder in normale Seitendaten noch in den Vorgangsverlauf geschrieben." : "“IBAN&apos;ı Göster” işlemi audit log&apos;a kaydedilir. Tam IBAN normal sayfa verisine veya işlem geçmişine yazılmaz."}
                 </div>
               </div>
 
               <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <dt className="text-xs font-black tracking-wider text-slate-500">
-                    HESAP SAHİBİ
+                    {isGerman ? "KONTOINHABER" : "HESAP SAHİBİ"}
                   </dt>
                   <dd className="mt-2 font-bold text-slate-900">
                     {sepaMandate.account_holder}
@@ -975,7 +982,7 @@ const supportLevelLabel =
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <dt className="text-xs font-black tracking-wider text-slate-500">
-                    MANDAT REFERANSI
+                    {isGerman ? "MANDATSREFERENZ" : "MANDAT REFERANSI"}
                   </dt>
                   <dd className="mt-2 break-all font-mono text-sm font-bold text-slate-900">
                     {sepaMandate.mandate_reference}
@@ -984,7 +991,7 @@ const supportLevelLabel =
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <dt className="text-xs font-black tracking-wider text-slate-500">
-                    BIC / BANKA
+                    {isGerman ? "BIC / BANK" : "BIC / BANKA"}
                   </dt>
                   <dd className="mt-2 font-bold text-slate-900">
                     {[sepaMandate.bic, sepaMandate.bank_name]
@@ -995,16 +1002,17 @@ const supportLevelLabel =
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <dt className="text-xs font-black tracking-wider text-slate-500">
-                    TALİMAT
+                    {isGerman ? "MANDAT" : "TALİMAT"}
                   </dt>
                   <dd className="mt-2 font-bold text-slate-900">
                     {formatDate(
                       sepaMandate.mandate_signed_date,
+                      locale
                     )}
                     {" · "}
                     {sepaMandate.mandate_place}
                     {" · "}
-                    Her ayın {sepaMandate.collection_day}. günü
+                    {isGerman ? `Am ${sepaMandate.collection_day}. jedes Monats` : `Her ayın ${sepaMandate.collection_day}. günü`}
                   </dd>
                 </div>
               </dl>
@@ -1012,10 +1020,10 @@ const supportLevelLabel =
           ) : (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6">
               <p className="font-black text-slate-800">
-                Bu üye için SEPA bilgisi yok.
+                {isGerman ? "Für dieses Mitglied sind keine SEPA-Daten hinterlegt." : "Bu üye için SEPA bilgisi yok."}
               </p>
               <p className="mt-2 text-sm leading-6 text-slate-500">
-                Üye aidatı havale, elden veya başka bir yöntemle takip edilebilir.
+                {isGerman ? "Der Mitgliedsbeitrag kann per Überweisung, bar oder über eine andere Zahlungsart erfasst werden." : "Üye aidatı havale, elden veya başka bir yöntemle takip edilebilir."}
               </p>
             </div>
           )}
@@ -1024,13 +1032,13 @@ const supportLevelLabel =
 
 
         <SectionCard
-          eyebrow="ÖDEME GEÇMİŞİ"
-          title="Üyelik aidatı ödemeleri"
-          description="Bu üyeye bağlı geçerli ve iptal edilmiş üyelik aidatı kayıtları."
+          eyebrow={isGerman ? "ZAHLUNGSHISTORIE" : "ÖDEME GEÇMİŞİ"}
+          title={isGerman ? "Mitgliedsbeitragszahlungen" : "Üyelik aidatı ödemeleri"}
+          description={isGerman ? "Gültige und stornierte Mitgliedsbeitragszahlungen dieses Mitglieds." : "Bu üyeye bağlı geçerli ve iptal edilmiş üyelik aidatı kayıtları."}
           actions={
             <div className="rounded-2xl bg-blue-50 px-4 py-3 text-center">
               <p className="text-xs font-black tracking-widest text-blue-700">
-                KAYIT
+                {isGerman ? "EINTRÄGE" : "KAYIT"}
               </p>
 
               <p className="mt-1 text-2xl font-black text-blue-900">
@@ -1070,10 +1078,13 @@ const supportLevelLabel =
                                 : "danger"
                             }
                           >
-                            {payment.status ===
-                            "posted"
-                              ? "Kaydedildi"
-                              : "İptal edildi"}
+                            {payment.status === "posted"
+                              ? isGerman
+                                ? "Gebucht"
+                                : "Kaydedildi"
+                              : isGerman
+                                ? "Storniert"
+                                : "İptal edildi"}
                           </StatusPill>
                         </div>
 
@@ -1101,50 +1112,56 @@ const supportLevelLabel =
                     <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                       <div className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs font-black tracking-wider text-slate-500">
-                          DÖNEM / AY
+                          {isGerman ? "ZEITRAUM / MONAT" : "DÖNEM / AY"}
                         </dt>
 
                         <dd className="mt-2 font-bold text-slate-900">
                           {formatMonthLabel(
-                            payment.for_month
+                            payment.for_month,
+                            locale
                           )}
                         </dd>
                       </div>
 
                       <div className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs font-black tracking-wider text-slate-500">
-                          ÖDEME TARİHİ
+                          {isGerman ? "ZAHLUNGSDATUM" : "ÖDEME TARİHİ"}
                         </dt>
 
                         <dd className="mt-2 font-bold text-slate-900">
                           {formatDate(
-                            payment.payment_date
+                            payment.payment_date,
+                            locale
                           )}
                         </dd>
                       </div>
 
                       <div className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs font-black tracking-wider text-slate-500">
-                          YÖNTEM
+                          {isGerman ? "ZAHLUNGSART" : "YÖNTEM"}
                         </dt>
 
                         <dd className="mt-2 font-bold text-slate-900">
                           {paymentMethodLabel(
-                            payment.payment_method
+                            payment.payment_method,
+                            isGerman
                           )}
                         </dd>
                       </div>
 
                       <div className="rounded-xl bg-slate-50 p-3">
                         <dt className="text-xs font-black tracking-wider text-slate-500">
-                          DURUM
+                          {isGerman ? "STATUS" : "DURUM"}
                         </dt>
 
                         <dd className="mt-2 font-bold text-slate-900">
-                          {payment.status ===
-                          "posted"
-                            ? "Geçerli ödeme"
-                            : "İptal edilmiş ödeme"}
+                          {payment.status === "posted"
+                            ? isGerman
+                              ? "Gültige Zahlung"
+                              : "Geçerli ödeme"
+                            : isGerman
+                              ? "Stornierte Zahlung"
+                              : "İptal edilmiş ödeme"}
                         </dd>
                       </div>
                     </dl>
@@ -1153,19 +1170,22 @@ const supportLevelLabel =
                       "cancelled" && (
                       <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
                         <p className="text-xs font-black tracking-wider">
-                          İPTAL BİLGİSİ
+                          {isGerman ? "STORNIERUNGSINFO" : "İPTAL BİLGİSİ"}
                         </p>
 
                         <p className="mt-2 text-sm leading-6">
                           {payment.cancellation_reason ??
-                            "İptal sebebi belirtilmemiş."}
+                            (isGerman
+                              ? "Kein Stornierungsgrund angegeben."
+                              : "İptal sebebi belirtilmemiş.")}
                         </p>
 
                         {payment.cancelled_at && (
                           <p className="mt-2 text-xs text-red-700">
-                            İptal tarihi:{" "}
+                            {isGerman ? "Storniert am" : "İptal tarihi"}:{" "}
                             {formatDate(
-                              payment.cancelled_at
+                              payment.cancelled_at,
+                              locale
                             )}
                           </p>
                         )}
@@ -1177,7 +1197,7 @@ const supportLevelLabel =
                         href={`/odemeler/${payment.id}`}
                         className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
                       >
-                        Makbuzu Aç
+                        {isGerman ? "Beleg öffnen" : "Makbuzu Aç"}
                       </Link>
                     </div>
                   </article>
@@ -1186,8 +1206,8 @@ const supportLevelLabel =
             </div>
           ) : (
             <EmptyState
-              title="Henüz üyelik aidatı ödemesi bulunmuyor"
-              description="Bu üyeye ait ilk üyelik aidatı kaydı oluşturulduğunda burada görüntülenecektir."
+              title={isGerman ? "Noch keine Mitgliedsbeitragszahlungen vorhanden" : "Henüz üyelik aidatı ödemesi bulunmuyor"}
+              description={isGerman ? "Die erste Mitgliedsbeitragszahlung wird hier angezeigt, sobald sie erfasst wurde." : "Bu üyeye ait ilk üyelik aidatı kaydı oluşturulduğunda burada görüntülenecektir."}
               action={
                 member.status ===
                 "active" ? (
@@ -1195,7 +1215,7 @@ const supportLevelLabel =
                     href="/odemeler/yeni"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
                   >
-                    İlk Üyelik Ödemesini Kaydet
+                    {isGerman ? "Erste Mitgliedsbeitragszahlung erfassen" : "İlk Üyelik Ödemesini Kaydet"}
                   </Link>
                 ) : undefined
               }
@@ -1206,22 +1226,22 @@ const supportLevelLabel =
         {isAdmin && (
           <SectionCard
             className="mt-8 border-red-200 bg-red-50/40"
-            eyebrow="KRİTİK İŞLEMLER"
-            title="Üye kaydı üzerinde dikkat gerektiren işlemler"
-            description="Kalıcı silme öncesinde bağlı ödeme ve üyelik geçmişi kontrol edilir."
+            eyebrow={isGerman ? "KRITISCHE AKTIONEN" : "KRİTİK İŞLEMLER"}
+            title={isGerman ? "Sensible Aktionen am Mitgliedsdatensatz" : "Üye kaydı üzerinde dikkat gerektiren işlemler"}
+            description={isGerman ? "Vor einer endgültigen Löschung werden Zahlungen und Mitgliedshistorie geprüft." : "Kalıcı silme öncesinde bağlı ödeme ve üyelik geçmişi kontrol edilir."}
             actions={
               <Link
                 href={`/uyeler/${member.id}/sil`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-white px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
               >
-                Silme Kontrolüne Git
+                {isGerman ? "Löschprüfung öffnen" : "Silme Kontrolüne Git"}
               </Link>
             }
           >
             <p className="text-sm leading-6 text-red-800">
-              Bu alan yalnızca yönetici hesabında görünür. Üye kaydı silinmeden
-              önce ödeme geçmişi ve kişisel veri etkileri ayrı onay ekranında
-              gösterilir.
+              {isGerman
+                ? "Dieser Bereich ist nur für Administratoren sichtbar. Vor dem Löschen des Mitgliedsdatensatzes werden Zahlungshistorie und Auswirkungen auf personenbezogene Daten in einem separaten Bestätigungsbildschirm angezeigt."
+                : "Bu alan yalnızca yönetici hesabında görünür. Üye kaydı silinmeden önce ödeme geçmişi ve kişisel veri etkileri ayrı onay ekranında gösterilir."}
             </p>
           </SectionCard>
         )}

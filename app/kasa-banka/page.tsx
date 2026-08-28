@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { saveOpeningBalance } from "./actions";
@@ -165,10 +166,11 @@ function getMonthBounds(
 }
 
 function formatMonth(
-  monthValue: string
+  monthValue: string,
+  locale: string
 ) {
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       month: "long",
       year: "numeric",
@@ -181,10 +183,12 @@ function formatMonth(
 }
 
 function formatDate(
-  value: string | null
+  value: string | null,
+  locale: string,
+  isGerman: boolean
 ) {
   if (!value) {
-    return "Tanımlanmadı";
+    return isGerman ? "Nicht definiert" : "Tanımlanmadı";
   }
 
   const date = new Date(
@@ -197,11 +201,11 @@ function formatDate(
   if (
     Number.isNaN(date.getTime())
   ) {
-    return "Tanımlanmadı";
+    return isGerman ? "Nicht definiert" : "Tanımlanmadı";
   }
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       dateStyle: "medium",
     }
@@ -277,11 +281,12 @@ function isInMonth(
 }
 
 function accountMovementLabel(
-  code: AccountCode
+  code: AccountCode,
+  isGerman: boolean
 ) {
   return code === "cash"
-    ? "Elden hareketler"
-    : "Manuel banka hareketleri";
+    ? (isGerman ? "Barbewegungen" : "Elden hareketler")
+    : (isGerman ? "Manuelle Bankbewegungen" : "Manuel banka hareketleri");
 }
 
 function accountTone(
@@ -345,6 +350,9 @@ export default async function CashBankPage({
     "admin",
     "finance"
   );
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const {
     month,
@@ -703,12 +711,12 @@ export default async function CashBankPage({
 
   const summaryCards = [
     {
-      title: "KASA BAKİYESİ",
+      title: isGerman ? "KASSENBESTAND" : "KASA BAKİYESİ",
       value: formatEuro(
         cashRow?.currentBalance ?? 0
       ),
       description:
-        "Elden gelir ve giderlere göre kayıtlı bakiye",
+        isGerman ? "Erfasster Bestand aus Bareinnahmen und Barausgaben" : "Elden gelir ve giderlere göre kayıtlı bakiye",
       tone:
         (cashRow?.currentBalance ??
           0) >= 0
@@ -716,12 +724,12 @@ export default async function CashBankPage({
           : "red",
     },
     {
-      title: "BANKA BAKİYESİ",
+      title: isGerman ? "BANKSALDO" : "BANKA BAKİYESİ",
       value: formatEuro(
         bankRow?.currentBalance ?? 0
       ),
       description:
-        "Manuel banka hareketlerine göre kayıtlı bakiye",
+        isGerman ? "Erfasster Saldo aus manuellen Bankbewegungen" : "Manuel banka hareketlerine göre kayıtlı bakiye",
       tone:
         (bankRow?.currentBalance ??
           0) >= 0
@@ -730,12 +738,12 @@ export default async function CashBankPage({
     },
     {
       title:
-        "TOPLAM KAYITLI BAKİYE",
+        isGerman ? "GESAMTER ERFASSTER BESTAND" : "TOPLAM KAYITLI BAKİYE",
       value: formatEuro(
         totalRecordedBalance
       ),
       description:
-        "Kasa ve banka hesaplarının toplamı",
+        isGerman ? "Summe aus Kassen- und Bankkonten" : "Kasa ve banka hesaplarının toplamı",
       tone:
         totalRecordedBalance >= 0
           ? "brand"
@@ -743,13 +751,14 @@ export default async function CashBankPage({
     },
     {
       title:
-        "DÖNEM NET HAREKETİ",
+        isGerman ? "NETTOBEWEGUNG DES ZEITRAUMS" : "DÖNEM NET HAREKETİ",
       value: formatEuro(
         monthlyNetTotal
       ),
       description: `${formatMonth(
-        selectedMonth
-      )} gelir − gider`,
+        selectedMonth,
+        locale
+      )} ${isGerman ? "Einnahmen − Ausgaben" : "gelir − gider"}`,
       tone:
         monthlyNetTotal >= 0
           ? "violet"
@@ -772,30 +781,30 @@ export default async function CashBankPage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="FİNANS YÖNETİMİ"
-          title="Kasa ve Banka"
-          description="Uygulamaya kaydedilen geçerli gelir ve gider hareketlerine göre kasa ile manuel banka bakiyelerini takip et."
+          eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
+          title={isGerman ? "Kasse und Bank" : "Kasa ve Banka"}
+          description={isGerman ? "Kassen- und manuelle Banksalden anhand der in der Anwendung erfassten gültigen Einnahmen und Ausgaben verfolgen." : "Uygulamaya kaydedilen geçerli gelir ve gider hareketlerine göre kasa ile manuel banka bakiyelerini takip et."}
           actions={
             <>
               <Link
                 href={`/finans-raporlari?month=${selectedMonth}`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                Finans Raporu
+                {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
 
               <Link
                 href="/odemeler"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
               >
-                Ödemeler
+                {isGerman ? "Zahlungen" : "Ödemeler"}
               </Link>
 
               <Link
                 href={`/giderler?month=${selectedMonth}`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
               >
-                Giderler
+                {isGerman ? "Ausgaben" : "Giderler"}
               </Link>
             </>
           }
@@ -808,15 +817,11 @@ export default async function CashBankPage({
             className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800"
           >
             <p className="font-bold">
-              Başlangıç bakiyesi
-              kaydedildi.
+              {isGerman ? "Anfangsbestand wurde gespeichert." : "Başlangıç bakiyesi kaydedildi."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
-              Seçilen tarihten sonraki
-              geçerli gelir ve giderler
-              hesaplamaya otomatik olarak
-              dâhil edilir.
+              {isGerman ? "Gültige Einnahmen und Ausgaben nach dem gewählten Datum werden automatisch in die Berechnung einbezogen." : "Seçilen tarihten sonraki geçerli gelir ve giderler hesaplamaya otomatik olarak dâhil edilir."}
             </p>
           </div>
         )}
@@ -827,7 +832,7 @@ export default async function CashBankPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              İşlem tamamlanamadı.
+              {isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}
             </p>
 
             <p className="mt-1 break-words text-sm leading-6">
@@ -842,13 +847,11 @@ export default async function CashBankPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Kasa ve banka verileri
-              alınamadı.
+              {isGerman ? "Kassen- und Bankdaten konnten nicht geladen werden." : "Kasa ve banka verileri alınamadı."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
-              VS Code terminalindeki hata
-              mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -861,16 +864,14 @@ export default async function CashBankPage({
               0 && (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
                 <p className="font-bold">
-                  Başlangıç bakiyesi eksik
+                  {isGerman ? "Anfangsbestand fehlt" : "Başlangıç bakiyesi eksik"}
                 </p>
 
                 <p className="mt-1 text-sm leading-6">
                   {
                     missingOpeningBalanceCount
                   }{" "}
-                  hesap için başlangıç
-                  bakiyesi henüz
-                  tanımlanmadı.
+                  {isGerman ? "Konten haben noch keinen definierten Anfangsbestand." : "hesap için başlangıç bakiyesi henüz tanımlanmadı."}
                 </p>
               </div>
             )}
@@ -879,15 +880,14 @@ export default async function CashBankPage({
               0 && (
               <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800">
                 <p className="font-bold">
-                  Negatif bakiye uyarısı
+                  {isGerman ? "Warnung: negativer Saldo" : "Negatif bakiye uyarısı"}
                 </p>
 
                 <p className="mt-1 text-sm leading-6">
                   {
                     negativeBalanceCount
                   }{" "}
-                  hesabın kayıtlı bakiyesi
-                  negatif görünüyor.
+                  {isGerman ? "Konten weisen einen negativen erfassten Saldo auf." : "hesabın kayıtlı bakiyesi negatif görünüyor."}
                 </p>
               </div>
             )}
@@ -912,13 +912,14 @@ export default async function CashBankPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="DÖNEM SEÇİMİ"
-          title="Aylık hareket görünümü"
-          description="Seçilen ay yalnızca dönem gelir, gider ve net hareket özetlerini değiştirir. Güncel bakiye başlangıç tarihinden bugüne hesaplanır."
+          eyebrow={isGerman ? "ZEITRAUMAUSWAHL" : "DÖNEM SEÇİMİ"}
+          title={isGerman ? "Monatliche Bewegungsübersicht" : "Aylık hareket görünümü"}
+          description={isGerman ? "Der ausgewählte Monat ändert nur die Einnahmen-, Ausgaben- und Nettobewegungsübersicht des Zeitraums. Der aktuelle Saldo wird vom Anfangsdatum bis heute berechnet." : "Seçilen ay yalnızca dönem gelir, gider ve net hareket özetlerini değiştirir. Güncel bakiye başlangıç tarihinden bugüne hesaplanır."}
           actions={
             <StatusPill tone="info">
               {formatMonth(
-                selectedMonth
+                selectedMonth,
+                locale
               )}
             </StatusPill>
           }
@@ -932,7 +933,7 @@ export default async function CashBankPage({
                 htmlFor="month"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Hareket dönemi
+                {isGerman ? "Bewegungszeitraum" : "Hareket dönemi"}
               </label>
 
               <input
@@ -950,29 +951,30 @@ export default async function CashBankPage({
               type="submit"
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
             >
-              Dönemi Göster
+              {isGerman ? "Zeitraum anzeigen" : "Dönemi Göster"}
             </button>
           </form>
         </SectionCard>
 
         <SectionCard
           className="mb-6"
-          eyebrow="DÖNEM HAREKETLERİ"
+          eyebrow={isGerman ? "ZEITRAUMBEWEGUNGEN" : "DÖNEM HAREKETLERİ"}
           title={`${formatMonth(
-            selectedMonth
-          )} Hesap Dağılımı`}
-          description="Kasa ve banka hesaplarının seçilen dönemdeki gelir, gider ve net hareketlerini karşılaştır."
+            selectedMonth,
+            locale
+          )} ${isGerman ? "Kontenübersicht" : "Hesap Dağılımı"}`}
+          description={isGerman ? "Einnahmen, Ausgaben und Nettobewegungen der Kassen- und Bankkonten im ausgewählten Zeitraum vergleichen." : "Kasa ve banka hesaplarının seçilen dönemdeki gelir, gider ve net hareketlerini karşılaştır."}
           actions={
             <>
               <StatusPill tone="success">
-                Gelir:{" "}
+                {isGerman ? "Einnahmen" : "Gelir"}:{" "}
                 {formatEuro(
                   monthlyIncomeTotal
                 )}
               </StatusPill>
 
               <StatusPill tone="danger">
-                Gider:{" "}
+                {isGerman ? "Ausgaben" : "Gider"}:{" "}
                 {formatEuro(
                   monthlyExpenseTotal
                 )}
@@ -985,7 +987,7 @@ export default async function CashBankPage({
                     : "warning"
                 }
               >
-                Net:{" "}
+                {isGerman ? "Netto" : "Net"}:{" "}
                 {formatEuro(
                   monthlyNetTotal
                 )}
@@ -1029,7 +1031,8 @@ export default async function CashBankPage({
                           >
                             {accountMovementLabel(
                               row.account
-                                .code
+                                .code,
+                              isGerman
                             ).toUpperCase()}
                           </p>
 
@@ -1054,7 +1057,7 @@ export default async function CashBankPage({
                           }
                           className="shrink-0"
                         >
-                          Net{" "}
+                          {isGerman ? "Netto" : "Net"}{" "}
                           {formatEuro(
                             row.monthlyNet
                           )}
@@ -1065,7 +1068,7 @@ export default async function CashBankPage({
                         <div>
                           <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
                             <span className="font-semibold text-slate-600">
-                              Gelir
+                              {isGerman ? "Einnahmen" : "Gelir"}
                             </span>
 
                             <span className="break-words text-right font-black tabular-nums text-emerald-700">
@@ -1079,7 +1082,7 @@ export default async function CashBankPage({
                           <div
                             className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
                             role="progressbar"
-                            aria-label={`${row.account.name} dönem geliri`}
+                            aria-label={`${row.account.name} ${isGerman ? "Zeitraumeinnahmen" : "dönem geliri"}`}
                             aria-valuemin={0}
                             aria-valuemax={
                               maximumMonthlyMovement
@@ -1100,7 +1103,7 @@ export default async function CashBankPage({
                         <div>
                           <div className="flex min-w-0 items-center justify-between gap-3 text-sm">
                             <span className="font-semibold text-slate-600">
-                              Gider
+                              {isGerman ? "Ausgaben" : "Gider"}
                             </span>
 
                             <span className="break-words text-right font-black tabular-nums text-red-700">
@@ -1114,7 +1117,7 @@ export default async function CashBankPage({
                           <div
                             className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
                             role="progressbar"
-                            aria-label={`${row.account.name} dönem gideri`}
+                            aria-label={`${row.account.name} ${isGerman ? "Zeitraumausgaben" : "dönem gideri"}`}
                             aria-valuemin={0}
                             aria-valuemax={
                               maximumMonthlyMovement
@@ -1136,8 +1139,7 @@ export default async function CashBankPage({
                       <div className="mt-5 flex min-w-0 flex-col gap-3 rounded-xl bg-slate-50 p-4 sm:flex-row sm:items-end sm:justify-between">
                         <div className="min-w-0">
                           <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                            Güncel kayıtlı
-                            bakiye
+                            {isGerman ? "Aktueller erfasster Saldo" : "Güncel kayıtlı bakiye"}
                           </p>
 
                           <p
@@ -1164,8 +1166,8 @@ export default async function CashBankPage({
                         >
                           {row.currentBalance >=
                           0
-                            ? "Pozitif bakiye"
-                            : "Negatif bakiye"}
+                            ? (isGerman ? "Positiver Saldo" : "Pozitif bakiye")
+                            : (isGerman ? "Negativer Saldo" : "Negatif bakiye")}
                         </StatusPill>
                       </div>
                     </article>
@@ -1175,16 +1177,16 @@ export default async function CashBankPage({
             </div>
           ) : (
             <EmptyState
-              title="Finans hesabı bulunamadı"
-              description="Aktif kasa veya banka hesabı bulunmadığı için dönem hareketleri gösterilemiyor."
+              title={isGerman ? "Kein Finanzkonto gefunden" : "Finans hesabı bulunamadı"}
+              description={isGerman ? "Da kein aktives Kassen- oder Bankkonto vorhanden ist, können die Zeitraumbewegungen nicht angezeigt werden." : "Aktif kasa veya banka hesabı bulunmadığı için dönem hareketleri gösterilemiyor."}
             />
           )}
         </SectionCard>
 
         <SectionCard
-          eyebrow="HESAP DETAYLARI"
-          title="Kasa ve Banka Hesapları"
-          description="Başlangıç bakiyesi seçilen tarihin gün sonu bakiyesi kabul edilir. Sistem yalnızca bu tarihten sonraki geçerli hareketleri bakiyeye ekler."
+          eyebrow={isGerman ? "KONTODETAILS" : "HESAP DETAYLARI"}
+          title={isGerman ? "Kassen- und Bankkonten" : "Kasa ve Banka Hesapları"}
+          description={isGerman ? "Der Anfangsbestand gilt als Tagesendbestand des gewählten Datums. Das System berücksichtigt nur gültige Bewegungen nach diesem Datum." : "Başlangıç bakiyesi seçilen tarihin gün sonu bakiyesi kabul edilir. Sistem yalnızca bu tarihten sonraki geçerli hareketleri bakiyeye ekler."}
           actions={
             <>
               <StatusPill
@@ -1196,7 +1198,7 @@ export default async function CashBankPage({
                     : "warning"
                 }
               >
-                Başlangıç bakiyesi:{" "}
+                {isGerman ? "Anfangsbestand" : "Başlangıç bakiyesi"}:{" "}
                 {
                   configuredAccountCount
                 }
@@ -1206,7 +1208,7 @@ export default async function CashBankPage({
               {negativeBalanceCount >
                 0 && (
                 <StatusPill tone="danger">
-                  Negatif hesap:{" "}
+                  {isGerman ? "Negative Konten" : "Negatif hesap"}:{" "}
                   {
                     negativeBalanceCount
                   }
@@ -1243,7 +1245,8 @@ export default async function CashBankPage({
                               {accountMovementLabel(
                                 row
                                   .account
-                                  .code
+                                  .code,
+                                isGerman
                               ).toUpperCase()}
                             </p>
 
@@ -1277,8 +1280,7 @@ export default async function CashBankPage({
                         <div className="mt-5 flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                           <div className="min-w-0">
                             <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                              Güncel kayıtlı
-                              bakiye
+                              {isGerman ? "Aktueller erfasster Saldo" : "Güncel kayıtlı bakiye"}
                             </p>
 
                             <p
@@ -1303,12 +1305,12 @@ export default async function CashBankPage({
                             }
                           >
                             {row.openingBalance
-                              ? `Başlangıç: ${formatDate(
-                                  row
-                                    .openingBalance
-                                    .balance_date
-                                )}`
-                              : "Başlangıç tanımsız"}
+                              ? `${isGerman ? "Anfang" : "Başlangıç"}: ${formatDate(
+    row.openingBalance.balance_date,
+    locale,
+    isGerman
+  )}`
+                              : (isGerman ? "Anfangsbestand nicht definiert" : "Başlangıç tanımsız")}
                           </StatusPill>
                         </div>
                       </div>
@@ -1317,8 +1319,7 @@ export default async function CashBankPage({
                         <div className="grid min-w-0 gap-3 sm:grid-cols-2">
                           <div className="min-w-0 rounded-xl bg-slate-50 p-4">
                             <p className="text-xs font-black tracking-wider text-slate-500">
-                              BAŞLANGIÇ
-                              BAKİYESİ
+                              {isGerman ? "ANFANGSBESTAND" : "BAŞLANGIÇ BAKİYESİ"}
                             </p>
 
                             <p className="mt-2 break-words text-xl font-black tabular-nums text-slate-900">
@@ -1332,15 +1333,16 @@ export default async function CashBankPage({
                                 row
                                   .openingBalance
                                   ?.balance_date ??
-                                  null
+                                  null,
+                                locale,
+                                isGerman
                               )}
                             </p>
                           </div>
 
                           <div className="min-w-0 rounded-xl bg-[#edf4f7] p-4">
                             <p className="text-xs font-black tracking-wider text-[#264253]">
-                              TOPLAM NET
-                              HAREKET
+                              {isGerman ? "GESAMTE NETTOBEWEGUNG" : "TOPLAM NET HAREKET"}
                             </p>
 
                             <p
@@ -1359,14 +1361,13 @@ export default async function CashBankPage({
                             </p>
 
                             <p className="mt-2 text-xs text-[#264253]">
-                              Başlangıç tarihinden
-                              bugüne
+                              {isGerman ? "Seit dem Anfangsdatum bis heute" : "Başlangıç tarihinden bugüne"}
                             </p>
                           </div>
 
                           <div className="min-w-0 rounded-xl bg-emerald-50 p-4">
                             <p className="text-xs font-black tracking-wider text-emerald-700">
-                              SONRAKİ GELİRLER
+                              {isGerman ? "NACHFOLGENDE EINNAHMEN" : "SONRAKİ GELİRLER"}
                             </p>
 
                             <p className="mt-2 break-words text-xl font-black tabular-nums text-emerald-800">
@@ -1379,7 +1380,7 @@ export default async function CashBankPage({
 
                           <div className="min-w-0 rounded-xl bg-red-50 p-4">
                             <p className="text-xs font-black tracking-wider text-red-700">
-                              SONRAKİ GİDERLER
+                              {isGerman ? "NACHFOLGENDE AUSGABEN" : "SONRAKİ GİDERLER"}
                             </p>
 
                             <p className="mt-2 break-words text-xl font-black tabular-nums text-red-800">
@@ -1395,9 +1396,10 @@ export default async function CashBankPage({
                           <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                             <p className="break-words text-xs font-black tracking-[0.14em] text-violet-700">
                               {formatMonth(
-                                selectedMonth
+                                selectedMonth,
+                                locale
                               ).toUpperCase()}{" "}
-                              DÖNEMİ
+                              {isGerman ? "ZEITRAUM" : "DÖNEMİ"}
                             </p>
 
                             <StatusPill
@@ -1408,7 +1410,7 @@ export default async function CashBankPage({
                                   : "warning"
                               }
                             >
-                              Net{" "}
+                              {isGerman ? "Netto" : "Net"}{" "}
                               {formatEuro(
                                 row.monthlyNet
                               )}
@@ -1418,7 +1420,7 @@ export default async function CashBankPage({
                           <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-slate-500">
-                                Gelir
+                                {isGerman ? "Einnahmen" : "Gelir"}
                               </p>
 
                               <p className="mt-1 break-words text-lg font-black tabular-nums text-emerald-700">
@@ -1431,7 +1433,7 @@ export default async function CashBankPage({
 
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-slate-500">
-                                Gider
+                                {isGerman ? "Ausgaben" : "Gider"}
                               </p>
 
                               <p className="mt-1 break-words text-lg font-black tabular-nums text-red-700">
@@ -1444,7 +1446,7 @@ export default async function CashBankPage({
 
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-slate-500">
-                                Net hareket
+                                {isGerman ? "Nettobewegung" : "Net hareket"}
                               </p>
 
                               <p
@@ -1467,7 +1469,7 @@ export default async function CashBankPage({
                           ?.note && (
                           <div className="mt-4 min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-4">
                             <p className="text-xs font-black tracking-wider text-amber-700">
-                              BAŞLANGIÇ NOTU
+                              {isGerman ? "NOTIZ ZUM ANFANGSBESTAND" : "BAŞLANGIÇ NOTU"}
                             </p>
 
                             <p className="mt-2 break-words text-sm leading-6 text-amber-900">
@@ -1485,14 +1487,12 @@ export default async function CashBankPage({
                             <div className="min-w-0">
                               <p className="break-words font-black text-slate-900">
                                 {row.openingBalance
-                                  ? "Başlangıç bakiyesini güncelle"
-                                  : "Başlangıç bakiyesi tanımla"}
+                                  ? (isGerman ? "Anfangsbestand aktualisieren" : "Başlangıç bakiyesini güncelle")
+                                  : (isGerman ? "Anfangsbestand definieren" : "Başlangıç bakiyesi tanımla")}
                               </p>
 
                               <p className="mt-1 break-words text-xs leading-5 text-slate-500">
-                                Kayıtlı bakiyenin
-                                temel tarih ve
-                                tutarını yönet.
+                                {isGerman ? "Basisdatum und Betrag des erfassten Bestands verwalten." : "Kayıtlı bakiyenin temel tarih ve tutarını yönet."}
                               </p>
                             </div>
 
@@ -1524,7 +1524,7 @@ export default async function CashBankPage({
                                 htmlFor={`balanceDate-${row.account.id}`}
                                 className="mb-2 block text-sm font-bold"
                               >
-                                Bakiye Tarihi *
+                                {isGerman ? "Bestandsdatum *" : "Bakiye Tarihi *"}
                               </label>
 
                               <input
@@ -1542,12 +1542,7 @@ export default async function CashBankPage({
                               />
 
                               <p className="mt-2 text-xs leading-5 text-slate-500">
-                                Bu tarih ve
-                                öncesindeki
-                                hareketlerin
-                                başlangıç bakiyesine
-                                dâhil olduğu kabul
-                                edilir.
+                                {isGerman ? "Es wird angenommen, dass Bewegungen an und vor diesem Datum bereits im Anfangsbestand enthalten sind." : "Bu tarih ve öncesindeki hareketlerin başlangıç bakiyesine dâhil olduğu kabul edilir."}
                               </p>
                             </div>
 
@@ -1556,8 +1551,7 @@ export default async function CashBankPage({
                                 htmlFor={`amount-${row.account.id}`}
                                 className="mb-2 block text-sm font-bold"
                               >
-                                Başlangıç Bakiyesi
-                                (€) *
+                                {isGerman ? "Anfangsbestand (€) *" : "Başlangıç Bakiyesi (€) *"}
                               </label>
 
                               <input
@@ -1578,7 +1572,7 @@ export default async function CashBankPage({
                                 htmlFor={`note-${row.account.id}`}
                                 className="mb-2 block text-sm font-bold"
                               >
-                                Not
+                                {isGerman ? "Notiz" : "Not"}
                               </label>
 
                               <textarea
@@ -1592,11 +1586,11 @@ export default async function CashBankPage({
                                     ?.note ??
                                   ""
                                 }
-                                placeholder="Örn. Banka ekstresi kapanış bakiyesi."
+                                placeholder={isGerman ? "z. B. Abschlusssaldo des Kontoauszugs." : "Örn. Banka ekstresi kapanış bakiyesi."}
                                 className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                               />
                               <p className="mt-2 text-xs text-slate-500">
-                                 En fazla 500 karakter.
+                                 {isGerman ? "Maximal 500 Zeichen." : "En fazla 500 karakter."}
                               </p>
                             </div>
 
@@ -1604,8 +1598,7 @@ export default async function CashBankPage({
                               type="submit"
                               className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-5 py-3 font-bold text-white transition ${accent.button}`}
                             >
-                              Başlangıç
-                              Bakiyesini Kaydet
+                              {isGerman ? "Anfangsbestand speichern" : "Başlangıç Bakiyesini Kaydet"}
                             </button>
                           </form>
                         </details>
@@ -1617,8 +1610,8 @@ export default async function CashBankPage({
             </div>
           ) : (
             <EmptyState
-              title="Kasa ve banka hesabı bulunamadı"
-              description="Aktif finans hesabı bulunamadı. Supabase başlangıç verilerini ve finance_accounts tablosunu kontrol et."
+              title={isGerman ? "Kein Kassen- oder Bankkonto gefunden" : "Kasa ve banka hesabı bulunamadı"}
+              description={isGerman ? "Kein aktives Finanzkonto gefunden. Bitte prüfe die Startdaten und die Tabelle finance_accounts." : "Aktif finans hesabı bulunamadı. Supabase başlangıç verilerini ve finance_accounts tablosunu kontrol et."}
             />
           )}
         </SectionCard>
@@ -1626,7 +1619,7 @@ export default async function CashBankPage({
         <details className="group mt-6 overflow-hidden rounded-2xl border border-blue-100 bg-blue-50">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold text-blue-900">
             <span className="break-words">
-              Bakiye hesaplama yöntemi
+              {isGerman ? "Methode der Saldenberechnung" : "Bakiye hesaplama yöntemi"}
             </span>
 
             <span
@@ -1639,21 +1632,11 @@ export default async function CashBankPage({
 
           <div className="border-t border-blue-100 px-5 py-4 text-sm leading-6 text-blue-800">
             <p>
-              Güncel kayıtlı bakiye;
-              başlangıç bakiyesi üzerine
-              başlangıç tarihinden sonraki
-              geçerli gelirlerin eklenmesi
-              ve geçerli giderlerin
-              çıkarılmasıyla hesaplanır.
+              {isGerman ? "Der aktuelle erfasste Saldo ergibt sich aus dem Anfangsbestand zuzüglich gültiger Einnahmen und abzüglich gültiger Ausgaben nach dem Anfangsdatum." : "Güncel kayıtlı bakiye; başlangıç bakiyesi üzerine başlangıç tarihinden sonraki geçerli gelirlerin eklenmesi ve geçerli giderlerin çıkarılmasıyla hesaplanır."}
             </p>
 
             <p className="mt-2">
-              Seçilen dönem yalnızca aylık
-              hareket özetini değiştirir.
-              Güncel bakiye her zaman
-              başlangıç tarihinden bugüne
-              kadar kaydedilmiş hareketleri
-              temel alır.
+              {isGerman ? "Der ausgewählte Zeitraum verändert nur die monatliche Bewegungsübersicht. Der aktuelle Saldo basiert immer auf allen erfassten Bewegungen seit dem Anfangsdatum bis heute." : "Seçilen dönem yalnızca aylık hareket özetini değiştirir. Güncel bakiye her zaman başlangıç tarihinden bugüne kadar kaydedilmiş hareketleri temel alır."}
             </p>
           </div>
         </details>

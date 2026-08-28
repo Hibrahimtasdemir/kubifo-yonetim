@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -110,25 +111,33 @@ function toMonthInputValue(monthStart: string) {
   return monthStart.slice(0, 7);
 }
 
-function formatMonthLabel(dateValue: string) {
+function formatMonthLabel(
+  dateValue: string,
+  locale: string
+) {
   const [year, month] = dateValue.split("-");
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(
+    locale === "de" ? "de-DE" : "tr-TR",
+    {
     month: "long",
     year: "numeric",
   }).format(new Date(Number(year), Number(month) - 1, 1));
 }
 
-function statusLabel(status: FeeStatus) {
+function statusLabel(
+  status: FeeStatus,
+  isGerman: boolean
+) {
   if (status === "paid") {
-    return "Ödendi";
+    return isGerman ? "Bezahlt" : "Ödendi";
   }
 
   if (status === "partial") {
-    return "Kısmi ödeme";
+    return isGerman ? "Teilzahlung" : "Kısmi ödeme";
   }
 
-  return "Açık";
+  return isGerman ? "Offen" : "Açık";
 }
 
 function statusTone(status: FeeStatus) {
@@ -151,6 +160,10 @@ export default async function AidatTakipPage({
   searchParams,
 }: AidatTakipPageProps) {
   await requireAnyRole("admin", "finance");
+  const t = await getTranslations("FeeTrackingFilters");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { month, status, quickStatus, classId, q } = await searchParams;
 
@@ -165,7 +178,9 @@ const selectedStatus: FeeStatus | "" =
         : "";
 const selectedClassId = typeof classId === "string" ? classId : "";
 const searchQuery = typeof q === "string" ? q.trim() : "";
-const normalizedSearchQuery = searchQuery.toLocaleLowerCase("tr-TR");
+const normalizedSearchQuery = searchQuery.toLocaleLowerCase(
+  isGerman ? "de-DE" : "tr-TR"
+);
 
   const [enrollmentsResponse, paymentsResponse, classesResponse] =
   await Promise.all([
@@ -260,9 +275,12 @@ const normalizedSearchQuery = searchQuery.toLocaleLowerCase("tr-TR");
         studentName:
           `${enrollment.students.first_name} ${enrollment.students.last_name}`.trim(),
         classId: enrollment.class_id,
-        className: enrollment.classes?.name ?? "Sınıf yok",
+        className:
+          enrollment.classes?.name ??
+          (isGerman ? "Keine Klasse" : "Sınıf yok"),
         programName:
-  enrollment.courses?.name ?? "Eğitim programı bilgisi yok",
+  enrollment.courses?.name ??
+  (isGerman ? "Keine Bildungsprogramminformation" : "Eğitim programı bilgisi yok"),
         monthlyFee,
         paidAmount,
         outstandingAmount,
@@ -277,7 +295,7 @@ const feeRows = allRows
   .filter((row) =>
     normalizedSearchQuery
       ? row.studentName
-          .toLocaleLowerCase("tr-TR")
+          .toLocaleLowerCase(isGerman ? "de-DE" : "tr-TR")
           .includes(normalizedSearchQuery)
       : true
   )
@@ -292,7 +310,10 @@ const feeRows = allRows
       return order[first.status] - order[second.status];
     }
 
-    return first.studentName.localeCompare(second.studentName, "tr-TR");
+    return first.studentName.localeCompare(
+      second.studentName,
+      isGerman ? "de-DE" : "tr-TR"
+    );
   });
 
   const totalExpectedAmount = allRows.reduce(
@@ -321,27 +342,27 @@ const feeRows = allRows
     tone: StatCardTone;
   }[] = [
     {
-      title: "BEKLENEN AİDAT",
+      title: isGerman ? "ERWARTETER BEITRAG" : "BEKLENEN AİDAT",
       value: formatEuro(totalExpectedAmount),
-      description: `${formatMonthLabel(selectedMonth)} toplam aidat beklentisi`,
+      description: isGerman ? `Gesamterwartung für ${formatMonthLabel(selectedMonth, locale)}` : `${formatMonthLabel(selectedMonth, locale)} toplam aidat beklentisi`,
       tone: "brand",
     },
     {
-      title: "TAHSİL EDİLEN",
+      title: isGerman ? "EINGEGANGEN" : "TAHSİL EDİLEN",
       value: formatEuro(totalPaidAmount),
-      description: `${paidCount} öğrenci aidatını tamamladı`,
+      description: isGerman ? `${paidCount} Schüler haben den Beitrag vollständig bezahlt` : `${paidCount} öğrenci aidatını tamamladı`,
       tone: "emerald",
     },
     {
-      title: "AÇIK TUTAR",
+      title: isGerman ? "OFFENER BETRAG" : "AÇIK TUTAR",
       value: formatEuro(totalOutstandingAmount),
-      description: `${unpaidCount + partialCount} öğrencide açık veya kısmi aidat var`,
+      description: isGerman ? `${unpaidCount + partialCount} Schüler haben offene oder teilweise Beiträge` : `${unpaidCount + partialCount} öğrencide açık veya kısmi aidat var`,
       tone: totalOutstandingAmount > 0 ? "red" : "emerald",
     },
     {
-      title: "TAKİP EDİLEN ÖĞRENCİ",
+      title: isGerman ? "ERFASSTE SCHÜLER" : "TAKİP EDİLEN ÖĞRENCİ",
       value: allRows.length.toString(),
-      description: "Aktif eğitim kaydı bulunan öğrenciler",
+      description: isGerman ? "Schüler mit aktiver Bildungsanmeldung" : "Aktif eğitim kaydı bulunan öğrenciler",
       tone: "blue",
     },
   ];
@@ -353,21 +374,21 @@ const feeRows = allRows
     tone: StatCardTone;
   }[] = [
     {
-      title: "ÖDENEN",
+      title: isGerman ? "BEZAHLT" : "ÖDENEN",
       value: paidCount.toString(),
-      description: "Bu ay aidatını tamamlayanlar",
+      description: isGerman ? "In diesem Monat vollständig bezahlt" : "Bu ay aidatını tamamlayanlar",
       tone: "emerald",
     },
     {
-      title: "KISMİ",
+      title: isGerman ? "TEILWEISE" : "KISMİ",
       value: partialCount.toString(),
-      description: "Eksik ödeme bulunanlar",
+      description: isGerman ? "Mit Teilzahlung" : "Eksik ödeme bulunanlar",
       tone: "amber",
     },
     {
-      title: "AÇIK",
+      title: isGerman ? "OFFEN" : "AÇIK",
       value: unpaidCount.toString(),
-      description: "Henüz ödeme kaydı olmayanlar",
+      description: isGerman ? "Noch ohne Zahlung" : "Henüz ödeme kaydı olmayanlar",
       tone: "red",
     },
   ];
@@ -388,6 +409,8 @@ function createExcelHref() {
     params.set("q", searchQuery);
   }
 
+  params.set("locale", isGerman ? "de" : "tr");
+
   return `/aidat-takip/excel?${params.toString()}`;
 }
 
@@ -395,29 +418,29 @@ function createExcelHref() {
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="AİDAT TAKİP MERKEZİ"
-          title={`${formatMonthLabel(selectedMonth)} Aidat Durumu`}
-         description="Aktif öğrencilerin aylık eğitim aidatlarını, tahsil edilen tutarları ve açık kalan aidatları tek ekrandan takip et."
+          eyebrow={isGerman ? "BEITRAGSÜBERSICHT" : "AİDAT TAKİP MERKEZİ"}
+          title={isGerman ? `${formatMonthLabel(selectedMonth, locale)} Beitragsstatus` : `${formatMonthLabel(selectedMonth, locale)} Aidat Durumu`}
+         description={isGerman ? "Monatliche Bildungsbeiträge aktiver Schüler, eingegangene Zahlungen und offene Beträge zentral verfolgen." : "Aktif öğrencilerin aylık eğitim aidatlarını, tahsil edilen tutarları ve açık kalan aidatları tek ekrandan takip et."}
           actions={
             <div className="flex flex-wrap justify-end gap-2">
               <Link
   href={createExcelHref()}
   className="inline-flex h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white transition hover:bg-[#1b3140]"
 >
-  Excel’e Aktar
+  {isGerman ? "Nach Excel exportieren" : "Excel’e Aktar"}
 </Link>
               <Link
                 href="/odemeler/yeni"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
               >
-                + Ödeme Kaydet
+                {isGerman ? "+ Zahlung erfassen" : "+ Ödeme Kaydet"}
               </Link>
 
               <Link
                 href="/odemeler"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-sky-600 px-4 text-sm font-bold text-white transition hover:bg-sky-700"
               >
-                Ödeme Hareketleri
+                {isGerman ? "Zahlungsbewegungen" : "Ödeme Hareketleri"}
               </Link>
               
             </div>
@@ -426,9 +449,13 @@ function createExcelHref() {
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Aidat verileri alınamadı.</p>
+            <p className="font-bold">
+              {isGerman ? "Beitragsdaten konnten nicht geladen werden." : "Aidat verileri alınamadı."}
+            </p>
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman
+                ? "Bitte prüfe die Fehlermeldung im Terminal."
+                : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -458,9 +485,9 @@ function createExcelHref() {
         </section>
 
         <SectionCard
-          eyebrow="FİLTRE"
-          title="Aidat Listesi"
-          description="Ay ve ödeme durumuna göre öğrencileri filtrele."
+          eyebrow={isGerman ? "FILTER" : "FİLTRE"}
+          title={isGerman ? "Beitragsliste" : "Aidat Listesi"}
+          description={isGerman ? "Schüler nach Monat und Zahlungsstatus filtern." : "Ay ve ödeme durumuna göre öğrencileri filtrele."}
         >
          <div className="mb-5 flex flex-wrap gap-2">
   <button
@@ -474,7 +501,7 @@ function createExcelHref() {
         : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
     }`}
   >
-    Tümü
+    {isGerman ? "Alle" : "Tümü"}
   </button>
 
   <button
@@ -488,7 +515,7 @@ function createExcelHref() {
         : "border border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
     }`}
   >
-    Açık Aidatlar
+    {isGerman ? "Offene Beiträge" : "Açık Aidatlar"}
   </button>
 
   <button
@@ -502,7 +529,7 @@ function createExcelHref() {
         : "border border-amber-200 bg-amber-50 text-amber-700 hover:bg-amber-100"
     }`}
   >
-    Kısmi Ödeme
+    {isGerman ? "Teilzahlung" : "Kısmi Ödeme"}
   </button>
 
   <button
@@ -516,7 +543,7 @@ function createExcelHref() {
         : "border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
     }`}
   >
-    Ödendi
+    {isGerman ? "Bezahlt" : "Ödendi"}
   </button>
 </div>
 
@@ -531,7 +558,7 @@ function createExcelHref() {
         htmlFor="month"
         className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
-        Aidat ayı
+        {isGerman ? "Beitragsmonat" : "Aidat ayı"}
       </label>
 
       <input
@@ -548,7 +575,7 @@ function createExcelHref() {
         htmlFor="classId"
         className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
-        Sınıf
+        {isGerman ? "Klasse" : "Sınıf"}
       </label>
 
       <select
@@ -557,7 +584,7 @@ function createExcelHref() {
         defaultValue={selectedClassId}
         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       >
-        <option value="">Tüm sınıflar</option>
+        <option value="">{t("allClasses")}</option>
 
         {classes.map((classRoom) => (
           <option key={classRoom.id} value={classRoom.id}>
@@ -572,7 +599,7 @@ function createExcelHref() {
         htmlFor="status"
         className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
-        Durum
+        {isGerman ? "Status" : "Durum"}
       </label>
 
       <select
@@ -581,10 +608,10 @@ function createExcelHref() {
         defaultValue={selectedStatus}
         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       >
-        <option value="">Tüm durumlar</option>
-        <option value="unpaid">Açık</option>
-        <option value="partial">Kısmi ödeme</option>
-        <option value="paid">Ödendi</option>
+        <option value="">{t("allStatuses")}</option>
+        <option value="unpaid">{t("statusOpen")}</option>
+        <option value="partial">{t("statusPartial")}</option>
+        <option value="paid">{t("statusPaid")}</option>
       </select>
     </div>
 
@@ -593,7 +620,7 @@ function createExcelHref() {
         htmlFor="q"
         className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
       >
-        Öğrenci ara
+        {isGerman ? "Schüler suchen" : "Öğrenci ara"}
       </label>
 
       <input
@@ -601,7 +628,7 @@ function createExcelHref() {
         name="q"
         type="search"
         defaultValue={searchQuery}
-        placeholder="Örn. Ali Sami"
+        placeholder={isGerman ? "z. B. Ali Sami" : "Örn. Ali Sami"}
         className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
       />
     </div>
@@ -610,19 +637,21 @@ function createExcelHref() {
       type="submit"
       className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
     >
-      Filtrele
+      {isGerman ? "Filtern" : "Filtrele"}
     </button>
 
     <Link
       href="/aidat-takip"
       className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
     >
-      Temizle
+      {isGerman ? "Zurücksetzen" : "Temizle"}
     </Link>
   </div>
 </form>
 <p className="mb-4 text-sm font-semibold text-slate-500">
-  Seçili filtrelerle {feeRows.length} öğrenci listeleniyor.
+  {isGerman
+    ? `${feeRows.length} Schüler entsprechen den ausgewählten Filtern.`
+    : `Seçili filtrelerle ${feeRows.length} öğrenci listeleniyor.`}
 </p>
 
           {feeRows.length > 0 ? (
@@ -630,16 +659,16 @@ function createExcelHref() {
               <table className="w-full min-w-[1050px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-200 text-sm text-slate-500">
-                    <th className="pb-3 font-semibold">Öğrenci</th>
-                    <th className="pb-3 font-semibold">Sınıf</th>
+                    <th className="pb-3 font-semibold">{isGerman ? "Schüler" : "Öğrenci"}</th>
+                    <th className="pb-3 font-semibold">{isGerman ? "Klasse" : "Sınıf"}</th>
                     <th className="pb-3 font-semibold">
-  Eğitim Programı
+  {isGerman ? "Bildungsprogramm" : "Eğitim Programı"}
 </th>
-                    <th className="pb-3 font-semibold">Aylık Aidat</th>
-                    <th className="pb-3 font-semibold">Ödenen</th>
-                    <th className="pb-3 font-semibold">Açık Tutar</th>
-                    <th className="pb-3 font-semibold">Durum</th>
-                    <th className="pb-3 font-semibold">İşlem</th>
+                    <th className="pb-3 font-semibold">{isGerman ? "Monatsbeitrag" : "Aylık Aidat"}</th>
+                    <th className="pb-3 font-semibold">{isGerman ? "Bezahlt" : "Ödenen"}</th>
+                    <th className="pb-3 font-semibold">{isGerman ? "Offener Betrag" : "Açık Tutar"}</th>
+                    <th className="pb-3 font-semibold">{isGerman ? "Status" : "Durum"}</th>
+                    <th className="pb-3 font-semibold">{isGerman ? "Aktion" : "İşlem"}</th>
                   </tr>
                 </thead>
 
@@ -681,7 +710,7 @@ function createExcelHref() {
   tone={statusTone(row.status)}
   shine={row.status === "paid"}
 >
-  {statusLabel(row.status)}
+  {statusLabel(row.status, isGerman)}
 </StatusPill>
                       </td>
 
@@ -691,14 +720,14 @@ function createExcelHref() {
                             href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
                             className="text-sm font-bold text-emerald-700 hover:underline"
                           >
-                            Ödeme Kaydet
+                            {isGerman ? "Zahlung erfassen" : "Ödeme Kaydet"}
                           </Link>
 
                           <Link
                             href={`/ogrenciler/${row.studentId}`}
                             className="text-sm font-bold text-blue-600 hover:underline"
                           >
-                            Detay
+                            {isGerman ? "Details" : "Detay"}
                           </Link>
                         </div>
                       </td>
@@ -709,8 +738,8 @@ function createExcelHref() {
             </div>
           ) : (
             <EmptyState
-              title="Kayıt bulunamadı"
-              description="Seçili filtrelere göre aidat kaydı bulunamadı."
+              title={isGerman ? "Keine Einträge gefunden" : "Kayıt bulunamadı"}
+              description={isGerman ? "Für die ausgewählten Filter wurden keine Beitragsdaten gefunden." : "Seçili filtrelere göre aidat kaydı bulunamadı."}
             />
           )}
         </SectionCard>

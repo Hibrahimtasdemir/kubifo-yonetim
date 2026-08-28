@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { hasPermission } from "@/lib/permissions";
 import { requirePermission } from "@/lib/auth";
@@ -42,21 +43,21 @@ type BoardMeetingMinuteDetailPageProps = {
   }>;
 };
 
-function formatDate(value: string) {
+function formatDate(value: string, locale: string) {
   const date = new Date(`${value}T12:00:00`);
 
   if (Number.isNaN(date.getTime())) {
     return value;
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
   }).format(date);
 }
 
-function formatDateTime(value: string | null) {
+function formatDateTime(value: string | null, locale: string) {
   if (!value) {
     return "—";
   }
@@ -67,18 +68,18 @@ function formatDateTime(value: string | null) {
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Europe/Berlin",
   }).format(date);
 }
 
-function getSuccessMessage(success?: string) {
+function getSuccessMessage(success: string | undefined, isGerman: boolean) {
   const messages: Record<string, string> = {
-    created: "Toplantı protokolü başarıyla kaydedildi.",
-    finalized: "Toplantı protokolü kesinleştirildi.",
-    "already-final": "Bu protokol zaten kesin durumdaydı.",
+    created: isGerman ? "Sitzungsprotokoll wurde erfolgreich gespeichert." : "Toplantı protokolü başarıyla kaydedildi.",
+    finalized: isGerman ? "Sitzungsprotokoll wurde finalisiert." : "Toplantı protokolü kesinleştirildi.",
+    "already-final": isGerman ? "Dieses Protokoll war bereits final." : "Bu protokol zaten kesin durumdaydı.",
   };
 
   return success ? messages[success] ?? null : null;
@@ -91,6 +92,8 @@ export default async function BoardMeetingMinuteDetailPage({
   const currentUser = await requirePermission(
     "association.boardMinutes.view"
   );
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const canManage = hasPermission(
     currentUser.role,
@@ -126,22 +129,22 @@ export default async function BoardMeetingMinuteDetailPage({
   }
 
   const signedUrl = signedUrlResponse.data?.signedUrl ?? null;
-  const successMessage = getSuccessMessage(success);
+  const successMessage = getSuccessMessage(success, isGerman);
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="YÖNETİM KURULU PROTOKOLÜ"
+          eyebrow={isGerman ? "VORSTANDSPROTOKOLL" : "YÖNETİM KURULU PROTOKOLÜ"}
           title={minute.title}
-          description={`${formatDate(minute.meeting_date)} tarihli yönetim kurulu toplantı kaydı.`}
+          description={isGerman ? `Vorstandssitzung vom ${formatDate(minute.meeting_date, locale)}.` : `${formatDate(minute.meeting_date, locale)} tarihli yönetim kurulu toplantı kaydı.`}
           actions={
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/yonetim-kurulu/protokoller"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
-                Protokol Arşivi
+                {isGerman ? "Protokollarchiv" : "Protokol Arşivi"}
               </Link>
 
               {signedUrl && (
@@ -151,7 +154,7 @@ export default async function BoardMeetingMinuteDetailPage({
                   rel="noreferrer"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white hover:bg-[#1b3140]"
                 >
-                  Dosyayı Aç
+                  {isGerman ? "Datei öffnen" : "Dosyayı Aç"}
                 </a>
               )}
             </div>
@@ -165,30 +168,30 @@ export default async function BoardMeetingMinuteDetailPage({
         {formError && (
           <ToastNotification
             type="error"
-            title="İşlem tamamlanamadı."
+            title={isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}
             description={formError}
           />
         )}
 
         <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
           <SectionCard
-            eyebrow="TOPLANTI BİLGİLERİ"
-            title="Protokol Özeti"
-            description="Toplantıya ait temel kayıt bilgileri."
+            eyebrow={isGerman ? "SITZUNGSINFORMATIONEN" : "TOPLANTI BİLGİLERİ"}
+            title={isGerman ? "Protokollübersicht" : "Protokol Özeti"}
+            description={isGerman ? "Grundlegende Angaben zur Sitzung." : "Toplantıya ait temel kayıt bilgileri."}
           >
             <dl className="grid gap-5 sm:grid-cols-2">
               <div>
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  TARİH
+                  {isGerman ? "DATUM" : "TARİH"}
                 </dt>
                 <dd className="mt-2 font-bold">
-                  {formatDate(minute.meeting_date)}
+                  {formatDate(minute.meeting_date, locale)}
                 </dd>
               </div>
 
               <div>
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  TOPLANTI NO
+                  {isGerman ? "SITZUNGSNR." : "TOPLANTI NO"}
                 </dt>
                 <dd className="mt-2 font-bold">
                   {minute.meeting_number ?? "—"}
@@ -197,7 +200,7 @@ export default async function BoardMeetingMinuteDetailPage({
 
               <div>
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  TOPLANTI YERİ
+                  {isGerman ? "SITZUNGSORT" : "TOPLANTI YERİ"}
                 </dt>
                 <dd className="mt-2 font-bold">
                   {minute.location ?? "—"}
@@ -206,13 +209,13 @@ export default async function BoardMeetingMinuteDetailPage({
 
               <div>
                 <dt className="text-xs font-black tracking-wider text-slate-500">
-                  DURUM
+                  {isGerman ? "STATUS" : "DURUM"}
                 </dt>
                 <dd className="mt-2">
                   <StatusPill
                     tone={minute.status === "final" ? "success" : "warning"}
                   >
-                    {minute.status === "final" ? "Kesin / Onaylı" : "Taslak"}
+                    {minute.status === "final" ? (isGerman ? "Final / Genehmigt" : "Kesin / Onaylı") : (isGerman ? "Entwurf" : "Taslak")}
                   </StatusPill>
                 </dd>
               </div>
@@ -221,7 +224,7 @@ export default async function BoardMeetingMinuteDetailPage({
             {minute.attendees && (
               <div className="mt-6 border-t border-slate-100 pt-5">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  KATILIMCILAR
+                  {isGerman ? "TEILNEHMER" : "KATILIMCILAR"}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">
                   {minute.attendees}
@@ -232,7 +235,7 @@ export default async function BoardMeetingMinuteDetailPage({
             {minute.summary && (
               <div className="mt-6 border-t border-slate-100 pt-5">
                 <p className="text-xs font-black tracking-wider text-slate-500">
-                  KISA AÇIKLAMA / NOT
+                  {isGerman ? "KURZBESCHREIBUNG / NOTIZ" : "KISA AÇIKLAMA / NOT"}
                 </p>
                 <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-slate-700">
                   {minute.summary}
@@ -243,20 +246,20 @@ export default async function BoardMeetingMinuteDetailPage({
 
           <div className="space-y-6">
             <SectionCard
-              eyebrow="PROTOKOL DOSYASI"
-              title="Arşiv Dosyası"
-              description="Dosya private Storage alanında tutulur."
+              eyebrow={isGerman ? "PROTOKOLLDATEI" : "PROTOKOL DOSYASI"}
+              title={isGerman ? "Archivdatei" : "Arşiv Dosyası"}
+              description={isGerman ? "Die Datei wird im privaten Storage gespeichert." : "Dosya private Storage alanında tutulur."}
             >
               <dl className="space-y-4 text-sm">
                 <div>
-                  <dt className="font-semibold text-slate-500">Dosya adı</dt>
+                  <dt className="font-semibold text-slate-500">{isGerman ? "Dateiname" : "Dosya adı"}</dt>
                   <dd className="mt-1 break-words font-bold text-slate-900">
                     {minute.original_file_name}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="font-semibold text-slate-500">Boyut</dt>
+                  <dt className="font-semibold text-slate-500">{isGerman ? "Größe" : "Boyut"}</dt>
                   <dd className="mt-1 font-bold">
                     {formatBoardMeetingMinuteFileSize(
                       Number(minute.file_size_bytes)
@@ -266,20 +269,20 @@ export default async function BoardMeetingMinuteDetailPage({
 
                 <div>
                   <dt className="font-semibold text-slate-500">
-                    Kayıt zamanı
+                    {isGerman ? "Erfassungszeit" : "Kayıt zamanı"}
                   </dt>
                   <dd className="mt-1 font-bold">
-                    {formatDateTime(minute.created_at)}
+                    {formatDateTime(minute.created_at, locale)}
                   </dd>
                 </div>
 
                 {minute.status === "final" && (
                   <div>
                     <dt className="font-semibold text-slate-500">
-                      Kesinleştirme
+                      {isGerman ? "Finalisierung" : "Kesinleştirme"}
                     </dt>
                     <dd className="mt-1 font-bold">
-                      {formatDateTime(minute.finalized_at)}
+                      {formatDateTime(minute.finalized_at, locale)}
                     </dd>
                   </div>
                 )}
@@ -293,11 +296,11 @@ export default async function BoardMeetingMinuteDetailPage({
                     rel="noreferrer"
                     className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 hover:bg-blue-100"
                   >
-                    PDF / DOCX Dosyasını Aç
+                    {isGerman ? "PDF-/DOCX-Datei öffnen" : "PDF / DOCX Dosyasını Aç"}
                   </a>
                 ) : (
                   <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-                    Dosya bağlantısı oluşturulamadı. Lütfen tekrar deneyin.
+                    {isGerman ? "Dateilink konnte nicht erstellt werden. Bitte erneut versuchen." : "Dosya bağlantısı oluşturulamadı. Lütfen tekrar deneyin."}
                   </div>
                 )}
               </div>
@@ -305,9 +308,9 @@ export default async function BoardMeetingMinuteDetailPage({
 
             {canManage && minute.status === "draft" && (
               <SectionCard
-                eyebrow="PROTOKOL DURUMU"
-                title="Protokolü Kesinleştir"
-                description="Kesinleştirme sonrası kayıt onaylı protokol olarak işaretlenir."
+                eyebrow={isGerman ? "PROTOKOLLSTATUS" : "PROTOKOL DURUMU"}
+                title={isGerman ? "Protokoll finalisieren" : "Protokolü Kesinleştir"}
+                description={isGerman ? "Nach der Finalisierung wird der Eintrag als genehmigtes Protokoll markiert." : "Kesinleştirme sonrası kayıt onaylı protokol olarak işaretlenir."}
               >
                 <form action={finalizeBoardMeetingMinute}>
                   <input
@@ -317,16 +320,15 @@ export default async function BoardMeetingMinuteDetailPage({
                   />
 
                   <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-                    Bu işlem dosyayı silmez veya değiştirmez. Yalnızca protokol
-                    durumunu “Kesin / Onaylı” olarak işaretler.
+                    {isGerman ? "Dieser Vorgang löscht oder verändert die Datei nicht. Nur der Protokollstatus wird auf „Final / Genehmigt“ gesetzt." : "Bu işlem dosyayı silmez veya değiştirmez. Yalnızca protokol durumunu “Kesin / Onaylı” olarak işaretler."}
                   </div>
 
                   <div className="mt-4">
                     <SubmitButton
-                      pendingText="Kesinleştiriliyor..."
+                      pendingText={isGerman ? "Wird finalisiert..." : "Kesinleştiriliyor..."}
                       className="w-full"
                     >
-                      Protokolü Kesinleştir
+                      {isGerman ? "Protokoll finalisieren" : "Protokolü Kesinleştir"}
                     </SubmitButton>
                   </div>
                 </form>

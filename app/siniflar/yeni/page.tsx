@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
@@ -15,6 +16,10 @@ export default async function NewClassPage({
   searchParams,
 }: NewClassPageProps) {
   await requireAnyRole("admin");
+  const tAudit = await getTranslations("FinalI18nAudit");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { error } = await searchParams;
 
@@ -22,30 +27,30 @@ export default async function NewClassPage({
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-4xl">
         <PageHeader
-          eyebrow="SINIF YÖNETİMİ"
-          title="Yeni Sınıf Ekle"
-          description="Belirli bir ders gününde kullanılacak yeni sınıfı oluştur. Öğretmen ataması daha sonra sınıf detayından yapılabilir."
+          eyebrow={isGerman ? "KLASSENVERWALTUNG" : "SINIF YÖNETİMİ"}
+          title={isGerman ? "Neue Klasse hinzufügen" : "Yeni Sınıf Ekle"}
+          description={isGerman ? "Eine neue Klasse für einen bestimmten Unterrichtstag anlegen. Lehrkräfte können später in den Klassendetails zugewiesen werden." : "Belirli bir ders gününde kullanılacak yeni sınıfı oluştur. Öğretmen ataması daha sonra sınıf detayından yapılabilir."}
           actions={
             <Link
               href="/siniflar"
               className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
-              Sınıflara Dön
+              {isGerman ? "Zurück zu Klassen" : "Sınıflara Dön"}
             </Link>
           }
         />
 
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Sınıf kaydedilemedi.</p>
+            <p className="font-bold">{isGerman ? "Klasse konnte nicht gespeichert werden." : "Sınıf kaydedilemedi."}</p>
             <p className="mt-1 text-sm">{error}</p>
           </div>
         )}
 
         <SectionCard
-          eyebrow="YENİ KAYIT"
-          title="Sınıf Bilgileri"
-          description="Bu bilgiler sınıf listesinde, sınıf detayında ve yoklama ekranlarında kullanılacak."
+          eyebrow={isGerman ? "NEUER EINTRAG" : "YENİ KAYIT"}
+          title={isGerman ? "Klassendaten" : "Sınıf Bilgileri"}
+          description={isGerman ? "Diese Angaben werden in der Klassenliste, in den Klassendetails und bei der Anwesenheit verwendet." : "Bu bilgiler sınıf listesinde, sınıf detayında ve yoklama ekranlarında kullanılacak."}
         >
           <form action={createClassRoom} className="space-y-6">
             <div className="grid gap-5 md:grid-cols-2">
@@ -54,7 +59,7 @@ export default async function NewClassPage({
                   htmlFor="name"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Sınıf adı
+                  {isGerman ? "Klassenname" : "Sınıf adı"}
                 </label>
 
                 <input
@@ -62,7 +67,7 @@ export default async function NewClassPage({
                   name="name"
                   type="text"
                   required
-                  placeholder="Örn. 8-9 Yaş Grubu"
+                  placeholder={isGerman ? "z. B. Altersgruppe 8–9" : "Örn. 8-9 Yaş Grubu"}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 />
               </div>
@@ -72,7 +77,7 @@ export default async function NewClassPage({
                   htmlFor="academicYear"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Akademik yıl
+                  {isGerman ? "Schuljahr" : "Akademik yıl"}
                 </label>
 
                 <input
@@ -80,7 +85,7 @@ export default async function NewClassPage({
                   name="academicYear"
                   type="text"
                   required
-                  placeholder="Örn. 2026/2027"
+                  placeholder={isGerman ? "z. B. 2026/2027" : "Örn. 2026/2027"}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 />
               </div>
@@ -90,7 +95,7 @@ export default async function NewClassPage({
                   htmlFor="meetingDay"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Ders günü
+                  {isGerman ? "Unterrichtstag" : "Ders günü"}
                 </label>
 
                 <select
@@ -100,20 +105,20 @@ export default async function NewClassPage({
                   required
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 >
-                  <option value="Pazartesi">Pazartesi</option>
-                  <option value="Salı">Salı</option>
-                  <option value="Çarşamba">Çarşamba</option>
-                  <option value="Perşembe">Perşembe</option>
-                  <option value="Cuma">Cuma</option>
-                  <option value="Cumartesi">Cumartesi</option>
-                  <option value="Pazar">Pazar</option>
+                  <option value="Pazartesi">{isGerman ? "Montag" : "Pazartesi"}</option>
+                  <option value="Salı">{tAudit("newClass.tuesday")}</option>
+                  <option value="Çarşamba">{tAudit("newClass.wednesday")}</option>
+                  <option value="Perşembe">{tAudit("newClass.thursday")}</option>
+                  <option value="Cuma">{isGerman ? "Freitag" : "Cuma"}</option>
+                  <option value="Cumartesi">{isGerman ? "Samstag" : "Cumartesi"}</option>
+                  <option value="Pazar">{isGerman ? "Sonntag" : "Pazar"}</option>
                 </select>
               </div>
 
               <TimeField24h
                 id="startTime"
                 name="startTime"
-                label="Başlangıç saati"
+                label={isGerman ? "Startzeit" : "Başlangıç saati"}
                 defaultValue="10:00"
                 required
                 labelClassName="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
@@ -123,7 +128,7 @@ export default async function NewClassPage({
               <TimeField24h
                 id="endTime"
                 name="endTime"
-                label="Bitiş saati"
+                label={isGerman ? "Endzeit" : "Bitiş saati"}
                 defaultValue="13:00"
                 required
                 labelClassName="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
@@ -135,14 +140,14 @@ export default async function NewClassPage({
                   htmlFor="room"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Derslik
+                  {isGerman ? "Unterrichtsraum" : "Derslik"}
                 </label>
 
                 <input
                   id="room"
                   name="room"
                   type="text"
-                  placeholder="Örn. Derslik 1"
+                  placeholder={isGerman ? "z. B. Raum 1" : "Örn. Derslik 1"}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 />
               </div>
@@ -152,24 +157,23 @@ export default async function NewClassPage({
                   htmlFor="notes"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Not
+                  {isGerman ? "Notiz" : "Not"}
                 </label>
 
                 <textarea
                   id="notes"
                   name="notes"
                   rows={4}
-                  placeholder="Bu sınıfla ilgili ek bilgi varsa yazabilirsin."
+                  placeholder={isGerman ? "Optionale zusätzliche Informationen zu dieser Klasse." : "Bu sınıfla ilgili ek bilgi varsa yazabilirsin."}
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 />
               </div>
             </div>
 
             <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-sm leading-6 text-violet-900">
-              <p className="font-bold">Bilgi</p>
+              <p className="font-bold">{isGerman ? "Hinweis" : "Bilgi"}</p>
               <p className="mt-1">
-                Bu işlem yalnızca sınıfı oluşturur. Öğretmen ataması ve
-                öğrencilerin bu sınıfa bağlanması ayrı adımlarla yapılır.
+                {isGerman ? "Dieser Vorgang erstellt nur die Klasse. Lehrkraftzuweisungen und Schülerzuordnungen erfolgen in separaten Schritten." : "Bu işlem yalnızca sınıfı oluşturur. Öğretmen ataması ve öğrencilerin bu sınıfa bağlanması ayrı adımlarla yapılır."}
               </p>
             </div>
 
@@ -178,14 +182,14 @@ export default async function NewClassPage({
                 href="/siniflar"
                 className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
-                Vazgeç
+                {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
                 type="submit"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-6 text-sm font-bold text-white transition hover:bg-violet-700"
               >
-                Sınıfı Kaydet
+                {isGerman ? "Klasse speichern" : "Sınıfı Kaydet"}
               </button>
             </div>
           </form>

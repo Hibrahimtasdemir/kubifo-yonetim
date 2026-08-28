@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -39,19 +40,23 @@ type AssignTeacherPageProps = {
   }>;
 };
 
-function roleLabel(role: Assignment["assignment_role"]) {
+function roleLabel(role: Assignment["assignment_role"], isGerman: boolean) {
   if (role === "responsible_tdb") {
-    return "Sorumlu / Temel Dini Bilgiler";
+    return isGerman ? "Verantwortlich / Religiöse Grundbildung" : "Sorumlu / Temel Dini Bilgiler";
   }
 
-  return "Kur’an Öğretmeni";
+  return isGerman ? "Koranlehrkraft" : "Kur’an Öğretmeni";
 }
 
 export default async function AssignTeacherPage({
   params,
   searchParams,
 }: AssignTeacherPageProps) {
+  const tAudit4 = await getTranslations("FinalI18nAudit4");
   await requireAnyRole("admin");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error } = await searchParams;
@@ -101,45 +106,45 @@ export default async function AssignTeacherPage({
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-4xl">
         <PageHeader
-          eyebrow="SINIF YÖNETİMİ"
-          title="Öğretmen Ata"
-          description={`${classRoom.name} sınıfına öğretmen görevi tanımla.`}
+          eyebrow={isGerman ? "KLASSENVERWALTUNG" : "SINIF YÖNETİMİ"}
+          title={isGerman ? "Lehrkraft zuweisen" : "Öğretmen Ata"}
+          description={isGerman ? `Lehrkraftaufgabe für die Klasse ${classRoom.name} definieren.` : `${classRoom.name} sınıfına öğretmen görevi tanımla.`}
           actions={
             <Link
               href={`/siniflar/${classRoom.id}`}
               className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
-              Sınıf Detayına Dön
+              {isGerman ? "Zurück zu Klassendetails" : "Sınıf Detayına Dön"}
             </Link>
           }
         />
 
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Öğretmen atanamadı.</p>
+            <p className="font-bold">{isGerman ? "Lehrkraft konnte nicht zugewiesen werden." : "Öğretmen atanamadı."}</p>
             <p className="mt-1 text-sm">{error}</p>
           </div>
         )}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Veriler alınamadı.</p>
+            <p className="font-bold">{isGerman ? "Daten konnten nicht geladen werden." : "Veriler alınamadı."}</p>
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
 
         <section className="mb-8 grid gap-6 lg:grid-cols-2">
-          <SectionCard eyebrow="SINIF" title={classRoom.name}>
+          <SectionCard eyebrow={isGerman ? "KLASSE" : "SINIF"} title={classRoom.name}>
             <div className="space-y-4">
               <div>
-                <p className="text-sm text-slate-500">Akademik yıl</p>
+                <p className="text-sm text-slate-500">{isGerman ? "Schuljahr" : "Akademik yıl"}</p>
                 <p className="mt-1 font-bold">{classRoom.academic_year}</p>
               </div>
 
               <div>
-                <p className="text-sm text-slate-500">Ders zamanı</p>
+                <p className="text-sm text-slate-500">{isGerman ? "Unterrichtszeit" : "Ders zamanı"}</p>
                 <p className="mt-1 font-bold">
                   {classRoom.meeting_day} {classRoom.start_time.slice(0, 5)}–
                   {classRoom.end_time.slice(0, 5)}
@@ -149,8 +154,8 @@ export default async function AssignTeacherPage({
           </SectionCard>
 
           <SectionCard
-            eyebrow="MEVCUT GÖREVLER"
-            title="Atanmış Öğretmenler"
+            eyebrow={isGerman ? "AKTUELLE ZUWEISUNGEN" : "MEVCUT GÖREVLER"}
+            title={isGerman ? "Zugewiesene Lehrkräfte" : "Atanmış Öğretmenler"}
           >
             {assignments.length > 0 ? (
               <div className="space-y-3">
@@ -161,28 +166,28 @@ export default async function AssignTeacherPage({
                   >
                     <p className="font-bold text-slate-900">
                       {assignment.teachers?.display_name ??
-                        "Öğretmen bilgisi yok"}
+                        (isGerman ? "Lehrkraftdaten fehlen" : "Öğretmen bilgisi yok")}
                     </p>
 
                     <p className="mt-1 text-sm font-semibold text-violet-700">
-                      {roleLabel(assignment.assignment_role)}
+                      {roleLabel(assignment.assignment_role, isGerman)}
                     </p>
                   </div>
                 ))}
               </div>
             ) : (
               <EmptyState
-                title="Henüz görev yok"
-                description="Bu sınıfa henüz aktif öğretmen görevi tanımlanmamış."
+                title={isGerman ? "Noch keine Zuweisung" : "Henüz görev yok"}
+                description={isGerman ? "Für diese Klasse wurde noch keine aktive Lehrkraftzuweisung definiert." : "Bu sınıfa henüz aktif öğretmen görevi tanımlanmamış."}
               />
             )}
           </SectionCard>
         </section>
 
         <SectionCard
-          eyebrow="YENİ GÖREV"
-          title="Öğretmen Görevi Tanımla"
-          description="Bir öğretmeni bu sınıfa Temel Dini Bilgiler sorumlusu veya Kur’an öğretmeni olarak ata."
+          eyebrow={isGerman ? "NEUE ZUWEISUNG" : "YENİ GÖREV"}
+          title={isGerman ? "Lehrkraftaufgabe definieren" : "Öğretmen Görevi Tanımla"}
+          description={isGerman ? "Eine Lehrkraft als Verantwortliche für religiöse Grundbildung oder als Koranlehrkraft dieser Klasse zuweisen." : "Bir öğretmeni bu sınıfa Temel Dini Bilgiler sorumlusu veya Kur’an öğretmeni olarak ata."}
         >
           {teachers.length > 0 ? (
             <form action={assignTeacherToClass} className="space-y-6">
@@ -194,7 +199,7 @@ export default async function AssignTeacherPage({
                     htmlFor="teacherId"
                     className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                   >
-                    Öğretmen
+                    {isGerman ? "Lehrkraft" : "Öğretmen"}
                   </label>
 
                   <select
@@ -205,7 +210,7 @@ export default async function AssignTeacherPage({
                     className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                   >
                     <option value="" disabled>
-                      Öğretmen seç
+                      {isGerman ? "Lehrkraft auswählen" : "Öğretmen seç"}
                     </option>
 
                     {teachers.map((teacher) => (
@@ -221,7 +226,7 @@ export default async function AssignTeacherPage({
                     htmlFor="assignmentRole"
                     className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                   >
-                    Görev
+                    {isGerman ? "Aufgabe" : "Görev"}
                   </label>
 
                   <select
@@ -232,18 +237,17 @@ export default async function AssignTeacherPage({
                     className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                   >
                     <option value="responsible_tdb">
-                      Sorumlu / Temel Dini Bilgiler
+                      {isGerman ? "Verantwortlich / Religiöse Grundbildung" : "Sorumlu / Temel Dini Bilgiler"}
                     </option>
-                    <option value="quran_teacher">Kur’an Öğretmeni</option>
+                    <option value="quran_teacher">{tAudit4("teacherAssignment.quranTeacher")}</option>
                   </select>
                 </div>
               </div>
 
               <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-sm leading-6 text-violet-900">
-                <p className="font-bold">Bilgi</p>
+                <p className="font-bold">{isGerman ? "Hinweis" : "Bilgi"}</p>
                 <p className="mt-1">
-                  Aynı öğretmen aynı sınıfa aynı görevle ikinci kez atanamaz.
-                  Ancak bir öğretmene aynı sınıfta farklı görev tanımlanabilir.
+                  {isGerman ? "Dieselbe Lehrkraft kann derselben Klasse nicht zweimal mit derselben Aufgabe zugewiesen werden. Unterschiedliche Aufgaben in derselben Klasse sind möglich." : "Aynı öğretmen aynı sınıfa aynı görevle ikinci kez atanamaz. Ancak bir öğretmene aynı sınıfta farklı görev tanımlanabilir."}
                 </p>
               </div>
 
@@ -252,27 +256,27 @@ export default async function AssignTeacherPage({
                   href={`/siniflar/${classRoom.id}`}
                   className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
                 >
-                  Vazgeç
+                  {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
 
                 <button
                   type="submit"
                   className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-6 text-sm font-bold text-white transition hover:bg-violet-700"
                 >
-                  Öğretmeni Ata
+                  {isGerman ? "Lehrkraft zuweisen" : "Öğretmeni Ata"}
                 </button>
               </div>
             </form>
           ) : (
             <EmptyState
-              title="Aktif öğretmen yok"
-              description="Önce öğretmenler sayfasından aktif bir öğretmen oluşturmalısın."
+              title={isGerman ? "Keine aktive Lehrkraft vorhanden" : "Aktif öğretmen yok"}
+              description={isGerman ? "Zuerst muss auf der Lehrkräfteseite eine aktive Lehrkraft angelegt werden." : "Önce öğretmenler sayfasından aktif bir öğretmen oluşturmalısın."}
               action={
                 <Link
                   href="/ogretmenler/yeni"
                   className="inline-flex rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
                 >
-                  + Yeni Öğretmen Ekle
+                  {isGerman ? "+ Neue Lehrkraft" : "+ Yeni Öğretmen Ekle"}
                 </Link>
               }
             />

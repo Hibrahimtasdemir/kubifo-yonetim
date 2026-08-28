@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -32,7 +33,11 @@ export default async function EditClassPage({
   params,
   searchParams,
 }: EditClassPageProps) {
+  const tAudit4 = await getTranslations("FinalI18nAudit4");
   await requireAnyRole("admin");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error } = await searchParams;
@@ -55,30 +60,30 @@ export default async function EditClassPage({
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-4xl">
         <PageHeader
-          eyebrow="SINIF YÖNETİMİ"
-          title="Sınıfı Düzenle"
-          description={`${classRoom.name} sınıfının program ve temel bilgilerini güncelle.`}
+          eyebrow={isGerman ? "KLASSENVERWALTUNG" : "SINIF YÖNETİMİ"}
+          title={isGerman ? "Klasse bearbeiten" : "Sınıfı Düzenle"}
+          description={isGerman ? `Programm und Grunddaten der Klasse ${classRoom.name} aktualisieren.` : `${classRoom.name} sınıfının program ve temel bilgilerini güncelle.`}
           actions={
             <Link
               href={`/siniflar/${classRoom.id}`}
               className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
-              Sınıf Detayına Dön
+              {isGerman ? "Zurück zu Klassendetails" : "Sınıf Detayına Dön"}
             </Link>
           }
         />
 
         {error && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Sınıf güncellenemedi.</p>
+            <p className="font-bold">{isGerman ? "Klasse konnte nicht aktualisiert werden." : "Sınıf güncellenemedi."}</p>
             <p className="mt-1 text-sm">{error}</p>
           </div>
         )}
 
         <SectionCard
-          eyebrow="KAYIT DÜZENLEME"
-          title="Sınıf Bilgileri"
-          description="Sınıf adı, akademik yıl, ders zamanı, derslik ve not bilgilerini değiştirebilirsin."
+          eyebrow={isGerman ? "EINTRAG BEARBEITEN" : "KAYIT DÜZENLEME"}
+          title={isGerman ? "Klassendaten" : "Sınıf Bilgileri"}
+          description={isGerman ? "Klassenname, Schuljahr, Unterrichtszeit, Raum und Notizen bearbeiten." : "Sınıf adı, akademik yıl, ders zamanı, derslik ve not bilgilerini değiştirebilirsin."}
         >
           <form action={updateClassRoom} className="space-y-6">
             <input
@@ -93,7 +98,7 @@ export default async function EditClassPage({
                   htmlFor="name"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Sınıf adı
+                  {isGerman ? "Klassenname" : "Sınıf adı"}
                 </label>
 
                 <input
@@ -111,7 +116,7 @@ export default async function EditClassPage({
                   htmlFor="academicYear"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Akademik yıl
+                  {isGerman ? "Schuljahr" : "Akademik yıl"}
                 </label>
 
                 <input
@@ -120,7 +125,7 @@ export default async function EditClassPage({
                   type="text"
                   required
                   defaultValue={classRoom.academic_year}
-                  placeholder="Örn. 2026/2027"
+                  placeholder={isGerman ? "z. B. 2026/2027" : "Örn. 2026/2027"}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 />
               </div>
@@ -130,7 +135,7 @@ export default async function EditClassPage({
                   htmlFor="meetingDay"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Ders günü
+                  {isGerman ? "Unterrichtstag" : "Ders günü"}
                 </label>
 
                 <select
@@ -140,17 +145,17 @@ export default async function EditClassPage({
                   required
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 >
-                  <option value="Cumartesi">Cumartesi</option>
-                  <option value="Pazar">Pazar</option>
-                  <option value="Cuma">Cuma</option>
-                  <option value="Hafta içi">Hafta içi</option>
+                  <option value="Cumartesi">{isGerman ? "Samstag" : "Cumartesi"}</option>
+                  <option value="Pazar">{isGerman ? "Sonntag" : "Pazar"}</option>
+                  <option value="Cuma">{isGerman ? "Freitag" : "Cuma"}</option>
+                  <option value="Hafta içi">{tAudit4("classEdit.weekdays")}</option>
                 </select>
               </div>
 
               <TimeField24h
                 id="startTime"
                 name="startTime"
-                label="Başlangıç saati"
+                label={isGerman ? "Startzeit" : "Başlangıç saati"}
                 defaultValue={classRoom.start_time}
                 required
                 labelClassName="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
@@ -160,7 +165,7 @@ export default async function EditClassPage({
               <TimeField24h
                 id="endTime"
                 name="endTime"
-                label="Bitiş saati"
+                label={isGerman ? "Endzeit" : "Bitiş saati"}
                 defaultValue={classRoom.end_time}
                 required
                 labelClassName="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
@@ -172,7 +177,7 @@ export default async function EditClassPage({
                   htmlFor="room"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Derslik
+                  {isGerman ? "Unterrichtsraum" : "Derslik"}
                 </label>
 
                 <input
@@ -180,7 +185,7 @@ export default async function EditClassPage({
                   name="room"
                   type="text"
                   defaultValue={classRoom.room ?? ""}
-                  placeholder="Örn. Derslik 1"
+                  placeholder={isGerman ? "z. B. Raum 1" : "Örn. Derslik 1"}
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 />
               </div>
@@ -190,7 +195,7 @@ export default async function EditClassPage({
                   htmlFor="notes"
                   className="mb-2.5 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Not
+                  {isGerman ? "Notiz" : "Not"}
                 </label>
 
                 <textarea
@@ -198,18 +203,17 @@ export default async function EditClassPage({
                   name="notes"
                   rows={4}
                   defaultValue={classRoom.notes ?? ""}
-                  placeholder="Bu sınıfla ilgili ek bilgi varsa yazabilirsin."
+                  placeholder={isGerman ? "Optionale zusätzliche Informationen zu dieser Klasse." : "Bu sınıfla ilgili ek bilgi varsa yazabilirsin."}
                   className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 />
               </div>
             </div>
 
             <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
-              <p className="font-bold">Bilgi</p>
+              <p className="font-bold">{isGerman ? "Hinweis" : "Bilgi"}</p>
 
               <p className="mt-1">
-                Bu form öğretmen atamalarını ve sınıfa kayıtlı öğrencileri
-                değiştirmez. Yalnızca sınıfın temel bilgileri güncellenir.
+                {isGerman ? "Dieses Formular ändert weder Lehrkraftzuweisungen noch zugeordnete Schüler. Es werden nur die Grunddaten der Klasse aktualisiert." : "Bu form öğretmen atamalarını ve sınıfa kayıtlı öğrencileri değiştirmez. Yalnızca sınıfın temel bilgileri güncellenir."}
               </p>
             </div>
 
@@ -218,14 +222,14 @@ export default async function EditClassPage({
                 href={`/siniflar/${classRoom.id}`}
                 className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
-                Vazgeç
+                {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
                 type="submit"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-6 text-sm font-bold text-white transition hover:bg-blue-700"
               >
-                Değişiklikleri Kaydet
+                {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
               </button>
             </div>
           </form>

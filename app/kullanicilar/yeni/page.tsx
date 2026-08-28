@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createManagedUser } from "./actions";
@@ -26,6 +27,7 @@ export default async function NewManagedUserPage({
   searchParams,
 }: NewManagedUserPageProps) {
   await requireAnyRole("admin");
+  const t = await getTranslations("ManagedUsers");
 
   const { error: formError } = await searchParams;
 
@@ -60,24 +62,23 @@ export default async function NewManagedUserPage({
             href="/kullanicilar"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Kullanıcılara dön
+            {t("common.backToUsers")}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-            SİSTEM YÖNETİMİ
+            {t("common.systemManagement")}
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Yeni Kullanıcı Oluştur</h1>
+          <h1 className="mt-2 text-3xl font-bold">{t("new.title")}</h1>
 
           <p className="mt-2 text-slate-500">
-            Kullanıcıya ilk şifresini güvenli şekilde ilet. Öğretmen rolünde
-            mutlaka ilgili öğretmen kaydını seç.
+            {t("new.description")}
           </p>
         </header>
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Kullanıcı oluşturulamadı.</p>
+            <p className="font-bold">{t("new.createFailed")}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -92,14 +93,14 @@ export default async function NewManagedUserPage({
                 htmlFor="fullName"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Ad Soyad
+                {t("fields.fullName")}
               </label>
 
               <input
                 id="fullName"
                 name="fullName"
                 required
-                placeholder="Örn. Ayşe Yılmaz"
+                placeholder={t("placeholders.fullName")}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
               />
             </div>
@@ -109,7 +110,7 @@ export default async function NewManagedUserPage({
                 htmlFor="email"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                E-posta Adresi
+                {t("fields.email")}
               </label>
 
               <input
@@ -128,7 +129,7 @@ export default async function NewManagedUserPage({
                 htmlFor="password"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                İlk Şifre
+                {t("fields.initialPassword")}
               </label>
 
               <input
@@ -138,7 +139,7 @@ export default async function NewManagedUserPage({
                 required
                 minLength={8}
                 autoComplete="new-password"
-                placeholder="En az 8 karakter"
+                placeholder={t("placeholders.minimumPassword")}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
               />
             </div>
@@ -148,7 +149,7 @@ export default async function NewManagedUserPage({
                 htmlFor="role"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Rol
+                {t("fields.role")}
               </label>
 
               <select
@@ -158,10 +159,10 @@ export default async function NewManagedUserPage({
                 defaultValue="teacher"
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                <option value="teacher">Öğretmen</option>
-                <option value="guardian">Veli</option>
-                <option value="finance">Kasa Sorumlusu</option>
-                <option value="admin">Yönetici</option>
+                <option value="teacher">{t("roles.teacher")}</option>
+                <option value="guardian">{t("roles.guardian")}</option>
+                <option value="finance">{t("roles.finance")}</option>
+                <option value="admin">{t("roles.admin")}</option>
               </select>
             </div>
 
@@ -170,7 +171,7 @@ export default async function NewManagedUserPage({
                 htmlFor="teacherId"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Bağlı Öğretmen
+                {t("fields.linkedTeacher")}
               </label>
 
               <select
@@ -179,9 +180,7 @@ export default async function NewManagedUserPage({
                 defaultValue=""
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                <option value="">
-                  Öğretmen değilse boş bırak
-                </option>
+                <option value="">{t("placeholders.noTeacher")}</option>
 
                 {teachers.map((teacher) => (
                   <option key={teacher.id} value={teacher.id}>
@@ -196,7 +195,7 @@ export default async function NewManagedUserPage({
                 htmlFor="guardianId"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Bağlı Veli
+                {t("fields.linkedGuardian")}
               </label>
 
               <select
@@ -205,9 +204,7 @@ export default async function NewManagedUserPage({
                 defaultValue=""
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                <option value="">
-                  Veli değilse boş bırak
-                </option>
+                <option value="">{t("placeholders.noGuardian")}</option>
 
                 {guardians.map((guardian) => {
                   const contact =
@@ -223,7 +220,7 @@ export default async function NewManagedUserPage({
               </select>
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Rol “Veli” seçilirse mevcut veli kaydını seçmek zorunludur.
+                {t("new.guardianRequired")}
               </p>
             </div>
           </div>
@@ -239,12 +236,11 @@ export default async function NewManagedUserPage({
 
               <span>
                 <span className="block font-bold text-violet-900">
-                  Hesap aktif olsun
+                  {t("fields.accountActive")}
                 </span>
 
                 <span className="mt-1 block text-sm leading-6 text-violet-800">
-                  Pasif hesap sisteme giriş yapsa bile hiçbir operasyon ekranına
-                  erişemez.
+                  {t("new.inactiveHint")}
                 </span>
               </span>
             </label>
@@ -255,14 +251,14 @@ export default async function NewManagedUserPage({
               href="/kullanicilar"
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Vazgeç
+              {t("common.cancel")}
             </Link>
 
             <button
               type="submit"
               className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
             >
-              Kullanıcı Oluştur
+              {t("new.submit")}
             </button>
           </div>
         </form>

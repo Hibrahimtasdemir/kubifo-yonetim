@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import PaymentReminderButton from "@/components/PaymentReminderButton";
 import FeeStatusDonutChart from "@/components/dashboard/FeeStatusDonutChart";
 import CollapsibleReportBlock from "@/components/finance/CollapsibleReportBlock";
@@ -176,40 +177,45 @@ function getTrendMonths(selectedMonth: string, monthCount = 6) {
   );
 }
 
-function formatShortMonth(monthValue: string) {
+function formatShortMonth(monthValue: string, locale: string) {
   const [year, month] = monthValue.split("-");
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     month: "short",
     year: "2-digit",
   }).format(new Date(`${year}-${month}-01T12:00:00`));
 }
 
-function formatMonth(monthValue: string) {
+function formatMonth(monthValue: string, locale: string) {
   const [year, month] = monthValue.split("-");
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     month: "long",
     year: "numeric",
   }).format(new Date(`${year}-${month}-01T12:00:00`));
 }
 
-function formatDate(dateValue: string) {
+function formatDate(dateValue: string, locale: string) {
   const date = new Date(`${dateValue.slice(0, 10)}T12:00:00`);
 
   if (Number.isNaN(date.getTime())) {
     return "—";
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
   }).format(date);
 }
 
-function formatRelatedMonth(dateValue: string | null) {
-  return dateValue ? formatMonth(dateValue.slice(0, 7)) : "—";
+function formatRelatedMonth(
+  dateValue: string | null,
+  locale: string
+) {
+  return dateValue
+    ? formatMonth(dateValue.slice(0, 7), locale)
+    : "—";
 }
 
 function toNumber(value: number | string | null | undefined) {
@@ -235,22 +241,22 @@ function formatEuro(amount: number) {
   }).format(fromCents(toCents(amount)));
 }
 
-function formatPercent(amount: number, total: number) {
+function formatPercent(amount: number, total: number, locale: string) {
   if (total <= 0) {
     return "0%";
   }
 
-  return new Intl.NumberFormat("tr-TR", {
+  return new Intl.NumberFormat(locale === "de" ? "de-DE" : "tr-TR", {
     style: "percent",
     maximumFractionDigits: 1,
   }).format(amount / total);
 }
 
-function incomePaymentTypeLabel(paymentType: string) {
+function incomePaymentTypeLabel(paymentType: string, isGerman: boolean) {
   const labels: Record<string, string> = {
-    membership_fee: "Üyelik Aidatı",
-    donation: "Bağış",
-    other: "Diğer Gelir",
+    membership_fee: isGerman ? "Mitgliedsbeitrag" : "Üyelik Aidatı",
+    donation: isGerman ? "Spende" : "Bağış",
+    other: isGerman ? "Sonstige Einnahme" : "Diğer Gelir",
   };
 
   return labels[paymentType] ?? paymentType;
@@ -268,10 +274,10 @@ function incomeTypeTone(paymentType: string) {
   return "neutral" as const;
 }
 
-function paymentMethodLabel(paymentMethod: string) {
+function paymentMethodLabel(paymentMethod: string, isGerman: boolean) {
   const labels: Record<string, string> = {
-    cash: "Elden",
-    manual_bank: "Banka",
+    cash: isGerman ? "Bar" : "Elden",
+    manual_bank: isGerman ? "Bank" : "Banka",
   };
 
   return labels[paymentMethod] ?? paymentMethod;
@@ -283,13 +289,18 @@ function paymentMethodTone(paymentMethod: string) {
     : ("info" as const);
 }
 
-function donorTypeLabel(type: Donor["donor_type"]) {
-  return type === "organization" ? "Kurum" : "Kişi";
+function donorTypeLabel(
+  type: Donor["donor_type"],
+  isGerman: boolean
+) {
+  return type === "organization"
+    ? (isGerman ? "Organisation" : "Kurum")
+    : (isGerman ? "Person" : "Kişi");
 }
 
-function buildMemberName(member: AssociationMember) {
+function buildMemberName(member: AssociationMember, isGerman: boolean) {
   if (member.personal_data_erased) {
-    return "Silinmiş Üye";
+    return isGerman ? "Gelöschtes Mitglied" : "Silinmiş Üye";
   }
 
   const fullName =
@@ -304,10 +315,12 @@ function getIncomePayerInfo({
   payment,
   memberById,
   donorById,
+  isGerman,
 }: {
   payment: Payment;
   memberById: Map<string, string>;
   donorById: Map<string, string>;
+  isGerman: boolean;
 }) {
   if (payment.payment_type === "membership_fee") {
     const memberName = payment.association_member_id
@@ -315,11 +328,11 @@ function getIncomePayerInfo({
       : null;
 
     return {
-      label: "Üye",
+      label: isGerman ? "Mitglied" : "Üye",
       name:
         memberName ??
         payment.payer_name ??
-        "Üye bulunamadı",
+        (isGerman ? "Mitglied nicht gefunden" : "Üye bulunamadı"),
     };
   }
 
@@ -329,17 +342,17 @@ function getIncomePayerInfo({
       : null;
 
     return {
-      label: "Bağışçı",
+      label: isGerman ? "Spender" : "Bağışçı",
       name:
         donorName ??
         payment.payer_name ??
-        "Bağışçı bulunamadı",
+        (isGerman ? "Spender nicht gefunden" : "Bağışçı bulunamadı"),
     };
   }
 
   return {
-    label: "Ödeyen",
-    name: payment.payer_name ?? "Belirtilmemiş",
+    label: isGerman ? "Zahlende Person" : "Ödeyen",
+    name: payment.payer_name ?? (isGerman ? "Nicht angegeben" : "Belirtilmemiş"),
   };
 }
 
@@ -389,12 +402,12 @@ function getFeePaymentStatus(
   return "unpaid";
 }
 
-function paymentStatusLabel(status: FeePaymentStatus) {
+function paymentStatusLabel(status: FeePaymentStatus, isGerman: boolean) {
   const labels: Record<FeePaymentStatus, string> = {
-    paid: "Tam ödendi",
-    partial: "Kısmi ödeme",
-    unpaid: "Ödeme yok",
-    not_set: "Aidat tanımsız",
+    paid: isGerman ? "Vollständig bezahlt" : "Tam ödendi",
+    partial: isGerman ? "Teilzahlung" : "Kısmi ödeme",
+    unpaid: isGerman ? "Keine Zahlung" : "Ödeme yok",
+    not_set: isGerman ? "Beitrag nicht festgelegt" : "Aidat tanımsız",
   };
 
   return labels[status];
@@ -415,6 +428,9 @@ export default async function FinanceReportPage({
   searchParams,
 }: FinanceReportPageProps) {
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { month } = await searchParams;
   const selectedMonth = isValidMonth(month)
@@ -596,7 +612,7 @@ export default async function FinanceReportPage({
   const memberById = new Map(
     members.map((member) => [
       member.id,
-      buildMemberName(member),
+      buildMemberName(member, isGerman),
     ])
   );
 
@@ -604,9 +620,10 @@ export default async function FinanceReportPage({
     donors.map((donor) => [
       donor.id,
       donor.personal_data_erased
-        ? "Silinmiş Bağışçı"
+        ? (isGerman ? "Gelöschter Spender" : "Silinmiş Bağışçı")
         : `${donor.display_name} · ${donorTypeLabel(
-            donor.donor_type
+            donor.donor_type,
+            isGerman
           )}`,
     ])
   );
@@ -724,11 +741,11 @@ export default async function FinanceReportPage({
           `${student.first_name} ${student.last_name}`.trim(),
         studentIsActive: student.is_active,
         className:
-          enrollment.classes?.name ?? "Sınıf belirtilmemiş",
+          enrollment.classes?.name ?? (isGerman ? "Keine Klasse angegeben" : "Sınıf belirtilmemiş"),
         hasPrimaryGuardian: Boolean(guardian),
         guardianName: guardian
           ? `${guardian.first_name} ${guardian.last_name}`.trim()
-          : "Birincil veli bilgisi yok",
+          : (isGerman ? "Keine primäre Kontaktperson" : "Birincil veli bilgisi yok"),
         guardianPhone: guardian?.phone ?? null,
         guardianEmail: guardian?.email ?? null,
         expectedAmount,
@@ -748,7 +765,7 @@ export default async function FinanceReportPage({
 
       return first.studentName.localeCompare(
         second.studentName,
-        "tr-TR"
+        isGerman ? "de-DE" : "tr-TR"
       );
     });
 
@@ -861,7 +878,7 @@ export default async function FinanceReportPage({
 
       return {
         month: monthValue,
-        label: formatShortMonth(monthValue),
+        label: formatShortMonth(monthValue, locale),
         income: fromCents(monthTotals.incomeCents),
         expense: fromCents(monthTotals.expenseCents),
         net: fromCents(
@@ -881,7 +898,7 @@ export default async function FinanceReportPage({
   expenses.forEach((expense) => {
     const categoryName =
       expense.expense_categories?.name ??
-      "Kategori belirtilmemiş";
+      isGerman ? "Keine Kategorie angegeben" : "Kategori belirtilmemiş";
 
     const currentValue =
       expenseCategoryMap.get(categoryName) ?? {
@@ -912,63 +929,63 @@ export default async function FinanceReportPage({
 
         return first.categoryName.localeCompare(
           second.categoryName,
-          "tr-TR"
+          isGerman ? "de-DE" : "tr-TR"
         );
       });
 
   const financeSummaryCards = [
     {
-      title: "TOPLAM GELİR",
+      title: isGerman ? "GESAMTEINNAHMEN" : "TOPLAM GELİR",
       value: formatEuro(totalIncome),
       description:
-        "Bu ay ödeme tarihiyle kaydedilmiş tüm gelirler",
+        isGerman ? "Alle in diesem Monat nach Zahlungsdatum erfassten Einnahmen" : "Bu ay ödeme tarihiyle kaydedilmiş tüm gelirler",
       tone: "emerald",
     },
     {
-      title: "TOPLAM GİDER",
+      title: isGerman ? "GESAMTAUSGABEN" : "TOPLAM GİDER",
       value: formatEuro(totalExpense),
       description:
-        "Bu ay kaydedilmiş geçerli giderler",
+        isGerman ? "Alle gültigen Ausgaben dieses Monats" : "Bu ay kaydedilmiş geçerli giderler",
       tone: "red",
     },
     {
-      title: "NET DURUM",
+      title: isGerman ? "NETTOERGEBNIS" : "NET DURUM",
       value: formatEuro(netBalance),
-      description: "Gerçek gelir − gerçek gider",
+      description: isGerman ? "Tatsächliche Einnahmen − tatsächliche Ausgaben" : "Gerçek gelir − gerçek gider",
       tone: netBalance >= 0 ? "brand" : "amber",
     },
   ] as const;
 
-  const selectedMonthLabel = formatMonth(selectedMonth);
+  const selectedMonthLabel = formatMonth(selectedMonth, locale);
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="FİNANS YÖNETİMİ"
-          title="Aidat ve Finans Raporu"
-          description={`${selectedMonthLabel} dönemi için eğitim aidatı, gelir, gider ve net finans durumunu birlikte incele.`}
+          eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
+          title={isGerman ? "Beitrags- und Finanzbericht" : "Aidat ve Finans Raporu"}
+          description={isGerman ? `Bildungsbeiträge, Einnahmen, Ausgaben und Nettoergebnis für ${selectedMonthLabel} gemeinsam auswerten.` : `${selectedMonthLabel} dönemi için eğitim aidatı, gelir, gider ve net finans durumunu birlikte incele.`}
           actions={
             <>
               <Link
                 href={`/finans-raporlari/excel?month=${selectedMonth}`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
               >
-                Excel’e Aktar
+                {isGerman ? "Nach Excel exportieren" : "Excel’e Aktar"}
               </Link>
 
               <Link
                 href={`/kasa-banka?month=${selectedMonth}`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                Kasa ve Banka
+                {isGerman ? "Kasse und Bank" : "Kasa ve Banka"}
               </Link>
 
               <Link
                 href="/odemeler"
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
               >
-                Ödemeler
+                {isGerman ? "Zahlungen" : "Ödemeler"}
               </Link>
             </>
           }
@@ -980,20 +997,20 @@ export default async function FinanceReportPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Finans raporu alınamadı.
+              {isGerman ? "Finanzbericht konnte nicht geladen werden." : "Finans raporu alınamadı."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
 
         <SectionCard
           className="mb-6"
-          eyebrow="RAPOR DÖNEMİ"
-          title="Aylık rapor görünümü"
-          description="Seçilen dönem; aidat, gelir, gider, kategori dağılımı ve grafik hesaplamalarının tamamını günceller."
+          eyebrow={isGerman ? "BERICHTSZEITRAUM" : "RAPOR DÖNEMİ"}
+          title={isGerman ? "Monatliche Berichtsansicht" : "Aylık rapor görünümü"}
+          description={isGerman ? "Der ausgewählte Zeitraum aktualisiert Beiträge, Einnahmen, Ausgaben, Kategorien und Diagramme." : "Seçilen dönem; aidat, gelir, gider, kategori dağılımı ve grafik hesaplamalarının tamamını günceller."}
           actions={
             <StatusPill tone="info">
               {selectedMonthLabel}
@@ -1009,7 +1026,7 @@ export default async function FinanceReportPage({
                 htmlFor="month"
                 className="mb-2 block text-sm font-black text-slate-700"
               >
-                Rapor ayı
+                {isGerman ? "Berichtsmonat" : "Rapor ayı"}
               </label>
 
               <input
@@ -1025,22 +1042,22 @@ export default async function FinanceReportPage({
               type="submit"
               className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
             >
-              Raporu Göster
+              {isGerman ? "Bericht anzeigen" : "Raporu Göster"}
             </button>
           </form>
         </SectionCard>
 
         <SectionCard
           className="mb-6"
-          eyebrow="DÖNEM FİNANS ÖZETİ"
-          title="Gelir, Gider ve Net Durum"
-          description="Seçilen ayın gerçek para giriş-çıkışı ve önceki beş ayla karşılaştırmalı finans eğilimi."
+          eyebrow={isGerman ? "FINANZÜBERSICHT DES ZEITRAUMS" : "DÖNEM FİNANS ÖZETİ"}
+          title={isGerman ? "Einnahmen, Ausgaben und Nettoergebnis" : "Gelir, Gider ve Net Durum"}
+          description={isGerman ? "Tatsächliche Geldflüsse des Monats und Finanztrend im Vergleich zu den vorherigen fünf Monaten." : "Seçilen ayın gerçek para giriş-çıkışı ve önceki beş ayla karşılaştırmalı finans eğilimi."}
           actions={
             <Link
               href={`/giderler?month=${selectedMonth}`}
               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100"
             >
-              Giderleri Aç
+              {isGerman ? "Ausgaben öffnen" : "Giderleri Aç"}
             </Link>
           }
         >
@@ -1063,15 +1080,15 @@ export default async function FinanceReportPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="GİDER DAĞILIMI"
-          title="Gider Kategorilerine Göre Dağılım"
-          description={`${selectedMonthLabel} dönemindeki geçerli giderlerin kategori bazında dağılımı.`}
+          eyebrow={isGerman ? "AUSGABENVERTEILUNG" : "GİDER DAĞILIMI"}
+          title={isGerman ? "Verteilung nach Ausgabenkategorien" : "Gider Kategorilerine Göre Dağılım"}
+          description={isGerman ? `Verteilung der gültigen Ausgaben im Zeitraum ${selectedMonthLabel} nach Kategorien.` : `${selectedMonthLabel} dönemindeki geçerli giderlerin kategori bazında dağılımı.`}
           actions={
             <Link
               href={`/giderler?month=${selectedMonth}`}
               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-bold text-red-700 transition hover:bg-red-100"
             >
-              Tüm Giderler
+              {isGerman ? "Alle Ausgaben" : "Tüm Giderler"}
             </Link>
           }
         >
@@ -1086,11 +1103,11 @@ export default async function FinanceReportPage({
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-4 sm:px-5">
                   <div className="min-w-0">
                     <p className="break-words font-black text-slate-900">
-                      Ayrıntılı Kategori Dağılımı
+                      {isGerman ? "Detaillierte Kategorienverteilung" : "Ayrıntılı Kategori Dağılımı"}
                     </p>
 
                     <p className="mt-1 break-words text-sm leading-6 text-slate-500">
-                      Kayıt sayısı, toplam gider içindeki pay ve kategori tutarları.
+                      {isGerman ? "Anzahl der Einträge, Anteil an den Gesamtausgaben und Kategorienbeträge." : "Kayıt sayısı, toplam gider içindeki pay ve kategori tutarları."}
                     </p>
                   </div>
 
@@ -1115,14 +1132,15 @@ export default async function FinanceReportPage({
                       <div className="mt-3 flex min-w-0 items-end justify-between gap-3">
                         <div>
                           <p className="text-xs font-semibold text-slate-500">
-                            {row.count} gider kaydı
+                            {row.count} {isGerman ? "Ausgaben" : "gider kaydı"}
                           </p>
 
                           <p className="mt-1 text-xs font-bold text-slate-600">
-                            Pay:{" "}
+                            {isGerman ? "Anteil" : "Pay"}:{" "}
                             {formatPercent(
                               row.totalAmount,
-                              totalExpense
+                              totalExpense,
+                              locale
                             )}
                           </p>
                         </div>
@@ -1138,14 +1156,14 @@ export default async function FinanceReportPage({
             </div>
           ) : (
             <EmptyState
-              title="Gider kaydı bulunamadı"
-              description={`${selectedMonthLabel} döneminde geçerli gider kaydı bulunmuyor.`}
+              title={isGerman ? "Keine Ausgaben gefunden" : "Gider kaydı bulunamadı"}
+              description={isGerman ? `Im Zeitraum ${selectedMonthLabel} sind keine gültigen Ausgaben vorhanden.` : `${selectedMonthLabel} döneminde geçerli gider kaydı bulunmuyor.`}
               action={
                 <Link
                   href="/giderler/yeni"
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
                 >
-                  + Yeni Gider Ekle
+                  {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider Ekle"}
                 </Link>
               }
             />
@@ -1154,23 +1172,23 @@ export default async function FinanceReportPage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="EĞİTİM AİDATI ANALİZİ"
-          title={`${selectedMonthLabel} Aidat Durumu`}
-          description="Beklenen eğitim aidatını, tahsilatı, açık tutarı ve öğrenci ödeme dağılımını birlikte incele."
+          eyebrow={isGerman ? "ANALYSE DER BILDUNGSBEITRÄGE" : "EĞİTİM AİDATI ANALİZİ"}
+          title={isGerman ? `${selectedMonthLabel} Beitragsstatus` : `${selectedMonthLabel} Aidat Durumu`}
+          description={isGerman ? "Erwartete Bildungsbeiträge, eingegangene Zahlungen, offene Beträge und Zahlungsstatus der Schüler gemeinsam auswerten." : "Beklenen eğitim aidatını, tahsilatı, açık tutarı ve öğrenci ödeme dağılımını birlikte incele."}
           actions={
             <>
               <Link
                 href={`/aidat-takip?month=${selectedMonth}`}
                 className="inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
               >
-                Aidat Takibi
+                {isGerman ? "Beitragsübersicht" : "Aidat Takibi"}
               </Link>
 
               <Link
                 href="/odemeler/yeni"
                 className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
               >
-                Ödeme Kaydet
+                {isGerman ? "Zahlung erfassen" : "Ödeme Kaydet"}
               </Link>
             </>
           }
@@ -1186,7 +1204,7 @@ export default async function FinanceReportPage({
             <div className="grid min-w-0 gap-3 sm:grid-cols-2">
               <article className="min-w-0 rounded-2xl border border-blue-200 bg-blue-50 p-4">
                 <p className="text-xs font-black tracking-[0.14em] text-blue-700">
-                  BEKLENEN EĞİTİM AİDATI
+                  {isGerman ? "ERWARTETE BILDUNGSBEITRÄGE" : "BEKLENEN EĞİTİM AİDATI"}
                 </p>
 
                 <p className="mt-3 break-words text-2xl font-black tabular-nums text-blue-900 sm:text-3xl">
@@ -1194,13 +1212,13 @@ export default async function FinanceReportPage({
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-blue-800">
-                  Aktif dönem kayıtlarındaki aylık aidatların toplamı.
+                  {isGerman ? "Summe der Monatsbeiträge aus aktiven Anmeldungen." : "Aktif dönem kayıtlarındaki aylık aidatların toplamı."}
                 </p>
               </article>
 
               <article className="min-w-0 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                 <p className="text-xs font-black tracking-[0.14em] text-emerald-700">
-                  TAHSİL EDİLEN
+                  {isGerman ? "EINGEGANGEN" : "TAHSİL EDİLEN"}
                 </p>
 
                 <p className="mt-3 break-words text-2xl font-black tabular-nums text-emerald-800 sm:text-3xl">
@@ -1208,7 +1226,7 @@ export default async function FinanceReportPage({
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-emerald-800">
-                  Seçilen ay için kaydedilmiş geçerli eğitim aidatı ödemeleri.
+                  {isGerman ? "Gültige Bildungsbeitragszahlungen für den ausgewählten Monat." : "Seçilen ay için kaydedilmiş geçerli eğitim aidatı ödemeleri."}
                 </p>
               </article>
 
@@ -1216,7 +1234,7 @@ export default async function FinanceReportPage({
                 <div className="flex min-w-0 items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-xs font-black tracking-[0.14em] text-red-700">
-                      AÇIK KALAN TUTAR
+                      {isGerman ? "OFFENER BETRAG" : "AÇIK KALAN TUTAR"}
                     </p>
 
                     <p className="mt-3 break-words text-2xl font-black tabular-nums text-red-800 sm:text-3xl">
@@ -1234,19 +1252,19 @@ export default async function FinanceReportPage({
                     className="shrink-0"
                   >
                     {openBalanceTotal > 0
-                      ? `${openReportRows.length} öğrenci`
-                      : "Tamamlandı"}
+                      ? (isGerman ? `${openReportRows.length} Schüler` : `${openReportRows.length} öğrenci`)
+                      : (isGerman ? "Abgeschlossen" : "Tamamlandı")}
                   </StatusPill>
                 </div>
 
                 <p className="mt-2 text-sm leading-6 text-red-800">
-                  Kısmi veya hiç ödeme yapılmamış aidatlardan kalan toplam.
+                  {isGerman ? "Gesamter Restbetrag aus Teil- oder nicht geleisteten Beiträgen." : "Kısmi veya hiç ödeme yapılmamış aidatlardan kalan toplam."}
                 </p>
               </article>
 
               <article className="min-w-0 rounded-2xl border border-violet-200 bg-violet-50 p-4">
                 <p className="text-xs font-black tracking-[0.14em] text-violet-700">
-                  DİĞER GELİRLER
+                  {isGerman ? "SONSTIGE EINNAHMEN" : "DİĞER GELİRLER"}
                 </p>
 
                 <p className="mt-3 break-words text-2xl font-black tabular-nums text-violet-900 sm:text-3xl">
@@ -1254,7 +1272,7 @@ export default async function FinanceReportPage({
                 </p>
 
                 <p className="mt-2 text-sm leading-6 text-violet-800">
-                  Üyelik aidatı, bağış ve diğer gelir hareketleri.
+                  {isGerman ? "Mitgliedsbeiträge, Spenden und sonstige Einnahmen." : "Üyelik aidatı, bağış ve diğer gelir hareketleri."}
                 </p>
               </article>
 
@@ -1262,37 +1280,38 @@ export default async function FinanceReportPage({
                 <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0">
                     <p className="text-xs font-black tracking-[0.14em] text-slate-500">
-                      TAHSİLAT ORANI
+                      {isGerman ? "EINZUGSQUOTE" : "TAHSİLAT ORANI"}
                     </p>
 
                     <p className="mt-2 break-words text-3xl font-black tabular-nums text-slate-900">
                       {formatPercent(
                         receivedCourseFeeTotal,
-                        expectedTotal
+                        expectedTotal,
+                        locale
                       )}
                     </p>
 
                     <p className="mt-2 text-sm leading-6 text-slate-600">
-                      Beklenen eğitim aidatının tahsil edilen bölümü.
+                      {isGerman ? "Anteil der eingegangenen Bildungsbeiträge am erwarteten Gesamtbetrag." : "Beklenen eğitim aidatının tahsil edilen bölümü."}
                     </p>
                   </div>
 
                   <div className="flex min-w-0 flex-wrap gap-2">
                     <StatusPill tone="success">
-                      Tam: {fullyPaidCount}
+                      {isGerman ? "Voll" : "Tam"}: {fullyPaidCount}
                     </StatusPill>
 
                     <StatusPill tone="warning">
-                      Kısmi: {partialPaymentCount}
+                      {isGerman ? "Teilweise" : "Kısmi"}: {partialPaymentCount}
                     </StatusPill>
 
                     <StatusPill tone="danger">
-                      Ödeme yok: {unpaidCount}
+                      {isGerman ? "Keine Zahlung" : "Ödeme yok"}: {unpaidCount}
                     </StatusPill>
 
                     {unconfiguredFeeCount > 0 && (
                       <StatusPill tone="neutral">
-                        Aidat tanımsız:{" "}
+                        {isGerman ? "Beitrag nicht festgelegt" : "Aidat tanımsız"}:{" "}
                         {unconfiguredFeeCount}
                       </StatusPill>
                     )}
@@ -1305,11 +1324,11 @@ export default async function FinanceReportPage({
 
         <div className="space-y-6">
           <CollapsibleReportBlock
-            eyebrow="ÜYELİK / BAĞIŞ / DİĞER GELİRLER"
-            title={`${selectedMonthLabel} Dönemi Diğer Gelirleri`}
+            eyebrow={isGerman ? "MITGLIEDSBEITRÄGE / SPENDEN / SONSTIGE EINNAHMEN" : "ÜYELİK / BAĞIŞ / DİĞER GELİRLER"}
+            title={isGerman ? `Sonstige Einnahmen · ${selectedMonthLabel}` : `${selectedMonthLabel} Dönemi Diğer Gelirleri`}
             description="Üyelik aidatı ve bağışlarda dönem bilgisi; diğer gelirlerde ödeme tarihi dikkate alınır."
             summaryValue={formatEuro(otherIncomeTotal)}
-            summaryLabel="Toplam diğer gelir"
+            summaryLabel={isGerman ? "Sonstige Einnahmen gesamt" : "Toplam diğer gelir"}
             tone="violet"
             actions={
               <>
@@ -1317,14 +1336,14 @@ export default async function FinanceReportPage({
                   href={`/odemeler?paymentType=membership_fee&month=${selectedMonth}`}
                   className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
                 >
-                  Üyelik Ödemeleri
+                  {isGerman ? "Mitgliedsbeiträge" : "Üyelik Ödemeleri"}
                 </Link>
 
                 <Link
                   href="/odemeler/yeni"
                   className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
                 >
-                  Yeni Gelir
+                  {isGerman ? "Neue Einnahme" : "Yeni Gelir"}
                 </Link>
               </>
             }
@@ -1336,6 +1355,7 @@ export default async function FinanceReportPage({
                     payment,
                     memberById,
                     donorById,
+                    isGerman,
                   });
 
                   return (
@@ -1361,7 +1381,8 @@ export default async function FinanceReportPage({
                           className="shrink-0"
                         >
                           {incomePaymentTypeLabel(
-                            payment.payment_type
+                            payment.payment_type,
+                            isGerman
                           )}
                         </StatusPill>
                       </div>
@@ -1373,30 +1394,31 @@ export default async function FinanceReportPage({
                           )}
                         >
                           {paymentMethodLabel(
-                            payment.payment_method
+                            payment.payment_method,
+                            isGerman
                           )}
                         </StatusPill>
 
                         <StatusPill tone="neutral">
-                          Dönem:{" "}
-                          {formatRelatedMonth(payment.for_month)}
+                          {isGerman ? "Zeitraum" : "Dönem"}:{" "}
+                          {formatRelatedMonth(payment.for_month, locale)}
                         </StatusPill>
                       </div>
 
                       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
                         <div className="min-w-0 rounded-xl bg-slate-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            ÖDEME TARİHİ
+                            {isGerman ? "ZAHLUNGSDATUM" : "ÖDEME TARİHİ"}
                           </p>
 
                           <p className="mt-2 break-words text-sm font-bold text-slate-800">
-                            {formatDate(payment.payment_date)}
+                            {formatDate(payment.payment_date, locale)}
                           </p>
                         </div>
 
                         <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                            TUTAR
+                            {isGerman ? "BETRAG" : "TUTAR"}
                           </p>
 
                           <p className="mt-2 break-words text-lg font-black tabular-nums text-emerald-900">
@@ -1411,7 +1433,7 @@ export default async function FinanceReportPage({
                         href={`/odemeler/${payment.id}`}
                         className="mt-auto inline-flex min-h-10 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
                       >
-                        Makbuzu Aç
+                        {isGerman ? "Beleg öffnen" : "Makbuzu Aç"}
                       </Link>
                     </article>
                   );
@@ -1419,14 +1441,14 @@ export default async function FinanceReportPage({
               </div>
             ) : (
               <EmptyState
-                title="Diğer gelir bulunamadı"
+                title={isGerman ? "Keine sonstigen Einnahmen gefunden" : "Diğer gelir bulunamadı"}
                 description={`${selectedMonthLabel} döneminde üyelik aidatı, bağış veya diğer gelir kaydı bulunmuyor.`}
                 action={
                   <Link
                     href="/odemeler/yeni"
                     className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
                   >
-                    + Gelir Ekle
+                    {isGerman ? "+ Einnahme hinzufügen" : "+ Gelir Ekle"}
                   </Link>
                 }
               />
@@ -1434,8 +1456,8 @@ export default async function FinanceReportPage({
           </CollapsibleReportBlock>
 
           <CollapsibleReportBlock
-            eyebrow="TAKİP GEREKTİREN AİDATLAR"
-            title="Açık veya Eksik Ödemesi Olan Öğrenciler"
+            eyebrow={isGerman ? "OFFENE BEITRÄGE MIT HANDLUNGSBEDARF" : "TAKİP GEREKTİREN AİDATLAR"}
+            title={isGerman ? "Schüler mit offenen oder unvollständigen Zahlungen" : "Açık veya Eksik Ödemesi Olan Öğrenciler"}
             description={
               <>
                 {selectedMonthLabel} döneminde{" "}
@@ -1450,7 +1472,7 @@ export default async function FinanceReportPage({
               </>
             }
             summaryValue={formatEuro(openBalanceTotal)}
-            summaryLabel="Açık tutar"
+            summaryLabel={isGerman ? "Offener Betrag" : "Açık tutar"}
             tone={openBalanceTotal > 0 ? "amber" : "emerald"}
             defaultOpen={openReportRows.length > 0}
             actions={
@@ -1484,14 +1506,14 @@ export default async function FinanceReportPage({
                         tone={paymentStatusTone(row.paymentStatus)}
                         className="shrink-0"
                       >
-                        {paymentStatusLabel(row.paymentStatus)}
+                        {paymentStatusLabel(row.paymentStatus, isGerman)}
                       </StatusPill>
                     </div>
 
                     <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
                       <div className="min-w-0 rounded-xl bg-blue-50 p-3">
                         <p className="text-[11px] font-black tracking-[0.12em] text-blue-700">
-                          BEKLENEN
+                          {isGerman ? "ERWARTET" : "BEKLENEN"}
                         </p>
 
                         <p className="mt-2 break-words text-lg font-black tabular-nums text-blue-900">
@@ -1501,7 +1523,7 @@ export default async function FinanceReportPage({
 
                       <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
                         <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                          ÖDENEN
+                          {isGerman ? "BEZAHLT" : "ÖDENEN"}
                         </p>
 
                         <p className="mt-2 break-words text-lg font-black tabular-nums text-emerald-900">
@@ -1511,7 +1533,7 @@ export default async function FinanceReportPage({
 
                       <div className="min-w-0 rounded-xl bg-red-50 p-3">
                         <p className="text-[11px] font-black tracking-[0.12em] text-red-700">
-                          AÇIK TUTAR
+                          {isGerman ? "OFFENER BETRAG" : "AÇIK TUTAR"}
                         </p>
 
                         <p className="mt-2 break-words text-lg font-black tabular-nums text-red-900">
@@ -1524,7 +1546,7 @@ export default async function FinanceReportPage({
                       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                            BİRİNCİL VELİ
+                            {isGerman ? "PRIMÄRE KONTAKTPERSON" : "BİRİNCİL VELİ"}
                           </p>
 
                           <p className="mt-1 break-words text-sm font-bold text-slate-800">
@@ -1540,8 +1562,8 @@ export default async function FinanceReportPage({
                           }
                         >
                           {row.studentIsActive
-                            ? "Aktif öğrenci"
-                            : "Pasif öğrenci"}
+                            ? (isGerman ? "Aktiver Schüler" : "Aktif öğrenci")
+                            : (isGerman ? "Inaktiver Schüler" : "Pasif öğrenci")}
                         </StatusPill>
                       </div>
 
@@ -1555,7 +1577,7 @@ export default async function FinanceReportPage({
                           </a>
                         ) : (
                           <span className="text-slate-400">
-                            Telefon bilgisi yok
+                            {isGerman ? "Keine Telefonnummer" : "Telefon bilgisi yok"}
                           </span>
                         )}
 
@@ -1582,7 +1604,7 @@ export default async function FinanceReportPage({
                         />
                       ) : (
                         <span className="inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400">
-                          Veli bilgisi yok
+                          {isGerman ? "Keine Kontaktperson hinterlegt" : "Veli bilgisi yok"}
                         </span>
                       )}
 
@@ -1591,11 +1613,11 @@ export default async function FinanceReportPage({
                           href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
                           className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100 sm:flex-none"
                         >
-                          Ödeme Gir
+                          {isGerman ? "Zahlung erfassen" : "Ödeme Gir"}
                         </Link>
                       ) : (
                         <span className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-400 sm:flex-none">
-                          Pasif öğrenci
+                          {isGerman ? "Inaktiver Schüler" : "Pasif öğrenci"}
                         </span>
                       )}
 
@@ -1603,7 +1625,7 @@ export default async function FinanceReportPage({
                         href={`/ogrenciler/${row.studentId}`}
                         className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:flex-none"
                       >
-                        Öğrenciyi Aç
+                        {isGerman ? "Schüler öffnen" : "Öğrenciyi Aç"}
                       </Link>
                     </div>
                   </article>
@@ -1611,14 +1633,14 @@ export default async function FinanceReportPage({
               </div>
             ) : (
               <EmptyState
-                title="Açık aidat bulunmuyor"
+                title={isGerman ? "Keine offenen Beiträge" : "Açık aidat bulunmuyor"}
                 description={`${selectedMonthLabel} döneminde tüm tanımlı öğrenci aidatları tamamlanmış görünüyor.`}
                 action={
                   <Link
                     href={`/aidat-takip?month=${selectedMonth}`}
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-bold text-emerald-700 transition hover:bg-emerald-100"
                   >
-                    Aidat Takibine Git
+                    {isGerman ? "Zur Beitragsübersicht" : "Aidat Takibine Git"}
                   </Link>
                 }
               />
@@ -1626,11 +1648,11 @@ export default async function FinanceReportPage({
           </CollapsibleReportBlock>
 
           <CollapsibleReportBlock
-            eyebrow="AYRINTILI AİDAT RAPORU"
-            title={`${selectedMonthLabel} Eğitim Aidatları`}
+            eyebrow={isGerman ? "DETAILLIERTER BEITRAGSBERICHT" : "AYRINTILI AİDAT RAPORU"}
+            title={isGerman ? `Bildungsbeiträge · ${selectedMonthLabel}` : `${selectedMonthLabel} Eğitim Aidatları`}
             description="Tüm öğrencilerin beklenen, ödenen ve açık eğitim aidatı durumları."
             summaryValue={reportRows.length}
-            summaryLabel="Öğrenci kaydı"
+            summaryLabel={isGerman ? "Schülereinträge" : "Öğrenci kaydı"}
             tone="blue"
             actions={
               <>
@@ -1638,7 +1660,7 @@ export default async function FinanceReportPage({
                   href="/odemeler/yeni"
                   className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
                 >
-                  Yeni Ödeme
+                  {isGerman ? "Neue Zahlung" : "Yeni Ödeme"}
                 </Link>
 
                 <Link
@@ -1673,7 +1695,10 @@ export default async function FinanceReportPage({
                         shine={row.paymentStatus === "paid"}
                         className="shrink-0"
                       >
-                        {paymentStatusLabel(row.paymentStatus)}
+                        {paymentStatusLabel(
+  row.paymentStatus,
+  isGerman
+)}
                       </StatusPill>
                     </div>
 

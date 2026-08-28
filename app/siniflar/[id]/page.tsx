@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireClassViewAccess } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -108,25 +108,44 @@ function getCurrentMonthStart() {
   return `${year}-${month}-01`;
 }
 
-function formatMonthLabel(dateValue: string) {
+function formatMonthLabel(dateValue: string, locale: string) {
   const [year, month] = dateValue.split("-");
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     month: "long",
     year: "numeric",
   }).format(new Date(Number(year), Number(month) - 1, 1));
 }
 
-function feeStatusLabel(status: FeeStatus) {
+function formatMeetingDay(value: string, isGerman: boolean) {
+  if (!isGerman) {
+    return value;
+  }
+
+  const labels: Record<string, string> = {
+    Pazartesi: "Montag",
+    Salı: "Dienstag",
+    Çarşamba: "Mittwoch",
+    Perşembe: "Donnerstag",
+    Cuma: "Freitag",
+    Cumartesi: "Samstag",
+    Pazar: "Sonntag",
+    "Hafta içi": "Werktags",
+  };
+
+  return labels[value] ?? value;
+}
+
+function feeStatusLabel(status: FeeStatus, isGerman: boolean) {
   if (status === "paid") {
-    return "Ödendi";
+    return isGerman ? "Bezahlt" : "Ödendi";
   }
 
   if (status === "partial") {
-    return "Kısmi ödeme";
+    return isGerman ? "Teilweise bezahlt" : "Kısmi ödeme";
   }
 
-  return "Açık";
+  return isGerman ? "Offen" : "Açık";
 }
 
 function feeStatusClass(status: FeeStatus) {
@@ -141,14 +160,28 @@ function feeStatusClass(status: FeeStatus) {
   return "bg-red-100 text-red-700";
 }
 
-function formatTeacherList(teachers: string[]) {
-  return teachers.length > 0 ? teachers.join(", ") : "Henüz atanmamış";
+function formatTeacherList(teachers: string[], isGerman: boolean) {
+  return teachers.length > 0
+    ? teachers.join(", ")
+    : isGerman
+      ? "Noch nicht zugewiesen"
+      : "Henüz atanmamış";
 }
-function getClassDetailSuccessMessage(success?: string) {
+
+function getClassDetailSuccessMessage(
+  success: string | undefined,
+  isGerman: boolean,
+) {
   const messages: Record<string, string> = {
-    "teacher-assigned": "Öğretmen sınıfa başarıyla atandı.",
-    "class-updated": "Sınıf bilgileri başarıyla güncellendi.",
-    "class-restored": "Sınıf yeniden aktifleştirildi.",
+    "teacher-assigned": isGerman
+      ? "Lehrkraft wurde der Klasse erfolgreich zugewiesen."
+      : "Öğretmen sınıfa başarıyla atandı.",
+    "class-updated": isGerman
+      ? "Klassendaten wurden erfolgreich aktualisiert."
+      : "Sınıf bilgileri başarıyla güncellendi.",
+    "class-restored": isGerman
+      ? "Klasse wurde wieder aktiviert."
+      : "Sınıf yeniden aktifleştirildi.",
   };
 
   return success ? messages[success] : null;
@@ -158,13 +191,15 @@ export default async function ClassDetailPage({
   params,
   searchParams,
 }: ClassDetailPageProps) {
+  const tFinalAudit = await getTranslations("FinalI18nAudit5");
   const { id } = await params;
   const [currentUser, locale] = await Promise.all([
     requireClassViewAccess(id),
     getLocale(),
   ]);
   const { success } = await searchParams;
-  const successMessage = getClassDetailSuccessMessage(success);
+  const isGerman = locale === "de";
+  const successMessage = getClassDetailSuccessMessage(success, isGerman);
   const isAdmin = currentUser.role === "admin";
 
   const isTeacher = currentUser.role === "teacher";
@@ -385,7 +420,9 @@ export default async function ClassDetailPage({
       return [
         {
           student,
-          courseName: enrollment.courses?.name ?? "Kurs bilgisi yok",
+          courseName:
+            enrollment.courses?.name ??
+            (isGerman ? "Keine Kursangabe" : "Kurs bilgisi yok"),
           monthlyFee,
           paidAmount,
           outstandingAmount,
@@ -436,43 +473,63 @@ export default async function ClassDetailPage({
   const summaryCards: SummaryCard[] = canSeeFinance
     ? [
         {
-          title: "AKTİF ÖĞRENCİ",
+          title: isGerman ? "AKTIVE SCHÜLER" : "AKTİF ÖĞRENCİ",
           value: studentRows.length.toString(),
-          description: "Bu sınıfa kayıtlı aktif öğrenciler",
+          description: isGerman
+            ? "Aktive Schüler dieser Klasse"
+            : "Bu sınıfa kayıtlı aktif öğrenciler",
           tone: "brand",
         },
         {
-          title: "BEKLENEN AİDAT",
+          title: isGerman ? "ERWARTETE BEITRÄGE" : "BEKLENEN AİDAT",
           value: formatEuro(totalExpectedAmount),
-          description: `${formatMonthLabel(currentMonth)} dönemi toplamı`,
+          description: isGerman
+            ? `${formatMonthLabel(currentMonth, locale)} gesamt`
+            : `${formatMonthLabel(currentMonth, locale)} dönemi toplamı`,
           tone: "blue",
         },
         {
-          title: "TAHSİL EDİLEN",
+          title: isGerman ? "EINGEGANGEN" : "TAHSİL EDİLEN",
           value: formatEuro(totalPaidAmount),
-          description: `Aidatı tamamlanan öğrenci: ${paidStudentCount}`,
+          description: isGerman
+            ? `Vollständig bezahlt: ${paidStudentCount}`
+            : `Aidatı tamamlanan öğrenci: ${paidStudentCount}`,
           tone: "emerald",
         },
         {
-          title: "AÇIK AİDAT",
+          title: isGerman ? "OFFENE BEITRÄGE" : "AÇIK AİDAT",
           value: formatEuro(totalOutstandingAmount),
-          description: `Açık veya kısmi ödeme: ${openStudentCount}`,
+          description: isGerman
+            ? `Offen oder teilweise bezahlt: ${openStudentCount}`
+            : `Açık veya kısmi ödeme: ${openStudentCount}`,
           tone: totalOutstandingAmount > 0 ? "red" : "emerald",
         },
       ]
     : [
         {
-          title: "AKTİF ÖĞRENCİ",
+          title: isGerman ? "AKTIVE SCHÜLER" : "AKTİF ÖĞRENCİ",
           value: studentRows.length.toString(),
-          description: "Bu sınıfa kayıtlı aktif öğrenciler",
+          description: isGerman
+            ? "Aktive Schüler dieser Klasse"
+            : "Bu sınıfa kayıtlı aktif öğrenciler",
           tone: "brand",
         },
         {
-          title: "YOKLAMA İŞLEMİ",
-          value: canTakeAttendance ? "Hazır" : "Kapalı",
+          title: isGerman ? "ANWESENHEIT" : "YOKLAMA İŞLEMİ",
+          value: canTakeAttendance
+            ? isGerman
+              ? "Bereit"
+              : "Hazır"
+            : isGerman
+              ? "Gesperrt"
+              : "Kapalı",
           description: canTakeAttendance
-            ? "Bu sınıf için yoklama alabilir ve güncelleyebilirsin."
-            : "Bu sınıf için yoklama yetkin bulunmuyor.",
+            ? isGerman
+              ? "Für diese Klasse kannst du Anwesenheit erfassen und aktualisieren."
+              : "Bu sınıf için yoklama alabilir ve güncelleyebilirsin."
+            : isGerman
+              ? "Du hast für diese Klasse keine Berechtigung zur Anwesenheitserfassung."
+              : "Bu sınıf için yoklama yetkin bulunmuyor.",
           tone: canTakeAttendance ? "violet" : "slate",
         },
       ];
@@ -481,10 +538,10 @@ export default async function ClassDetailPage({
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8 lg:p-10">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow="SINIF DETAYI"
+          eyebrow={isGerman ? "KLASSENDETAILS" : "SINIF DETAYI"}
           title={classRoom.name}
           description={`${classRoom.academic_year} · ${
-            classRoom.meeting_day
+            formatMeetingDay(classRoom.meeting_day, isGerman)
           } ${classRoom.start_time.slice(0, 5)}–${classRoom.end_time.slice(
             0,
             5,
@@ -496,7 +553,7 @@ export default async function ClassDetailPage({
                   href={`/ogrenciler?classId=${classRoom.id}`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-center text-sm font-bold text-sky-700 transition hover:bg-sky-100"
                 >
-                  Tüm Öğrenciler
+                  {isGerman ? "Alle Schüler" : "Tüm Öğrenciler"}
                 </Link>
               )}
 
@@ -505,14 +562,14 @@ export default async function ClassDetailPage({
                   href={`/siniflar/${classRoom.id}/duzenle`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
                 >
-                  Düzenle
+                  {isGerman ? "Bearbeiten" : "Düzenle"}
                 </Link>
               )}
 
               {!isTeacher && (
                 <details className="relative min-w-0">
                   <summary className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 lg:w-auto">
-                    Diğer İşlemler
+                    {isGerman ? "Weitere Aktionen" : "Diğer İşlemler"}
                   </summary>
 
                   <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg lg:w-64">
@@ -521,7 +578,7 @@ export default async function ClassDetailPage({
                         href={`/siniflar/${classRoom.id}/ogretmen-ata`}
                         className="block rounded-xl px-4 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
                       >
-                        Öğretmen Ata
+                        {isGerman ? "Lehrkraft zuweisen" : "Öğretmen Ata"}
                       </Link>
                     )}
 
@@ -529,7 +586,7 @@ export default async function ClassDetailPage({
                       href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
                       className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50"
                     >
-                      Açık Aidatları Gör
+                      {isGerman ? "Offene Beiträge anzeigen" : "Açık Aidatları Gör"}
                     </Link>
 
                     {isAdmin && (
@@ -537,7 +594,7 @@ export default async function ClassDetailPage({
                         href={`/siniflar/${classRoom.id}/arsivle`}
                         className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-amber-700 transition hover:bg-amber-50"
                       >
-                        Sınıfı Arşive Al
+                        {isGerman ? "Klasse archivieren" : "Sınıfı Arşive Al"}
                       </Link>
                     )}
                   </div>
@@ -554,11 +611,17 @@ export default async function ClassDetailPage({
             title={successMessage}
             description={
               success === "teacher-assigned"
-                ? "Görev dağılımı bölümünde yeni atamayı görebilirsin."
+                ? isGerman
+                  ? "Die neue Zuweisung ist jetzt im Bereich Aufgabenverteilung sichtbar."
+                  : "Görev dağılımı bölümünde yeni atamayı görebilirsin."
                 : success === "class-updated"
-                  ? "Sınıfın program, derslik ve temel bilgileri güncellendi."
+                  ? isGerman
+                    ? "Programm, Raum und Stammdaten der Klasse wurden aktualisiert."
+                    : "Sınıfın program, derslik ve temel bilgileri güncellendi."
                   : success === "class-restored"
-                    ? "Sınıf yeniden aktif programa alındı. Öğrenci ve öğretmen atamalarını yeniden düzenleyebilirsin."
+                    ? isGerman
+                      ? "Die Klasse wurde wieder aktiviert. Schüler- und Lehrkraftzuweisungen können erneut angepasst werden."
+                      : "Sınıf yeniden aktif programa alındı. Öğrenci ve öğretmen atamalarını yeniden düzenleyebilirsin."
                     : undefined
             }
           />
@@ -569,9 +632,15 @@ export default async function ClassDetailPage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">Sınıf verilerinin bir kısmı alınamadı.</p>
+            <p className="font-bold">
+              {isGerman
+                ? "Ein Teil der Klassendaten konnte nicht geladen werden."
+                : "Sınıf verilerinin bir kısmı alınamadı."}
+            </p>
             <p className="mt-1 text-sm leading-6">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman
+                ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal."
+                : "VS Code terminalindeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -625,24 +694,29 @@ export default async function ClassDetailPage({
 
         <section className="mb-8 grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           <SectionCard
-            eyebrow="SINIF PROGRAMI"
-            title="Ders Bilgileri"
-            description="Sınıfın haftalık programı, dersliği ve akademik dönem bilgileri."
+            eyebrow={isGerman ? "KLASSENPROGRAMM" : "SINIF PROGRAMI"}
+            title={isGerman ? "Unterrichtsdaten" : "Ders Bilgileri"}
+            description={
+              isGerman
+                ? "Wochenplan, Raum und Bildungsjahr der Klasse."
+                : "Sınıfın haftalık programı, dersliği ve akademik dönem bilgileri."
+            }
           >
             <dl className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
-                  DERS ZAMANI
+                  {isGerman ? "UNTERRICHTSZEIT" : "DERS ZAMANI"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
-                  {classRoom.meeting_day} {classRoom.start_time.slice(0, 5)}–
+                  {formatMeetingDay(classRoom.meeting_day, isGerman)}{" "}
+                  {classRoom.start_time.slice(0, 5)}–
                   {classRoom.end_time.slice(0, 5)}
                 </dd>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                 <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
-                  AKADEMİK YIL
+                  {isGerman ? "BILDUNGSJAHR" : "AKADEMİK YIL"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
                   {classRoom.academic_year}
@@ -651,17 +725,18 @@ export default async function ClassDetailPage({
 
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
                 <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
-                  DERSLİK
+                  {isGerman ? "RAUM" : "DERSLİK"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
-                  {classRoom.room ?? "Belirtilmemiş"}
+                  {classRoom.room ??
+                    (isGerman ? "Nicht angegeben" : "Belirtilmemiş")}
                 </dd>
               </div>
 
               {classRoom.notes && (
                 <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:col-span-2">
                   <dt className="text-xs font-black tracking-[0.12em] text-blue-700">
-                    SINIF NOTU
+                    {isGerman ? "KLASSENNOTIZ" : "SINIF NOTU"}
                   </dt>
                   <dd className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-blue-950">
                     {classRoom.notes}
@@ -672,16 +747,20 @@ export default async function ClassDetailPage({
           </SectionCard>
 
           <SectionCard
-            eyebrow="ÖĞRETMENLER"
-            title="Görev Dağılımı"
-            description="Sınıfın eğitim sorumluları ve öğretmen görevleri."
+            eyebrow={tFinalAudit("classDetail.teachersEyebrow")}
+            title={isGerman ? "Aufgabenverteilung" : "Görev Dağılımı"}
+            description={
+              isGerman
+                ? "Verantwortliche Lehrkräfte und Aufgaben in dieser Klasse."
+                : "Sınıfın eğitim sorumluları ve öğretmen görevleri."
+            }
             actions={
               isAdmin ? (
                 <Link
                   href={`/siniflar/${classRoom.id}/ogretmen-ata`}
                   className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
                 >
-                  Öğretmen Ata
+                  {isGerman ? "Lehrkraft zuweisen" : "Öğretmen Ata"}
                 </Link>
               ) : null
             }
@@ -689,19 +768,21 @@ export default async function ClassDetailPage({
             <div className="grid gap-4">
               <article className="rounded-2xl border border-violet-200 bg-violet-50 p-4">
                 <p className="text-xs font-black tracking-[0.12em] text-violet-700">
-                  SORUMLU / TEMEL DİNİ BİLGİLER
+                  {isGerman
+                    ? "VERANTWORTLICH / RELIGIÖSE GRUNDKENNTNISSE"
+                    : "SORUMLU / TEMEL DİNİ BİLGİLER"}
                 </p>
                 <p className="mt-2 break-words font-bold leading-6 text-violet-950">
-                  {formatTeacherList(responsibleTeachers)}
+                  {formatTeacherList(responsibleTeachers, isGerman)}
                 </p>
               </article>
 
               <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                 <p className="text-xs font-black tracking-[0.12em] text-emerald-700">
-                  KUR’AN ÖĞRETMENİ
+                  {isGerman ? "KORANLEHRKRAFT" : "KUR’AN ÖĞRETMENİ"}
                 </p>
                 <p className="mt-2 break-words font-bold leading-6 text-emerald-950">
-                  {formatTeacherList(quranTeachers)}
+                  {formatTeacherList(quranTeachers, isGerman)}
                 </p>
               </article>
             </div>
@@ -710,27 +791,34 @@ export default async function ClassDetailPage({
 
         {canViewCurriculum && (
           <SectionCard
-            eyebrow="YILLIK PLAN"
-            title="Sınıf Müfredatı ve İlerleme"
-            description="İtikat, Siyer, Ahlak ve İbadet başlıklarından oluşan haftalık planı takip et; tamamlanan haftaları işaretle ve kalan müfredatı gör."
+            eyebrow={isGerman ? "JAHRESPLAN" : "YILLIK PLAN"}
+            title={isGerman ? "Lehrplan und Fortschritt der Klasse" : "Sınıf Müfredatı ve İlerleme"}
+            description={
+              isGerman
+                ? "Den Wochenplan zu Glaubenslehre, Sira, Ethik und Gottesdienstlehre verfolgen, abgeschlossene Wochen markieren und den verbleibenden Lehrplan einsehen."
+                : "İtikat, Siyer, Ahlak ve İbadet başlıklarından oluşan haftalık planı takip et; tamamlanan haftaları işaretle ve kalan müfredatı gör."
+            }
             className="mb-8"
             actions={
               <Link
                 href={`/siniflar/${classRoom.id}/mufredat`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
               >
-                Yıllık Planı Aç
+                {isGerman ? "Jahresplan öffnen" : "Yıllık Planı Aç"}
               </Link>
             }
           >
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {["İtikat", "Siyer", "Ahlak", "İbadet"].map((subject) => (
+              {(isGerman
+                ? ["Glaubenslehre", "Sira", "Ethik", "Gottesdienstlehre"]
+                : ["İtikat", "Siyer", "Ahlak", "İbadet"]
+              ).map((subject) => (
                 <div
                   key={subject}
                   className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"
                 >
                   <p className="text-xs font-black tracking-[0.12em] text-emerald-700">
-                    ANA DERS ALANI
+                    {isGerman ? "HAUPTTHEMENBEREICH" : "ANA DERS ALANI"}
                   </p>
                   <p className="mt-2 font-black text-emerald-950">
                     {subject}
@@ -753,9 +841,15 @@ export default async function ClassDetailPage({
               ? locale === "de"
                 ? "Schüler der Klasse mit direktem Zugang zu Entwicklungspass und Koran-Fortschritt. Finanz- und Kontaktdaten bleiben ausgeblendet."
                 : "Sınıftaki öğrenciler; gelişim pasaportu ve Ezber & Kur’an takibine doğrudan erişimle gösterilir. Finans ve veli bilgileri gizli kalır."
-              : `${formatMonthLabel(
-                  currentMonth,
-                )} aidat durumuyla birlikte gösterilir.`
+              : isGerman
+                ? `${formatMonthLabel(
+                    currentMonth,
+                    locale,
+                  )} wird zusammen mit dem Beitragsstatus angezeigt.`
+                : `${formatMonthLabel(
+                    currentMonth,
+                    locale,
+                  )} aidat durumuyla birlikte gösterilir.`
           }
           actions={
             !isTeacher && canTakeAttendance ? (
@@ -805,14 +899,14 @@ export default async function ClassDetailPage({
                             row.feeStatus,
                           )}`}
                         >
-                          {feeStatusLabel(row.feeStatus)}
+                          {feeStatusLabel(row.feeStatus, isGerman)}
                         </span>
                       </div>
 
                       <dl className="mt-4 grid grid-cols-2 gap-3">
                         <div className="rounded-xl bg-slate-50 p-3">
                           <dt className="text-xs text-slate-500">
-                            Aylık Aidat
+                            {isGerman ? "Monatlicher Beitrag" : "Aylık Aidat"}
                           </dt>
                           <dd className="mt-1 font-black text-slate-900">
                             {formatEuro(row.monthlyFee)}
@@ -821,7 +915,7 @@ export default async function ClassDetailPage({
 
                         <div className="rounded-xl bg-emerald-50 p-3">
                           <dt className="text-xs text-emerald-700">
-                            Bu Ay Ödenen
+                            {isGerman ? "Diesen Monat bezahlt" : "Bu Ay Ödenen"}
                           </dt>
                           <dd className="mt-1 font-black text-emerald-800">
                             {formatEuro(row.paidAmount)}
@@ -829,7 +923,9 @@ export default async function ClassDetailPage({
                         </div>
 
                         <div className="col-span-2 rounded-xl bg-red-50 p-3">
-                          <dt className="text-xs text-red-700">Açık Tutar</dt>
+                          <dt className="text-xs text-red-700">
+                            {isGerman ? "Offener Betrag" : "Açık Tutar"}
+                          </dt>
                           <dd className="mt-1 font-black text-red-800">
                             {formatEuro(row.outstandingAmount)}
                           </dd>
@@ -845,7 +941,7 @@ export default async function ClassDetailPage({
                           href={`/ogrenciler/${row.student.id}`}
                           className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
                         >
-                          Öğrenci Detayı
+                          {isGerman ? "Schülerdetails" : "Öğrenci Detayı"}
                         </Link>
 
                         {canAccessQuranTracking && (
@@ -865,13 +961,27 @@ export default async function ClassDetailPage({
                   <table className="w-full min-w-[1000px] border-collapse text-left">
                     <thead>
                       <tr className="border-b border-slate-200 text-sm text-slate-500">
-                        <th className="pb-3 font-semibold">Öğrenci</th>
-                        <th className="pb-3 font-semibold">Eğitim Programı</th>
-                        <th className="pb-3 font-semibold">Aylık Aidat</th>
-                        <th className="pb-3 font-semibold">Bu Ay Ödenen</th>
-                        <th className="pb-3 font-semibold">Açık Tutar</th>
-                        <th className="pb-3 font-semibold">Durum</th>
-                        <th className="pb-3 font-semibold">İşlem</th>
+                        <th className="pb-3 font-semibold">
+                          {isGerman ? "Schüler" : "Öğrenci"}
+                        </th>
+                        <th className="pb-3 font-semibold">
+                          {isGerman ? "Bildungsprogramm" : "Eğitim Programı"}
+                        </th>
+                        <th className="pb-3 font-semibold">
+                          {isGerman ? "Monatlicher Beitrag" : "Aylık Aidat"}
+                        </th>
+                        <th className="pb-3 font-semibold">
+                          {isGerman ? "Diesen Monat bezahlt" : "Bu Ay Ödenen"}
+                        </th>
+                        <th className="pb-3 font-semibold">
+                          {isGerman ? "Offener Betrag" : "Açık Tutar"}
+                        </th>
+                        <th className="pb-3 font-semibold">
+                          {isGerman ? "Status" : "Durum"}
+                        </th>
+                        <th className="pb-3 font-semibold">
+                          {isGerman ? "Aktion" : "İşlem"}
+                        </th>
                       </tr>
                     </thead>
 
@@ -907,7 +1017,7 @@ export default async function ClassDetailPage({
                                 row.feeStatus,
                               )}`}
                             >
-                              {feeStatusLabel(row.feeStatus)}
+                              {feeStatusLabel(row.feeStatus, isGerman)}
                             </span>
                           </td>
                           <td className="py-4">
@@ -916,7 +1026,7 @@ export default async function ClassDetailPage({
                                 href={`/ogrenciler/${row.student.id}`}
                                 className="font-semibold text-blue-600 hover:underline"
                               >
-                                Detay
+                                {isGerman ? "Details" : "Detay"}
                               </Link>
                               {canAccessQuranTracking && (
                                 <Link
@@ -937,15 +1047,19 @@ export default async function ClassDetailPage({
             )
           ) : (
             <EmptyState
-              title="Öğrenci bulunamadı"
-              description="Bu sınıfa henüz aktif öğrenci atanmamış."
+              title={isGerman ? "Keine Schüler gefunden" : "Öğrenci bulunamadı"}
+              description={
+                isGerman
+                  ? "Dieser Klasse wurde noch kein aktiver Schüler zugewiesen."
+                  : "Bu sınıfa henüz aktif öğrenci atanmamış."
+              }
               action={
                 !isTeacher ? (
                   <Link
                     href={`/ogrenciler?classId=${classRoom.id}`}
                     className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
                   >
-                    Öğrenci Listesine Git
+                    {isGerman ? "Zur Schülerliste" : "Öğrenci Listesine Git"}
                   </Link>
                 ) : undefined
               }
@@ -958,7 +1072,7 @@ export default async function ClassDetailPage({
             href="/siniflar"
             className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-slate-800 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-900 sm:w-auto"
           >
-            Sınıf Listesine Dön
+            {isGerman ? "Zur Klassenliste" : "Sınıf Listesine Dön"}
           </Link>
         </div>
       </div>

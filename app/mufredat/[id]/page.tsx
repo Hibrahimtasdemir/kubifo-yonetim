@@ -294,7 +294,10 @@ export default async function CurriculumDetailPage({
           title={
             <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <span className="min-w-0 break-words">{program.title}</span>
-              <StatusPill tone={statusTone(program.status)}>
+              <StatusPill
+                tone={statusTone(program.status)}
+                className="shrink-0 whitespace-nowrap"
+              >
                 {t(`status.${program.status}`)}
               </StatusPill>
             </div>

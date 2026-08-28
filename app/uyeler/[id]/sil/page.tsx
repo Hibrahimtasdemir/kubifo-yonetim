@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -35,6 +36,9 @@ export default async function DeleteMemberPage({
   searchParams,
 }: DeleteMemberPageProps) {
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { error: formError } = await searchParams;
@@ -79,67 +83,67 @@ export default async function DeleteMemberPage({
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="GÜVENLİ SİLME KONTROLÜ"
+          eyebrow={isGerman ? "SICHERE LÖSCHPRÜFUNG" : "GÜVENLİ SİLME KONTROLÜ"}
           title={memberName}
-          description="Üyeyi tamamen silmeden önce ödeme ve üyelik geçmişi kontrol edilir."
+          description={isGerman ? "Vor dem vollständigen Löschen werden Zahlungs- und Mitgliedschaftshistorie geprüft." : "Üyeyi tamamen silmeden önce ödeme ve üyelik geçmişi kontrol edilir."}
           actions={
             <Link
               href="/uyeler"
               className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
-              Üyelere Dön
+              {isGerman ? "Zurück zu Mitgliedern" : "Üyelere Dön"}
             </Link>
           }
         />
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">İşlem tamamlanamadı.</p>
+            <p className="font-bold">{isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Bağlı kayıtlar kontrol edilemedi.</p>
+            <p className="font-bold">{isGerman ? "Verknüpfte Einträge konnten nicht geprüft werden." : "Bağlı kayıtlar kontrol edilemedi."}</p>
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im Terminal." : "Terminaldeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
 
         <section className="mb-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
-            title="ÖDEME GEÇMİŞİ"
+            title={isGerman ? "ZAHLUNGSHISTORIE" : "ÖDEME GEÇMİŞİ"}
             value={paymentCount.toString()}
-            description="Üyelik aidatı, bağış veya diğer ödeme kayıtları"
+            description={isGerman ? "Mitgliedsbeiträge, Spenden oder sonstige Zahlungen" : "Üyelik aidatı, bağış veya diğer ödeme kayıtları"}
             tone={paymentCount > 0 ? "red" : "emerald"}
           />
 
           <StatCard
-            title="ÜYE DURUMU"
-            value={member.status === "active" ? "Aktif" : "Pasif"}
+            title={isGerman ? "MITGLIEDSSTATUS" : "ÜYE DURUMU"}
+            value={member.status === "active" ? (isGerman ? "Aktiv" : "Aktif") : (isGerman ? "Inaktiv" : "Pasif")}
             description={
               member.status === "active"
-                ? "Üye aktif listelerde görünüyor."
-                : "Üye pasif durumda."
+                ? (isGerman ? "Mitglied erscheint in aktiven Listen." : "Üye aktif listelerde görünüyor.")
+                : (isGerman ? "Mitglied ist inaktiv." : "Üye pasif durumda.")
             }
             tone={member.status === "active" ? "brand" : "slate"}
           />
 
           <StatCard
-            title="SİLME KARARI"
-            value={canDeletePermanently ? "Tam silme" : "Arşiv"}
+            title={isGerman ? "LÖSCHENTSCHEIDUNG" : "SİLME KARARI"}
+            value={canDeletePermanently ? (isGerman ? "Vollständig löschen" : "Tam silme") : (isGerman ? "Archivieren" : "Arşiv")}
             description={
               canDeletePermanently
-                ? "Ödeme geçmişi olmadığı için tamamen silinebilir."
-                : "Ödeme geçmişi korunacağı için arşive alınır."
+                ? (isGerman ? "Kann vollständig gelöscht werden, da keine Zahlungshistorie vorhanden ist." : "Ödeme geçmişi olmadığı için tamamen silinebilir.")
+                : (isGerman ? "Wird archiviert, da die Zahlungshistorie erhalten bleiben muss." : "Ödeme geçmişi korunacağı için arşive alınır.")
             }
             tone={canDeletePermanently ? "emerald" : "amber"}
           />
         </section>
 
-        <SectionCard eyebrow="ÜYE BİLGİSİ" title="Kontrol Edilen Kayıt">
+        <SectionCard eyebrow={isGerman ? "MITGLIEDSDATEN" : "ÜYE BİLGİSİ"} title={isGerman ? "Geprüfter Eintrag" : "Kontrol Edilen Kayıt"}>
           <div className="grid gap-4 text-sm text-slate-700 sm:grid-cols-2">
             <div className="rounded-2xl bg-slate-50 p-4">
               <p className="text-xs font-black tracking-widest text-slate-500">
@@ -183,8 +187,8 @@ export default async function DeleteMemberPage({
         {canDeletePermanently ? (
           <SectionCard
             className="mt-8"
-            eyebrow="TAM SİLME MÜMKÜN"
-            title="Bu üye tamamen silinebilir"
+            eyebrow={isGerman ? "VOLLSTÄNDIGES LÖSCHEN MÖGLICH" : "TAM SİLME MÜMKÜN"}
+            title={isGerman ? "Dieses Mitglied kann vollständig gelöscht werden" : "Bu üye tamamen silinebilir"}
             description="Bu üyeye bağlı ödeme geçmişi olmadığı için kayıt veritabanından tamamen kaldırılabilir."
           >
             <div className="rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900">
@@ -230,8 +234,8 @@ export default async function DeleteMemberPage({
         ) : (
           <SectionCard
             className="mt-8"
-            eyebrow="TAM SİLME ENGELLENDİ"
-            title="Bu üye tamamen silinemez"
+            eyebrow={isGerman ? "VOLLSTÄNDIGES LÖSCHEN BLOCKIERT" : "TAM SİLME ENGELLENDİ"}
+            title={isGerman ? "Dieses Mitglied kann nicht vollständig gelöscht werden" : "Bu üye tamamen silinemez"}
             description="Ödeme geçmişi bulunan üyelerin finansal kayıtları korunur. Bu nedenle kayıt arşive alınır ve aktif listeden çıkarılır."
           >
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createExpense } from "../actions";
@@ -33,7 +34,11 @@ function getTodayInBerlin() {
 export default async function NewExpensePage({
   searchParams,
 }: NewExpensePageProps) {
+  const tAudit4 = await getTranslations("FinalI18nAudit4");
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { error: formError } = await searchParams;
 
@@ -59,24 +64,23 @@ export default async function NewExpensePage({
             href="/giderler"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Giderlere dön
+            {isGerman ? "← Zurück zu Ausgaben" : "← Giderlere dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-            FİNANS YÖNETİMİ
+            {isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Yeni Gider Kaydet</h1>
+          <h1 className="mt-2 text-3xl font-bold">{isGerman ? "Neue Ausgabe erfassen" : "Yeni Gider Kaydet"}</h1>
 
           <p className="mt-2 text-slate-500">
-            Dernek adına yapılan harcamayı kategori, tarih ve ödeme bilgileri
-            ile kaydet.
+            {isGerman ? "Ausgaben des Vereins mit Kategorie, Datum und Zahlungsinformationen erfassen." : "Dernek adına yapılan harcamayı kategori, tarih ve ödeme bilgileri ile kaydet."}
           </p>
         </header>
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Gider kaydedilemedi.</p>
+            <p className="font-bold">{isGerman ? "Ausgabe konnte nicht gespeichert werden." : "Gider kaydedilemedi."}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -84,12 +88,11 @@ export default async function NewExpensePage({
         {categories.length === 0 ? (
           <div className="rounded-2xl border border-red-200 bg-white p-8 shadow-sm">
             <h2 className="text-xl font-bold text-red-700">
-              Aktif gider kategorisi bulunamadı
+              {isGerman ? "Keine aktive Ausgabenkategorie gefunden" : "Aktif gider kategorisi bulunamadı"}
             </h2>
 
             <p className="mt-3 text-slate-600">
-              Önce Supabase üzerinde en az bir aktif gider kategorisi
-              oluşturulmalıdır.
+              {isGerman ? "Zuerst muss mindestens eine aktive Ausgabenkategorie vorhanden sein." : "Önce Supabase üzerinde en az bir aktif gider kategorisi oluşturulmalıdır."}
             </p>
           </div>
         ) : (
@@ -98,7 +101,7 @@ export default async function NewExpensePage({
             className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
           >
             <section>
-              <h2 className="text-xl font-bold">Gider Bilgileri</h2>
+              <h2 className="text-xl font-bold">{isGerman ? "Ausgabeninformationen" : "Gider Bilgileri"}</h2>
 
               <div className="mt-6 grid gap-5 md:grid-cols-2">
                 <div>
@@ -106,7 +109,7 @@ export default async function NewExpensePage({
                     htmlFor="categoryId"
                     className="mb-2 block text-sm font-semibold"
                   >
-                    Gider Kategorisi *
+                    {isGerman ? "Ausgabenkategorie *" : "Gider Kategorisi *"}
                   </label>
 
                   <select
@@ -117,7 +120,7 @@ export default async function NewExpensePage({
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                   >
                     <option value="" disabled>
-                      Kategori seçiniz
+                      {isGerman ? "Kategorie auswählen" : "Kategori seçiniz"}
                     </option>
 
                     {categories.map((category) => (
@@ -133,7 +136,7 @@ export default async function NewExpensePage({
                     htmlFor="expenseDate"
                     className="mb-2 block text-sm font-semibold"
                   >
-                    Gider Tarihi *
+                    {isGerman ? "Ausgabendatum *" : "Gider Tarihi *"}
                   </label>
 
                   <input
@@ -151,7 +154,7 @@ export default async function NewExpensePage({
                     htmlFor="amount"
                     className="mb-2 block text-sm font-semibold"
                   >
-                    Tutar (€) *
+                    {isGerman ? "Betrag (€) *" : "Tutar (€) *"}
                   </label>
 
                   <input
@@ -161,7 +164,7 @@ export default async function NewExpensePage({
                     min="0.01"
                     step="0.01"
                     required
-                    placeholder="Örn. 125,50"
+                    placeholder={isGerman ? "z. B. 125,50" : "Örn. 125,50"}
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                   />
                 </div>
@@ -171,7 +174,7 @@ export default async function NewExpensePage({
                     htmlFor="paymentMethod"
                     className="mb-2 block text-sm font-semibold"
                   >
-                    Ödeme Yöntemi *
+                    {isGerman ? "Zahlungsmethode *" : "Ödeme Yöntemi *"}
                   </label>
 
                   <select
@@ -181,8 +184,8 @@ export default async function NewExpensePage({
                     defaultValue="cash"
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                   >
-                    <option value="cash">Elden</option>
-                    <option value="manual_bank">Manuel banka ödemesi</option>
+                    <option value="cash">{isGerman ? "Bar" : "Elden"}</option>
+                    <option value="manual_bank">{tAudit4("expense.manualBank")}</option>
                   </select>
                 </div>
 
@@ -191,14 +194,14 @@ export default async function NewExpensePage({
                     htmlFor="payeeName"
                     className="mb-2 block text-sm font-semibold"
                   >
-                    Ödeme Yapılan Kişi / Kurum *
+                    {isGerman ? "Zahlungsempfänger / Organisation *" : "Ödeme Yapılan Kişi / Kurum *"}
                   </label>
 
                   <input
                     id="payeeName"
                     name="payeeName"
                     required
-                    placeholder="Örn. Stadtwerke Bonn, REWE, Hausverwaltung ..."
+                    placeholder={isGerman ? "z. B. Stadtwerke Bonn, REWE, Hausverwaltung ..." : "Örn. Stadtwerke Bonn, REWE, Hausverwaltung ..."}
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                   />
                 </div>
@@ -208,13 +211,13 @@ export default async function NewExpensePage({
                     htmlFor="referenceNumber"
                     className="mb-2 block text-sm font-semibold"
                   >
-                    Fatura / Makbuz Numarası
+                    {isGerman ? "Rechnungs- / Belegnummer" : "Fatura / Makbuz Numarası"}
                   </label>
 
                   <input
                     id="referenceNumber"
                     name="referenceNumber"
-                    placeholder="Örn. RE-2026-0084"
+                    placeholder={isGerman ? "z. B. RE-2026-0084" : "Örn. RE-2026-0084"}
                     className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
                   />
                 </div>
@@ -228,14 +231,14 @@ export default async function NewExpensePage({
                 htmlFor="note"
                 className="mb-2 block text-sm font-semibold"
               >
-                Açıklama / Not
+                {isGerman ? "Beschreibung / Notiz" : "Açıklama / Not"}
               </label>
 
               <textarea
                 id="note"
                 name="note"
                 rows={4}
-                placeholder="Örn. Temmuz ayı sınıf temizlik malzemeleri."
+                placeholder={isGerman ? "z. B. Reinigungsmaterial für den Unterrichtsraum im Juli." : "Örn. Temmuz ayı sınıf temizlik malzemeleri."}
                 className="w-full resize-none rounded-xl border border-slate-200 px-4 py-3 outline-none focus:border-blue-500"
               />
             </section>
@@ -245,14 +248,14 @@ export default async function NewExpensePage({
                 href="/giderler"
                 className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                İptal
+                {isGerman ? "Abbrechen" : "İptal"}
               </Link>
 
               <button
                 type="submit"
                 className="rounded-xl bg-red-600 px-5 py-3 font-semibold text-white transition hover:bg-red-700"
               >
-                Gideri Kaydet
+                {isGerman ? "Ausgabe speichern" : "Gideri Kaydet"}
               </button>
             </div>
           </form>

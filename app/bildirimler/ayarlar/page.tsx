@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import PushNotificationManager from "./PushNotificationManager";
 
 export default async function NotificationSettingsPage() {
+  const tAudit = await getTranslations("FinalI18nAudit3");
   await requirePermission(
     "communication.notifications.view",
   );
@@ -14,7 +16,7 @@ export default async function NotificationSettingsPage() {
       <div className="mx-auto max-w-4xl">
         <PageHeader
           className="mb-6"
-          eyebrow="BİLDİRİM AYARLARI"
+          eyebrow={tAudit("notificationSettings.eyebrow")}
           title="Telefon ve cihaz bildirimleri"
           description="KUBIFO&apos;yu bu cihazda bildirim gönderecek şekilde etkinleştir."
           actions={
@@ -44,7 +46,7 @@ export default async function NotificationSettingsPage() {
           <div className="space-y-3 text-sm font-semibold leading-6 text-slate-600">
             <p>
               Android / Chrome: tarayıcı menüsünden
-              <strong> Uygulamayı yükle </strong>
+              <strong> {tAudit("notificationSettings.installApp")} </strong>
               veya
               <strong> Ana ekrana ekle </strong>
               seçeneğini kullan.

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -69,13 +70,14 @@ function getTodayInBerlin() {
 
 function formatDate(
   value: string | null,
+  locale: string,
 ) {
   if (!value) {
     return "—";
   }
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    locale === "de" ? "de-DE" : "tr-TR",
     {
       dateStyle: "medium",
     },
@@ -111,6 +113,9 @@ export default async function MemberSepaPage({
     "admin",
     "finance",
   );
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const { id } = await params;
   const { success, error } =
@@ -186,8 +191,8 @@ export default async function MemberSepaPage({
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-6xl">
         <PageHeader
-          eyebrow="SEPA YÖNETİMİ"
-          title={`${memberName} · Banka Bilgileri`}
+          eyebrow={isGerman ? "SEPA-VERWALTUNG" : "SEPA YÖNETİMİ"}
+          title={isGerman ? `${memberName} · Bankdaten` : `${memberName} · Banka Bilgileri`}
           description={
             <>
               Yeni mandat oluşturulduğunda
@@ -196,7 +201,7 @@ export default async function MemberSepaPage({
               geçmişte korunur.
               {member.member_number && (
                 <span className="mt-1 block font-semibold text-slate-700">
-                  Üye No:{" "}
+                  {isGerman ? "Mitglieds-Nr." : "Üye No"}:{" "}
                   {member.member_number}
                 </span>
               )}
@@ -207,7 +212,7 @@ export default async function MemberSepaPage({
               href={`/uyeler/${member.id}`}
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
             >
-              ← Üye Detayına Dön
+              {isGerman ? "← Zurück zu Mitglieddetails" : "← Üye Detayına Dön"}
             </Link>
           }
         />
@@ -218,7 +223,7 @@ export default async function MemberSepaPage({
             className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950"
           >
             <p className="font-black">
-              Yeni SEPA mandatı kaydedildi.
+              {isGerman ? "Neues SEPA-Mandat wurde gespeichert." : "Yeni SEPA mandatı kaydedildi."}
             </p>
             <p className="mt-1 text-sm font-semibold">
               Önceki aktif mandat varsa
@@ -234,7 +239,7 @@ export default async function MemberSepaPage({
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-5 text-red-900"
           >
             <p className="font-black">
-              SEPA bilgisi güncellenemedi.
+              {isGerman ? "SEPA-Informationen konnten nicht aktualisiert werden." : "SEPA bilgisi güncellenemedi."}
             </p>
             <p className="mt-1 text-sm font-semibold">
               {error}
@@ -247,17 +252,16 @@ export default async function MemberSepaPage({
             role="alert"
             className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-950"
           >
-            SEPA geçmişi şu anda tam
-            görüntülenemedi.
+            {isGerman ? "Die SEPA-Historie kann derzeit nicht vollständig angezeigt werden." : "SEPA geçmişi şu anda tam görüntülenemedi."}
           </div>
         )}
 
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
           <div className="min-w-0 space-y-6">
             <SectionCard
-              eyebrow="AKTİF MANDAT"
-              title="Mevcut otomatik tahsilat yetkisi"
-              description="Tam IBAN bu ekranda gösterilmez. Üye detayında yetkili kullanıcı tarafından gerektiğinde açılabilir."
+              eyebrow={isGerman ? "AKTIVES MANDAT" : "AKTİF MANDAT"}
+              title={isGerman ? "Aktuelle Lastschriftermächtigung" : "Mevcut otomatik tahsilat yetkisi"}
+              description={isGerman ? "Die vollständige IBAN wird hier nicht angezeigt. Sie kann bei Bedarf in den Mitglieddetails von berechtigten Benutzern eingeblendet werden." : "Tam IBAN bu ekranda gösterilmez. Üye detayında yetkili kullanıcı tarafından gerektiğinde açılabilir."}
             >
               {activeMandate ? (
                 <div className="grid gap-4 sm:grid-cols-2">
@@ -276,14 +280,14 @@ export default async function MemberSepaPage({
                       </div>
 
                       <StatusPill tone="success">
-                        Aktif
+                        {isGerman ? "Aktiv" : "Aktif"}
                       </StatusPill>
                     </div>
                   </div>
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="text-xs font-black tracking-wider text-slate-500">
-                      HESAP SAHİBİ
+                      {isGerman ? "KONTOINHABER" : "HESAP SAHİBİ"}
                     </p>
                     <p className="mt-2 font-bold">
                       {activeMandate.account_holder}
@@ -292,7 +296,7 @@ export default async function MemberSepaPage({
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="text-xs font-black tracking-wider text-slate-500">
-                      MANDAT REFERANSI
+                      {isGerman ? "MANDATSREFERENZ" : "MANDAT REFERANSI"}
                     </p>
                     <p className="mt-2 break-all font-mono text-sm font-bold">
                       {activeMandate.mandate_reference}
@@ -301,7 +305,7 @@ export default async function MemberSepaPage({
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="text-xs font-black tracking-wider text-slate-500">
-                      BIC / BANKA
+                      {isGerman ? "BIC / BANK" : "BIC / BANKA"}
                     </p>
                     <p className="mt-2 font-bold">
                       {[
@@ -316,11 +320,12 @@ export default async function MemberSepaPage({
 
                   <div className="rounded-2xl border border-slate-200 bg-white p-4">
                     <p className="text-xs font-black tracking-wider text-slate-500">
-                      TALİMAT
+                      {isGerman ? "MANDAT" : "TALİMAT"}
                     </p>
                     <p className="mt-2 font-bold">
                       {formatDate(
                         activeMandate.mandate_signed_date,
+                        locale
                       )}
                       {" · "}
                       {activeMandate.mandate_place}
@@ -335,7 +340,7 @@ export default async function MemberSepaPage({
               ) : (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6">
                   <p className="font-black text-slate-800">
-                    Aktif SEPA mandatı yok.
+                    {isGerman ? "Kein aktives SEPA-Mandat vorhanden." : "Aktif SEPA mandatı yok."}
                   </p>
                   <p className="mt-2 text-sm font-semibold leading-6 text-slate-500">
                     Sağdaki form ile ilk
@@ -346,14 +351,13 @@ export default async function MemberSepaPage({
             </SectionCard>
 
             <SectionCard
-              eyebrow="MANDAT GEÇMİŞİ"
-              title="Önceki banka yetkileri"
-              description="Eski mandatlar yalnızca izlenebilirlik için tutulur; tam IBAN geçmişte de gösterilmez."
+              eyebrow={isGerman ? "MANDATSHISTORIE" : "MANDAT GEÇMİŞİ"}
+              title={isGerman ? "Frühere Bankmandate" : "Önceki banka yetkileri"}
+              description={isGerman ? "Alte Mandate werden nur zur Nachvollziehbarkeit aufbewahrt; die vollständige IBAN wird auch in der Historie nicht angezeigt." : "Eski mandatlar yalnızca izlenebilirlik için tutulur; tam IBAN geçmişte de gösterilmez."}
             >
               {history.length === 0 ? (
                 <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-sm font-semibold text-slate-500">
-                  Henüz eski mandat
-                  bulunmuyor.
+                  {isGerman ? "Noch keine früheren Mandate vorhanden." : "Henüz eski mandat bulunmuyor."}
                 </div>
               ) : (
                 <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
@@ -376,7 +380,7 @@ export default async function MemberSepaPage({
                               )}
                             </span>
                             <StatusPill tone="neutral">
-                              Pasif
+                              {isGerman ? "Inaktiv" : "Pasif"}
                             </StatusPill>
                           </div>
 
@@ -393,12 +397,14 @@ export default async function MemberSepaPage({
                             Talimat:{" "}
                             {formatDate(
                               mandate.mandate_signed_date,
+                              locale
                             )}
                           </p>
                           <p className="mt-1">
                             Pasif:{" "}
                             {formatDate(
                               mandate.revoked_at,
+                              locale
                             )}
                           </p>
                           {mandate.revoked_reason && (

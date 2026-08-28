@@ -3235,5 +3235,252 @@
       "class": "Klasse"
     },
     "privacyNotice": "Diese Seite zeigt ausschließlich Bildungsdaten. Finanz-, SEPA- und Erziehungsberechtigtendaten werden hier nicht angezeigt."
+  },
+  "WelcomePage": {
+    "fallbackUser": "KUBIFO-Benutzer",
+    "hero": {
+      "eyebrow": "KUBIFO INTERNER VERWALTUNGSBEREICH",
+      "greeting": "Willkommen, {name}",
+      "description": "Du hast dich erfolgreich im KUBIFO-Verwaltungsbereich angemeldet. Wähle unten den Bereich aus, in dem du fortfahren möchtest.",
+      "userRole": "BENUTZERROLLE",
+      "systemStatus": "SYSTEMSTATUS",
+      "secureAccess": "Sicherer Zugriff aktiv"
+    },
+    "quickAccess": {
+      "eyebrow": "SCHNELLZUGRIFF",
+      "title": "Wo möchtest du fortfahren?",
+      "description": "Auf dieser Willkommensseite werden keine sensiblen Finanzdaten oder Schülerzusammenfassungen angezeigt. Detaillierte Informationen findest du in den jeweiligen Bereichen."
+    },
+    "roles": {
+      "admin": "Administrator",
+      "finance": "Finanzverantwortlicher",
+      "teacher": "Lehrkraft",
+      "guardian": "Elternteil",
+      "pending": "Freigabe ausstehend"
+    },
+    "cards": {
+      "eyebrows": {
+        "reporting": "BERICHTE",
+        "registrationManagement": "ANMELDEVERWALTUNG",
+        "finance": "FINANZEN",
+        "educationManagement": "BILDUNGSVERWALTUNG",
+        "dailyTracking": "TAGESÜBERSICHT",
+        "registrationTracking": "ANMELDUNGEN",
+        "classes": "KLASSEN",
+        "parentPortal": "ELTERNPORTAL",
+        "communication": "KOMMUNIKATION",
+        "education": "BILDUNG"
+      },
+      "common": {
+        "dashboard": "Dashboard",
+        "openDashboard": "Dashboard öffnen",
+        "students": "Schüler",
+        "goStudents": "Zu den Schülern",
+        "payments": "Zahlungen",
+        "openPayments": "Zahlungen öffnen",
+        "classes": "Klassen",
+        "goClasses": "Zu den Klassen",
+        "announcements": "Mitteilungen",
+        "openAnnouncements": "Mitteilungen öffnen"
+      },
+      "admin": {
+        "dashboardDescription": "Schüler-, Beitrags-, Zahlungs- und Klassenübersichten detailliert ansehen.",
+        "studentsDescription": "Schüler-, Eltern-, Kurs- und Klassendaten anzeigen oder verwalten.",
+        "paymentsDescription": "Beiträge, Mitgliedschaften, Spenden und weitere Zahlungen verfolgen.",
+        "classesDescription": "Klassen, Lehrkraftzuweisungen und Schülerstatus ansehen.",
+        "attendanceTitle": "Anwesenheitsübersicht",
+        "attendanceDescription": "Fehlzeiten und Anwesenheitsstatus aller Klassen einsehen.",
+        "attendanceButton": "Anwesenheit öffnen"
+      },
+      "finance": {
+        "dashboardDescription": "Schüler-, Klassen- und monatliche Zahlungseingänge detailliert ansehen.",
+        "studentsDescription": "Schülerdaten, Elterninformationen und Beitragsstatus einsehen.",
+        "paymentsDescription": "Beiträge, Mitgliedsbeiträge und Spenden erfassen oder verfolgen.",
+        "classesDescription": "Schüler- und Beitragsstatus nach Klassen auswerten."
+      },
+      "guardian": {
+        "dashboardTitle": "Eltern-Dashboard",
+        "dashboardDescription": "Klasseninformationen deiner Kinder und KUBIFO-Mitteilungen an einem Ort verfolgen.",
+        "dashboardButton": "Elternportal öffnen",
+        "announcementsDescription": "Mitteilungen von KUBIFO und aus der Klasse deines Kindes verfolgen."
+      },
+      "teacher": {
+        "classesTitle": "Meine Klassen",
+        "classesDescription": "Zugewiesene Klassen anzeigen, Schülerlisten prüfen und Anwesenheit erfassen.",
+        "classesButton": "Zu meinen Klassen"
+      }
+    }
+  },
+  "ManagedUsers": {
+    "common": {
+      "backToUsers": "← Zurück zu Benutzern",
+      "systemManagement": "SYSTEMVERWALTUNG",
+      "cancel": "Abbrechen"
+    },
+    "roles": {
+      "teacher": "Lehrkraft",
+      "guardian": "Elternteil",
+      "finance": "Kassenverantwortliche/r",
+      "admin": "Administrator"
+    },
+    "fields": {
+      "fullName": "Vor- und Nachname",
+      "email": "E-Mail-Adresse",
+      "initialPassword": "Initialpasswort",
+      "newPassword": "Neues Passwort",
+      "role": "Rolle",
+      "linkedTeacher": "Verknüpfte Lehrkraft",
+      "linkedGuardian": "Verknüpfter Elternteil",
+      "accountActive": "Konto aktivieren"
+    },
+    "placeholders": {
+      "fullName": "z. B. Ayşe Yılmaz",
+      "minimumPassword": "Mindestens 8 Zeichen",
+      "noTeacher": "Leer lassen, wenn keine Lehrkraft",
+      "noGuardian": "Leer lassen, wenn kein Elternteil",
+      "passwordUnchanged": "Leer lassen, wenn das Passwort unverändert bleiben soll"
+    },
+    "new": {
+      "title": "Neuen Benutzer anlegen",
+      "description": "Übermittle dem Benutzer das Initialpasswort auf sicherem Weg. Bei der Rolle „Lehrkraft“ muss der passende Lehrkrafteintrag ausgewählt werden.",
+      "createFailed": "Benutzer konnte nicht angelegt werden.",
+      "guardianRequired": "Bei der Rolle „Elternteil“ muss ein bestehender Elterneintrag ausgewählt werden.",
+      "inactiveHint": "Ein inaktives Konto kann sich zwar anmelden, hat jedoch keinen Zugriff auf die operativen Bereiche.",
+      "submit": "Benutzer anlegen"
+    },
+    "edit": {
+      "title": "Benutzer bearbeiten",
+      "description": "Hier kannst du Rolle, Lehrkraftverknüpfung, Kontostatus und Passwort aktualisieren.",
+      "updated": "Benutzerdaten wurden aktualisiert.",
+      "updatedHint": "Neue Berechtigungen werden nach der nächsten Aktualisierung der Seite wirksam.",
+      "updateFailed": "Benutzer konnte nicht aktualisiert werden.",
+      "partialDataError": "Einige Benutzerdaten konnten nicht geladen werden.",
+      "partialDataHint": "Die Lehrkräfteliste oder die Information zur letzten Anmeldung kann unvollständig sein.",
+      "emailNotFound": "E-Mail-Adresse nicht gefunden",
+      "currentRole": "Aktuelle Rolle",
+      "lastSignIn": "Letzte Anmeldung",
+      "neverSignedIn": "Noch nie angemeldet",
+      "unknown": "Unbekannt",
+      "teacherRequired": "Bei der Rolle „Lehrkraft“ ist dieses Feld erforderlich.",
+      "guardianRequired": "Bei der Rolle „Elternteil“ ist dieses Feld erforderlich.",
+      "passwordHint": "Wenn du ein neues Passwort eingibst, wird das bisherige Passwort ungültig. Das Passwort muss mindestens 8 Zeichen lang sein.",
+      "inactiveHint": "Ein inaktiver Benutzer kann sich zwar anmelden, hat jedoch keinen Zugriff auf die Systembereiche.",
+      "submit": "Änderungen speichern"
+    }
+  },
+  "FeeTrackingFilters": {
+    "allClasses": "Alle Klassen",
+    "allStatuses": "Alle Status",
+    "statusOpen": "Offen",
+    "statusPartial": "Teilzahlung",
+    "statusPaid": "Bezahlt"
+  },
+  "FinalI18nAudit": {
+    "donors": {
+      "allTypes": "Alle Typen",
+      "person": "Person",
+      "allStatuses": "Alle Status",
+      "active": "Aktive Spender",
+      "inactive": "Inaktive Spender"
+    },
+    "calendar": {
+      "meeting": "Besprechung",
+      "specialProgram": "Sonderprogramm",
+      "assessment": "Prüfung / Bewertung",
+      "classActivity": "Klassenaktivität",
+      "custom": "Sonstiges"
+    },
+    "feePlans": {
+      "logicEyebrow": "FUNKTIONSWEISE",
+      "newPlanEyebrow": "NEUER TARIF",
+      "notePlaceholder": "z. B. Vorstandsbeschluss für das Bildungsjahr 2026/2027.",
+      "historyEyebrow": "TARIFVERLAUF"
+    },
+    "newClass": {
+      "tuesday": "Dienstag",
+      "wednesday": "Mittwoch",
+      "thursday": "Donnerstag"
+    },
+    "members": {
+      "allStatuses": "Alle Status",
+      "active": "Aktive Mitglieder",
+      "inactive": "Inaktive Mitglieder"
+    }
+  },
+  "FinalI18nAudit2": {
+    "attendance": {
+      "filtersEyebrow": "FILTER",
+      "lateOnly": "Nur verspätete",
+      "allRecords": "Alle Anwesenheitseinträge"
+    },
+    "expenseCategories": {
+      "namePlaceholder": "z. B. Steuern und behördliche Gebühren",
+      "descriptionPlaceholder": "Welche Arten von Ausgaben sollen dieser Kategorie zugeordnet werden?"
+    },
+    "campaigns": {
+      "communicationEyebrow": "KOMMUNIKATION"
+    },
+    "newEmail": {
+      "eyebrow": "NEUE E-MAIL"
+    },
+    "users": {
+      "systemManagement": "SYSTEMVERWALTUNG",
+      "userList": "BENUTZERLISTE"
+    },
+    "common": {
+      "turkish": "Türkisch"
+    }
+  },
+  "FinalI18nAudit3": {
+    "bookings": {
+      "planned": "Geplant",
+      "confirmed": "Bestätigt"
+    },
+    "classes": {
+      "managementEyebrow": "KLASSENVERWALTUNG",
+      "saturdayProgramEyebrow": "SAMSTAGSPROGRAMM"
+    },
+    "classAttendance": {
+      "managementEyebrow": "ANWESENHEITSVERWALTUNG",
+      "notePlaceholder": "z. B. Eltern haben vorher Bescheid gegeben"
+    },
+    "notificationSettings": {
+      "eyebrow": "BENACHRICHTIGUNGSEINSTELLUNGEN",
+      "installApp": "App installieren"
+    }
+  },
+  "FinalI18nAudit4": {
+    "calendarEdit": {
+      "turkishTitle": "Türkischer Titel",
+      "turkishDescription": "Türkische Beschreibung"
+    },
+    "donor": {
+      "person": "Person"
+    },
+    "expense": {
+      "manualBank": "Manuelle Bankzahlung"
+    },
+    "classEdit": {
+      "weekdays": "Werktags"
+    },
+    "teacherAssignment": {
+      "quranTeacher": "Koranlehrkraft"
+    },
+    "board": {
+      "finalApproved": "Final / Genehmigt"
+    },
+    "signOut": {
+      "label": "Abmelden",
+      "loading": "Abmeldung läuft..."
+    },
+    "globe": {
+      "ariaLabel": "Drehbarer Globus mit markiertem Standort Siegburg",
+      "dragHint": "Du kannst den Globus durch Ziehen drehen"
+    }
+  },
+  "FinalI18nAudit5": {
+    "classDetail": {
+      "teachersEyebrow": "LEHRKRÄFTE"
+    }
   }
 }

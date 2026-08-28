@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createGeneralPayment } from "./actions";
@@ -59,6 +60,9 @@ export default async function NewGeneralPaymentPage({
   searchParams,
 }: NewGeneralPaymentPageProps) {
   await requireAnyRole("admin", "finance");
+
+  const locale = await getLocale();
+  const isGerman = locale === "de";
 
   const {
   error: formError,
@@ -136,23 +140,23 @@ const defaultAssociationMemberId =
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <PageHeader
-          eyebrow="FİNANS YÖNETİMİ"
-          title="Yeni Ödeme Kaydet"
-          description="Eğitim aidatı, üyelik aidatı, bağış ve diğer gelirleri doğru kişi ve dönemle ilişkilendirerek kaydet."
+          eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
+          title={isGerman ? "Neue Zahlung erfassen" : "Yeni Ödeme Kaydet"}
+          description={isGerman ? "Bildungsbeiträge, Mitgliedsbeiträge, Spenden und sonstige Einnahmen der richtigen Person und dem richtigen Zeitraum zuordnen." : "Eğitim aidatı, üyelik aidatı, bağış ve diğer gelirleri doğru kişi ve dönemle ilişkilendirerek kaydet."}
           actions={
             <>
               <Link
                 href="/odemeler"
                 className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Ödemelere Dön
+                {isGerman ? "Zurück zu Zahlungen" : "Ödemelere Dön"}
               </Link>
 
               <Link
                 href="/finans-raporlari"
                 className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
               >
-                Finans Raporu
+                {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
             </>
           }
@@ -164,7 +168,7 @@ const defaultAssociationMemberId =
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Ödeme kaydedilemedi.
+              {isGerman ? "Zahlung konnte nicht gespeichert werden." : "Ödeme kaydedilemedi."}
             </p>
             <p className="mt-1 text-sm">
               {formError}
@@ -178,12 +182,12 @@ const defaultAssociationMemberId =
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
-              Form verileri alınamadı.
+              {isGerman ? "Formulardaten konnten nicht geladen werden." : "Form verileri alınamadı."}
             </p>
             <p className="mt-1 text-sm">
-              Öğrenci, üye veya bağışçı listesi
-              alınırken hata oluştu. VS Code
-              terminalindeki mesajı kontrol et.
+              {isGerman
+                ? "Beim Laden der Schüler-, Mitglieder- oder Spenderliste ist ein Fehler aufgetreten. Bitte prüfe das Terminal."
+                : "Öğrenci, üye veya bağışçı listesi alınırken hata oluştu. Terminaldeki mesajı kontrol et."}
             </p>
           </div>
         )}
@@ -192,7 +196,7 @@ const defaultAssociationMemberId =
           <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-black tracking-wider text-blue-700">
-                AKTİF ÖĞRENCİ
+                {isGerman ? "AKTIVE SCHÜLER" : "AKTİF ÖĞRENCİ"}
               </p>
               <StatusPill
                 tone={
@@ -209,7 +213,7 @@ const defaultAssociationMemberId =
           <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-black tracking-wider text-violet-700">
-                AKTİF ÜYE
+                {isGerman ? "AKTIVE MITGLIEDER" : "AKTİF ÜYE"}
               </p>
               <StatusPill
                 tone={
@@ -226,7 +230,7 @@ const defaultAssociationMemberId =
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-black tracking-wider text-emerald-700">
-                AKTİF BAĞIŞÇI
+                {isGerman ? "AKTIVE SPENDER" : "AKTİF BAĞIŞÇI"}
               </p>
               <StatusPill
                 tone={
@@ -242,9 +246,9 @@ const defaultAssociationMemberId =
         </div>
 
         <SectionCard
-          eyebrow="YENİ TAHSİLAT"
-          title="Ödeme Bilgileri"
-          description="Ödeme türünü seçtiğinde ilgili kişi ve dönem alanları otomatik olarak gösterilir."
+          eyebrow={isGerman ? "NEUE EINNAHME" : "YENİ TAHSİLAT"}
+          title={isGerman ? "Zahlungsinformationen" : "Ödeme Bilgileri"}
+          description={isGerman ? "Nach Auswahl der Zahlungsart werden die passenden Personen- und Zeitraumfelder automatisch angezeigt." : "Ödeme türünü seçtiğinde ilgili kişi ve dönem alanları otomatik olarak gösterilir."}
         >
           <form action={createGeneralPayment}>
             <GeneralPaymentFormFields

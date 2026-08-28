@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { requireAnyRole, roleLabel, type AppUserRole } from "@/lib/auth";
+import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateManagedUser } from "./actions";
 
@@ -47,18 +48,23 @@ function getSafeRole(value: string): ManageableRole {
     : "teacher";
 }
 
-function formatDate(dateValue: string | null | undefined) {
+function formatDate(
+  dateValue: string | null | undefined,
+  locale: string,
+  neverSignedInLabel: string,
+  unknownLabel: string
+) {
   if (!dateValue) {
-    return "Henüz giriş yapmadı";
+    return neverSignedInLabel;
   }
 
   const date = new Date(dateValue);
 
   if (Number.isNaN(date.getTime())) {
-    return "Bilinmiyor";
+    return unknownLabel;
   }
 
-  return new Intl.DateTimeFormat("tr-TR", {
+  return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "long",
     year: "numeric",
@@ -72,6 +78,8 @@ export default async function EditManagedUserPage({
   searchParams,
 }: EditManagedUserPageProps) {
   await requireAnyRole("admin");
+  const t = await getTranslations("ManagedUsers");
+  const locale = await getLocale();
 
   const { id } = await params;
   const { success, error: formError } = await searchParams;
@@ -113,7 +121,7 @@ export default async function EditManagedUserPage({
   const authUser = authUserResponse.data?.user;
 
   const role = getSafeRole(profile.role);
-  const email = authUser?.email ?? "E-posta bulunamadı";
+  const email = authUser?.email ?? t("edit.emailNotFound");
   const lastSignInAt = authUser?.last_sign_in_at ?? null;
 
   const teachersError =
@@ -137,34 +145,32 @@ export default async function EditManagedUserPage({
             href="/kullanicilar"
             className="text-sm font-semibold text-blue-600 hover:underline"
           >
-            ← Kullanıcılara dön
+            {t("common.backToUsers")}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-violet-600">
-            SİSTEM YÖNETİMİ
+            {t("common.systemManagement")}
           </p>
 
-          <h1 className="mt-2 text-3xl font-bold">Kullanıcıyı Düzenle</h1>
+          <h1 className="mt-2 text-3xl font-bold">{t("edit.title")}</h1>
 
           <p className="mt-2 text-slate-500">
-            Rol, öğretmen bağlantısı, aktiflik durumu ve şifre ayarlarını
-            buradan güncelleyebilirsin.
+            {t("edit.description")}
           </p>
         </header>
 
         {success === "1" && (
           <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">Kullanıcı bilgileri güncellendi.</p>
+            <p className="font-bold">{t("edit.updated")}</p>
             <p className="mt-1 text-sm">
-              Yeni yetkiler kullanıcının bir sonraki sayfa yenilemesinde aktif
-              olur.
+              {t("edit.updatedHint")}
             </p>
           </div>
         )}
 
         {formError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Kullanıcı güncellenemedi.</p>
+            <p className="font-bold">{t("edit.updateFailed")}</p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
@@ -172,10 +178,10 @@ export default async function EditManagedUserPage({
         {teachersError && (
           <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
             <p className="font-bold">
-              Bazı kullanıcı bilgileri alınamadı.
+              {t("edit.partialDataError")}
             </p>
             <p className="mt-1 text-sm">
-              Öğretmen listesi veya son giriş bilgisi eksik görünebilir.
+              {t("edit.partialDataHint")}
             </p>
           </div>
         )}
@@ -183,7 +189,7 @@ export default async function EditManagedUserPage({
         <section className="mb-6 grid gap-5 sm:grid-cols-3">
           <article className="rounded-2xl bg-white p-5 shadow-sm">
             <p className="text-sm font-medium text-slate-500">
-              E-posta Adresi
+              {t("fields.email")}
             </p>
 
             <p className="mt-2 break-words font-bold text-slate-800">
@@ -192,18 +198,23 @@ export default async function EditManagedUserPage({
           </article>
 
           <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Mevcut Rol</p>
+            <p className="text-sm font-medium text-slate-500">{t("edit.currentRole")}</p>
 
             <p className="mt-2 font-bold text-violet-700">
-              {roleLabel(role as AppUserRole)}
+              {t(`roles.${role}`)}
             </p>
           </article>
 
           <article className="rounded-2xl bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Son Giriş</p>
+            <p className="text-sm font-medium text-slate-500">{t("edit.lastSignIn")}</p>
 
             <p className="mt-2 font-bold text-slate-800">
-              {formatDate(lastSignInAt)}
+              {formatDate(
+                lastSignInAt,
+                locale,
+                t("edit.neverSignedIn"),
+                t("edit.unknown")
+              )}
             </p>
           </article>
         </section>
@@ -220,7 +231,7 @@ export default async function EditManagedUserPage({
                 htmlFor="fullName"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Ad Soyad
+                {t("fields.fullName")}
               </label>
 
               <input
@@ -237,7 +248,7 @@ export default async function EditManagedUserPage({
                 htmlFor="role"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Rol
+                {t("fields.role")}
               </label>
 
               <select
@@ -246,10 +257,10 @@ export default async function EditManagedUserPage({
                 defaultValue={role}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                <option value="teacher">Öğretmen</option>
-                <option value="guardian">Veli</option>
-                <option value="finance">Kasa Sorumlusu</option>
-                <option value="admin">Yönetici</option>
+                <option value="teacher">{t("roles.teacher")}</option>
+                <option value="guardian">{t("roles.guardian")}</option>
+                <option value="finance">{t("roles.finance")}</option>
+                <option value="admin">{t("roles.admin")}</option>
               </select>
             </div>
 
@@ -258,7 +269,7 @@ export default async function EditManagedUserPage({
                 htmlFor="teacherId"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Bağlı Öğretmen
+                {t("fields.linkedTeacher")}
               </label>
 
               <select
@@ -267,7 +278,7 @@ export default async function EditManagedUserPage({
                 defaultValue={profile.teacher_id ?? ""}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                <option value="">Öğretmen değilse boş bırak</option>
+                <option value="">{t("placeholders.noTeacher")}</option>
 
                 {teachers.map((teacher) => (
                   <option key={teacher.id} value={teacher.id}>
@@ -277,7 +288,7 @@ export default async function EditManagedUserPage({
               </select>
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Rol “Öğretmen” seçilirse bu alan zorunludur.
+                {t("edit.teacherRequired")}
               </p>
             </div>
 
@@ -286,7 +297,7 @@ export default async function EditManagedUserPage({
                 htmlFor="guardianId"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Bağlı Veli
+                {t("fields.linkedGuardian")}
               </label>
 
               <select
@@ -295,7 +306,7 @@ export default async function EditManagedUserPage({
                 defaultValue={profile.guardian_id ?? ""}
                 className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
               >
-                <option value="">Veli değilse boş bırak</option>
+                <option value="">{t("placeholders.noGuardian")}</option>
 
                 {guardians.map((guardian) => {
                   const contact =
@@ -311,7 +322,7 @@ export default async function EditManagedUserPage({
               </select>
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Rol “Veli” seçilirse bu alan zorunludur.
+                {t("edit.guardianRequired")}
               </p>
             </div>
 
@@ -320,7 +331,7 @@ export default async function EditManagedUserPage({
                 htmlFor="newPassword"
                 className="mb-2 block text-sm font-bold text-slate-700"
               >
-                Yeni Şifre
+                {t("fields.newPassword")}
               </label>
 
               <input
@@ -329,13 +340,12 @@ export default async function EditManagedUserPage({
                 type="password"
                 minLength={8}
                 autoComplete="new-password"
-                placeholder="Şifre değişmeyecekse boş bırak"
+                placeholder={t("placeholders.passwordUnchanged")}
                 className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
               />
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
-                Yeni şifre girersen kullanıcının eski şifresi geçersiz olur.
-                Şifre en az 8 karakter olmalıdır.
+                {t("edit.passwordHint")}
               </p>
             </div>
           </div>
@@ -351,12 +361,11 @@ export default async function EditManagedUserPage({
 
               <span>
                 <span className="block font-bold text-violet-900">
-                  Hesap aktif olsun
+                  {t("fields.accountActive")}
                 </span>
 
                 <span className="mt-1 block text-sm leading-6 text-violet-800">
-                  Pasif kullanıcı giriş yapsa bile sistem ekranlarına
-                  erişemez.
+                  {t("edit.inactiveHint")}
                 </span>
               </span>
             </label>
@@ -367,14 +376,14 @@ export default async function EditManagedUserPage({
               href="/kullanicilar"
               className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
             >
-              Vazgeç
+              {t("common.cancel")}
             </Link>
 
             <button
               type="submit"
               className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
             >
-              Değişiklikleri Kaydet
+              {t("edit.submit")}
             </button>
           </div>
         </form>

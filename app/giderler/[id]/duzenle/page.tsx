@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -60,6 +61,9 @@ export default async function EditExpensePage({
 }: EditExpensePageProps) {
   await requireAnyRole("admin", "finance");
 
+  const locale = await getLocale();
+  const isGerman = locale === "de";
+
   const { id } = await params;
   const { error: formError, month } = await searchParams;
 
@@ -117,24 +121,24 @@ export default async function EditExpensePage({
       <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
         <div className="mx-auto max-w-3xl">
           <PageHeader
-            eyebrow="GİDER DÜZENLEME"
-            title="İptal edilmiş gider düzenlenemez"
+            eyebrow={isGerman ? "AUSGABE BEARBEITEN" : "GİDER DÜZENLEME"}
+            title={isGerman ? "Stornierte Ausgabe kann nicht bearbeitet werden" : "İptal edilmiş gider düzenlenemez"}
             description="Finansal geçmişin korunması için iptal edilmiş gider kayıtları salt okunur tutulur."
             actions={
               <Link
                 href={detailUrl}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Gider Detayına Dön
+                {isGerman ? "Zurück zu Ausgabendetails" : "Gider Detayına Dön"}
               </Link>
             }
           />
 
           <SectionCard
-            eyebrow="KAYIT DURUMU"
-            title={expense.expense_categories?.name ?? "Gider kaydı"}
+            eyebrow={isGerman ? "EINTRAGSSTATUS" : "KAYIT DURUMU"}
+            title={expense.expense_categories?.name ?? (isGerman ? "Ausgabeneintrag" : "Gider kaydı")}
             description="Bu kayıt daha önce iptal edildiği için alanları değiştirilemez."
-            actions={<StatusPill tone="danger">İptal edildi</StatusPill>}
+            actions={<StatusPill tone="danger">{isGerman ? "Storniert" : "İptal edildi"}</StatusPill>}
           >
             <p className="text-sm leading-6 text-slate-600">
               Yeni ve doğru bir gider gerekiyorsa ayrı bir gider kaydı
@@ -150,8 +154,8 @@ export default async function EditExpensePage({
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-4xl">
         <PageHeader
-          eyebrow="FİNANS YÖNETİMİ"
-          title="Gideri Düzenle"
+          eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
+          title={isGerman ? "Ausgabe bearbeiten" : "Gideri Düzenle"}
           description="Yanlış girilmiş tutar, tarih, kategori veya ödeme bilgilerini düzelt. Değişiklikler işlem geçmişinde eski ve yeni değerlerle saklanır."
           actions={
             <Link
@@ -168,7 +172,7 @@ export default async function EditExpensePage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">Gider güncellenemedi.</p>
+            <p className="font-bold">{isGerman ? "Ausgabe konnte nicht aktualisiert werden." : "Gider güncellenemedi."}</p>
             <p className="mt-1 break-words text-sm leading-6">
               {formError}
             </p>
@@ -180,7 +184,7 @@ export default async function EditExpensePage({
             role="alert"
             className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
           >
-            <p className="font-bold">Gider kategorileri alınamadı.</p>
+            <p className="font-bold">{isGerman ? "Ausgabenkategorien konnten nicht geladen werden." : "Gider kategorileri alınamadı."}</p>
             <p className="mt-1 text-sm leading-6">
               Kategori verileri yüklenemediği için düzenleme işlemi
               tamamlanamaz.
@@ -190,10 +194,10 @@ export default async function EditExpensePage({
 
         <SectionCard
           className="mb-6"
-          eyebrow="MEVCUT KAYIT"
-          title={expense.expense_categories?.name ?? "Kategori belirtilmemiş"}
+          eyebrow={isGerman ? "AKTUELLER EINTRAG" : "MEVCUT KAYIT"}
+          title={expense.expense_categories?.name ?? (isGerman ? "Keine Kategorie angegeben" : "Kategori belirtilmemiş")}
           description={`${expense.payee_name} için kaydedilmiş geçerli gider.`}
-          actions={<StatusPill tone="success">Geçerli</StatusPill>}
+          actions={<StatusPill tone="success">{isGerman ? "Gültig" : "Geçerli"}</StatusPill>}
         >
           <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
             Tutar, tarih veya ödeme yöntemi değiştiğinde gider listesi,
@@ -203,8 +207,8 @@ export default async function EditExpensePage({
         </SectionCard>
 
         <SectionCard
-          eyebrow="GİDER BİLGİLERİ"
-          title="Değişiklikleri kaydet"
+          eyebrow={isGerman ? "AUSGABENINFORMATIONEN" : "GİDER BİLGİLERİ"}
+          title={isGerman ? "Änderungen speichern" : "Değişiklikleri kaydet"}
           description="Zorunlu alanları kontrol ederek gider kaydını güncelle."
         >
           <form action={updateExpense} className="space-y-6">
@@ -217,7 +221,7 @@ export default async function EditExpensePage({
                   htmlFor="categoryId"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Gider Kategorisi *
+                  {isGerman ? "Ausgabenkategorie *" : "Gider Kategorisi *"}
                 </label>
 
                 <select
@@ -231,7 +235,7 @@ export default async function EditExpensePage({
                   {categories.map((category) => (
                     <option key={category.id} value={category.id}>
                       {category.name}
-                      {!category.is_active ? " (Pasif kategori)" : ""}
+                      {!category.is_active ? (isGerman ? " (Inaktive Kategorie)" : " (Pasif kategori)") : ""}
                     </option>
                   ))}
                 </select>
@@ -242,7 +246,7 @@ export default async function EditExpensePage({
                   htmlFor="expenseDate"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Gider Tarihi *
+                  {isGerman ? "Ausgabendatum *" : "Gider Tarihi *"}
                 </label>
 
                 <input
@@ -260,7 +264,7 @@ export default async function EditExpensePage({
                   htmlFor="amount"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Tutar (€) *
+                  {isGerman ? "Betrag (€) *" : "Tutar (€) *"}
                 </label>
 
                 <input
@@ -280,7 +284,7 @@ export default async function EditExpensePage({
                   htmlFor="paymentMethod"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Ödeme Yöntemi *
+                  {isGerman ? "Zahlungsmethode *" : "Ödeme Yöntemi *"}
                 </label>
 
                 <select
@@ -290,9 +294,9 @@ export default async function EditExpensePage({
                   defaultValue={expense.payment_method}
                   className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                 >
-                  <option value="cash">Elden</option>
+                  <option value="cash">{isGerman ? "Bar" : "Elden"}</option>
                   <option value="manual_bank">
-                    Manuel banka ödemesi
+                    {isGerman ? "Manuelle Bankzahlung" : "Manuel banka ödemesi"}
                   </option>
                 </select>
               </div>
@@ -302,7 +306,7 @@ export default async function EditExpensePage({
                   htmlFor="payeeName"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Ödeme Yapılan Kişi / Kurum *
+                  {isGerman ? "Zahlungsempfänger / Organisation *" : "Ödeme Yapılan Kişi / Kurum *"}
                 </label>
 
                 <input
@@ -320,7 +324,7 @@ export default async function EditExpensePage({
                   htmlFor="referenceNumber"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Fatura / Makbuz Numarası
+                  {isGerman ? "Rechnungs- / Belegnummer" : "Fatura / Makbuz Numarası"}
                 </label>
 
                 <input
@@ -337,7 +341,7 @@ export default async function EditExpensePage({
                   htmlFor="note"
                   className="mb-2 block text-sm font-bold text-slate-700"
                 >
-                  Açıklama / Not
+                  {isGerman ? "Beschreibung / Notiz" : "Açıklama / Not"}
                 </label>
 
                 <textarea
@@ -356,7 +360,7 @@ export default async function EditExpensePage({
                 href={detailUrl}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
               >
-                Vazgeç
+                {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
@@ -364,7 +368,7 @@ export default async function EditExpensePage({
                 disabled={Boolean(categoriesResponse.error)}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
               >
-                Değişiklikleri Kaydet
+                {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
               </button>
             </div>
           </form>

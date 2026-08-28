@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getLocale, getTranslations } from "next-intl/server";
 import {
   getTeacherAssignedClassIds,
   requireAnyRole,
@@ -114,20 +115,39 @@ function isAttendanceFilter(
   );
 }
 
-function formatDate(dateValue: string) {
-  return new Intl.DateTimeFormat("tr-TR", {
+function formatDate(dateValue: string, isGerman: boolean) {
+  return new Intl.DateTimeFormat(isGerman ? "de-DE" : "tr-TR", {
     day: "2-digit",
     month: "long",
     year: "numeric",
   }).format(new Date(`${dateValue}T12:00:00`));
 }
 
-function statusLabel(status: AttendanceStatus) {
+function formatMeetingDay(value: string, isGerman: boolean) {
+  if (!isGerman) {
+    return value;
+  }
+
+  const labels: Record<string, string> = {
+    Pazartesi: "Montag",
+    Salı: "Dienstag",
+    Çarşamba: "Mittwoch",
+    Perşembe: "Donnerstag",
+    Cuma: "Freitag",
+    Cumartesi: "Samstag",
+    Pazar: "Sonntag",
+    "Hafta içi": "Werktags",
+  };
+
+  return labels[value] ?? value;
+}
+
+function statusLabel(status: AttendanceStatus, isGerman: boolean) {
   const labels: Record<AttendanceStatus, string> = {
-    present: "Geldi",
-    absent: "Gelmedi",
-    excused: "İzinli",
-    late: "Geç geldi",
+    present: isGerman ? "Anwesend" : "Geldi",
+    absent: isGerman ? "Abwesend" : "Gelmedi",
+    excused: isGerman ? "Entschuldigt" : "İzinli",
+    late: isGerman ? "Verspätet" : "Geç geldi",
   };
 
   return labels[status];
@@ -144,13 +164,15 @@ function statusClass(status: AttendanceStatus) {
   return classes[status];
 }
 
-function filterLabel(filter: AttendanceFilter) {
+function filterLabel(filter: AttendanceFilter, isGerman: boolean) {
   const labels: Record<AttendanceFilter, string> = {
-    all: "Tüm yoklama kayıtları",
-    non_present: "Gelmedi / İzinli öğrenciler",
-    absent: "Gelmedi",
-    excused: "İzinli",
-    late: "Geç geldi",
+    all: isGerman ? "Alle Anwesenheitseinträge" : "Tüm yoklama kayıtları",
+    non_present: isGerman
+      ? "Abwesende / entschuldigte Schüler"
+      : "Gelmedi / İzinli öğrenciler",
+    absent: isGerman ? "Abwesend" : "Gelmedi",
+    excused: isGerman ? "Entschuldigt" : "İzinli",
+    late: isGerman ? "Verspätet" : "Geç geldi",
   };
 
   return labels[filter];
@@ -159,6 +181,11 @@ function filterLabel(filter: AttendanceFilter) {
 export default async function AttendanceOverviewPage({
   searchParams,
 }: AttendanceOverviewProps) {
+  const [tAudit, locale] = await Promise.all([
+    getTranslations("FinalI18nAudit2"),
+    getLocale(),
+  ]);
+  const isGerman = locale === "de";
   const currentUser = await requireAnyRole("admin", "teacher");
   const isTeacher = currentUser.role === "teacher";
 
@@ -410,27 +437,35 @@ export default async function AttendanceOverviewPage({
 
   const attendanceSummaryCards: SummaryCard[] = [
     {
-      title: "TAMAMLANAN SINIF",
+      title: isGerman ? "ABGESCHLOSSENE KLASSEN" : "TAMAMLANAN SINIF",
       value: completedClassCount.toString(),
-      description: "Tüm öğrencileri için kayıt girilmiş sınıflar",
+      description: isGerman
+        ? "Klassen mit vollständiger Anwesenheitserfassung"
+        : "Tüm öğrencileri için kayıt girilmiş sınıflar",
       tone: "emerald",
     },
     {
-      title: "BEKLEYEN SINIF",
+      title: isGerman ? "AUSSTEHENDE KLASSEN" : "BEKLEYEN SINIF",
       value: pendingClassCount.toString(),
-      description: "Henüz yoklaması tamamlanmamış sınıflar",
+      description: isGerman
+        ? "Klassen mit noch unvollständiger Anwesenheit"
+        : "Henüz yoklaması tamamlanmamış sınıflar",
       tone: pendingClassCount > 0 ? "amber" : "emerald",
     },
     {
-      title: "GELMEYEN ÖĞRENCİ",
+      title: isGerman ? "ABWESENDE SCHÜLER" : "GELMEYEN ÖĞRENCİ",
       value: absentCount.toString(),
-      description: "Seçili tarihte “Gelmedi” işaretlenen öğrenciler",
+      description: isGerman
+        ? "Am ausgewählten Tag als abwesend markierte Schüler"
+        : "Seçili tarihte “Gelmedi” işaretlenen öğrenciler",
       tone: absentCount > 0 ? "red" : "emerald",
     },
     {
-      title: "İZİNLİ / GEÇ GELEN",
+      title: isGerman ? "ENTSCHULDIGT / VERSPÄTET" : "İZİNLİ / GEÇ GELEN",
       value: (excusedCount + lateCount).toString(),
-      description: `İzinli: ${excusedCount} · Geç gelen: ${lateCount}`,
+      description: isGerman
+        ? `Entschuldigt: ${excusedCount} · Verspätet: ${lateCount}`
+        : `İzinli: ${excusedCount} · Geç gelen: ${lateCount}`,
       tone: excusedCount + lateCount > 0 ? "violet" : "slate",
     },
   ];
@@ -441,23 +476,39 @@ export default async function AttendanceOverviewPage({
         <PageHeader
           eyebrow={
             isTeacher
-              ? "SINIF YOKLAMA TAKİBİ"
-              : "GENEL YOKLAMA HAVUZU"
+              ? isGerman
+                ? "ANWESENHEIT MEINER KLASSEN"
+                : "SINIF YOKLAMA TAKİBİ"
+              : isGerman
+                ? "ZENTRALE ANWESENHEIT"
+                : "GENEL YOKLAMA HAVUZU"
           }
-          title={isTeacher ? "Yoklama Özetim" : "Günlük Yoklama Özeti"}
+          title={
+            isTeacher
+              ? isGerman
+                ? "Meine Anwesenheitsübersicht"
+                : "Yoklama Özetim"
+              : isGerman
+                ? "Tägliche Anwesenheitsübersicht"
+                : "Günlük Yoklama Özeti"
+          }
           description={
             isTeacher
-              ? "Yalnızca görevli olduğun sınıflardaki yoklama kayıtlarını ve tamamlanma durumunu takip et."
-              : "Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve yoklama bekleyen sınıfları tek ekrandan takip et."
+              ? isGerman
+                ? "Anwesenheit und Erfassungsstatus deiner zugewiesenen Klassen verfolgen."
+                : "Yalnızca görevli olduğun sınıflardaki yoklama kayıtlarını ve tamamlanma durumunu takip et."
+              : isGerman
+                ? "Anwesenheit aller Klassen, abwesende Schüler und noch offene Erfassungen zentral verfolgen."
+                : "Tüm sınıflardaki yoklama kayıtlarını, gelmeyen öğrencileri ve yoklama bekleyen sınıfları tek ekrandan takip et."
           }
           actions={
             <div className="w-full rounded-2xl border border-violet-100 bg-violet-50 p-4 text-violet-900 sm:w-auto">
               <p className="text-xs font-black tracking-widest">
-                SEÇİLİ TARİH
+                {isGerman ? "AUSGEWÄHLTES DATUM" : "SEÇİLİ TARİH"}
               </p>
 
               <p className="mt-1 text-lg font-black">
-                {formatDate(selectedDate)}
+                {formatDate(selectedDate, isGerman)}
               </p>
             </div>
           }
@@ -466,11 +517,11 @@ export default async function AttendanceOverviewPage({
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
             <p className="font-bold">
-              Yoklama verilerinin bir kısmı alınamadı.
+              {isGerman ? "Ein Teil der Anwesenheitsdaten konnte nicht geladen werden." : "Yoklama verilerinin bir kısmı alınamadı."}
             </p>
 
             <p className="mt-1 text-sm">
-              VS Code terminalindeki hata mesajını kontrol et.
+              {isGerman ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal." : "VS Code terminalindeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -489,9 +540,9 @@ export default async function AttendanceOverviewPage({
 
         <SectionCard
           className="mb-8"
-          eyebrow="FİLTRELER"
-          title="Yoklama Kayıtlarını Filtrele"
-          description="Tarih ve yoklama durumuna göre günlük kayıt havuzunu daralt."
+          eyebrow={tAudit("attendance.filtersEyebrow")}
+          title={isGerman ? "Anwesenheitseinträge filtern" : "Yoklama Kayıtlarını Filtrele"}
+          description={isGerman ? "Die täglichen Einträge nach Datum und Anwesenheitsstatus filtern." : "Tarih ve yoklama durumuna göre günlük kayıt havuzunu daralt."}
         >
           <form
             action="/yoklama"
@@ -503,7 +554,7 @@ export default async function AttendanceOverviewPage({
                   htmlFor="date"
                   className="mb-2 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Yoklama tarihi
+                  {isGerman ? "Anwesenheitsdatum" : "Yoklama tarihi"}
                 </label>
 
                 <input
@@ -520,7 +571,7 @@ export default async function AttendanceOverviewPage({
                   htmlFor="status"
                   className="mb-2 block text-sm font-black tracking-wide text-slate-700"
                 >
-                  Gösterilecek kayıtlar
+                  {isGerman ? "Anzuzeigende Einträge" : "Gösterilecek kayıtlar"}
                 </label>
 
                 <select
@@ -530,12 +581,12 @@ export default async function AttendanceOverviewPage({
                   className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 >
                   <option value="non_present">
-                    Gelmedi / İzinli öğrenciler
+                    {isGerman ? "Abwesende / entschuldigte Schüler" : "Gelmedi / İzinli öğrenciler"}
                   </option>
-                  <option value="absent">Sadece gelmeyenler</option>
-                  <option value="excused">Sadece izinliler</option>
-                  <option value="late">Sadece geç gelenler</option>
-                  <option value="all">Tüm yoklama kayıtları</option>
+                  <option value="absent">{isGerman ? "Nur Abwesende" : "Sadece gelmeyenler"}</option>
+                  <option value="excused">{isGerman ? "Nur Entschuldigte" : "Sadece izinliler"}</option>
+                  <option value="late">{tAudit("attendance.lateOnly")}</option>
+                  <option value="all">{tAudit("attendance.allRecords")}</option>
                 </select>
               </div>
 
@@ -543,21 +594,21 @@ export default async function AttendanceOverviewPage({
                 type="submit"
                 className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
               >
-                Göster
+                {isGerman ? "Anzeigen" : "Göster"}
               </button>
 
               <Link
                 href="/yoklama"
                 className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
-                Bugüne Dön
+                {isGerman ? "Zu heute" : "Bugüne Dön"}
               </Link>
             </div>
 
             {hasActiveFilter && (
               <p className="mt-3 text-sm font-semibold text-slate-500">
-                Aktif filtre: {formatDate(selectedDate)} ·{" "}
-                {filterLabel(selectedStatus)}
+                {isGerman ? "Aktiver Filter" : "Aktif filtre"}: {formatDate(selectedDate, isGerman)} ·{" "}
+                {filterLabel(selectedStatus, isGerman)}
               </p>
             )}
           </form>
@@ -565,11 +616,13 @@ export default async function AttendanceOverviewPage({
 
         <SectionCard
           className="mb-8"
-          eyebrow="YOKLAMA HAVUZU"
-          title={filterLabel(selectedStatus)}
-          description={`${formatDate(selectedDate)} tarihi için toplam ${
-            poolRows.length
-          } kayıt gösteriliyor.`}
+          eyebrow={isGerman ? "ANWESENHEITSEINTRÄGE" : "YOKLAMA HAVUZU"}
+          title={filterLabel(selectedStatus, isGerman)}
+          description={
+            isGerman
+              ? `${formatDate(selectedDate, isGerman)}: ${poolRows.length} Einträge werden angezeigt.`
+              : `${formatDate(selectedDate, isGerman)} tarihi için toplam ${poolRows.length} kayıt gösteriliyor.`
+          }
         >
           {poolRows.length > 0 ? (
             <>
@@ -590,7 +643,7 @@ export default async function AttendanceOverviewPage({
                         </p>
 
                         <p className="mt-1 text-xs text-slate-500">
-                          {classRoom.meeting_day} ·{" "}
+                          {formatMeetingDay(classRoom.meeting_day, isGerman)} ·{" "}
                           {classRoom.start_time.slice(0, 5)}–
                           {classRoom.end_time.slice(0, 5)}
                         </p>
@@ -601,7 +654,7 @@ export default async function AttendanceOverviewPage({
                           record.status
                         )}`}
                       >
-                        {statusLabel(record.status)}
+                        {statusLabel(record.status, isGerman)}
                       </span>
                     </div>
 
@@ -621,7 +674,7 @@ export default async function AttendanceOverviewPage({
                           href={`/ogrenciler/${student.id}`}
                           className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
                         >
-                          Öğrenci Detayı
+                          {isGerman ? "Schülerdetails" : "Öğrenci Detayı"}
                         </Link>
                       )}
 
@@ -629,7 +682,7 @@ export default async function AttendanceOverviewPage({
                         href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}
                         className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-violet-700"
                       >
-                        Yoklamayı Düzenle
+                        {isGerman ? "Anwesenheit bearbeiten" : "Yoklamayı Düzenle"}
                       </Link>
                     </div>
                   </article>
@@ -640,11 +693,11 @@ export default async function AttendanceOverviewPage({
                 <table className="w-full min-w-[950px] border-collapse text-left">
                   <thead>
                     <tr className="border-b border-slate-200 text-sm text-slate-500">
-                      <th className="pb-3 font-semibold">Sınıf</th>
-                      <th className="pb-3 font-semibold">Öğrenci</th>
-                      <th className="pb-3 font-semibold">Durum</th>
-                      <th className="pb-3 font-semibold">Not</th>
-                      <th className="pb-3 font-semibold">İşlem</th>
+                      <th className="pb-3 font-semibold">{isGerman ? "Klasse" : "Sınıf"}</th>
+                      <th className="pb-3 font-semibold">{isGerman ? "Schüler" : "Öğrenci"}</th>
+                      <th className="pb-3 font-semibold">{isGerman ? "Status" : "Durum"}</th>
+                      <th className="pb-3 font-semibold">{isGerman ? "Notiz" : "Not"}</th>
+                      <th className="pb-3 font-semibold">{isGerman ? "Aktion" : "İşlem"}</th>
                     </tr>
                   </thead>
 
@@ -658,7 +711,7 @@ export default async function AttendanceOverviewPage({
                           <p className="font-semibold">{classRoom.name}</p>
 
                           <p className="mt-1 text-xs text-slate-500">
-                            {classRoom.meeting_day} ·{" "}
+                            {formatMeetingDay(classRoom.meeting_day, isGerman)} ·{" "}
                             {classRoom.start_time.slice(0, 5)}–
                             {classRoom.end_time.slice(0, 5)}
                           </p>
@@ -674,7 +727,7 @@ export default async function AttendanceOverviewPage({
                               record.status
                             )}`}
                           >
-                            {statusLabel(record.status)}
+                            {statusLabel(record.status, isGerman)}
                           </span>
                         </td>
 
@@ -689,7 +742,7 @@ export default async function AttendanceOverviewPage({
                                 href={`/ogrenciler/${student.id}`}
                                 className="font-semibold text-blue-600 hover:underline"
                               >
-                                Öğrenci Detayı
+                                {isGerman ? "Schülerdetails" : "Öğrenci Detayı"}
                               </Link>
                             )}
 
@@ -697,7 +750,7 @@ export default async function AttendanceOverviewPage({
                               href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}
                               className="text-sm font-semibold text-violet-700 hover:underline"
                             >
-                              Yoklamayı Düzenle
+                              {isGerman ? "Anwesenheit bearbeiten" : "Yoklamayı Düzenle"}
                             </Link>
                           </div>
                         </td>
@@ -709,15 +762,15 @@ export default async function AttendanceOverviewPage({
             </>
           ) : (
             <EmptyState
-              title="Yoklama kaydı bulunamadı"
-              description="Bu filtre için yoklama kaydı bulunamadı. Farklı bir tarih veya durum seçerek tekrar deneyebilirsin."
+              title={isGerman ? "Keine Anwesenheitseinträge gefunden" : "Yoklama kaydı bulunamadı"}
+              description={isGerman ? "Für diesen Filter wurden keine Anwesenheitseinträge gefunden. Wähle ein anderes Datum oder einen anderen Status." : "Bu filtre için yoklama kaydı bulunamadı. Farklı bir tarih veya durum seçerek tekrar deneyebilirsin."}
               action={
                 hasActiveFilter ? (
                   <Link
                     href="/yoklama"
                     className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
                   >
-                    Bugüne Dön
+                    {isGerman ? "Zu heute" : "Bugüne Dön"}
                   </Link>
                 ) : null
               }
@@ -726,9 +779,9 @@ export default async function AttendanceOverviewPage({
         </SectionCard>
 
         <SectionCard
-          eyebrow="SINIF DURUMU"
-          title="Yoklama Tamamlanma Kontrolü"
-          description="Her sınıfın aktif öğrenci sayısı ile kaydedilmiş yoklama sayısı karşılaştırılır."
+          eyebrow={isGerman ? "KLASSENSTATUS" : "SINIF DURUMU"}
+          title={isGerman ? "Vollständigkeit der Anwesenheit" : "Yoklama Tamamlanma Kontrolü"}
+          description={isGerman ? "Die Anzahl aktiver Schüler wird je Klasse mit den erfassten Anwesenheitseinträgen verglichen." : "Her sınıfın aktif öğrenci sayısı ile kaydedilmiş yoklama sayısı karşılaştırılır."}
         >
           {classSummaries.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -736,10 +789,16 @@ export default async function AttendanceOverviewPage({
                 const hasStudents = summary.expectedStudentCount > 0;
 
                 const statusText = !hasStudents
-                  ? "Öğrenci yok"
+                  ? isGerman
+                    ? "Keine Schüler"
+                    : "Öğrenci yok"
                   : summary.isComplete
-                    ? "Yoklama tamamlandı"
-                    : "Yoklama bekliyor";
+                    ? isGerman
+                      ? "Anwesenheit vollständig"
+                      : "Yoklama tamamlandı"
+                    : isGerman
+                      ? "Anwesenheit ausstehend"
+                      : "Yoklama bekliyor";
 
                 const statusStyle = !hasStudents
                   ? "bg-slate-100 text-slate-700"
@@ -759,7 +818,7 @@ export default async function AttendanceOverviewPage({
                         </h3>
 
                         <p className="mt-1 text-sm text-slate-500">
-                          {summary.classRoom.meeting_day} ·{" "}
+                          {formatMeetingDay(summary.classRoom.meeting_day, isGerman)} ·{" "}
                           {summary.classRoom.start_time.slice(0, 5)}–
                           {summary.classRoom.end_time.slice(0, 5)}
                         </p>
@@ -774,14 +833,14 @@ export default async function AttendanceOverviewPage({
 
                     <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
                       <div className="rounded-xl bg-slate-50 p-3">
-                        <p className="text-slate-500">Öğrenci</p>
+                        <p className="text-slate-500">{isGerman ? "Schüler" : "Öğrenci"}</p>
                         <p className="mt-1 text-lg font-bold">
                           {summary.expectedStudentCount}
                         </p>
                       </div>
 
                       <div className="rounded-xl bg-slate-50 p-3">
-                        <p className="text-slate-500">Kaydedilen</p>
+                        <p className="text-slate-500">{isGerman ? "Erfasst" : "Kaydedilen"}</p>
                         <p className="mt-1 text-lg font-bold">
                           {summary.recordedStudentCount}
                         </p>
@@ -789,15 +848,16 @@ export default async function AttendanceOverviewPage({
                     </div>
 
                     <p className="mt-4 text-sm text-slate-600">
-                      Gelmedi: {summary.absentCount} · İzinli:{" "}
-                      {summary.excusedCount} · Geç: {summary.lateCount}
+                      {isGerman ? "Abwesend" : "Gelmedi"}: {summary.absentCount} ·{" "}
+                      {isGerman ? "Entschuldigt" : "İzinli"}: {summary.excusedCount} ·{" "}
+                      {isGerman ? "Verspätet" : "Geç"}: {summary.lateCount}
                     </p>
 
                     <Link
                       href={`/siniflar/${summary.classRoom.id}/yoklama?date=${selectedDate}`}
                       className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
                     >
-                      Yoklamaya Git
+                      {isGerman ? "Zur Anwesenheit" : "Yoklamaya Git"}
                     </Link>
                   </article>
                 );
@@ -805,8 +865,8 @@ export default async function AttendanceOverviewPage({
             </div>
           ) : (
             <EmptyState
-              title="Sınıf bulunamadı"
-              description="Yoklama kontrolü için aktif sınıf bulunamadı."
+              title={isGerman ? "Keine Klasse gefunden" : "Sınıf bulunamadı"}
+              description={isGerman ? "Für die Anwesenheitskontrolle wurde keine aktive Klasse gefunden." : "Yoklama kontrolü için aktif sınıf bulunamadı."}
             />
           )}
         </SectionCard>

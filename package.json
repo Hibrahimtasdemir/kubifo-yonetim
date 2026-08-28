@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "i18n:audit": "node scripts/i18n-audit.mjs",
+    "i18n:ui-audit": "node scripts/i18n-ui-audit.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
