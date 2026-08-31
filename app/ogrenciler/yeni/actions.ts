@@ -34,6 +34,7 @@ type EducationFeePlan = {
 };
 
 type RegistrationPaymentMethod = "cash" | "sepa";
+type GuardianSource = "new" | "sibling";
 
 type RegistrationWithPaymentResult = {
   student_id: string;
@@ -49,6 +50,7 @@ type RegistrationWithPaymentResult = {
   collection_day: number;
   iban_last4: string | null;
   iban_country_code: string | null;
+  guardian_source: GuardianSource;
 };
 
 function getTextValue(
@@ -233,6 +235,12 @@ registrationDateFuture:
             "Zahlungsart",
           invalidPaymentMethod:
             "Bitte wähle Barzahlung oder SEPA-Lastschrift als Zahlungsart aus.",
+          guardianSource:
+            "Quelle der erziehungsberechtigten Person",
+          invalidGuardianSource:
+            "Bitte wähle aus, ob eine neue erziehungsberechtigte Person angelegt oder die vorhandene Person eines Geschwisterkindes verwendet werden soll.",
+          siblingStudent:
+            "Geschwisterkind",
           accountHolder:
             "Kontoinhaber",
           iban:
@@ -275,6 +283,12 @@ registrationDateFuture:
             "Ödeme yöntemi",
           invalidPaymentMethod:
             "Lütfen ödeme yöntemi olarak Elden Ödeme veya SEPA otomatik tahsilatı seçin.",
+          guardianSource:
+            "Veli kaynağı",
+          invalidGuardianSource:
+            "Lütfen yeni bir veli kaydı oluşturmayı veya kardeşin mevcut velisini kullanmayı seçin.",
+          siblingStudent:
+            "Kardeş öğrenci",
           accountHolder:
             "Hesap Sahibi",
           iban:
@@ -333,6 +347,30 @@ registrationDateFuture:
     getTextValue(
       formData,
       "studentNotes"
+    );
+
+  const guardianSourceValue =
+    getTextValue(
+      formData,
+      "guardianSource"
+    );
+
+  const guardianSource: GuardianSource | null =
+    guardianSourceValue === "new" ||
+    guardianSourceValue === "sibling"
+      ? guardianSourceValue
+      : null;
+
+  const isNewGuardian =
+    guardianSource === "new";
+
+  const isSiblingGuardian =
+    guardianSource === "sibling";
+
+  const siblingStudentId =
+    getTextValue(
+      formData,
+      "siblingStudentId"
     );
 
   const guardianFirstName =
@@ -457,6 +495,15 @@ registrationDateFuture:
     ) === "on";
 
   if (
+    guardianSourceValue &&
+    !guardianSource
+  ) {
+    redirectToFormWithError(
+      localMessages.invalidGuardianSource
+    );
+  }
+
+  if (
     feePaymentMethodValue &&
     !feePaymentMethod
   ) {
@@ -484,7 +531,16 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianFirstName) {
+  if (!guardianSource) {
+    missingFields.push(
+      localMessages.guardianSource
+    );
+  }
+
+  if (
+    isNewGuardian &&
+    !guardianFirstName
+  ) {
     missingFields.push(
       t(
         "fields.guardianFirstName.label"
@@ -492,7 +548,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianLastName) {
+  if (
+    isNewGuardian &&
+    !guardianLastName
+  ) {
     missingFields.push(
       t(
         "fields.guardianLastName.label"
@@ -500,7 +559,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianPhone) {
+  if (
+    isNewGuardian &&
+    !guardianPhone
+  ) {
     missingFields.push(
       t(
         "fields.guardianPhone.label"
@@ -508,7 +570,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianStreetAddress) {
+  if (
+    isNewGuardian &&
+    !guardianStreetAddress
+  ) {
     missingFields.push(
       t(
         "fields.guardianStreetAddress.label"
@@ -516,7 +581,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianPostalCode) {
+  if (
+    isNewGuardian &&
+    !guardianPostalCode
+  ) {
     missingFields.push(
       t(
         "fields.guardianPostalCode.label"
@@ -524,11 +592,23 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianCity) {
+  if (
+    isNewGuardian &&
+    !guardianCity
+  ) {
     missingFields.push(
       t(
         "fields.guardianCity.label"
       )
+    );
+  }
+
+  if (
+    isSiblingGuardian &&
+    !siblingStudentId
+  ) {
+    missingFields.push(
+      localMessages.siblingStudent
     );
   }
 
@@ -631,17 +711,25 @@ registrationDateFuture:
     schoolGrade.length > 50 ||
     studentNotes.length >
       2000 ||
-    guardianFirstName.length >
-      100 ||
-    guardianLastName.length >
-      100 ||
-    guardianPhone.length > 50 ||
-    guardianEmail.length > 250 ||
-    guardianStreetAddress.length >
-      250 ||
-    guardianPostalCode.length >
-      20 ||
-    guardianCity.length > 100 ||
+    (
+      isNewGuardian &&
+      (
+        guardianFirstName.length >
+          100 ||
+        guardianLastName.length >
+          100 ||
+        guardianPhone.length >
+          50 ||
+        guardianEmail.length >
+          250 ||
+        guardianStreetAddress.length >
+          250 ||
+        guardianPostalCode.length >
+          20 ||
+        guardianCity.length >
+          100
+      )
+    ) ||
     (
       isSepa &&
       (
@@ -673,6 +761,7 @@ registrationDateFuture:
   }
 
   if (
+    isNewGuardian &&
     guardianEmail &&
     !isValidEmail(
       guardianEmail
@@ -974,7 +1063,7 @@ if (
     data,
     error,
   } = await supabaseAdmin.rpc(
-    "create_student_registration_with_payment_v1",
+    "create_student_registration_with_payment_v2",
     {
       p_student_first_name:
         studentFirstName,
@@ -989,19 +1078,33 @@ if (
       p_school_grade:
         schoolGrade || null,
       p_guardian_first_name:
-        guardianFirstName,
+        isNewGuardian
+          ? guardianFirstName
+          : null,
       p_guardian_last_name:
-        guardianLastName,
+        isNewGuardian
+          ? guardianLastName
+          : null,
       p_guardian_phone:
-        guardianPhone,
+        isNewGuardian
+          ? guardianPhone
+          : null,
       p_guardian_email:
-        guardianEmail || null,
+        isNewGuardian
+          ? guardianEmail || null
+          : null,
       p_guardian_street_address:
-        guardianStreetAddress,
+        isNewGuardian
+          ? guardianStreetAddress
+          : null,
       p_guardian_postal_code:
-        guardianPostalCode,
+        isNewGuardian
+          ? guardianPostalCode
+          : null,
       p_guardian_city:
-        guardianCity,
+        isNewGuardian
+          ? guardianCity
+          : null,
       p_course_id_1:
         activeProgram.id,
       p_course_id_2: null,
@@ -1059,6 +1162,12 @@ if (
           : false,
       p_created_by:
         currentUser.id,
+      p_guardian_source:
+        guardianSource,
+      p_sibling_student_id:
+        isSiblingGuardian
+          ? siblingStudentId
+          : null,
     }
   );
 
@@ -1077,6 +1186,7 @@ if (
         hint: error?.hint,
         paymentMethod:
           feePaymentMethod,
+        guardianSource,
       }
     );
 
@@ -1092,6 +1202,8 @@ if (
     !result.student_id ||
     result.payment_method !==
       feePaymentMethod ||
+    result.guardian_source !==
+      guardianSource ||
     (
       isSepa &&
       !result.mandate_id
@@ -1107,6 +1219,9 @@ if (
         paymentMethodMatches:
           result.payment_method ===
           feePaymentMethod,
+        guardianSourceMatches:
+          result.guardian_source ===
+          guardianSource,
         hasExpectedMandate:
           !isSepa ||
           Boolean(
@@ -1164,6 +1279,8 @@ if (
         gdprConsent,
       fee_payment_method:
         result.payment_method,
+      guardian_source:
+        result.guardian_source,
       ...(isSepa
         ? {
             sepa_mandate_id:
