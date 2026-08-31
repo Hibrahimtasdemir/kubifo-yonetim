@@ -92,6 +92,8 @@ export default async function DeleteStudentPage({
     quranStageProgressResponse,
     quranReadingProfilesResponse,
     quranReadingLogsResponse,
+    tajweedProgressResponse,
+    familyCampaignProgressResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
@@ -210,6 +212,26 @@ export default async function DeleteStudentPage({
         head: true,
       })
       .eq("student_id", id),
+
+    supabaseAdmin
+      .from(
+        "student_tajweed_progress"
+      )
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
+
+    supabaseAdmin
+      .from(
+        "student_family_campaign_task_progress"
+      )
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("student_id", id),
   ]);
 
   if (studentResponse.error) {
@@ -241,7 +263,9 @@ export default async function DeleteStudentPage({
     memorizationProgressResponse.error ||
     quranStageProgressResponse.error ||
     quranReadingProfilesResponse.error ||
-    quranReadingLogsResponse.error;
+    quranReadingLogsResponse.error ||
+    tajweedProgressResponse.error ||
+    familyCampaignProgressResponse.error;
 
   if (databaseError) {
     console.error(
@@ -271,6 +295,10 @@ export default async function DeleteStudentPage({
           quranReadingProfilesResponse.error,
         quranReadingLogsError:
           quranReadingLogsResponse.error,
+        tajweedProgressError:
+          tajweedProgressResponse.error,
+        familyCampaignProgressError:
+          familyCampaignProgressResponse.error,
       }
     );
   }
@@ -301,7 +329,9 @@ export default async function DeleteStudentPage({
     (memorizationProgressResponse.count ?? 0) +
     (quranStageProgressResponse.count ?? 0) +
     (quranReadingProfilesResponse.count ?? 0) +
-    (quranReadingLogsResponse.count ?? 0);
+    (quranReadingLogsResponse.count ?? 0) +
+    (tajweedProgressResponse.count ?? 0) +
+    (familyCampaignProgressResponse.count ?? 0);
 
   const additionalProtectedHistoryCount =
     sepaMandateCount +
