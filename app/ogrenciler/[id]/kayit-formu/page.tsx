@@ -49,6 +49,10 @@ type GuardianLink = {
   } | null;
 };
 
+type RegistrationPaymentMethod =
+  | "cash"
+  | "sepa";
+
 type RegistrationDetails = {
   school_name: string | null;
   school_grade: string | null;
@@ -57,6 +61,7 @@ type RegistrationDetails = {
   gdpr_consent: boolean;
   gdpr_consent_date: string | null;
   registration_date: string;
+  fee_payment_method: RegistrationPaymentMethod | null;
 };
 
 type CourseSelection = {
@@ -412,7 +417,7 @@ export default async function StudentRegistrationFormPage({
         "student_registration_details"
       )
       .select(
-        "school_name, school_grade, registration_fee, annual_material_fee, gdpr_consent, gdpr_consent_date, registration_date"
+        "school_name, school_grade, registration_fee, annual_material_fee, gdpr_consent, gdpr_consent_date, registration_date, fee_payment_method"
       )
       .eq("student_id", id)
       .maybeSingle(),
@@ -511,6 +516,13 @@ export default async function StudentRegistrationFormPage({
   const sepaMandate =
     sepaResponse.data as SepaMandate | null;
 
+  const feePaymentMethod: RegistrationPaymentMethod | null =
+    registrationDetails?.fee_payment_method ??
+    (sepaMandate ? "sepa" : null);
+
+  const requiresSepa =
+    feePaymentMethod === "sepa";
+
   const guardian =
     guardianLink?.guardians;
 
@@ -565,6 +577,16 @@ export default async function StudentRegistrationFormPage({
   const documentUi =
     locale === "de"
       ? {
+          paymentMethodEyebrow:
+            "ZAHLUNGSART",
+          cashTitle:
+            "Barzahlung",
+          cashDescription:
+            "Die Bildungsbeiträge werden persönlich bezahlt. Für diese Anmeldung sind keine Bankdaten und kein SEPA-Lastschriftmandat erforderlich.",
+          unknownPaymentTitle:
+            "Zahlungsart nicht dokumentiert",
+          unknownPaymentDescription:
+            "Bei diesem älteren Datensatz wurde die Zahlungsart noch nicht separat gespeichert.",
           missingSepa:
             "SEPA-Lastschriftmandat",
           missingCreditorId:
@@ -618,11 +640,11 @@ export default async function StudentRegistrationFormPage({
           privacyGermanTitle:
             "Datenschutzhinweise",
           privacyGerman:
-            "Die personenbezogenen Daten des Kindes und der erziehungsberechtigten Person werden zur Durchführung des Bildungsangebots, zur Kommunikation, zur Verwaltung der Bildungsbeiträge und zur Dokumentation des erteilten SEPA-Lastschriftmandats verarbeitet. Die Bankverbindungsdaten werden verschlüsselt gespeichert und ausschließlich für die vom Kontoinhaber autorisierte Zahlungsabwicklung verwendet. Die Anwendung ist nicht direkt mit einem Bankkonto verbunden.",
+            "Die personenbezogenen Daten des Kindes und der erziehungsberechtigten Person werden zur Durchführung des Bildungsangebots, zur Kommunikation und zur Verwaltung der Bildungsbeiträge verarbeitet. Bankverbindungsdaten werden nur verarbeitet, wenn ein SEPA-Lastschriftmandat erteilt wurde; sie werden verschlüsselt gespeichert und ausschließlich für die autorisierte Zahlungsabwicklung verwendet. Die Anwendung ist nicht direkt mit einem Bankkonto verbunden.",
           privacyTurkishTitle:
             "Veri Koruma Bilgilendirmesi",
           privacyTurkish:
-            "Çocuğa ve veliye ait kişisel veriler; eğitim programının yürütülmesi, iletişim, eğitim aidatlarının yönetimi ve verilen SEPA otomatik tahsilat yetkisinin belgelenmesi amacıyla işlenir. Banka hesap bilgileri şifrelenerek saklanır ve yalnızca hesap sahibinin yetkilendirdiği ödeme sürecinde kullanılır. Uygulama doğrudan herhangi bir banka hesabına bağlı değildir.",
+            "Çocuğa ve veliye ait kişisel veriler; eğitim programının yürütülmesi, iletişim ve eğitim aidatlarının yönetimi amacıyla işlenir. Banka hesap bilgileri yalnızca SEPA otomatik tahsilat yetkisi verildiğinde işlenir; şifrelenerek saklanır ve yalnızca yetkilendirilen ödeme sürecinde kullanılır. Uygulama doğrudan herhangi bir banka hesabına bağlı değildir.",
           consentRecorded:
             "Datenschutzhinweise zur Kenntnis genommen",
           consentMissing:
@@ -635,6 +657,16 @@ export default async function StudentRegistrationFormPage({
             "Prüfe SEPA_ENCRYPTION_KEY. Aus Sicherheitsgründen wurde kein verschlüsselter Wert protokolliert.",
         }
       : {
+          paymentMethodEyebrow:
+            "ÖDEME YÖNTEMİ",
+          cashTitle:
+            "Elden Ödeme",
+          cashDescription:
+            "Eğitim aidatı elden ödenir. Bu kayıt için banka bilgisi ve SEPA otomatik tahsilat talimatı gerekli değildir.",
+          unknownPaymentTitle:
+            "Ödeme yöntemi kayıtlı değil",
+          unknownPaymentDescription:
+            "Bu eski kayıtta ödeme yöntemi ayrı bir alan olarak henüz kayıt altına alınmamış.",
           missingSepa:
             "SEPA otomatik tahsilat talimatı",
           missingCreditorId:
@@ -688,11 +720,11 @@ export default async function StudentRegistrationFormPage({
           privacyGermanTitle:
             "Datenschutzhinweise",
           privacyGerman:
-            "Die personenbezogenen Daten des Kindes und der erziehungsberechtigten Person werden zur Durchführung des Bildungsangebots, zur Kommunikation, zur Verwaltung der Bildungsbeiträge und zur Dokumentation des erteilten SEPA-Lastschriftmandats verarbeitet. Die Bankverbindungsdaten werden verschlüsselt gespeichert und ausschließlich für die vom Kontoinhaber autorisierte Zahlungsabwicklung verwendet. Die Anwendung ist nicht direkt mit einem Bankkonto verbunden.",
+            "Die personenbezogenen Daten des Kindes und der erziehungsberechtigten Person werden zur Durchführung des Bildungsangebots, zur Kommunikation und zur Verwaltung der Bildungsbeiträge verarbeitet. Bankverbindungsdaten werden nur verarbeitet, wenn ein SEPA-Lastschriftmandat erteilt wurde; sie werden verschlüsselt gespeichert und ausschließlich für die autorisierte Zahlungsabwicklung verwendet. Die Anwendung ist nicht direkt mit einem Bankkonto verbunden.",
           privacyTurkishTitle:
             "Veri Koruma Bilgilendirmesi",
           privacyTurkish:
-            "Çocuğa ve veliye ait kişisel veriler; eğitim programının yürütülmesi, iletişim, eğitim aidatlarının yönetimi ve verilen SEPA otomatik tahsilat yetkisinin belgelenmesi amacıyla işlenir. Banka hesap bilgileri şifrelenerek saklanır ve yalnızca hesap sahibinin yetkilendirdiği ödeme sürecinde kullanılır. Uygulama doğrudan herhangi bir banka hesabına bağlı değildir.",
+            "Çocuğa ve veliye ait kişisel veriler; eğitim programının yürütülmesi, iletişim ve eğitim aidatlarının yönetimi amacıyla işlenir. Banka hesap bilgileri yalnızca SEPA otomatik tahsilat yetkisi verildiğinde işlenir; şifrelenerek saklanır ve yalnızca yetkilendirilen ödeme sürecinde kullanılır. Uygulama doğrudan herhangi bir banka hesabına bağlı değildir.",
           consentRecorded:
             "Veri koruma bilgilendirmesi alındı",
           consentMissing:
@@ -773,13 +805,16 @@ export default async function StudentRegistrationFormPage({
           "missingInformation.guardianAddress"
         )
       : null,
+    requiresSepa &&
     !sepaMandate
       ? documentUi.missingSepa
       : null,
+    requiresSepa &&
     sepaMandate &&
     !decryptedIban
       ? documentUi.ibanUnavailable
       : null,
+    requiresSepa &&
     !creditorId
       ? documentUi.missingCreditorId
       : null,
@@ -1168,6 +1203,19 @@ export default async function StudentRegistrationFormPage({
                 </p>
               </section>
 
+              {feePaymentMethod === "cash" ? (
+                <section className="registration-section min-w-0 rounded-md border border-emerald-200 bg-emerald-50/60 p-2.5">
+                  <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-emerald-800">
+                    {documentUi.paymentMethodEyebrow}
+                  </p>
+                  <p className="mt-0.5 text-[12px] font-black text-emerald-950">
+                    {documentUi.cashTitle}
+                  </p>
+                  <p className="mt-2 text-[9px] leading-3.5 text-emerald-900">
+                    {documentUi.cashDescription}
+                  </p>
+                </section>
+              ) : requiresSepa ? (
               <section className="registration-section min-w-0 rounded-md border border-slate-300 p-2.5">
                 <div className="flex min-w-0 items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -1261,9 +1309,22 @@ export default async function StudentRegistrationFormPage({
                   </p>
                 )}
               </section>
+              ) : (
+                <section className="registration-section min-w-0 rounded-md border border-slate-200 bg-slate-50 p-2.5">
+                  <p className="registration-section-title text-[10px] font-black uppercase tracking-[0.12em] text-slate-500">
+                    {documentUi.paymentMethodEyebrow}
+                  </p>
+                  <p className="mt-0.5 text-[12px] font-black text-slate-900">
+                    {documentUi.unknownPaymentTitle}
+                  </p>
+                  <p className="mt-2 text-[9px] leading-3.5 text-slate-600">
+                    {documentUi.unknownPaymentDescription}
+                  </p>
+                </section>
+              )}
             </div>
 
-            {sepaMandate && (
+            {requiresSepa && sepaMandate && (
               <section className="registration-section registration-mandate mt-2 rounded-md border border-slate-200 bg-slate-50 p-2.5">
                 <div className="registration-mandate-grid grid min-w-0 grid-cols-2 gap-3">
                   <div className="min-w-0">
