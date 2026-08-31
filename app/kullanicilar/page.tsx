@@ -278,12 +278,23 @@ export default async function UsersPage() {
               : "Kullanıcı hesaplarını, rollerini, erişim durumlarını ve öğretmen bağlantılarını buradan yönetebilirsin."
           }
           actions={
-            <Link
-              href="/kullanicilar/yeni"
-              className="rounded-xl bg-violet-600 px-5 py-3 text-center font-bold text-white transition hover:bg-violet-700"
-            >
-              {isGerman ? "+ Neuer Benutzer" : "+ Yeni Kullanıcı"}
-            </Link>
+            <>
+              <Link
+                href="/kullanicilar/veli-veri-yonetimi"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-black text-[#264253] transition hover:bg-[#dce9ef]"
+              >
+                {isGerman
+                  ? "Elterndaten verwalten"
+                  : "Veli Veri Yönetimi"}
+              </Link>
+
+              <Link
+                href="/kullanicilar/yeni"
+                className="rounded-xl bg-violet-600 px-5 py-3 text-center font-bold text-white transition hover:bg-violet-700"
+              >
+                {isGerman ? "+ Neuer Benutzer" : "+ Yeni Kullanıcı"}
+              </Link>
+            </>
           }
         />
 
