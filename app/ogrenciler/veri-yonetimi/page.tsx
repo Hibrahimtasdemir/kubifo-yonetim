@@ -22,13 +22,44 @@ type EnrollmentRow = {
   is_active: boolean;
 };
 
+type SpecialCategoryAuthorizationStatus =
+  | "review_required"
+  | "active"
+  | "withdrawn";
+
+type SpecialCategoryAuthorizationRow = {
+  student_id: string;
+  status: SpecialCategoryAuthorizationStatus;
+  created_at: string;
+};
+
+const SPECIAL_CATEGORY_CODE =
+  "religious_education_progress";
+
+const SPECIAL_CATEGORY_PURPOSE_CODE =
+  "learning_progress_tracking";
+
+const SPECIAL_CATEGORY_STATUS_PRIORITY: Record<
+  SpecialCategoryAuthorizationStatus,
+  number
+> = {
+  active: 3,
+  review_required: 2,
+  withdrawn: 1,
+};
+
 export default async function StudentDataManagementPage() {
   const locale = await getLocale();
   const isGerman = locale === "de";
 
   await requireAnyRole("admin");
 
-  const [studentsResponse, enrollmentsResponse] = await Promise.all([
+  const [
+    studentsResponse,
+    enrollmentsResponse,
+    specialCategoryResponse,
+    approvedPolicyResponse,
+  ] = await Promise.all([
     supabaseAdmin
       .from("students")
       .select(
@@ -40,16 +71,37 @@ export default async function StudentDataManagementPage() {
     supabaseAdmin
       .from("enrollments")
       .select("student_id, is_active"),
+
+    supabaseAdmin
+      .from("student_special_category_authorizations")
+      .select("student_id, status, created_at")
+      .eq("category_code", SPECIAL_CATEGORY_CODE)
+      .eq("purpose_code", SPECIAL_CATEGORY_PURPOSE_CODE)
+      .order("created_at", { ascending: false }),
+
+    supabaseAdmin
+      .from("special_category_processing_policies")
+      .select("id", {
+        count: "exact",
+        head: true,
+      })
+      .eq("category_code", SPECIAL_CATEGORY_CODE)
+      .eq("purpose_code", SPECIAL_CATEGORY_PURPOSE_CODE)
+      .eq("status", "approved"),
   ]);
 
   const databaseError =
     studentsResponse.error ||
-    enrollmentsResponse.error;
+    enrollmentsResponse.error ||
+    specialCategoryResponse.error ||
+    approvedPolicyResponse.error;
 
   if (databaseError) {
     console.error("[Öğrenci veri yönetimi liste hatası]", {
       studentsError: studentsResponse.error,
       enrollmentsError: enrollmentsResponse.error,
+      specialCategoryError: specialCategoryResponse.error,
+      approvedPolicyError: approvedPolicyResponse.error,
     });
   }
 
@@ -59,8 +111,30 @@ export default async function StudentDataManagementPage() {
   const enrollments =
     (enrollmentsResponse.data ?? []) as EnrollmentRow[];
 
+  const specialCategoryRows =
+    (specialCategoryResponse.data ??
+      []) as SpecialCategoryAuthorizationRow[];
+
   const totalByStudent = new Map<string, number>();
   const activeByStudent = new Map<string, number>();
+  const specialCategoryStatusByStudent =
+    new Map<string, SpecialCategoryAuthorizationStatus>();
+
+  for (const authorization of specialCategoryRows) {
+    const current =
+      specialCategoryStatusByStudent.get(authorization.student_id);
+
+    if (
+      !current ||
+      SPECIAL_CATEGORY_STATUS_PRIORITY[authorization.status] >
+        SPECIAL_CATEGORY_STATUS_PRIORITY[current]
+    ) {
+      specialCategoryStatusByStudent.set(
+        authorization.student_id,
+        authorization.status,
+      );
+    }
+  }
 
   for (const enrollment of enrollments) {
     totalByStudent.set(
@@ -87,6 +161,8 @@ export default async function StudentDataManagementPage() {
       student,
       totalEnrollmentCount,
       activeEnrollmentCount,
+      specialCategoryStatus:
+        specialCategoryStatusByStudent.get(student.id) ?? null,
       eligible:
         !databaseError &&
         !student.profile_data_erased &&
@@ -106,6 +182,19 @@ export default async function StudentDataManagementPage() {
 
   const erasedCount =
     rows.filter((row) => row.student.profile_data_erased).length;
+
+  const specialCategoryReviewCount =
+    rows.filter(
+      (row) => row.specialCategoryStatus === "review_required",
+    ).length;
+
+  const specialCategoryActiveCount =
+    rows.filter(
+      (row) => row.specialCategoryStatus === "active",
+    ).length;
+
+  const approvedPolicyCount =
+    approvedPolicyResponse.count ?? 0;
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -209,6 +298,48 @@ export default async function StudentDataManagementPage() {
               : "Saklanan finansal, eğitimsel ve ilişkisel geçmişler detayda ayrıca gösterilir ve otomatik silinmez."
           }
         >
+          <div className="mb-5 grid gap-3 md:grid-cols-3">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+              <p className="text-xs font-black tracking-widest text-amber-800">
+                {isGerman
+                  ? "ART. 9 · PRÜFUNG ERFORDERLICH"
+                  : "ART. 9 · İNCELEME GEREKLİ"}
+              </p>
+              <p className="mt-2 text-2xl font-black text-amber-950 tabular-nums">
+                {specialCategoryReviewCount}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+              <p className="text-xs font-black tracking-widest text-emerald-800">
+                {isGerman
+                  ? "AKTIVE AUTORISIERUNG"
+                  : "AKTİF YETKİLENDİRME"}
+              </p>
+              <p className="mt-2 text-2xl font-black text-emerald-950 tabular-nums">
+                {specialCategoryActiveCount}
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <p className="text-xs font-black tracking-widest text-slate-600">
+                {isGerman
+                  ? "GENEHMIGTE GOVERNANCE-POLICY"
+                  : "ONAYLI GOVERNANCE POLICY"}
+              </p>
+              <p className="mt-2 text-2xl font-black text-slate-950 tabular-nums">
+                {approvedPolicyCount}
+              </p>
+              {approvedPolicyCount === 0 && (
+                <p className="mt-1 text-xs text-slate-500">
+                  {isGerman
+                    ? "Aktivierung bleibt gesperrt."
+                    : "Aktivasyon kapalı kalır."}
+                </p>
+              )}
+            </div>
+          </div>
+
           {rows.length === 0 ? (
             <EmptyState
               title={
@@ -224,7 +355,7 @@ export default async function StudentDataManagementPage() {
             />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[980px] border-collapse text-left">
+              <table className="w-full min-w-[1160px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-200 text-sm text-slate-500">
                     <th className="pb-3 font-semibold">
@@ -241,6 +372,9 @@ export default async function StudentDataManagementPage() {
                     </th>
                     <th className="pb-3 font-semibold">
                       {isGerman ? "Datenschutzstatus" : "Veri Koruma Durumu"}
+                    </th>
+                    <th className="pb-3 font-semibold">
+                      {isGerman ? "Besondere Kategorie" : "Özel Kategori"}
                     </th>
                     <th className="pb-3 font-semibold">
                       {isGerman ? "Aktion" : "İşlem"}
@@ -308,6 +442,33 @@ export default async function StudentDataManagementPage() {
                           ) : (
                             <StatusPill tone="warning">
                               {isGerman ? "Gesperrt" : "Bloke"}
+                            </StatusPill>
+                          )}
+                        </td>
+                        <td className="py-4 pr-4">
+                          {row.specialCategoryStatus === "review_required" ? (
+                            <StatusPill tone="warning">
+                              {isGerman
+                                ? "Prüfung erforderlich"
+                                : "İnceleme Gerekli"}
+                            </StatusPill>
+                          ) : row.specialCategoryStatus === "active" ? (
+                            <StatusPill tone="success">
+                              {isGerman
+                                ? "Aktiv autorisiert"
+                                : "Aktif Yetkilendirme"}
+                            </StatusPill>
+                          ) : row.specialCategoryStatus === "withdrawn" ? (
+                            <StatusPill tone="neutral">
+                              {isGerman
+                                ? "Zurückgezogen"
+                                : "Geri Çekildi"}
+                            </StatusPill>
+                          ) : (
+                            <StatusPill tone="neutral">
+                              {isGerman
+                                ? "Kein Eintrag"
+                                : "Kayıt Yok"}
                             </StatusPill>
                           )}
                         </td>

@@ -38,6 +38,50 @@ type RegistrationRow = {
   registration_date: string;
 };
 
+type SpecialCategoryAuthorizationStatus =
+  | "review_required"
+  | "active"
+  | "withdrawn";
+
+type SpecialCategoryAuthorizationRow = {
+  id: string;
+  status: SpecialCategoryAuthorizationStatus;
+  category_code: string;
+  purpose_code: string;
+  legal_basis_code: string | null;
+  evidence_version: string | null;
+  authorized_by_guardian_id: string | null;
+  granted_at: string | null;
+  withdrawn_at: string | null;
+  withdrawal_reason_code: string | null;
+  created_at: string;
+};
+
+type GovernancePolicyRow = {
+  id: string;
+  legal_basis_code: string;
+  evidence_version: string;
+  requires_guardian_authorization: boolean;
+  approved_at: string;
+};
+
+const SPECIAL_CATEGORY_CODE =
+  "religious_education_progress";
+
+const SPECIAL_CATEGORY_PURPOSE_CODE =
+  "learning_progress_tracking";
+
+function selectCurrentSpecialCategoryAuthorization(
+  rows: SpecialCategoryAuthorizationRow[],
+) {
+  return (
+    rows.find((row) => row.status === "active") ??
+    rows.find((row) => row.status === "review_required") ??
+    rows.find((row) => row.status === "withdrawn") ??
+    null
+  );
+}
+
 function formatDate(
   value: string | null,
   locale: string,
@@ -166,6 +210,8 @@ export default async function StudentDataReviewPage({
     quranStagesResponse,
     tajweedResponse,
     familyCampaignResponse,
+    specialCategoryResponse,
+    approvedPolicyResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("students")
@@ -216,6 +262,26 @@ export default async function StudentDataReviewPage({
     countQuery("student_quran_stage_progress"),
     countQuery("student_tajweed_progress"),
     countQuery("student_family_campaign_task_progress"),
+
+    supabaseAdmin
+      .from("student_special_category_authorizations")
+      .select(
+        "id, status, category_code, purpose_code, legal_basis_code, evidence_version, authorized_by_guardian_id, granted_at, withdrawn_at, withdrawal_reason_code, created_at",
+      )
+      .eq("student_id", studentId)
+      .eq("category_code", SPECIAL_CATEGORY_CODE)
+      .eq("purpose_code", SPECIAL_CATEGORY_PURPOSE_CODE)
+      .order("created_at", { ascending: false }),
+
+    supabaseAdmin
+      .from("special_category_processing_policies")
+      .select(
+        "id, legal_basis_code, evidence_version, requires_guardian_authorization, approved_at",
+      )
+      .eq("category_code", SPECIAL_CATEGORY_CODE)
+      .eq("purpose_code", SPECIAL_CATEGORY_PURPOSE_CODE)
+      .eq("status", "approved")
+      .maybeSingle(),
   ]);
 
   if (
@@ -248,6 +314,8 @@ export default async function StudentDataReviewPage({
     quranStagesResponse,
     tajweedResponse,
     familyCampaignResponse,
+    specialCategoryResponse,
+    approvedPolicyResponse,
   ];
 
   const databaseError =
@@ -290,6 +358,19 @@ export default async function StudentDataReviewPage({
     tajweedResponse.count ?? 0;
   const familyCampaignCount =
     familyCampaignResponse.count ?? 0;
+
+  const specialCategoryRows =
+    (specialCategoryResponse.data ??
+      []) as SpecialCategoryAuthorizationRow[];
+
+  const specialCategoryAuthorization =
+    selectCurrentSpecialCategoryAuthorization(
+      specialCategoryRows,
+    );
+
+  const approvedGovernancePolicy =
+    (approvedPolicyResponse.data ??
+      null) as GovernancePolicyRow | null;
 
   const educationHistoryCount =
     attendanceCount +
@@ -650,6 +731,207 @@ export default async function StudentDataReviewPage({
             )}
           </SectionCard>
         </div>
+
+        <SectionCard
+          className="mt-6"
+          eyebrow={
+            isGerman
+              ? "BESONDERE KATEGORIE · ART. 9"
+              : "ÖZEL KATEGORİ · ART. 9"
+          }
+          title={
+            isGerman
+              ? "Governance- und Autorisierungsprüfung"
+              : "Governance ve Yetkilendirme İncelemesi"
+          }
+          description={
+            isGerman
+              ? "Diese Ansicht zeigt ausschließlich den technischen Governance-Status. Die allgemeine DSGVO-Einwilligung der Anmeldung ersetzt keine spezielle Art.-9-Autorisierung."
+              : "Bu görünüm yalnız teknik governance durumunu gösterir. Kayıttaki genel GDPR onayı, özel Art. 9 yetkilendirmesinin yerine geçmez."
+          }
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl bg-slate-50 p-4">
+              <p className="text-xs font-black tracking-widest text-slate-500">
+                {isGerman ? "KATEGORIE" : "KATEGORİ"}
+              </p>
+              <p className="mt-2 break-words text-sm font-bold text-slate-900">
+                {SPECIAL_CATEGORY_CODE}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 p-4">
+              <p className="text-xs font-black tracking-widest text-slate-500">
+                {isGerman ? "ZWECK" : "AMAÇ"}
+              </p>
+              <p className="mt-2 break-words text-sm font-bold text-slate-900">
+                {SPECIAL_CATEGORY_PURPOSE_CODE}
+              </p>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 p-4">
+              <p className="text-xs font-black tracking-widest text-slate-500">
+                {isGerman ? "AUTORISIERUNGSSTATUS" : "YETKİLENDİRME DURUMU"}
+              </p>
+              <div className="mt-2">
+                {specialCategoryAuthorization?.status ===
+                "review_required" ? (
+                  <StatusPill tone="warning">
+                    {isGerman
+                      ? "Prüfung erforderlich"
+                      : "İnceleme Gerekli"}
+                  </StatusPill>
+                ) : specialCategoryAuthorization?.status === "active" ? (
+                  <StatusPill tone="success">
+                    {isGerman
+                      ? "Aktiv autorisiert"
+                      : "Aktif Yetkilendirme"}
+                  </StatusPill>
+                ) : specialCategoryAuthorization?.status ===
+                  "withdrawn" ? (
+                  <StatusPill tone="neutral">
+                    {isGerman ? "Zurückgezogen" : "Geri Çekildi"}
+                  </StatusPill>
+                ) : (
+                  <StatusPill tone="neutral">
+                    {isGerman ? "Kein Eintrag" : "Kayıt Yok"}
+                  </StatusPill>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-slate-50 p-4">
+              <p className="text-xs font-black tracking-widest text-slate-500">
+                {isGerman
+                  ? "GENEHMIGTE GOVERNANCE-POLICY"
+                  : "ONAYLI GOVERNANCE POLICY"}
+              </p>
+              <div className="mt-2">
+                <StatusPill
+                  tone={
+                    approvedGovernancePolicy
+                      ? "success"
+                      : "warning"
+                  }
+                >
+                  {approvedGovernancePolicy
+                    ? isGerman
+                      ? "Vorhanden"
+                      : "Mevcut"
+                    : isGerman
+                      ? "Nicht vorhanden"
+                      : "Mevcut Değil"}
+                </StatusPill>
+              </div>
+            </div>
+          </div>
+
+          {specialCategoryAuthorization ? (
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                <p className="text-xs font-black tracking-widest text-slate-500">
+                  {isGerman ? "RECHTSGRUNDLAGE-CODE" : "HUKUKİ DAYANAK KODU"}
+                </p>
+                <p className="mt-2 font-bold text-slate-900">
+                  {specialCategoryAuthorization.legal_basis_code ?? "—"}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                <p className="text-xs font-black tracking-widest text-slate-500">
+                  {isGerman ? "EVIDENZVERSION" : "KANIT SÜRÜMÜ"}
+                </p>
+                <p className="mt-2 font-bold text-slate-900">
+                  {specialCategoryAuthorization.evidence_version ?? "—"}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                <p className="text-xs font-black tracking-widest text-slate-500">
+                  {isGerman ? "ELTERNNACHWEIS" : "VELİ KANITI"}
+                </p>
+                <p className="mt-2 font-bold text-slate-900">
+                  {specialCategoryAuthorization.authorized_by_guardian_id
+                    ? isGerman
+                      ? "Dokumentiert"
+                      : "Kayıtlı"
+                    : "—"}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                <p className="text-xs font-black tracking-widest text-slate-500">
+                  {isGerman ? "AKTIVIERT AM" : "AKTİVASYON TARİHİ"}
+                </p>
+                <p className="mt-2 font-bold text-slate-900">
+                  {formatDateTime(
+                    specialCategoryAuthorization.granted_at,
+                    locale,
+                  )}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                <p className="text-xs font-black tracking-widest text-slate-500">
+                  {isGerman ? "ZURÜCKGEZOGEN AM" : "GERİ ÇEKİLME TARİHİ"}
+                </p>
+                <p className="mt-2 font-bold text-slate-900">
+                  {formatDateTime(
+                    specialCategoryAuthorization.withdrawn_at,
+                    locale,
+                  )}
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
+                <p className="text-xs font-black tracking-widest text-slate-500">
+                  {isGerman ? "RÜCKNAHMEGRUND" : "GERİ ÇEKME NEDENİ"}
+                </p>
+                <p className="mt-2 font-bold text-slate-900">
+                  {specialCategoryAuthorization.withdrawal_reason_code ??
+                    "—"}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+              {isGerman
+                ? "Für diesen Schüler existiert derzeit kein technischer Art.-9-Prüfeintrag für diesen Verarbeitungsumfang."
+                : "Bu öğrenci için bu işleme kapsamına ait teknik Art. 9 inceleme kaydı bulunmuyor."}
+            </div>
+          )}
+
+          {specialCategoryAuthorization?.status === "review_required" &&
+            !approvedGovernancePolicy && (
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+                <p className="font-black">
+                  {isGerman
+                    ? "Aktivierung ist gesperrt"
+                    : "Aktivasyon kapalı"}
+                </p>
+                <p className="mt-1 leading-6">
+                  {isGerman
+                    ? "Für diesen Umfang wurde noch keine Governance-Policy genehmigt. Deshalb wird in dieser Oberfläche bewusst keine Aktivierungsaktion angeboten."
+                    : "Bu kapsam için henüz onaylı governance policy bulunmuyor. Bu nedenle bu ekranda bilinçli olarak herhangi bir aktivasyon işlemi sunulmuyor."}
+                </p>
+              </div>
+            )}
+
+          {approvedGovernancePolicy && (
+            <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+              <p className="font-black text-slate-900">
+                {isGerman
+                  ? "Genehmigte Policy vorhanden"
+                  : "Onaylı policy mevcut"}
+              </p>
+              <p className="mt-1 leading-6">
+                {isGerman
+                  ? `Evidenzversion: ${approvedGovernancePolicy.evidence_version}. Diese Review-Oberfläche bleibt in diesem Schritt schreibgeschützt.`
+                  : `Kanıt sürümü: ${approvedGovernancePolicy.evidence_version}. Bu review ekranı bu adımda salt okunur kalır.`}
+              </p>
+            </div>
+          )}
+        </SectionCard>
 
         {!student.profile_data_erased && (
           <SectionCard
