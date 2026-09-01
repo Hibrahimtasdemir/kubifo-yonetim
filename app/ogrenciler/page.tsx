@@ -1065,14 +1065,27 @@ export default async function StudentsPage({
             }
           )}
           actions={
-            <Link
-              href="/ogrenciler/yeni"
-              className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700"
-            >
-              {actions(
-                "addNewStudent"
+            <>
+              {currentUser.role === "admin" && (
+                <Link
+                  href="/ogrenciler/veri-yonetimi"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 text-sm font-black text-[#264253] transition hover:bg-[#dce9ef]"
+                >
+                  {locale === "de"
+                    ? "Schülerdaten verwalten"
+                    : "Öğrenci Veri Yönetimi"}
+                </Link>
               )}
-            </Link>
+
+              <Link
+                href="/ogrenciler/yeni"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700"
+              >
+                {actions(
+                  "addNewStudent"
+                )}
+              </Link>
+            </>
           }
         />
 
