@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { restoreStudent } from "./pasife-al/actions";
+import StudentActionsMenu from "@/components/students/StudentActionsMenu";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
@@ -825,55 +826,51 @@ const hasMorePayments =
               )}
 
               {isAdmin && (
-                <details className="relative min-w-0">
-                  <summary className="inline-flex h-11 w-full cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-50 lg:w-auto">
-                    {actions("otherActions")}
-                  </summary>
+                <StudentActionsMenu
+                  label={actions("otherActions")}
+                >
+                  {student.is_active && (
+                    <>
+                      <Link
+                        href={`/ogrenciler/${student.id}/sinif-kurs`}
+                        className="block rounded-xl px-4 py-3 text-sm font-bold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-500/20"
+                      >
+                        {actions("manageClassEducation")}
+                      </Link>
 
-                  <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg lg:w-64">
-                    {student.is_active && (
-                      <>
-                        <Link
-                          href={`/ogrenciler/${student.id}/sinif-kurs`}
-                          className="block rounded-xl px-4 py-3 text-sm font-bold text-sky-700 transition hover:bg-sky-50"
-                        >
-                          {actions("manageClassEducation")}
-                        </Link>
+                      <Link
+                        href={`/ogrenciler/${student.id}/pasife-al`}
+                        className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-amber-700 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/20"
+                      >
+                        {actions("deactivate")}
+                      </Link>
+                    </>
+                  )}
 
-                        <Link
-                          href={`/ogrenciler/${student.id}/pasife-al`}
-                          className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-amber-700 transition hover:bg-amber-50"
-                        >
-                          {actions("deactivate")}
-                        </Link>
-                      </>
-                    )}
+                  {!student.is_active && (
+                    <form action={restoreStudent}>
+                      <input
+                        type="hidden"
+                        name="studentId"
+                        value={student.id}
+                      />
 
-                    {!student.is_active && (
-                      <form action={restoreStudent}>
-                        <input
-                          type="hidden"
-                          name="studentId"
-                          value={student.id}
-                        />
+                      <button
+                        type="submit"
+                        className="w-full rounded-xl px-4 py-3 text-left text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/20"
+                      >
+                        {actions("reactivate")}
+                      </button>
+                    </form>
+                  )}
 
-                        <button
-                          type="submit"
-                          className="w-full rounded-xl px-4 py-3 text-left text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
-                        >
-                          {actions("reactivate")}
-                        </button>
-                      </form>
-                    )}
-
-                    <Link
-                      href={`/ogrenciler/${student.id}/sil`}
-                      className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50"
-                    >
-                      {actions("deleteCheck")}
-                    </Link>
-                  </div>
-                </details>
+                  <Link
+                    href={`/ogrenciler/${student.id}/sil`}
+                    className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/20"
+                  >
+                    {actions("deleteCheck")}
+                  </Link>
+                </StudentActionsMenu>
               )}
             </div>
           }
