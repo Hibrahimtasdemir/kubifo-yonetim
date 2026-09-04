@@ -783,6 +783,7 @@ const hasMorePayments =
           eyebrow={t("header.eyebrow")}
           title={studentFullName}
           description={t("header.description")}
+          actionsWidthClassName="lg:max-w-[72%]"
           actions={
             <div className="grid w-full min-w-0 gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:justify-end">
               <Link
