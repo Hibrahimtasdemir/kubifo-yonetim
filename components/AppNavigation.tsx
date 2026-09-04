@@ -745,7 +745,7 @@ export default function AppNavigation({
   return (
     <nav
       ref={navigationRef}
-      className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur"
+      className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur print:hidden"
     >
       <div className="mx-auto max-w-[1680px] px-4 sm:px-6 md:px-8">
         <div className="flex h-[72px] items-center justify-between gap-3">

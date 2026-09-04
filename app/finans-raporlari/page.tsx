@@ -968,6 +968,15 @@ export default async function FinanceReportPage({
           actions={
             <>
               <Link
+                href="/finans-raporlari/yillik"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1d3542]"
+              >
+                {isGerman
+                  ? "Jahresabrechnung"
+                  : "Yıl Sonu Raporu"}
+              </Link>
+
+              <Link
                 href={`/finans-raporlari/excel?month=${selectedMonth}`}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
               >
