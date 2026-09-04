@@ -72,8 +72,11 @@ type PaymentsPageProps = {
     paymentStatus?: string;
     success?: string;
     q?: string;
+    page?: string;
   }>;
 };
+
+const PAYMENTS_PER_PAGE = 20;
 
 const PAYMENT_TYPES: PaymentType[] = [
   "course_fee",
@@ -280,6 +283,20 @@ function normalizeSearchValue(
     .toLocaleLowerCase("tr-TR")
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "");
+}
+
+function normalizePage(
+  value: string | undefined
+) {
+  if (!value || !/^\d+$/.test(value)) {
+    return 1;
+  }
+
+  const parsed = Number(value);
+
+  return Number.isSafeInteger(parsed) && parsed > 0
+    ? parsed
+    : 1;
 }
 
 function paymentTypeLabel(
@@ -576,6 +593,7 @@ export default async function PaymentsPage({
     paymentStatus,
     success,
     q,
+    page,
   } = await searchParams;
 
   const selectedMonth =
@@ -764,6 +782,94 @@ export default async function PaymentsPage({
         matchesSearch
       );
     });
+
+  const requestedPage =
+    normalizePage(page);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(
+      filteredPayments.length /
+        PAYMENTS_PER_PAGE
+    )
+  );
+
+  const currentPage = Math.min(
+    requestedPage,
+    totalPages
+  );
+
+  const firstPaymentIndex =
+    (currentPage - 1) *
+    PAYMENTS_PER_PAGE;
+
+  const visiblePayments =
+    filteredPayments.slice(
+      firstPaymentIndex,
+      firstPaymentIndex +
+        PAYMENTS_PER_PAGE
+    );
+
+  const firstVisibleNumber =
+    filteredPayments.length > 0
+      ? firstPaymentIndex + 1
+      : 0;
+
+  const lastVisibleNumber =
+    firstPaymentIndex +
+    visiblePayments.length;
+
+  const buildPageHref = (
+    targetPage: number
+  ) => {
+    const params =
+      new URLSearchParams();
+
+    if (selectedMonth) {
+      params.set(
+        "month",
+        selectedMonth
+      );
+    }
+
+    if (selectedPaymentType) {
+      params.set(
+        "paymentType",
+        selectedPaymentType
+      );
+    }
+
+    if (selectedPaymentMethod) {
+      params.set(
+        "paymentMethod",
+        selectedPaymentMethod
+      );
+    }
+
+    if (selectedPaymentStatus) {
+      params.set(
+        "paymentStatus",
+        selectedPaymentStatus
+      );
+    }
+
+    if (rawSearchQuery) {
+      params.set("q", rawSearchQuery);
+    }
+
+    if (targetPage > 1) {
+      params.set(
+        "page",
+        String(targetPage)
+      );
+    }
+
+    const query = params.toString();
+
+    return query
+      ? `/odemeler?${query}`
+      : "/odemeler";
+  };
 
   const postedPayments =
     filteredPayments.filter(
@@ -1277,13 +1383,17 @@ export default async function PaymentsPage({
           eyebrow={isGerman ? "ZAHLUNGSBEWEGUNGEN" : "ÖDEME HAREKETLERİ"}
           title={isGerman ? "Alle Einträge" : "Tüm Kayıtlar"}
           description={
-            hasActiveFilter
+            filteredPayments.length > 0
               ? isGerman
-                ? `${filteredPayments.length} Zahlungen entsprechen den Filtern.`
-                : `Filtrelere uygun ${filteredPayments.length} ödeme kaydı gösteriliyor.`
-              : isGerman
-                ? `Insgesamt werden ${filteredPayments.length} Zahlungen angezeigt.`
-                : `Toplam ${filteredPayments.length} ödeme kaydı gösteriliyor.`
+                ? `${firstVisibleNumber}–${lastVisibleNumber} von ${filteredPayments.length} Zahlungen werden angezeigt.`
+                : `${filteredPayments.length} kaydın ${firstVisibleNumber}–${lastVisibleNumber} arası gösteriliyor.`
+              : hasActiveFilter
+                ? isGerman
+                  ? "Keine Zahlung entspricht den Filtern."
+                  : "Filtrelere uygun ödeme kaydı bulunamadı."
+                : isGerman
+                  ? "Es sind noch keine Zahlungen vorhanden."
+                  : "Henüz ödeme kaydı bulunmuyor."
           }
           actions={
             <StatusPill
@@ -1299,8 +1409,9 @@ export default async function PaymentsPage({
         >
           {filteredPayments.length >
           0 ? (
-            <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-              {filteredPayments.map(
+            <>
+              <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+              {visiblePayments.map(
                 (payment) => {
                   const payerInfo =
                     getPayerDisplayInfo({
@@ -1491,7 +1602,73 @@ export default async function PaymentsPage({
                   );
                 }
               )}
-            </div>
+              </div>
+
+              {totalPages > 1 && (
+                <nav
+                  aria-label={
+                    isGerman
+                      ? "Seitennavigation der Zahlungen"
+                      : "Ödeme kayıtları sayfa navigasyonu"
+                  }
+                  className="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <p className="text-sm font-semibold text-slate-500">
+                    {isGerman
+                      ? `Seite ${currentPage} von ${totalPages} · maximal ${PAYMENTS_PER_PAGE} Einträge pro Seite`
+                      : `Sayfa ${currentPage} / ${totalPages} · her sayfada en fazla ${PAYMENTS_PER_PAGE} kayıt`}
+                  </p>
+
+                  <div className="flex items-center gap-2">
+                    {currentPage > 1 ? (
+                      <Link
+                        href={buildPageHref(
+                          currentPage - 1
+                        )}
+                        rel="prev"
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                      >
+                        {isGerman
+                          ? "Zurück"
+                          : "Önceki"}
+                      </Link>
+                    ) : (
+                      <span
+                        aria-disabled="true"
+                        className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-slate-300"
+                      >
+                        {isGerman
+                          ? "Zurück"
+                          : "Önceki"}
+                      </span>
+                    )}
+
+                    {currentPage < totalPages ? (
+                      <Link
+                        href={buildPageHref(
+                          currentPage + 1
+                        )}
+                        rel="next"
+                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1d3542]"
+                      >
+                        {isGerman
+                          ? "Weiter"
+                          : "Sonraki"}
+                      </Link>
+                    ) : (
+                      <span
+                        aria-disabled="true"
+                        className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-slate-300"
+                      >
+                        {isGerman
+                          ? "Weiter"
+                          : "Sonraki"}
+                      </span>
+                    )}
+                  </div>
+                </nav>
+              )}
+            </>
           ) : (
             <EmptyState
               title={isGerman ? "Keine Zahlung gefunden" : "Ödeme bulunamadı"}
