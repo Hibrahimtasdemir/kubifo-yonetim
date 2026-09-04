@@ -1,132 +1,279 @@
 KUBIFO Yönetim — Backup ve Restore Rehberi
 
-Amaç
+Amaç ve kapsam
 
-Bu belge Supabase veritabanının release öncesi yedeklenmesi ve gerektiğinde kontrollü biçimde geri yüklenmesi için temel prosedürü tanımlar.
+Bu belge KUBIFO Supabase veritabanı ve Storage dosyalarının release öncesinde
+yedeklenmesi, backup paketinin doğrulanması ve gerektiğinde kontrollü biçimde
+geri yüklenmesi için temel prosedürü tanımlar.
 
-Güvenlik Kuralları
+Tam bir KUBIFO backup seti aşağıdaki parçalardan oluşur:
 
-Backup dosyaları Git’e eklenmez.
+Logical database dump'ları
 
-Veritabanı bağlantı adresi, parola ve anahtarlar dokümana yazılmaz.
+Supabase migration geçmişi
 
-Backup dosyaları şifreli ve erişimi kontrollü bir konumda saklanır.
+Storage bucket envanteri ve gerçek obje dosyaları
 
-Restore işlemi önce yeni veya boş bir test projesinde denenir.
+Bütünlük manifestleri
 
-Production üzerine doğrudan restore son çare olarak uygulanır.
+Dosya adları da gizlenen şifreli arşiv
 
-Restore sırasında uygulama kullanıma kapatılır ve bakım penceresi duyurulur.
+Lokal clean-restore test kaydı
 
-Storage dosyaları kullanılıyorsa veritabanı backup’ının yalnızca metadata içerdiği dikkate alınır.
+Yalnızca database dump alınması tam sistem backup'ı sayılmaz.
 
-1. Backup Klasörü Oluşturma
+Güvenlik kuralları
 
-PowerShell:
+Backup dosyaları Git'e eklenmez.
 
-$Date = Get-Date -Format "yyyyMMdd-HHmm"
-$BackupDir = "backups\$Date"
-New-Item -ItemType Directory -Force -Path $BackupDir
+Connection string, parola, secret key ve encryption key dokümana, script'e,
+commit mesajına veya release notuna yazılmaz.
 
-backups/ klasörü .gitignore içinde bulunmalıdır:
+Connection string yalnızca geçici ortam değişkeni olarak kullanılır.
 
-backups/
+Backup çıktısı başlangıçta plaintext'tir; kalıcı veya senkronize bir klasörde
+bırakılmaz.
+
+Tam paket güçlü ve benzersiz bir parola ile şifrelenir; parola ayrı bir parola
+yöneticisinde saklanır.
+
+Restore önce lokal, boş ve geçici bir test veritabanında denenir.
+
+Ücretli Supabase projesi yalnızca açık maliyet onayından sonra oluşturulur.
+
+Production restore son çaredir ve bakım penceresi gerektirir.
+
+SEPA_ENCRYPTION_KEY kaybedilirse şifrelenmiş IBAN verileri geri açılamaz.
+
+Production üzerinde otomatik db reset, kontrolsüz DROP veya TRUNCATE
+çalıştırılmaz.
+
+Sabit araç sürümleri
+
+KUBIFO backup akışı şu Supabase CLI sürümüyle doğrulanmıştır:
+
+2.116.0
+
+Windows üzerinde komutlar şu kalıpla çalıştırılır:
+
+npx.cmd --yes supabase@2.116.0 <COMMAND>
+
+Gereksinimler:
+
+Node.js ve npx.cmd
+
+Git
+
+Çalışır durumda Docker Desktop
+
+Restore için PostgreSQL psql
+
+Şifreli arşiv için 7-Zip
+
+1. Git-ignore kontrolü
+
+Repository kökündeki .gitignore en az şu kuralları içermelidir:
+
+.env*
+!.env.example
+/backups/
 *.backup
+*.dump
+*.dump.gz
+supabase/.temp/
+supabase/.branches/
 
-2. Kaynak Supabase Projesine Bağlanma
+Backup klasörünün ignore edildiğini doğrula:
 
-npx supabase login
-npx supabase link --project-ref <PROJECT_REF>
+git check-ignore -q --no-index -- "backups/.kubifo-backup-ignore-probe"
 
-Bağlantıyı doğrula:
+if ($LASTEXITCODE -ne 0) {
+  throw "backups klasörü Git tarafından ignore edilmiyor."
+}
 
-npx supabase migration list
+2. Kaynak bağlantıyı geçici olarak tanımlama
 
-3. Mantıksal Backup Alma
-
-Supabase Dashboard içindeki Connect bölümünden alınan bağlantı adresini geçici ortam değişkeni olarak tanımla:
+Supabase Dashboard içindeki Connect bölümünden Session Pooler veya direct
+connection string alınır. Parola URL içinde kullanılacaksa özel karakterler
+percent-encode edilmiş olmalıdır.
 
 $env:SOURCE_DB_URL = "<DATABASE_CONNECTION_STRING>"
 
-Roller:
+Connection string'i ekrana yazdırma, terminal çıktısına kopyalama veya commit
+etme.
 
-npx supabase db dump `
-  --db-url $env:SOURCE_DB_URL `
-  -f "$BackupDir\roles.sql" `
-  --role-only
+Staging ProjectRef:
 
-Şema:
+kfiycnrsugidadhvxxty
 
-npx supabase db dump `
-  --db-url $env:SOURCE_DB_URL `
-  -f "$BackupDir\schema.sql"
+3. Logical database backup
 
-Veriler:
+Repository kökünde çalıştır:
 
-npx supabase db dump `
-  --db-url $env:SOURCE_DB_URL `
-  -f "$BackupDir\data.sql" `
-  --use-copy `
-  --data-only `
-  -x "storage.buckets_vectors" `
-  -x "storage.vector_indexes"
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File ".\scripts\backup-supabase.ps1" `
+  -Environment staging `
+  -ProjectRef "kfiycnrsugidadhvxxty"
 
-Migration geçmişi:
+Script şu kontrolleri backup başlamadan yapar:
 
-npx supabase db dump `
-  --db-url $env:SOURCE_DB_URL `
-  -f "$BackupDir\migration-history-schema.sql" `
-  --schema supabase_migrations
+Supabase CLI sürümü tam olarak 2.116.0
 
-npx supabase db dump `
-  --db-url $env:SOURCE_DB_URL `
-  -f "$BackupDir\migration-history-data.sql" `
-  --use-copy `
-  --data-only `
-  --schema supabase_migrations
+Docker Engine çalışıyor
 
-4. Backup Doğrulama
+ProjectRef ve connection string aynı projeye ait
 
-Get-ChildItem $BackupDir
-Get-FileHash "$BackupDir\roles.sql" -Algorithm SHA256
-Get-FileHash "$BackupDir\schema.sql" -Algorithm SHA256
-Get-FileHash "$BackupDir\data.sql" -Algorithm SHA256
+Staging etiketi doğru KUBIFO staging projesini gösteriyor
 
-Kontrol:
+Output yolu repository içinde ve Git tarafından ignore ediliyor
 
-Dosyalar boş değil
+Production için açıkça -AllowProduction verilmiş
 
-schema.sql tablo ve fonksiyonları içeriyor
+Script şu dosyaları üretir:
+
+roles.sql
+schema.sql
+data.sql
+migration-history-schema.sql
+migration-history-data.sql
+backup-metadata.json
+STORAGE_BACKUP_REQUIRED.txt
+DATABASE_BACKUP_COMPLETE.txt
+SHA256SUMS.txt
+
+Beklenen final mesajı:
+
+KUBIFO DATABASE LOGICAL BACKUP: PASSED
+
+Bu mesaj yalnızca database bölümünün tamamlandığını gösterir.
+
+İşlem bittiğinde parent PowerShell oturumundaki connection string'i temizle:
+
+Remove-Item Env:SOURCE_DB_URL -ErrorAction SilentlyContinue
+
+4. Logical dump içeriğini doğrulama
+
+$BackupDir = "<BACKUP_DIRECTORY>"
+
+Get-ChildItem -LiteralPath $BackupDir
+Get-Content -LiteralPath "$BackupDir\SHA256SUMS.txt"
+
+Kontrol listesi:
+
+Tüm dosyalar mevcut ve boş değil
+
+schema.sql tablo, fonksiyon veya view tanımları içeriyor
 
 data.sql beklenen COPY bölümlerini içeriyor
 
-Backup tarihi ve kaynak ortam kaydedildi
+Migration history dump'ları boş değil
 
-SHA-256 değerleri ayrı bir release notuna kaydedildi
+Metadata doğru environment, ProjectRef, CLI sürümü ve Git commit'i içeriyor
+
+database_url_recorded değeri false
+
+SHA-256 manifestindeki tüm kayıtlar yeniden hesaplanarak doğrulandı
 
 Backup klasörü Git tarafından izlenmiyor
 
-git status --short
+Supabase CLI, pg_dump üzerinde Supabase'e özgü filtreleme uygular. Managed
+auth, storage ve extension şemalarının kapsamı CLI sürümüne göre ayrıca
+doğrulanmalıdır. Auth kullanıcılarının veya Storage metadata'sının bulunduğu
+varsayılmaz; dump içeriği ve restore sonucu kontrol edilir.
 
-5. Restore Öncesi Hazırlık
+5. Storage dosyalarının ayrı backup'ı
 
-Yeni veya boş bir Supabase projesi oluştur.
+Database backup, Supabase Storage içinde saklanan gerçek obje byte'larını tam
+sistem backup'ına dönüştürmez. Storage ayrıca export edilmelidir.
 
-Gerekli extension’ları hedef projede etkinleştir.
+Her kullanılan bucket için:
 
-Hedef veritabanı bağlantı adresini al.
+Bucket adı ve private/public durumu kaydedilir.
 
-Uygulamanın hedef veritabanına bağlı olmadığını doğrula.
+Kaynak obje sayısı ve toplam byte değeri alınır.
 
-Restore sırasında hedef projede kullanıcı işlemi yapılmadığından emin ol.
+Gerçek obje dosyaları storage/<bucket-name>/ altına export edilir.
 
-$env:TARGET_DB_URL = "<TARGET_DATABASE_CONNECTION_STRING>"
+Export edilen dosya sayısı ve toplam byte değeri kaynakla karşılaştırılır.
 
-6. Yeni Projeye Restore
+Her obje için SHA-256 hesaplanır.
 
-PostgreSQL psql aracı kurulu olmalıdır.
+STORAGE_SHA256SUMS.txt ve storage-inventory.json oluşturulur.
 
-PowerShell:
+Kontrol listesi:
+
+Tüm kullanılan bucket'lar envanterde
+
+Kaynak ve export obje sayıları eşit
+
+Kaynak ve export toplam byte değerleri eşit
+
+Her dosyanın hash değeri kayıtlı
+
+Storage export Git dışında
+
+Database ve Storage aynı backup timestamp/release kaydına bağlı
+
+6. Ana manifest ve tamamlama kaydı
+
+Storage export doğrulandıktan sonra tüm paketi kapsayan ana manifest oluştur:
+
+$BackupDir = (Resolve-Path "<BACKUP_DIRECTORY>").Path
+$CompleteManifest = Join-Path $BackupDir "COMPLETE_SHA256SUMS.txt"
+
+$Files = @(
+  Get-ChildItem `
+    -LiteralPath $BackupDir `
+    -File `
+    -Recurse |
+    Where-Object {
+      $_.FullName -ne $CompleteManifest
+    } |
+    Sort-Object FullName
+)
+
+$Lines = foreach ($File in $Files) {
+  $Hash = (
+    Get-FileHash `
+      -LiteralPath $File.FullName `
+      -Algorithm SHA256
+  ).Hash.ToLowerInvariant()
+
+  $RelativeName = $File.FullName.Substring(
+    $BackupDir.Length
+  ).TrimStart("\", "/") -replace "\\", "/"
+
+  "$Hash  $RelativeName"
+}
+
+$Lines |
+  Set-Content `
+    -LiteralPath $CompleteManifest `
+    -Encoding ascii
+
+Ana manifest oluşturulduktan sonra dosya sayısı, database manifesti, Storage
+manifesti ve restore test sonucu release kaydına yazılır.
+
+7. Lokal clean-restore testi
+
+Ücretli bir proje oluşturmadan önce backup lokal, boş ve geçici bir PostgreSQL
+veya Supabase instance'ına restore edilir.
+
+Güvenlik kuralları:
+
+Hedef port ve container adı açıkça doğrulanır.
+
+Hedef database boş olmalıdır.
+
+Staging ve production connection string'leri restore komutunda kullanılmaz.
+
+Restore tek transaction ve ON_ERROR_STOP=1 ile çalışır.
+
+Hata durumunda hedef test database'i güvenli backup kabul edilmez.
+
+Temel restore sırası:
+
+$env:TARGET_DB_URL = "<LOCAL_EMPTY_DATABASE_CONNECTION_STRING>"
 
 psql `
   --single-transaction `
@@ -137,7 +284,7 @@ psql `
   --file "$BackupDir\data.sql" `
   --dbname $env:TARGET_DB_URL
 
-Migration geçmişini geri yüklemek gerekiyorsa:
+Migration geçmişi gerekiyorsa:
 
 psql `
   --single-transaction `
@@ -146,35 +293,176 @@ psql `
   --file "$BackupDir\migration-history-data.sql" `
   --dbname $env:TARGET_DB_URL
 
-7. Restore Sonrası Kontroller
+Restore sonrasında en az şu kontroller yapılır:
 
-Tablolar mevcut
+Beklenen tablo sayısı
 
-Migration geçmişi mevcut
+Migration kayıt sayısı ve son migration versiyonu
 
-Auth kullanıcıları ve user_profiles ilişkileri kontrol edildi
+Kaynak ve hedef kritik tablo satır sayıları
 
-Aktif öğrenci sayısı kaynakla eşleşiyor
+Aktif öğrenci ve sınıf sayıları
 
-Aktif sınıf sayısı kaynakla eşleşiyor
+Ödeme ve gider toplamları
 
-Ödeme ve gider toplamları kaynakla eşleşiyor
+Kasa ve banka bakiyeleri
 
-Kasa ve banka bakiyeleri kaynakla eşleşiyor
+Öğretmen sınıf atamaları
 
-Öğretmen sınıf atamaları mevcut
+Yoklama kayıtları
 
-Yoklama kayıtları mevcut
+SEPA mandat kayıtları
 
-SEPA mandat kayıtları mevcut
+Auth kullanıcıları mevcutsa kullanıcı/profile ilişkileri
 
-Uygulama yeni hedef üzerinde açılıyor
+Storage metadata mevcutsa export edilen gerçek objelerle tutarlılık
 
-Admin, finance ve teacher girişleri test edildi
+Gerekli extension'lar
 
-8. Uygulama Ortam Değişkenleri
+Test bittikten sonra:
 
-Restore sonrası yeni Supabase projesine ait değerler hedef Vercel ortamına girilir:
+Remove-Item Env:TARGET_DB_URL -ErrorAction SilentlyContinue
+
+8. Şifreli arşiv oluşturma ve test etme
+
+Bu aşama yalnızca database, Storage, ana manifest ve lokal restore testi
+başarıyla tamamlandıktan sonra çalıştırılır.
+
+Parola:
+
+En az 24 karakter olmalı
+
+Benzersiz olmalı
+
+Parola yöneticisinde saklanmalı
+
+Arşivle aynı konumda tutulmamalı
+
+Terminal komutuna açık metin olarak yazılmamalı
+
+$SevenZipPath = "C:\Program Files\7-Zip\7z.exe"
+$BackupDir = (Resolve-Path "<BACKUP_DIRECTORY>").Path
+$BackupParent = Split-Path -Parent $BackupDir
+$BackupFolderName = Split-Path -Leaf $BackupDir
+$ArchivePath = Join-Path $BackupParent "$BackupFolderName.7z"
+
+if (Test-Path -LiteralPath $ArchivePath) {
+  throw "Arşiv zaten mevcut; üzerine yazılmadı."
+}
+
+Push-Location $BackupParent
+
+try {
+  & $SevenZipPath `
+    a `
+    -t7z `
+    -mx=9 `
+    -mhe=on `
+    -p `
+    -y `
+    $ArchivePath `
+    $BackupFolderName
+
+  if ($LASTEXITCODE -ne 0) {
+    throw "Şifreli arşiv oluşturulamadı."
+  }
+}
+finally {
+  Pop-Location
+}
+
+# Test komutunda bilerek -p kullanılmaz.
+# Böylece 7-Zip parolayı interaktif olarak tekrar sorar.
+& $SevenZipPath t $ArchivePath
+
+if ($LASTEXITCODE -ne 0) {
+  throw "Arşiv parola veya bütünlük testinden geçemedi."
+}
+
+$ArchiveItem = Get-Item -LiteralPath $ArchivePath
+$ArchiveHash = (
+  Get-FileHash `
+    -LiteralPath $ArchivePath `
+    -Algorithm SHA256
+).Hash.ToLowerInvariant()
+
+$ArchiveHashPath = "$ArchivePath.sha256.txt"
+
+"$ArchiveHash  $($ArchiveItem.Name)" |
+  Set-Content `
+    -LiteralPath $ArchiveHashPath `
+    -Encoding ascii
+
+Beklenen 7-Zip çıktısı:
+
+Method = ... 7zAES
+Everything is Ok
+
+-mhe=on, dosya adlarını da şifreler. Parola girilirken karakter veya yıldız
+görünmemesi normaldir.
+
+Parola panoya kopyalandıysa işlem sonrası panoyu ez:
+
+Set-Clipboard -Value "KUBIFO_BACKUP_PASSWORD_CLEARED"
+
+9. İkinci kopya ve plaintext temizliği
+
+Şu iki dosya birlikte korunur:
+
+<backup-name>.7z
+<backup-name>.7z.sha256.txt
+
+En az bir ikinci kopya harici disk veya erişimi kontrollü güvenilir bir konuma
+alınır. Kopyalama sonrasında SHA-256 yeniden hesaplanır ve eşitlik doğrulanır.
+
+Plaintext backup klasörü yalnızca şu koşulların tamamı sağlandıktan sonra
+silinebilir:
+
+Lokal clean-restore testi geçti
+
+Storage export doğrulandı
+
+Ana manifest doğrulandı
+
+Şifreli arşiv parola ile açıldı
+
+Arşiv SHA-256 değeri kaydedildi
+
+En az iki şifreli kopya doğrulandı
+
+Arşiv parolası parola yöneticisinde mevcut
+
+Silme hedefi tam yol ile ayrıca doğrulanmadan recursive silme yapılmaz.
+
+10. Yeni Supabase projesine restore
+
+Bu aşama yalnızca proje ve maliyet açıkça onaylandıktan sonra uygulanır.
+
+Ön koşullar:
+
+Yeni proje doğru organizasyonda
+
+Region ve plan onaylı
+
+Gerekli extension'lar etkin
+
+Hedef proje boş ve uygulama henüz hedefe bağlı değil
+
+Maintenance/cutover planı hazır
+
+Staging backup ve lokal restore testi güncel
+
+Hedef bağlantı:
+
+$env:TARGET_DB_URL = "<TARGET_DATABASE_CONNECTION_STRING>"
+
+Restore sonrasında yeni projeye ait Auth, SMTP, Storage, OAuth, Edge Functions,
+Realtime, Cron, Vault ve redirect URL ayarları ayrıca karşılaştırılır. Bunların
+tamamının logical database dump ile taşındığı varsayılmaz.
+
+11. Uygulama ortam değişkenleri
+
+Restore ve smoke test sonrasında hedef Vercel ortamına şu değerler girilir:
 
 NEXT_PUBLIC_SUPABASE_URL
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -182,34 +470,62 @@ SUPABASE_SECRET_KEY
 KUBIFO_OWNER_EMAIL
 SEPA_ENCRYPTION_KEY
 
-SEPA_ENCRYPTION_KEY değiştirilirse daha önce şifrelenen IBAN verileri çözülemez. Restore edilen ortamda kaynak veriler okunacaksa aynı güvenli anahtar kullanılmalıdır.
+SUPABASE_SECRET_KEY ve SEPA_ENCRYPTION_KEY hiçbir zaman NEXT_PUBLIC_
+değişkeni olarak tanımlanmaz.
 
-Ortam değişkeni değişiklikleri mevcut deployment’a geriye dönük uygulanmaz. Yeni deployment oluşturulmalıdır.
+SEPA_ENCRYPTION_KEY değiştirilirse daha önce şifrelenen IBAN verileri
+çözülemez. Kaynak veriler okunacaksa aynı güvenli anahtar kullanılmalıdır.
 
-9. Acil Rollback Prosedürü
+Ortam değişkeni değişiklikleri mevcut deployment'a geriye dönük uygulanmaz;
+yeni deployment gerekir.
 
-Uygulama release’i hatalı ancak migration geri döndürülebilir durumdaysa:
+12. Production cutover ve rollback
 
-Vercel’de son çalışan deployment’ı yeniden production’a al.
+Production cutover öncesinde:
+
+Bakım penceresi duyurulur
+
+Yeni veri yazımı durdurulur
+
+Son delta/final backup alınır
+
+Uygulama environment değerleri yeni projeye yönlendirilir
+
+Admin, finance ve teacher smoke testleri tamamlanır
+
+Hata oranları ve loglar izlenir
+
+Release hatalıysa:
 
 Yeni veri yazımını durdur.
 
-Hata migration kaynaklıysa önce veri kaybı riskini değerlendir.
+Vercel'de son çalışan deployment'ı yeniden production'a al.
 
-Otomatik ve kontrolsüz DROP, TRUNCATE veya remote db reset çalıştırma.
+Migration kaynaklıysa veri kaybı riskini değerlendir.
 
-Gerekirse backup’ı yeni Supabase projesine restore et.
+Kontrolsüz ters migration çalıştırma.
 
-Uygulama ortam değişkenlerini restore edilen projeye yönlendir.
+Gerekirse doğrulanmış backup'ı yeni ve temiz hedefe restore et.
 
-Admin, finance ve teacher smoke testini tamamla.
+Ortam değişkenlerini doğrulanmış hedefe yönlendir.
 
-Olay ve yapılan işlemleri release kayıtlarına ekle.
+Smoke testleri tekrar çalıştır.
 
-10. Kesinlikle Çalıştırılmaması Gereken Komutlar
+Olay ve yapılan işlemleri release kaydına ekle.
 
-Production üzerinde açık ve onaylı bir kurtarma planı olmadan:
+13. Kesinlikle çalıştırılmaması gereken komutlar
 
-npx supabase db reset --linked
+Production üzerinde açık, doğrulanmış ve onaylı bir kurtarma planı olmadan:
 
-veya kontrolsüz veri silme SQL’leri çalıştırılmaz.
+npx.cmd --yes supabase@2.116.0 db reset --linked
+
+veya kontrolsüz DROP, TRUNCATE, kullanıcı silme ya da Storage temizleme
+komutları çalıştırılmaz.
+
+Kaynaklar
+
+Supabase CLI database dump referansı
+
+Supabase CLI backup ve restore rehberi
+
+Supabase platform projesini self-hosted ortama restore etme
