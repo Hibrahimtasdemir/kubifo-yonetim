@@ -8,6 +8,10 @@ type StudentGuardianRow = {
   student_id: string;
 };
 
+type ActiveStudentRow = {
+  id: string;
+};
+
 type EnrollmentRow = {
   student_id: string;
   class_id: string | null;
@@ -26,16 +30,50 @@ export async function getGuardianStudentIds(
 ): Promise<string[]> {
   const guardianId = requireGuardianLink(user);
 
-  const { data, error } = await supabaseAdmin
+  const {
+    data: guardianLinks,
+    error: guardianLinksError,
+  } = await supabaseAdmin
     .from("student_guardians")
     .select("student_id")
     .eq("guardian_id", guardianId);
 
-  if (error) {
+  if (guardianLinksError) {
     console.error("[Veli öğrenci bağlantıları alınamadı]", {
       guardianId,
-      message: error.message,
-      code: error.code,
+      message: guardianLinksError.message,
+      code: guardianLinksError.code,
+    });
+
+    redirect("/yetkisiz");
+  }
+
+  const linkedStudentIds = Array.from(
+    new Set(
+      ((guardianLinks ?? []) as StudentGuardianRow[]).map(
+        (row) => row.student_id,
+      ),
+    ),
+  );
+
+  if (linkedStudentIds.length === 0) {
+    return [];
+  }
+
+  const {
+    data: activeStudents,
+    error: activeStudentsError,
+  } = await supabaseAdmin
+    .from("students")
+    .select("id")
+    .in("id", linkedStudentIds)
+    .eq("is_active", true);
+
+  if (activeStudentsError) {
+    console.error("[Veli aktif öğrenci bağlantıları alınamadı]", {
+      guardianId,
+      message: activeStudentsError.message,
+      code: activeStudentsError.code,
     });
 
     redirect("/yetkisiz");
@@ -43,8 +81,8 @@ export async function getGuardianStudentIds(
 
   return Array.from(
     new Set(
-      ((data ?? []) as StudentGuardianRow[]).map(
-        (row) => row.student_id,
+      ((activeStudents ?? []) as ActiveStudentRow[]).map(
+        (student) => student.id,
       ),
     ),
   );

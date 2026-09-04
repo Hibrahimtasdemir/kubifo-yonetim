@@ -8,6 +8,7 @@ import {
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { savePushSubscription } from "@/app/bildirimler/ayarlar/actions";
+import { getPublicVapidKey } from "@/lib/env/public";
 
 const DISMISS_KEY =
   "kubifo:push-optin-dismissed-until";
@@ -165,8 +166,7 @@ export default function PushOptInBanner() {
     setMessage(null);
 
     const publicKey =
-      process.env
-        .NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      getPublicVapidKey();
 
     if (!publicKey) {
       setMessage(

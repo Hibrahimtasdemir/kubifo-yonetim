@@ -30,10 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env
-.env.local
-.env*.local
+# environment files (only the documented example may be committed)
+.env*
+!.env.example
 
 # vercel
 .vercel
@@ -45,3 +44,9 @@ next-env.d.ts
 # Supabase CLI temporary files
 supabase/.temp/
 supabase/.branches/
+
+# Local database / disaster-recovery backup artifacts
+/backups/
+*.backup
+*.dump
+*.dump.gz

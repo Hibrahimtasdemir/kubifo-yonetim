@@ -1,4 +1,6 @@
 import Link from "next/link";
+import StudentRegistrationGuardianFields from "@/components/StudentRegistrationGuardianFields";
+import StudentRegistrationPaymentMethodFields from "@/components/StudentRegistrationPaymentMethodFields";
 import {
   getLocale,
   getTranslations,
@@ -10,6 +12,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
 import { requireAnyRole } from "@/lib/auth";
+import { isSepaEncryptionConfigured } from "@/lib/env/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createStudentRegistration } from "./actions";
 
@@ -32,6 +35,16 @@ type EducationFeePlan = {
   valid_until: string;
   note: string | null;
   is_active: boolean;
+};
+
+type SiblingStudentRow = {
+  id: string;
+  first_name: string;
+  last_name: string;
+};
+
+type PrimaryGuardianLinkRow = {
+  student_id: string;
 };
 
 type NewStudentPageProps = {
@@ -234,6 +247,8 @@ export default async function NewStudentPage({
   const [
     classesResponse,
     feePlanResponse,
+    siblingStudentsResponse,
+    primaryGuardianLinksResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("classes")
@@ -252,6 +267,20 @@ export default async function NewStudentPage({
       )
       .eq("is_active", true)
       .maybeSingle(),
+
+    supabaseAdmin
+      .from("students")
+      .select(
+        "id, first_name, last_name"
+      )
+      .eq("is_active", true)
+      .order("last_name")
+      .order("first_name"),
+
+    supabaseAdmin
+      .from("student_guardians")
+      .select("student_id")
+      .eq("is_primary", true),
   ]);
 
   const classesError =
@@ -259,6 +288,12 @@ export default async function NewStudentPage({
 
   const feePlanError =
     feePlanResponse.error;
+
+  const siblingStudentsError =
+    siblingStudentsResponse.error;
+
+  const primaryGuardianLinksError =
+    primaryGuardianLinksResponse.error;
 
   if (classesError) {
     console.error(
@@ -292,9 +327,67 @@ export default async function NewStudentPage({
     );
   }
 
+  if (
+    siblingStudentsError ||
+    primaryGuardianLinksError
+  ) {
+    console.error(
+      "[Yeni öğrenci formu kardeş/veli seçenekleri alınamadı]",
+      {
+        siblingStudentsError,
+        primaryGuardianLinksError,
+      }
+    );
+  }
+
   const classes =
     (classesResponse.data ??
       []) as ClassRoom[];
+
+  const primaryGuardianCountByStudent =
+    new Map<string, number>();
+
+  for (
+    const row of
+    primaryGuardianLinksResponse.data ??
+    []
+  ) {
+    const link =
+      row as PrimaryGuardianLinkRow;
+
+    primaryGuardianCountByStudent.set(
+      link.student_id,
+      (
+        primaryGuardianCountByStudent.get(
+          link.student_id
+        ) ?? 0
+      ) + 1
+    );
+  }
+
+  const siblingStudents =
+    (
+      siblingStudentsResponse.data ??
+      []
+    )
+      .filter(
+        (row) =>
+          primaryGuardianCountByStudent.get(
+            (
+              row as SiblingStudentRow
+            ).id
+          ) === 1
+      )
+      .map((row) => {
+        const student =
+          row as SiblingStudentRow;
+
+        return {
+          id: student.id,
+          name:
+            `${student.first_name} ${student.last_name}`.trim(),
+        };
+      });
 
   const activeFeePlan =
     feePlanResponse.data as
@@ -325,16 +418,11 @@ export default async function NewStudentPage({
     annualMaterialFee;
 
   const sepaEncryptionConfigured =
-    Boolean(
-      process.env
-        .SEPA_ENCRYPTION_KEY
-        ?.trim()
-    );
+    isSepaEncryptionConfigured();
 
   const canSubmit =
     classes.length > 0 &&
     Boolean(activeFeePlan) &&
-    sepaEncryptionConfigured &&
     !classesError &&
     !feePlanError;
 
@@ -397,6 +485,24 @@ export default async function NewStudentPage({
             "Tarifhinweis",
           immutableHint:
             "Spätere Tarifänderungen verändern diese Schüleranmeldung nicht.",
+          paymentMethodEyebrow:
+            "ZAHLUNGSART",
+          paymentMethodTitle:
+            "Wie werden die Bildungsbeiträge bezahlt?",
+          paymentMethodDescription:
+            "Wähle die vereinbarte Zahlungsart. Bankdaten werden nur bei SEPA-Lastschrift benötigt.",
+          cashTitle:
+            "Barzahlung",
+          cashDescription:
+            "Die Bildungsbeiträge werden persönlich bezahlt. Für die Anmeldung sind keine Bankdaten und kein SEPA-Mandat erforderlich.",
+          cashBadge:
+            "Keine Bankdaten erforderlich",
+          sepaOptionTitle:
+            "SEPA-Lastschrift",
+          sepaOptionDescription:
+            "KUBIFO e.V. erhält ein Mandat für die wiederkehrende Abbuchung der Bildungsbeiträge.",
+          sepaUnavailable:
+            "SEPA ist derzeit nicht verfügbar, weil die sichere Verschlüsselung nicht konfiguriert ist. Barzahlung bleibt möglich.",
           sepaEyebrow:
             "SEPA-BASISLASTSCHRIFTMANDAT",
           sepaTitle:
@@ -441,7 +547,7 @@ export default async function NewStudentPage({
           encryptionMissingTitle:
             "SEPA-Verschlüsselung ist noch nicht konfiguriert.",
           encryptionMissingDescription:
-            "Füge SEPA_ENCRYPTION_KEY in .env.local hinzu und starte den Entwicklungsserver neu. Bis dahin ist eine sichere Anmeldung mit Bankdaten deaktiviert.",
+            "Füge SEPA_ENCRYPTION_KEY in .env.local hinzu und starte den Entwicklungsserver neu. SEPA-Anmeldungen bleiben bis dahin deaktiviert; Barzahlung ist weiterhin möglich.",
         }
       : {
           feePlanEyebrow:
@@ -476,6 +582,24 @@ export default async function NewStudentPage({
             "Tarife notu",
           immutableHint:
             "Daha sonra tarifede yapılan değişiklikler bu öğrenci kaydını değiştirmez.",
+          paymentMethodEyebrow:
+            "ÖDEME YÖNTEMİ",
+          paymentMethodTitle:
+            "Eğitim aidatı nasıl ödenecek?",
+          paymentMethodDescription:
+            "Veliyle kararlaştırılan ödeme yöntemini seç. Banka bilgileri yalnızca SEPA otomatik tahsilat seçildiğinde istenir.",
+          cashTitle:
+            "Elden Ödeme",
+          cashDescription:
+            "Eğitim aidatı elden ödenir. Öğrenci kaydı için banka bilgisi ve SEPA talimatı gerekmez.",
+          cashBadge:
+            "Banka bilgisi gerekmez",
+          sepaOptionTitle:
+            "SEPA Otomatik Tahsilat",
+          sepaOptionDescription:
+            "KUBIFO e.V. eğitim aidatlarını düzenli olarak banka hesabından tahsil etmek için yetkilendirilir.",
+          sepaUnavailable:
+            "Güvenli şifreleme yapılandırılmadığı için SEPA şu anda kullanılamıyor. Elden ödeme ile kayıt yapılabilir.",
           sepaEyebrow:
             "SEPA OTOMATİK TAHSİLAT TALİMATI",
           sepaTitle:
@@ -520,7 +644,46 @@ export default async function NewStudentPage({
           encryptionMissingTitle:
             "SEPA şifreleme anahtarı henüz yapılandırılmamış.",
           encryptionMissingDescription:
-            ".env.local dosyasına SEPA_ENCRYPTION_KEY ekleyip geliştirme sunucusunu yeniden başlat. Bu yapılana kadar banka bilgili güvenli kayıt devre dışıdır.",
+            ".env.local dosyasına SEPA_ENCRYPTION_KEY ekleyip geliştirme sunucusunu yeniden başlat. Bu yapılana kadar SEPA kayıtları devre dışıdır; Elden Ödeme ile kayıt yapılabilir.",
+        };
+
+  const guardianUi =
+    locale === "de"
+      ? {
+          sourceLegend:
+            "Quelle der erziehungsberechtigten Person",
+          newTitle:
+            "Neue erziehungsberechtigte Person",
+          newDescription:
+            "Lege für diese Familie einen neuen Datensatz mit Kontakt- und Adressdaten an.",
+          siblingTitle:
+            "Vorhandene Person eines Geschwisterkindes verwenden",
+          siblingDescription:
+            "Wähle ein bereits angemeldetes Geschwisterkind. Die vorhandene primäre erziehungsberechtigte Person wird sicher übernommen.",
+          siblingLabel:
+            "Geschwisterkind",
+          siblingPlaceholder:
+            "Geschwisterkind auswählen",
+          siblingEmpty:
+            "Es ist aktuell kein aktiver Schüler mit einer primären erziehungsberechtigten Person verfügbar.",
+        }
+      : {
+          sourceLegend:
+            "Veli kaynağı",
+          newTitle:
+            "Yeni veli kaydı",
+          newDescription:
+            "Bu aile için iletişim ve adres bilgileriyle yeni bir veli kaydı oluştur.",
+          siblingTitle:
+            "Kardeşin mevcut velisini kullan",
+          siblingDescription:
+            "Kayıtlı bir kardeş öğrenci seç. Kardeşin mevcut birincil velisi güvenli şekilde yeni öğrenciye bağlanır.",
+          siblingLabel:
+            "Kardeş öğrenci",
+          siblingPlaceholder:
+            "Kardeş öğrenci seçiniz",
+          siblingEmpty:
+            "Birincil veli bağlantısı bulunan aktif bir öğrenci henüz yok.",
         };
 
   return (
@@ -631,8 +794,8 @@ export default async function NewStudentPage({
 
         {!sepaEncryptionConfigured && (
           <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-900"
+            role="status"
+            className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
           >
             <p className="font-black">
               {
@@ -785,181 +948,93 @@ export default async function NewStudentPage({
             </div>
           </SectionCard>
 
-          <SectionCard
-            eyebrow={t(
-              "guardianSection.eyebrow"
-            )}
-            title={t(
-              "guardianSection.title"
-            )}
-          >
-            <div className="grid min-w-0 gap-4 md:grid-cols-2">
-              <div className="min-w-0">
-                <label
-                  htmlFor="guardianFirstName"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t(
-                    "fields.guardianFirstName.label"
-                  )}{" "}
-                  *
-                </label>
-
-                <input
-                  id="guardianFirstName"
-                  name="guardianFirstName"
-                  required
-                  maxLength={100}
-                  placeholder={t(
-                    "fields.guardianFirstName.placeholder"
-                  )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="guardianLastName"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t(
-                    "fields.guardianLastName.label"
-                  )}{" "}
-                  *
-                </label>
-
-                <input
-                  id="guardianLastName"
-                  name="guardianLastName"
-                  required
-                  maxLength={100}
-                  placeholder={t(
-                    "fields.guardianLastName.placeholder"
-                  )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                />
-              </div>
-
-              <div className="min-w-0 md:col-span-2">
-                <label
-                  htmlFor="guardianStreetAddress"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t(
-                    "fields.guardianStreetAddress.label"
-                  )}{" "}
-                  *
-                </label>
-
-                <input
-                  id="guardianStreetAddress"
-                  name="guardianStreetAddress"
-                  required
-                  maxLength={250}
-                  placeholder={t(
-                    "fields.guardianStreetAddress.placeholder"
-                  )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="guardianPostalCode"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t(
-                    "fields.guardianPostalCode.label"
-                  )}{" "}
-                  *
-                </label>
-
-                <input
-                  id="guardianPostalCode"
-                  name="guardianPostalCode"
-                  required
-                  maxLength={20}
-                  autoComplete="postal-code"
-                  placeholder={t(
-                    "fields.guardianPostalCode.placeholder"
-                  )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="guardianCity"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t(
-                    "fields.guardianCity.label"
-                  )}{" "}
-                  *
-                </label>
-
-                <input
-                  id="guardianCity"
-                  name="guardianCity"
-                  required
-                  maxLength={100}
-                  autoComplete="address-level2"
-                  placeholder={t(
-                    "fields.guardianCity.placeholder"
-                  )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="guardianPhone"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t(
-                    "fields.guardianPhone.label"
-                  )}{" "}
-                  *
-                </label>
-
-                <input
-                  id="guardianPhone"
-                  name="guardianPhone"
-                  type="tel"
-                  required
-                  maxLength={50}
-                  autoComplete="tel"
-                  placeholder={t(
-                    "fields.guardianPhone.placeholder"
-                  )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="guardianEmail"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {t(
-                    "fields.guardianEmail.label"
-                  )}
-                </label>
-
-                <input
-                  id="guardianEmail"
-                  name="guardianEmail"
-                  type="email"
-                  maxLength={250}
-                  autoComplete="email"
-                  placeholder={t(
-                    "fields.guardianEmail.placeholder"
-                  )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                />
-              </div>
-            </div>
-          </SectionCard>
+          <StudentRegistrationGuardianFields
+            siblingStudents={
+              siblingStudents
+            }
+            labels={{
+              sectionEyebrow:
+                t(
+                  "guardianSection.eyebrow"
+                ),
+              sectionTitle:
+                t(
+                  "guardianSection.title"
+                ),
+              sourceLegend:
+                guardianUi.sourceLegend,
+              newTitle:
+                guardianUi.newTitle,
+              newDescription:
+                guardianUi.newDescription,
+              siblingTitle:
+                guardianUi.siblingTitle,
+              siblingDescription:
+                guardianUi.siblingDescription,
+              siblingLabel:
+                guardianUi.siblingLabel,
+              siblingPlaceholder:
+                guardianUi.siblingPlaceholder,
+              siblingEmpty:
+                guardianUi.siblingEmpty,
+              firstNameLabel:
+                t(
+                  "fields.guardianFirstName.label"
+                ),
+              firstNamePlaceholder:
+                t(
+                  "fields.guardianFirstName.placeholder"
+                ),
+              lastNameLabel:
+                t(
+                  "fields.guardianLastName.label"
+                ),
+              lastNamePlaceholder:
+                t(
+                  "fields.guardianLastName.placeholder"
+                ),
+              streetAddressLabel:
+                t(
+                  "fields.guardianStreetAddress.label"
+                ),
+              streetAddressPlaceholder:
+                t(
+                  "fields.guardianStreetAddress.placeholder"
+                ),
+              postalCodeLabel:
+                t(
+                  "fields.guardianPostalCode.label"
+                ),
+              postalCodePlaceholder:
+                t(
+                  "fields.guardianPostalCode.placeholder"
+                ),
+              cityLabel:
+                t(
+                  "fields.guardianCity.label"
+                ),
+              cityPlaceholder:
+                t(
+                  "fields.guardianCity.placeholder"
+                ),
+              phoneLabel:
+                t(
+                  "fields.guardianPhone.label"
+                ),
+              phonePlaceholder:
+                t(
+                  "fields.guardianPhone.placeholder"
+                ),
+              emailLabel:
+                t(
+                  "fields.guardianEmail.label"
+                ),
+              emailPlaceholder:
+                t(
+                  "fields.guardianEmail.placeholder"
+                ),
+            }}
+          />
 
           <SectionCard
             eyebrow={t(
@@ -1243,194 +1318,78 @@ export default async function NewStudentPage({
             )}
           </SectionCard>
 
-          <SectionCard
-            eyebrow={
-              ui.sepaEyebrow
+          <StudentRegistrationPaymentMethodFields
+            locale={locale}
+            today={today}
+            sepaEncryptionConfigured={
+              sepaEncryptionConfigured
             }
-            title={ui.sepaTitle}
-            description={
-              ui.sepaDescription
-            }
-            actions={
-              <div className="flex flex-wrap gap-2">
-                <StatusPill tone="success">
-                  {
-                    ui.encryptedBadge
-                  }
-                </StatusPill>
-
-                <StatusPill tone="info">
-                  {
-                    ui.recurringBadge
-                  }
-                </StatusPill>
-              </div>
-            }
-          >
-            <div className="grid min-w-0 gap-4 md:grid-cols-2">
-              <div className="min-w-0">
-                <label
-                  htmlFor="sepaAccountHolder"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {
-                    ui.accountHolder
-                  }{" "}
-                  *
-                </label>
-
-                <input
-                  id="sepaAccountHolder"
-                  name="sepaAccountHolder"
-                  required
-                  maxLength={150}
-                  autoComplete="name"
-                  placeholder={
-                    ui.accountHolderPlaceholder
-                  }
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="sepaIban"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {ui.iban} *
-                </label>
-
-                <input
-                  id="sepaIban"
-                  name="sepaIban"
-                  required
-                  minLength={15}
-                  maxLength={42}
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  placeholder={
-                    ui.ibanPlaceholder
-                  }
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono uppercase tracking-wide outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="sepaBic"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {ui.bic}
-                </label>
-
-                <input
-                  id="sepaBic"
-                  name="sepaBic"
-                  maxLength={11}
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  placeholder={
-                    ui.bicPlaceholder
-                  }
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono uppercase tracking-wide outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="sepaBankName"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {ui.bankName}
-                </label>
-
-                <input
-                  id="sepaBankName"
-                  name="sepaBankName"
-                  maxLength={150}
-                  autoComplete="organization"
-                  placeholder={
-                    ui.bankNamePlaceholder
-                  }
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-                />
-              </div>
-
-              <div className="min-w-0">
-                <label
-                  htmlFor="sepaMandatePlace"
-                  className="mb-2 block text-sm font-semibold"
-                >
-                  {
-                    ui.mandatePlace
-                  }{" "}
-                  *
-                </label>
-
-                <input
-                  id="sepaMandatePlace"
-                  name="sepaMandatePlace"
-                  required
-                  maxLength={150}
-                  autoComplete="address-level2"
-                  placeholder={
-                    ui.mandatePlacePlaceholder
-                  }
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-                />
-              </div>
-
-              <LocalizedDateInput
-                id="sepaMandateDate"
-                name="sepaMandateDate"
-                label={ui.mandateDate}
-                locale={locale}
-                defaultValue={today}
-                max={today}
-                required
-              />
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
-              <label className="flex cursor-pointer items-start gap-3">
-                <input
-                  id="sepaConsent"
-                  name="sepaConsent"
-                  type="checkbox"
-                  required
-                  className="mt-1 h-4 w-4 shrink-0 accent-blue-700"
-                />
-
-                <span className="min-w-0">
-                  <span className="font-black text-blue-950">
-                    {
-                      ui.sepaConsentTitle
-                    }{" "}
-                    *
-                  </span>
-
-                  <span className="mt-2 block break-words text-sm leading-6 text-blue-900">
-                    {ui.sepaConsentText(
-                      formatEuro(
-                        monthlyFee,
-                        numberLocale
-                      ),
-                      activeFeePlan?.collection_day ??
-                        1
-                    )}
-                  </span>
-                </span>
-              </label>
-            </div>
-
-            <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold leading-5 text-slate-600">
-              {
-                ui.sepaSecurityNote
-              }
-            </p>
-          </SectionCard>
+            labels={{
+              paymentEyebrow:
+                ui.paymentMethodEyebrow,
+              paymentTitle:
+                ui.paymentMethodTitle,
+              paymentDescription:
+                ui.paymentMethodDescription,
+              cashTitle:
+                ui.cashTitle,
+              cashDescription:
+                ui.cashDescription,
+              cashBadge:
+                ui.cashBadge,
+              sepaOptionTitle:
+                ui.sepaOptionTitle,
+              sepaOptionDescription:
+                ui.sepaOptionDescription,
+              sepaUnavailable:
+                ui.sepaUnavailable,
+              sepaEyebrow:
+                ui.sepaEyebrow,
+              sepaTitle:
+                ui.sepaTitle,
+              sepaDescription:
+                ui.sepaDescription,
+              accountHolder:
+                ui.accountHolder,
+              accountHolderPlaceholder:
+                ui.accountHolderPlaceholder,
+              iban:
+                ui.iban,
+              ibanPlaceholder:
+                ui.ibanPlaceholder,
+              bic:
+                ui.bic,
+              bicPlaceholder:
+                ui.bicPlaceholder,
+              bankName:
+                ui.bankName,
+              bankNamePlaceholder:
+                ui.bankNamePlaceholder,
+              mandatePlace:
+                ui.mandatePlace,
+              mandatePlacePlaceholder:
+                ui.mandatePlacePlaceholder,
+              mandateDate:
+                ui.mandateDate,
+              encryptedBadge:
+                ui.encryptedBadge,
+              recurringBadge:
+                ui.recurringBadge,
+              sepaConsentTitle:
+                ui.sepaConsentTitle,
+              sepaConsentText:
+                ui.sepaConsentText(
+                  formatEuro(
+                    monthlyFee,
+                    numberLocale
+                  ),
+                  activeFeePlan?.collection_day ??
+                    1
+                ),
+              sepaSecurityNote:
+                ui.sepaSecurityNote,
+            }}
+          />
 
           <SectionCard
             eyebrow={t(

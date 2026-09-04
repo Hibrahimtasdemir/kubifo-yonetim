@@ -7,6 +7,7 @@ import {
   createHmac,
   randomBytes,
 } from "node:crypto";
+import { getSepaEncryptionKeyRaw } from "@/lib/env/server";
 
 const ENCRYPTION_ALGORITHM =
   "aes-256-gcm";
@@ -26,7 +27,7 @@ export type EncryptedIbanData = {
 
 function getEncryptionKey() {
   const rawKey =
-    process.env.SEPA_ENCRYPTION_KEY?.trim();
+    getSepaEncryptionKeyRaw();
 
   if (!rawKey) {
     throw new Error(

@@ -9,6 +9,7 @@ import {
 } from "next-intl/server";
 import { createAuditLog } from "@/lib/audit";
 import { requireAnyRole } from "@/lib/auth";
+import { isSepaEncryptionConfigured } from "@/lib/env/server";
 import {
   assertValidBic,
   encryptIban,
@@ -32,10 +33,14 @@ type EducationFeePlan = {
   is_active: boolean;
 };
 
-type RegistrationWithSepaResult = {
+type RegistrationPaymentMethod = "cash" | "sepa";
+type GuardianSource = "new" | "sibling";
+
+type RegistrationWithPaymentResult = {
   student_id: string;
-  mandate_id: string;
-  mandate_reference: string;
+  payment_method: RegistrationPaymentMethod;
+  mandate_id: string | null;
+  mandate_reference: string | null;
   fee_plan_id: string;
   academic_year: string;
   monthly_fee: number | string;
@@ -43,8 +48,9 @@ type RegistrationWithSepaResult = {
   annual_material_fee: number | string;
   initial_total: number | string;
   collection_day: number;
-  iban_last4: string;
-  iban_country_code: string;
+  iban_last4: string | null;
+  iban_country_code: string | null;
+  guardian_source: GuardianSource;
 };
 
 function getTextValue(
@@ -225,6 +231,16 @@ registrationDateFuture:
             "Die Gebühren im aktiven Tarif sind ungültig. Bitte prüfe den Gebührentarif.",
           feePlanLoadFailed:
             "Der aktive Gebührentarif konnte nicht geprüft werden.",
+          paymentMethod:
+            "Zahlungsart",
+          invalidPaymentMethod:
+            "Bitte wähle Barzahlung oder SEPA-Lastschrift als Zahlungsart aus.",
+          guardianSource:
+            "Quelle der erziehungsberechtigten Person",
+          invalidGuardianSource:
+            "Bitte wähle aus, ob eine neue erziehungsberechtigte Person angelegt oder die vorhandene Person eines Geschwisterkindes verwendet werden soll.",
+          siblingStudent:
+            "Geschwisterkind",
           accountHolder:
             "Kontoinhaber",
           iban:
@@ -246,7 +262,7 @@ registrationDateFuture:
           sepaSecurityFailed:
             "Die Bankverbindung konnte nicht sicher verschlüsselt werden. Prüfe SEPA_ENCRYPTION_KEY und versuche es erneut.",
           registrationFailed:
-            "Die Schüleranmeldung mit SEPA-Mandat konnte nicht abgeschlossen werden.",
+            "Die Schüleranmeldung konnte nicht abgeschlossen werden.",
         }
       : {
           feePlan:
@@ -263,6 +279,16 @@ registrationDateFuture:
             "Aktif tarifedeki ücret tutarları geçerli değil. Ücret tarifesini kontrol edin.",
           feePlanLoadFailed:
             "Aktif ücret tarifesi doğrulanamadı.",
+          paymentMethod:
+            "Ödeme yöntemi",
+          invalidPaymentMethod:
+            "Lütfen ödeme yöntemi olarak Elden Ödeme veya SEPA otomatik tahsilatı seçin.",
+          guardianSource:
+            "Veli kaynağı",
+          invalidGuardianSource:
+            "Lütfen yeni bir veli kaydı oluşturmayı veya kardeşin mevcut velisini kullanmayı seçin.",
+          siblingStudent:
+            "Kardeş öğrenci",
           accountHolder:
             "Hesap Sahibi",
           iban:
@@ -284,7 +310,7 @@ registrationDateFuture:
           sepaSecurityFailed:
             "Banka bilgisi güvenli biçimde şifrelenemedi. SEPA_ENCRYPTION_KEY ayarını kontrol edip tekrar deneyin.",
           registrationFailed:
-            "Öğrenci kaydı ve SEPA mandatı tamamlanamadı.",
+            "Öğrenci kaydı tamamlanamadı.",
         };
 
   const studentFirstName =
@@ -321,6 +347,30 @@ registrationDateFuture:
     getTextValue(
       formData,
       "studentNotes"
+    );
+
+  const guardianSourceValue =
+    getTextValue(
+      formData,
+      "guardianSource"
+    );
+
+  const guardianSource: GuardianSource | null =
+    guardianSourceValue === "new" ||
+    guardianSourceValue === "sibling"
+      ? guardianSourceValue
+      : null;
+
+  const isNewGuardian =
+    guardianSource === "new";
+
+  const isSiblingGuardian =
+    guardianSource === "sibling";
+
+  const siblingStudentId =
+    getTextValue(
+      formData,
+      "siblingStudentId"
     );
 
   const guardianFirstName =
@@ -383,6 +433,21 @@ registrationDateFuture:
       "registrationDate"
     );
 
+  const feePaymentMethodValue =
+    getTextValue(
+      formData,
+      "feePaymentMethod"
+    );
+
+  const feePaymentMethod: RegistrationPaymentMethod | null =
+    feePaymentMethodValue === "cash" ||
+    feePaymentMethodValue === "sepa"
+      ? feePaymentMethodValue
+      : null;
+
+  const isSepa =
+    feePaymentMethod === "sepa";
+
   const sepaAccountHolder =
     getTextValue(
       formData,
@@ -429,6 +494,24 @@ registrationDateFuture:
       "sepaConsent"
     ) === "on";
 
+  if (
+    guardianSourceValue &&
+    !guardianSource
+  ) {
+    redirectToFormWithError(
+      localMessages.invalidGuardianSource
+    );
+  }
+
+  if (
+    feePaymentMethodValue &&
+    !feePaymentMethod
+  ) {
+    redirectToFormWithError(
+      localMessages.invalidPaymentMethod
+    );
+  }
+
   const missingFields: string[] =
     [];
 
@@ -448,7 +531,16 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianFirstName) {
+  if (!guardianSource) {
+    missingFields.push(
+      localMessages.guardianSource
+    );
+  }
+
+  if (
+    isNewGuardian &&
+    !guardianFirstName
+  ) {
     missingFields.push(
       t(
         "fields.guardianFirstName.label"
@@ -456,7 +548,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianLastName) {
+  if (
+    isNewGuardian &&
+    !guardianLastName
+  ) {
     missingFields.push(
       t(
         "fields.guardianLastName.label"
@@ -464,7 +559,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianPhone) {
+  if (
+    isNewGuardian &&
+    !guardianPhone
+  ) {
     missingFields.push(
       t(
         "fields.guardianPhone.label"
@@ -472,7 +570,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianStreetAddress) {
+  if (
+    isNewGuardian &&
+    !guardianStreetAddress
+  ) {
     missingFields.push(
       t(
         "fields.guardianStreetAddress.label"
@@ -480,7 +581,10 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianPostalCode) {
+  if (
+    isNewGuardian &&
+    !guardianPostalCode
+  ) {
     missingFields.push(
       t(
         "fields.guardianPostalCode.label"
@@ -488,11 +592,23 @@ registrationDateFuture:
     );
   }
 
-  if (!guardianCity) {
+  if (
+    isNewGuardian &&
+    !guardianCity
+  ) {
     missingFields.push(
       t(
         "fields.guardianCity.label"
       )
+    );
+  }
+
+  if (
+    isSiblingGuardian &&
+    !siblingStudentId
+  ) {
+    missingFields.push(
+      localMessages.siblingStudent
     );
   }
 
@@ -510,19 +626,34 @@ registrationDateFuture:
     );
   }
 
-  if (!sepaAccountHolder) {
+  if (!feePaymentMethod) {
+    missingFields.push(
+      localMessages.paymentMethod
+    );
+  }
+
+  if (
+    isSepa &&
+    !sepaAccountHolder
+  ) {
     missingFields.push(
       localMessages.accountHolder
     );
   }
 
-  if (!sepaIban) {
+  if (
+    isSepa &&
+    !sepaIban
+  ) {
     missingFields.push(
       localMessages.iban
     );
   }
 
-  if (!sepaMandatePlace) {
+  if (
+    isSepa &&
+    !sepaMandatePlace
+  ) {
     missingFields.push(
       localMessages.mandatePlace
     );
@@ -542,9 +673,12 @@ registrationDateFuture:
   }
 
   if (
-    !sepaMandateDate ||
-    !isValidDate(
-      sepaMandateDate
+    isSepa &&
+    (
+      !sepaMandateDate ||
+      !isValidDate(
+        sepaMandateDate
+      )
     )
   ) {
     missingFields.push(
@@ -577,22 +711,36 @@ registrationDateFuture:
     schoolGrade.length > 50 ||
     studentNotes.length >
       2000 ||
-    guardianFirstName.length >
-      100 ||
-    guardianLastName.length >
-      100 ||
-    guardianPhone.length > 50 ||
-    guardianEmail.length > 250 ||
-    guardianStreetAddress.length >
-      250 ||
-    guardianPostalCode.length >
-      20 ||
-    guardianCity.length > 100 ||
-    sepaAccountHolder.length >
-      150 ||
-    sepaBankName.length > 150 ||
-    sepaMandatePlace.length >
-      150
+    (
+      isNewGuardian &&
+      (
+        guardianFirstName.length >
+          100 ||
+        guardianLastName.length >
+          100 ||
+        guardianPhone.length >
+          50 ||
+        guardianEmail.length >
+          250 ||
+        guardianStreetAddress.length >
+          250 ||
+        guardianPostalCode.length >
+          20 ||
+        guardianCity.length >
+          100
+      )
+    ) ||
+    (
+      isSepa &&
+      (
+        sepaAccountHolder.length >
+          150 ||
+        sepaBankName.length >
+          150 ||
+        sepaMandatePlace.length >
+          150
+      )
+    )
   ) {
     redirectToFormWithError(
       t(
@@ -613,6 +761,7 @@ registrationDateFuture:
   }
 
   if (
+    isNewGuardian &&
     guardianEmail &&
     !isValidEmail(
       guardianEmail
@@ -633,97 +782,116 @@ registrationDateFuture:
     );
   }
 
-  if (!sepaConsent) {
+  const today =
+    getTodayInBerlin();
+
+  if (
+    registrationDate > today
+  ) {
     redirectToFormWithError(
-      localMessages.sepaRequired
+      localMessages.registrationDateFuture
     );
   }
-const today =
-  getTodayInBerlin();
-
-if (
-  registrationDate > today
-) {
-  redirectToFormWithError(
-    localMessages.registrationDateFuture
-  );
-}
-
-if (
-  !isValidDate(
-    sepaMandateDate
-  ) ||
-  sepaMandateDate > today
-) {
-  redirectToFormWithError(
-    localMessages.invalidMandateDate
-  );
-}
 
   let normalizedBic:
     | string
-    | null;
+    | null = null;
 
-  let encryptedIbanData: ReturnType<
-    typeof encryptIban
-  >;
+  let encryptedIbanData:
+    | ReturnType<
+        typeof encryptIban
+      >
+    | null = null;
 
-  try {
-    normalizedBic =
-      assertValidBic(
-        sepaBic || null
-      );
+  let mandateReference:
+    | string
+    | null = null;
 
-    encryptedIbanData =
-      encryptIban(
-        sepaIban
-      );
-  } catch (error) {
-    const message =
-      error instanceof Error
-        ? error.message
-        : "";
-
-    if (
-      message.includes("BIC")
-    ) {
+  if (isSepa) {
+    if (!sepaConsent) {
       redirectToFormWithError(
-        localMessages.invalidBic
+        localMessages.sepaRequired
       );
     }
 
     if (
-      message.includes(
-        "IBAN"
-      ) &&
-      !message.includes(
-        "SEPA_ENCRYPTION_KEY"
-      )
+      !isValidDate(
+        sepaMandateDate
+      ) ||
+      sepaMandateDate > today
     ) {
       redirectToFormWithError(
-        localMessages.invalidIban
+        localMessages.invalidMandateDate
       );
     }
 
-    console.error(
-      "[SEPA banka bilgisi şifrelenemedi]",
-      {
-        errorName:
-          error instanceof Error
-            ? error.name
-            : "UnknownError",
-        encryptionKeyConfigured:
-          Boolean(
-            process.env
-              .SEPA_ENCRYPTION_KEY
-              ?.trim()
-          ),
+    if (
+      !isSepaEncryptionConfigured()
+    ) {
+      redirectToFormWithError(
+        localMessages.sepaSecurityFailed
+      );
+    }
+
+    try {
+      normalizedBic =
+        assertValidBic(
+          sepaBic || null
+        );
+
+      encryptedIbanData =
+        encryptIban(
+          sepaIban
+        );
+
+      mandateReference =
+        generateMandateReference(
+          randomUUID(),
+          sepaMandateDate
+        );
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "";
+
+      if (
+        message.includes("BIC")
+      ) {
+        redirectToFormWithError(
+          localMessages.invalidBic
+        );
       }
-    );
 
-    redirectToFormWithError(
-      localMessages.sepaSecurityFailed
-    );
+      if (
+        message.includes(
+          "IBAN"
+        ) &&
+        !message.includes(
+          "SEPA_ENCRYPTION_KEY"
+        )
+      ) {
+        redirectToFormWithError(
+          localMessages.invalidIban
+        );
+      }
+
+      console.error(
+        "[SEPA banka bilgisi şifrelenemedi]",
+        {
+          errorName:
+            error instanceof Error
+              ? error.name
+              : "UnknownError",
+          encryptionKeyConfigured:
+            isSepaEncryptionConfigured(),
+        }
+      );
+
+      redirectToFormWithError(
+        localMessages.sepaSecurityFailed
+      );
+    }
   }
 
   const [
@@ -891,17 +1059,11 @@ if (
   const activeProgram =
     activePrograms[0];
 
-  const mandateReference =
-    generateMandateReference(
-      randomUUID(),
-      sepaMandateDate
-    );
-
   const {
     data,
     error,
   } = await supabaseAdmin.rpc(
-    "create_student_registration_with_sepa_v1",
+    "create_student_registration_with_payment_v2",
     {
       p_student_first_name:
         studentFirstName,
@@ -916,19 +1078,33 @@ if (
       p_school_grade:
         schoolGrade || null,
       p_guardian_first_name:
-        guardianFirstName,
+        isNewGuardian
+          ? guardianFirstName
+          : null,
       p_guardian_last_name:
-        guardianLastName,
+        isNewGuardian
+          ? guardianLastName
+          : null,
       p_guardian_phone:
-        guardianPhone,
+        isNewGuardian
+          ? guardianPhone
+          : null,
       p_guardian_email:
-        guardianEmail || null,
+        isNewGuardian
+          ? guardianEmail || null
+          : null,
       p_guardian_street_address:
-        guardianStreetAddress,
+        isNewGuardian
+          ? guardianStreetAddress
+          : null,
       p_guardian_postal_code:
-        guardianPostalCode,
+        isNewGuardian
+          ? guardianPostalCode
+          : null,
       p_guardian_city:
-        guardianCity,
+        isNewGuardian
+          ? guardianCity
+          : null,
       p_course_id_1:
         activeProgram.id,
       p_course_id_2: null,
@@ -938,6 +1114,8 @@ if (
         classId,
       p_fee_plan_id:
         activeFeePlan.id,
+      p_fee_payment_method:
+        feePaymentMethod,
       p_gdpr_consent:
         gdprConsent,
       p_registration_date:
@@ -945,29 +1123,51 @@ if (
       p_mandate_reference:
         mandateReference,
       p_account_holder:
-        sepaAccountHolder,
+        isSepa
+          ? sepaAccountHolder
+          : null,
       p_iban_encrypted:
-        encryptedIbanData.encryptedIban,
+        encryptedIbanData?.encryptedIban ??
+        null,
       p_iban_last4:
-        encryptedIbanData.ibanLast4,
+        encryptedIbanData?.ibanLast4 ??
+        null,
       p_iban_country_code:
-        encryptedIbanData.ibanCountryCode,
+        encryptedIbanData?.ibanCountryCode ??
+        null,
       p_iban_hash:
-        encryptedIbanData.ibanHash,
+        encryptedIbanData?.ibanHash ??
+        null,
       p_bic:
         normalizedBic,
       p_bank_name:
-        sepaBankName || null,
+        isSepa
+          ? sepaBankName || null
+          : null,
       p_mandate_place:
-        sepaMandatePlace,
+        isSepa
+          ? sepaMandatePlace
+          : null,
       p_mandate_signed_date:
-        sepaMandateDate,
+        isSepa
+          ? sepaMandateDate
+          : null,
       p_authorization_version:
-        SEPA_AUTHORIZATION_VERSION,
+        isSepa
+          ? SEPA_AUTHORIZATION_VERSION
+          : null,
       p_sepa_consent:
-        sepaConsent,
+        isSepa
+          ? sepaConsent
+          : false,
       p_created_by:
         currentUser.id,
+      p_guardian_source:
+        guardianSource,
+      p_sibling_student_id:
+        isSiblingGuardian
+          ? siblingStudentId
+          : null,
     }
   );
 
@@ -976,7 +1176,7 @@ if (
     !data
   ) {
     console.error(
-      "[Öğrenci ve SEPA kayıt hatası]",
+      "[Öğrenci kayıt hatası]",
       {
         code: error?.code,
         message:
@@ -984,6 +1184,9 @@ if (
         details:
           error?.details,
         hint: error?.hint,
+        paymentMethod:
+          feePaymentMethod,
+        guardianSource,
       }
     );
 
@@ -993,20 +1196,34 @@ if (
   }
 
   const result =
-    data as RegistrationWithSepaResult;
+    data as RegistrationWithPaymentResult;
 
   if (
     !result.student_id ||
-    !result.mandate_id
+    result.payment_method !==
+      feePaymentMethod ||
+    result.guardian_source !==
+      guardianSource ||
+    (
+      isSepa &&
+      !result.mandate_id
+    )
   ) {
     console.error(
-      "[Öğrenci ve SEPA RPC geçersiz sonuç]",
+      "[Öğrenci kayıt RPC geçersiz sonuç]",
       {
         hasStudentId:
           Boolean(
             result.student_id
           ),
-        hasMandateId:
+        paymentMethodMatches:
+          result.payment_method ===
+          feePaymentMethod,
+        guardianSourceMatches:
+          result.guardian_source ===
+          guardianSource,
+        hasExpectedMandate:
+          !isSepa ||
           Boolean(
             result.mandate_id
           ),
@@ -1018,9 +1235,6 @@ if (
     );
   }
 
-  const studentName =
-    `${studentFirstName} ${studentLastName}`.trim();
-
   await createAuditLog({
     actorUserId:
       currentUser.id,
@@ -1031,18 +1245,12 @@ if (
     entityId:
       result.student_id,
     summary:
-      `Yeni öğrenci kaydı ve SEPA mandatı oluşturuldu: ${studentName}.`,
+      "Yeni öğrenci kaydı oluşturuldu.",
     metadata: {
-      student_name:
-        studentName,
       class_id:
         classId,
-      class_name:
-        classResponse.data.name,
       program_id:
         activeProgram.id,
-      program_name:
-        activeProgram.name,
       fee_plan_id:
         result.fee_plan_id,
       academic_year:
@@ -1069,18 +1277,26 @@ if (
         registrationDate,
       gdpr_consent:
         gdprConsent,
-      sepa_mandate_id:
-        result.mandate_id,
-      mandate_reference:
-        result.mandate_reference,
-      mandate_signed_date:
-        sepaMandateDate,
-      authorization_version:
-        SEPA_AUTHORIZATION_VERSION,
-      iban_country_code:
-        result.iban_country_code,
-      iban_last4:
-        result.iban_last4,
+      fee_payment_method:
+        result.payment_method,
+      guardian_source:
+        result.guardian_source,
+      ...(isSepa
+        ? {
+            sepa_mandate_id:
+              result.mandate_id,
+            mandate_reference:
+              result.mandate_reference,
+            mandate_signed_date:
+              sepaMandateDate,
+            authorization_version:
+              SEPA_AUTHORIZATION_VERSION,
+            iban_country_code:
+              result.iban_country_code,
+            iban_last4:
+              result.iban_last4,
+          }
+        : {}),
     },
   });
 

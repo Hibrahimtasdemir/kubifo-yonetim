@@ -22,11 +22,15 @@ type PermanentDeleteResult = {
   quran_stage_progress_count?: number;
   quran_reading_profile_count?: number;
   quran_reading_log_count?: number;
+  tajweed_progress_count?: number;
+  family_campaign_progress_count?: number;
   deleted_enrollment_count?: number;
   deleted_guardian_link_count?: number;
   deleted_registration_detail_count?: number;
   deleted_course_selection_count?: number;
   deleted_orphan_guardian_count?: number;
+  preserved_guardian_count?: number;
+  orphan_guardian_count?: number;
 };
 
 function getStringValue(
@@ -301,6 +305,12 @@ export async function deleteStudentPermanently(
           0,
         deleted_orphan_guardian_count:
           rawDeleteResult.deleted_orphan_guardian_count ??
+          0,
+        preserved_guardian_count:
+          rawDeleteResult.preserved_guardian_count ??
+          0,
+        orphan_guardian_count:
+          rawDeleteResult.orphan_guardian_count ??
           0,
       },
     });

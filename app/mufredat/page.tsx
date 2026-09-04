@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { requireAnyRole } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireAnyPermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -70,7 +71,14 @@ function statusTone(status: ProgramStatus) {
 }
 
 export default async function CurriculumListPage() {
-  await requireAnyRole("admin");
+  const currentUser = await requireAnyPermission(
+    "education.curriculum.manageAll",
+    "education.curriculum.manageAssigned",
+  );
+
+  if (currentUser.role === "teacher") {
+    redirect("/siniflar");
+  }
 
   const [locale, t, programsResponse, weeksResponse] = await Promise.all([
     getLocale(),

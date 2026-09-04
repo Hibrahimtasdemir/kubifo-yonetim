@@ -223,18 +223,8 @@ export default async function ParentDashboard({
   const locale = getAppLocale(await getLocale());
   const t = copy[locale];
 
-  const [
-    dashboardData,
-    announcementSummary,
-    familyParticipationSummary,
-  ] = await Promise.all([
-    getParentDashboardData(currentUser),
-    getParentDashboardAnnouncementSummary({
-      user: currentUser,
-      locale,
-    }),
-    getFamilyParticipationDashboardSummary(currentUser),
-  ]);
+  const dashboardData =
+    await getParentDashboardData(currentUser);
 
   if (dashboardData.status === "missing-guardian-link") {
     return (
@@ -262,6 +252,17 @@ export default async function ParentDashboard({
       />
     );
   }
+
+  const [
+    announcementSummary,
+    familyParticipationSummary,
+  ] = await Promise.all([
+    getParentDashboardAnnouncementSummary({
+      user: currentUser,
+      locale,
+    }),
+    getFamilyParticipationDashboardSummary(currentUser),
+  ]);
 
   const pendingFamilyCount =
     familyParticipationSummary.pendingAcknowledgementCount;

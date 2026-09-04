@@ -1,16 +1,11 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { getSupabaseAdminEnv } from "@/lib/env/server";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-const supabaseSecretKey = process.env.SUPABASE_SECRET_KEY?.trim();
-
-if (!supabaseUrl) {
-  throw new Error("NEXT_PUBLIC_SUPABASE_URL tanımlı değil.");
-}
-
-if (!supabaseSecretKey) {
-  throw new Error("SUPABASE_SECRET_KEY tanımlı değil.");
-}
+const {
+  supabaseUrl,
+  supabaseSecretKey,
+} = getSupabaseAdminEnv();
 
 function getRequestMethod(
   input: RequestInfo | URL,

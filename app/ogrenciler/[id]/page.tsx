@@ -48,6 +48,14 @@ type GuardianLink = {
   } | null;
 };
 
+type RegistrationPaymentMethod =
+  | "cash"
+  | "sepa";
+
+type RegistrationDetails = {
+  fee_payment_method: RegistrationPaymentMethod | null;
+};
+
 type SepaMandate = {
   id: string;
   mandate_reference: string;
@@ -348,6 +356,14 @@ const showAllPayments =
   const sepaUi =
     locale === "de"
       ? {
+          paymentEyebrow: "ZAHLUNGSART",
+          cashTitle: "Barzahlung",
+          cashDescription:
+            "Die Bildungsbeiträge werden persönlich bezahlt. Für diesen Schüler sind keine Bankdaten und kein SEPA-Lastschriftmandat erforderlich.",
+          cashBadge: "Barzahlung",
+          legacyTitle: "Zahlungsart nicht dokumentiert",
+          legacyDescription:
+            "Bei diesem älteren Datensatz wurde die vereinbarte Zahlungsart noch nicht separat gespeichert.",
           eyebrow: "SEPA-MANDAT",
           title: "Erfasste Einzugsermächtigung",
           description:
@@ -376,6 +392,14 @@ const showAllPayments =
           revokedReason: "Grund der Deaktivierung",
         }
       : {
+          paymentEyebrow: "ÖDEME YÖNTEMİ",
+          cashTitle: "Elden Ödeme",
+          cashDescription:
+            "Eğitim aidatı elden ödenir. Bu öğrenci için banka bilgisi ve SEPA otomatik tahsilat talimatı gerekli değildir.",
+          cashBadge: "Elden Ödeme",
+          legacyTitle: "Ödeme yöntemi kayıtlı değil",
+          legacyDescription:
+            "Bu eski kayıtta veliyle kararlaştırılan ödeme yöntemi ayrı bir alan olarak henüz kayıt altına alınmamış.",
           eyebrow: "SEPA YETKİSİ",
           title: "Kayıtlı otomatik tahsilat talimatı",
           description:
@@ -409,6 +433,7 @@ const showAllPayments =
     enrollmentResponse,
     guardianResponse,
     paymentsResponse,
+    registrationDetailsResponse,
     sepaResponse,
   ] = await Promise.all([
     supabaseAdmin
@@ -455,6 +480,12 @@ const showAllPayments =
       }),
 
     supabaseAdmin
+      .from("student_registration_details")
+      .select("fee_payment_method")
+      .eq("student_id", id)
+      .maybeSingle(),
+
+    supabaseAdmin
       .from("student_sepa_mandates")
       .select(
         "id, mandate_reference, account_holder, iban_last4, iban_country_code, bic, bank_name, mandate_place, mandate_signed_date, collection_day, authorization_version, is_active, revoked_at, revoked_reason, created_at",
@@ -491,6 +522,13 @@ const showAllPayments =
 
   if (paymentsResponse.error) {
     console.error("[Öğrenci ödemeleri alınamadı]", paymentsResponse.error);
+  }
+
+  if (registrationDetailsResponse.error) {
+    console.error(
+      "[Öğrenci kayıt ödeme yöntemi alınamadı]",
+      registrationDetailsResponse.error,
+    );
   }
 
   if (sepaResponse.error) {
@@ -543,6 +581,7 @@ const showAllPayments =
     enrollmentResponse.error ||
       guardianResponse.error ||
       paymentsResponse.error ||
+      registrationDetailsResponse.error ||
       sepaResponse.error ||
       learningProgressError ||
       memorizationProgressError,
@@ -569,7 +608,20 @@ const hasMorePayments =
   payments.length >
   PAYMENT_PREVIEW_LIMIT;
 
+  const registrationDetails =
+    registrationDetailsResponse.data as RegistrationDetails | null;
+
   const sepaMandate = sepaResponse.data as SepaMandate | null;
+
+  const feePaymentMethod: RegistrationPaymentMethod | null =
+    registrationDetails?.fee_payment_method ??
+    (sepaMandate ? "sepa" : null);
+
+  const isCashRegistration =
+    feePaymentMethod === "cash";
+
+  const hasSepaRegistration =
+    feePaymentMethod === "sepa";
 
   const achievedLearningProgressCount = learningProgressRows.filter(
     (assessment) => assessment.status === "achieved",
@@ -1260,11 +1312,32 @@ const hasMorePayments =
 
         <SectionCard
           className="mt-8"
-          eyebrow={sepaUi.eyebrow}
-          title={sepaUi.title}
-          description={sepaUi.description}
+          eyebrow={
+            isCashRegistration ||
+            !hasSepaRegistration
+              ? sepaUi.paymentEyebrow
+              : sepaUi.eyebrow
+          }
+          title={
+            isCashRegistration
+              ? sepaUi.cashTitle
+              : hasSepaRegistration
+                ? sepaUi.title
+                : sepaUi.legacyTitle
+          }
+          description={
+            isCashRegistration
+              ? sepaUi.cashDescription
+              : hasSepaRegistration
+                ? sepaUi.description
+                : sepaUi.legacyDescription
+          }
           actions={
-            sepaMandate ? (
+            isCashRegistration ? (
+              <StatusPill tone="success">
+                {sepaUi.cashBadge}
+              </StatusPill>
+            ) : sepaMandate ? (
               <div className="flex flex-wrap gap-2">
                 <StatusPill
                   tone={sepaMandate.is_active ? "success" : "neutral"}
@@ -1282,7 +1355,16 @@ const hasMorePayments =
             ) : null
           }
         >
-          {sepaMandate ? (
+          {isCashRegistration ? (
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
+              <p className="font-black">
+                {sepaUi.cashTitle}
+              </p>
+              <p className="mt-1 text-sm leading-6">
+                {sepaUi.cashDescription}
+              </p>
+            </div>
+          ) : sepaMandate ? (
             <>
               <dl className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
@@ -1396,10 +1478,15 @@ const hasMorePayments =
                 </p>
               </div>
             </>
-          ) : (
+          ) : hasSepaRegistration ? (
             <EmptyState
               title={sepaUi.emptyTitle}
               description={sepaUi.emptyDescription}
+            />
+          ) : (
+            <EmptyState
+              title={sepaUi.legacyTitle}
+              description={sepaUi.legacyDescription}
             />
           )}
         </SectionCard>

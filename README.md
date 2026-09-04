@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KUBIFO APP
 
-## Getting Started
+KUBIFO APP is the association-management platform developed for
+Kunst und Bildungsforum e.V.
 
-First, run the development server:
+The application combines educational administration, association membership
+and financial workflows in one role-based web application.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Technology
+
+- Next.js 16
+- React 19
+- TypeScript
+- Tailwind CSS
+- Supabase Postgres / Auth
+- next-intl
+- Vercel
+
+## Main areas
+
+The current application includes, among other areas:
+
+- students and guardians
+- courses and classes
+- teachers and assignments
+- attendance
+- curriculum and lesson preparation
+- payments and receipts
+- expenses
+- cash and bank
+- financial reports
+- members and donors
+- SEPA-sensitive banking information
+- board administration
+- notifications
+- audit history
+- Turkish / German UI
+
+## Local development
+
+Install dependencies:
+
+```powershell
+npm ci
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create `.env.local` based on `.env.example` and insert the local/staging
+credentials. Never commit `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Start the development server:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run dev
+```
 
-## Learn More
+## Validation
 
-To learn more about Next.js, take a look at the following resources:
+Before committing a functional change:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+npm run lint
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+For localization work:
 
-## Deploy on Vercel
+```powershell
+npm run i18n:audit
+npm run i18n:ui-audit
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Production
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Production deployment requirements, environment separation, backup, smoke
+testing and rollback are documented in:
+
+`docs/PRODUCTION.md`
+
+Do not point local or preview deployments at the production Supabase project.
