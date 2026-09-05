@@ -5,6 +5,7 @@ type PageHeaderProps = {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
+  actionsWidthClassName?: string;
   className?: string;
 };
 
@@ -21,6 +22,7 @@ export default function PageHeader({
   title,
   description,
   actions,
+  actionsWidthClassName = "lg:max-w-[46%]",
   className = "",
 }: PageHeaderProps) {
   const defaultMarginClass =
@@ -58,7 +60,7 @@ export default function PageHeader({
         </div>
 
         {actions && (
-          <div className="flex w-full min-w-0 shrink-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto lg:max-w-[46%] lg:justify-end [&>*]:w-full sm:[&>*]:w-auto">
+          <div className={`flex w-full min-w-0 shrink-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto lg:justify-end [&>*]:w-full sm:[&>*]:w-auto ${actionsWidthClassName}`}>
             {actions}
           </div>
         )}
