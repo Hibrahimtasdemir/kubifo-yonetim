@@ -76,7 +76,7 @@ type PaymentsPageProps = {
   }>;
 };
 
-const PAYMENTS_PER_PAGE = 20;
+const PAYMENTS_PER_PAGE = 10;
 
 const PAYMENT_TYPES: PaymentType[] = [
   "course_fee",
