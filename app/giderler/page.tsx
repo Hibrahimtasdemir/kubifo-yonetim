@@ -35,6 +35,9 @@ type Expense = {
   expense_categories: {
     name: string;
   } | null;
+  expense_documents: {
+    id: string;
+  }[] | null;
 };
 
 type ExpensesPageProps = {
@@ -449,7 +452,7 @@ export default async function ExpensesPage({
     await supabaseAdmin
       .from("expenses")
       .select(
-        "id, expense_date, amount, payment_method, payee_name, reference_number, note, status, cancellation_reason, expense_categories(name)"
+        "id, expense_date, amount, payment_method, payee_name, reference_number, note, status, cancellation_reason, expense_categories(name), expense_documents(id)"
       )
       .gte(
         "expense_date",
@@ -967,6 +970,8 @@ export default async function ExpensesPage({
                   const isCancelled =
                     expense.status ===
                     "cancelled";
+                  const documentCount =
+                    expense.expense_documents?.length ?? 0;
 
                   return (
                     <article
@@ -1037,6 +1042,22 @@ export default async function ExpensesPage({
                             }
                           </StatusPill>
                         )}
+
+                        <StatusPill
+                          tone={
+                            documentCount > 0
+                              ? "success"
+                              : "warning"
+                          }
+                        >
+                          {documentCount > 0
+                            ? isGerman
+                              ? `Datei vorhanden: ${documentCount}`
+                              : `Belge var: ${documentCount}`
+                            : isGerman
+                              ? "Datei fehlt"
+                              : "Belge eksik"}
+                        </StatusPill>
                       </div>
 
                       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">

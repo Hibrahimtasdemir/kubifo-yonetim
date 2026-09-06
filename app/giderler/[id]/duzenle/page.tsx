@@ -355,6 +355,23 @@ export default async function EditExpensePage({
               </div>
             </div>
 
+            <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
+              <p>
+                {isGerman
+                  ? "Belege werden getrennt von den Finanzfeldern in den Ausgabendetails verwaltet."
+                  : "Gider belgeleri finans alanlarından ayrı olarak gider detayındaki özel arşivde yönetilir."}
+              </p>
+
+              <Link
+                href={detailUrl}
+                className="mt-2 inline-flex font-black text-blue-700 hover:underline"
+              >
+                {isGerman
+                  ? "Belegarchiv öffnen"
+                  : "Belge arşivini aç"}
+              </Link>
+            </div>
+
             <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
               <Link
                 href={detailUrl}
