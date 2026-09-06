@@ -71,6 +71,8 @@ const SAFE_PERSONAL_SUMMARIES: Record<string, string> = {
   board_assignment_ended: "Yönetim kurulu görevlendirmesi sonlandırıldı.",
   payment_created: "Ödeme kaydı oluşturuldu.",
   payment_cancelled: "Ödeme kaydı iptal edildi.",
+  expense_document_uploaded: "Gider belgesi yüklendi.",
+  expense_document_deleted: "Gider belgesi silindi.",
   student_created: "Öğrenci kaydı oluşturuldu.",
   student_deactivated: "Öğrenci kaydı pasife alındı.",
   student_restored: "Öğrenci kaydı yeniden aktifleştirildi.",

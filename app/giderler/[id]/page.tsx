@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { deleteExpenseDocument } from "../document-actions";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import SubmitButton from "@/components/ui/SubmitButton";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type Expense = {
   id: string;
@@ -28,6 +31,15 @@ type Expense = {
   } | null;
 };
 
+type ExpenseDocument = {
+  id: string;
+  original_file_name: string;
+  content_type: string;
+  size_bytes: number | string;
+  created_at: string;
+  uploaded_by_user_id: string | null;
+};
+
 type UserProfile = {
   id: string;
   full_name: string | null;
@@ -39,6 +51,8 @@ type ExpenseDetailPageProps = {
   }>;
   searchParams: Promise<{
     month?: string;
+    success?: string;
+    error?: string;
   }>;
 };
 
@@ -94,6 +108,91 @@ function formatEuro(amount: number | string) {
   }).format(normalizedAmount);
 }
 
+function formatFileSize(size: number | string, isGerman: boolean) {
+  const bytes = Number(size);
+
+  if (!Number.isFinite(bytes) || bytes < 0) {
+    return "—";
+  }
+
+  const isMegabyte = bytes >= 1024 * 1024;
+  const amount = isMegabyte
+    ? bytes / (1024 * 1024)
+    : bytes / 1024;
+
+  return `${new Intl.NumberFormat(
+    isGerman ? "de-DE" : "tr-TR",
+    {
+      maximumFractionDigits: isMegabyte ? 1 : 0,
+    }
+  ).format(amount)} ${isMegabyte ? "MB" : "KB"}`;
+}
+
+function documentTypeLabel(contentType: string) {
+  const labels: Record<string, string> = {
+    "application/pdf": "PDF",
+    "image/jpeg": "JPG",
+    "image/png": "PNG",
+  };
+
+  return labels[contentType] ?? "Dosya";
+}
+
+function getDocumentToast(
+  success: string | undefined,
+  error: string | undefined,
+  isGerman: boolean
+) {
+  const successMessages: Record<string, string> = {
+    "document-uploaded": isGerman
+      ? "Beleg wurde sicher hochgeladen."
+      : "Gider belgesi güvenle yüklendi.",
+    "document-deleted": isGerman
+      ? "Beleg wurde gelöscht."
+      : "Gider belgesi silindi.",
+  };
+
+  const errorMessages: Record<string, string> = {
+    "invalid-request": isGerman
+      ? "Die Anfrage konnte nicht bestätigt werden."
+      : "İstek güvenlik doğrulamasından geçemedi.",
+    "invalid-document": isGerman
+      ? "Nur gültige PDF-, JPG- oder PNG-Dateien bis 4 MB sind erlaubt."
+      : "Yalnızca en fazla 4 MB boyutunda geçerli PDF, JPG veya PNG dosyaları kabul edilir.",
+    "expense-not-found": isGerman
+      ? "Der Ausgabeneintrag wurde nicht gefunden."
+      : "Belgenin bağlanacağı gider kaydı bulunamadı.",
+    "document-upload-failed": isGerman
+      ? "Der Beleg konnte nicht hochgeladen werden."
+      : "Gider belgesi yüklenemedi.",
+    "document-metadata-failed": isGerman
+      ? "Der Beleg konnte nicht vollständig archiviert werden."
+      : "Gider belgesi arşiv kaydı tamamlanamadı.",
+    "document-not-found": isGerman
+      ? "Der ausgewählte Beleg wurde nicht gefunden."
+      : "Seçilen gider belgesi bulunamadı.",
+    "document-delete-failed": isGerman
+      ? "Der Beleg konnte nicht gelöscht werden."
+      : "Gider belgesi silinemedi.",
+  };
+
+  if (success && successMessages[success]) {
+    return {
+      type: "success" as const,
+      title: successMessages[success],
+    };
+  }
+
+  if (error && errorMessages[error]) {
+    return {
+      type: "error" as const,
+      title: errorMessages[error],
+    };
+  }
+
+  return null;
+}
+
 function paymentMethodLabel(paymentMethod: string, isGerman: boolean) {
   const labels: Record<string, string> = {
     cash: isGerman ? "Barzahlung" : "Elden ödeme",
@@ -125,7 +224,11 @@ export default async function ExpenseDetailPage({
   const isGerman = locale === "de";
 
   const { id } = await params;
-  const { month } = await searchParams;
+  const {
+    month,
+    success,
+    error: documentOutcomeError,
+  } = await searchParams;
 
   const returnUrl = isValidMonth(month)
     ? `/giderler?month=${month}`
@@ -145,10 +248,38 @@ export default async function ExpenseDetailPage({
 
   const expense = expenseData as unknown as Expense;
 
-  const userIds = [
-    expense.created_by_user_id,
-    expense.cancelled_by_user_id,
-  ].filter((userId): userId is string => Boolean(userId));
+  const {
+    data: expenseDocumentData,
+    error: expenseDocumentError,
+  } = await supabaseAdmin
+    .from("expense_documents")
+    .select(
+      "id, original_file_name, content_type, size_bytes, created_at, uploaded_by_user_id"
+    )
+    .eq("expense_id", expense.id)
+    .order("created_at", { ascending: false });
+
+  if (expenseDocumentError) {
+    console.error("[Gider belgeleri alınamadı]", {
+      code: expenseDocumentError.code,
+      message: expenseDocumentError.message,
+    });
+  }
+
+  const expenseDocuments =
+    (expenseDocumentData ?? []) as ExpenseDocument[];
+
+  const userIds = Array.from(
+    new Set(
+      [
+        expense.created_by_user_id,
+        expense.cancelled_by_user_id,
+        ...expenseDocuments.map(
+          (document) => document.uploaded_by_user_id
+        ),
+      ].filter((userId): userId is string => Boolean(userId))
+    )
+  );
 
   const { data: userProfileData, error: userProfileError } =
     userIds.length > 0
@@ -175,10 +306,22 @@ export default async function ExpenseDetailPage({
   });
 
   const isCancelled = expense.status === "cancelled";
+  const documentToast = getDocumentToast(
+    success,
+    documentOutcomeError,
+    isGerman
+  );
 
   return (
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-6xl">
+        {documentToast && (
+          <ToastNotification
+            type={documentToast.type}
+            title={documentToast.title}
+          />
+        )}
+
         <PageHeader
           eyebrow={isGerman ? "AUSGABENDETAILS" : "GİDER DETAYI"}
           title={
@@ -407,6 +550,165 @@ export default async function ExpenseDetailPage({
             )}
           </div>
         </div>
+
+        <SectionCard
+          className="mt-6"
+          eyebrow={isGerman ? "BELEGARCHIV" : "BELGE ARŞİVİ"}
+          title={isGerman ? "Ausgabenbelege" : "Gider makbuzları ve belgeleri"}
+          description={
+            isGerman
+              ? "Private PDF-, JPG- und PNG-Dateien. Direkter Zugriff ist nur für Verwaltung und Finanzen möglich."
+              : "PDF, JPG ve PNG belgeleri özel alanda saklanır. Doğrudan erişim yalnızca admin ve finans kullanıcılarına açıktır."
+          }
+          actions={
+            <StatusPill
+              tone={expenseDocuments.length > 0 ? "success" : "warning"}
+            >
+              {expenseDocuments.length > 0
+                ? isGerman
+                  ? `${expenseDocuments.length} Datei(en)`
+                  : `${expenseDocuments.length} belge`
+                : isGerman
+                  ? "Beleg fehlt"
+                  : "Belge eksik"}
+            </StatusPill>
+          }
+        >
+          {expenseDocumentError && (
+            <div
+              role="alert"
+              className="mb-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-800"
+            >
+              {isGerman
+                ? "Das Belegarchiv konnte nicht geladen werden."
+                : "Gider belge arşivi yüklenemedi."}
+            </div>
+          )}
+
+          <form
+            action={`/giderler/${expense.id}/belgeler`}
+            method="post"
+            encType="multipart/form-data"
+            className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
+          >
+            <input
+              type="hidden"
+              name="month"
+              value={isValidMonth(month) ? month : ""}
+            />
+
+            <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+              <div className="min-w-0">
+                <label
+                  htmlFor="document"
+                  className="mb-2 block text-sm font-black text-slate-700"
+                >
+                  {isGerman ? "Beleg auswählen" : "Belge seç"}
+                </label>
+
+                <input
+                  id="document"
+                  name="document"
+                  type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                  required
+                  className="block min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-bold file:text-slate-700"
+                />
+
+                <p className="mt-2 text-xs leading-5 text-slate-500">
+                  {isGerman
+                    ? "Erlaubt: PDF, JPG oder PNG · maximal 4 MB."
+                    : "İzin verilen: PDF, JPG veya PNG · en fazla 4 MB."}
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1b3140]"
+              >
+                {isGerman ? "Sicher hochladen" : "Güvenle Yükle"}
+              </button>
+            </div>
+          </form>
+
+          {expenseDocuments.length > 0 ? (
+            <div className="mt-5 grid min-w-0 gap-3">
+              {expenseDocuments.map((document) => (
+                <article
+                  key={document.id}
+                  className="grid min-w-0 gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                >
+                  <div className="min-w-0">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
+                      <StatusPill tone="info">
+                        {documentTypeLabel(document.content_type)}
+                      </StatusPill>
+
+                      <p className="min-w-0 break-all font-black text-slate-900">
+                        {document.original_file_name}
+                      </p>
+                    </div>
+
+                    <p className="mt-2 break-words text-xs leading-5 text-slate-500">
+                      {formatFileSize(document.size_bytes, isGerman)}
+                      {" · "}
+                      {formatDateTime(document.created_at, locale)}
+                      {" · "}
+                      {getUserName(
+                        document.uploaded_by_user_id,
+                        userNameById,
+                        isGerman
+                      )}
+                    </p>
+                  </div>
+
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <Link
+                      href={`/giderler/${expense.id}/belgeler/${document.id}`}
+                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                    >
+                      {isGerman ? "Herunterladen" : "İndir"}
+                    </Link>
+
+                    <form action={deleteExpenseDocument}>
+                      <input
+                        type="hidden"
+                        name="expenseId"
+                        value={expense.id}
+                      />
+                      <input
+                        type="hidden"
+                        name="documentId"
+                        value={document.id}
+                      />
+                      <input
+                        type="hidden"
+                        name="month"
+                        value={isValidMonth(month) ? month : ""}
+                      />
+
+                      <SubmitButton
+                        variant="danger"
+                        pendingText={
+                          isGerman ? "Wird gelöscht..." : "Siliniyor..."
+                        }
+                        className="w-full"
+                      >
+                        {isGerman ? "Löschen" : "Sil"}
+                      </SubmitButton>
+                    </form>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-2xl border border-dashed border-amber-300 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
+              {isGerman
+                ? "Für diese Ausgabe wurde noch kein digitaler Beleg archiviert."
+                : "Bu gider için henüz dijital belge arşivlenmedi."}
+            </div>
+          )}
+        </SectionCard>
       </div>
     </main>
   );

@@ -243,6 +243,12 @@ export default async function NewExpensePage({
               />
             </section>
 
+            <div className="mt-8 rounded-2xl border border-blue-200 bg-blue-50 p-4 text-sm leading-6 text-blue-900">
+              {isGerman
+                ? "PDF-, JPG- oder PNG-Belege können nach dem Speichern in den Ausgabendetails sicher hinzugefügt werden."
+                : "PDF, JPG veya PNG belgesini gideri kaydettikten sonra gider detayındaki özel belge arşivine güvenle ekleyebilirsin."}
+            </div>
+
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Link
                 href="/giderler"
