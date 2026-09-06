@@ -410,7 +410,7 @@ export default async function ExpenseDetailPage({
           />
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(280px,0.7fr)]">
+        <div className="grid gap-6">
           <SectionCard
             eyebrow={isGerman ? "AUSGABENINFORMATIONEN" : "GİDER BİLGİLERİ"}
             title={isGerman ? "Eintragsdetails" : "Kayıt detayları"}
@@ -475,14 +475,17 @@ export default async function ExpenseDetailPage({
                 </p>
               </div>
             )}
-          </SectionCard>
 
-          <div className="grid min-w-0 content-start gap-6">
-            <SectionCard
-              eyebrow={isGerman ? "EINTRAGSINFORMATIONEN" : "KAYIT BİLGİSİ"}
-              title={isGerman ? "Vorgangsverlauf" : "İşlem geçmişi"}
-            >
-              <dl className="grid gap-4">
+            <div className="mt-6 border-t border-slate-200 pt-6">
+              <p className="text-xs font-black tracking-[0.14em] text-slate-500">
+                {isGerman ? "EINTRAGSINFORMATIONEN" : "KAYIT BİLGİSİ"}
+              </p>
+
+              <h3 className="mt-2 text-lg font-black text-slate-900">
+                {isGerman ? "Vorgangsverlauf" : "İşlem geçmişi"}
+              </h3>
+
+              <dl className="mt-4 grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl bg-slate-50 p-4">
                   <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {isGerman ? "ERFASSUNGSDATUM" : "KAYIT TARİHİ"}
@@ -505,50 +508,50 @@ export default async function ExpenseDetailPage({
                   </dd>
                 </div>
               </dl>
+            </div>
+          </SectionCard>
+
+          {isCancelled && (
+            <SectionCard
+              eyebrow={isGerman ? "STORNOINFORMATION" : "İPTAL BİLGİSİ"}
+              title={isGerman ? "Stornierte Ausgabe" : "İptal edilen gider"}
+              className="border-amber-200 bg-amber-50"
+            >
+              <dl className="grid gap-4">
+                <div className="rounded-2xl bg-white/70 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
+                    {isGerman ? "STORNODATUM" : "İPTAL TARİHİ"}
+                  </dt>
+                  <dd className="mt-2 text-sm font-bold text-amber-950">
+                    {formatDateTime(expense.cancelled_at, locale)}
+                  </dd>
+                </div>
+
+                <div className="rounded-2xl bg-white/70 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
+                    {isGerman ? "STORNIERT VON" : "İPTAL EDEN"}
+                  </dt>
+                  <dd className="mt-2 break-words text-sm font-bold text-amber-950">
+                    {getUserName(
+                      expense.cancelled_by_user_id,
+                      userNameById,
+                      isGerman
+                    )}
+                  </dd>
+                </div>
+
+                <div className="rounded-2xl bg-white/70 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
+                    {isGerman ? "STORNIERUNGSGRUND" : "İPTAL NEDENİ"}
+                  </dt>
+                  <dd className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-amber-950">
+                    {expense.cancellation_reason ??
+                      (isGerman ? "Kein Stornierungsgrund angegeben." : "İptal nedeni belirtilmemiş.")}
+                  </dd>
+                </div>
+              </dl>
             </SectionCard>
-
-            {isCancelled && (
-              <SectionCard
-                eyebrow={isGerman ? "STORNOINFORMATION" : "İPTAL BİLGİSİ"}
-                title={isGerman ? "Stornierte Ausgabe" : "İptal edilen gider"}
-                className="border-amber-200 bg-amber-50"
-              >
-                <dl className="grid gap-4">
-                  <div className="rounded-2xl bg-white/70 p-4">
-                    <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
-                      {isGerman ? "STORNODATUM" : "İPTAL TARİHİ"}
-                    </dt>
-                    <dd className="mt-2 text-sm font-bold text-amber-950">
-                      {formatDateTime(expense.cancelled_at, locale)}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-2xl bg-white/70 p-4">
-                    <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
-                      {isGerman ? "STORNIERT VON" : "İPTAL EDEN"}
-                    </dt>
-                    <dd className="mt-2 break-words text-sm font-bold text-amber-950">
-                      {getUserName(
-                        expense.cancelled_by_user_id,
-                        userNameById,
-                        isGerman
-                      )}
-                    </dd>
-                  </div>
-
-                  <div className="rounded-2xl bg-white/70 p-4">
-                    <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
-                      {isGerman ? "STORNIERUNGSGRUND" : "İPTAL NEDENİ"}
-                    </dt>
-                    <dd className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-amber-950">
-                      {expense.cancellation_reason ??
-                        (isGerman ? "Kein Stornierungsgrund angegeben." : "İptal nedeni belirtilmemiş.")}
-                    </dd>
-                  </div>
-                </dl>
-              </SectionCard>
-            )}
-          </div>
+          )}
         </div>
 
         <SectionCard
@@ -597,15 +600,15 @@ export default async function ExpenseDetailPage({
               value={isValidMonth(month) ? month : ""}
             />
 
-            <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-              <div className="min-w-0">
-                <label
-                  htmlFor="document"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  {isGerman ? "Beleg auswählen" : "Belge seç"}
-                </label>
+            <div className="min-w-0">
+              <label
+                htmlFor="document"
+                className="block text-sm font-black text-slate-700"
+              >
+                {isGerman ? "Beleg auswählen" : "Belge seç"}
+              </label>
 
+              <div className="mt-2 grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                 <input
                   id="document"
                   name="document"
@@ -615,19 +618,19 @@ export default async function ExpenseDetailPage({
                   className="block min-h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-slate-100 file:px-3 file:py-2 file:font-bold file:text-slate-700"
                 />
 
-                <p className="mt-2 text-xs leading-5 text-slate-500">
-                  {isGerman
-                    ? "Erlaubt: PDF, JPG oder PNG · maximal 4 MB."
-                    : "İzin verilen: PDF, JPG veya PNG · en fazla 4 MB."}
-                </p>
+                <button
+                  type="submit"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1b3140] sm:w-auto sm:min-w-40"
+                >
+                  {isGerman ? "Beleg hochladen" : "Belgeyi Yükle"}
+                </button>
               </div>
 
-              <button
-                type="submit"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1b3140]"
-              >
-                {isGerman ? "Sicher hochladen" : "Güvenle Yükle"}
-              </button>
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                {isGerman
+                  ? "Erlaubt: PDF, JPG oder PNG · maximal 4 MB."
+                  : "İzin verilen: PDF, JPG veya PNG · en fazla 4 MB."}
+              </p>
             </div>
           </form>
 
