@@ -73,6 +73,10 @@ const SAFE_PERSONAL_SUMMARIES: Record<string, string> = {
   payment_cancelled: "Ödeme kaydı iptal edildi.",
   expense_document_uploaded: "Gider belgesi yüklendi.",
   expense_document_deleted: "Gider belgesi silindi.",
+  curriculum_drive_folder_linked:
+    "Müfredat haftasına resmî Drive klasörü bağlandı.",
+  curriculum_drive_folder_removed:
+    "Müfredat haftasının resmî Drive klasörü kaldırıldı.",
   student_created: "Öğrenci kaydı oluşturuldu.",
   student_deactivated: "Öğrenci kaydı pasife alındı.",
   student_restored: "Öğrenci kaydı yeniden aktifleştirildi.",
