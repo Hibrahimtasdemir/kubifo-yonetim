@@ -309,9 +309,11 @@ export default async function CampaignHistoryPage({
             : `E-Mails werden über ${deliveryReadiness.fromEmail} versendet.`,
         blockedTitle: "E-Mail-Versand ist geschützt",
         blockedDescription:
+          !deliveryReadiness.ok &&
           deliveryReadiness.code === "production_domain_not_verified"
             ? "Der Produktionsversand bleibt gesperrt, bis die Domain-Verifizierung bestätigt ist."
-            : deliveryReadiness.code === "configuration_error"
+            : !deliveryReadiness.ok &&
+              deliveryReadiness.code === "configuration_error"
               ? "Die Resend-Konfiguration ist unvollständig. Prüfe die Server-Umgebungsvariablen."
               : "Der Versandmodus ist deaktiviert. Entwürfe können weiterhin sicher gespeichert werden.",
         results: {
@@ -373,9 +375,11 @@ export default async function CampaignHistoryPage({
             : `E-postalar ${deliveryReadiness.fromEmail} adresinden gönderilir.`,
         blockedTitle: "E-posta gönderimi güvenlik kilidinde",
         blockedDescription:
+          !deliveryReadiness.ok &&
           deliveryReadiness.code === "production_domain_not_verified"
             ? "Alan adı doğrulaması onaylanana kadar üretim gönderimi kapalı kalır."
-            : deliveryReadiness.code === "configuration_error"
+            : !deliveryReadiness.ok &&
+              deliveryReadiness.code === "configuration_error"
               ? "Resend ayarları eksik. Sunucu ortam değişkenlerini kontrol et."
               : "Gönderim modu kapalı. Taslaklar güvenle kaydedilmeye devam edebilir.",
         results: {
