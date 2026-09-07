@@ -70,3 +70,21 @@ export function isEmailCommunicationFeatureEnabled() {
     ).toLowerCase() === "true"
   );
 }
+
+
+export function getEmailDeliveryServerEnv() {
+  return {
+    mode: getOptionalServerEnv(process.env.EMAIL_DELIVERY_MODE),
+    resendApiKey: getOptionalServerEnv(process.env.RESEND_API_KEY),
+    fromName: getOptionalServerEnv(process.env.EMAIL_FROM_NAME),
+    fromEmail: getOptionalServerEnv(process.env.EMAIL_FROM_EMAIL),
+    replyTo: getOptionalServerEnv(process.env.EMAIL_REPLY_TO),
+    testRecipients: getOptionalServerEnv(process.env.EMAIL_TEST_RECIPIENTS),
+    productionDomainVerified: getOptionalServerEnv(
+      process.env.EMAIL_PRODUCTION_DOMAIN_VERIFIED,
+    ),
+    maxRecipientsPerCampaign: getOptionalServerEnv(
+      process.env.EMAIL_MAX_RECIPIENTS_PER_CAMPAIGN,
+    ),
+  };
+}
