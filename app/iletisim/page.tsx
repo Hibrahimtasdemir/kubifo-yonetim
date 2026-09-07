@@ -370,11 +370,17 @@ export default async function CommunicationCenterPage({
           </div>
         )}
 
-        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+        <div
+          className={`mb-6 rounded-2xl border p-4 ${
+            deliveryReadiness.ok
+              ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+              : "border-amber-200 bg-amber-50 text-amber-950"
+          }`}
+        >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <p className="font-black">{providerNotice.title}</p>
-              <p className="mt-1 max-w-4xl text-sm leading-6 text-amber-800">
+              <p className="mt-1 max-w-4xl text-sm leading-6 opacity-80">
                 {providerNotice.description}
               </p>
             </div>
