@@ -159,6 +159,10 @@ async function deliverInControlledBatches({
     await Promise.all(
       batch.map((recipient) => deliverRecipient({ campaign, recipient })),
     );
+
+    if (index + RECIPIENT_CONCURRENCY < recipients.length) {
+      await new Promise((resolve) => setTimeout(resolve, 1_000));
+    }
   }
 }
 
