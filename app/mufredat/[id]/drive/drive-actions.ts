@@ -47,6 +47,24 @@ function getManagementPath(programId: string) {
   return "/mufredat/" + programId + "/drive";
 }
 
+function getStatusPath(
+  managementPath: string,
+  status: string,
+  weekId?: string,
+) {
+  const noticeId = Date.now().toString(36);
+  const fragment = weekId ? "#week-" + weekId : "";
+
+  return (
+    managementPath +
+    "?status=" +
+    encodeURIComponent(status) +
+    "&notice=" +
+    noticeId +
+    fragment
+  );
+}
+
 function revalidateDrivePages(programId: string) {
   revalidatePath("/mufredat/" + programId);
   revalidatePath(getManagementPath(programId));
@@ -79,7 +97,7 @@ export async function saveCurriculumWeekDriveLink(formData: FormData) {
   const normalized = normalizeDriveFolderUrl(rawUrl);
 
   if (!normalized) {
-    redirect(managementPath + "?status=invalid-url#week-" + weekId);
+    redirect(getStatusPath(managementPath, "invalid-url", weekId));
   }
 
   const weekResponse = await getWeek(programId, weekId);
@@ -91,7 +109,7 @@ export async function saveCurriculumWeekDriveLink(formData: FormData) {
       code: weekResponse.error?.code,
       message: weekResponse.error?.message,
     });
-    redirect(managementPath + "?status=context-error");
+    redirect(getStatusPath(managementPath, "context-error"));
   }
 
   const { data: updatedWeek, error } = await supabaseAdmin
@@ -114,7 +132,7 @@ export async function saveCurriculumWeekDriveLink(formData: FormData) {
       code: error?.code,
       message: error?.message,
     });
-    redirect(managementPath + "?status=save-error#week-" + weekId);
+    redirect(getStatusPath(managementPath, "save-error", weekId));
   }
 
   await createAuditLog({
@@ -132,7 +150,7 @@ export async function saveCurriculumWeekDriveLink(formData: FormData) {
   });
 
   revalidateDrivePages(programId);
-  redirect(managementPath + "?status=saved#week-" + weekId);
+  redirect(getStatusPath(managementPath, "saved", weekId));
 }
 
 export async function removeCurriculumWeekDriveLink(formData: FormData) {
@@ -154,7 +172,7 @@ export async function removeCurriculumWeekDriveLink(formData: FormData) {
       code: weekResponse.error?.code,
       message: weekResponse.error?.message,
     });
-    redirect(managementPath + "?status=context-error");
+    redirect(getStatusPath(managementPath, "context-error"));
   }
 
   const { data: updatedWeek, error } = await supabaseAdmin
@@ -177,7 +195,7 @@ export async function removeCurriculumWeekDriveLink(formData: FormData) {
       code: error?.code,
       message: error?.message,
     });
-    redirect(managementPath + "?status=remove-error#week-" + weekId);
+    redirect(getStatusPath(managementPath, "remove-error", weekId));
   }
 
   await createAuditLog({
@@ -194,5 +212,5 @@ export async function removeCurriculumWeekDriveLink(formData: FormData) {
   });
 
   revalidateDrivePages(programId);
-  redirect(managementPath + "?status=removed#week-" + weekId);
+  redirect(getStatusPath(managementPath, "removed", weekId));
 }
