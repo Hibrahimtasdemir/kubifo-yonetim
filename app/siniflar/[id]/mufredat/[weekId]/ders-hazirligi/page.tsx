@@ -46,6 +46,8 @@ type CurriculumWeek = {
   ibadet_content: string;
   weekly_hadith: string | null;
   atlasia_content: string;
+  drive_folder_url: string | null;
+  drive_folder_id: string | null;
 };
 
 type LessonSchedule = {
@@ -123,10 +125,21 @@ const copyByLocale = {
       atlasia: "Atlasia / Yardımcı İçerik",
       unspecified: "Belirtilmedi",
     },
-    lessonPlan: {
-      title: "Haftanın Ders Planı",
+    officialDrive: {
+      eyebrow: "KUBIFO HAZIR DERS PLANI",
+      title: "Bu haftanın resmî Drive klasörü",
       description:
-        "Öğretmenin hazırladığı tek PDF veya Word ders planını yükleyin. Yeni bir dosya yüklemek mevcut planın yerini alır.",
+        "KUBIFO tarafından hazırlanan ders planı ve haftalık materyaller Google Drive klasöründe bulunur.",
+      available: "Drive klasörü hazır",
+      unavailable: "Bu hafta için resmî Drive klasörü henüz bağlanmadı.",
+      open: "Drive’da Haftayı Aç",
+      accessHint:
+        "Yeni sekmede açılır. Google hesabınızla giriş yapmanız veya erişim istemeniz gerekebilir.",
+    },
+    lessonPlan: {
+      title: "Kendi Ders Planım",
+      description:
+        "Bu sınıf için hazırladığınız PDF veya Word ders planını yükleyin. Yeni bir dosya mevcut planın yerini alır.",
       empty: "Ders planı yok",
       current: "Ders planı hazır",
       select: "PDF veya Word dosyası seçin",
@@ -253,10 +266,21 @@ const copyByLocale = {
       atlasia: "Atlasia / Zusatzinhalt",
       unspecified: "Nicht angegeben",
     },
-    lessonPlan: {
-      title: "Unterrichtsplan der Woche",
+    officialDrive: {
+      eyebrow: "OFFIZIELLER KUBIFO-UNTERRICHTSPLAN",
+      title: "Offizieller Drive-Ordner dieser Woche",
       description:
-        "Lade einen fertigen PDF- oder Word-Unterrichtsplan hoch. Eine neue Datei ersetzt den vorhandenen Plan.",
+        "Der von KUBIFO vorbereitete Unterrichtsplan und die Wochenmaterialien befinden sich im Google-Drive-Ordner.",
+      available: "Drive-Ordner verfügbar",
+      unavailable: "Für diese Woche wurde noch kein offizieller Drive-Ordner verknüpft.",
+      open: "Woche in Drive öffnen",
+      accessHint:
+        "Wird in einem neuen Tab geöffnet. Eine Anmeldung mit dem Google-Konto oder eine Zugriffsanfrage kann erforderlich sein.",
+    },
+    lessonPlan: {
+      title: "Mein eigener Unterrichtsplan",
+      description:
+        "Lade deinen PDF- oder Word-Unterrichtsplan für diese Klasse hoch. Eine neue Datei ersetzt den vorhandenen Plan.",
       empty: "Kein Unterrichtsplan",
       current: "Unterrichtsplan bereit",
       select: "PDF- oder Word-Datei auswählen",
@@ -426,7 +450,7 @@ export default async function LessonPreparationPage({ params }: PageProps) {
       supabaseAdmin
         .from("curriculum_weeks")
         .select(
-          "id, week_number, main_theme, itikat_content, siyer_content, ahlak_content, ibadet_content, weekly_hadith, atlasia_content",
+          "id, week_number, main_theme, itikat_content, siyer_content, ahlak_content, ibadet_content, weekly_hadith, atlasia_content, drive_folder_url, drive_folder_id",
         )
         .eq("id", weekId)
         .eq("curriculum_program_id", assignment.curriculum_program_id)
@@ -619,6 +643,51 @@ export default async function LessonPreparationPage({ params }: PageProps) {
                   {formatDateTime(preparation.updated_at, locale)}
                 </p>
               </div>
+            )}
+          </div>
+        </section>
+
+        <section className="mb-6 overflow-hidden rounded-3xl border border-blue-200 bg-gradient-to-br from-blue-50 via-white to-indigo-50 shadow-sm">
+          <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-3">
+                <p className="text-xs font-black tracking-[0.14em] text-blue-700">
+                  {copy.officialDrive.eyebrow}
+                </p>
+                <span
+                  className={`inline-flex rounded-full border px-3 py-1 text-xs font-black ${
+                    week.drive_folder_url
+                      ? "border-emerald-200 bg-emerald-100 text-emerald-800"
+                      : "border-slate-200 bg-white text-slate-600"
+                  }`}
+                >
+                  {week.drive_folder_url
+                    ? copy.officialDrive.available
+                    : copy.officialDrive.unavailable}
+                </span>
+              </div>
+
+              <h2 className="mt-3 text-xl font-black text-slate-950 sm:text-2xl">
+                {copy.officialDrive.title}
+              </h2>
+              <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-slate-600">
+                {copy.officialDrive.description}
+              </p>
+              <p className="mt-2 text-xs font-semibold leading-5 text-slate-500">
+                {copy.officialDrive.accessHint}
+              </p>
+            </div>
+
+            {week.drive_folder_url && (
+              <a
+                href={week.drive_folder_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+              >
+                {copy.officialDrive.open}
+                <span aria-hidden="true">↗</span>
+              </a>
             )}
           </div>
         </section>
