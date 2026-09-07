@@ -77,6 +77,8 @@ const SAFE_PERSONAL_SUMMARIES: Record<string, string> = {
     "Müfredat haftasına resmî Drive klasörü bağlandı.",
   curriculum_drive_folder_removed:
     "Müfredat haftasının resmî Drive klasörü kaldırıldı.",
+  curriculum_drive_folders_bulk_linked:
+    "Müfredat haftalarının resmî Drive klasörleri toplu olarak bağlandı.",
   student_created: "Öğrenci kaydı oluşturuldu.",
   student_deactivated: "Öğrenci kaydı pasife alındı.",
   student_restored: "Öğrenci kaydı yeniden aktifleştirildi.",
