@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import BulkDriveMappingForm from "./BulkDriveMappingForm";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
@@ -69,6 +70,11 @@ const copyByLocale = {
       "save-error": "Drive bağlantısı kaydedilemedi. Lütfen yeniden deneyin.",
       "remove-error": "Drive bağlantısı kaldırılamadı. Lütfen yeniden deneyin.",
       "context-error": "Müfredat haftası doğrulanamadı.",
+      "bulk-saved": "Drive klasör bağlantıları toplu olarak kaydedildi.",
+      "bulk-invalid":
+        "Toplu eşleştirme doğrulanamadı. Hatalı satırları düzeltip yeniden deneyin.",
+      "bulk-save-error":
+        "Drive bağlantıları toplu kaydedilemedi. Hiçbir hafta değiştirilmedi.",
     },
   },
   de: {
@@ -107,6 +113,11 @@ const copyByLocale = {
       "remove-error":
         "Der Drive-Link konnte nicht entfernt werden. Bitte versuchen Sie es erneut.",
       "context-error": "Die Lehrplanwoche konnte nicht validiert werden.",
+      "bulk-saved": "Die Drive-Ordnerlinks wurden gesammelt gespeichert.",
+      "bulk-invalid":
+        "Die Sammelzuordnung konnte nicht validiert werden. Korrigieren Sie die fehlerhaften Zeilen.",
+      "bulk-save-error":
+        "Die Drive-Links konnten nicht gespeichert werden. Es wurde keine Woche geändert.",
     },
   },
 } as const;
@@ -209,7 +220,8 @@ export default async function CurriculumDrivePage({
     status && status in copy.statuses
       ? copy.statuses[status as keyof typeof copy.statuses]
       : null;
-  const statusIsSuccess = status === "saved" || status === "removed";
+  const statusIsSuccess =
+    status === "saved" || status === "removed" || status === "bulk-saved";
   const noticeKey =
     typeof resolvedSearchParams.notice === "string"
       ? resolvedSearchParams.notice
@@ -282,6 +294,15 @@ export default async function CurriculumDrivePage({
             {copy.instructions}
           </p>
         </section>
+
+        <BulkDriveMappingForm
+          programId={program.id}
+          locale={locale}
+          weeks={weeks.map((week) => ({
+            weekNumber: week.week_number,
+            mainTheme: week.main_theme,
+          }))}
+        />
 
         <section className="grid gap-4">
           {weeks.map((week) => {
