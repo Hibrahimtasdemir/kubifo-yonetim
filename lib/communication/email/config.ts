@@ -1,6 +1,9 @@
 import "server-only";
 
-import { isEmailCommunicationFeatureEnabled } from "@/lib/env/server";
+import {
+  getEmailDeliveryServerEnv,
+  isEmailCommunicationFeatureEnabled,
+} from "@/lib/env/server";
 import type {
   EmailDeliveryErrorCode,
   EmailDeliveryMode,
@@ -88,24 +91,20 @@ function isHeaderSafe(value: string, maxLength: number) {
 }
 
 export function getEmailDeliveryConfig(): EmailDeliveryConfig {
+  const env = getEmailDeliveryServerEnv();
+
   return {
     provider: "resend",
     moduleEnabled: isEmailCommunicationFeatureEnabled(),
-    mode: parseMode(process.env.EMAIL_DELIVERY_MODE),
-    apiKey: optionalEnv(process.env.RESEND_API_KEY),
-    fromName: optionalEnv(process.env.EMAIL_FROM_NAME) || "KUBIFO",
-    fromEmail:
-      normalizeEmail(optionalEnv(process.env.EMAIL_FROM_EMAIL)) ||
-      "info@kubifo.de",
-    replyTo:
-      normalizeEmail(optionalEnv(process.env.EMAIL_REPLY_TO)) ||
-      "info@kubifo.de",
-    testRecipients: parseTestRecipients(process.env.EMAIL_TEST_RECIPIENTS),
-    productionDomainVerified: booleanEnv(
-      process.env.EMAIL_PRODUCTION_DOMAIN_VERIFIED,
-    ),
+    mode: parseMode(env.mode),
+    apiKey: env.resendApiKey,
+    fromName: env.fromName || "KUBIFO",
+    fromEmail: normalizeEmail(env.fromEmail) || "info@kubifo.de",
+    replyTo: normalizeEmail(env.replyTo) || "info@kubifo.de",
+    testRecipients: parseTestRecipients(env.testRecipients),
+    productionDomainVerified: booleanEnv(env.productionDomainVerified),
     maxRecipientsPerCampaign: parseRecipientLimit(
-      process.env.EMAIL_MAX_RECIPIENTS_PER_CAMPAIGN,
+      env.maxRecipientsPerCampaign,
     ),
   };
 }
