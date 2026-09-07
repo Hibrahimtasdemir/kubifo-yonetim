@@ -2,10 +2,14 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getEmailDeliveryReadiness } from "@/lib/communication/email/config";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
+import SendEmailCampaignButton from "@/components/communication/SendEmailCampaignButton";
+import { sendEmailCampaign } from "./actions";
 
 type CampaignStatus =
   | "draft"
@@ -44,6 +48,7 @@ type CampaignHistoryPageProps = {
     audience?: string;
     language?: string;
     page?: string;
+    delivery?: string;
   }>;
 };
 
@@ -164,6 +169,7 @@ export default async function CampaignHistoryPage({
   const locale = await getLocale();
   const isGerman = locale === "de";
   const params = await searchParams;
+  const deliveryReadiness = getEmailDeliveryReadiness();
 
   const q = params.q?.trim().slice(0, 200) ?? "";
   const selectedStatus = isCampaignStatus(params.status) ? params.status : "";
@@ -286,6 +292,143 @@ export default async function CampaignHistoryPage({
         } satisfies Record<CampaignAudienceType, string>,
       };
 
+  const deliveryCopy = isGerman
+    ? {
+        send: "Kampagne senden",
+        retry: "Fehlgeschlagene erneut senden",
+        sending: "Wird sicher gesendet...",
+        confirmation:
+          "Die Kampagne wird jetzt an die gespeicherten Empfänger gesendet. Fortfahren?",
+        readyTitle:
+          deliveryReadiness.mode === "test"
+            ? "Resend-Testmodus ist bereit"
+            : "Resend-Produktionsversand ist bereit",
+        readyDescription:
+          deliveryReadiness.mode === "test"
+            ? "Nur freigegebene Testadressen erhalten E-Mails; alle übrigen Empfänger werden übersprungen."
+            : `E-Mails werden über ${deliveryReadiness.fromEmail} versendet.`,
+        blockedTitle: "E-Mail-Versand ist geschützt",
+        blockedDescription:
+          !deliveryReadiness.ok &&
+          deliveryReadiness.code === "production_domain_not_verified"
+            ? "Der Produktionsversand bleibt gesperrt, bis die Domain-Verifizierung bestätigt ist."
+            : !deliveryReadiness.ok &&
+              deliveryReadiness.code === "configuration_error"
+              ? "Die Resend-Konfiguration ist unvollständig. Prüfe die Server-Umgebungsvariablen."
+              : "Der Versandmodus ist deaktiviert. Entwürfe können weiterhin sicher gespeichert werden.",
+        results: {
+          sent: ["success", "Kampagne erfolgreich gesendet."],
+          "partially-sent": [
+            "warning",
+            "Kampagne teilweise gesendet. Fehlgeschlagene oder übersprungene Empfänger sind im Zähler sichtbar.",
+          ],
+          "delivery-failed": [
+            "error",
+            "Die Kampagne konnte nicht gesendet werden. Es wurde kein erfolgreicher Versand bestätigt.",
+          ],
+          "delivery-disabled": ["warning", "Der E-Mail-Versand ist deaktiviert."],
+          "domain-not-verified": [
+            "warning",
+            "Die Absenderdomain ist noch nicht für den Produktionsversand freigegeben.",
+          ],
+          "configuration-error": [
+            "error",
+            "Die Resend-Konfiguration ist unvollständig.",
+          ],
+          "recipient-limit-exceeded": [
+            "warning",
+            "Die Empfängerzahl überschreitet das konfigurierte Sicherheitslimit.",
+          ],
+          "already-processing": [
+            "warning",
+            "Diese Kampagne wird bereits verarbeitet oder wurde zwischenzeitlich geändert.",
+          ],
+          "already-processed": [
+            "warning",
+            "Diese Kampagne kann in ihrem aktuellen Status nicht erneut gestartet werden.",
+          ],
+          "no-pending-recipients": [
+            "warning",
+            "Für diese Kampagne gibt es keine noch zu verarbeitenden Empfänger.",
+          ],
+          "recipient-load-failed": [
+            "error",
+            "Die Empfängerliste konnte nicht sicher geladen werden.",
+          ],
+          "campaign-not-found": ["error", "Die Kampagne wurde nicht gefunden."],
+          "invalid-campaign": ["error", "Die Kampagnenkennung ist ungültig."],
+        } as const,
+      }
+    : {
+        send: "Kampanyayı Gönder",
+        retry: "Başarısız Alıcıları Tekrar Gönder",
+        sending: "Güvenle gönderiliyor...",
+        confirmation:
+          "Kampanya şimdi kayıtlı alıcılara gönderilecek. Devam edilsin mi?",
+        readyTitle:
+          deliveryReadiness.mode === "test"
+            ? "Resend test modu hazır"
+            : "Resend üretim gönderimi hazır",
+        readyDescription:
+          deliveryReadiness.mode === "test"
+            ? "Yalnızca izin verilen test adreslerine e-posta gider; diğer alıcılar atlanır."
+            : `E-postalar ${deliveryReadiness.fromEmail} adresinden gönderilir.`,
+        blockedTitle: "E-posta gönderimi güvenlik kilidinde",
+        blockedDescription:
+          !deliveryReadiness.ok &&
+          deliveryReadiness.code === "production_domain_not_verified"
+            ? "Alan adı doğrulaması onaylanana kadar üretim gönderimi kapalı kalır."
+            : !deliveryReadiness.ok &&
+              deliveryReadiness.code === "configuration_error"
+              ? "Resend ayarları eksik. Sunucu ortam değişkenlerini kontrol et."
+              : "Gönderim modu kapalı. Taslaklar güvenle kaydedilmeye devam edebilir.",
+        results: {
+          sent: ["success", "Kampanya başarıyla gönderildi."],
+          "partially-sent": [
+            "warning",
+            "Kampanya kısmen gönderildi. Başarısız veya atlanan alıcılar sayaçlarda gösteriliyor.",
+          ],
+          "delivery-failed": [
+            "error",
+            "Kampanya gönderilemedi. Başarılı bir teslim isteği doğrulanmadı.",
+          ],
+          "delivery-disabled": ["warning", "E-posta gönderimi kapalı."],
+          "domain-not-verified": [
+            "warning",
+            "Gönderen alan adı üretim gönderimi için henüz doğrulanmadı.",
+          ],
+          "configuration-error": ["error", "Resend ayarları eksik."],
+          "recipient-limit-exceeded": [
+            "warning",
+            "Alıcı sayısı yapılandırılmış güvenlik sınırını aşıyor.",
+          ],
+          "already-processing": [
+            "warning",
+            "Bu kampanya zaten işleniyor veya bu sırada durumu değişti.",
+          ],
+          "already-processed": [
+            "warning",
+            "Bu kampanya mevcut durumunda yeniden başlatılamaz.",
+          ],
+          "no-pending-recipients": [
+            "warning",
+            "Bu kampanyada işlenecek bekleyen alıcı bulunmuyor.",
+          ],
+          "recipient-load-failed": [
+            "error",
+            "Alıcı listesi güvenli biçimde yüklenemedi.",
+          ],
+          "campaign-not-found": ["error", "Kampanya bulunamadı."],
+          "invalid-campaign": ["error", "Kampanya kimliği geçersiz."],
+        } as const,
+      };
+
+  const deliveryMessage = params.delivery
+    ? deliveryCopy.results[
+        params.delivery as keyof typeof deliveryCopy.results
+      ] ?? null
+    : null;
+
   let campaignsQuery = supabaseAdmin
     .from("email_campaigns")
     .select(
@@ -359,6 +502,42 @@ export default async function CampaignHistoryPage({
             </div>
           }
         />
+
+        {deliveryMessage && (
+          <ToastNotification
+            type={deliveryMessage[0]}
+            title={deliveryMessage[1]}
+          />
+        )}
+
+        <div
+          className={`mb-6 rounded-2xl border p-4 ${
+            deliveryReadiness.ok
+              ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+              : "border-amber-200 bg-amber-50 text-amber-950"
+          }`}
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p className="font-black">
+                {deliveryReadiness.ok
+                  ? deliveryCopy.readyTitle
+                  : deliveryCopy.blockedTitle}
+              </p>
+              <p className="mt-1 text-sm leading-6 opacity-80">
+                {deliveryReadiness.ok
+                  ? deliveryCopy.readyDescription
+                  : deliveryCopy.blockedDescription}
+              </p>
+            </div>
+            <StatusPill
+              tone={deliveryReadiness.ok ? "success" : "warning"}
+              className="shrink-0"
+            >
+              {deliveryReadiness.mode.toUpperCase()}
+            </StatusPill>
+          </div>
+        </div>
 
         <SectionCard
           className="mb-6"
@@ -519,32 +698,62 @@ export default async function CampaignHistoryPage({
                       </dl>
                     </div>
 
+                    <div className="grid gap-3">
                     <dl className="grid grid-cols-2 gap-2 text-center text-xs sm:grid-cols-4">
-                      <div className="rounded-xl bg-slate-100 px-3 py-2">
-                        <dt className="text-slate-500">{copy.recipient}</dt>
-                        <dd className="mt-1 text-base font-black text-slate-900">
-                          {campaign.recipient_count}
-                        </dd>
-                      </div>
-                      <div className="rounded-xl bg-emerald-50 px-3 py-2">
-                        <dt className="text-emerald-700">{copy.sent}</dt>
-                        <dd className="mt-1 text-base font-black text-emerald-900">
-                          {campaign.sent_count}
-                        </dd>
-                      </div>
-                      <div className="rounded-xl bg-red-50 px-3 py-2">
-                        <dt className="text-red-700">{copy.failed}</dt>
-                        <dd className="mt-1 text-base font-black text-red-900">
-                          {campaign.failed_count}
-                        </dd>
-                      </div>
-                      <div className="rounded-xl bg-amber-50 px-3 py-2">
-                        <dt className="text-amber-700">{copy.skipped}</dt>
-                        <dd className="mt-1 text-base font-black text-amber-900">
-                          {campaign.skipped_count}
-                        </dd>
-                      </div>
-                    </dl>
+                        <div className="rounded-xl bg-slate-100 px-3 py-2">
+                          <dt className="text-slate-500">{copy.recipient}</dt>
+                          <dd className="mt-1 text-base font-black text-slate-900">
+                            {campaign.recipient_count}
+                          </dd>
+                        </div>
+                        <div className="rounded-xl bg-emerald-50 px-3 py-2">
+                          <dt className="text-emerald-700">{copy.sent}</dt>
+                          <dd className="mt-1 text-base font-black text-emerald-900">
+                            {campaign.sent_count}
+                          </dd>
+                        </div>
+                        <div className="rounded-xl bg-red-50 px-3 py-2">
+                          <dt className="text-red-700">{copy.failed}</dt>
+                          <dd className="mt-1 text-base font-black text-red-900">
+                            {campaign.failed_count}
+                          </dd>
+                        </div>
+                        <div className="rounded-xl bg-amber-50 px-3 py-2">
+                          <dt className="text-amber-700">{copy.skipped}</dt>
+                          <dd className="mt-1 text-base font-black text-amber-900">
+                            {campaign.skipped_count}
+                          </dd>
+                        </div>
+                      </dl>
+
+                      {(
+                        [
+                          "draft",
+                          "prepared",
+                          "partially_failed",
+                          "failed",
+                        ] as CampaignStatus[]
+                      ).includes(campaign.status) && (
+                        <form action={sendEmailCampaign}>
+                          <input
+                            type="hidden"
+                            name="campaignId"
+                            value={campaign.id}
+                          />
+                          <SendEmailCampaignButton
+                            label={
+                              campaign.status === "failed" ||
+                              campaign.status === "partially_failed"
+                                ? deliveryCopy.retry
+                                : deliveryCopy.send
+                            }
+                            pendingLabel={deliveryCopy.sending}
+                            confirmation={deliveryCopy.confirmation}
+                            disabled={!deliveryReadiness.ok}
+                          />
+                        </form>
+                      )}
+                    </div>
                   </article>
                 ))}
               </div>

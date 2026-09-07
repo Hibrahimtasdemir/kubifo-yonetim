@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getEmailDeliveryReadiness } from "@/lib/communication/email/config";
 import { loadCommunicationRecipientDirectory } from "@/lib/communication/recipients";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -81,6 +82,7 @@ export default async function CommunicationCenterPage({
   const { success } = await searchParams;
   const locale = await getLocale();
   const isGerman = locale === "de";
+  const deliveryReadiness = getEmailDeliveryReadiness();
 
   const copy = isGerman
     ? {
@@ -241,6 +243,38 @@ export default async function CommunicationCenterPage({
         } satisfies Record<CampaignAudienceType, string>,
       };
 
+  const providerNotice = isGerman
+    ? deliveryReadiness.ok
+      ? deliveryReadiness.mode === "test"
+        ? {
+            title: "Resend-Testmodus ist aktiv",
+            description:
+              "Nur freigegebene Testadressen erhalten E-Mails. Der produktive Versand bleibt weiterhin geschützt.",
+          }
+        : {
+            title: "Resend-Produktionsversand ist bereit",
+            description: `E-Mails werden über ${deliveryReadiness.fromEmail} versendet. Jede Kampagne benötigt eine manuelle Bestätigung.`,
+          }
+      : {
+          title: copy.providerNoticeTitle,
+          description: copy.providerNoticeDescription,
+        }
+    : deliveryReadiness.ok
+      ? deliveryReadiness.mode === "test"
+        ? {
+            title: "Resend test modu etkin",
+            description:
+              "Yalnızca izin verilen test adresleri e-posta alır. Üretim gönderimi güvenlik kilidinde kalır.",
+          }
+        : {
+            title: "Resend üretim gönderimi hazır",
+            description: `E-postalar ${deliveryReadiness.fromEmail} adresinden gönderilir. Her kampanya için manuel onay gerekir.`,
+          }
+      : {
+          title: copy.providerNoticeTitle,
+          description: copy.providerNoticeDescription,
+        };
+
   const [directory, campaignsResponse] = await Promise.all([
     loadCommunicationRecipientDirectory(),
     supabaseAdmin
@@ -336,17 +370,26 @@ export default async function CommunicationCenterPage({
           </div>
         )}
 
-        <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+        <div
+          className={`mb-6 rounded-2xl border p-4 ${
+            deliveryReadiness.ok
+              ? "border-emerald-200 bg-emerald-50 text-emerald-950"
+              : "border-amber-200 bg-amber-50 text-amber-950"
+          }`}
+        >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="font-black">{copy.providerNoticeTitle}</p>
-              <p className="mt-1 max-w-4xl text-sm leading-6 text-amber-800">
-                {copy.providerNoticeDescription}
+              <p className="font-black">{providerNotice.title}</p>
+              <p className="mt-1 max-w-4xl text-sm leading-6 opacity-80">
+                {providerNotice.description}
               </p>
             </div>
 
-            <StatusPill tone="warning" className="shrink-0">
-              MVP
+            <StatusPill
+              tone={deliveryReadiness.ok ? "success" : "warning"}
+              className="shrink-0"
+            >
+              {deliveryReadiness.mode.toUpperCase()}
             </StatusPill>
           </div>
         </div>
