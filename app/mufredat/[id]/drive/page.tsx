@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
@@ -12,7 +13,7 @@ import {
 
 type CurriculumDrivePageProps = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{ status?: string; notice?: string }>;
 };
 
 type CurriculumProgram = {
@@ -209,6 +210,10 @@ export default async function CurriculumDrivePage({
       ? copy.statuses[status as keyof typeof copy.statuses]
       : null;
   const statusIsSuccess = status === "saved" || status === "removed";
+  const noticeKey =
+    typeof resolvedSearchParams.notice === "string"
+      ? resolvedSearchParams.notice
+      : status;
 
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
@@ -228,17 +233,11 @@ export default async function CurriculumDrivePage({
         />
 
         {statusMessage && (
-          <div
-            className={
-              "mb-6 rounded-2xl border p-4 text-sm font-bold " +
-              (statusIsSuccess
-                ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                : "border-red-200 bg-red-50 text-red-800")
-            }
-            role="status"
-          >
-            {statusMessage}
-          </div>
+          <ToastNotification
+            key={noticeKey}
+            type={statusIsSuccess ? "success" : "error"}
+            title={statusMessage}
+          />
         )}
 
         {databaseError && (
@@ -333,7 +332,7 @@ export default async function CurriculumDrivePage({
 
                 <form
                   action={saveCurriculumWeekDriveLink}
-                  className="mt-4 grid gap-3 border-t border-slate-200 pt-4 lg:grid-cols-[minmax(0,1fr)_auto]"
+                  className="mt-4 grid gap-3 border-t border-slate-200 pt-4 lg:grid-cols-[minmax(0,1fr)_15rem]"
                 >
                   <input type="hidden" name="programId" value={program.id} />
                   <input type="hidden" name="weekId" value={week.id} />
@@ -353,7 +352,7 @@ export default async function CurriculumDrivePage({
                   </label>
                   <button
                     type="submit"
-                    className="min-h-11 self-end rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-black text-white transition hover:bg-blue-700"
+                    className="min-h-12 w-full self-end rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-black text-white transition hover:bg-blue-700"
                   >
                     {isLinked ? copy.update : copy.save}
                   </button>
@@ -362,13 +361,13 @@ export default async function CurriculumDrivePage({
                 {isLinked && (
                   <form
                     action={removeCurriculumWeekDriveLink}
-                    className="mt-3 flex justify-end"
+                    className="mt-3 flex justify-stretch lg:justify-end"
                   >
                     <input type="hidden" name="programId" value={program.id} />
                     <input type="hidden" name="weekId" value={week.id} />
                     <button
                       type="submit"
-                      className="min-h-10 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm font-black text-red-700 transition hover:bg-red-100"
+                      className="min-h-12 w-full rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-black text-red-700 transition hover:bg-red-100 lg:w-60"
                     >
                       {copy.remove}
                     </button>
