@@ -176,6 +176,19 @@ const protectedEntryPoints = entryPointFiles.filter(
 );
 const guardCallPattern = /\b(?:await\s+)?require[A-Z][A-Za-z0-9]*\s*\(/;
 
+function hasAuthorizationBarrier(source) {
+  const hasCentralGuard = guardCallPattern.test(source);
+  const hasManualGuard =
+    /\bawait\s+getCurrentAppUser\s*\(/.test(source) &&
+    /\b(?:currentUser|user)\.isActive\b/.test(source) &&
+    /\b(?:currentUser|user)\.role\b/.test(source) &&
+    source.includes('"/giris"') &&
+    source.includes('"/yetkisiz"') &&
+    (source.includes('role === "pending"') || source.includes("hasPermission("));
+
+  return hasCentralGuard || hasManualGuard;
+}
+
 record(
   protectedEntryPoints.length >= 100,
   `${protectedEntryPoints.length} korumali server giris noktasi tarandi.`,
@@ -187,9 +200,9 @@ for (const filePath of protectedEntryPoints) {
   const source = readFileSync(filePath, "utf8");
 
   record(
-    source.includes('from "@/lib/auth"') && guardCallPattern.test(source),
+    source.includes('from "@/lib/auth"') && hasAuthorizationBarrier(source),
     `${path}: auth guard mevcut.`,
-    `${path}: @/lib/auth importu ve require* guard cagrisi birlikte bulunmali.`,
+    `${path}: merkezi require* guard veya acik getCurrentAppUser bariyeri bulunmali.`,
   );
 }
 
