@@ -18,7 +18,7 @@ function Assert-CommandExists {
   param([Parameter(Mandatory = $true)][string]$Name)
 
   if (-not (Get-Command $Name -ErrorAction SilentlyContinue)) {
-    throw "Gerekli komut bulunamadı: $Name"
+    throw "Gerekli komut bulunamadi: $Name"
   }
 }
 
@@ -34,7 +34,11 @@ function Invoke-CheckedCommand {
   & $Command @Arguments
 
   if ($LASTEXITCODE -ne 0) {
-    throw "$Label başarısız oldu. Exit code: $LASTEXITCODE"
+    if ($Label -eq "Temiz bagimlilik kurulumu" -and $LASTEXITCODE -eq -4048) {
+      throw "npm ci bir dosyayi degistiremedi. Calisan npm run dev / Next.js / Node sureclerini kapatip komutu yeniden calistirin."
+    }
+
+    throw "$Label basarisiz oldu. Exit code: $LASTEXITCODE"
   }
 }
 
@@ -48,7 +52,7 @@ function Get-CheckedCommandOutput {
   $Output = @(& $Command @Arguments)
 
   if ($LASTEXITCODE -ne 0) {
-    throw "$Label başarısız oldu. Exit code: $LASTEXITCODE"
+    throw "$Label basarisiz oldu. Exit code: $LASTEXITCODE"
   }
 
   return $Output
@@ -58,11 +62,11 @@ Push-Location $RepositoryRoot
 
 try {
   if (-not (Test-Path -LiteralPath "package.json" -PathType Leaf)) {
-    throw "Repository kökü doğrulanamadı: package.json bulunamadı."
+    throw "Repository koku dogrulanamadi: package.json bulunamadi."
   }
 
   if (-not (Test-Path -LiteralPath "supabase/migrations" -PathType Container)) {
-    throw "supabase/migrations klasörü bulunamadı."
+    throw "supabase/migrations klasoru bulunamadi."
   }
 
   Assert-CommandExists -Name "git"
@@ -71,7 +75,7 @@ try {
   Assert-CommandExists -Name "npx.cmd"
 
   $Branch = (
-    Get-CheckedCommandOutput -Label "Branch kontrolü" -Command "git" -Arguments @(
+    Get-CheckedCommandOutput -Label "Branch kontrolu" -Command "git" -Arguments @(
       "branch",
       "--show-current"
     )
@@ -79,27 +83,28 @@ try {
   $Branch = $Branch.Trim()
 
   if ([string]::IsNullOrWhiteSpace($Branch)) {
-    throw "Detached HEAD üzerinde cutover preflight çalıştırılamaz."
+    throw "Detached HEAD uzerinde cutover preflight calistirilamaz."
   }
 
   $DirtyEntries = @(
-    Get-CheckedCommandOutput -Label "Working tree kontrolü" -Command "git" -Arguments @(
+    Get-CheckedCommandOutput -Label "Working tree kontrolu" -Command "git" -Arguments @(
       "status",
       "--porcelain"
     )
   )
 
   if ($DirtyEntries.Count -gt 0) {
-    throw "Working tree temiz değil. Preflight öncesi değişiklikleri commit edin veya güvenli biçimde ayırın."
+    throw "Working tree temiz degil. Preflight oncesi degisiklikleri commit edin veya guvenli bicimde ayirin."
   }
 
-  Invoke-CheckedCommand -Label "Git whitespace kontrolü" -Command "git" -Arguments @(
+  Invoke-CheckedCommand -Label "Git whitespace kontrolu" -Command "git" -Arguments @(
+    "--no-pager",
     "diff",
     "--check"
   )
 
   $TrackedEnvironmentFiles = @(
-    Get-CheckedCommandOutput -Label "Tracked environment dosyaları" -Command "git" -Arguments @(
+    Get-CheckedCommandOutput -Label "Tracked environment dosyalari" -Command "git" -Arguments @(
       "ls-files",
       ".env*"
     )
@@ -110,7 +115,7 @@ try {
   )
 
   if ($UnexpectedEnvironmentFiles.Count -gt 0) {
-    throw "Beklenmeyen tracked environment dosyası bulundu. Secret içeriğini ekrana yazdırmadan Git geçmişini inceleyin."
+    throw "Beklenmeyen tracked environment dosyasi bulundu. Secret icerigini ekrana yazdirmadan Git gecmisini inceleyin."
   }
 
   $MigrationFiles = @(
@@ -119,7 +124,7 @@ try {
   )
 
   if ($MigrationFiles.Count -eq 0) {
-    throw "Migration dosyası bulunamadı."
+    throw "Migration dosyasi bulunamadi."
   }
 
   $InvalidMigrationFiles = @(
@@ -129,7 +134,7 @@ try {
   )
 
   if ($InvalidMigrationFiles.Count -gt 0) {
-    throw "Standart dışı migration dosya adı bulundu: $($InvalidMigrationFiles.Name -join ', ')"
+    throw "Standart disi migration dosya adi bulundu: $($InvalidMigrationFiles.Name -join ', ')"
   }
 
   $DuplicateMigrationTimestamps = @(
@@ -139,12 +144,12 @@ try {
   )
 
   if ($DuplicateMigrationTimestamps.Count -gt 0) {
-    throw "Aynı timestamp ile birden fazla migration bulundu: $($DuplicateMigrationTimestamps.Name -join ', ')"
+    throw "Ayni timestamp ile birden fazla migration bulundu: $($DuplicateMigrationTimestamps.Name -join ', ')"
   }
 
   if ($RequireDevelopSync) {
     if ($Branch -ne "develop") {
-      throw "-RequireDevelopSync yalnız develop branch'inde kullanılabilir. Aktif branch: $Branch"
+      throw "-RequireDevelopSync yalniz develop branch'inde kullanilabilir. Aktif branch: $Branch"
     }
 
     Invoke-CheckedCommand -Label "Origin fetch" -Command "git" -Arguments @(
@@ -154,7 +159,7 @@ try {
     )
 
     $Divergence = (
-      Get-CheckedCommandOutput -Label "Develop eşitlik kontrolü" -Command "git" -Arguments @(
+      Get-CheckedCommandOutput -Label "Develop esitlik kontrolu" -Command "git" -Arguments @(
         "rev-list",
         "--left-right",
         "--count",
@@ -168,23 +173,23 @@ try {
       $DivergenceParts[0] -ne "0" -or
       $DivergenceParts[1] -ne "0"
     ) {
-      throw "develop ile origin/develop eşit değil: $Divergence"
+      throw "develop ile origin/develop esit degil: $Divergence"
     }
   }
 
   $NodeVersion = (
-    Get-CheckedCommandOutput -Label "Node sürümü" -Command "node" -Arguments @(
+    Get-CheckedCommandOutput -Label "Node surumu" -Command "node" -Arguments @(
       "--version"
     )
   ) -join ""
   $NpmVersion = (
-    Get-CheckedCommandOutput -Label "npm sürümü" -Command "npm.cmd" -Arguments @(
+    Get-CheckedCommandOutput -Label "npm surumu" -Command "npm.cmd" -Arguments @(
       "--version"
     )
   ) -join ""
 
   if (-not $SkipInstall) {
-    Invoke-CheckedCommand -Label "Temiz bağımlılık kurulumu" -Command "npm.cmd" -Arguments @(
+    Invoke-CheckedCommand -Label "Temiz bagimlilik kurulumu" -Command "npm.cmd" -Arguments @(
       "ci"
     )
   }
@@ -217,13 +222,13 @@ try {
 
   if ($RunSupabaseDryRun) {
     if ([string]::IsNullOrWhiteSpace($ExpectedSupabaseProjectRef)) {
-      throw "-RunSupabaseDryRun için -ExpectedSupabaseProjectRef zorunludur."
+      throw "-RunSupabaseDryRun icin -ExpectedSupabaseProjectRef zorunludur."
     }
 
     $ProjectRefPath = "supabase/.temp/project-ref"
 
     if (-not (Test-Path -LiteralPath $ProjectRefPath -PathType Leaf)) {
-      throw "Bağlı Supabase project ref bulunamadı. Önce hedef projeyi açıkça linkleyin."
+      throw "Bagli Supabase project ref bulunamadi. Once hedef projeyi acikca linkleyin."
     }
 
     $LinkedSupabaseProjectRef = (
@@ -231,10 +236,10 @@ try {
     ).Trim()
 
     if ($LinkedSupabaseProjectRef -ne $ExpectedSupabaseProjectRef.Trim()) {
-      throw "Bağlı Supabase projesi beklenen ref ile eşleşmiyor. Dry-run durduruldu."
+      throw "Bagli Supabase projesi beklenen ref ile eslesmiyor. Dry-run durduruldu."
     }
 
-    Invoke-CheckedCommand -Label "Supabase CLI yardım kontrolü" -Command "npx.cmd" -Arguments @(
+    Invoke-CheckedCommand -Label "Supabase CLI yardim kontrolu" -Command "npx.cmd" -Arguments @(
       "--yes",
       "supabase@$PinnedSupabaseCliVersion",
       "db",
@@ -281,7 +286,7 @@ try {
   } | Format-List
 
   Write-Host "KUBIFO PRODUCTION CUTOVER PREFLIGHT: PASSED" -ForegroundColor Green
-  Write-Warning "Bu sonuç production GO kararı değildir. Backup/restore, environment, migration uygulama ve rol smoke kanıtları ayrıca tamamlanmalıdır."
+  Write-Warning "Bu sonuc production GO karari degildir. Backup/restore, environment, migration uygulama ve rol smoke kanitlari ayrica tamamlanmalidir."
 }
 finally {
   Pop-Location
