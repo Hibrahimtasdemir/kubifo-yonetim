@@ -77,6 +77,11 @@ rollback) is documented in `docs/PRODUCTION.md`.
 The current production decision gates, recent feature regressions and evidence
 ledger are documented in `docs/FINAL_PRODUCTION_CUTOVER_AUDIT.md`.
 
+The staging/production identity, ownership and environment scope evidence is
+tracked in `docs/PRODUCTION_ENVIRONMENT_INVENTORY.md`. Its companion script
+checks local configuration without printing secret values or contacting remote
+services.
+
 Run the read-only repository preflight from a clean branch with:
 
 ```powershell
