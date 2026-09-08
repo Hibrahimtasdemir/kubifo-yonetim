@@ -24,6 +24,10 @@ Kendisine atanmış sınıflar ve bu sınıflardaki öğrenciler üzerinde eğit
 
 Dernek tarafında yönetim kurulu, üye ve bağışçı bilgilerini yalnızca görüntüler. Mekân rezervasyonu oluşturabilir ve yalnızca kendi rezervasyonlarını yönetebilir. Finans işlemlerine erişmez.
 
+guardian
+
+Yalnızca kendi aile kapsamındaki çocukları, kampanyaları ve takvim kayıtlarını görüntüler. Duyurulara ve bildirimlere erişebilir. Sınıf/eğitim yönetimi, finans, dernek yönetimi ve sistem yönetimi alanlarına erişmez.
+
 pending
 
 Aktif yetkisi bulunmayan, yönetici onayı bekleyen kullanıcıdır.
@@ -577,6 +581,16 @@ Finance rolü gider kategorileri, dönem yönetimi, ücret tarifeleri, kullanıc
 Finance rolü yönetim kurulu ve toplantı protokollerine erişemez.
 
 Doğrudan URL erişimi sayfa ve server action seviyesinde engellenmelidir.
+
+Guardian Rolü İçin Güvenlik Kuralları
+
+Guardian yalnızca kendisine bağlı çocukları ve kendi aile kapsamındaki kampanya/takvim kayıtlarını görebilir.
+
+İlişkisiz öğrenci veya aile kaydı ID’si doğrudan URL ya da server action ile kullanıldığında erişim reddedilmelidir.
+
+Guardian sınıf yönetimi, eğitim değerlendirmesi, finans, üye/bağışçı, kullanıcı yönetimi ve işlem geçmişi alanlarına erişemez.
+
+Guardian erişimi, menü görünürlüğünün yanında kayıt sahipliği kontrolüyle de doğrulanmalıdır.
 
 Pending Rolü İçin Güvenlik Kuralları
 

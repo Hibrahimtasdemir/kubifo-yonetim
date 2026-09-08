@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "security:role-audit": "node scripts/staging-role-smoke-audit.mjs",
     "i18n:audit": "node scripts/i18n-audit.mjs",
     "i18n:ui-audit": "node scripts/i18n-ui-audit.mjs"
   },

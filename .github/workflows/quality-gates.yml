@@ -52,6 +52,9 @@ jobs:
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Run role and authorization static audit
+        run: npm run security:role-audit
+
       - name: Run lint
         run: npm run lint
 
