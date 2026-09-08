@@ -61,7 +61,7 @@ Before committing a functional change:
 npm run security:role-audit
 npm run lint
 npm run build
-````
+```
 
 The role audit is a local, read-only source check. Runtime role and record-scope
 evidence is collected with `docs/STAGING_ROLE_SMOKE_AUDIT.md`.
