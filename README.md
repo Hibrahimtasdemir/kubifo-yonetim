@@ -71,9 +71,16 @@ npm run i18n:ui-audit
 
 ## Production
 
-Production deployment requirements, environment separation, backup, smoke
-testing and rollback are documented in:
+The production foundation (environment separation, backup, smoke testing and
+rollback) is documented in `docs/PRODUCTION.md`.
 
-`docs/PRODUCTION.md`
+The current production decision gates, recent feature regressions and evidence
+ledger are documented in `docs/FINAL_PRODUCTION_CUTOVER_AUDIT.md`.
+
+Run the read-only repository preflight from a clean branch with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\production-cutover-preflight.ps1
+```
 
 Do not point local or preview deployments at the production Supabase project.
