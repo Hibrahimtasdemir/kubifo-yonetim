@@ -37,15 +37,16 @@ değiştirmez ve gerçek e-posta göndermez.
 | Kritik | Production migration eşitliği | AÇIK | Doğru project ref üzerinde dry-run incelemesi, onaylı push ve migration list eşitliği |
 | Yüksek | Production environment değişkenleri | AÇIK | Vercel Production scope kontrolü; hiçbir secret değeri belgeye veya log'a yazılmadan iki kişi doğrulaması |
 | Yüksek | Rol bazlı production smoke | AÇIK | Admin, finance, teacher, guardian ve pending test sonuçları |
-| Yüksek | Repository merge kontrolü | AÇIK | `develop` için branch protection + zorunlu CI veya production PR'ında iki kişi tarafından kaydedilmiş manuel kalite onayı |
+| Yüksek | Repository merge kontrolü | KISMEN AÇIK | GitHub Actions kalite workflow'u mevcuttur; `develop` için required check/branch protection veya production PR'ında iki kişi tarafından kaydedilmiş manuel kalite onayı gerekir |
 | Orta | Drive erişim sahipliği | AÇIK | Drive yöneticisi, yedek yönetici ve öğretmen erişim örneklemi kayıt altına alınmış |
 | Ertelenmiş | Resend DNS doğrulaması | BLOKE/ERTELENDİ | DNS yöneticisi belirlendiğinde DKIM/SPF doğrulaması ve yalnız allowlist ile test gönderimi |
 
-GitHub'da audit anında Vercel commit durumu bulunmakta, fakat GitHub Actions
-workflow'u bulunmamaktadır ve `develop` protected görünmemektedir. Bu nedenle
-lint, TypeScript ve build kontrolleri production PR'ında manuel kanıt olarak
-kaydedilmelidir; tercihen production geçişinden önce zorunlu CI ve branch
-protection etkinleştirilmelidir.
+GitHub Actions kalite workflow'u PR ve `develop`/`main` push'larında lint,
+TypeScript, i18n ve build kontrollerini çalıştırır. Ancak `develop` protected
+görünmemektedir. İlk başarılı workflow koşusundan sonra repository planı izin
+veriyorsa bu job required check yapılmalıdır. Bu mümkün değilse production
+PR'ında workflow ve Vercel sonuçları iki kişi tarafından manuel kanıt olarak
+kaydedilmelidir; doğrudan push'ın kalite kapısını atlayabileceği unutulmamalıdır.
 
 ## 4. Environment matrisi
 
