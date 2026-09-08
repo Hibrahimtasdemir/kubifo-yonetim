@@ -211,8 +211,14 @@ try {
     & git check-ignore -q --no-index -- $EnvironmentFileRelative
     $EnvironmentFileIgnored = ($LASTEXITCODE -eq 0)
 
-    & git ls-files --error-unmatch -- $EnvironmentFileRelative *> $null
-    $EnvironmentFileTracked = ($LASTEXITCODE -eq 0)
+    $TrackedEnvironmentFileEntries = @(
+      Get-CheckedGitOutput -Arguments @(
+        "ls-files",
+        "--",
+        $EnvironmentFileRelative
+      )
+    )
+    $EnvironmentFileTracked = ($TrackedEnvironmentFileEntries.Count -gt 0)
 
     if ($EnvironmentFileTracked) {
       throw "Environment dosyasi Git tarafindan izleniyor. Islem durduruldu."
