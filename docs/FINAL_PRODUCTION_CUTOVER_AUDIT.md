@@ -53,6 +53,11 @@ kaydedilmelidir; doğrudan push'ın kalite kapısını atlayabileceği unutulmam
 Secret değerlerini terminal çıktısına, ekran görüntüsüne, issue/PR metnine
 veya bu belgeye yazmayın.
 
+Staging/production kimliği, sahiplik ve environment scope kanıtları
+`docs/PRODUCTION_ENVIRONMENT_INVENTORY.md` içinde takip edilir.
+`scripts/production-environment-inventory.ps1` lokal değerleri yazdırmadan ve
+remote servislere bağlanmadan tutarlılık kontrolü sağlar.
+
 | Değişken | Preview/Staging | Production | Kural |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Staging URL | Production URL | Ortamlar farklı olmalı |
