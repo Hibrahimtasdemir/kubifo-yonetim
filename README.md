@@ -82,6 +82,10 @@ tracked in `docs/PRODUCTION_ENVIRONMENT_INVENTORY.md`. Its companion script
 checks local configuration without printing secret values or contacting remote
 services.
 
+The current cutover execution order, completed staging evidence, open production
+gates and final GO/NO-GO decision record are maintained in
+`docs/PRODUCTION_CUTOVER_READINESS.md`.
+
 Run the read-only repository preflight from a clean branch with:
 
 ```powershell
