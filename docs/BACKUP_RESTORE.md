@@ -115,6 +115,52 @@ powershell -NoProfile -ExecutionPolicy Bypass `
   -Environment staging `
   -ProjectRef "kfiycnrsugidadhvxxty"
 
+Production adayı baseline backup
+
+9 Eylül 2026 tarihinde doğrulanan mevcut production adayı:
+
+Project ref: hpnleybsjanddoavbrxc
+
+Project adı: Hibrahimtasdemir's Project (yeniden adlandırma bekliyor)
+
+Region/plan: West EU (Ireland), eu-west-1, Free/Nano
+
+Migration baseline: 79 local, 11 remote, 68 bekleyen; remote-only migration yok
+
+Veri baseline: 35 public tabloda istatistiksel satır tahmini 0, 4 eski Auth
+kimliği ve 0 Storage bucket
+
+Bu aday üzerinde herhangi bir migration veya kullanıcı temizliği yapılmadan
+önce Connect ekranından yalnız bu project ref'e ait connection string geçici
+ortam değişkenine atanır. Değer ekrana yazdırılmaz:
+
+$env:SOURCE_DB_URL = "<PRODUCTION_CANDIDATE_DATABASE_CONNECTION_STRING>"
+
+Ardından koruyucu, salt-okunur logical baseline backup çalıştırılır:
+
+powershell -NoProfile -ExecutionPolicy Bypass `
+  -File ".\scripts\backup-supabase.ps1" `
+  -Environment production `
+  -ProjectRef "hpnleybsjanddoavbrxc" `
+  -AllowProduction
+
+-Environment production ve -AllowProduction yalnız bu backup çalıştırmasına
+açık onay verir; migration, reset, repair veya kullanıcı silme yetkisi vermez.
+Script URL host/user bilgisinin verilen project ref ile eşleşmediğini görürse
+backup başlamadan durur.
+
+Backup tamamlandıktan sonra connection string parent PowerShell oturumundan
+kaldırılır:
+
+Remove-Item Env:SOURCE_DB_URL -ErrorAction SilentlyContinue
+
+Bu baseline backup tek başına production backup/restore kapısını kapatmaz.
+Supabase CLI dump'ının managed Auth kayıtlarını içerdiği varsayılmaz. Dört eski
+Auth kimliği ayrıca envanterlenir; silme öncesinde oturum temizliği planlanır.
+Storage bucket sorgusu baseline'da boş olsa da migration öncesinde tekrar
+çalıştırılır. Backup hash doğrulaması ve boş lokal hedefe restore geçmeden
+gerçek migration push yapılmaz.
+
 Script şu kontrolleri backup başlamadan yapar:
 
 Supabase CLI sürümü tam olarak 2.116.0
