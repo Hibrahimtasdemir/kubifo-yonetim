@@ -200,15 +200,6 @@ export default function LocalizedDateInput({
         )}
       </legend>
 
-      {description && (
-        <p
-          id={descriptionId}
-          className="mb-2 text-xs leading-5 text-slate-500"
-        >
-          {description}
-        </p>
-      )}
-
       <input
         type="hidden"
         name={name}
@@ -315,6 +306,15 @@ export default function LocalizedDateInput({
         <span>{labels.month}</span>
         <span>{labels.year}</span>
       </div>
+
+      {description && (
+        <p
+          id={descriptionId}
+          className="mt-2 text-xs leading-5 text-slate-500"
+        >
+          {description}
+        </p>
+      )}
 
       {hasInteracted && validationMessage && (
         <p
