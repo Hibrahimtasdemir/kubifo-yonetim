@@ -405,7 +405,7 @@ export default async function StudentsPage({
           };
 
     return (
-      <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+      <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
         <div className="mx-auto max-w-[1500px]">
           <PageHeader
             eyebrow={copy.eyebrow}
@@ -414,7 +414,7 @@ export default async function StudentsPage({
             actions={
               <Link
                 href="/yoklama"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
               >
                 {copy.attendance}
               </Link>
@@ -461,7 +461,7 @@ export default async function StudentsPage({
           >
             <form
               action="/ogrenciler"
-              className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
+              className="mb-6 rounded-3xl border border-white/80 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
             >
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1.3fr)_minmax(200px,0.8fr)_auto_auto] xl:items-end">
                 <div className="min-w-0">
@@ -478,7 +478,7 @@ export default async function StudentsPage({
                     type="search"
                     defaultValue={q ?? ""}
                     placeholder={t("filters.searchPlaceholder")}
-                    className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   />
                 </div>
 
@@ -494,7 +494,7 @@ export default async function StudentsPage({
                     id="classId"
                     name="classId"
                     defaultValue={selectedOwnClassId}
-                    className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   >
                     <option value="">{t("filters.allClasses")}</option>
 
@@ -508,14 +508,14 @@ export default async function StudentsPage({
 
                 <button
                   type="submit"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
                 >
                   {actions("filter")}
                 </button>
 
                 <Link
                   href="/ogrenciler"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
                 >
                   {actions("clear")}
                 </Link>
@@ -541,16 +541,16 @@ export default async function StudentsPage({
                   }}
                 />
 
-                <div className="hidden overflow-x-auto md:block">
-                  <table className="w-full min-w-[800px] border-collapse text-left">
+                <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm md:block">
+                  <table className="w-full min-w-[800px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 text-sm text-slate-500">
-                        <th className="pb-3 font-semibold">{t("table.student")}</th>
-                        <th className="pb-3 font-semibold">{t("table.class")}</th>
-                        <th className="pb-3 font-semibold">
+                      <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+                        <th className="px-4 py-3 font-black">{t("table.student")}</th>
+                        <th className="px-4 py-3 font-black">{t("table.class")}</th>
+                        <th className="px-4 py-3 font-black">
                           {t("table.educationProgram")}
                         </th>
-                        <th className="pb-3 font-semibold">{common("action")}</th>
+                        <th className="px-4 py-3 font-black">{common("action")}</th>
                       </tr>
                     </thead>
 
@@ -558,26 +558,26 @@ export default async function StudentsPage({
                       {filteredTeacherStudents.map((student) => (
                         <tr
                           key={student.id}
-                          className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                          className="border-b border-slate-100 transition hover:bg-[#edf4f7]/60 last:border-0"
                         >
-                          <td className="py-4 font-semibold text-slate-900">
+                          <td className="px-4 py-4 font-semibold text-slate-900">
                             {student.first_name} {student.last_name}
                           </td>
 
-                          <td className="py-4">
+                          <td className="px-4 py-4">
                             <StatusPill tone="violet">
                               {student.className}
                             </StatusPill>
                           </td>
 
-                          <td className="py-4 text-slate-600">
+                          <td className="px-4 py-4 text-slate-600">
                             {student.programName}
                           </td>
 
-                          <td className="py-4">
+                          <td className="px-4 py-4">
                             <Link
                               href={`/siniflar/${student.classId}`}
-                              className="font-semibold text-violet-700 hover:underline"
+                              className="font-bold text-[#264253] hover:underline"
                             >
                               {copy.classAction}
                             </Link>
@@ -603,7 +603,7 @@ export default async function StudentsPage({
                   ) : (
                     <Link
                       href="/siniflar"
-                      className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                      className="inline-flex rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
                     >
                       {locale === "de" ? "Meine Klassen" : "Sınıflarım"}
                     </Link>
@@ -1050,7 +1050,7 @@ export default async function StudentsPage({
   ] as const;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow={t(
@@ -1079,7 +1079,7 @@ export default async function StudentsPage({
 
               <Link
                 href="/ogrenciler/yeni"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-5 text-sm font-bold text-white transition hover:bg-blue-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
               >
                 {actions(
                   "addNewStudent"
@@ -1162,7 +1162,7 @@ export default async function StudentsPage({
         >
           <form
             action="/ogrenciler"
-            className="mb-6 rounded-3xl border border-slate-200 bg-slate-50 p-4"
+            className="mb-6 rounded-3xl border border-white/80 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
           >
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(145px,0.75fr)_minmax(165px,0.85fr)_minmax(190px,0.95fr)_auto_auto] xl:items-end">
               <div className="min-w-0">
@@ -1183,7 +1183,7 @@ export default async function StudentsPage({
                   placeholder={t(
                     "filters.searchPlaceholder"
                   )}
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 
@@ -1203,7 +1203,7 @@ export default async function StudentsPage({
                   defaultValue={
                     selectedClassId
                   }
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 >
                   <option value="">
                     {t(
@@ -1246,7 +1246,7 @@ export default async function StudentsPage({
                   defaultValue={
                     selectedTeacherId
                   }
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 >
                   <option value="">
                     {t(
@@ -1291,7 +1291,7 @@ export default async function StudentsPage({
                       ? "1"
                       : ""
                   }
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 >
                   <option value="">
                     {t(
@@ -1309,14 +1309,14 @@ export default async function StudentsPage({
 
               <button
                 type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-slate-800 px-5 text-sm font-bold text-white transition hover:bg-slate-900"
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
               >
                 {actions("filter")}
               </button>
 
               <Link
                 href="/ogrenciler"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
               >
                 {actions("clear")}
               </Link>
@@ -1372,39 +1372,39 @@ export default async function StudentsPage({
                 }}
               />
 
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full min-w-[1250px] border-collapse text-left">
+              <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm md:block">
+                <table className="w-full min-w-[1250px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-sm text-slate-500">
-                      <th className="pb-3 font-semibold">
+                    <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+                      <th className="px-4 py-3 font-black">
                         {t("table.student")}
                       </th>
 
-                      <th className="pb-3 font-semibold">
+                      <th className="px-4 py-3 font-black">
                         {t("table.guardian")}
                       </th>
 
-                      <th className="pb-3 font-semibold">
+                      <th className="px-4 py-3 font-black">
                         {t("table.class")}
                       </th>
 
-                      <th className="pb-3 font-semibold">
+                      <th className="px-4 py-3 font-black">
                         {t("table.educationProgram")}
                       </th>
 
-                      <th className="pb-3 font-semibold">
+                      <th className="px-4 py-3 font-black">
                         {t("table.monthlyFee")}
                       </th>
 
-                      <th className="pb-3 font-semibold">
+                      <th className="px-4 py-3 font-black">
                         {t("table.currentMonthFeeStatus")}
                       </th>
 
-                      <th className="pb-3 font-semibold">
+                      <th className="px-4 py-3 font-black">
                         {t("table.registrationStatus")}
                       </th>
 
-                      <th className="pb-3 font-semibold">
+                      <th className="px-4 py-3 font-black">
                         {common("action")}
                       </th>
                     </tr>
@@ -1414,22 +1414,22 @@ export default async function StudentsPage({
                     {filteredStudents.map((student) => (
                       <tr
                         key={student.id}
-                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                        className="border-b border-slate-100 transition hover:bg-[#edf4f7]/60 last:border-0"
                       >
-                        <td className="py-4 font-semibold">
+                        <td className="px-4 py-4 font-semibold">
                           <Link
                             href={`/ogrenciler/${student.id}`}
-                            className="text-slate-900 transition hover:text-blue-600 hover:underline"
+                            className="text-slate-950 transition hover:text-[#264253] hover:underline"
                           >
                             {student.first_name} {student.last_name}
                           </Link>
                         </td>
 
-                        <td className="py-4 text-slate-600">
+                        <td className="px-4 py-4 text-slate-600">
                           {student.guardianName}
                         </td>
 
-                        <td className="py-4">
+                        <td className="px-4 py-4">
                           <StatusPill
                             tone={student.classId ? "violet" : "warning"}
                           >
@@ -1437,15 +1437,15 @@ export default async function StudentsPage({
                           </StatusPill>
                         </td>
 
-                        <td className="py-4 text-slate-600">
+                        <td className="px-4 py-4 text-slate-600">
                           {student.programName}
                         </td>
 
-                        <td className="py-4 font-bold">
+                        <td className="px-4 py-4 font-bold">
                           {formatEuro(student.monthlyFee, numberLocale)}
                         </td>
 
-                        <td className="py-4">
+                        <td className="px-4 py-4">
                           <StatusPill tone={feeStatusTone(student.feeStatus)}>
                             {feeStatusLabels[student.feeStatus]}
                           </StatusPill>
@@ -1471,7 +1471,7 @@ export default async function StudentsPage({
                           )}
                         </td>
 
-                        <td className="py-4">
+                        <td className="px-4 py-4">
                           <StatusPill
                             tone={studentStatusTone(student.is_active)}
                           >
@@ -1481,10 +1481,10 @@ export default async function StudentsPage({
                           </StatusPill>
                         </td>
 
-                        <td className="py-4">
+                        <td className="px-4 py-4">
                           <Link
                             href={`/ogrenciler/${student.id}`}
-                            className="font-semibold text-blue-600 hover:underline"
+                            className="font-bold text-[#264253] hover:underline"
                           >
                             {actions("details")}
                           </Link>
@@ -1514,7 +1514,7 @@ export default async function StudentsPage({
                 ) : (
                   <Link
                     href="/ogrenciler/yeni"
-                    className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                    className="inline-flex rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
                   >
                     {actions("addNewStudent")}
                   </Link>

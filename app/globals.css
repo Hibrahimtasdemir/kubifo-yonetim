@@ -1,8 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f4f7f9;
+  --foreground: #17212b;
+  --surface: #ffffff;
+  --surface-muted: #edf3f6;
+  --brand-navy: #264253;
+  --brand-navy-strong: #1c3442;
+  --brand-coral: #d9695d;
+  --brand-coral-soft: #f8e5e2;
+  --focus-ring: rgba(37, 99, 235, 0.78);
 }
 
 @theme inline {
@@ -12,10 +19,49 @@
   --font-mono: var(--font-geist-mono);
 }
 
-body {
+html {
   background: var(--background);
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 8% -8%, rgba(217, 105, 93, 0.12), transparent 28rem),
+    radial-gradient(circle at 92% 4%, rgba(38, 66, 83, 0.11), transparent 30rem),
+    linear-gradient(180deg, #f9fbfc 0%, var(--background) 26rem);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(217, 105, 93, 0.24);
+  color: var(--brand-navy-strong);
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.kubifo-app-content {
+  min-height: calc(100vh - 4.75rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 @keyframes kubifo-pill-shine {
   0% {

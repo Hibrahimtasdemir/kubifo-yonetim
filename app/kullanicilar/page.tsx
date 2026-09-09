@@ -267,7 +267,7 @@ export default async function UsersPage() {
   ).length;
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+    <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
           eyebrow={tAudit("users.systemManagement")}
@@ -290,7 +290,7 @@ export default async function UsersPage() {
 
               <Link
                 href="/kullanicilar/yeni"
-                className="rounded-xl bg-violet-600 px-5 py-3 text-center font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-center font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
               >
                 {isGerman ? "+ Neuer Benutzer" : "+ Yeni Kullanıcı"}
               </Link>
@@ -357,35 +357,35 @@ export default async function UsersPage() {
           }
         >
           {userRows.length > 0 ? (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1180px] border-collapse text-left">
+            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <table className="w-full min-w-[1180px] border-collapse text-left text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-sm text-slate-500">
-                    <th className="pb-3 font-semibold">
+                  <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+                    <th className="px-4 py-3 font-black">
                       {isGerman ? "Benutzer" : "Kullanıcı"}
                     </th>
 
-                    <th className="pb-3 font-semibold">
+                    <th className="px-4 py-3 font-black">
                       {isGerman ? "Rolle" : "Rol"}
                     </th>
 
-                    <th className="pb-3 font-semibold">
+                    <th className="px-4 py-3 font-black">
                       {isGerman ? "Verknüpfter Datensatz" : "Bağlı Kayıt"}
                     </th>
 
-                    <th className="pb-3 font-semibold">
+                    <th className="px-4 py-3 font-black">
                       {isGerman ? "Kontostatus" : "Hesap Durumu"}
                     </th>
 
-                    <th className="pb-3 font-semibold">
+                    <th className="px-4 py-3 font-black">
                       {isGerman ? "Letzte Anmeldung" : "Son Giriş"}
                     </th>
 
-                    <th className="pb-3 font-semibold">
+                    <th className="px-4 py-3 font-black">
                       {isGerman ? "Erstellt" : "Oluşturulma"}
                     </th>
 
-                    <th className="pb-3 font-semibold">
+                    <th className="px-4 py-3 font-black">
                       {isGerman ? "Aktion" : "İşlem"}
                     </th>
                   </tr>
@@ -395,9 +395,9 @@ export default async function UsersPage() {
                   {userRows.map((user) => (
                     <tr
                       key={user.id}
-                      className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                      className="border-b border-slate-100 transition hover:bg-[#edf4f7]/60 last:border-0"
                     >
-                      <td className="py-4">
+                      <td className="px-4 py-4">
                         <p className="font-bold">
                           {user.fullName}
                         </p>
@@ -407,7 +407,7 @@ export default async function UsersPage() {
                         </p>
                       </td>
 
-                      <td className="py-4">
+                      <td className="px-4 py-4">
                         <StatusPill
                           tone={roleTone(user.role)}
                         >
@@ -415,7 +415,7 @@ export default async function UsersPage() {
                         </StatusPill>
                       </td>
 
-                      <td className="py-4">
+                      <td className="px-4 py-4">
                         {user.role === "teacher" ? (
                           user.hasValidTeacherConnection ? (
                             <StatusPill tone="info">
@@ -443,7 +443,7 @@ export default async function UsersPage() {
                         )}
                       </td>
 
-                      <td className="py-4">
+                      <td className="px-4 py-4">
                         <StatusPill
                           tone={accountStatusTone(
                             user.isActive
@@ -459,18 +459,18 @@ export default async function UsersPage() {
                         </StatusPill>
                       </td>
 
-                      <td className="py-4 text-slate-600">
+                      <td className="px-4 py-4 text-slate-600">
                         {formatDate(user.lastSignInAt, locale, isGerman)}
                       </td>
 
-                      <td className="py-4 text-slate-600">
+                      <td className="px-4 py-4 text-slate-600">
                         {formatDate(user.createdAt, locale, isGerman)}
                       </td>
 
-                      <td className="py-4">
+                      <td className="px-4 py-4">
                         <Link
                           href={`/kullanicilar/${user.id}/duzenle`}
-                          className="inline-flex rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                          className="inline-flex min-h-10 items-center rounded-xl border border-[#264253]/15 bg-[#edf4f7] px-3 py-2 text-sm font-black text-[#264253] transition hover:border-[#264253]/25 hover:bg-[#dce9ef]"
                         >
                           {isGerman ? "Bearbeiten" : "Düzenle"}
                         </Link>
@@ -491,7 +491,7 @@ export default async function UsersPage() {
               action={
                 <Link
                   href="/kullanicilar/yeni"
-                  className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                  className="inline-flex rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
                 >
                   {isGerman ? "+ Neuer Benutzer" : "+ Yeni Kullanıcı"}
                 </Link>

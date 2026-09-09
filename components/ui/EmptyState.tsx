@@ -16,7 +16,7 @@ export default function EmptyState({
 }: EmptyStateProps) {
   return (
     <div
-      className={`relative min-w-0 overflow-hidden rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center sm:p-8 ${className}`}
+      className={`relative min-w-0 overflow-hidden rounded-3xl border border-dashed border-[#264253]/25 bg-gradient-to-br from-white via-slate-50 to-[#edf4f7] p-6 text-center shadow-sm sm:p-10 ${className}`}
     >
       <div
         aria-hidden="true"
@@ -28,17 +28,17 @@ export default function EmptyState({
       <div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-violet-200 bg-white/90 shadow-sm"
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#264253]/15 bg-[#264253] shadow-lg shadow-[#264253]/20 ring-4 ring-white"
         >
           <span className="grid grid-cols-2 gap-1">
-            <span className="h-2 w-2 rounded-sm bg-violet-300" />
-            <span className="h-2 w-2 rounded-sm bg-violet-500" />
-            <span className="h-2 w-2 rounded-sm bg-violet-500" />
-            <span className="h-2 w-2 rounded-sm bg-violet-300" />
+            <span className="h-2 w-2 rounded-sm bg-white/55" />
+            <span className="h-2 w-2 rounded-sm bg-[#d9695d]" />
+            <span className="h-2 w-2 rounded-sm bg-[#d9695d]" />
+            <span className="h-2 w-2 rounded-sm bg-white/55" />
           </span>
         </div>
 
-        <p className="mt-4 break-words text-lg font-black leading-6 text-slate-950">
+        <p className="mt-5 break-words text-lg font-black leading-6 text-slate-950">
           {title}
         </p>
 
