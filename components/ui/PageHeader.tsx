@@ -32,7 +32,7 @@ export default function PageHeader({
 
   return (
     <header
-      className={`${defaultMarginClass} relative isolate overflow-hidden rounded-3xl border border-white/80 bg-white/90 p-5 shadow-[0_20px_60px_-38px_rgba(15,23,42,0.5)] ring-1 ring-slate-200/70 backdrop-blur sm:p-6 lg:p-7 ${className}`}
+      className={`${defaultMarginClass} relative isolate overflow-hidden rounded-3xl border border-slate-300/90 bg-white/90 p-5 shadow-[0_20px_60px_-38px_rgba(15,23,42,0.5)] ring-1 ring-slate-300/60 backdrop-blur sm:p-6 lg:p-7 ${className}`}
     >
       <div
         aria-hidden="true"
