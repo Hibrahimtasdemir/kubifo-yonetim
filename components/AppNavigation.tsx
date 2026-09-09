@@ -949,8 +949,8 @@ export default function AppNavigation({
 
             <LanguageSwitcher />
 
-            <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-white/80 bg-gradient-to-br from-white to-slate-100/80 px-2.5 py-2 shadow-sm ring-1 ring-slate-200/70">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-700">
+            <div className="flex h-11 min-w-0 items-center gap-2 self-center rounded-2xl border border-white/80 bg-gradient-to-br from-white to-slate-100/80 px-2.5 py-1 shadow-sm ring-1 ring-slate-200/70">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-700">
                 {initials}
               </div>
 
@@ -971,7 +971,7 @@ export default function AppNavigation({
                 setOpenGroupId(null);
                 setMobileMenuOpen(false);
               }}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
             />
           </div>
 
