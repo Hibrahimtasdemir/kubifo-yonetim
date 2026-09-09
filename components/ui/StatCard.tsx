@@ -31,49 +31,49 @@ const toneClasses: Record<
     eyebrow: "text-slate-500",
     value: "text-slate-950",
     background: "bg-gradient-to-br from-white to-slate-50/90",
-    border: "border-slate-200/80",
+    border: "border-slate-300",
     accent: "bg-slate-400",
   },
   brand: {
     eyebrow: "text-[#264253]",
     value: "text-[#264253]",
     background: "bg-gradient-to-br from-white to-[#edf4f7]",
-    border: "border-[#264253]/15",
+    border: "border-[#264253]/25",
     accent: "bg-[#264253]",
   },
   blue: {
     eyebrow: "text-blue-700",
     value: "text-blue-800",
     background: "bg-gradient-to-br from-white to-blue-50",
-    border: "border-blue-200",
+    border: "border-blue-300",
     accent: "bg-blue-500",
   },
   emerald: {
     eyebrow: "text-emerald-700",
     value: "text-emerald-800",
     background: "bg-gradient-to-br from-white to-emerald-50",
-    border: "border-emerald-200",
+    border: "border-emerald-300",
     accent: "bg-emerald-500",
   },
   red: {
     eyebrow: "text-red-700",
     value: "text-red-800",
     background: "bg-gradient-to-br from-white to-red-50",
-    border: "border-red-200",
+    border: "border-red-300",
     accent: "bg-red-500",
   },
   amber: {
     eyebrow: "text-amber-700",
     value: "text-amber-800",
     background: "bg-gradient-to-br from-white to-amber-50",
-    border: "border-amber-200",
+    border: "border-amber-300",
     accent: "bg-amber-500",
   },
   violet: {
     eyebrow: "text-violet-700",
     value: "text-violet-800",
     background: "bg-gradient-to-br from-white to-violet-50",
-    border: "border-violet-200",
+    border: "border-violet-300",
     accent: "bg-violet-500",
   },
 };
@@ -89,7 +89,7 @@ export default function StatCard({
 
   return (
     <article
-      className={`group/stat relative flex min-w-0 flex-col overflow-hidden rounded-3xl border ${classes.border} ${classes.background} p-5 shadow-[0_18px_45px_-36px_rgba(15,23,42,0.6)] ring-1 ring-white/80 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_48px_-34px_rgba(15,23,42,0.5)] motion-reduce:transform-none motion-reduce:transition-none ${className}`}
+      className={`group/stat relative flex min-w-0 flex-col overflow-hidden rounded-3xl border ${classes.border} ${classes.background} p-5 shadow-[0_18px_45px_-36px_rgba(15,23,42,0.6)] ring-1 ring-slate-200/70 transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_22px_48px_-34px_rgba(15,23,42,0.5)] motion-reduce:transform-none motion-reduce:transition-none ${className}`}
     >
       <span
         aria-hidden="true"
