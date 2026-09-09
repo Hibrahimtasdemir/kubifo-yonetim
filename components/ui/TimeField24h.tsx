@@ -79,7 +79,7 @@ export default function TimeField24h({
       <div
         className={
           controlClassName ??
-          "flex min-h-12 w-full items-center rounded-xl border border-slate-200 bg-white px-4 transition focus-within:border-violet-500 focus-within:ring-4 focus-within:ring-violet-500/10"
+          "flex min-h-12 w-full items-center rounded-xl border border-slate-300 bg-white/95 px-4 shadow-sm transition focus-within:border-[#264253] focus-within:ring-4 focus-within:ring-[#264253]/10"
         }
       >
         <svg

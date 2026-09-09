@@ -22,7 +22,7 @@ type SubmitButtonProps = {
 
 const variantClassNames: Record<SubmitButtonVariant, string> = {
   primary:
-    "bg-blue-600 text-white hover:bg-blue-700 focus-visible:ring-blue-200",
+    "bg-gradient-to-r from-[#264253] to-[#31596f] text-white shadow-sm shadow-[#264253]/20 hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:ring-[#264253]/20",
   violet:
     "bg-violet-600 text-white hover:bg-violet-700 focus-visible:ring-violet-200",
   success:
@@ -32,7 +32,7 @@ const variantClassNames: Record<SubmitButtonVariant, string> = {
   warning:
     "bg-amber-600 text-white hover:bg-amber-700 focus-visible:ring-amber-200",
   secondary:
-    "border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 focus-visible:ring-slate-200",
+    "border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50 focus-visible:ring-slate-200",
 };
 
 export default function SubmitButton({
@@ -54,7 +54,7 @@ export default function SubmitButton({
       aria-disabled={isDisabled}
       aria-busy={pending}
       className={[
-        "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold transition",
+        "inline-flex h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-black transition duration-200 hover:-translate-y-0.5 motion-reduce:transform-none",
         "focus-visible:outline-none focus-visible:ring-4",
         "disabled:cursor-not-allowed disabled:opacity-60",
         fullWidth ? "w-full" : "",

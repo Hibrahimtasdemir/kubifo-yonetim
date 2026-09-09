@@ -62,7 +62,7 @@ export default function LoginForm({ nextPath }: LoginFormProps) {
           required
           autoComplete="email"
           placeholder="ornek@kubifo.de"
-          className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
+          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
         />
       </div>
 
@@ -80,7 +80,7 @@ export default function LoginForm({ nextPath }: LoginFormProps) {
           type="password"
           required
           autoComplete="current-password"
-          className="w-full rounded-xl border border-slate-200 px-4 py-3 outline-none transition focus:border-violet-500"
+          className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
         />
       </div>
 
@@ -93,7 +93,7 @@ export default function LoginForm({ nextPath }: LoginFormProps) {
       <button
         type="submit"
         disabled={isLoading}
-        className="w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-md shadow-[#264253]/20 transition duration-200 hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transform-none"
       >
         {isLoading ? "Giriş yapılıyor..." : "Giriş Yap"}
       </button>
