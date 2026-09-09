@@ -1,6 +1,6 @@
 # KUBIFO Production Cutover Readiness
 
-Tarih: 9 Eylül 2026  
+Tarih: 9 Eylül 2026
 Kaynak branch: `develop`  
 Çalışma branch'i: `chore/production-cutover-readiness`  
 Karar durumu: **NO-GO / HAZIRLIK DEVAM EDİYOR**
