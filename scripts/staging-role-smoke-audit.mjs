@@ -1,0 +1,237 @@
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { extname, join, relative, sep } from "node:path";
+
+const repositoryRoot = process.cwd();
+const failures = [];
+const checks = [];
+
+function normalizePath(filePath) {
+  return relative(repositoryRoot, filePath).split(sep).join("/");
+}
+
+function readRequired(relativePath) {
+  const absolutePath = join(repositoryRoot, relativePath);
+
+  if (!existsSync(absolutePath)) {
+    failures.push(`${relativePath}: dosya bulunamadi.`);
+    return "";
+  }
+
+  return readFileSync(absolutePath, "utf8");
+}
+
+function record(condition, successMessage, failureMessage) {
+  if (condition) {
+    checks.push(successMessage);
+    return;
+  }
+
+  failures.push(failureMessage);
+}
+
+function listSourceFiles(directory) {
+  if (!existsSync(directory)) {
+    return [];
+  }
+
+  return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const fullPath = join(directory, entry.name);
+
+    if (entry.isDirectory()) {
+      return listSourceFiles(fullPath);
+    }
+
+    return [fullPath];
+  });
+}
+
+function extractQuotedValues(source) {
+  return [...source.matchAll(/"([A-Za-z0-9.]+)"/g)].map((match) => match[1]);
+}
+
+function extractRoleBlock(source, role, nextRole) {
+  const endPattern = nextRole ? `\\n\\s*${nextRole}:` : "\\n\\s*};";
+  const pattern = new RegExp(`${role}:([\\s\\S]*?)${endPattern}`);
+  return source.match(pattern)?.[1] ?? "";
+}
+
+const permissionsSource = readRequired("lib/permissions.ts");
+const authSource = readRequired("lib/auth.ts");
+const adminClientSource = readRequired("lib/supabase/admin.ts");
+
+const rolesDeclaration = permissionsSource.match(
+  /export const APP_USER_ROLES\s*=\s*\[([\s\S]*?)\]\s*as const/,
+)?.[1] ?? "";
+const declaredRoles = extractQuotedValues(rolesDeclaration);
+const expectedRoles = ["admin", "finance", "teacher", "guardian", "pending"];
+
+record(
+  JSON.stringify(declaredRoles) === JSON.stringify(expectedRoles),
+  "Merkezi rol listesi dogrulandi.",
+  `lib/permissions.ts: rol listesi beklenen sirada olmali (${expectedRoles.join(", ")}).`,
+);
+
+const roleOrder = ["admin", "finance", "teacher", "guardian", "pending"];
+const roleBlocks = Object.fromEntries(
+  roleOrder.map((role, index) => [
+    role,
+    extractRoleBlock(permissionsSource, role, roleOrder[index + 1]),
+  ]),
+);
+
+record(
+  /new Set\(APP_PERMISSIONS\)/.test(roleBlocks.admin),
+  "Admin tum permission listesini devralir.",
+  "lib/permissions.ts: admin tum APP_PERMISSIONS degerlerini devralmali.",
+);
+record(
+  /new Set<AppPermission>\(\s*\[\s*\]\s*\)/.test(roleBlocks.pending) ||
+    /new Set<AppPermission>\(\s*\)/.test(roleBlocks.pending),
+  "Pending rolunun permission listesi bos.",
+  "lib/permissions.ts: pending rolune permission verilmemeli.",
+);
+
+const permissionExpectations = {
+  finance: {
+    allow: ["finance.payments.manage", "finance.expenses.manage", "finance.reports.view"],
+    deny: ["education.attendance.manageAll", "system.users.manage"],
+  },
+  teacher: {
+    allow: [
+      "education.classes.viewAssigned",
+      "education.attendance.manageAssigned",
+      "education.studentProgress.manageAssigned",
+    ],
+    deny: ["finance.payments.manage", "education.students.viewAll", "system.users.manage"],
+  },
+  guardian: {
+    allow: [
+      "dashboard.view",
+      "education.campaigns.viewOwnFamily",
+      "education.calendar.viewOwnFamily",
+    ],
+    deny: ["finance.payments.manage", "education.classes.viewAssigned", "system.users.manage"],
+  },
+};
+
+for (const [role, expectation] of Object.entries(permissionExpectations)) {
+  for (const permission of expectation.allow) {
+    record(
+      roleBlocks[role].includes(`"${permission}"`),
+      `${role}: ${permission} izni mevcut.`,
+      `lib/permissions.ts: ${role} rolu ${permission} iznini icermeli.`,
+    );
+  }
+
+  for (const permission of expectation.deny) {
+    record(
+      !roleBlocks[role].includes(`"${permission}"`),
+      `${role}: ${permission} izni verilmemis.`,
+      `lib/permissions.ts: ${role} rolune ${permission} izni verilmemeli.`,
+    );
+  }
+}
+
+for (const helper of [
+  "requireActiveAppUser",
+  "requireAnyRole",
+  "requirePermission",
+  "requireAnyPermission",
+]) {
+  record(
+    authSource.includes(`export async function ${helper}`),
+    `${helper} yardimcisi mevcut.`,
+    `lib/auth.ts: ${helper} yardimcisi bulunamadi.`,
+  );
+}
+
+for (const redirectPath of ["/giris", "/beklemede", "/yetkisiz"]) {
+  record(
+    authSource.includes(`redirect("${redirectPath}")`),
+    `${redirectPath} guvenli yonlendirmesi mevcut.`,
+    `lib/auth.ts: ${redirectPath} yonlendirmesi bulunamadi.`,
+  );
+}
+
+record(
+  adminClientSource.includes('import "server-only"'),
+  "Supabase yonetici istemcisi server-only.",
+  'lib/supabase/admin.ts: import "server-only" korunmali.',
+);
+
+const publicPageAllowlist = new Set([
+  "app/giris/page.tsx",
+  "app/beklemede/page.tsx",
+  "app/yetkisiz/page.tsx",
+]);
+const appSourceFiles = listSourceFiles(join(repositoryRoot, "app")).filter((filePath) =>
+  [".ts", ".tsx"].includes(extname(filePath)),
+);
+const entryPointFiles = appSourceFiles.filter((filePath) => {
+  const path = normalizePath(filePath);
+  return path.endsWith("/page.tsx") || path.endsWith("/actions.ts") || path.endsWith("/route.ts");
+});
+const protectedEntryPoints = entryPointFiles.filter(
+  (filePath) => !publicPageAllowlist.has(normalizePath(filePath)),
+);
+const guardCallPattern = /\b(?:await\s+)?require[A-Z][A-Za-z0-9]*\s*\(/;
+
+function hasAuthorizationBarrier(source) {
+  const hasCentralGuard = guardCallPattern.test(source);
+  const hasManualGuard =
+    /\bawait\s+getCurrentAppUser\s*\(/.test(source) &&
+    /\b(?:currentUser|user)\.isActive\b/.test(source) &&
+    /\b(?:currentUser|user)\.role\b/.test(source) &&
+    source.includes('"/giris"') &&
+    source.includes('"/yetkisiz"') &&
+    (source.includes('role === "pending"') || source.includes("hasPermission("));
+
+  return hasCentralGuard || hasManualGuard;
+}
+
+record(
+  protectedEntryPoints.length >= 100,
+  `${protectedEntryPoints.length} korumali server giris noktasi tarandi.`,
+  `app/: beklenenden az korumali giris noktasi bulundu (${protectedEntryPoints.length}). Tarama kapsamını kontrol edin.`,
+);
+
+for (const filePath of protectedEntryPoints) {
+  const path = normalizePath(filePath);
+  const source = readFileSync(filePath, "utf8");
+
+  record(
+    source.includes('from "@/lib/auth"') && hasAuthorizationBarrier(source),
+    `${path}: auth guard mevcut.`,
+    `${path}: merkezi require* guard veya acik getCurrentAppUser bariyeri bulunmali.`,
+  );
+}
+
+const forbiddenSecretFiles = appSourceFiles
+  .concat(listSourceFiles(join(repositoryRoot, "components")))
+  .filter((filePath) => [".ts", ".tsx", ".js", ".jsx"].includes(extname(filePath)))
+  .filter((filePath) => readFileSync(filePath, "utf8").includes("SUPABASE_SECRET_KEY"))
+  .map(normalizePath);
+
+record(
+  forbiddenSecretFiles.length === 0,
+  "Client ve uygulama kaynaklarinda Supabase secret key referansi yok.",
+  `SUPABASE_SECRET_KEY yalnizca server env katmaninda kullanilmali: ${forbiddenSecretFiles.join(", ")}`,
+);
+
+console.log("KUBIFO STAGING ROLE SMOKE STATIC AUDIT");
+console.log("---------------------------------------");
+console.log(`ChecksPassed       : ${checks.length}`);
+console.log(`ProtectedEntrypoints: ${protectedEntryPoints.length}`);
+console.log(`Failures           : ${failures.length}`);
+console.log("NetworkRequestMade : False");
+console.log("DatabaseWriteMade  : False");
+console.log("PaidResourceCreated: False");
+
+if (failures.length > 0) {
+  console.error("\nFAILED\n");
+  failures.forEach((failure) => console.error(`- ${failure}`));
+  process.exitCode = 1;
+} else {
+  console.log("\nKUBIFO STAGING ROLE SMOKE STATIC AUDIT: PASSED");
+  console.log("Manual staging role/scope smoke tests are still required.");
+}
