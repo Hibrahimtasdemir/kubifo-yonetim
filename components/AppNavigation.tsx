@@ -745,24 +745,28 @@ export default function AppNavigation({
   return (
     <nav
       ref={navigationRef}
-      className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur print:hidden"
+      className="sticky top-0 z-50 border-b border-white/70 bg-white/90 shadow-[0_10px_35px_-28px_rgba(15,23,42,0.7)] backdrop-blur-xl print:hidden"
     >
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#264253] via-[#d9695d] to-[#264253]"
+      />
       <div className="mx-auto max-w-[1680px] px-4 sm:px-6 md:px-8">
-        <div className="flex h-[72px] items-center justify-between gap-3">
+        <div className="flex h-[76px] items-center justify-between gap-3">
           <Link
             href="/"
             onClick={() => {
               setOpenGroupId(null);
               setMobileMenuOpen(false);
             }}
-            className="flex min-w-0 shrink-0 items-center gap-3"
+            className="group flex min-w-0 shrink-0 items-center gap-3 rounded-2xl pr-2 transition-colors hover:bg-slate-100/70"
           >
             <Image
               src="/kubifo-logo.jpg"
               alt={t("logoAlt")}
               width={46}
               height={46}
-              className="h-11 w-11 rounded-xl object-contain"
+              className="h-11 w-11 rounded-2xl object-contain shadow-sm ring-1 ring-slate-200 transition-transform duration-200 group-hover:scale-[1.03]"
               priority
             />
 
@@ -798,7 +802,7 @@ export default function AppNavigation({
                     }
                     className={`inline-flex min-h-10 items-center rounded-xl px-2.5 py-2 text-[13px] font-black transition min-[1600px]:px-3.5 min-[1600px]:text-sm ${
                       active
-                        ? "bg-[#264253] text-white shadow-sm"
+                        ? "bg-gradient-to-r from-[#264253] to-[#31596f] text-white shadow-sm shadow-[#264253]/20"
                         : "text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
                     }`}
                   >
@@ -835,7 +839,7 @@ export default function AppNavigation({
                       }
                       className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-bold transition min-[1600px]:gap-2 min-[1600px]:px-3.5 min-[1600px]:text-sm ${
                         routeActive || open
-                          ? "border-[#264253]/15 bg-[#edf4f7] text-[#264253]"
+                          ? "border-[#264253]/15 bg-gradient-to-r from-[#edf4f7] to-white text-[#264253]"
                           : "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
                       }`}
                       aria-expanded={open}
@@ -864,7 +868,7 @@ export default function AppNavigation({
                     {open && (
                       <div
                         role="menu"
-                        className="absolute left-1/2 top-[calc(100%+0.75rem)] w-80 -translate-x-1/2 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl"
+                        className="absolute left-1/2 top-[calc(100%+0.75rem)] w-80 -translate-x-1/2 rounded-3xl border border-white/80 bg-white/95 p-2.5 shadow-[0_24px_65px_-24px_rgba(15,23,42,0.45)] ring-1 ring-slate-200/70 backdrop-blur-xl"
                       >
                         <div className="rounded-xl bg-slate-50 px-3 py-3">
                           <p className="text-sm font-black text-slate-950">
@@ -945,7 +949,7 @@ export default function AppNavigation({
 
             <LanguageSwitcher />
 
-            <div className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-2">
+            <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-white/80 bg-gradient-to-br from-white to-slate-100/80 px-2.5 py-2 shadow-sm ring-1 ring-slate-200/70">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-700">
                 {initials}
               </div>
@@ -1011,9 +1015,9 @@ export default function AppNavigation({
         {mobileMenuOpen && (
           <div
             id="kubifo-mobile-navigation"
-            className="border-t border-slate-100 pb-4 pt-4 min-[1360px]:hidden"
+            className="max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain border-t border-slate-100/80 pb-5 pt-4 min-[1360px]:hidden"
           >
-            <div className="mb-4 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <div className="mb-4 flex items-center gap-3 rounded-3xl border border-white/80 bg-gradient-to-br from-white to-slate-100/80 p-3 shadow-sm ring-1 ring-slate-200/70">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-100 text-sm font-black text-violet-700">
                 {initials}
               </div>

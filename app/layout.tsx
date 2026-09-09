@@ -46,6 +46,9 @@ export default async function RootLayout({
   const emailCommunicationModuleEnabled =
     isEmailCommunicationModuleEnabled();
 
+  const skipLinkLabel =
+    locale === "de" ? "Zum Hauptinhalt springen" : "Ana içeriğe geç";
+
   const navigationUser =
     currentUser &&
     currentUser.isActive &&
@@ -70,8 +73,11 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}
       >
+        <a className="kubifo-skip-link" href="#kubifo-main-content">
+          {skipLinkLabel}
+        </a>
         <NextIntlClientProvider
           locale={locale}
           messages={messages}
@@ -82,13 +88,17 @@ export default async function RootLayout({
             emailCommunicationModuleEnabled={emailCommunicationModuleEnabled}
             notificationUnreadCount={notificationUnreadCount}
           />
-          {currentUser &&
-  currentUser.isActive &&
-  (currentUser.role === "teacher" ||
-    currentUser.role === "guardian") && (
-    <PushOptInBanner />
-  )}
-          {children}
+          <div
+            id="kubifo-main-content"
+            className="kubifo-app-content"
+            tabIndex={-1}
+          >
+            {currentUser &&
+              currentUser.isActive &&
+              (currentUser.role === "teacher" ||
+                currentUser.role === "guardian") && <PushOptInBanner />}
+            {children}
+          </div>
         </NextIntlClientProvider>
       </body>
     </html>
