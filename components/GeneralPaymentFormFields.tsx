@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useState } from "react";
-import { useFormStatus } from "react-dom";
+import LocalizedDateInput from "@/components/ui/LocalizedDateInput";
 import StatusPill from "@/components/ui/StatusPill";
+import SubmitButton from "@/components/ui/SubmitButton";
 
 type Student = {
   id: string;
@@ -102,29 +103,6 @@ function donorTypeLabel(
     : (isGerman ? "Person" : "Kişi");
 }
 
-function SubmitPaymentButton({
-  disabled,
-  isGerman,
-}: {
-  disabled: boolean;
-  isGerman: boolean;
-}) {
-  const { pending } = useFormStatus();
-
-  return (
-    <button
-      type="submit"
-      disabled={disabled || pending}
-      aria-disabled={disabled || pending}
-      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-6 py-3 font-bold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
-    >
-      {pending
-        ? (isGerman ? "Zahlung wird gespeichert..." : "Ödeme Kaydediliyor...")
-        : (isGerman ? "Zahlung speichern" : "Ödemeyi Kaydet")}
-    </button>
-  );
-}
-
 export default function GeneralPaymentFormFields({
   students,
   members = [],
@@ -193,9 +171,9 @@ export default function GeneralPaymentFormFields({
           </h2>
 
           <p className="mt-1 text-sm leading-6 text-slate-500">
-            Seçilen ödeme türüne göre öğrenci, üye,
-            bağışçı veya serbest ödeyen alanı
-            gösterilir.
+            {isGerman
+              ? "Je nach Zahlungsart werden die passenden Felder für Schüler, Mitglied, Spender oder freie zahlende Person angezeigt."
+              : "Seçilen ödeme türüne göre öğrenci, üye, bağışçı veya serbest ödeyen alanı gösterilir."}
           </p>
         </div>
 
@@ -261,9 +239,9 @@ export default function GeneralPaymentFormFields({
           </h2>
 
           <p className="mt-1 text-sm leading-6 text-slate-500">
-            Manuel banka seçeneği, bankada görülen
-            hareketin yetkili kişi tarafından sisteme
-            elle kaydedildiğini ifade eder.
+            {isGerman
+              ? "Eine manuelle Bankzahlung bedeutet, dass eine autorisierte Person den bereits sichtbaren Bankumsatz im System erfasst."
+              : "Manuel banka seçeneği, bankada görülen hareketin yetkili kişi tarafından sisteme elle kaydedildiğini ifade eder."}
           </p>
         </div>
 
@@ -327,8 +305,9 @@ export default function GeneralPaymentFormFields({
               </select>
 
               <p className="mt-2 text-xs text-slate-500">
-                Yalnızca aktif öğrenciler
-                listelenir.
+                {isGerman
+                  ? "Es werden nur aktive Schüler angezeigt."
+                  : "Yalnızca aktif öğrenciler listelenir."}
               </p>
             </div>
           )}
@@ -371,8 +350,9 @@ export default function GeneralPaymentFormFields({
               </select>
 
               <p className="mt-2 text-xs text-slate-500">
-                Aktif ve silinmemiş üyeler
-                listelenir.{" "}
+                {isGerman
+                  ? "Es werden nur aktive, nicht gelöschte Mitglieder angezeigt."
+                  : "Aktif ve silinmemiş üyeler listelenir."}{" "}
                 <Link
                   href="/uyeler/yeni"
                   className="font-bold text-blue-600 hover:underline"
@@ -421,8 +401,9 @@ export default function GeneralPaymentFormFields({
               </select>
 
               <p className="mt-2 text-xs text-slate-500">
-                Aktif ve silinmemiş bağışçılar
-                listelenir.{" "}
+                {isGerman
+                  ? "Es werden nur aktive, nicht gelöschte Spender angezeigt."
+                  : "Aktif ve silinmemiş bağışçılar listelenir."}{" "}
                 <Link
                   href="/bagiscilar/yeni"
                   className="font-bold text-blue-600 hover:underline"
@@ -452,8 +433,9 @@ export default function GeneralPaymentFormFields({
               />
 
               <p className="mt-2 text-xs text-slate-500">
-                Diğer gelir türünde ödeyen adı
-                serbest olarak girilir.
+                {isGerman
+                  ? "Bei sonstigen Einnahmen kann der Name frei eingegeben werden."
+                  : "Diğer gelir türünde ödeyen adı serbest olarak girilir."}
               </p>
             </div>
           )}
@@ -479,23 +461,19 @@ export default function GeneralPaymentFormFields({
             />
           </div>
 
-          <div>
-            <label
-              htmlFor="paymentDate"
-              className="mb-2 block text-sm font-bold text-slate-800"
-            >
-              {isGerman ? "Zahlungsdatum *" : "Ödeme Tarihi *"}
-            </label>
-
-            <input
-              id="paymentDate"
-              name="paymentDate"
-              type="date"
-              required
-              defaultValue={today}
-              className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
+          <LocalizedDateInput
+            id="paymentDate"
+            name="paymentDate"
+            label={isGerman ? "Zahlungsdatum" : "Ödeme Tarihi"}
+            locale={locale}
+            required
+            defaultValue={today}
+            description={
+              isGerman
+                ? "Datum des tatsächlichen Zahlungseingangs."
+                : "Ödemenin fiilen alındığı tarih."
+            }
+          />
 
           {hasRelatedMonth && (
             <div>
@@ -529,17 +507,24 @@ export default function GeneralPaymentFormFields({
             className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
           >
             <p className="font-bold">
-              Bu ödeme türü şu anda
-              kaydedilemez.
+              {isGerman
+                ? "Diese Zahlungsart kann derzeit nicht gespeichert werden."
+                : "Bu ödeme türü şu anda kaydedilemez."}
             </p>
 
             <p className="mt-1 text-sm leading-6">
               {isCourseFee &&
-                "Eğitim aidatı için önce aktif bir öğrenci bulunmalıdır."}
+                (isGerman
+                  ? "Für einen Bildungsbeitrag muss zuerst ein aktiver Schüler vorhanden sein."
+                  : "Eğitim aidatı için önce aktif bir öğrenci bulunmalıdır.")}
               {isMembershipFee &&
-                "Üyelik aidatı için önce aktif bir üye oluşturmalısın."}
+                (isGerman
+                  ? "Für einen Mitgliedsbeitrag muss zuerst ein aktives Mitglied vorhanden sein."
+                  : "Üyelik aidatı için önce aktif bir üye oluşturmalısın.")}
               {isDonation &&
-                "Bağış kaydı için önce aktif bir bağışçı oluşturmalısın."}
+                (isGerman
+                  ? "Für eine Spende muss zuerst ein aktiver Spender vorhanden sein."
+                  : "Bağış kaydı için önce aktif bir bağışçı oluşturmalısın.")}
             </p>
           </div>
         )}
@@ -565,8 +550,9 @@ export default function GeneralPaymentFormFields({
         />
 
         <p className="mt-2 text-xs text-slate-500">
-          Makbuzda veya işlem geçmişinde görünmesi
-          gereken kısa açıklamayı yazabilirsin.
+          {isGerman
+            ? "Du kannst eine kurze Beschreibung ergänzen, die auf dem Beleg oder im Aktivitätsprotokoll erscheinen soll."
+            : "Makbuzda veya işlem geçmişinde görünmesi gereken kısa açıklamayı yazabilirsin."}
         </p>
       </section>
 
@@ -578,10 +564,16 @@ export default function GeneralPaymentFormFields({
           {isGerman ? "Abbrechen" : "İptal"}
         </Link>
 
-        <SubmitPaymentButton
+        <SubmitButton
           disabled={missingRequiredRelation}
-          isGerman={isGerman}
-        />
+          pendingText={
+            isGerman
+              ? "Zahlung wird gespeichert..."
+              : "Ödeme kaydediliyor..."
+          }
+        >
+          {isGerman ? "Zahlung speichern" : "Ödemeyi Kaydet"}
+        </SubmitButton>
       </div>
     </>
   );
