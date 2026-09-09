@@ -49,12 +49,20 @@ function Invoke-SupabaseDump {
     [string]$Operation
   )
 
-  & $NpxExecutable `
-    --yes `
-    "supabase@$SupabaseCliVersion" `
-    @Arguments
+  $PreviousErrorActionPreference = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
 
-  $DumpExitCode = $LASTEXITCODE
+  try {
+    & $NpxExecutable `
+      --yes `
+      "supabase@$SupabaseCliVersion" `
+      @Arguments
+
+    $DumpExitCode = $LASTEXITCODE
+  }
+  finally {
+    $ErrorActionPreference = $PreviousErrorActionPreference
+  }
 
   Assert-LastExitCode `
     -Operation $Operation `
@@ -257,14 +265,22 @@ try {
       Select-Object -Last 1
   ).ToString().Trim()
 
-  $CliVersionOutput = @(
-    & $NpxExecutable `
-      --yes `
-      "supabase@$SupabaseCliVersion" `
-      --version 2>&1
-  )
+  $PreviousErrorActionPreference = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
 
-  $CliVersionExitCode = $LASTEXITCODE
+  try {
+    $CliVersionOutput = @(
+      & $NpxExecutable `
+        --yes `
+        "supabase@$SupabaseCliVersion" `
+        --version 2>&1
+    )
+
+    $CliVersionExitCode = $LASTEXITCODE
+  }
+  finally {
+    $ErrorActionPreference = $PreviousErrorActionPreference
+  }
 
   Assert-LastExitCode `
     -Operation "Supabase CLI sürüm kontrolü" `
