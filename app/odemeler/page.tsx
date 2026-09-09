@@ -418,7 +418,7 @@ function getSuccessMessage(
     "payment-cancelled": {
       title: "Ödeme iptal edildi.",
       description:
-        "Kayıt silinmedi; işlem geçmişi korunarak finans toplamlarından çıkarıldı.",
+        "İptal edilen ödeme finans toplamlarından çıkarıldı.",
       tone: "warning",
     },
   };
@@ -432,10 +432,10 @@ function buildMemberName(
   member: AssociationMemberRow,
   isGerman: boolean
 ) {
-  if (
-    member.personal_data_erased
-  ) {
-    return isGerman ? "Gelöschtes Mitglied" : "Silinmiş Üye";
+  if (member.personal_data_erased) {
+    return isGerman
+      ? "Gelöschtes Mitglied"
+      : "Silinmiş Üye";
   }
 
   const fullName =
@@ -454,69 +454,44 @@ function getPayerDisplayInfo({
   isGerman,
 }: {
   payment: PaymentRow;
-  studentById: Map<
-    string,
-    string
-  >;
+  studentById: Map<string, string>;
   memberById: Map<string, string>;
   donorById: Map<string, string>;
   isGerman: boolean;
 }) {
-  if (
-    payment.payment_type ===
-    "course_fee"
-  ) {
-    const studentName =
-      payment.student_id
-        ? studentById.get(
-            payment.student_id
-          )
-        : null;
-
+  if (payment.student_id) {
     return {
       label: isGerman ? "Schüler" : "Öğrenci",
       name:
-        studentName ??
+        studentById.get(
+          payment.student_id
+        ) ??
         payment.payer_name ??
         (isGerman ? "Schüler nicht gefunden" : "Öğrenci bulunamadı"),
     };
   }
 
   if (
-    payment.payment_type ===
-    "membership_fee"
+    payment.association_member_id
   ) {
-    const memberName =
-      payment.association_member_id
-        ? memberById.get(
-            payment.association_member_id
-          )
-        : null;
-
     return {
       label: isGerman ? "Mitglied" : "Üye",
       name:
-        memberName ??
+        memberById.get(
+          payment.association_member_id
+        ) ??
         payment.payer_name ??
         (isGerman ? "Mitglied nicht gefunden" : "Üye bulunamadı"),
     };
   }
 
-  if (
-    payment.payment_type ===
-    "donation"
-  ) {
-    const donorName =
-      payment.donor_id
-        ? donorById.get(
-            payment.donor_id
-          )
-        : null;
-
+  if (payment.donor_id) {
     return {
       label: isGerman ? "Spender" : "Bağışçı",
       name:
-        donorName ??
+        donorById.get(
+          payment.donor_id
+        ) ??
         payment.payer_name ??
         (isGerman ? "Spender nicht gefunden" : "Bağışçı bulunamadı"),
     };
@@ -1083,8 +1058,8 @@ export default async function PaymentsPage({
     getSuccessMessage(success);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-[1500px]">
+    <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={isGerman ? "FINANZVERWALTUNG" : "FİNANS YÖNETİMİ"}
           title={isGerman ? "Zahlungen" : "Ödemeler"}
@@ -1410,7 +1385,7 @@ export default async function PaymentsPage({
           {filteredPayments.length >
           0 ? (
             <>
-              <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+              <div className="grid min-w-0 items-start gap-4 xl:grid-cols-2">
               {visiblePayments.map(
                 (payment) => {
                   const payerInfo =
@@ -1431,7 +1406,7 @@ export default async function PaymentsPage({
                   return (
                     <article
                       key={payment.id}
-                      className={`flex min-w-0 flex-col rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none sm:p-5 ${
+                      className={`flex min-w-0 flex-col self-start rounded-2xl border bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none sm:p-5 ${
                         payment.status ===
                         "cancelled"
                           ? "border-rose-200"
@@ -1500,7 +1475,7 @@ export default async function PaymentsPage({
                       </div>
 
                       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
-                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
                             {isGerman ? "ZAHLUNGSDATUM" : "ÖDEME TARİHİ"}
                           </p>
@@ -1513,7 +1488,7 @@ export default async function PaymentsPage({
                           </p>
                         </div>
 
-                        <div className="min-w-0 rounded-xl bg-slate-50 p-3">
+                        <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
                             {isGerman ? "ZEITRAUM / MONAT" : "DÖNEM / AY"}
                           </p>
@@ -1526,7 +1501,7 @@ export default async function PaymentsPage({
                           </p>
                         </div>
 
-                        <div className="min-w-0 rounded-xl bg-emerald-50 p-3">
+                        <div className="min-w-0 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
                           <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
                             {isGerman ? "BETRAG" : "TUTAR"}
                           </p>
@@ -1584,7 +1559,7 @@ export default async function PaymentsPage({
                           </div>
                         )}
 
-                      <div className="mt-auto flex min-w-0 flex-wrap gap-2 pt-4">
+                      <div className="mt-4 flex min-w-0 flex-wrap gap-2">
                         {paymentDetailLinks(
                           payment,
                           isGerman
@@ -1605,96 +1580,83 @@ export default async function PaymentsPage({
               </div>
 
               {totalPages > 1 && (
-                <nav
-                  aria-label={
-                    isGerman
-                      ? "Seitennavigation der Zahlungen"
-                      : "Ödeme kayıtları sayfa navigasyonu"
-                  }
-                  className="mt-6 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <p className="text-sm font-semibold text-slate-500">
+                <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm font-semibold text-slate-600">
                     {isGerman
-                      ? `Seite ${currentPage} von ${totalPages} · maximal ${PAYMENTS_PER_PAGE} Einträge pro Seite`
-                      : `Sayfa ${currentPage} / ${totalPages} · her sayfada en fazla ${PAYMENTS_PER_PAGE} kayıt`}
+                      ? `Seite ${currentPage} von ${totalPages}`
+                      : `Sayfa ${currentPage} / ${totalPages}`}
                   </p>
 
-                  <div className="flex items-center gap-2">
-                    {currentPage > 1 ? (
-                      <Link
-                        href={buildPageHref(
+                  <div className="flex flex-wrap gap-2">
+                    <Link
+                      href={buildPageHref(
+                        Math.max(
+                          1,
                           currentPage - 1
-                        )}
-                        rel="prev"
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 transition hover:bg-slate-50"
-                      >
-                        {isGerman
-                          ? "Zurück"
-                          : "Önceki"}
-                      </Link>
-                    ) : (
-                      <span
-                        aria-disabled="true"
-                        className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-slate-300"
-                      >
-                        {isGerman
-                          ? "Zurück"
-                          : "Önceki"}
-                      </span>
-                    )}
+                        )
+                      )}
+                      aria-disabled={
+                        currentPage === 1
+                      }
+                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                        currentPage === 1
+                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      {isGerman ? "Zurück" : "Önceki"}
+                    </Link>
 
-                    {currentPage < totalPages ? (
-                      <Link
-                        href={buildPageHref(
+                    <Link
+                      href={buildPageHref(
+                        Math.min(
+                          totalPages,
                           currentPage + 1
-                        )}
-                        rel="next"
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1d3542]"
-                      >
-                        {isGerman
-                          ? "Weiter"
-                          : "Sonraki"}
-                      </Link>
-                    ) : (
-                      <span
-                        aria-disabled="true"
-                        className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-xl border border-slate-100 bg-slate-50 px-4 py-2 text-sm font-black text-slate-300"
-                      >
-                        {isGerman
-                          ? "Weiter"
-                          : "Sonraki"}
-                      </span>
-                    )}
+                        )
+                      )}
+                      aria-disabled={
+                        currentPage ===
+                        totalPages
+                      }
+                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                        currentPage ===
+                        totalPages
+                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      {isGerman ? "Weiter" : "Sonraki"}
+                    </Link>
                   </div>
-                </nav>
+                </div>
               )}
             </>
           ) : (
             <EmptyState
-              title={isGerman ? "Keine Zahlung gefunden" : "Ödeme bulunamadı"}
+              title={
+                hasActiveFilter
+                  ? (isGerman ? "Keine passende Zahlung gefunden" : "Filtreye uygun ödeme bulunamadı")
+                  : (isGerman ? "Noch keine Zahlungen" : "Henüz ödeme yok")
+              }
               description={
                 hasActiveFilter
-                  ? isGerman
-                    ? "Für die ausgewählten Filter wurde keine Zahlung gefunden. Setze die Filter zurück, um alle Zahlungen anzuzeigen."
-                    : "Seçili filtrelere uygun ödeme kaydı bulunamadı. Filtreleri temizleyerek tüm ödemeleri tekrar görüntüleyebilirsin."
-                  : isGerman
-                    ? "Es sind noch keine Zahlungen vorhanden. Erfasse die erste Zahlung, um zu beginnen."
-                    : "Henüz ödeme kaydı bulunmuyor. İlk ödeme kaydını oluşturarak başlayabilirsin."
+                  ? (isGerman ? "Ändere oder entferne die Filter und versuche es erneut." : "Filtreleri değiştir veya temizleyip tekrar dene.")
+                  : (isGerman ? "Erfasse die erste Zahlung, um hier Zahlungsbewegungen zu sehen." : "İlk ödeme kaydını oluşturarak ödeme hareketlerini burada görmeye başla.")
               }
               action={
                 hasActiveFilter ? (
                   <Link
                     href="/odemeler"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-50"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
                   >
                     {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                   </Link>
                 ) : (
                   <Link
                     href="/odemeler/yeni"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
                   >
-                    {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme Kaydet"}
+                    {isGerman ? "Erste Zahlung erfassen" : "İlk Ödemeyi Kaydet"}
                   </Link>
                 )
               }
