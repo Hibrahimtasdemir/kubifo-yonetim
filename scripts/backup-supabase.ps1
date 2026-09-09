@@ -21,7 +21,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
-$ScriptVersion = "2.0.0"
+$ScriptVersion = "2.0.1"
 $KnownStagingProjectRef = "kfiycnrsugidadhvxxty"
 $BackupCompleted = $false
 $BackupDirAbsolute = $null
@@ -327,6 +327,12 @@ try {
   ) {
     throw "Git repository kökü belirlenemedi."
   }
+
+  # git rev-parse may return forward slashes on Windows while .NET path
+  # helpers return backslashes. Normalize before containment checks.
+  $RepoRoot = (
+    Resolve-Path -LiteralPath $RepoRoot
+  ).Path
 
   if ([IO.Path]::IsPathRooted($OutputRoot)) {
     throw (
