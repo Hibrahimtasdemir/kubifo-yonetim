@@ -99,13 +99,15 @@ E-posta ve gerçek UUID yerine test alias'ı ve maskeli kayıt kimliği kullanı
 
 | Tarih (UTC) | Commit SHA | Ortam | Test | Rol | Sonuç | Kanıt/Not |
 | --- | --- | --- | --- | --- | --- | --- |
-| YYYY-MM-DD HH:mm | `<sha>` | staging | Static audit | tümü | PASS/FAIL | Komut çıktısı |
-| YYYY-MM-DD HH:mm | `<sha>` | staging | Anonymous redirect/logout | anonymous | PASS/FAIL | Maskeli kanıt |
-| YYYY-MM-DD HH:mm | `<sha>` | staging | Admin erişimi | admin | PASS/FAIL | Maskeli kanıt |
-| YYYY-MM-DD HH:mm | `<sha>` | staging | Finance allow/deny | finance | PASS/FAIL | Maskeli kanıt |
-| YYYY-MM-DD HH:mm | `<sha>` | staging | Teacher assigned/unassigned | teacher | PASS/FAIL | Maskeli kanıt |
-| YYYY-MM-DD HH:mm | `<sha>` | staging | Guardian own/unrelated | guardian | PASS/FAIL | Maskeli kanıt |
-| YYYY-MM-DD HH:mm | `<sha>` | staging | Pending/pasif deny | pending | PASS/FAIL | Maskeli kanıt |
+| 2026-09-09 | `0ee65f9` | staging | Static audit | tümü | PASS | 192 kontrol, 162 korumalı giriş noktası, 0 hata |
+| 2026-09-09 | `0ee65f9` | staging | Anonymous redirect/logout | anonymous | PASS | Çıkış, tarayıcı geri dönüşü ve doğrudan korumalı URL denendi; korumalı içerik gösterilmedi |
+| 2026-09-09 | `0ee65f9` | staging | Admin erişimi | admin | PASS | İzinli görevler tamamlandı; beklenmeyen yetki reddi görülmedi |
+| 2026-09-09 | `0ee65f9` | staging | Finance allow/deny | finance | PASS | İzinli görevler tamamlandı; yasak görevler `/yetkisiz` sayfasına yönlendi |
+| 2026-09-09 | `0ee65f9` | staging | Teacher assigned/unassigned | teacher | PASS | İzinli ve atanmış kapsam çalıştı; kapsam dışı görevler `/yetkisiz` sayfasına yönlendi |
+| 2026-09-09 | `0ee65f9` | staging | Guardian own/unrelated | guardian | PASS | Kendi kapsamındaki görevler çalıştı; kapsam dışı görevler `/yetkisiz` sayfasına yönlendi |
+| 2026-09-09 | `0ee65f9` | staging | Pending/pasif deny | pending | PASS | Korumalı görevler engellendi ve yetkisiz erişim reddedildi |
+
+Doğrulama sırasında `npm run lint` ve `npm run build` de başarıyla tamamlandı. Testler mevcut ücretsiz staging kaynaklarında yürütüldü; ağ veya production yazımı yapan audit adımı ve ücretli kaynak oluşturma işlemi yapılmadı.
 
 ## Başarı ölçütü
 
