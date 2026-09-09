@@ -1,0 +1,29 @@
+:root {
+  --kubifo-control-border: #94a3b8;
+  --kubifo-control-border-hover: #64748b;
+  --kubifo-control-border-focus: #264253;
+}
+
+/*
+ * Kubifo form foundation
+ *
+ * Existing pages still use a mix of border-slate-200 and border-slate-300.
+ * Keep their layout and semantics intact while giving all standard form
+ * controls a stronger, consistent visual boundary across the application.
+ */
+:where(input, select, textarea)[class*="border-slate-"] {
+  border-color: var(--kubifo-control-border) !important;
+}
+
+:where(input, select, textarea)[class*="border-slate-"]:not(:disabled):hover {
+  border-color: var(--kubifo-control-border-hover) !important;
+}
+
+:where(input, select, textarea)[class*="border-slate-"]:focus,
+:where(input, select, textarea)[class*="border-slate-"]:focus-visible {
+  border-color: var(--kubifo-control-border-focus) !important;
+}
+
+:where(input, select, textarea):disabled[class*="border-slate-"] {
+  border-color: #cbd5e1 !important;
+}
