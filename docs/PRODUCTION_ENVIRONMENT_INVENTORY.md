@@ -1,6 +1,6 @@
 # KUBIFO Production Environment Inventory
 
-Tarih: 8 Eylül 2026
+Tarih: 9 Eylül 2026
 Durum: **DOLDURULUYOR / PRODUCTION GO KANITI DEĞİL**
 
 ## 1. Amaç
@@ -30,13 +30,38 @@ Supabase/Vercel ayarı değiştirilmez ve gerçek e-posta gönderilmez.
 | --- | --- | --- |
 | Bilinen staging Supabase project ref | `kfiycnrsugidadhvxxty` | Mevcut backup runbook ve doğrulanmış staging backup akışı |
 | GitHub Actions kalite kapısı | TAMAM | `Quality Gates`: lint, TypeScript, i18n ve build |
-| Production Supabase project ref | BEKLENİYOR | İki kişi tarafından Dashboard üzerinden doğrulanmalı |
-| Production Supabase plan/region | BEKLENİYOR | Dashboard project settings/billing kaydı |
+| Production Supabase project ref | ADAY DOĞRULANDI | `hpnleybsjanddoavbrxc`; staging ref'inden farklı, ikinci kişi onayı bekleniyor |
+| Production Supabase plan/region | ADAY DOĞRULANDI | Free/Nano; West EU (Ireland), `eu-west-1`; go-live plan kararı bekleniyor |
 | Production Vercel project ve domain | BEKLENİYOR | Vercel project settings/domains kaydı |
 | Production environment scope | BEKLENİYOR | Değişken adları ve scope kontrolü; değerler kaydedilmez |
 | Primary/yedek operasyon sahibi | BEKLENİYOR | Yetkili isimleri ve erişim testi |
 | Drive primary/yedek yöneticisi | BEKLENİYOR | Paylaşım ve öğretmen erişim örneklemi |
 | Resend production domain | ERTELENDİ | Wix DNS sahibi belirlendikten sonra devam edilecek |
+
+### 3.1 Production Supabase aday baseline'ı
+
+9 Eylül 2026 tarihinde mevcut ilk KUBIFO projesi salt-okunur yöntemlerle
+production adayı olarak incelendi. Aday kimliğinin kaydedilmesi production
+`GO` kararı, migration onayı veya ücretli plan onayı değildir.
+
+| Kontrol | Sonuç | Kanıt |
+| --- | --- | --- |
+| Project ref ayrımı | PASS | Production adayı `hpnleybsjanddoavbrxc`; staging `kfiycnrsugidadhvxxty` |
+| Migration hattı | PASS | İlk 11 local/remote migration birebir eşleşiyor; remote-only migration yok |
+| Migration seviyesi | AÇIK | 79 local migration'ın 11'i uygulanmış, 68'i bekliyor |
+| Son uygulanan migration | KAYITLI | `20260728143000` |
+| İlk bekleyen migration | KAYITLI | `20260729100000` |
+| Son local migration | KAYITLI | `20260907063751` |
+| Public tablo envanteri | ADAY BOŞ | 35 tabloda `pg_stat_user_tables.n_live_tup` tahmini 0 |
+| Auth envanteri | TEMİZLİK BEKLİYOR | 4 eski Auth kimliği; `user_profiles` tahmini 0 |
+| Storage envanteri | BOŞ | `storage.buckets` sorgusu satır döndürmedi |
+| Lokal Supabase link'i | KORUNDU | Kontrol öncesi/sonrası staging ref'i `kfiycnrsugidadhvxxty` |
+
+Public tablo değerleri PostgreSQL istatistiğidir ve kesin satır sayısı olarak
+yorumlanmaz. Baseline logical backup ve restore doğrulaması tamamlanmadan eski
+verinin bulunmadığı varsayılmaz. Dört Auth kimliği staging'deki benzer
+hesaplardan proje bazında ayrıdır; backup ve oturum temizliği tamamlanmadan
+silinmez.
 
 ## 4. Ortam envanteri
 
@@ -44,18 +69,18 @@ Yalnız envanter bilgisi girilir. Secret veya connection string girilmez.
 
 | Alan | Staging | Production | Durum/kanıt |
 | --- | --- | --- | --- |
-| Supabase project adı | `kubifo-staging` | BEKLENİYOR | Dashboard |
-| Supabase project ref | `kfiycnrsugidadhvxxty` | BEKLENİYOR | Dashboard URL/project settings |
-| Supabase organization | BEKLENİYOR | BEKLENİYOR | Organization settings |
-| Region | BEKLENİYOR | BEKLENİYOR | Project settings |
-| Plan | Free/dev olarak doğrula | Ücretli production planını doğrula | Billing |
+| Supabase project adı | `kubifo-staging` | `Hibrahimtasdemir's Project` (yeniden adlandırma bekliyor) | Dashboard |
+| Supabase project ref | `kfiycnrsugidadhvxxty` | `hpnleybsjanddoavbrxc` (production adayı) | Dashboard URL ve CLI migration list |
+| Supabase organization | `Kubifo-Yonetim` | `Kubifo-Yonetim` | Dashboard organization |
+| Region | Central EU (Frankfurt), `eu-central-1` | West EU (Ireland), `eu-west-1` | Dashboard overview |
+| Plan | Free/Nano | Free/Nano production adayı | Ücretli değişiklik yalnız açık yönetim onayıyla |
 | Primary owner | BEKLENİYOR | BEKLENİYOR | Erişim testi |
 | Backup owner | BEKLENİYOR | BEKLENİYOR | Erişim testi |
 | Vercel project adı | `kubifo-yonetim-staging` olarak doğrula | BEKLENİYOR | Project settings |
 | Uygulama domain'i | Preview URL | BEKLENİYOR | Domains |
 | Auth Site URL | Staging URL olarak doğrula | Production URL olarak doğrula | Supabase Auth URL config |
 | Auth redirect URL'leri | Preview/staging | Yalnız beklenen production origin'leri | Supabase Auth URL config |
-| Storage bucket envanteri | BEKLENİYOR | BEKLENİYOR | Bucket adı, private/public, obje sayısı |
+| Storage bucket envanteri | BEKLENİYOR | 0 bucket (9 Eylül 2026 baseline) | Backup öncesinde yeniden doğrulanır |
 
 ## 5. Environment değişkeni kontrolü
 

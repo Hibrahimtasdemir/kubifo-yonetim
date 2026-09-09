@@ -1,6 +1,6 @@
 # KUBIFO Production Cutover Readiness
 
-Tarih: 8 Eylül 2026  
+Tarih: 9 Eylül 2026
 Kaynak branch: `develop`  
 Çalışma branch'i: `chore/production-cutover-readiness`  
 Karar durumu: **NO-GO / HAZIRLIK DEVAM EDİYOR**
@@ -21,6 +21,10 @@ göndermez.
 | Staging Supabase project ref | TAMAM | `kfiycnrsugidadhvxxty` |
 | Staging Vercel project | TAMAM | `kubifo-yonetim-staging` |
 | Staging environment strict inventory | PASSED | `StrictFailureCount: 0` |
+| Staging rol/yetki smoke | PASSED | 192 statik kontrol, 162 korumalı giriş noktası ve 5 rol manuel testi |
+| Production Supabase adayı | KISMEN TAMAM | `hpnleybsjanddoavbrxc`; staging ref'inden farklı |
+| Production migration baseline | KAYITLI | 11/79 uygulanmış; 68 bekliyor; remote-only migration yok |
+| Production veri baseline'ı | KAYITLI | 35 public tabloda tahmini 0, 4 eski Auth kimliği, 0 Storage bucket |
 | Repository preflight | PASSED | Lint, TypeScript, i18n ve build başarılı |
 | Git çalışma alanı | TAMAM | Temiz branch üzerinde doğrulandı |
 | Secret sızıntısı kontrolü | TAMAM | Environment değerleri yazdırılmadı; env dosyası ignored/untracked |
@@ -40,7 +44,7 @@ EMAIL_PRODUCTION_DOMAIN_VERIFIED=false
 | Sıra | Kapı | Durum | Kapanma kanıtı |
 | --- | --- | --- | --- |
 | 1 | Production sahipleri | BEKLENİYOR | GitHub, Vercel, Supabase ve secret manager için primary/yedek sorumlu |
-| 2 | Production Supabase kimliği | BEKLENİYOR | Staging'den farklı project ref, project adı, organization, region ve plan |
+| 2 | Production Supabase kimliği | ADAY DOĞRULANDI / AÇIK | Ref, organization, region ve Free/Nano plan kayıtlı; adlandırma, sahiplik ve iki kişi onayı bekleniyor |
 | 3 | Production Vercel kimliği | BEKLENİYOR | Project adı, production domain ve Git production branch'i |
 | 4 | Production environment | BEKLENİYOR | Strict inventory `PASSED`; secret değerleri kaydedilmeden iki kişi kontrolü |
 | 5 | Backup ve restore provası | BEKLENİYOR | DB dump, Storage export, hash manifest ve boş test hedefinde başarılı restore |
@@ -58,11 +62,11 @@ doldurulmalıdır. Secret veya connection string bu belgeye yazılmaz.
 
 | Alan | Değer/durum | Sorumlu | Kanıt zamanı UTC |
 | --- | --- | --- | --- |
-| Production Supabase project adı | BEKLENİYOR |  |  |
-| Production Supabase project ref | BEKLENİYOR |  |  |
-| Supabase organization | BEKLENİYOR |  |  |
-| Supabase region | BEKLENİYOR |  |  |
-| Supabase plan | BEKLENİYOR |  |  |
+| Production Supabase project adı | `Hibrahimtasdemir's Project` (yeniden adlandırma bekliyor) |  | 2026-09-09 |
+| Production Supabase project ref | `hpnleybsjanddoavbrxc` (aday) |  | 2026-09-09 |
+| Supabase organization | `Kubifo-Yonetim` |  | 2026-09-09 |
+| Supabase region | West EU (Ireland), `eu-west-1` |  | 2026-09-09 |
+| Supabase plan | Free/Nano aday; ücretli değişiklik onaysız yasak |  | 2026-09-09 |
 | Supabase primary/yedek owner | BEKLENİYOR |  |  |
 | Production Vercel project adı | BEKLENİYOR |  |  |
 | Production domain | BEKLENİYOR |  |  |
@@ -71,6 +75,16 @@ doldurulmalıdır. Secret veya connection string bu belgeye yazılmaz.
 | Secret manager primary/yedek owner | BEKLENİYOR |  |  |
 | Google Drive primary/yedek yönetici | BEKLENİYOR |  |  |
 | DNS/Wix sorumlusu | ERTELENDİ/BİLİNMİYOR |  |  |
+
+Production adayı migration ve veri baseline'ı:
+
+- 79 local migration'ın ilk 11'i remote ile birebir eşleşir.
+- Remote-only veya sıra dışı migration bulunmaz.
+- 68 migration bekler; gerçek push için henüz onay verilmemiştir.
+- 35 public tablo için istatistiksel satır tahmini 0'dır.
+- 4 eski Auth kimliği proje bazında ayrıdır ve backup/oturum temizliği öncesinde silinmez.
+- Storage bucket bulunmamıştır; backup anında yeniden kontrol edilir.
+- Lokal Supabase link'i staging ref'inde kalmıştır.
 
 Production Supabase ref ve Vercel project adı doğrulandıktan sonra
 `docs/PRODUCTION_ENVIRONMENT_INVENTORY.md` içindeki production strict
@@ -106,6 +120,12 @@ Beklenen sonuçlar:
 Bu kapı geçmeden backup/restore ve migration aşamasına ilerlenmez.
 
 ## 6. Backup ve restore kapısı
+
+Mevcut production adayının migration öncesi baseline logical backup'ı,
+production environment kapısını kapatmadan da koruyucu bir salt-okunur işlem
+olarak alınabilir. Bu ara backup cutover backup/restore kapısını tek başına
+kapatmaz; Auth kapsamı, Storage envanteri, şifreli arşiv ve lokal restore
+ayrıca doğrulanır.
 
 Backup dosyasının yalnızca oluşturulması yeterli değildir. Aşağıdaki kanıtların
 tamamı gerekir:
