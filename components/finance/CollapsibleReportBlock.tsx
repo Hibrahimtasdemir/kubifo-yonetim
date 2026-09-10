@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 type ReportTone =
   | "slate"
@@ -21,6 +23,8 @@ type CollapsibleReportBlockProps = {
   className?: string;
 };
 
+const STUDENT_REPORT_PAGE_SIZE = 6;
+
 const toneClasses: Record<
   ReportTone,
   {
@@ -32,52 +36,57 @@ const toneClasses: Record<
 > = {
   slate: {
     eyebrow: "text-slate-600",
-    badge:
-      "border-slate-300 bg-slate-100 text-slate-700",
+    badge: "border-slate-300 bg-slate-100 text-slate-700",
     icon: "border border-slate-300 bg-slate-100 text-slate-700",
     accent: "bg-slate-400",
   },
   emerald: {
     eyebrow: "text-emerald-700",
-    badge:
-      "border-emerald-300 bg-emerald-50 text-emerald-700",
-    icon:
-      "border border-emerald-300 bg-emerald-50 text-emerald-700",
+    badge: "border-emerald-300 bg-emerald-50 text-emerald-700",
+    icon: "border border-emerald-300 bg-emerald-50 text-emerald-700",
     accent: "bg-emerald-500",
   },
   red: {
     eyebrow: "text-red-700",
-    badge:
-      "border-red-300 bg-red-50 text-red-700",
-    icon:
-      "border border-red-300 bg-red-50 text-red-700",
+    badge: "border-red-300 bg-red-50 text-red-700",
+    icon: "border border-red-300 bg-red-50 text-red-700",
     accent: "bg-red-500",
   },
   amber: {
     eyebrow: "text-amber-700",
-    badge:
-      "border-amber-300 bg-amber-50 text-amber-700",
-    icon:
-      "border border-amber-300 bg-amber-50 text-amber-700",
+    badge: "border-amber-300 bg-amber-50 text-amber-700",
+    icon: "border border-amber-300 bg-amber-50 text-amber-700",
     accent: "bg-amber-500",
   },
   violet: {
     eyebrow: "text-violet-700",
-    badge:
-      "border-violet-300 bg-violet-50 text-violet-700",
-    icon:
-      "border border-violet-300 bg-violet-50 text-violet-700",
+    badge: "border-violet-300 bg-violet-50 text-violet-700",
+    icon: "border border-violet-300 bg-violet-50 text-violet-700",
     accent: "bg-violet-500",
   },
   blue: {
     eyebrow: "text-blue-700",
-    badge:
-      "border-blue-300 bg-blue-50 text-blue-700",
-    icon:
-      "border border-blue-300 bg-blue-50 text-blue-700",
+    badge: "border-blue-300 bg-blue-50 text-blue-700",
+    icon: "border border-blue-300 bg-blue-50 text-blue-700",
     accent: "bg-blue-500",
   },
 };
+
+function isStudentCountSummary(
+  summaryValue: ReactNode,
+  summaryLabel: string | undefined
+) {
+  if (typeof summaryValue !== "number" || !summaryLabel) {
+    return false;
+  }
+
+  const normalizedLabel = summaryLabel.toLocaleLowerCase("tr-TR");
+
+  return (
+    normalizedLabel.includes("öğrenci") ||
+    normalizedLabel.includes("schüler")
+  );
+}
 
 export default function CollapsibleReportBlock({
   eyebrow,
@@ -92,10 +101,72 @@ export default function CollapsibleReportBlock({
   className = "",
 }: CollapsibleReportBlockProps) {
   const classes = toneClasses[tone];
+  const [isOpen, setIsOpen] = useState(defaultOpen);
+  const [currentPage, setCurrentPage] = useState(1);
+  const contentRef = useRef<HTMLDivElement>(null);
+
+  const hasStudentPagination = isStudentCountSummary(
+    summaryValue,
+    summaryLabel
+  );
+
+  const studentCount =
+    hasStudentPagination && typeof summaryValue === "number"
+      ? summaryValue
+      : 0;
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(studentCount / STUDENT_REPORT_PAGE_SIZE)
+  );
+
+  const firstVisibleStudent =
+    studentCount > 0
+      ? (currentPage - 1) * STUDENT_REPORT_PAGE_SIZE + 1
+      : 0;
+
+  const lastVisibleStudent = Math.min(
+    currentPage * STUDENT_REPORT_PAGE_SIZE,
+    studentCount
+  );
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [studentCount]);
+
+  useEffect(() => {
+    if (!hasStudentPagination) {
+      return;
+    }
+
+    const content = contentRef.current;
+
+    if (!content) {
+      return;
+    }
+
+    const studentCards = Array.from(
+      content.querySelectorAll<HTMLElement>("article")
+    );
+
+    const startIndex =
+      (currentPage - 1) * STUDENT_REPORT_PAGE_SIZE;
+    const endIndex = startIndex + STUDENT_REPORT_PAGE_SIZE;
+
+    studentCards.forEach((card, index) => {
+      card.hidden = index < startIndex || index >= endIndex;
+    });
+  }, [children, currentPage, hasStudentPagination, studentCount]);
+
+  function changePage(page: number) {
+    const nextPage = Math.min(Math.max(page, 1), totalPages);
+    setCurrentPage(nextPage);
+  }
 
   return (
     <details
-      open={defaultOpen}
+      open={isOpen}
+      onToggle={(event) => setIsOpen(event.currentTarget.open)}
       className={`group relative min-w-0 overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm transition hover:border-slate-400 ${className}`}
     >
       <span
@@ -129,16 +200,25 @@ export default function CollapsibleReportBlock({
         <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-end">
           {summaryValue !== undefined && (
             <div
-              className={`min-w-0 max-w-full rounded-xl border px-3 py-2 text-left shadow-sm sm:px-4 lg:text-right ${classes.badge}`}
+              className={`min-w-0 max-w-full rounded-xl border px-3 py-2 shadow-sm sm:px-4 ${classes.badge}`}
             >
-              <p className="break-words text-base font-black leading-5 tabular-nums sm:text-lg">
-                {summaryValue}
-              </p>
-
-              {summaryLabel && (
-                <p className="mt-1 break-words text-[10px] font-bold uppercase tracking-[0.1em] opacity-75 sm:text-[11px]">
-                  {summaryLabel}
+              {hasStudentPagination ? (
+                <p className="flex min-h-7 items-center justify-center gap-2 whitespace-nowrap text-center text-sm font-black tabular-nums sm:text-base">
+                  <span className="text-lg sm:text-xl">{summaryValue}</span>
+                  <span>{summaryLabel}</span>
                 </p>
+              ) : (
+                <>
+                  <p className="break-words text-left text-base font-black leading-5 tabular-nums sm:text-lg lg:text-right">
+                    {summaryValue}
+                  </p>
+
+                  {summaryLabel && (
+                    <p className="mt-1 break-words text-left text-[10px] font-bold uppercase tracking-[0.1em] opacity-75 sm:text-[11px] lg:text-right">
+                      {summaryLabel}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -159,7 +239,65 @@ export default function CollapsibleReportBlock({
           </div>
         )}
 
-        <div className="min-w-0">{children}</div>
+        <div ref={contentRef} className="min-w-0">
+          {children}
+        </div>
+
+        {hasStudentPagination && totalPages > 1 && (
+          <nav
+            aria-label="Aidat raporu sayfalama"
+            className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <div>
+              <p className="text-sm font-black text-slate-700">
+                Sayfa {currentPage} / {totalPages}
+              </p>
+              <p className="mt-1 text-xs font-semibold text-slate-500">
+                {studentCount} kaydın {firstVisibleStudent}–{lastVisibleStudent} arası
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => changePage(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white"
+              >
+                Önceki
+              </button>
+
+              {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                (pageNumber) => (
+                  <button
+                    key={pageNumber}
+                    type="button"
+                    onClick={() => changePage(pageNumber)}
+                    aria-current={
+                      pageNumber === currentPage ? "page" : undefined
+                    }
+                    className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
+                      pageNumber === currentPage
+                        ? "border-[#264253] bg-[#264253] text-white shadow-sm"
+                        : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
+                    }`}
+                  >
+                    {pageNumber}
+                  </button>
+                )
+              )}
+
+              <button
+                type="button"
+                onClick={() => changePage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white"
+              >
+                Sonraki
+              </button>
+            </div>
+          </nav>
+        )}
       </div>
     </details>
   );
