@@ -110,10 +110,10 @@ function statusLabel(
 
 function statusClass(status: AttendanceRecord["status"]) {
   const classes: Record<AttendanceRecord["status"], string> = {
-    present: "bg-green-100 text-green-700",
-    absent: "bg-red-100 text-red-700",
-    excused: "bg-amber-100 text-amber-700",
-    late: "bg-violet-100 text-violet-700",
+    present: "bg-emerald-50 text-emerald-800",
+    absent: "bg-red-50 text-red-800",
+    excused: "bg-amber-50 text-amber-800",
+    late: "bg-violet-50 text-violet-800",
   };
 
   return classes[status];
@@ -198,48 +198,52 @@ export default async function ClassAttendancePage({
     (attendanceResponse.data ?? []) as AttendanceRecord[];
 
   const studentById = new Map(
-    students.map((student) => [student.id, student])
+    students.map((student) => [student.id, student]),
   );
 
   const attendanceByStudentId = new Map(
-    attendanceRecords.map((record) => [record.student_id, record])
+    attendanceRecords.map((record) => [record.student_id, record]),
   );
 
   const classStudents = enrollments.flatMap((enrollment) => {
     const student = studentById.get(enrollment.student_id);
-
     return student ? [student] : [];
   });
 
   const sortedStudents = [...classStudents].sort((first, second) =>
     `${first.last_name} ${first.first_name}`.localeCompare(
       `${second.last_name} ${second.first_name}`,
-      "tr-TR"
-    )
+      "tr-TR",
+    ),
   );
 
   const savedAttendanceCount = attendanceRecords.length;
 
   const presentCount = attendanceRecords.filter(
-    (record) => record.status === "present"
+    (record) => record.status === "present",
   ).length;
 
   const absentCount = attendanceRecords.filter(
-    (record) => record.status === "absent"
+    (record) => record.status === "absent",
   ).length;
 
   const excusedOrLateCount = attendanceRecords.filter(
-    (record) => record.status === "excused" || record.status === "late"
+    (record) => record.status === "excused" || record.status === "late",
   ).length;
 
   const missingRecordCount = Math.max(
     sortedStudents.length - savedAttendanceCount,
-    0
+    0,
   );
 
+  const primaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none";
+  const secondaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-[1200px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={tAudit("classAttendance.managementEyebrow")}
           title={classRoom.name}
@@ -249,11 +253,10 @@ export default async function ClassAttendancePage({
               : `${formatMeetingDay(classRoom.meeting_day, isGerman)} · ${classRoom.start_time.slice(0, 5)}–${classRoom.end_time.slice(0, 5)} sınıf yoklaması.`
           }
           actions={
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4 text-violet-900">
-              <p className="text-xs font-black tracking-widest">
+            <div className="min-w-[220px] rounded-2xl border border-[#264253]/25 bg-[#edf4f7] p-4 text-[#264253] shadow-sm">
+              <p className="text-[11px] font-extrabold tracking-[0.12em]">
                 {isGerman ? "ANWESENHEITSDATUM" : "YOKLAMA TARİHİ"}
               </p>
-
               <p className="mt-1 text-lg font-black">
                 {formatDate(selectedDate, isGerman)}
               </p>
@@ -264,26 +267,41 @@ export default async function ClassAttendancePage({
         {success === "1" && (
           <ToastNotification
             type="success"
-            title={isGerman ? "Anwesenheit wurde erfolgreich gespeichert." : "Yoklama başarıyla kaydedildi."}
-            description={isGerman ? "Bei erneutem Speichern für dasselbe Datum wird die bestehende Anwesenheit aktualisiert." : "Aynı tarih için yeniden kayıt yapıldığında mevcut yoklama güncellenir."}
+            title={
+              isGerman
+                ? "Anwesenheit wurde erfolgreich gespeichert."
+                : "Yoklama başarıyla kaydedildi."
+            }
+            description={
+              isGerman
+                ? "Bei erneutem Speichern für dasselbe Datum wird die bestehende Anwesenheit aktualisiert."
+                : "Aynı tarih için yeniden kayıt yapıldığında mevcut yoklama güncellenir."
+            }
           />
         )}
 
         {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">{isGerman ? "Anwesenheit konnte nicht gespeichert werden." : "Yoklama kaydedilemedi."}</p>
+          <div className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm">
+            <p className="font-bold">
+              {isGerman
+                ? "Anwesenheit konnte nicht gespeichert werden."
+                : "Yoklama kaydedilemedi."}
+            </p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
 
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+          <div className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm">
             <p className="font-bold">
-              {isGerman ? "Ein Teil der Anwesenheitsdaten konnte nicht geladen werden." : "Yoklama verilerinin bir kısmı alınamadı."}
+              {isGerman
+                ? "Ein Teil der Anwesenheitsdaten konnte nicht geladen werden."
+                : "Yoklama verilerinin bir kısmı alınamadı."}
             </p>
-
             <p className="mt-1 text-sm">
-              {isGerman ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal." : "VS Code terminalindeki hata mesajını kontrol et."}
+              {isGerman
+                ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal."
+                : "VS Code terminalindeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
@@ -292,28 +310,41 @@ export default async function ClassAttendancePage({
           <StatCard
             title={isGerman ? "SCHÜLER DER KLASSE" : "SINIF ÖĞRENCİSİ"}
             value={sortedStudents.length.toString()}
-            description={isGerman ? "Aktiv dieser Klasse zugewiesene Schüler" : "Bu sınıfa aktif olarak atanmış öğrenciler"}
+            description={
+              isGerman
+                ? "Aktiv dieser Klasse zugewiesene Schüler"
+                : "Bu sınıfa aktif olarak atanmış öğrenciler"
+            }
             tone="brand"
           />
-
           <StatCard
             title={isGerman ? "ERFASSTE ANWESENHEIT" : "KAYITLI YOKLAMA"}
             value={savedAttendanceCount.toString()}
-            description={isGerman ? `${formatDate(selectedDate, isGerman)}: gespeicherte Einträge` : `${formatDate(selectedDate, isGerman)} için kaydedilen kayıt`}
+            description={
+              isGerman
+                ? `${formatDate(selectedDate, isGerman)}: gespeicherte Einträge`
+                : `${formatDate(selectedDate, isGerman)} için kaydedilen kayıt`
+            }
             tone={missingRecordCount > 0 ? "amber" : "emerald"}
           />
-
           <StatCard
             title={isGerman ? "ANWESEND / ABWESEND" : "GELEN / GELMEYEN"}
             value={`${presentCount} / ${absentCount}`}
-            description={isGerman ? "Als anwesend bzw. abwesend markierte Schüler" : "Geldi ve gelmedi olarak işaretlenen öğrenciler"}
+            description={
+              isGerman
+                ? "Als anwesend bzw. abwesend markierte Schüler"
+                : "Geldi ve gelmedi olarak işaretlenen öğrenciler"
+            }
             tone={absentCount > 0 ? "red" : "emerald"}
           />
-
           <StatCard
             title={isGerman ? "ENTSCHULDIGT / VERSPÄTET" : "İZİNLİ / GEÇ"}
             value={excusedOrLateCount.toString()}
-            description={isGerman ? "Als entschuldigt oder verspätet markierte Schüler" : "İzinli veya geç geldi olarak işaretlenenler"}
+            description={
+              isGerman
+                ? "Als entschuldigt oder verspätet markierte Schüler"
+                : "İzinli veya geç geldi olarak işaretlenenler"
+            }
             tone={excusedOrLateCount > 0 ? "violet" : "slate"}
           />
         </section>
@@ -322,78 +353,93 @@ export default async function ClassAttendancePage({
           <input type="hidden" name="classId" value={classRoom.id} />
 
           <SectionCard
-            eyebrow="SINIF YOKLAMASI"
-            title={isGerman ? "Anwesenheitsstatus der Schüler" : "Öğrenci Katılım Durumu"}
-            description={isGerman ? "Standardmäßig sind alle Schüler als anwesend markiert. Du musst nur abweichende Fälle ändern." : "Varsayılan olarak tüm öğrenciler “Geldi” seçilidir. Sadece farklı durumu olan öğrencileri değiştirmen yeterli."}
+            eyebrow={isGerman ? "KLASSENANWESENHEIT" : "SINIF YOKLAMASI"}
+            title={
+              isGerman
+                ? "Anwesenheitsstatus der Schüler"
+                : "Öğrenci Katılım Durumu"
+            }
+            description={
+              isGerman
+                ? "Standardmäßig sind alle Schüler als anwesend markiert. Du musst nur abweichende Fälle ändern."
+                : "Varsayılan olarak tüm öğrenciler “Geldi” seçilidir. Sadece farklı durumu olan öğrencileri değiştirmen yeterli."
+            }
             actions={
               <div className="w-full min-w-[220px]">
                 <label
                   htmlFor="attendanceDate"
-                  className="mb-2 block text-sm font-black tracking-wide text-slate-700"
+                  className="mb-2 block text-sm font-black text-slate-700"
                 >
                   {isGerman ? "Anwesenheitsdatum" : "Yoklama tarihi"}
                 </label>
-
                 <input
                   id="attendanceDate"
                   name="attendanceDate"
                   type="date"
+                  required
                   defaultValue={selectedDate}
-                  className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
             }
           >
             {sortedStudents.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white">
                 <table className="w-full min-w-[900px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-sm text-slate-500">
-                      <th className="pb-3 font-semibold">{isGerman ? "Schüler" : "Öğrenci"}</th>
-                      <th className="pb-3 font-semibold">{isGerman ? "Status" : "Durum"}</th>
-                      <th className="pb-3 font-semibold">{isGerman ? "Notiz" : "Not"}</th>
+                  <thead className="bg-slate-50">
+                    <tr className="border-b border-slate-300 text-sm text-slate-500">
+                      <th className="px-4 py-3 font-bold">
+                        {isGerman ? "Schüler" : "Öğrenci"}
+                      </th>
+                      <th className="px-4 py-3 font-bold">
+                        {isGerman ? "Status" : "Durum"}
+                      </th>
+                      <th className="px-4 py-3 font-bold">
+                        {isGerman ? "Notiz" : "Not"}
+                      </th>
                     </tr>
                   </thead>
-
                   <tbody>
                     {sortedStudents.map((student, index) => {
                       const previousAttendance = attendanceByStudentId.get(
-                        student.id
+                        student.id,
                       );
-
-                      const status =
+                      const attendanceStatus =
                         previousAttendance?.status ?? "present";
+                      const studentFullName =
+                        `${student.first_name} ${student.last_name}`.trim();
 
                       return (
                         <tr
                           key={student.id}
-                          className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                          className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                         >
-                          <td className="py-4">
-                            <span className="mr-3 inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100 text-xs font-bold text-slate-600">
+                          <td className="px-4 py-4">
+                            <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-slate-50 text-xs font-black text-slate-600">
                               {index + 1}
                             </span>
-
                             {canOpenStudentProfile ? (
                               <Link
                                 href={`/ogrenciler/${student.id}`}
-                                className="font-semibold text-slate-900 transition hover:text-blue-600 hover:underline"
+                                className="font-black text-[#264253] transition hover:underline"
                               >
-                                {student.first_name} {student.last_name}
+                                {studentFullName}
                               </Link>
                             ) : (
-                              <span className="font-semibold text-slate-900">
-                                {student.first_name} {student.last_name}
+                              <span className="font-bold text-slate-900">
+                                {studentFullName}
                               </span>
                             )}
                           </td>
-
-                          <td className="py-4">
+                          <td className="px-4 py-4">
                             <select
                               name={`status_${student.id}`}
-                              defaultValue={status}
-                              className={`min-w-36 rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100 ${statusClass(
-                                status
+                              defaultValue={attendanceStatus}
+                              aria-label={`${studentFullName} ${
+                                isGerman ? "Status" : "durumu"
+                              }`}
+                              className={`min-h-11 min-w-40 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 ${statusClass(
+                                attendanceStatus,
                               )}`}
                             >
                               <option value="present">
@@ -410,14 +456,18 @@ export default async function ClassAttendancePage({
                               </option>
                             </select>
                           </td>
-
-                          <td className="py-4">
+                          <td className="px-4 py-4">
                             <input
                               name={`note_${student.id}`}
                               type="text"
                               defaultValue={previousAttendance?.note ?? ""}
-                              placeholder={tAudit("classAttendance.notePlaceholder")}
-                              className="w-full min-w-72 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                              placeholder={tAudit(
+                                "classAttendance.notePlaceholder",
+                              )}
+                              aria-label={`${studentFullName} ${
+                                isGerman ? "Notiz" : "notu"
+                              }`}
+                              className="min-h-11 w-full min-w-72 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                             />
                           </td>
                         </tr>
@@ -429,20 +479,26 @@ export default async function ClassAttendancePage({
             ) : (
               <EmptyState
                 title={isGerman ? "Keine Schüler gefunden" : "Öğrenci bulunamadı"}
-                description={isGerman ? "Da dieser Klasse noch keine aktiven Schüler zugewiesen sind, kann keine Anwesenheit erfasst werden." : "Bu sınıfa henüz aktif öğrenci atanmadığı için yoklama alınamaz."}
+                description={
+                  isGerman
+                    ? "Da dieser Klasse noch keine aktiven Schüler zugewiesen sind, kann keine Anwesenheit erfasst werden."
+                    : "Bu sınıfa henüz aktif öğrenci atanmadığı için yoklama alınamaz."
+                }
                 action={
                   <Link
                     href={`/siniflar/${classRoom.id}`}
-                    className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                    className={secondaryActionClassName}
                   >
-                    {isGerman ? "Zurück zu den Klassendetails" : "Sınıf Detayına Dön"}
+                    {isGerman
+                      ? "Zurück zu den Klassendetails"
+                      : "Sınıf Detayına Dön"}
                   </Link>
                 }
               />
             )}
 
-            <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-slate-500">
+            <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-300 pt-6 sm:flex-row sm:items-center sm:justify-between">
+              <p className="max-w-2xl text-sm leading-6 text-slate-500">
                 {savedAttendanceCount > 0
                   ? isGerman
                     ? `Für ${savedAttendanceCount} Schüler gibt es für dieses Datum bereits gespeicherte Anwesenheitseinträge.`
@@ -455,15 +511,14 @@ export default async function ClassAttendancePage({
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link
                   href={`/siniflar/${classRoom.id}`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                  className={secondaryActionClassName}
                 >
                   {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
-
                 <button
                   type="submit"
                   disabled={sortedStudents.length === 0}
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className={primaryActionClassName}
                 >
                   {isGerman ? "Anwesenheit speichern" : "Yoklamayı Kaydet"}
                 </button>
