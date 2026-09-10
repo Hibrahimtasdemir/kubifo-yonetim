@@ -518,6 +518,24 @@ export default async function ClassDetailPage({
   const brandSoftActionClassName =
     "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
 
+  const renderSummaryCards = () => (
+    <section
+      className={`grid gap-4 sm:grid-cols-2 ${
+        canSeeFinance ? "xl:grid-cols-4" : "xl:grid-cols-2"
+      }`}
+    >
+      {summaryCards.map((card) => (
+        <StatCard
+          key={card.title}
+          title={card.title}
+          value={card.value}
+          description={card.description}
+          tone={card.tone}
+        />
+      ))}
+    </section>
+  );
+
   return (
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1320px]">
@@ -639,21 +657,9 @@ export default async function ClassDetailPage({
           </div>
         )}
 
-        <section
-          className={`mb-8 grid gap-4 sm:grid-cols-2 ${
-            canSeeFinance ? "xl:grid-cols-4" : "xl:grid-cols-2"
-          }`}
-        >
-          {summaryCards.map((card) => (
-            <StatCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              description={card.description}
-              tone={card.tone}
-            />
-          ))}
-        </section>
+        {!isAdmin && !isTeacher && (
+          <div className="mb-8">{renderSummaryCards()}</div>
+        )}
 
         {(isAdmin || isTeacher) && (
           <TeacherClassEducationHub
@@ -1066,6 +1072,41 @@ export default async function ClassDetailPage({
             />
           )}
         </SectionCard>
+
+        {(isAdmin || isTeacher) && (
+          <SectionCard
+            eyebrow={
+              canSeeFinance
+                ? isGerman
+                  ? "KLASSENFINANZEN"
+                  : "SINIF FİNANSI"
+                : isGerman
+                  ? "KLASSENÜBERSICHT"
+                  : "SINIF ÖZETİ"
+            }
+            title={
+              canSeeFinance
+                ? isGerman
+                  ? "Monatliche Finanzübersicht"
+                  : "Aylık Finansal Özet"
+                : isGerman
+                  ? "Operative Klassenübersicht"
+                  : "Operasyonel Sınıf Özeti"
+            }
+            description={
+              canSeeFinance
+                ? isGerman
+                  ? `${formatMonthLabel(currentMonth, locale)}: Schülerzahl, erwartete Beiträge, Zahlungseingänge und offene Beträge.`
+                  : `${formatMonthLabel(currentMonth, locale)} dönemi öğrenci sayısı, beklenen aidat, tahsilat ve açık tutar görünümü.`
+                : isGerman
+                  ? "Aktive Schüler und Anwesenheitsbereitschaft dieser Klasse auf einen Blick."
+                  : "Bu sınıfın aktif öğrenci ve yoklama durumunu tek bakışta gör."
+            }
+            className="mt-8"
+          >
+            {renderSummaryCards()}
+          </SectionCard>
+        )}
 
         <div className="mt-8 flex justify-end">
           <Link
