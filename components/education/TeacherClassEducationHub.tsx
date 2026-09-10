@@ -143,11 +143,23 @@ function toolIcon(toolId: Tool["id"]) {
 
   if (toolId === "quran") {
     return (
-      <svg {...commonProps}>
-        <path d="M6 3h11a2 2 0 0 1 2 2v16H8a3 3 0 0 1-3-3V4a1 1 0 0 1 1-1z" />
-        <path d="M8 17h11" />
-        <path d="M10 7h5" />
-        <path d="M12.5 5v4" />
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="#ffffff"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M4.5 5.5A2.5 2.5 0 0 1 7 3h4v17H7a2.5 2.5 0 0 0-2.5 2V5.5Z" />
+        <path d="M19.5 5.5A2.5 2.5 0 0 0 17 3h-4v17h4a2.5 2.5 0 0 1 2.5 2V5.5Z" />
+        <path d="M7.5 8H9" />
+        <path d="M15 8h1.5" />
+        <path d="M7.5 11H9" />
+        <path d="M15 11h1.5" />
       </svg>
     );
   }
@@ -331,6 +343,14 @@ export default function TeacherClassEducationHub(props: Props) {
   const renderToolCard = (tool: Tool) => {
     const tone = toneMap[tool.tone];
     const primary = tool.priority === "primary";
+    const quranIconStyle =
+      tool.id === "quran"
+        ? {
+            backgroundColor: "#0f766e",
+            borderColor: "#0f766e",
+            color: "#ffffff",
+          }
+        : undefined;
 
     return (
       <article
@@ -344,6 +364,7 @@ export default function TeacherClassEducationHub(props: Props) {
         <div className="flex items-start justify-between gap-4">
           <span
             className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border shadow-sm ${tone.icon}`}
+            style={quranIconStyle}
           >
             {toolIcon(tool.id)}
           </span>
@@ -395,22 +416,28 @@ export default function TeacherClassEducationHub(props: Props) {
 
   return (
     <section className="mb-8 overflow-hidden rounded-3xl border border-[#264253]/25 bg-white shadow-md shadow-slate-200/60">
-      <div className="relative overflow-hidden bg-gradient-to-r from-[#203947] via-[#264253] to-[#31596f] px-5 py-6 text-white sm:px-6">
+      <div
+        className="relative overflow-hidden px-5 py-6 text-white sm:px-6"
+        style={{
+          background:
+            "linear-gradient(100deg, #1d3542 0%, #264253 46%, #31596f 100%)",
+        }}
+      >
         <div className="relative z-10">
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/70">
+            <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/85">
               {de ? "KLASSENMANAGEMENT" : "SINIF YÖNETİMİ"}
             </p>
-            <span className="rounded-full border border-white/20 bg-white/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-white/80">
+            <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-white">
               {de ? "Arbeitszentrum" : "Çalışma Merkezi"}
             </span>
           </div>
 
-          <h2 className="mt-2 text-2xl font-black sm:text-3xl">
+          <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
             {de ? "Bildungszentrale" : "Eğitim Yönetim Merkezi"}
           </h2>
 
-          <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-white/80">
+          <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-white/90">
             {de
               ? `${props.className}: Unterricht, Lernfortschritt und Klassenplanung zentral steuern.`
               : `${props.className}: ders, gelişim ve sınıf planlamasını tek merkezden yönet.`}
