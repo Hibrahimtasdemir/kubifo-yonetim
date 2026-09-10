@@ -49,9 +49,7 @@ type GuardianLink = {
   } | null;
 };
 
-type RegistrationPaymentMethod =
-  | "cash"
-  | "sepa";
+type RegistrationPaymentMethod = "cash" | "sepa";
 
 type RegistrationDetails = {
   fee_payment_method: RegistrationPaymentMethod | null;
@@ -98,6 +96,7 @@ type LearningProgressSummaryRow = {
 type MemorizationProgressSummaryRow = {
   status: "learning" | "with_help" | "memorized" | "review_needed";
 };
+
 const PAYMENT_PREVIEW_LIMIT = 6;
 
 type StudentDetailPageProps = {
@@ -111,11 +110,16 @@ type StudentDetailPageProps = {
 };
 
 type DetailCardTone =
-  "slate" | "brand" | "blue" | "emerald" | "red" | "amber" | "violet";
+  | "slate"
+  | "brand"
+  | "blue"
+  | "emerald"
+  | "red"
+  | "amber"
+  | "violet";
 
 function toNumber(value: number | string | null | undefined) {
   const numberValue = Number(value ?? 0);
-
   return Number.isFinite(numberValue) ? numberValue : 0;
 }
 
@@ -169,7 +173,6 @@ function getCurrentMonthStartInBerlin() {
   }).formatToParts(new Date());
 
   const year = parts.find((part) => part.type === "year")?.value;
-
   const month = parts.find((part) => part.type === "month")?.value;
 
   return `${year}-${month}-01`;
@@ -254,16 +257,9 @@ export default async function StudentDetailPage({
     formatMonth(value, numberLocale);
 
   const isAdmin = currentUser.role === "admin";
-
   const { id } = await params;
-
-const {
-  success,
-  payments: paymentsView,
-} = await searchParams;
-
-const showAllPayments =
-  paymentsView === "all";
+  const { success, payments: paymentsView } = await searchParams;
+  const showAllPayments = paymentsView === "all";
 
   const successMessages: Record<
     string,
@@ -334,10 +330,8 @@ const showAllPayments =
   };
 
   const paymentTypeLabel = (value: string) => paymentTypeLabels[value] ?? value;
-
   const paymentMethodLabel = (value: string) =>
     paymentMethodLabels[value] ?? value;
-
   const relationshipLabel = (value: string) =>
     relationshipLabels[value] ?? value;
 
@@ -444,7 +438,6 @@ const showAllPayments =
       )
       .eq("id", id)
       .maybeSingle(),
-
     supabaseAdmin
       .from("enrollments")
       .select(
@@ -452,12 +445,9 @@ const showAllPayments =
       )
       .eq("student_id", id)
       .eq("is_active", true)
-      .order("start_date", {
-        ascending: false,
-      })
+      .order("start_date", { ascending: false })
       .limit(1)
       .maybeSingle(),
-
     supabaseAdmin
       .from("student_guardians")
       .select(
@@ -466,38 +456,27 @@ const showAllPayments =
       .eq("student_id", id)
       .eq("is_primary", true)
       .maybeSingle(),
-
     supabaseAdmin
       .from("payments")
       .select(
         "id, payment_type, payment_method, amount, payment_date, for_month, note, receipt_number, status, cancelled_at, cancellation_reason",
       )
       .eq("student_id", id)
-      .order("payment_date", {
-        ascending: false,
-      })
-      .order("created_at", {
-        ascending: false,
-      }),
-
+      .order("payment_date", { ascending: false })
+      .order("created_at", { ascending: false }),
     supabaseAdmin
       .from("student_registration_details")
       .select("fee_payment_method")
       .eq("student_id", id)
       .maybeSingle(),
-
     supabaseAdmin
       .from("student_sepa_mandates")
       .select(
         "id, mandate_reference, account_holder, iban_last4, iban_country_code, bic, bank_name, mandate_place, mandate_signed_date, collection_day, authorization_version, is_active, revoked_at, revoked_reason, created_at",
       )
       .eq("student_id", id)
-      .order("is_active", {
-        ascending: false,
-      })
-      .order("created_at", {
-        ascending: false,
-      })
+      .order("is_active", { ascending: false })
+      .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
   ]);
@@ -511,10 +490,7 @@ const showAllPayments =
   }
 
   if (enrollmentResponse.error) {
-    console.error(
-      "[Öğrenci aktif eğitim kaydı alınamadı]",
-      enrollmentResponse.error,
-    );
+    console.error("[Öğrenci aktif eğitim kaydı alınamadı]", enrollmentResponse.error);
   }
 
   if (guardianResponse.error) {
@@ -573,8 +549,7 @@ const showAllPayments =
       memorizationProgressError = memorizationProgressResponse.error;
     } else {
       memorizationProgressRows =
-        (memorizationProgressResponse.data ??
-          []) as MemorizationProgressSummaryRow[];
+        (memorizationProgressResponse.data ?? []) as MemorizationProgressSummaryRow[];
     }
   }
 
@@ -589,40 +564,23 @@ const showAllPayments =
   );
 
   const student = studentResponse.data as Student;
-
   const enrollment = enrollmentResponse.data as unknown as Enrollment | null;
-
   const guardianLink = guardianResponse.data as unknown as GuardianLink | null;
-
   const guardian = guardianLink?.guardians;
-
   const payments = (paymentsResponse.data ?? []) as Payment[];
-  const visiblePayments =
-  showAllPayments
+  const visiblePayments = showAllPayments
     ? payments
-    : payments.slice(
-        0,
-        PAYMENT_PREVIEW_LIMIT
-      );
-
-const hasMorePayments =
-  payments.length >
-  PAYMENT_PREVIEW_LIMIT;
-
+    : payments.slice(0, PAYMENT_PREVIEW_LIMIT);
+  const hasMorePayments = payments.length > PAYMENT_PREVIEW_LIMIT;
   const registrationDetails =
     registrationDetailsResponse.data as RegistrationDetails | null;
-
   const sepaMandate = sepaResponse.data as SepaMandate | null;
 
   const feePaymentMethod: RegistrationPaymentMethod | null =
-    registrationDetails?.fee_payment_method ??
-    (sepaMandate ? "sepa" : null);
+    registrationDetails?.fee_payment_method ?? (sepaMandate ? "sepa" : null);
 
-  const isCashRegistration =
-    feePaymentMethod === "cash";
-
-  const hasSepaRegistration =
-    feePaymentMethod === "sepa";
+  const isCashRegistration = feePaymentMethod === "cash";
+  const hasSepaRegistration = feePaymentMethod === "sepa";
 
   const achievedLearningProgressCount = learningProgressRows.filter(
     (assessment) => assessment.status === "achieved",
@@ -647,20 +605,12 @@ const hasMorePayments =
   ).length;
 
   const maskedIban = sepaMandate
-    ? formatMaskedIban(
-        sepaMandate.iban_country_code,
-        sepaMandate.iban_last4,
-      )
+    ? formatMaskedIban(sepaMandate.iban_country_code, sepaMandate.iban_last4)
     : "—";
 
   const currentMonth = getCurrentMonthStartInBerlin();
-
   const monthlyFee = enrollment ? toNumber(enrollment.monthly_fee) : 0;
-
-  const postedPayments = payments.filter(
-    (payment) => payment.status === "posted",
-  );
-
+  const postedPayments = payments.filter((payment) => payment.status === "posted");
   const cancelledPayments = payments.filter(
     (payment) => payment.status === "cancelled",
   );
@@ -668,8 +618,7 @@ const hasMorePayments =
   const paidAmountForCurrentMonth = postedPayments
     .filter(
       (payment) =>
-        payment.payment_type === "course_fee" &&
-        payment.for_month === currentMonth,
+        payment.payment_type === "course_fee" && payment.for_month === currentMonth,
     )
     .reduce((total, payment) => total + toNumber(payment.amount), 0);
 
@@ -706,7 +655,6 @@ const hasMorePayments =
           : ("neutral" as const);
 
   const studentFullName = `${student.first_name} ${student.last_name}`.trim();
-
   const canCreatePayment = student.is_active;
 
   const currentMonthAidatCards: {
@@ -776,9 +724,16 @@ const hasMorePayments =
     },
   ];
 
+  const primaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-2 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
+  const secondaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const brandSoftActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8 lg:p-10">
-      <div className="mx-auto max-w-[1400px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={t("header.eyebrow")}
           title={studentFullName}
@@ -791,7 +746,7 @@ const hasMorePayments =
                 target="_blank"
                 rel="noreferrer"
                 aria-label={actions("registrationForm")}
-                className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-bold text-violet-700 transition hover:border-violet-300 hover:bg-violet-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-violet-500/20"
+                className={`${secondaryActionClassName} group gap-2`}
               >
                 <PrinterIcon className="h-4 w-4 shrink-0 transition group-hover:scale-110 motion-reduce:transition-none" />
                 <span>{actions("registrationForm")}</span>
@@ -800,7 +755,7 @@ const hasMorePayments =
               {canCreatePayment && (
                 <Link
                   href={`/ogrenciler/${student.id}/odemeler/yeni`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                  className={primaryActionClassName}
                 >
                   {actions("recordPayment")}
                 </Link>
@@ -809,32 +764,28 @@ const hasMorePayments =
               {isAdmin && (
                 <Link
                   href={`/ogrenciler/${student.id}/gelisim-pasaportu`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+                  className={brandSoftActionClassName}
                 >
-                  {locale === "de"
-                    ? "Entwicklungspass"
-                    : "Gelişim Pasaportu"}
+                  {locale === "de" ? "Entwicklungspass" : "Gelişim Pasaportu"}
                 </Link>
               )}
 
               {isAdmin && (
                 <Link
                   href={`/ogrenciler/${student.id}/duzenle`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
+                  className={brandSoftActionClassName}
                 >
                   {actions("edit")}
                 </Link>
               )}
 
               {isAdmin && (
-                <StudentActionsMenu
-                  label={actions("otherActions")}
-                >
+                <StudentActionsMenu label={actions("otherActions")}>
                   {student.is_active && (
                     <>
                       <Link
                         href={`/ogrenciler/${student.id}/sinif-kurs`}
-                        className="block rounded-xl px-4 py-3 text-sm font-bold text-sky-700 transition hover:bg-sky-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-500/20"
+                        className="block rounded-xl px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
                       >
                         {actions("manageClassEducation")}
                       </Link>
@@ -850,12 +801,7 @@ const hasMorePayments =
 
                   {!student.is_active && (
                     <form action={restoreStudent}>
-                      <input
-                        type="hidden"
-                        name="studentId"
-                        value={student.id}
-                      />
-
+                      <input type="hidden" name="studentId" value={student.id} />
                       <button
                         type="submit"
                         className="w-full rounded-xl px-4 py-3 text-left text-sm font-bold text-emerald-700 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/20"
@@ -889,7 +835,7 @@ const hasMorePayments =
         {relatedDataError && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
+            className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900"
           >
             <p className="font-bold">{t("relatedDataError.title")}</p>
             <p className="mt-1 text-sm">{t("relatedDataError.description")}</p>
@@ -909,29 +855,23 @@ const hasMorePayments =
         </section>
 
         {!student.is_active && (
-          <section className="mb-8 rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-950 shadow-sm">
+          <section className="mb-8 rounded-3xl border border-amber-300 bg-amber-50 p-6 text-amber-950 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="text-sm font-black tracking-widest text-amber-700">
+                <p className="text-xs font-extrabold tracking-[0.1em] text-amber-700 sm:text-sm">
                   {t("inactiveBanner.eyebrow")}
                 </p>
-
-                <p className="mt-2 text-xl font-black">
-                  {t("inactiveBanner.title")}
-                </p>
-
+                <p className="mt-2 text-xl font-black">{t("inactiveBanner.title")}</p>
                 <p className="mt-2 text-sm leading-6 text-amber-800">
                   {t("inactiveBanner.description")}
                 </p>
               </div>
 
-              <StatusPill tone="warning">
-                {t("inactiveBanner.badge")}
-              </StatusPill>
+              <StatusPill tone="warning">{t("inactiveBanner.badge")}</StatusPill>
             </div>
 
             <div className="mt-5 grid gap-3 md:grid-cols-2">
-              <div className="rounded-2xl bg-white/70 p-4">
+              <div className="rounded-2xl border border-amber-200 bg-white/80 p-4">
                 <p className="text-sm text-amber-700">
                   {t("inactiveBanner.inactiveDate")}
                 </p>
@@ -940,7 +880,7 @@ const hasMorePayments =
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white/70 p-4">
+              <div className="rounded-2xl border border-amber-200 bg-white/80 p-4">
                 <p className="text-sm text-amber-700">
                   {t("inactiveBanner.reason")}
                 </p>
@@ -961,7 +901,7 @@ const hasMorePayments =
             actions={
               <Link
                 href={`/ogrenciler/${student.id}/gelisim`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 transition hover:bg-violet-100"
+                className={brandSoftActionClassName}
               >
                 {t("learningProgress.openHistory")}
               </Link>
@@ -1001,7 +941,7 @@ const hasMorePayments =
                 action={
                   <Link
                     href={`/ogrenciler/${student.id}/gelisim`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 font-black text-violet-700 transition hover:bg-violet-100"
+                    className={brandSoftActionClassName}
                   >
                     {t("learningProgress.openHistory")}
                   </Link>
@@ -1020,7 +960,7 @@ const hasMorePayments =
             actions={
               <Link
                 href={`/ogrenciler/${student.id}/ezber-kuran`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+                className={brandSoftActionClassName}
               >
                 {t("memorizationTracking.openTracking")}
               </Link>
@@ -1049,9 +989,7 @@ const hasMorePayments =
                 <StatCard
                   title={t("memorizationTracking.reviewNeeded.title")}
                   value={String(reviewNeededMemorizationCount)}
-                  description={t(
-                    "memorizationTracking.reviewNeeded.description",
-                  )}
+                  description={t("memorizationTracking.reviewNeeded.description")}
                   tone="amber"
                 />
               </div>
@@ -1062,7 +1000,7 @@ const hasMorePayments =
                 action={
                   <Link
                     href={`/ogrenciler/${student.id}/ezber-kuran`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 font-black text-emerald-700 transition hover:bg-emerald-100"
+                    className={brandSoftActionClassName}
                   >
                     {t("memorizationTracking.openTracking")}
                   </Link>
@@ -1105,7 +1043,7 @@ const hasMorePayments =
                 isAdmin ? (
                   <Link
                     href={`/ogrenciler/${student.id}/sinif-kurs`}
-                    className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                    className={primaryActionClassName}
                   >
                     {actions("createEducationRecord")}
                   </Link>
@@ -1115,30 +1053,23 @@ const hasMorePayments =
           )}
         </SectionCard>
 
-        <div className="grid gap-6 xl:grid-cols-2">
+        <div className="grid items-start gap-6 xl:grid-cols-2">
           <SectionCard
+            className="self-start"
             eyebrow={t("studentInfo.eyebrow")}
             title={t("studentInfo.title")}
           >
-            <dl className="divide-y divide-slate-100">
+            <dl className="divide-y divide-slate-200">
               <div className="pb-4">
-                <dt className="text-sm text-slate-500">
-                  {t("studentInfo.fullName")}
-                </dt>
-                <dd className="mt-1 font-bold text-slate-900">
-                  {studentFullName}
-                </dd>
+                <dt className="text-sm text-slate-500">{t("studentInfo.fullName")}</dt>
+                <dd className="mt-1 font-bold text-slate-900">{studentFullName}</dd>
               </div>
-
               <div className="py-4">
-                <dt className="text-sm text-slate-500">
-                  {t("studentInfo.birthDate")}
-                </dt>
+                <dt className="text-sm text-slate-500">{t("studentInfo.birthDate")}</dt>
                 <dd className="mt-1 font-bold text-slate-900">
                   {formatLocalizedDate(student.birth_date)}
                 </dd>
               </div>
-
               <div className="pt-4">
                 <dt className="text-sm text-slate-500">
                   {t("studentInfo.registrationDate")}
@@ -1151,15 +1082,14 @@ const hasMorePayments =
           </SectionCard>
 
           <SectionCard
+            className="self-start"
             eyebrow={t("guardianInfo.eyebrow")}
             title={t("guardianInfo.title")}
           >
             {guardian ? (
-              <dl className="divide-y divide-slate-100">
+              <dl className="divide-y divide-slate-200">
                 <div className="pb-4">
-                  <dt className="text-sm text-slate-500">
-                    {t("guardianInfo.fullName")}
-                  </dt>
+                  <dt className="text-sm text-slate-500">{t("guardianInfo.fullName")}</dt>
                   <dd className="mt-1 font-bold text-slate-900">
                     {guardian.first_name} {guardian.last_name}
                   </dd>
@@ -1169,30 +1099,24 @@ const hasMorePayments =
                     </StatusPill>
                   </div>
                 </div>
-
                 <div className="py-4">
-                  <dt className="text-sm text-slate-500">
-                    {t("guardianInfo.phone")}
-                  </dt>
+                  <dt className="text-sm text-slate-500">{t("guardianInfo.phone")}</dt>
                   <dd className="mt-1">
                     <a
                       href={`tel:${guardian.phone}`}
-                      className="font-bold text-blue-700 hover:underline"
+                      className="font-black text-[#264253] hover:underline"
                     >
                       {guardian.phone}
                     </a>
                   </dd>
                 </div>
-
                 <div className="pt-4">
-                  <dt className="text-sm text-slate-500">
-                    {t("guardianInfo.email")}
-                  </dt>
+                  <dt className="text-sm text-slate-500">{t("guardianInfo.email")}</dt>
                   <dd className="mt-1">
                     {guardian.email ? (
                       <a
                         href={`mailto:${guardian.email}`}
-                        className="break-all font-bold text-blue-700 hover:underline"
+                        className="break-all font-black text-[#264253] hover:underline"
                       >
                         {guardian.email}
                       </a>
@@ -1212,7 +1136,7 @@ const hasMorePayments =
                   isAdmin ? (
                     <Link
                       href={`/ogrenciler/${student.id}/duzenle`}
-                      className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                      className={primaryActionClassName}
                     >
                       {actions("addGuardian")}
                     </Link>
@@ -1223,54 +1147,42 @@ const hasMorePayments =
           </SectionCard>
 
           <SectionCard
+            className="self-start"
             eyebrow={t("educationInfo.eyebrow")}
             title={t("educationInfo.title")}
           >
             {enrollment ? (
-              <dl className="divide-y divide-slate-100">
+              <dl className="divide-y divide-slate-200">
                 <div className="pb-4">
-                  <dt className="text-sm text-slate-500">
-                    {detailUi.classLabel}
-                  </dt>
+                  <dt className="text-sm text-slate-500">{detailUi.classLabel}</dt>
                   <dd className="mt-1 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <span className="break-words font-bold text-slate-900">
                       {enrollment.classes?.name ?? detailUi.classMissing}
                     </span>
-
                     {enrollment.classes && (
                       <Link
                         href={`/siniflar/${enrollment.classes.id}`}
-                        className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                        className={brandSoftActionClassName}
                       >
                         {detailUi.openClass}
                       </Link>
                     )}
                   </dd>
                 </div>
-
                 <div className="py-4">
-                  <dt className="text-sm text-slate-500">
-                    {t("educationInfo.program")}
-                  </dt>
+                  <dt className="text-sm text-slate-500">{t("educationInfo.program")}</dt>
                   <dd className="mt-1 font-bold text-slate-900">
-                    {enrollment.courses?.name ??
-                      t("educationInfo.programMissing")}
+                    {enrollment.courses?.name ?? t("educationInfo.programMissing")}
                   </dd>
                 </div>
-
                 <div className="py-4">
-                  <dt className="text-sm text-slate-500">
-                    {t("educationInfo.monthlyFee")}
-                  </dt>
+                  <dt className="text-sm text-slate-500">{t("educationInfo.monthlyFee")}</dt>
                   <dd className="mt-1 font-bold text-slate-900">
                     {formatCurrency(enrollment.monthly_fee)}
                   </dd>
                 </div>
-
                 <div className="pt-4">
-                  <dt className="text-sm text-slate-500">
-                    {t("educationInfo.startDate")}
-                  </dt>
+                  <dt className="text-sm text-slate-500">{t("educationInfo.startDate")}</dt>
                   <dd className="mt-1 font-bold text-slate-900">
                     {formatLocalizedDate(enrollment.start_date)}
                   </dd>
@@ -1284,7 +1196,7 @@ const hasMorePayments =
                   isAdmin ? (
                     <Link
                       href={`/ogrenciler/${student.id}/sinif-kurs`}
-                      className="inline-flex rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                      className={primaryActionClassName}
                     >
                       {actions("manageClassEducation")}
                     </Link>
@@ -1294,7 +1206,11 @@ const hasMorePayments =
             )}
           </SectionCard>
 
-          <SectionCard eyebrow={t("notes.eyebrow")} title={t("notes.title")}>
+          <SectionCard
+            className="self-start"
+            eyebrow={t("notes.eyebrow")}
+            title={t("notes.title")}
+          >
             {student.notes ? (
               <p className="whitespace-pre-wrap leading-7 text-slate-700">
                 {student.notes}
@@ -1311,8 +1227,7 @@ const hasMorePayments =
         <SectionCard
           className="mt-8"
           eyebrow={
-            isCashRegistration ||
-            !hasSepaRegistration
+            isCashRegistration || !hasSepaRegistration
               ? sepaUi.paymentEyebrow
               : sepaUi.eyebrow
           }
@@ -1332,9 +1247,7 @@ const hasMorePayments =
           }
           actions={
             isCashRegistration ? (
-              <StatusPill tone="success">
-                {sepaUi.cashBadge}
-              </StatusPill>
+              <StatusPill tone="success">{sepaUi.cashBadge}</StatusPill>
             ) : sepaMandate ? (
               <div className="flex flex-wrap gap-2">
                 <StatusPill
@@ -1345,36 +1258,28 @@ const hasMorePayments =
                     ? sepaUi.mandateRecorded
                     : sepaUi.mandateInactive}
                 </StatusPill>
-
-                <StatusPill tone="warning">
-                  {sepaUi.noBankConnection}
-                </StatusPill>
+                <StatusPill tone="warning">{sepaUi.noBankConnection}</StatusPill>
               </div>
             ) : null
           }
         >
           {isCashRegistration ? (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950">
-              <p className="font-black">
-                {sepaUi.cashTitle}
-              </p>
-              <p className="mt-1 text-sm leading-6">
-                {sepaUi.cashDescription}
-              </p>
+            <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-950">
+              <p className="font-black">{sepaUi.cashTitle}</p>
+              <p className="mt-1 text-sm leading-6">{sepaUi.cashDescription}</p>
             </div>
           ) : sepaMandate ? (
             <>
               <dl className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                <div className="min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {sepaUi.accountHolder}
                   </dt>
                   <dd className="mt-2 break-words font-black text-slate-900">
                     {sepaMandate.account_holder}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50 p-4">
+                <div className="min-w-0 rounded-xl border border-blue-300 bg-blue-50 p-4">
                   <dt className="text-xs font-black tracking-[0.12em] text-blue-700">
                     {sepaUi.iban}
                   </dt>
@@ -1382,53 +1287,47 @@ const hasMorePayments =
                     {maskedIban}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                <div className="min-w-0 rounded-xl border border-slate-300 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {sepaUi.bic}
                   </dt>
                   <dd className="mt-2 break-words font-mono font-black text-slate-900">
                     {sepaMandate.bic || common("unspecified")}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                <div className="min-w-0 rounded-xl border border-slate-300 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {sepaUi.bankName}
                   </dt>
                   <dd className="mt-2 break-words font-black text-slate-900">
                     {sepaMandate.bank_name || common("unspecified")}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:col-span-2">
-                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                <div className="min-w-0 rounded-xl border border-slate-300 bg-white p-4 sm:col-span-2">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {sepaUi.mandateReference}
                   </dt>
                   <dd className="mt-2 break-all font-mono text-sm font-black text-slate-900">
                     {sepaMandate.mandate_reference}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                <div className="min-w-0 rounded-xl border border-slate-300 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {sepaUi.mandateDate}
                   </dt>
                   <dd className="mt-2 font-black text-slate-900">
                     {formatLocalizedDate(sepaMandate.mandate_signed_date)}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4">
-                  <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+                <div className="min-w-0 rounded-xl border border-slate-300 bg-white p-4">
+                  <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {sepaUi.mandatePlace}
                   </dt>
                   <dd className="mt-2 break-words font-black text-slate-900">
                     {sepaMandate.mandate_place}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:col-span-2">
+                <div className="min-w-0 rounded-xl border border-emerald-300 bg-emerald-50 p-4 sm:col-span-2">
                   <dt className="text-xs font-black tracking-[0.12em] text-emerald-700">
                     {sepaUi.collectionDay}
                   </dt>
@@ -1436,8 +1335,7 @@ const hasMorePayments =
                     {sepaUi.collectionDayValue(sepaMandate.collection_day)}
                   </dd>
                 </div>
-
-                <div className="min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-4 sm:col-span-2">
+                <div className="min-w-0 rounded-xl border border-amber-300 bg-amber-50 p-4 sm:col-span-2">
                   <dt className="text-xs font-black tracking-[0.12em] text-amber-700">
                     {sepaUi.bankProcessing}
                   </dt>
@@ -1448,18 +1346,17 @@ const hasMorePayments =
               </dl>
 
               {!sepaMandate.is_active && (
-                <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+                <div className="mt-4 grid gap-3 rounded-xl border border-slate-300 bg-slate-50 p-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    <p className="text-xs font-black tracking-[0.12em] text-slate-500">
                       {sepaUi.revokedAt}
                     </p>
                     <p className="mt-2 font-bold text-slate-800">
                       {formatLocalizedDate(sepaMandate.revoked_at)}
                     </p>
                   </div>
-
                   <div>
-                    <p className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    <p className="text-xs font-black tracking-[0.12em] text-slate-500">
                       {sepaUi.revokedReason}
                     </p>
                     <p className="mt-2 break-words font-bold text-slate-800">
@@ -1469,23 +1366,15 @@ const hasMorePayments =
                 </div>
               )}
 
-              <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-blue-950">
+              <div className="mt-4 rounded-xl border border-blue-300 bg-blue-50 p-4 text-blue-950">
                 <p className="font-black">{sepaUi.securityTitle}</p>
-                <p className="mt-1 text-sm leading-6">
-                  {sepaUi.securityDescription}
-                </p>
+                <p className="mt-1 text-sm leading-6">{sepaUi.securityDescription}</p>
               </div>
             </>
           ) : hasSepaRegistration ? (
-            <EmptyState
-              title={sepaUi.emptyTitle}
-              description={sepaUi.emptyDescription}
-            />
+            <EmptyState title={sepaUi.emptyTitle} description={sepaUi.emptyDescription} />
           ) : (
-            <EmptyState
-              title={sepaUi.legacyTitle}
-              description={sepaUi.legacyDescription}
-            />
+            <EmptyState title={sepaUi.legacyTitle} description={sepaUi.legacyDescription} />
           )}
         </SectionCard>
 
@@ -1498,35 +1387,31 @@ const hasMorePayments =
             canCreatePayment ? (
               <Link
                 href={`/ogrenciler/${student.id}/odemeler/yeni`}
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                className={primaryActionClassName}
               >
                 {actions("newPayment")}
               </Link>
             ) : (
-              <StatusPill tone="neutral">
-                {t("payments.inactiveBlocked")}
-              </StatusPill>
+              <StatusPill tone="neutral">{t("payments.inactiveBlocked")}</StatusPill>
             )
           }
         >
           {payments.length > 0 ? (
-            
             <>
               <div className="grid gap-4 lg:hidden">
                 {visiblePayments.map((payment) => (
                   <article
                     key={payment.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5"
+                    className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm"
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0">
                         <Link
                           href={`/odemeler/${payment.id}`}
-                          className="break-all font-mono text-sm font-bold text-blue-700 hover:underline"
+                          className="break-all font-mono text-sm font-black text-[#264253] hover:underline"
                         >
                           {payment.receipt_number}
                         </Link>
-
                         <p
                           className={`mt-3 text-2xl font-black ${
                             payment.status === "posted"
@@ -1537,7 +1422,6 @@ const hasMorePayments =
                           {formatCurrency(payment.amount)}
                         </p>
                       </div>
-
                       <StatusPill tone={paymentStatusTone(payment.status)}>
                         {paymentStatusLabels[payment.status]}
                       </StatusPill>
@@ -1547,15 +1431,12 @@ const hasMorePayments =
                       <StatusPill tone={paymentTypeTone(payment.payment_type)}>
                         {paymentTypeLabel(payment.payment_type)}
                       </StatusPill>
-
-                      <StatusPill
-                        tone={paymentMethodTone(payment.payment_method)}
-                      >
+                      <StatusPill tone={paymentMethodTone(payment.payment_method)}>
                         {paymentMethodLabel(payment.payment_method)}
                       </StatusPill>
                     </div>
 
-                    <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4">
+                    <dl className="mt-5 grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
                       <div>
                         <dt className="text-xs text-slate-500">
                           {t("payments.paymentDate")}
@@ -1564,7 +1445,6 @@ const hasMorePayments =
                           {formatLocalizedDate(payment.payment_date)}
                         </dd>
                       </div>
-
                       <div>
                         <dt className="text-xs text-slate-500">
                           {t("payments.feeMonth")}
@@ -1576,35 +1456,33 @@ const hasMorePayments =
                     </dl>
 
                     {payment.note && (
-                      <p className="mt-4 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+                      <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-600">
                         {payment.note}
                       </p>
                     )}
 
-                    {payment.status === "cancelled" &&
-                      payment.cancellation_reason && (
-                        <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3">
-                          <p className="text-xs font-black text-red-700">
-                            {t("payments.cancellationReason")}
-                          </p>
-                          <p className="mt-1 text-sm leading-6 text-red-800">
-                            {payment.cancellation_reason}
-                          </p>
-                        </div>
-                      )}
+                    {payment.status === "cancelled" && payment.cancellation_reason && (
+                      <div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3">
+                        <p className="text-xs font-black text-red-700">
+                          {t("payments.cancellationReason")}
+                        </p>
+                        <p className="mt-1 text-sm leading-6 text-red-800">
+                          {payment.cancellation_reason}
+                        </p>
+                      </div>
+                    )}
 
                     <div className="mt-5 grid gap-2 sm:grid-cols-2">
                       <Link
                         href={`/odemeler/${payment.id}`}
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                        className={brandSoftActionClassName}
                       >
                         {actions("openReceipt")}
                       </Link>
-
                       {payment.status === "posted" && (
                         <Link
                           href={`/odemeler/${payment.id}/iptal`}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/20"
                         >
                           {actions("cancelPayment")}
                         </Link>
@@ -1614,67 +1492,46 @@ const hasMorePayments =
                 ))}
               </div>
 
-              <div className="hidden overflow-x-auto lg:block">
+              <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white lg:block">
                 <table className="w-full min-w-[1050px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-slate-200 text-sm text-slate-500">
-                      <th className="px-4 py-3 font-bold">
-                        {t("payments.table.date")}
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        {t("payments.table.type")}
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        {t("payments.table.method")}
-                      </th>
-                      <th className="px-4 py-3 font-bold">
-                        {t("payments.table.feeMonth")}
-                      </th>
+                  <thead className="bg-slate-50">
+                    <tr className="border-b border-slate-300 text-sm text-slate-500">
+                      <th className="px-4 py-3 font-bold">{t("payments.table.date")}</th>
+                      <th className="px-4 py-3 font-bold">{t("payments.table.type")}</th>
+                      <th className="px-4 py-3 font-bold">{t("payments.table.method")}</th>
+                      <th className="px-4 py-3 font-bold">{t("payments.table.feeMonth")}</th>
                       <th className="px-4 py-3 text-right font-bold">
                         {t("payments.table.amount")}
                       </th>
                       <th className="px-4 py-3 font-bold">
                         {t("payments.table.receiptNumber")}
                       </th>
-                      <th className="px-4 py-3 font-bold">
-                        {t("payments.table.status")}
-                      </th>
-                      <th className="px-4 py-3 text-right font-bold">
-                        {common("action")}
-                      </th>
+                      <th className="px-4 py-3 font-bold">{t("payments.table.status")}</th>
+                      <th className="px-4 py-3 text-right font-bold">{common("action")}</th>
                     </tr>
                   </thead>
-
                   <tbody>
                     {visiblePayments.map((payment) => (
                       <tr
                         key={payment.id}
-                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                        className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                       >
                         <td className="px-4 py-4 text-slate-600">
                           {formatLocalizedDate(payment.payment_date)}
                         </td>
-
                         <td className="px-4 py-4">
-                          <StatusPill
-                            tone={paymentTypeTone(payment.payment_type)}
-                          >
+                          <StatusPill tone={paymentTypeTone(payment.payment_type)}>
                             {paymentTypeLabel(payment.payment_type)}
                           </StatusPill>
                         </td>
-
                         <td className="px-4 py-4">
-                          <StatusPill
-                            tone={paymentMethodTone(payment.payment_method)}
-                          >
+                          <StatusPill tone={paymentMethodTone(payment.payment_method)}>
                             {paymentMethodLabel(payment.payment_method)}
                           </StatusPill>
                         </td>
-
                         <td className="px-4 py-4 text-slate-600">
                           {formatLocalizedMonth(payment.for_month)}
                         </td>
-
                         <td
                           className={`px-4 py-4 text-right text-lg font-black ${
                             payment.status === "posted"
@@ -1684,38 +1541,32 @@ const hasMorePayments =
                         >
                           {formatCurrency(payment.amount)}
                         </td>
-
                         <td className="px-4 py-4">
                           <Link
                             href={`/odemeler/${payment.id}`}
-                            className="font-mono text-sm font-bold text-blue-700 hover:underline"
+                            className="font-mono text-sm font-black text-[#264253] hover:underline"
                           >
                             {payment.receipt_number}
                           </Link>
                         </td>
-
                         <td className="px-4 py-4">
                           <StatusPill tone={paymentStatusTone(payment.status)}>
                             {paymentStatusLabels[payment.status]}
                           </StatusPill>
-
-                          {payment.status === "cancelled" &&
-                            payment.cancellation_reason && (
-                              <p className="mt-2 max-w-56 text-xs leading-5 text-red-600">
-                                {payment.cancellation_reason}
-                              </p>
-                            )}
+                          {payment.status === "cancelled" && payment.cancellation_reason && (
+                            <p className="mt-2 max-w-56 text-xs leading-5 text-red-600">
+                              {payment.cancellation_reason}
+                            </p>
+                          )}
                         </td>
-
                         <td className="px-4 py-4 text-right">
                           <div className="flex flex-col items-end gap-2">
                             <Link
                               href={`/odemeler/${payment.id}`}
-                              className="text-sm font-bold text-blue-700 hover:underline"
+                              className="text-sm font-black text-[#264253] hover:underline"
                             >
                               {actions("openReceipt")}
                             </Link>
-
                             {payment.status === "posted" && (
                               <Link
                                 href={`/odemeler/${payment.id}/iptal`}
@@ -1731,54 +1582,31 @@ const hasMorePayments =
                   </tbody>
                 </table>
               </div>
-              {hasMorePayments && (
-  <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
-    <p className="text-sm font-semibold text-slate-500">
-      {showAllPayments
-        ? t(
-            "payments.showingAll",
-            {
-              count:
-                payments.length,
-            }
-          )
-        : t(
-            "payments.showingRecent",
-            {
-              visible:
-                visiblePayments.length,
-              total:
-                payments.length,
-            }
-          )}
-    </p>
 
-    <Link
-      href={
-        showAllPayments
-          ? `/ogrenciler/${student.id}`
-          : `/ogrenciler/${student.id}?payments=all`
-      }
-      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-    >
-      {showAllPayments
-        ? t(
-            "payments.showRecent",
-            {
-              count:
-                PAYMENT_PREVIEW_LIMIT,
-            }
-          )
-        : t(
-            "payments.showAll",
-            {
-              count:
-                payments.length,
-            }
-          )}
-    </Link>
-  </div>
-)}
+              {hasMorePayments && (
+                <div className="mt-5 flex flex-col gap-3 border-t border-slate-300 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-sm font-semibold text-slate-500">
+                    {showAllPayments
+                      ? t("payments.showingAll", { count: payments.length })
+                      : t("payments.showingRecent", {
+                          visible: visiblePayments.length,
+                          total: payments.length,
+                        })}
+                  </p>
+                  <Link
+                    href={
+                      showAllPayments
+                        ? `/ogrenciler/${student.id}`
+                        : `/ogrenciler/${student.id}?payments=all`
+                    }
+                    className={secondaryActionClassName}
+                  >
+                    {showAllPayments
+                      ? t("payments.showRecent", { count: PAYMENT_PREVIEW_LIMIT })
+                      : t("payments.showAll", { count: payments.length })}
+                  </Link>
+                </div>
+              )}
             </>
           ) : (
             <EmptyState
@@ -1788,7 +1616,7 @@ const hasMorePayments =
                 canCreatePayment ? (
                   <Link
                     href={`/ogrenciler/${student.id}/odemeler/yeni`}
-                    className="inline-flex rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
+                    className={primaryActionClassName}
                   >
                     {actions("newPayment")}
                   </Link>
@@ -1799,10 +1627,7 @@ const hasMorePayments =
         </SectionCard>
 
         <div className="mt-8 flex justify-end">
-          <Link
-            href="/ogrenciler"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-slate-800 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-900 sm:w-auto"
-          >
+          <Link href="/ogrenciler" className={`${secondaryActionClassName} w-full sm:w-auto`}>
             {actions("backToStudentList")}
           </Link>
         </div>
