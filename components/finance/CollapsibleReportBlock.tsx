@@ -33,43 +33,48 @@ const toneClasses: Record<
   slate: {
     eyebrow: "text-slate-600",
     badge:
-      "border-slate-200 bg-slate-100 text-slate-700",
-    icon: "bg-slate-100 text-slate-700",
+      "border-slate-300 bg-slate-100 text-slate-700",
+    icon: "border border-slate-300 bg-slate-100 text-slate-700",
     accent: "bg-slate-400",
   },
   emerald: {
     eyebrow: "text-emerald-700",
     badge:
-      "border-emerald-200 bg-emerald-50 text-emerald-700",
-    icon: "bg-emerald-50 text-emerald-700",
+      "border-emerald-300 bg-emerald-50 text-emerald-700",
+    icon:
+      "border border-emerald-300 bg-emerald-50 text-emerald-700",
     accent: "bg-emerald-500",
   },
   red: {
     eyebrow: "text-red-700",
     badge:
-      "border-red-200 bg-red-50 text-red-700",
-    icon: "bg-red-50 text-red-700",
+      "border-red-300 bg-red-50 text-red-700",
+    icon:
+      "border border-red-300 bg-red-50 text-red-700",
     accent: "bg-red-500",
   },
   amber: {
     eyebrow: "text-amber-700",
     badge:
-      "border-amber-200 bg-amber-50 text-amber-700",
-    icon: "bg-amber-50 text-amber-700",
+      "border-amber-300 bg-amber-50 text-amber-700",
+    icon:
+      "border border-amber-300 bg-amber-50 text-amber-700",
     accent: "bg-amber-500",
   },
   violet: {
     eyebrow: "text-violet-700",
     badge:
-      "border-violet-200 bg-violet-50 text-violet-700",
-    icon: "bg-violet-50 text-violet-700",
+      "border-violet-300 bg-violet-50 text-violet-700",
+    icon:
+      "border border-violet-300 bg-violet-50 text-violet-700",
     accent: "bg-violet-500",
   },
   blue: {
     eyebrow: "text-blue-700",
     badge:
-      "border-blue-200 bg-blue-50 text-blue-700",
-    icon: "bg-blue-50 text-blue-700",
+      "border-blue-300 bg-blue-50 text-blue-700",
+    icon:
+      "border border-blue-300 bg-blue-50 text-blue-700",
     accent: "bg-blue-500",
   },
 };
@@ -91,7 +96,7 @@ export default function CollapsibleReportBlock({
   return (
     <details
       open={defaultOpen}
-      className={`group relative min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ${className}`}
+      className={`group relative min-w-0 overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm transition hover:border-slate-400 ${className}`}
     >
       <span
         aria-hidden="true"
@@ -124,7 +129,7 @@ export default function CollapsibleReportBlock({
         <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-end">
           {summaryValue !== undefined && (
             <div
-              className={`min-w-0 max-w-full rounded-xl border px-3 py-2 text-left sm:px-4 lg:text-right ${classes.badge}`}
+              className={`min-w-0 max-w-full rounded-xl border px-3 py-2 text-left shadow-sm sm:px-4 lg:text-right ${classes.badge}`}
             >
               <p className="break-words text-base font-black leading-5 tabular-nums sm:text-lg">
                 {summaryValue}
@@ -140,23 +145,21 @@ export default function CollapsibleReportBlock({
 
           <span
             aria-hidden="true"
-            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl font-black transition duration-200 group-open:rotate-45 motion-reduce:transition-none ${classes.icon}`}
+            className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-xl font-black shadow-sm transition duration-200 group-open:rotate-45 motion-reduce:transition-none ${classes.icon}`}
           >
             +
           </span>
         </div>
       </summary>
 
-      <div className="min-w-0 border-t border-slate-200 p-4 sm:p-5">
+      <div className="min-w-0 border-t border-slate-300 p-4 sm:p-5">
         {actions && (
           <div className="mb-4 flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end [&>*]:w-full sm:[&>*]:w-auto">
             {actions}
           </div>
         )}
 
-        <div className="min-w-0">
-          {children}
-        </div>
+        <div className="min-w-0">{children}</div>
       </div>
     </details>
   );
