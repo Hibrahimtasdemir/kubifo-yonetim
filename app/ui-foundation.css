@@ -31,24 +31,23 @@
 }
 
 /*
- * List and filter surfaces
+ * List, report and filter surfaces
  *
- * Many legacy pages use slate-200 borders for white cards, filter panels and
- * table shells. On the app background these surfaces can visually disappear.
- * Strengthen only rounded container surfaces; row separators and fine dividers
- * intentionally keep their original lighter values.
+ * Legacy pages use slate-200 borders for white cards, filter panels, report
+ * blocks and table shells. Strengthen rounded container surfaces without
+ * changing fine row separators and internal hairlines.
  */
 .kubifo-app-content
-  :where(article, form, div)[class*="rounded-2xl"][class*="border-slate-200"],
+  :where(article, form, div, section, details)[class*="rounded-2xl"][class*="border-slate-200"],
 .kubifo-app-content
-  :where(article, form, div)[class*="rounded-3xl"][class*="border-slate-200"] {
+  :where(article, form, div, section, details)[class*="rounded-3xl"][class*="border-slate-200"] {
   border-color: var(--kubifo-surface-border) !important;
 }
 
 .kubifo-app-content
-  :where(article, form, div)[class*="rounded-2xl"][class*="border-slate-200"]:hover,
+  :where(article, form, div, section, details)[class*="rounded-2xl"][class*="border-slate-200"]:hover,
 .kubifo-app-content
-  :where(article, form, div)[class*="rounded-3xl"][class*="border-slate-200"]:hover {
+  :where(article, form, div, section, details)[class*="rounded-3xl"][class*="border-slate-200"]:hover {
   border-color: var(--kubifo-surface-border-hover) !important;
 }
 
@@ -66,4 +65,50 @@
 .kubifo-app-content
   :where(a, button)[class*="rounded-"][class*="border-slate-200"][class*="bg-white"]:hover {
   border-color: var(--kubifo-surface-border-hover) !important;
+}
+
+/*
+ * Semantic finance/report surfaces
+ *
+ * Colored cards and notices must stay distinguishable from the page surface,
+ * but the stronger outline should not turn badges/pills into heavy UI. Limit
+ * the rule to rounded container elements rather than inline controls.
+ */
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-blue-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-blue-200"] {
+  border-color: #93c5fd !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-emerald-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-emerald-200"] {
+  border-color: #6ee7b7 !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-red-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-red-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-rose-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-rose-200"] {
+  border-color: #fca5a5 !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-amber-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-amber-200"] {
+  border-color: #fcd34d !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-violet-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-violet-200"] {
+  border-color: #c4b5fd !important;
 }
