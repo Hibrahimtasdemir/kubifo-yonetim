@@ -514,11 +514,11 @@ export default async function ClassesPage({
           description={
             isTeacher
               ? isGerman
-                ? "Du kannst nur deine zugewiesenen Klassen und die Anwesenheit verwalten."
-                : "Yalnızca görevli olduğun sınıfları ve yoklama işlemlerini takip edebilirsin."
+                ? "Du kannst deine zugewiesenen Klassen, Unterrichtsabläufe und Anwesenheit zentral verwalten."
+                : "Görevli olduğun sınıfları, eğitim akışını ve yoklama işlemlerini tek merkezden yönet."
               : isGerman
-                ? "Klassen, Lehrkräfte, Schülerzahlen und Beitragsstatus zentral verfolgen."
-                : "Sınıf, öğretmen, öğrenci sayısı ve aidat durumunu tek ekrandan takip et."
+                ? "Klassen, Lehrkräfte und Bildungsabläufe des Samstagsprogramms zentral verwalten."
+                : "Sınıfları, öğretmenleri ve Cumartesi eğitim programını tek merkezden yönet."
           }
           actions={
             !isTeacher ? (
@@ -593,22 +593,6 @@ export default async function ClassesPage({
           </div>
         )}
 
-        <section
-          className={`mb-8 grid gap-5 sm:grid-cols-2 ${
-            isTeacher ? "xl:grid-cols-2" : "xl:grid-cols-4"
-          }`}
-        >
-          {classSummaryCards.map((card) => (
-            <StatCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              description={card.description}
-              tone={card.tone}
-            />
-          ))}
-        </section>
-
         <SectionCard
           eyebrow={tAudit("classes.saturdayProgramEyebrow")}
           title={
@@ -617,17 +601,17 @@ export default async function ClassesPage({
                 ? "Meine zugewiesenen Klassen"
                 : "Görevli Olduğum Sınıflar"
               : isGerman
-                ? `${formatMonthLabel(currentMonth, locale)} · Klassenstatus`
-                : `${formatMonthLabel(currentMonth, locale)} Sınıf Durumu`
+                ? "Aktive Klassen"
+                : "Aktif Sınıflar"
           }
           description={
             isTeacher
               ? isGerman
-                ? "Öffne die Klassendetails, um Anwesenheit zu erfassen und frühere Einträge zu prüfen."
-                : "Sınıf detayına girerek yoklama alabilir ve önceki yoklamaları kontrol edebilirsin."
+                ? "Öffne eine Klasse, um Unterricht, Anwesenheit und Lernfortschritt direkt zu verwalten."
+                : "Bir sınıfı açarak eğitim akışını, yoklamayı ve öğrenci gelişimini doğrudan yönet."
               : isGerman
-                ? "Jede Karte zeigt verantwortliche Lehrkräfte, Schülerzahl und Beitragsübersicht."
-                : "Her kartta sınıf sorumluları, öğrenci sayısı ve aidat özeti bulunur."
+                ? "Öffne eine Klasse, um Lehrkräfte, Unterrichtsabläufe, Schüler und weitere Bildungsprozesse zu verwalten."
+                : "Bir sınıfı açarak öğretmenleri, ders akışını, öğrencileri ve diğer eğitim süreçlerini yönet."
           }
         >
           <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -841,6 +825,45 @@ export default async function ClassesPage({
                 />
               </div>
             )}
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          eyebrow={isTeacher ? (isGerman ? "KLASSENÜBERSICHT" : "SINIF ÖZETİ") : isGerman ? "PROGRAMMÜBERSICHT" : "SINIF ÖZETİ"}
+          title={
+            isTeacher
+              ? isGerman
+                ? "Übersicht deines Aufgabenbereichs"
+                : "Görev Alanı Özeti"
+              : isGerman
+                ? "Programm- und Finanzübersicht"
+                : "Program ve Finans Özeti"
+          }
+          description={
+            isTeacher
+              ? isGerman
+                ? "Kompakte Kennzahlen zu deinen zugewiesenen Klassen und Schülern."
+                : "Görevli olduğun sınıflar ve öğrenciler için kompakt genel görünüm."
+              : isGerman
+                ? `${formatMonthLabel(currentMonth, locale)}: aktive Klassen, Schüler und Beitragslage im Überblick.`
+                : `${formatMonthLabel(currentMonth, locale)} için aktif sınıflar, öğrenciler ve aidat durumunun genel özeti.`
+          }
+          className="mt-8"
+        >
+          <div
+            className={`grid gap-5 sm:grid-cols-2 ${
+              isTeacher ? "xl:grid-cols-2" : "xl:grid-cols-4"
+            }`}
+          >
+            {classSummaryCards.map((card) => (
+              <StatCard
+                key={card.title}
+                title={card.title}
+                value={card.value}
+                description={card.description}
+                tone={card.tone}
+              />
+            ))}
           </div>
         </SectionCard>
       </div>
