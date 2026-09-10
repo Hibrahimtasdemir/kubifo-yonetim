@@ -97,10 +97,19 @@ type StudentsPageProps = {
     teacherId?: string;
     onlyOutstanding?: string;
     q?: string;
+    page?: string;
   }>;
 };
 
+type PaginationFilters = {
+  classId?: string;
+  teacherId?: string;
+  onlyOutstanding?: boolean;
+  q?: string;
+};
+
 const EMPTY_UUID = "00000000-0000-0000-0000-000000000000";
+const STUDENTS_PAGE_SIZE = 10;
 
 function getNumberLocale(locale: string) {
   return locale === "de"
@@ -203,6 +212,242 @@ function studentStatusTone(
     : ("neutral" as const);
 }
 
+function normalizePageNumber(value: string | undefined) {
+  const parsedValue = Number.parseInt(value ?? "1", 10);
+
+  return Number.isFinite(parsedValue) && parsedValue > 0
+    ? parsedValue
+    : 1;
+}
+
+function paginateItems<T>(
+  items: T[],
+  requestedPage: number
+) {
+  const totalPages = Math.max(
+    1,
+    Math.ceil(items.length / STUDENTS_PAGE_SIZE)
+  );
+
+  const currentPage = Math.min(
+    Math.max(requestedPage, 1),
+    totalPages
+  );
+
+  const startIndex =
+    (currentPage - 1) * STUDENTS_PAGE_SIZE;
+
+  return {
+    currentPage,
+    totalPages,
+    firstVisibleItem:
+      items.length > 0 ? startIndex + 1 : 0,
+    lastVisibleItem: Math.min(
+      startIndex + STUDENTS_PAGE_SIZE,
+      items.length
+    ),
+    items: items.slice(
+      startIndex,
+      startIndex + STUDENTS_PAGE_SIZE
+    ),
+  };
+}
+
+function buildStudentsPageHref(
+  pageNumber: number,
+  filters: PaginationFilters
+) {
+  const params = new URLSearchParams();
+  const query = filters.q?.trim();
+
+  if (query) {
+    params.set("q", query);
+  }
+
+  if (filters.classId) {
+    params.set("classId", filters.classId);
+  }
+
+  if (filters.teacherId) {
+    params.set("teacherId", filters.teacherId);
+  }
+
+  if (filters.onlyOutstanding) {
+    params.set("onlyOutstanding", "1");
+  }
+
+  if (pageNumber > 1) {
+    params.set("page", String(pageNumber));
+  }
+
+  const queryString = params.toString();
+
+  return queryString
+    ? `/ogrenciler?${queryString}`
+    : "/ogrenciler";
+}
+
+function getPaginationItems(
+  currentPage: number,
+  totalPages: number
+) {
+  const pageNumbers = Array.from(
+    new Set([
+      1,
+      currentPage - 1,
+      currentPage,
+      currentPage + 1,
+      totalPages,
+    ])
+  )
+    .filter(
+      (pageNumber) =>
+        pageNumber >= 1 && pageNumber <= totalPages
+    )
+    .sort((first, second) => first - second);
+
+  const items: Array<number | "ellipsis"> = [];
+
+  pageNumbers.forEach((pageNumber, index) => {
+    const previousPageNumber = pageNumbers[index - 1];
+
+    if (
+      previousPageNumber !== undefined &&
+      pageNumber - previousPageNumber > 1
+    ) {
+      items.push("ellipsis");
+    }
+
+    items.push(pageNumber);
+  });
+
+  return items;
+}
+
+function StudentsPagination({
+  currentPage,
+  totalPages,
+  totalItems,
+  firstVisibleItem,
+  lastVisibleItem,
+  locale,
+  filters,
+}: {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  firstVisibleItem: number;
+  lastVisibleItem: number;
+  locale: string;
+  filters: PaginationFilters;
+}) {
+  if (totalPages <= 1) {
+    return null;
+  }
+
+  const isGerman = locale === "de";
+  const paginationItems = getPaginationItems(
+    currentPage,
+    totalPages
+  );
+
+  const linkClassName =
+    "inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-100";
+
+  const disabledClassName =
+    "inline-flex min-h-10 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-300";
+
+  return (
+    <nav
+      aria-label={
+        isGerman
+          ? "Seitennavigation der Schülerliste"
+          : "Öğrenci listesi sayfalama"
+      }
+      className="mt-5 flex min-w-0 flex-col gap-3 rounded-2xl border border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div className="min-w-0">
+        <p className="text-sm font-black text-slate-700">
+          {isGerman
+            ? `Seite ${currentPage} von ${totalPages}`
+            : `Sayfa ${currentPage} / ${totalPages}`}
+        </p>
+        <p className="mt-1 text-xs font-semibold text-slate-500">
+          {isGerman
+            ? `${firstVisibleItem}–${lastVisibleItem} von ${totalItems} Einträgen`
+            : `${totalItems} kaydın ${firstVisibleItem}–${lastVisibleItem} arası`}
+        </p>
+      </div>
+
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        {currentPage > 1 ? (
+          <Link
+            href={buildStudentsPageHref(
+              currentPage - 1,
+              filters
+            )}
+            className={linkClassName}
+          >
+            {isGerman ? "Zurück" : "Önceki"}
+          </Link>
+        ) : (
+          <span className={disabledClassName}>
+            {isGerman ? "Zurück" : "Önceki"}
+          </span>
+        )}
+
+        {paginationItems.map((item, index) =>
+          item === "ellipsis" ? (
+            <span
+              key={`ellipsis-${index}`}
+              aria-hidden="true"
+              className="inline-flex h-10 min-w-8 items-center justify-center text-sm font-black text-slate-400"
+            >
+              …
+            </span>
+          ) : (
+            <Link
+              key={item}
+              href={buildStudentsPageHref(item, filters)}
+              aria-current={
+                item === currentPage ? "page" : undefined
+              }
+              aria-label={
+                isGerman
+                  ? `Seite ${item}`
+                  : `${item}. sayfa`
+              }
+              className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black shadow-sm transition ${
+                item === currentPage
+                  ? "border-[#264253] bg-[#264253] text-white"
+                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
+              }`}
+            >
+              {item}
+            </Link>
+          )
+        )}
+
+        {currentPage < totalPages ? (
+          <Link
+            href={buildStudentsPageHref(
+              currentPage + 1,
+              filters
+            )}
+            className={linkClassName}
+          >
+            {isGerman ? "Weiter" : "Sonraki"}
+          </Link>
+        ) : (
+          <span className={disabledClassName}>
+            {isGerman ? "Weiter" : "Sonraki"}
+          </span>
+        )}
+      </div>
+    </nav>
+  );
+}
+
 export default async function StudentsPage({
   searchParams,
 }: StudentsPageProps) {
@@ -230,7 +475,10 @@ export default async function StudentsPage({
     teacherId,
     onlyOutstanding,
     q,
+    page,
   } = await searchParams;
+
+  const requestedPage = normalizePageNumber(page);
 
   if (currentUser.role === "teacher") {
     if (!currentUser.teacherId) {
@@ -355,6 +603,16 @@ export default async function StudentsPage({
       selectedOwnClassId || teacherSearchQuery
     );
 
+    const teacherPagination = paginateItems(
+      filteredTeacherStudents,
+      requestedPage
+    );
+
+    const teacherPaginationFilters: PaginationFilters = {
+      classId: selectedOwnClassId,
+      q: q ?? "",
+    };
+
     const copy =
       locale === "de"
         ? {
@@ -406,7 +664,7 @@ export default async function StudentsPage({
 
     return (
       <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
-        <div className="mx-auto max-w-[1500px]">
+        <div className="mx-auto max-w-[1320px]">
           <PageHeader
             eyebrow={copy.eyebrow}
             title={copy.title}
@@ -422,7 +680,7 @@ export default async function StudentsPage({
           />
 
           {teacherDatabaseError && (
-            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+            <div className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
               <p className="font-bold">
                 {locale === "de"
                   ? "Die Schülerdaten konnten nicht geladen werden."
@@ -461,7 +719,7 @@ export default async function StudentsPage({
           >
             <form
               action="/ogrenciler"
-              className="mb-6 rounded-3xl border border-white/80 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
+              className="mb-6 rounded-3xl border border-slate-300 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
             >
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1.3fr)_minmax(200px,0.8fr)_auto_auto] xl:items-end">
                 <div className="min-w-0">
@@ -478,7 +736,7 @@ export default async function StudentsPage({
                     type="search"
                     defaultValue={q ?? ""}
                     placeholder={t("filters.searchPlaceholder")}
-                    className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   />
                 </div>
 
@@ -494,7 +752,7 @@ export default async function StudentsPage({
                     id="classId"
                     name="classId"
                     defaultValue={selectedOwnClassId}
-                    className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   >
                     <option value="">{t("filters.allClasses")}</option>
 
@@ -508,14 +766,14 @@ export default async function StudentsPage({
 
                 <button
                   type="submit"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                  className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
                 >
                   {actions("filter")}
                 </button>
 
                 <Link
                   href="/ogrenciler"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
                 >
                   {actions("clear")}
                 </Link>
@@ -526,7 +784,7 @@ export default async function StudentsPage({
               <>
                 <StudentMobileAccordion
                   mode="teacher"
-                  students={filteredTeacherStudents.map((student) => ({
+                  students={teacherPagination.items.map((student) => ({
                     id: student.id,
                     firstName: student.first_name,
                     lastName: student.last_name,
@@ -541,10 +799,10 @@ export default async function StudentsPage({
                   }}
                 />
 
-                <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm md:block">
+                <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm md:block">
                   <table className="w-full min-w-[800px] border-collapse text-left text-sm">
                     <thead>
-                      <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+                      <tr className="border-b border-slate-300 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                         <th className="px-4 py-3 font-black">{t("table.student")}</th>
                         <th className="px-4 py-3 font-black">{t("table.class")}</th>
                         <th className="px-4 py-3 font-black">
@@ -555,10 +813,10 @@ export default async function StudentsPage({
                     </thead>
 
                     <tbody>
-                      {filteredTeacherStudents.map((student) => (
+                      {teacherPagination.items.map((student) => (
                         <tr
                           key={student.id}
-                          className="border-b border-slate-100 transition hover:bg-[#edf4f7]/60 last:border-0"
+                          className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                         >
                           <td className="px-4 py-4 font-semibold text-slate-900">
                             {student.first_name} {student.last_name}
@@ -587,6 +845,16 @@ export default async function StudentsPage({
                     </tbody>
                   </table>
                 </div>
+
+                <StudentsPagination
+                  currentPage={teacherPagination.currentPage}
+                  totalPages={teacherPagination.totalPages}
+                  totalItems={filteredTeacherStudents.length}
+                  firstVisibleItem={teacherPagination.firstVisibleItem}
+                  lastVisibleItem={teacherPagination.lastVisibleItem}
+                  locale={locale}
+                  filters={teacherPaginationFilters}
+                />
               </>
             ) : (
               <EmptyState
@@ -596,7 +864,7 @@ export default async function StudentsPage({
                   teacherHasActiveFilter ? (
                     <Link
                       href="/ogrenciler"
-                      className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                      className="inline-flex rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100"
                     >
                       {actions("clearFilters")}
                     </Link>
@@ -958,6 +1226,18 @@ export default async function StudentsPage({
       searchQuery
   );
 
+  const pagination = paginateItems(
+    filteredStudents,
+    requestedPage
+  );
+
+  const paginationFilters: PaginationFilters = {
+    classId: selectedClassId,
+    teacherId: selectedTeacherId,
+    onlyOutstanding: showOnlyOutstanding,
+    q: q ?? "",
+  };
+
   const studentsWithOutstanding =
     students.filter(
       (student) =>
@@ -1051,7 +1331,7 @@ export default async function StudentsPage({
 
   return (
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-[1500px]">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={t(
             "header.eyebrow"
@@ -1069,7 +1349,7 @@ export default async function StudentsPage({
               {currentUser.role === "admin" && (
                 <Link
                   href="/ogrenciler/veri-yonetimi"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 text-sm font-black text-[#264253] transition hover:bg-[#dce9ef]"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-5 text-sm font-black text-[#264253] shadow-sm transition hover:bg-[#dce9ef]"
                 >
                   {locale === "de"
                     ? "Schülerdaten verwalten"
@@ -1122,7 +1402,7 @@ export default async function StudentsPage({
         )}
 
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+          <div className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-red-800">
             <p className="font-bold">
               {t(
                 "databaseError.title"
@@ -1162,7 +1442,7 @@ export default async function StudentsPage({
         >
           <form
             action="/ogrenciler"
-            className="mb-6 rounded-3xl border border-white/80 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
+            className="mb-6 rounded-3xl border border-slate-300 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
           >
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(145px,0.75fr)_minmax(165px,0.85fr)_minmax(190px,0.95fr)_auto_auto] xl:items-end">
               <div className="min-w-0">
@@ -1183,7 +1463,7 @@ export default async function StudentsPage({
                   placeholder={t(
                     "filters.searchPlaceholder"
                   )}
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 
@@ -1203,7 +1483,7 @@ export default async function StudentsPage({
                   defaultValue={
                     selectedClassId
                   }
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 >
                   <option value="">
                     {t(
@@ -1246,7 +1526,7 @@ export default async function StudentsPage({
                   defaultValue={
                     selectedTeacherId
                   }
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 >
                   <option value="">
                     {t(
@@ -1291,7 +1571,7 @@ export default async function StudentsPage({
                       ? "1"
                       : ""
                   }
-                  className="h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 >
                   <option value="">
                     {t(
@@ -1309,14 +1589,14 @@ export default async function StudentsPage({
 
               <button
                 type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
               >
                 {actions("filter")}
               </button>
 
               <Link
                 href="/ogrenciler"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
               >
                 {actions("clear")}
               </Link>
@@ -1327,7 +1607,7 @@ export default async function StudentsPage({
             <>
               <StudentMobileAccordion
                 mode="admin"
-                students={filteredStudents.map((student) => ({
+                students={pagination.items.map((student) => ({
                   id: student.id,
                   firstName: student.first_name,
                   lastName: student.last_name,
@@ -1372,10 +1652,10 @@ export default async function StudentsPage({
                 }}
               />
 
-              <div className="hidden overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm md:block">
+              <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm md:block">
                 <table className="w-full min-w-[1250px] border-collapse text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+                    <tr className="border-b border-slate-300 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                       <th className="px-4 py-3 font-black">
                         {t("table.student")}
                       </th>
@@ -1411,10 +1691,10 @@ export default async function StudentsPage({
                   </thead>
 
                   <tbody>
-                    {filteredStudents.map((student) => (
+                    {pagination.items.map((student) => (
                       <tr
                         key={student.id}
-                        className="border-b border-slate-100 transition hover:bg-[#edf4f7]/60 last:border-0"
+                        className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                       >
                         <td className="px-4 py-4 font-semibold">
                           <Link
@@ -1494,6 +1774,16 @@ export default async function StudentsPage({
                   </tbody>
                 </table>
               </div>
+
+              <StudentsPagination
+                currentPage={pagination.currentPage}
+                totalPages={pagination.totalPages}
+                totalItems={filteredStudents.length}
+                firstVisibleItem={pagination.firstVisibleItem}
+                lastVisibleItem={pagination.lastVisibleItem}
+                locale={locale}
+                filters={paginationFilters}
+              />
             </>
           ) : (
             <EmptyState
@@ -1507,7 +1797,7 @@ export default async function StudentsPage({
                 hasActiveFilter ? (
                   <Link
                     href="/ogrenciler"
-                    className="inline-flex rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                    className="inline-flex rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100"
                   >
                     {actions("clearFilters")}
                   </Link>
