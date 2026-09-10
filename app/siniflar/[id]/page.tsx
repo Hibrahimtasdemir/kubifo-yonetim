@@ -150,14 +150,14 @@ function feeStatusLabel(status: FeeStatus, isGerman: boolean) {
 
 function feeStatusClass(status: FeeStatus) {
   if (status === "paid") {
-    return "bg-green-100 text-green-700";
+    return "border border-emerald-200 bg-emerald-50 text-emerald-700";
   }
 
   if (status === "partial") {
-    return "bg-amber-100 text-amber-700";
+    return "border border-amber-200 bg-amber-50 text-amber-700";
   }
 
-  return "bg-red-100 text-red-700";
+  return "border border-red-200 bg-red-50 text-red-700";
 }
 
 function formatTeacherList(teachers: string[], isGerman: boolean) {
@@ -201,7 +201,6 @@ export default async function ClassDetailPage({
   const isGerman = locale === "de";
   const successMessage = getClassDetailSuccessMessage(success, isGerman);
   const isAdmin = currentUser.role === "admin";
-
   const isTeacher = currentUser.role === "teacher";
   const canSeeFinance =
     currentUser.role === "admin" || currentUser.role === "finance";
@@ -214,23 +213,12 @@ export default async function ClassDetailPage({
     "education.resources.view",
   );
   const canViewCampaigns =
-    hasPermission(
-      currentUser.role,
-      "education.campaigns.viewAll",
-    ) ||
-    hasPermission(
-      currentUser.role,
-      "education.campaigns.viewAssigned",
-    );
+    hasPermission(currentUser.role, "education.campaigns.viewAll") ||
+    hasPermission(currentUser.role, "education.campaigns.viewAssigned");
   const canViewCalendar =
-    hasPermission(
-      currentUser.role,
-      "education.calendar.viewAll",
-    ) ||
-    hasPermission(
-      currentUser.role,
-      "education.calendar.viewAssigned",
-    );
+    hasPermission(currentUser.role, "education.calendar.viewAll") ||
+    hasPermission(currentUser.role, "education.calendar.viewAssigned");
+
   const quranTrackingUi =
     locale === "de"
       ? {
@@ -271,7 +259,7 @@ export default async function ClassDetailPage({
     supabaseAdmin
       .from("classes")
       .select(
-        "id, name, academic_year, meeting_day, start_time, end_time, room, notes"
+        "id, name, academic_year, meeting_day, start_time, end_time, room, notes",
       )
       .eq("id", id)
       .eq("is_active", true)
@@ -330,13 +318,9 @@ export default async function ClassDetailPage({
 
   const enrollments =
     (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
-
   const students = (studentsResponse.data ?? []) as Student[];
-
   const payments = (paymentsResponse.data ?? []) as Payment[];
-
   const teachers = (teachersResponse.data ?? []) as Teacher[];
-
   const assignments = (assignmentsResponse.data ?? []) as Assignment[];
 
   const canViewCurriculum =
@@ -350,7 +334,7 @@ export default async function ClassDetailPage({
       ));
 
   const studentById = new Map(
-    students.map((student) => [student.id, student])
+    students.map((student) => [student.id, student]),
   );
 
   const paymentAmountByStudentId = new Map<string, number>();
@@ -365,34 +349,34 @@ export default async function ClassDetailPage({
 
     paymentAmountByStudentId.set(
       payment.student_id,
-      previousAmount + Number(payment.amount)
+      previousAmount + Number(payment.amount),
     );
   });
 
   const teacherById = new Map(
-    teachers.map((teacher) => [teacher.id, teacher.display_name])
+    teachers.map((teacher) => [teacher.id, teacher.display_name]),
   );
 
   const responsibleTeachers = Array.from(
     new Set(
       assignments
         .filter(
-          (assignment) => assignment.assignment_role === "responsible_tdb"
+          (assignment) => assignment.assignment_role === "responsible_tdb",
         )
         .map((assignment) => teacherById.get(assignment.teacher_id))
-        .filter(Boolean) as string[]
-    )
+        .filter(Boolean) as string[],
+    ),
   );
 
   const quranTeachers = Array.from(
     new Set(
       assignments
         .filter(
-          (assignment) => assignment.assignment_role === "quran_teacher"
+          (assignment) => assignment.assignment_role === "quran_teacher",
         )
         .map((assignment) => teacherById.get(assignment.teacher_id))
-        .filter(Boolean) as string[]
-    )
+        .filter(Boolean) as string[],
+    ),
   );
 
   const studentRows: StudentFeeRow[] = enrollments
@@ -406,7 +390,6 @@ export default async function ClassDetailPage({
       const monthlyFee = Number(enrollment.monthly_fee);
       const paidAmount =
         paymentAmountByStudentId.get(enrollment.student_id) ?? 0;
-
       const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
 
       let feeStatus: FeeStatus = "unpaid";
@@ -433,40 +416,34 @@ export default async function ClassDetailPage({
     .sort((first, second) =>
       `${first.student.last_name} ${first.student.first_name}`.localeCompare(
         `${second.student.last_name} ${second.student.first_name}`,
-        "tr-TR"
-      )
+        "tr-TR",
+      ),
     );
 
   const totalExpectedAmount = studentRows.reduce(
     (total, row) => total + row.monthlyFee,
-    0
+    0,
   );
-
   const totalPaidAmount = studentRows.reduce(
     (total, row) => total + row.paidAmount,
-    0
+    0,
   );
-
   const totalOutstandingAmount = studentRows.reduce(
     (total, row) => total + row.outstandingAmount,
-    0
+    0,
   );
-
   const paidStudentCount = studentRows.filter(
-    (row) => row.feeStatus === "paid"
+    (row) => row.feeStatus === "paid",
   ).length;
-
   const openStudentCount = studentRows.filter(
-    (row) => row.feeStatus !== "paid"
+    (row) => row.feeStatus !== "paid",
   ).length;
 
   const educationHubSummary =
     isAdmin || isTeacher
       ? await getClassEducationHubSummary({
           classId: classRoom.id,
-          studentIds: studentRows.map(
-            (row) => row.student.id,
-          ),
+          studentIds: studentRows.map((row) => row.student.id),
         })
       : null;
 
@@ -530,19 +507,27 @@ export default async function ClassDetailPage({
             : isGerman
               ? "Du hast für diese Klasse keine Berechtigung zur Anwesenheitserfassung."
               : "Bu sınıf için yoklama yetkin bulunmuyor.",
-          tone: canTakeAttendance ? "violet" : "slate",
+          tone: canTakeAttendance ? "brand" : "slate",
         },
       ];
 
+  const primaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
+  const secondaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const brandSoftActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8 lg:p-10">
-      <div className="mx-auto max-w-[1500px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={isGerman ? "KLASSENDETAILS" : "SINIF DETAYI"}
           title={classRoom.name}
-          description={`${classRoom.academic_year} · ${
-            formatMeetingDay(classRoom.meeting_day, isGerman)
-          } ${classRoom.start_time.slice(0, 5)}–${classRoom.end_time.slice(
+          description={`${classRoom.academic_year} · ${formatMeetingDay(
+            classRoom.meeting_day,
+            isGerman,
+          )} ${classRoom.start_time.slice(0, 5)}–${classRoom.end_time.slice(
             0,
             5,
           )}`}
@@ -551,7 +536,7 @@ export default async function ClassDetailPage({
               {!isTeacher && (
                 <Link
                   href={`/ogrenciler?classId=${classRoom.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-center text-sm font-bold text-sky-700 transition hover:bg-sky-100"
+                  className={secondaryActionClassName}
                 >
                   {isGerman ? "Alle Schüler" : "Tüm Öğrenciler"}
                 </Link>
@@ -560,23 +545,32 @@ export default async function ClassDetailPage({
               {isAdmin && (
                 <Link
                   href={`/siniflar/${classRoom.id}/duzenle`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+                  className={brandSoftActionClassName}
                 >
                   {isGerman ? "Bearbeiten" : "Düzenle"}
                 </Link>
               )}
 
+              {canTakeAttendance && (
+                <Link
+                  href={`/siniflar/${classRoom.id}/yoklama`}
+                  className={primaryActionClassName}
+                >
+                  {isGerman ? "Anwesenheit" : "Yoklama Al"}
+                </Link>
+              )}
+
               {!isTeacher && (
                 <details className="relative min-w-0">
-                  <summary className="inline-flex min-h-11 w-full cursor-pointer list-none items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50 lg:w-auto">
+                  <summary className={`${secondaryActionClassName} w-full cursor-pointer list-none lg:w-auto`}>
                     {isGerman ? "Weitere Aktionen" : "Diğer İşlemler"}
                   </summary>
 
-                  <div className="mt-2 rounded-2xl border border-slate-200 bg-white p-3 shadow-lg lg:w-64">
+                  <div className="mt-2 rounded-2xl border border-slate-300 bg-white p-3 shadow-xl lg:absolute lg:right-0 lg:z-30 lg:w-64">
                     {isAdmin && (
                       <Link
                         href={`/siniflar/${classRoom.id}/ogretmen-ata`}
-                        className="block rounded-xl px-4 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+                        className="block rounded-xl px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
                       >
                         {isGerman ? "Lehrkraft zuweisen" : "Öğretmen Ata"}
                       </Link>
@@ -584,7 +578,7 @@ export default async function ClassDetailPage({
 
                     <Link
                       href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-                      className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50"
+                      className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15"
                     >
                       {isGerman ? "Offene Beiträge anzeigen" : "Açık Aidatları Gör"}
                     </Link>
@@ -592,7 +586,7 @@ export default async function ClassDetailPage({
                     {isAdmin && (
                       <Link
                         href={`/siniflar/${classRoom.id}/arsivle`}
-                        className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-amber-700 transition hover:bg-amber-50"
+                        className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-amber-700 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/15"
                       >
                         {isGerman ? "Klasse archivieren" : "Sınıfı Arşive Al"}
                       </Link>
@@ -630,7 +624,7 @@ export default async function ClassDetailPage({
         {databaseError && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm"
           >
             <p className="font-bold">
               {isGerman
@@ -692,7 +686,7 @@ export default async function ClassDetailPage({
           />
         )}
 
-        <section className="mb-8 grid gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
+        <section className="mb-8 grid items-stretch gap-6 xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           <SectionCard
             eyebrow={isGerman ? "KLASSENPROGRAMM" : "SINIF PROGRAMI"}
             title={isGerman ? "Unterrichtsdaten" : "Ders Bilgileri"}
@@ -703,8 +697,8 @@ export default async function ClassDetailPage({
             }
           >
             <dl className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+              <div className="rounded-2xl border border-slate-300 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                   {isGerman ? "UNTERRICHTSZEIT" : "DERS ZAMANI"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
@@ -714,8 +708,8 @@ export default async function ClassDetailPage({
                 </dd>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+              <div className="rounded-2xl border border-slate-300 bg-slate-50 p-4">
+                <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                   {isGerman ? "BILDUNGSJAHR" : "AKADEMİK YIL"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
@@ -723,8 +717,8 @@ export default async function ClassDetailPage({
                 </dd>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2">
-                <dt className="text-xs font-black tracking-[0.12em] text-slate-400">
+              <div className="rounded-2xl border border-slate-300 bg-slate-50 p-4 sm:col-span-2">
+                <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
                   {isGerman ? "RAUM" : "DERSLİK"}
                 </dt>
                 <dd className="mt-2 break-words font-bold text-slate-900">
@@ -734,7 +728,7 @@ export default async function ClassDetailPage({
               </div>
 
               {classRoom.notes && (
-                <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:col-span-2">
+                <div className="rounded-2xl border border-blue-300 bg-blue-50 p-4 sm:col-span-2">
                   <dt className="text-xs font-black tracking-[0.12em] text-blue-700">
                     {isGerman ? "KLASSENNOTIZ" : "SINIF NOTU"}
                   </dt>
@@ -758,7 +752,7 @@ export default async function ClassDetailPage({
               isAdmin ? (
                 <Link
                   href={`/siniflar/${classRoom.id}/ogretmen-ata`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                  className={brandSoftActionClassName}
                 >
                   {isGerman ? "Lehrkraft zuweisen" : "Öğretmen Ata"}
                 </Link>
@@ -766,18 +760,18 @@ export default async function ClassDetailPage({
             }
           >
             <div className="grid gap-4">
-              <article className="rounded-2xl border border-violet-200 bg-violet-50 p-4">
-                <p className="text-xs font-black tracking-[0.12em] text-violet-700">
+              <article className="rounded-2xl border border-[#264253]/25 bg-[#edf4f7] p-4">
+                <p className="text-xs font-black tracking-[0.12em] text-[#31596f]">
                   {isGerman
                     ? "VERANTWORTLICH / RELIGIÖSE GRUNDKENNTNISSE"
                     : "SORUMLU / TEMEL DİNİ BİLGİLER"}
                 </p>
-                <p className="mt-2 break-words font-bold leading-6 text-violet-950">
+                <p className="mt-2 break-words font-bold leading-6 text-slate-950">
                   {formatTeacherList(responsibleTeachers, isGerman)}
                 </p>
               </article>
 
-              <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <article className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4">
                 <p className="text-xs font-black tracking-[0.12em] text-emerald-700">
                   {isGerman ? "KORANLEHRKRAFT" : "KUR’AN ÖĞRETMENİ"}
                 </p>
@@ -792,7 +786,11 @@ export default async function ClassDetailPage({
         {canViewCurriculum && (
           <SectionCard
             eyebrow={isGerman ? "JAHRESPLAN" : "YILLIK PLAN"}
-            title={isGerman ? "Lehrplan und Fortschritt der Klasse" : "Sınıf Müfredatı ve İlerleme"}
+            title={
+              isGerman
+                ? "Lehrplan und Fortschritt der Klasse"
+                : "Sınıf Müfredatı ve İlerleme"
+            }
             description={
               isGerman
                 ? "Den Wochenplan zu Glaubenslehre, Sira, Ethik und Gottesdienstlehre verfolgen, abgeschlossene Wochen markieren und den verbleibenden Lehrplan einsehen."
@@ -802,7 +800,7 @@ export default async function ClassDetailPage({
             actions={
               <Link
                 href={`/siniflar/${classRoom.id}/mufredat`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                className={brandSoftActionClassName}
               >
                 {isGerman ? "Jahresplan öffnen" : "Yıllık Planı Aç"}
               </Link>
@@ -815,7 +813,7 @@ export default async function ClassDetailPage({
               ).map((subject) => (
                 <div
                   key={subject}
-                  className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4"
+                  className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4"
                 >
                   <p className="text-xs font-black tracking-[0.12em] text-emerald-700">
                     {isGerman ? "HAUPTTHEMENBEREICH" : "ANA DERS ALANI"}
@@ -852,10 +850,10 @@ export default async function ClassDetailPage({
                   )} aidat durumuyla birlikte gösterilir.`
           }
           actions={
-            !isTeacher && canTakeAttendance ? (
+            canTakeAttendance ? (
               <Link
                 href={`/siniflar/${classRoom.id}/yoklama`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+                className={primaryActionClassName}
               >
                 {locale === "de" ? "Anwesenheit" : "Yoklama Al"}
               </Link>
@@ -879,13 +877,13 @@ export default async function ClassDetailPage({
                   {studentRows.map((row) => (
                     <article
                       key={row.student.id}
-                      className="rounded-2xl border border-slate-200 bg-white p-4"
+                      className="rounded-2xl border border-slate-300 bg-white p-4 shadow-sm"
                     >
                       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
                           <Link
                             href={`/ogrenciler/${row.student.id}`}
-                            className="break-words text-lg font-black text-slate-950 transition hover:text-blue-700 hover:underline"
+                            className="break-words text-lg font-black text-[#264253] transition hover:underline"
                           >
                             {row.student.first_name} {row.student.last_name}
                           </Link>
@@ -904,7 +902,7 @@ export default async function ClassDetailPage({
                       </div>
 
                       <dl className="mt-4 grid grid-cols-2 gap-3">
-                        <div className="rounded-xl bg-slate-50 p-3">
+                        <div className="rounded-xl border border-slate-300 bg-slate-50 p-3">
                           <dt className="text-xs text-slate-500">
                             {isGerman ? "Monatlicher Beitrag" : "Aylık Aidat"}
                           </dt>
@@ -913,16 +911,18 @@ export default async function ClassDetailPage({
                           </dd>
                         </div>
 
-                        <div className="rounded-xl bg-emerald-50 p-3">
+                        <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3">
                           <dt className="text-xs text-emerald-700">
-                            {isGerman ? "Diesen Monat bezahlt" : "Bu Ay Ödenen"}
+                            {isGerman
+                              ? "Diesen Monat bezahlt"
+                              : "Bu Ay Ödenen"}
                           </dt>
                           <dd className="mt-1 font-black text-emerald-800">
                             {formatEuro(row.paidAmount)}
                           </dd>
                         </div>
 
-                        <div className="col-span-2 rounded-xl bg-red-50 p-3">
+                        <div className="col-span-2 rounded-xl border border-red-300 bg-red-50 p-3">
                           <dt className="text-xs text-red-700">
                             {isGerman ? "Offener Betrag" : "Açık Tutar"}
                           </dt>
@@ -939,7 +939,7 @@ export default async function ClassDetailPage({
                       >
                         <Link
                           href={`/ogrenciler/${row.student.id}`}
-                          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                          className={brandSoftActionClassName}
                         >
                           {isGerman ? "Schülerdetails" : "Öğrenci Detayı"}
                         </Link>
@@ -947,7 +947,7 @@ export default async function ClassDetailPage({
                         {canAccessQuranTracking && (
                           <Link
                             href={`/ogrenciler/${row.student.id}/ezber-kuran`}
-                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-center text-sm font-bold text-emerald-700 transition hover:bg-emerald-100"
+                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-sm font-black text-emerald-700 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/15"
                           >
                             {quranTrackingUi.open}
                           </Link>
@@ -957,29 +957,29 @@ export default async function ClassDetailPage({
                   ))}
                 </div>
 
-                <div className="hidden overflow-x-auto lg:block">
+                <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white lg:block">
                   <table className="w-full min-w-[1000px] border-collapse text-left">
-                    <thead>
-                      <tr className="border-b border-slate-200 text-sm text-slate-500">
-                        <th className="pb-3 font-semibold">
+                    <thead className="bg-slate-50">
+                      <tr className="border-b border-slate-300 text-sm text-slate-500">
+                        <th className="px-4 py-3 font-bold">
                           {isGerman ? "Schüler" : "Öğrenci"}
                         </th>
-                        <th className="pb-3 font-semibold">
+                        <th className="px-4 py-3 font-bold">
                           {isGerman ? "Bildungsprogramm" : "Eğitim Programı"}
                         </th>
-                        <th className="pb-3 font-semibold">
+                        <th className="px-4 py-3 font-bold">
                           {isGerman ? "Monatlicher Beitrag" : "Aylık Aidat"}
                         </th>
-                        <th className="pb-3 font-semibold">
+                        <th className="px-4 py-3 font-bold">
                           {isGerman ? "Diesen Monat bezahlt" : "Bu Ay Ödenen"}
                         </th>
-                        <th className="pb-3 font-semibold">
+                        <th className="px-4 py-3 font-bold">
                           {isGerman ? "Offener Betrag" : "Açık Tutar"}
                         </th>
-                        <th className="pb-3 font-semibold">
+                        <th className="px-4 py-3 font-bold">
                           {isGerman ? "Status" : "Durum"}
                         </th>
-                        <th className="pb-3 font-semibold">
+                        <th className="px-4 py-3 font-bold">
                           {isGerman ? "Aktion" : "İşlem"}
                         </th>
                       </tr>
@@ -989,29 +989,29 @@ export default async function ClassDetailPage({
                       {studentRows.map((row) => (
                         <tr
                           key={row.student.id}
-                          className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
+                          className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                         >
-                          <td className="py-4 font-semibold">
+                          <td className="px-4 py-4 font-semibold">
                             <Link
                               href={`/ogrenciler/${row.student.id}`}
-                              className="text-slate-900 transition hover:text-blue-600 hover:underline"
+                              className="font-black text-[#264253] transition hover:underline"
                             >
                               {row.student.first_name} {row.student.last_name}
                             </Link>
                           </td>
-                          <td className="py-4 text-slate-600">
+                          <td className="px-4 py-4 text-slate-600">
                             {row.courseName}
                           </td>
-                          <td className="py-4 font-bold">
+                          <td className="px-4 py-4 font-bold">
                             {formatEuro(row.monthlyFee)}
                           </td>
-                          <td className="py-4 font-semibold text-green-700">
+                          <td className="px-4 py-4 font-semibold text-emerald-700">
                             {formatEuro(row.paidAmount)}
                           </td>
-                          <td className="py-4 font-semibold text-red-700">
+                          <td className="px-4 py-4 font-semibold text-red-700">
                             {formatEuro(row.outstandingAmount)}
                           </td>
-                          <td className="py-4">
+                          <td className="px-4 py-4">
                             <span
                               className={`rounded-full px-3 py-1 text-xs font-bold ${feeStatusClass(
                                 row.feeStatus,
@@ -1020,18 +1020,18 @@ export default async function ClassDetailPage({
                               {feeStatusLabel(row.feeStatus, isGerman)}
                             </span>
                           </td>
-                          <td className="py-4">
+                          <td className="px-4 py-4">
                             <div className="flex flex-col items-start gap-2">
                               <Link
                                 href={`/ogrenciler/${row.student.id}`}
-                                className="font-semibold text-blue-600 hover:underline"
+                                className="font-black text-[#264253] hover:underline"
                               >
                                 {isGerman ? "Details" : "Detay"}
                               </Link>
                               {canAccessQuranTracking && (
                                 <Link
                                   href={`/ogrenciler/${row.student.id}/ezber-kuran`}
-                                  className="font-semibold text-emerald-700 hover:underline"
+                                  className="font-bold text-emerald-700 hover:underline"
                                 >
                                   {quranTrackingUi.open}
                                 </Link>
@@ -1057,7 +1057,7 @@ export default async function ClassDetailPage({
                 !isTeacher ? (
                   <Link
                     href={`/ogrenciler?classId=${classRoom.id}`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-100"
+                    className={secondaryActionClassName}
                   >
                     {isGerman ? "Zur Schülerliste" : "Öğrenci Listesine Git"}
                   </Link>
@@ -1070,7 +1070,7 @@ export default async function ClassDetailPage({
         <div className="mt-8 flex justify-end">
           <Link
             href="/siniflar"
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-slate-800 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-900 sm:w-auto"
+            className={`${secondaryActionClassName} w-full sm:w-auto`}
           >
             {isGerman ? "Zur Klassenliste" : "Sınıf Listesine Dön"}
           </Link>
