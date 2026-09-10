@@ -38,7 +38,7 @@ export default function SectionCard({
         <div className="flex min-w-0 flex-col gap-4 border-b border-slate-300 pb-5 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <div className="min-w-0 flex-1">
             {eyebrow && (
-              <p className="break-words text-xs font-black tracking-[0.16em] text-[#264253] sm:text-sm">
+              <p className="break-words text-[11px] font-extrabold tracking-[0.12em] text-[#31596f] sm:text-xs">
                 {eyebrow}
               </p>
             )}
