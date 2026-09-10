@@ -120,19 +120,20 @@ export default function CollapsibleReportBlock({
     Math.ceil(studentCount / STUDENT_REPORT_PAGE_SIZE)
   );
 
+  // State'i effect içinde senkron olarak resetlemek yerine görünür sayfayı
+  // mevcut toplam sayfa sayısına göre türetiyoruz. Böylece veri azalırsa
+  // pagination güvenli şekilde son geçerli sayfaya düşer ve ek render oluşmaz.
+  const visiblePage = Math.min(currentPage, totalPages);
+
   const firstVisibleStudent =
     studentCount > 0
-      ? (currentPage - 1) * STUDENT_REPORT_PAGE_SIZE + 1
+      ? (visiblePage - 1) * STUDENT_REPORT_PAGE_SIZE + 1
       : 0;
 
   const lastVisibleStudent = Math.min(
-    currentPage * STUDENT_REPORT_PAGE_SIZE,
+    visiblePage * STUDENT_REPORT_PAGE_SIZE,
     studentCount
   );
-
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [studentCount]);
 
   useEffect(() => {
     if (!hasStudentPagination) {
@@ -150,13 +151,13 @@ export default function CollapsibleReportBlock({
     );
 
     const startIndex =
-      (currentPage - 1) * STUDENT_REPORT_PAGE_SIZE;
+      (visiblePage - 1) * STUDENT_REPORT_PAGE_SIZE;
     const endIndex = startIndex + STUDENT_REPORT_PAGE_SIZE;
 
     studentCards.forEach((card, index) => {
       card.hidden = index < startIndex || index >= endIndex;
     });
-  }, [children, currentPage, hasStudentPagination, studentCount]);
+  }, [children, hasStudentPagination, studentCount, visiblePage]);
 
   function changePage(page: number) {
     const nextPage = Math.min(Math.max(page, 1), totalPages);
@@ -250,7 +251,7 @@ export default function CollapsibleReportBlock({
           >
             <div>
               <p className="text-sm font-black text-slate-700">
-                Sayfa {currentPage} / {totalPages}
+                Sayfa {visiblePage} / {totalPages}
               </p>
               <p className="mt-1 text-xs font-semibold text-slate-500">
                 {studentCount} kaydın {firstVisibleStudent}–{lastVisibleStudent} arası
@@ -260,8 +261,8 @@ export default function CollapsibleReportBlock({
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => changePage(currentPage - 1)}
-                disabled={currentPage === 1}
+                onClick={() => changePage(visiblePage - 1)}
+                disabled={visiblePage === 1}
                 className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white"
               >
                 Önceki
@@ -274,10 +275,10 @@ export default function CollapsibleReportBlock({
                     type="button"
                     onClick={() => changePage(pageNumber)}
                     aria-current={
-                      pageNumber === currentPage ? "page" : undefined
+                      pageNumber === visiblePage ? "page" : undefined
                     }
                     className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
-                      pageNumber === currentPage
+                      pageNumber === visiblePage
                         ? "border-[#264253] bg-[#264253] text-white shadow-sm"
                         : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                     }`}
@@ -289,8 +290,8 @@ export default function CollapsibleReportBlock({
 
               <button
                 type="button"
-                onClick={() => changePage(currentPage + 1)}
-                disabled={currentPage === totalPages}
+                onClick={() => changePage(visiblePage + 1)}
+                disabled={visiblePage === totalPages}
                 className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white"
               >
                 Sonraki
