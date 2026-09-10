@@ -5,10 +5,7 @@ import LocalizedDateInput from "@/components/ui/LocalizedDateInput";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 
-type RegistrationPaymentMethod =
-  | ""
-  | "cash"
-  | "sepa";
+type RegistrationPaymentMethod = "" | "cash" | "sepa";
 
 type PaymentMethodLabels = {
   paymentEyebrow: string;
@@ -48,35 +45,34 @@ type StudentRegistrationPaymentMethodFieldsProps = {
   labels: PaymentMethodLabels;
 };
 
+const labelClassName = "mb-2 block text-sm font-bold text-slate-800";
+
+const controlClassName =
+  "min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10";
+
 export default function StudentRegistrationPaymentMethodFields({
   locale,
   today,
   sepaEncryptionConfigured,
   labels,
 }: StudentRegistrationPaymentMethodFieldsProps) {
-  const [
-    paymentMethod,
-    setPaymentMethod,
-  ] = useState<RegistrationPaymentMethod>("");
+  const [paymentMethod, setPaymentMethod] =
+    useState<RegistrationPaymentMethod>("");
 
   const optionClassName = (
-    value: Exclude<
-      RegistrationPaymentMethod,
-      ""
-    >,
-    disabled = false,
+    value: Exclude<RegistrationPaymentMethod, "">,
+    disabled = false
   ) => {
-    const selected =
-      paymentMethod === value;
+    const selected = paymentMethod === value;
 
     return [
-      "relative flex min-h-28 cursor-pointer items-start gap-3 rounded-2xl border p-4 transition sm:p-5",
+      "relative flex min-h-28 items-start gap-3 rounded-2xl border p-4 shadow-sm transition duration-200 sm:p-5",
       selected
-        ? "border-violet-400 bg-violet-50 ring-4 ring-violet-500/10"
-        : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50",
+        ? "border-[#264253]/40 bg-[#edf4f7] ring-1 ring-[#264253]/10"
+        : "border-slate-300 bg-white hover:border-slate-400 hover:bg-slate-50",
       disabled
-        ? "cursor-not-allowed opacity-60 hover:border-slate-200 hover:bg-white"
-        : "",
+        ? "cursor-not-allowed bg-slate-50 opacity-60 hover:border-slate-300 hover:bg-slate-50"
+        : "cursor-pointer",
     ]
       .filter(Boolean)
       .join(" ");
@@ -85,109 +81,64 @@ export default function StudentRegistrationPaymentMethodFields({
   return (
     <>
       <SectionCard
-        eyebrow={
-          labels.paymentEyebrow
-        }
-        title={
-          labels.paymentTitle
-        }
-        description={
-          labels.paymentDescription
-        }
+        eyebrow={labels.paymentEyebrow}
+        title={labels.paymentTitle}
+        description={labels.paymentDescription}
       >
         <fieldset>
-          <legend className="sr-only">
-            {labels.paymentTitle}
-          </legend>
+          <legend className="sr-only">{labels.paymentTitle}</legend>
 
           <div className="grid gap-3 md:grid-cols-2">
-            <label
-              className={optionClassName(
-                "cash",
-              )}
-            >
+            <label className={optionClassName("cash")}>
               <input
                 type="radio"
                 name="feePaymentMethod"
                 value="cash"
                 required
-                checked={
-                  paymentMethod ===
-                  "cash"
-                }
-                onChange={() =>
-                  setPaymentMethod(
-                    "cash",
-                  )
-                }
-                className="mt-1 h-4 w-4 shrink-0 accent-violet-600"
+                checked={paymentMethod === "cash"}
+                onChange={() => setPaymentMethod("cash")}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#264253]"
               />
 
               <span className="min-w-0">
                 <span className="block font-black text-slate-950">
-                  {
-                    labels.cashTitle
-                  }
+                  {labels.cashTitle}
                 </span>
 
                 <span className="mt-1 block text-sm leading-6 text-slate-600">
-                  {
-                    labels.cashDescription
-                  }
+                  {labels.cashDescription}
                 </span>
 
-                <span className="mt-3 inline-flex rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-black text-emerald-800">
-                  {
-                    labels.cashBadge
-                  }
+                <span className="mt-3 inline-flex rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-800">
+                  {labels.cashBadge}
                 </span>
               </span>
             </label>
 
-            <label
-              className={optionClassName(
-                "sepa",
-                !sepaEncryptionConfigured,
-              )}
-            >
+            <label className={optionClassName("sepa", !sepaEncryptionConfigured)}>
               <input
                 type="radio"
                 name="feePaymentMethod"
                 value="sepa"
                 required
-                disabled={
-                  !sepaEncryptionConfigured
-                }
-                checked={
-                  paymentMethod ===
-                  "sepa"
-                }
-                onChange={() =>
-                  setPaymentMethod(
-                    "sepa",
-                  )
-                }
-                className="mt-1 h-4 w-4 shrink-0 accent-violet-600"
+                disabled={!sepaEncryptionConfigured}
+                checked={paymentMethod === "sepa"}
+                onChange={() => setPaymentMethod("sepa")}
+                className="mt-1 h-4 w-4 shrink-0 accent-[#264253]"
               />
 
               <span className="min-w-0">
                 <span className="block font-black text-slate-950">
-                  {
-                    labels.sepaOptionTitle
-                  }
+                  {labels.sepaOptionTitle}
                 </span>
 
                 <span className="mt-1 block text-sm leading-6 text-slate-600">
-                  {
-                    labels.sepaOptionDescription
-                  }
+                  {labels.sepaOptionDescription}
                 </span>
 
                 {!sepaEncryptionConfigured && (
-                  <span className="mt-3 block rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
-                    {
-                      labels.sepaUnavailable
-                    }
+                  <span className="mt-3 block rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold leading-5 text-amber-900">
+                    {labels.sepaUnavailable}
                   </span>
                 )}
               </span>
@@ -196,44 +147,22 @@ export default function StudentRegistrationPaymentMethodFields({
         </fieldset>
       </SectionCard>
 
-      {paymentMethod ===
-        "sepa" && (
+      {paymentMethod === "sepa" && (
         <SectionCard
-          eyebrow={
-            labels.sepaEyebrow
-          }
-          title={
-            labels.sepaTitle
-          }
-          description={
-            labels.sepaDescription
-          }
+          eyebrow={labels.sepaEyebrow}
+          title={labels.sepaTitle}
+          description={labels.sepaDescription}
           actions={
             <div className="flex flex-wrap gap-2">
-              <StatusPill tone="success">
-                {
-                  labels.encryptedBadge
-                }
-              </StatusPill>
-
-              <StatusPill tone="info">
-                {
-                  labels.recurringBadge
-                }
-              </StatusPill>
+              <StatusPill tone="success">{labels.encryptedBadge}</StatusPill>
+              <StatusPill tone="info">{labels.recurringBadge}</StatusPill>
             </div>
           }
         >
-          <div className="grid min-w-0 gap-4 md:grid-cols-2">
+          <div className="grid min-w-0 gap-5 md:grid-cols-2">
             <div className="min-w-0">
-              <label
-                htmlFor="sepaAccountHolder"
-                className="mb-2 block text-sm font-semibold"
-              >
-                {
-                  labels.accountHolder
-                }{" "}
-                *
+              <label htmlFor="sepaAccountHolder" className={labelClassName}>
+                {labels.accountHolder} *
               </label>
 
               <input
@@ -242,18 +171,13 @@ export default function StudentRegistrationPaymentMethodFields({
                 required
                 maxLength={150}
                 autoComplete="name"
-                placeholder={
-                  labels.accountHolderPlaceholder
-                }
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                placeholder={labels.accountHolderPlaceholder}
+                className={controlClassName}
               />
             </div>
 
             <div className="min-w-0">
-              <label
-                htmlFor="sepaIban"
-                className="mb-2 block text-sm font-semibold"
-              >
+              <label htmlFor="sepaIban" className={labelClassName}>
                 {labels.iban} *
               </label>
 
@@ -266,18 +190,13 @@ export default function StudentRegistrationPaymentMethodFields({
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                placeholder={
-                  labels.ibanPlaceholder
-                }
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono uppercase tracking-wide outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                placeholder={labels.ibanPlaceholder}
+                className={`${controlClassName} font-mono uppercase tracking-wide placeholder:font-sans placeholder:normal-case placeholder:tracking-normal`}
               />
             </div>
 
             <div className="min-w-0">
-              <label
-                htmlFor="sepaBic"
-                className="mb-2 block text-sm font-semibold"
-              >
+              <label htmlFor="sepaBic" className={labelClassName}>
                 {labels.bic}
               </label>
 
@@ -288,18 +207,13 @@ export default function StudentRegistrationPaymentMethodFields({
                 autoComplete="off"
                 autoCapitalize="characters"
                 spellCheck={false}
-                placeholder={
-                  labels.bicPlaceholder
-                }
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono uppercase tracking-wide outline-none transition placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                placeholder={labels.bicPlaceholder}
+                className={`${controlClassName} font-mono uppercase tracking-wide placeholder:font-sans placeholder:normal-case placeholder:tracking-normal`}
               />
             </div>
 
             <div className="min-w-0">
-              <label
-                htmlFor="sepaBankName"
-                className="mb-2 block text-sm font-semibold"
-              >
+              <label htmlFor="sepaBankName" className={labelClassName}>
                 {labels.bankName}
               </label>
 
@@ -308,22 +222,14 @@ export default function StudentRegistrationPaymentMethodFields({
                 name="sepaBankName"
                 maxLength={150}
                 autoComplete="organization"
-                placeholder={
-                  labels.bankNamePlaceholder
-                }
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                placeholder={labels.bankNamePlaceholder}
+                className={controlClassName}
               />
             </div>
 
             <div className="min-w-0">
-              <label
-                htmlFor="sepaMandatePlace"
-                className="mb-2 block text-sm font-semibold"
-              >
-                {
-                  labels.mandatePlace
-                }{" "}
-                *
+              <label htmlFor="sepaMandatePlace" className={labelClassName}>
+                {labels.mandatePlace} *
               </label>
 
               <input
@@ -332,19 +238,15 @@ export default function StudentRegistrationPaymentMethodFields({
                 required
                 maxLength={150}
                 autoComplete="address-level2"
-                placeholder={
-                  labels.mandatePlacePlaceholder
-                }
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                placeholder={labels.mandatePlacePlaceholder}
+                className={controlClassName}
               />
             </div>
 
             <LocalizedDateInput
               id="sepaMandateDate"
               name="sepaMandateDate"
-              label={
-                labels.mandateDate
-              }
+              label={labels.mandateDate}
               locale={locale}
               defaultValue={today}
               max={today}
@@ -352,37 +254,30 @@ export default function StudentRegistrationPaymentMethodFields({
             />
           </div>
 
-          <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
+          <div className="mt-5 rounded-2xl border border-[#264253]/30 bg-[#edf4f7] p-4 shadow-sm sm:p-5">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 id="sepaConsent"
                 name="sepaConsent"
                 type="checkbox"
                 required
-                className="mt-1 h-4 w-4 shrink-0 accent-blue-700"
+                className="mt-1 h-4 w-4 shrink-0 accent-[#264253]"
               />
 
               <span className="min-w-0">
-                <span className="font-black text-blue-950">
-                  {
-                    labels.sepaConsentTitle
-                  }{" "}
-                  *
+                <span className="font-black text-slate-950">
+                  {labels.sepaConsentTitle} *
                 </span>
 
-                <span className="mt-2 block break-words text-sm leading-6 text-blue-900">
-                  {
-                    labels.sepaConsentText
-                  }
+                <span className="mt-2 block break-words text-sm leading-6 text-slate-700">
+                  {labels.sepaConsentText}
                 </span>
               </span>
             </label>
           </div>
 
-          <p className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs font-semibold leading-5 text-slate-600">
-            {
-              labels.sepaSecurityNote
-            }
+          <p className="mt-3 rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-semibold leading-5 text-slate-600">
+            {labels.sepaSecurityNote}
           </p>
         </SectionCard>
       )}
