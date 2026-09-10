@@ -46,12 +46,18 @@ type GuardianLink = {
     last_name: string;
     phone: string;
     email: string | null;
+    street_address: string | null;
+    postal_code: string | null;
+    city: string | null;
   } | null;
 };
 
 type RegistrationPaymentMethod = "cash" | "sepa";
 
 type RegistrationDetails = {
+  school_name: string | null;
+  school_grade: string | null;
+  registration_date: string;
   fee_payment_method: RegistrationPaymentMethod | null;
 };
 
@@ -341,11 +347,15 @@ export default async function StudentDetailPage({
           classLabel: "Klasse",
           classMissing: "Keine Klasse zugewiesen",
           openClass: "Klasse öffnen",
+          school: "Schule / Klassenstufe",
+          address: "Adresse",
         }
       : {
           classLabel: "Sınıf",
           classMissing: "Sınıf atanmamış",
           openClass: "Sınıfı Aç",
+          school: "Okul / Sınıf",
+          address: "Adres",
         };
 
   const sepaUi =
@@ -451,7 +461,7 @@ export default async function StudentDetailPage({
     supabaseAdmin
       .from("student_guardians")
       .select(
-        "relationship, is_primary, guardians(first_name, last_name, phone, email)",
+        "relationship, is_primary, guardians(first_name, last_name, phone, email, street_address, postal_code, city)",
       )
       .eq("student_id", id)
       .eq("is_primary", true)
@@ -466,7 +476,7 @@ export default async function StudentDetailPage({
       .order("created_at", { ascending: false }),
     supabaseAdmin
       .from("student_registration_details")
-      .select("fee_payment_method")
+      .select("school_name, school_grade, registration_date, fee_payment_method")
       .eq("student_id", id)
       .maybeSingle(),
     supabaseAdmin
@@ -503,7 +513,7 @@ export default async function StudentDetailPage({
 
   if (registrationDetailsResponse.error) {
     console.error(
-      "[Öğrenci kayıt ödeme yöntemi alınamadı]",
+      "[Öğrenci kayıt detayı alınamadı]",
       registrationDetailsResponse.error,
     );
   }
@@ -575,6 +585,22 @@ export default async function StudentDetailPage({
   const registrationDetails =
     registrationDetailsResponse.data as RegistrationDetails | null;
   const sepaMandate = sepaResponse.data as SepaMandate | null;
+
+  const guardianAddress = guardian
+    ? [
+        guardian.street_address,
+        [guardian.postal_code, guardian.city].filter(Boolean).join(" "),
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : "";
+
+  const schoolAndGrade = [
+    registrationDetails?.school_name,
+    registrationDetails?.school_grade,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const feePaymentMethod: RegistrationPaymentMethod | null =
     registrationDetails?.fee_payment_method ?? (sepaMandate ? "sepa" : null);
@@ -1053,9 +1079,8 @@ export default async function StudentDetailPage({
           )}
         </SectionCard>
 
-        <div className="grid items-start gap-6 xl:grid-cols-2">
+        <div className="grid gap-6 xl:grid-cols-2">
           <SectionCard
-            className="self-start"
             eyebrow={t("studentInfo.eyebrow")}
             title={t("studentInfo.title")}
           >
@@ -1070,19 +1095,26 @@ export default async function StudentDetailPage({
                   {formatLocalizedDate(student.birth_date)}
                 </dd>
               </div>
+              <div className="py-4">
+                <dt className="text-sm text-slate-500">{detailUi.school}</dt>
+                <dd className="mt-1 font-bold text-slate-900">
+                  {schoolAndGrade || common("unspecified")}
+                </dd>
+              </div>
               <div className="pt-4">
                 <dt className="text-sm text-slate-500">
                   {t("studentInfo.registrationDate")}
                 </dt>
                 <dd className="mt-1 font-bold text-slate-900">
-                  {formatLocalizedDate(student.created_at)}
+                  {formatLocalizedDate(
+                    registrationDetails?.registration_date ?? student.created_at,
+                  )}
                 </dd>
               </div>
             </dl>
           </SectionCard>
 
           <SectionCard
-            className="self-start"
             eyebrow={t("guardianInfo.eyebrow")}
             title={t("guardianInfo.title")}
           >
@@ -1110,7 +1142,7 @@ export default async function StudentDetailPage({
                     </a>
                   </dd>
                 </div>
-                <div className="pt-4">
+                <div className="py-4">
                   <dt className="text-sm text-slate-500">{t("guardianInfo.email")}</dt>
                   <dd className="mt-1">
                     {guardian.email ? (
@@ -1125,6 +1157,12 @@ export default async function StudentDetailPage({
                         {common("unspecified")}
                       </span>
                     )}
+                  </dd>
+                </div>
+                <div className="pt-4">
+                  <dt className="text-sm text-slate-500">{detailUi.address}</dt>
+                  <dd className="mt-1 break-words font-bold text-slate-900">
+                    {guardianAddress || common("unspecified")}
                   </dd>
                 </div>
               </dl>
@@ -1147,7 +1185,6 @@ export default async function StudentDetailPage({
           </SectionCard>
 
           <SectionCard
-            className="self-start"
             eyebrow={t("educationInfo.eyebrow")}
             title={t("educationInfo.title")}
           >
@@ -1207,7 +1244,6 @@ export default async function StudentDetailPage({
           </SectionCard>
 
           <SectionCard
-            className="self-start"
             eyebrow={t("notes.eyebrow")}
             title={t("notes.title")}
           >
