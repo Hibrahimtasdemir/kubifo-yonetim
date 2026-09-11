@@ -8,15 +8,14 @@ import { markNotificationRead } from "@/lib/notifications/announcementNotificati
 import { CAMPAIGN_NOTIFICATION_TYPE } from "@/lib/notifications/campaignNotifications";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
+import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
 import CampaignProgressPanel from "@/components/campaigns/CampaignProgressPanel";
 import CampaignLifecycleActions from "@/components/campaigns/CampaignLifecycleActions";
 
 type Props = {
-  params: Promise<{
-    id: string;
-  }>;
+  params: Promise<{ id: string }>;
   searchParams: Promise<{
     success?: string;
     error?: string;
@@ -25,37 +24,67 @@ type Props = {
   }>;
 };
 
-function formatDate(
-  value: string,
-  locale: "tr" | "de",
-) {
-  return new Intl.DateTimeFormat(
-    locale === "de" ? "de-DE" : "tr-TR",
-    {
-      dateStyle: "medium",
-      timeZone: "Europe/Berlin",
-    },
-  ).format(new Date(`${value}T12:00:00`));
+function formatDate(value: string, locale: "tr" | "de") {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
+    dateStyle: "medium",
+    timeZone: "Europe/Berlin",
+  }).format(new Date(`${value}T12:00:00`));
 }
 
-export default async function CampaignDetailPage({
-  params,
-  searchParams,
-}: Props) {
-  const [user, localeValue, route, query] =
-    await Promise.all([
-      requireAnyPermission(
-        "education.campaigns.viewAll",
-        "education.campaigns.viewAssigned",
-        "education.campaigns.viewOwnFamily",
-      ),
-      getLocale(),
-      params,
-      searchParams,
-    ]);
+function SummaryIcon({ type }: { type: "date" | "target" | "tasks" }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "h-5 w-5",
+    "aria-hidden": true,
+  };
 
-  const locale: "tr" | "de" =
-    localeValue === "de" ? "de" : "tr";
+  if (type === "date") {
+    return (
+      <svg {...common}>
+        <rect x="3" y="5" width="18" height="16" rx="2" />
+        <path d="M8 3v4M16 3v4M3 10h18" />
+      </svg>
+    );
+  }
+
+  if (type === "target") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="8" />
+        <circle cx="12" cy="12" r="3" />
+        <path d="m15 9 5-5M16 4h4v4" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common}>
+      <path d="m5 7 2 2 3-4" />
+      <path d="M12 7h7" />
+      <path d="m5 14 2 2 3-4" />
+      <path d="M12 14h7" />
+    </svg>
+  );
+}
+
+export default async function CampaignDetailPage({ params, searchParams }: Props) {
+  const [user, localeValue, route, query] = await Promise.all([
+    requireAnyPermission(
+      "education.campaigns.viewAll",
+      "education.campaigns.viewAssigned",
+      "education.campaigns.viewOwnFamily",
+    ),
+    getLocale(),
+    params,
+    searchParams,
+  ]);
+
+  const locale: "tr" | "de" = localeValue === "de" ? "de" : "tr";
 
   const campaign = await getCampaignDetail({
     campaignId: route.id,
@@ -66,22 +95,16 @@ export default async function CampaignDetailPage({
   if (!campaign) {
     notFound();
   }
-  const canManageLifecycle =
-    await canManageCampaign(
-      user,
-      campaign.id,
-    );
 
+  const canManageLifecycle = await canManageCampaign(user, campaign.id);
 
   if (
-    query.notificationType ===
-      CAMPAIGN_NOTIFICATION_TYPE &&
+    query.notificationType === CAMPAIGN_NOTIFICATION_TYPE &&
     query.sourceId === campaign.id
   ) {
     await markNotificationRead({
       user,
-      notificationType:
-        CAMPAIGN_NOTIFICATION_TYPE,
+      notificationType: CAMPAIGN_NOTIFICATION_TYPE,
       sourceId: campaign.id,
     });
   }
@@ -128,16 +151,29 @@ export default async function CampaignDetailPage({
               : "İlerleme kaydedilemedi."
             : null;
 
+  const statusLabel =
+    campaign.status === "published"
+      ? locale === "de"
+        ? "Aktiv"
+        : "Aktif"
+      : campaign.status === "draft"
+        ? locale === "de"
+          ? "Entwurf"
+          : "Taslak"
+        : campaign.status === "completed"
+          ? locale === "de"
+            ? "Abgeschlossen"
+            : "Tamamlandı"
+          : locale === "de"
+            ? "Archiv"
+            : "Arşiv";
+
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-[1200px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           className="mb-6"
-          eyebrow={
-            locale === "de"
-              ? "KAMPAGNENDETAIL"
-              : "KAMPANYA DETAYI"
-          }
+          eyebrow={locale === "de" ? "KAMPAGNENDETAIL" : "KAMPANYA DETAYI"}
           title={campaign.title}
           description={campaign.description}
           actions={
@@ -152,23 +188,16 @@ export default async function CampaignDetailPage({
 
               <Link
                 href="/kampanyalar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
               >
-                ←{" "}
-                {locale === "de"
-                  ? "Kampagnen"
-                  : "Kampanyalar"}
+                <span aria-hidden="true">←</span>
+                {locale === "de" ? "Kampagnen" : "Kampanyalar"}
               </Link>
             </div>
           }
         />
 
-        {successMessage && (
-          <ToastNotification
-            type="success"
-            title={successMessage}
-          />
-        )}
+        {successMessage && <ToastNotification type="success" title={successMessage} />}
 
         {errorMessage && (
           <ToastNotification
@@ -183,119 +212,81 @@ export default async function CampaignDetailPage({
         )}
 
         <section className="mb-6 grid gap-4 md:grid-cols-3">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-wide text-slate-500">
-              {locale === "de"
-                ? "Zeitraum"
-                : "Tarih"}
-            </p>
-            <p className="mt-2 font-black text-slate-950">
-              {formatDate(
-                campaign.startsOn,
-                locale,
-              )}
-              {" – "}
-              {formatDate(
-                campaign.endsOn,
-                locale,
-              )}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-wide text-slate-500">
-              {locale === "de"
-                ? "Zielgruppe"
-                : "Hedef kitle"}
-            </p>
-            <p className="mt-2 font-black text-slate-950">
-              {campaign.targetLabel}
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-black uppercase tracking-wide text-slate-500">
-              {locale === "de"
-                ? "Aufgaben"
-                : "Görevler"}
-            </p>
-            <div className="mt-2 flex items-center gap-2">
-              <p className="font-black text-slate-950">
-                {campaign.tasks.length}
-              </p>
-              <StatusPill
-                tone={
-                  campaign.status === "published"
-                    ? "success"
-                    : campaign.status === "draft"
-                      ? "warning"
-                      : campaign.status === "completed"
-                        ? "info"
-                        : "neutral"
-                }
-              >
-                {campaign.status === "published"
-                  ? locale === "de"
-                    ? "Aktiv"
-                    : "Aktif"
-                  : campaign.status === "draft"
-                    ? locale === "de"
-                      ? "Entwurf"
-                      : "Taslak"
-                    : campaign.status === "completed"
-                      ? locale === "de"
-                        ? "Abgeschlossen"
-                        : "Tamamlandı"
-                      : locale === "de"
-                        ? "Archiv"
-                        : "Arşiv"}
-              </StatusPill>
-            </div>
-          </div>
+          <StatCard
+            title={locale === "de" ? "ZEITRAUM" : "TARİH"}
+            value={`${formatDate(campaign.startsOn, locale)} – ${formatDate(
+              campaign.endsOn,
+              locale,
+            )}`}
+            tone="blue"
+            icon={<SummaryIcon type="date" />}
+          />
+          <StatCard
+            title={locale === "de" ? "ZIELGRUPPE" : "HEDEF KİTLE"}
+            value={campaign.targetLabel}
+            tone="brand"
+            icon={<SummaryIcon type="target" />}
+          />
+          <StatCard
+            title={locale === "de" ? "AUFGABEN" : "GÖREVLER"}
+            value={campaign.tasks.length}
+            description={statusLabel}
+            tone={campaign.status === "published" ? "emerald" : "brand"}
+            icon={<SummaryIcon type="tasks" />}
+          />
         </section>
 
         <SectionCard
-          eyebrow={
-            locale === "de"
-              ? "AUFGABEN"
-              : "GÖREVLER"
-          }
-          title={
-            locale === "de"
-              ? "Kampagnenaufgaben"
-              : "Kampanya görevleri"
-          }
+          className="mb-6"
+          eyebrow={locale === "de" ? "AUFGABEN" : "GÖREVLER"}
+          title={locale === "de" ? "Kampagnenaufgaben" : "Kampanya görevleri"}
           description={
             locale === "de"
-              ? "Die Ziele dieser Kampagne."
-              : "Bu kampanyada tamamlanacak hedefler."
+              ? "Die Ziele dieser Kampagne – klar priorisiert und schnell erfassbar."
+              : "Bu kampanyadaki hedefleri hızlıca gör ve görev yapısını takip et."
+          }
+          actions={
+            <StatusPill
+              tone={
+                campaign.status === "published"
+                  ? "success"
+                  : campaign.status === "draft"
+                    ? "warning"
+                    : campaign.status === "completed"
+                      ? "info"
+                      : "neutral"
+              }
+            >
+              {statusLabel}
+            </StatusPill>
           }
         >
           <div className="grid gap-3 md:grid-cols-2">
             {campaign.tasks.map((task) => (
-              <div
+              <article
                 key={task.id}
-                className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                className="relative overflow-hidden rounded-2xl border border-slate-300 bg-white p-4 shadow-sm"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-xs font-black text-violet-600">
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 top-0 h-full w-1 ${
+                    task.taskType === "counter" ? "bg-amber-400" : "bg-[#264253]"
+                  }`}
+                />
+
+                <div className="flex items-start justify-between gap-3 pl-1">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-black uppercase tracking-[0.1em] text-[#264253]">
                       {locale === "de"
                         ? `Aufgabe ${task.position}`
                         : `Görev ${task.position}`}
                     </p>
-                    <h3 className="mt-1 font-black text-slate-950">
+                    <h3 className="mt-1 break-words font-black text-slate-950">
                       {task.title}
                     </h3>
                   </div>
 
-                  <StatusPill
-                    tone={
-                      task.taskType === "counter"
-                        ? "violet"
-                        : "neutral"
-                    }
-                  >
+                  <StatusPill tone={task.taskType === "counter" ? "warning" : "neutral"}>
                     {task.taskType === "counter"
                       ? `${task.targetValue ?? 0} ${task.unit}`.trim()
                       : locale === "de"
@@ -305,23 +296,17 @@ export default async function CampaignDetailPage({
                 </div>
 
                 {task.description && (
-                  <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">
+                  <p className="mt-3 text-sm font-semibold leading-6 text-slate-600">
                     {task.description}
                   </p>
                 )}
-              </div>
+              </article>
             ))}
           </div>
         </SectionCard>
 
-        <div className="h-6" />
-
         <SectionCard
-          eyebrow={
-            locale === "de"
-              ? "FORTSCHRITT"
-              : "İLERLEME"
-          }
+          eyebrow={locale === "de" ? "FORTSCHRITT" : "İLERLEME"}
           title={
             user.role === "guardian"
               ? locale === "de"
