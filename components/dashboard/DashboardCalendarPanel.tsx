@@ -40,11 +40,13 @@ function sourceLabel(
       manual: "Etkinlik",
       class_schedule: "Ders",
       campaign: "Kampanya",
+      birthday: "Doğum günü",
     },
     de: {
       manual: "Termin",
       class_schedule: "Unterricht",
       campaign: "Kampagne",
+      birthday: "Geburtstag",
     },
   };
 
@@ -60,6 +62,10 @@ function sourceClasses(
 
   if (source === "campaign") {
     return "bg-violet-50 text-violet-700";
+  }
+
+  if (source === "birthday") {
+    return "bg-pink-50 text-pink-700";
   }
 
   return "bg-emerald-50 text-emerald-700";
@@ -119,6 +125,7 @@ export default async function DashboardCalendarPanel({
   const upcoming = items
     .filter(
       (item) =>
+        item.source !== "birthday" &&
         berlinDateKey(new Date(item.startsAt)) >= today,
     )
     .sort((a, b) =>
