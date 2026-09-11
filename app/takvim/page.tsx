@@ -25,7 +25,7 @@ type Locale = "tr" | "de";
 function CalendarIcon({
   type,
 }: {
-  type: "calendar" | "class_schedule" | "campaign" | "manual";
+  type: "calendar" | CalendarItemSource;
 }) {
   const common = {
     viewBox: "0 0 24 24",
@@ -53,6 +53,17 @@ function CalendarIcon({
         <path d="M4 13v-2l11-4v10Z" />
         <path d="M15 10l4-2v8l-4-2" />
         <path d="M6 13l1 6h3l-1-6" />
+      </svg>
+    );
+  }
+
+  if (type === "birthday") {
+    return (
+      <svg {...common}>
+        <path d="M5 12h14v8H5z" />
+        <path d="M7 12V9h10v3" />
+        <path d="M9 9V6M12 9V5M15 9V6" />
+        <path d="M9 6c-.8-.7-.8-1.4 0-2M12 5c-.8-.7-.8-1.4 0-2M15 6c-.8-.7-.8-1.4 0-2" />
       </svg>
     );
   }
@@ -182,11 +193,13 @@ function sourceLabel(source: CalendarItemSource, locale: Locale) {
       manual: "Etkinlik",
       class_schedule: "Ders",
       campaign: "Kampanya",
+      birthday: "Doğum günü",
     },
     de: {
       manual: "Termin",
       class_schedule: "Unterricht",
       campaign: "Kampagne",
+      birthday: "Geburtstag",
     },
   };
 
@@ -199,6 +212,9 @@ function sourceTone(source: CalendarItemSource) {
   }
   if (source === "campaign") {
     return "border-amber-200 bg-amber-50 text-amber-800";
+  }
+  if (source === "birthday") {
+    return "border-pink-200 bg-pink-50 text-pink-800";
   }
   return "border-emerald-200 bg-emerald-50 text-emerald-700";
 }
@@ -271,8 +287,8 @@ export default async function CalendarPage({ searchParams }: Props) {
           title={locale === "de" ? "KUBIFO Kalender" : "KUBIFO Takvimi"}
           description={
             locale === "de"
-              ? "Unterricht, Kampagnen und Vereinstermine in einer echten Monatsübersicht."
-              : "Dersleri, kampanyaları ve dernek etkinliklerini gerçek bir aylık görünümde takip et."
+              ? "Unterricht, Kampagnen, Geburtstage und Vereinstermine in einer echten Monatsübersicht."
+              : "Dersleri, kampanyaları, doğum günlerini ve dernek etkinliklerini gerçek bir aylık görünümde takip et."
           }
           actions={
             canCreate ? (
