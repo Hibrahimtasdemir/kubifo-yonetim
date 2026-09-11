@@ -14,6 +14,61 @@ type Props = {
   }>;
 };
 
+function publishedIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 5h16v14H4z" />
+      <path d="M8 9h8M8 13h5" />
+      <path d="m15 16 2 2 3-4" />
+    </svg>
+  );
+}
+
+function pendingIcon(canApprove: boolean) {
+  return canApprove ? (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 4h14v16H5z" />
+      <path d="M9 4V2h6v2" />
+      <path d="M8 11h8M8 15h5" />
+    </svg>
+  ) : (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
 export default async function FamilyParticipationPage({
   searchParams,
 }: Props) {
@@ -33,10 +88,7 @@ export default async function FamilyParticipationPage({
     });
   }
 
-  const library = await getFamilyParticipationLibrary(
-    user,
-    locale,
-  );
+  const library = await getFamilyParticipationLibrary(user, locale);
 
   const publishedCount = library.items.filter(
     (item) => item.status === "published",
@@ -89,9 +141,10 @@ export default async function FamilyParticipationPage({
     : pendingAcknowledgementCount;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8 lg:p-10">
-      <div className="mx-auto max-w-[1400px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
+          className="mb-6"
           eyebrow={ui.eyebrow}
           title={ui.title}
           description={ui.description}
@@ -103,12 +156,14 @@ export default async function FamilyParticipationPage({
             value={String(publishedCount)}
             description={ui.visibleDescription}
             tone="emerald"
+            icon={publishedIcon()}
           />
           <StatCard
             title={ui.acknowledgement}
             value={String(secondaryValue)}
             description={ui.acknowledgementDescription}
-            tone={secondaryValue > 0 ? "amber" : "blue"}
+            tone={secondaryValue > 0 ? "amber" : "brand"}
+            icon={pendingIcon(library.canApprove)}
           />
         </section>
 
