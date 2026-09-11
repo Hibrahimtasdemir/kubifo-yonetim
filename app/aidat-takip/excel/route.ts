@@ -60,7 +60,7 @@ function getCurrentMonthStart() {
 }
 
 function isValidMonth(value: string | null) {
-  return typeof value === "string" && /^\d{4}-\d{2}$/.test(value);
+  return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
 
 function normalizeMonth(value: string | null) {
@@ -85,6 +85,12 @@ function statusLabel(status: FeeStatus) {
   }
 
   return "Açık";
+}
+
+function safeExcelText(value: string | null | undefined) {
+  const text = value?.trim() ?? "";
+
+  return /^[=+\-@]/.test(text) ? `'${text}` : text;
 }
 
 function formatMonthLabel(dateValue: string) {
@@ -127,9 +133,9 @@ function createWorksheet(rows: FeeRow[], selectedMonth: string) {
       "Durum",
     ],
     ...rows.map((row) => [
-      row.studentName,
-      row.className,
-      row.courseName,
+      safeExcelText(row.studentName),
+      safeExcelText(row.className),
+      safeExcelText(row.courseName),
       row.monthlyFee,
       row.paidAmount,
       row.outstandingAmount,
@@ -253,26 +259,19 @@ export async function GET(request: Request) {
       );
     });
 
- const rows: FeeRow[] = enrollments
-  .flatMap((enrollment) => {
-    if (!enrollment.students) {
-      return [];
-    }
+  const rows: FeeRow[] = enrollments
+    .flatMap((enrollment) => {
+      if (!enrollment.students) {
+        return [];
+      }
 
-    const enrollmentStartMonth =
-      `${enrollment.start_date.slice(0, 7)}-01`;
+      const enrollmentStartMonth = `${enrollment.start_date.slice(0, 7)}-01`;
 
-    if (
-      enrollmentStartMonth >
-      selectedMonth
-    ) {
-      return [];
-    }
+      if (enrollmentStartMonth > selectedMonth) {
+        return [];
+      }
 
-    const monthlyFee =
-      toNumber(
-        enrollment.monthly_fee
-      );
+      const monthlyFee = toNumber(enrollment.monthly_fee);
       const paidAmount = paidAmountByStudentId.get(enrollment.student_id) ?? 0;
       const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
 
