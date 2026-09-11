@@ -1,0 +1,206 @@
+.workspace {
+  --family-brand: #264253;
+  --family-brand-dark: #1d3542;
+  --family-brand-soft: #edf4f7;
+  --family-border: #cbd5e1;
+}
+
+.workspace > :global(section) {
+  border-color: var(--family-border);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.05);
+}
+
+.workspace :global(input),
+.workspace :global(select),
+.workspace :global(textarea) {
+  border-color: var(--family-border) !important;
+  color: #0f172a;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.workspace :global(input:focus),
+.workspace :global(select:focus),
+.workspace :global(textarea:focus) {
+  border-color: var(--family-brand) !important;
+  box-shadow: 0 0 0 3px rgb(38 66 83 / 0.1) !important;
+  outline: none !important;
+}
+
+.workspace :global(button),
+.workspace :global(a) {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.workspace :global(button:not(:disabled):active),
+.workspace :global(a:active) {
+  transform: translateY(1px);
+}
+
+.workspace :global(.text-violet-600),
+.workspace :global(.text-violet-700),
+.workspace :global(.text-violet-800) {
+  color: var(--family-brand) !important;
+}
+
+.workspace :global(.border-violet-200),
+.workspace :global(.border-violet-300) {
+  border-color: #bfd0da !important;
+}
+
+.workspace :global(.bg-violet-50),
+.workspace :global(.bg-violet-50\/60),
+.workspace :global(.bg-violet-50\/70),
+.workspace :global(.bg-violet-100) {
+  background-color: var(--family-brand-soft) !important;
+}
+
+.workspace :global(.bg-violet-600) {
+  background: linear-gradient(90deg, var(--family-brand), #31596f) !important;
+}
+
+.workspace :global(.hover\:bg-violet-100:hover) {
+  background-color: #dce9ee !important;
+}
+
+.workspace :global(.rounded-full) {
+  border-width: 1px;
+}
+
+.workspace :global(.rounded-2xl.border) {
+  border-color: var(--family-border);
+}
+
+.workspace :global(.rounded-2xl.border.bg-slate-50) {
+  background-color: #f8fafc;
+}
+
+.workspace :global(.rounded-xl.border.bg-white) {
+  border-color: var(--family-border);
+}
+
+.workspace :global(.bg-slate-50\/70) {
+  background-color: rgb(248 250 252 / 0.92) !important;
+}
+
+.workspace :global(.border-t.border-slate-100) {
+  border-color: #e2e8f0;
+}
+
+.workspace :global(.border-slate-200),
+.workspace :global(.border-slate-300) {
+  border-color: var(--family-border) !important;
+}
+
+.workspace :global(.bg-slate-50) {
+  background-color: #f8fafc;
+}
+
+.workspace :global(.bg-slate-100) {
+  background-color: #f1f5f9;
+}
+
+.workspace :global(.text-slate-500) {
+  color: #64748b;
+}
+
+.workspace :global(.text-slate-600) {
+  color: #475569;
+}
+
+.workspace :global(.shadow-sm) {
+  box-shadow: 0 5px 18px rgb(15 23 42 / 0.05);
+}
+
+.workspace :global(input[type="checkbox"]),
+.workspace :global(input[type="radio"]) {
+  accent-color: var(--family-brand);
+}
+
+.workspace :global(input[type="file"]) {
+  background-color: #f8fafc !important;
+  padding: 0.75rem;
+}
+
+.workspace :global(button.bg-\[\#264253\]),
+.workspace :global(a.bg-\[\#264253\]) {
+  background: linear-gradient(90deg, var(--family-brand), #31596f) !important;
+  box-shadow: 0 5px 14px rgb(38 66 83 / 0.14);
+}
+
+.workspace :global(button.bg-\[\#264253\]:hover),
+.workspace :global(a.bg-\[\#264253\]:hover) {
+  background: linear-gradient(90deg, var(--family-brand-dark), var(--family-brand)) !important;
+}
+
+.workspace :global(.bg-emerald-600) {
+  box-shadow: 0 4px 12px rgb(5 150 105 / 0.14);
+}
+
+.workspace :global(.bg-amber-500) {
+  box-shadow: 0 4px 12px rgb(245 158 11 / 0.14);
+}
+
+.workspace :global(.bg-red-600) {
+  box-shadow: 0 4px 12px rgb(220 38 38 / 0.12);
+}
+
+.workspace :global(.overflow-hidden.rounded-2xl.border.bg-white) {
+  border-color: var(--family-border);
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.04);
+}
+
+.workspace :global(article) {
+  transition: background-color 160ms ease;
+}
+
+.workspace :global(article:hover) {
+  background-color: rgb(237 244 247 / 0.38);
+}
+
+.workspace :global(article .truncate.text-base),
+.workspace :global(article .truncate.text-lg) {
+  color: #0f172a;
+}
+
+.workspace :global(.border-sky-200.bg-sky-50) {
+  border-color: #bae6fd;
+  background-color: #f0f9ff;
+}
+
+.workspace :global(.border-amber-200.bg-amber-50) {
+  border-color: #fde68a;
+  background-color: #fffbeb;
+}
+
+.workspace :global(.border-emerald-200.bg-emerald-50) {
+  border-color: #a7f3d0;
+  background-color: #ecfdf5;
+}
+
+.workspace :global(.border-red-200.bg-red-50) {
+  border-color: #fecaca;
+  background-color: #fef2f2;
+}
+
+.workspace :global(dl > div) {
+  min-height: 3rem;
+  align-items: center;
+}
+
+.workspace :global(textarea) {
+  resize: vertical;
+}
+
+@media (min-width: 1024px) {
+  .workspace :global(.lg\:grid-cols-\[minmax\(0\,1\.4fr\)_minmax\(180px\,\.65fr\)_auto\]) {
+    column-gap: 1.25rem;
+  }
+}
