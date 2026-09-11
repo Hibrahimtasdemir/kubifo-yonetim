@@ -12,32 +12,10 @@ type MemorizationCategory =
   | "prayer_dua"
   | "quran_memorization";
 
-type SubjectAssessment = {
-  subjectArea: SubjectArea;
-  assessment: {
-    status: AssessmentStatus;
-    topicSnapshot: string;
-    weekNumber: number;
-  } | null;
-};
-
-type MemorizationCategorySummary = {
-  category: MemorizationCategory;
-  completed: number;
-  total: number;
-};
-
 type Props = {
   locale: string;
-  student: {
-    id: string;
-    fullName: string;
-    isActive: boolean;
-  };
-  enrollment: {
-    classId: string | null;
-    className: string | null;
-  };
+  student: { id: string; fullName: string; isActive: boolean };
+  enrollment: { classId: string | null; className: string | null };
   isAdmin: boolean;
   relatedDataError: boolean;
   learning: {
@@ -47,14 +25,25 @@ type Props = {
     achievedCount: number;
     developingCount: number;
     reviewNeededCount: number;
-    subjects: SubjectAssessment[];
+    subjects: Array<{
+      subjectArea: SubjectArea;
+      assessment: {
+        status: AssessmentStatus;
+        topicSnapshot: string;
+        weekNumber: number;
+      } | null;
+    }>;
   };
   memorization: {
     memorizedCount: number;
     totalCount: number;
     learningCount: number;
     nextTarget: string | null;
-    categories: MemorizationCategorySummary[];
+    categories: Array<{
+      category: MemorizationCategory;
+      completed: number;
+      total: number;
+    }>;
   };
   quran: {
     completedStageCount: number;
@@ -69,20 +58,7 @@ type Props = {
 };
 
 function progressPercent(completed: number, total: number) {
-  if (total <= 0) return 0;
-  return Math.round((completed / total) * 100);
-}
-
-function assessmentStatusClassName(status: AssessmentStatus) {
-  if (status === "achieved") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-800";
-  }
-
-  if (status === "developing") {
-    return "border-sky-200 bg-sky-50 text-sky-800";
-  }
-
-  return "border-amber-200 bg-amber-50 text-amber-800";
+  return total > 0 ? Math.round((completed / total) * 100) : 0;
 }
 
 function SummaryIcon({
@@ -90,7 +66,7 @@ function SummaryIcon({
 }: {
   type: "learning" | "memorization" | "elifba" | "quran";
 }) {
-  const common = {
+  const props = {
     viewBox: "0 0 24 24",
     fill: "none",
     stroke: "currentColor",
@@ -103,63 +79,48 @@ function SummaryIcon({
 
   if (type === "learning") {
     return (
-      <svg {...common}>
+      <svg {...props}>
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
-        <path d="M8 7h7" />
-        <path d="M8 11h5" />
+        <path d="M8 7h7M8 11h5" />
       </svg>
     );
   }
 
   if (type === "memorization") {
     return (
-      <svg {...common}>
-        <path d="M9 11l2 2 4-4" />
+      <svg {...props}>
+        <path d="m9 11 2 2 4-4" />
         <path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" />
-        <path d="M8 3v3" />
-        <path d="M16 3v3" />
+        <path d="M8 3v3M16 3v3" />
       </svg>
     );
   }
 
   if (type === "elifba") {
     return (
-      <svg {...common}>
-        <path d="M6 4h12" />
-        <path d="M8 8h8" />
-        <path d="M10 12h4" />
-        <path d="M7 20h10" />
-        <path d="M12 12v8" />
+      <svg {...props}>
+        <path d="M6 4h12M8 8h8M10 12h4M7 20h10M12 12v8" />
       </svg>
     );
   }
 
   return (
-    <svg {...common}>
+    <svg {...props}>
       <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22Z" />
       <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22Z" />
-      <path d="M8 7h1" />
-      <path d="M15 7h1" />
     </svg>
   );
 }
 
-function SectionTitleIcon({ type }: { type: "learning" | "memorization" | "quran" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border shadow-sm ${
-        type === "quran"
-          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : type === "memorization"
-            ? "border-[#264253]/20 bg-[#edf4f7] text-[#264253]"
-            : "border-sky-200 bg-sky-50 text-sky-700"
-      }`}
-    >
-      <SummaryIcon type={type === "quran" ? "quran" : type === "memorization" ? "memorization" : "learning"} />
-    </span>
-  );
+function statusClass(status: AssessmentStatus) {
+  if (status === "achieved") {
+    return "border-emerald-200 bg-emerald-50 text-emerald-800";
+  }
+  if (status === "developing") {
+    return "border-sky-200 bg-sky-50 text-sky-800";
+  }
+  return "border-amber-200 bg-amber-50 text-amber-800";
 }
 
 export default async function StudentEducationOverviewDashboard({
@@ -187,8 +148,14 @@ export default async function StudentEducationOverviewDashboard({
     review_needed: t("statuses.reviewNeeded"),
   };
 
+  const secondaryAction =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10";
+
   return (
-    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+    <main
+      lang={locale}
+      className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8"
+    >
       <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={t("header.eyebrow")}
@@ -199,7 +166,7 @@ export default async function StudentEducationOverviewDashboard({
               {enrollment.classId && (
                 <Link
                   href={`/siniflar/${enrollment.classId}/ezber-kuran`}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
                 >
                   <span aria-hidden="true">←</span>
                   {t("actions.backToClassOverview", {
@@ -208,17 +175,11 @@ export default async function StudentEducationOverviewDashboard({
                 </Link>
               )}
               {isAdmin && (
-                <Link
-                  href={`/ogrenciler/${student.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
-                >
+                <Link href={`/ogrenciler/${student.id}`} className={secondaryAction}>
                   {t("actions.openStudentProfile")}
                 </Link>
               )}
-              <Link
-                href="/"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
-              >
+              <Link href="/" className={secondaryAction}>
                 {t("actions.backToDashboard")}
               </Link>
             </div>
@@ -267,8 +228,8 @@ export default async function StudentEducationOverviewDashboard({
             title={t("summary.elifba.title")}
             value={`${quran.completedStageCount} / ${quran.totalStageCount}`}
             description={
-              quran.completedStageCount >= quran.totalStageCount &&
-              quran.totalStageCount > 0
+              quran.totalStageCount > 0 &&
+              quran.completedStageCount >= quran.totalStageCount
                 ? t("summary.elifba.completed")
                 : t("summary.elifba.description")
             }
@@ -309,16 +270,6 @@ export default async function StudentEducationOverviewDashboard({
             </Link>
           }
         >
-          <div className="mb-5 flex items-center gap-3">
-            <SectionTitleIcon type="learning" />
-            <div className="min-w-0">
-              <p className="text-sm font-black text-slate-950">{t("learning.title")}</p>
-              <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                {t("summary.learning.description")}
-              </p>
-            </div>
-          </div>
-
           {learning.subjects.some((item) => item.assessment) ? (
             <>
               <div className="mb-4 flex flex-wrap gap-2 text-xs font-black">
@@ -332,7 +283,6 @@ export default async function StudentEducationOverviewDashboard({
                   {t("statuses.reviewNeeded")}: {learning.reviewNeededCount}
                 </span>
               </div>
-
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {learning.subjects.map(({ subjectArea, assessment }) => (
                   <article
@@ -349,7 +299,7 @@ export default async function StudentEducationOverviewDashboard({
                       </p>
                       {assessment && (
                         <span
-                          className={`rounded-full border px-2.5 py-1 text-[11px] font-black ${assessmentStatusClassName(
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-black ${statusClass(
                             assessment.status,
                           )}`}
                         >
@@ -399,16 +349,6 @@ export default async function StudentEducationOverviewDashboard({
               </Link>
             }
           >
-            <div className="mb-4 flex items-center gap-3">
-              <SectionTitleIcon type="memorization" />
-              <div>
-                <p className="text-sm font-black text-slate-950">{t("memorization.title")}</p>
-                <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                  {t("memorization.description")}
-                </p>
-              </div>
-            </div>
-
             <div className="rounded-2xl border border-[#264253]/20 bg-[#edf4f7] p-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
@@ -479,16 +419,6 @@ export default async function StudentEducationOverviewDashboard({
               </Link>
             }
           >
-            <div className="mb-4 flex items-center gap-3">
-              <SectionTitleIcon type="quran" />
-              <div>
-                <p className="text-sm font-black text-slate-950">{t("quran.title")}</p>
-                <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                  {t("quran.description")}
-                </p>
-              </div>
-            </div>
-
             <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
