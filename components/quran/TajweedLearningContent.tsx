@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import TajweedVisualCue from "@/components/quran/TajweedVisualCue";
 
 export type TajweedLearningContentData = {
@@ -105,7 +106,7 @@ function PanelLabel({
   className,
 }: {
   icon: IconType;
-  children: React.ReactNode;
+  children: ReactNode;
   className: string;
 }) {
   return (
