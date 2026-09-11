@@ -129,26 +129,6 @@ function rowClass(status: TajweedStatus | "", recommended: boolean) {
   return "border-slate-300 bg-white";
 }
 
-function TajweedIcon({ className = "h-5 w-5" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22Z" />
-      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22Z" />
-      <path d="m7.5 9 1 1 2-2" />
-      <path d="m15 9 1 1 1.5-1.5" />
-    </svg>
-  );
-}
-
 function TargetIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg
