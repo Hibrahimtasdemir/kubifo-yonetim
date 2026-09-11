@@ -22,6 +22,59 @@ type Props = {
 
 type Locale = "tr" | "de";
 
+function CalendarIcon({
+  type,
+}: {
+  type: "calendar" | "class_schedule" | "campaign" | "manual";
+}) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "h-4 w-4",
+    "aria-hidden": true,
+  };
+
+  if (type === "class_schedule") {
+    return (
+      <svg {...common}>
+        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22Z" />
+        <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22Z" />
+      </svg>
+    );
+  }
+
+  if (type === "campaign") {
+    return (
+      <svg {...common}>
+        <path d="M4 13v-2l11-4v10Z" />
+        <path d="M15 10l4-2v8l-4-2" />
+        <path d="M6 13l1 6h3l-1-6" />
+      </svg>
+    );
+  }
+
+  if (type === "manual") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common}>
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+      <path d="M8 14h3M13 14h3M8 17h3" />
+    </svg>
+  );
+}
+
 function validMonth(value?: string) {
   return Boolean(value && /^\d{4}-(0[1-9]|1[0-2])$/.test(value));
 }
@@ -141,9 +194,13 @@ function sourceLabel(source: CalendarItemSource, locale: Locale) {
 }
 
 function sourceTone(source: CalendarItemSource) {
-  if (source === "class_schedule") return "bg-sky-50 text-sky-700";
-  if (source === "campaign") return "bg-violet-50 text-violet-700";
-  return "bg-emerald-50 text-emerald-700";
+  if (source === "class_schedule") {
+    return "border-sky-200 bg-sky-50 text-sky-700";
+  }
+  if (source === "campaign") {
+    return "border-amber-200 bg-amber-50 text-amber-800";
+  }
+  return "border-emerald-200 bg-emerald-50 text-emerald-700";
 }
 
 function upcomingItems(items: CalendarItem[], selectedMonth: string) {
@@ -206,8 +263,8 @@ export default async function CalendarPage({ searchParams }: Props) {
   const upcoming = upcomingItems(items, selectedMonth);
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-[1400px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           className="mb-6"
           eyebrow={locale === "de" ? "KALENDER" : "TAKVİM"}
@@ -221,7 +278,7 @@ export default async function CalendarPage({ searchParams }: Props) {
             canCreate ? (
               <Link
                 href="/takvim/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white transition hover:bg-[#1b3140]"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
               >
                 + {locale === "de" ? "Neuer Termin" : "Yeni Etkinlik"}
               </Link>
@@ -237,35 +294,40 @@ export default async function CalendarPage({ searchParams }: Props) {
           />
         )}
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <section className="rounded-3xl border border-slate-300 bg-white p-4 shadow-sm sm:p-5">
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-violet-600">
-                {locale === "de" ? "MONATSÜBERSICHT" : "AYLIK GÖRÜNÜM"}
-              </p>
-              <h2 className="mt-1 text-xl font-black capitalize text-slate-950 sm:text-2xl">
-                {formatMonthTitle(range.year, range.month, locale)}
-              </h2>
+            <div className="flex items-start gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl border border-[#264253]/20 bg-[#edf4f7] text-[#264253] shadow-sm">
+                <CalendarIcon type="calendar" />
+              </span>
+              <div>
+                <p className="text-xs font-black uppercase tracking-[0.14em] text-[#264253]">
+                  {locale === "de" ? "MONATSÜBERSICHT" : "AYLIK GÖRÜNÜM"}
+                </p>
+                <h2 className="mt-1 text-xl font-black capitalize text-slate-950 sm:text-2xl">
+                  {formatMonthTitle(range.year, range.month, locale)}
+                </h2>
+              </div>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/takvim?month=${previousMonth}`}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
               >
                 ← <span className="ml-1 hidden sm:inline">{locale === "de" ? "Zurück" : "Önceki"}</span>
               </Link>
 
               <Link
                 href="/takvim"
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-3 text-sm font-black text-[#264253]"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
               >
                 {locale === "de" ? "Heute" : "Bugün"}
               </Link>
 
               <Link
                 href={`/takvim?month=${nextMonth}`}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
               >
                 <span className="mr-1 hidden sm:inline">{locale === "de" ? "Weiter" : "Sonraki"}</span> →
               </Link>
@@ -306,21 +368,28 @@ export default async function CalendarPage({ searchParams }: Props) {
               }
             />
           ) : (
-            <div className="grid gap-3 lg:grid-cols-2">
+            <div className="grid items-stretch gap-3 lg:grid-cols-2">
               {upcoming.map((item) => {
                 const body = (
                   <div className="flex min-w-0 items-start gap-3">
                     <span
-                      className={`mt-0.5 shrink-0 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${sourceTone(item.source)}`}
+                      className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border shadow-sm ${sourceTone(item.source)}`}
                     >
-                      {sourceLabel(item.source, locale)}
+                      <CalendarIcon type={item.source} />
                     </span>
 
-                    <div className="min-w-0">
-                      <p className="text-xs font-black text-slate-500">
-                        {formatDateTime(item, locale)}
-                      </p>
-                      <h3 className="mt-1 break-words text-sm font-black text-slate-950">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${sourceTone(item.source)}`}
+                        >
+                          {sourceLabel(item.source, locale)}
+                        </span>
+                        <p className="text-xs font-black text-slate-500">
+                          {formatDateTime(item, locale)}
+                        </p>
+                      </div>
+                      <h3 className="mt-2 break-words text-sm font-black text-slate-950">
                         {item.title}
                       </h3>
                       {item.location && (
@@ -336,14 +405,14 @@ export default async function CalendarPage({ searchParams }: Props) {
                   <Link
                     key={item.id}
                     href={item.href}
-                    className="rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-slate-300 hover:shadow-sm"
+                    className="h-full rounded-2xl border border-slate-300 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10 motion-reduce:transform-none"
                   >
                     {body}
                   </Link>
                 ) : (
                   <article
                     key={item.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-4"
+                    className="h-full rounded-2xl border border-slate-300 bg-white p-4 shadow-sm"
                   >
                     {body}
                   </article>
