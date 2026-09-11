@@ -5,6 +5,7 @@ import { markNotificationRead } from "@/lib/notifications/announcementNotificati
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import FamilyParticipationWorkspace from "@/components/family-participation/FamilyParticipationWorkspace";
+import styles from "./family-participation.module.css";
 
 type Props = {
   searchParams: Promise<{
@@ -69,6 +70,27 @@ function pendingIcon(canApprove: boolean) {
   );
 }
 
+function collaborationIcon() {
+  return (
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M8 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" />
+      <path d="M16 13a3 3 0 1 0 0-6" />
+      <path d="M2.5 21a5.5 5.5 0 0 1 11 0" />
+      <path d="M15 16.5c3.2 0 5.5 1.7 6.5 4.5" />
+    </svg>
+  );
+}
+
 export default async function FamilyParticipationPage({
   searchParams,
 }: Props) {
@@ -120,6 +142,9 @@ export default async function FamilyParticipationPage({
           acknowledgementDescription: library.canApprove
             ? "Von Lehrkräften eingereichte Inhalte"
             : "Noch zu bestätigende Inhalte",
+          cooperation: "ZUSAMMENARBEIT",
+          cooperationDescription:
+            "Familie und Unterricht in einem gemeinsamen Arbeitsbereich verbinden.",
         }
       : {
           eyebrow: "AİLE KATILIMI",
@@ -134,6 +159,9 @@ export default async function FamilyParticipationPage({
           acknowledgementDescription: library.canApprove
             ? "Öğretmenlerin onaya gönderdiği içerikler"
             : "Okudum / tamamladım onayı bekleyenler",
+          cooperation: "AİLE–OKUL İŞ BİRLİĞİ",
+          cooperationDescription:
+            "Aileyi eğitim sürecine bağlayan içerik ve takip alanı.",
         };
 
   const secondaryValue = library.canApprove
@@ -150,7 +178,7 @@ export default async function FamilyParticipationPage({
           description={ui.description}
         />
 
-        <section className="mb-6 grid gap-4 sm:grid-cols-2">
+        <section className="mb-6 grid gap-4 lg:grid-cols-[1fr_1fr_1.2fr]">
           <StatCard
             title={ui.visible}
             value={String(publishedCount)}
@@ -165,18 +193,27 @@ export default async function FamilyParticipationPage({
             tone={secondaryValue > 0 ? "amber" : "brand"}
             icon={pendingIcon(library.canApprove)}
           />
+          <StatCard
+            title={ui.cooperation}
+            value={locale === "de" ? "Familie + Bildung" : "Aile + Eğitim"}
+            description={ui.cooperationDescription}
+            tone="brand"
+            icon={collaborationIcon()}
+          />
         </section>
 
-        <FamilyParticipationWorkspace
-          locale={locale}
-          items={library.items}
-          classes={library.classes}
-          canManage={library.canManage}
-          canCreate={library.canCreate}
-          canApprove={library.canApprove}
-          canAcknowledge={library.canAcknowledge}
-          focusItemId={query.focus ?? null}
-        />
+        <div className={styles.workspace}>
+          <FamilyParticipationWorkspace
+            locale={locale}
+            items={library.items}
+            classes={library.classes}
+            canManage={library.canManage}
+            canCreate={library.canCreate}
+            canApprove={library.canApprove}
+            canAcknowledge={library.canAcknowledge}
+            focusItemId={query.focus ?? null}
+          />
+        </div>
       </div>
     </main>
   );
