@@ -1,0 +1,192 @@
+.foundation {
+  --fee-brand: #264253;
+  --fee-brand-dark: #1d3542;
+  --fee-brand-soft: #edf4f7;
+  --fee-border: #cbd5e1;
+}
+
+.foundation :global(main) {
+  background: transparent !important;
+  padding: 1rem !important;
+}
+
+.foundation :global(main > div) {
+  max-width: 1320px !important;
+}
+
+.foundation :global(input),
+.foundation :global(select),
+.foundation :global(textarea) {
+  border-color: var(--fee-border) !important;
+  color: #020617;
+}
+
+.foundation :global(input:focus),
+.foundation :global(select:focus),
+.foundation :global(textarea:focus) {
+  border-color: var(--fee-brand) !important;
+  box-shadow: 0 0 0 4px rgb(38 66 83 / 10%) !important;
+  outline: none !important;
+}
+
+.foundation :global(.bg-violet-50),
+.foundation :global(.bg-violet-50\/30),
+.foundation :global(.bg-violet-50\/60) {
+  background-color: var(--fee-brand-soft) !important;
+}
+
+.foundation :global(.border-violet-200),
+.foundation :global(.border-violet-300) {
+  border-color: rgb(38 66 83 / 24%) !important;
+}
+
+.foundation :global(.text-violet-700),
+.foundation :global(.text-violet-800),
+.foundation :global(.text-violet-900) {
+  color: var(--fee-brand) !important;
+}
+
+.foundation :global(.bg-blue-600) {
+  background-color: var(--fee-brand) !important;
+}
+
+.foundation :global(.hover\:bg-blue-700:hover) {
+  background-color: var(--fee-brand-dark) !important;
+}
+
+.foundation :global(.focus\:border-blue-500:focus) {
+  border-color: var(--fee-brand) !important;
+}
+
+.foundation :global(.focus\:ring-blue-500\/10:focus) {
+  --tw-ring-color: rgb(38 66 83 / 10%) !important;
+}
+
+.foundation :global(main a[href="/donem-yonetimi"]),
+.foundation :global(main a[href="/ogrenciler/yeni"]) {
+  gap: 0.55rem;
+}
+
+.foundation :global(main a[href="/donem-yonetimi"]::before),
+.foundation :global(main a[href="/ogrenciler/yeni"]::before) {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.foundation :global(main a[href="/donem-yonetimi"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18M8 15h3M13 15h3'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main a[href="/ogrenciler/yeni"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M3 21v-2a6 6 0 0 1 12 0v2M19 8v6M16 11h6'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div > section:first-of-type article) {
+  min-height: 100%;
+  position: relative;
+}
+
+.foundation :global(main > div > section:first-of-type article::after) {
+  content: "";
+  position: absolute;
+  right: 1.25rem;
+  top: 1.15rem;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(38 66 83 / 14%);
+  background-color: rgb(255 255 255 / 82%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 1.15rem;
+  box-shadow: 0 8px 20px -16px rgb(15 23 42 / 60%);
+}
+
+.foundation :global(main > div > section:first-of-type article:nth-child(1)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div > section:first-of-type article:nth-child(2)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 12V8H6a2 2 0 0 1 0-4h12v4'/%3E%3Cpath d='M4 6v12a2 2 0 0 0 2 2h14v-4'/%3E%3Cpath d='M16 12h6v4h-6a2 2 0 0 1 0-4Z'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div > section:first-of-type article:nth-child(3)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div > section:first-of-type article:nth-child(4)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2M8 3l-2 2M16 3l2 2'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div > section:first-of-type article > div:first-of-type) {
+  padding-right: 3.2rem;
+}
+
+.foundation :global(main section.rounded-3xl),
+.foundation :global(main article.rounded-2xl),
+.foundation :global(main details) {
+  border-color: var(--fee-border);
+}
+
+.foundation :global(main article.rounded-2xl) {
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.foundation :global(main article.rounded-2xl:hover) {
+  border-color: #b8c6cf;
+  box-shadow: 0 18px 42px -36px rgb(15 23 42 / 58%);
+}
+
+.foundation :global(main details) {
+  box-shadow: 0 16px 36px -34px rgb(15 23 42 / 55%);
+}
+
+.foundation :global(main details > summary) {
+  transition: background-color 160ms ease;
+}
+
+.foundation :global(main details > summary:hover) {
+  background-color: #f8fafc;
+}
+
+.foundation :global(main button[type="submit"]) {
+  font-weight: 800;
+}
+
+.foundation :global(main form button.bg-\[\#264253\]) {
+  background-image: linear-gradient(to right, #264253, #31596f);
+  box-shadow: 0 8px 22px -16px rgb(38 66 83 / 65%);
+}
+
+.foundation :global(main form button.bg-\[\#264253\]:hover) {
+  background-image: linear-gradient(to right, #1d3542, #264253);
+}
+
+@media (min-width: 640px) {
+  .foundation :global(main) {
+    padding: 1.5rem !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .foundation :global(main) {
+    padding: 2rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foundation :global(main article.rounded-2xl),
+  .foundation :global(main details > summary) {
+    transition: none;
+  }
+}
