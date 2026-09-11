@@ -77,6 +77,24 @@ export async function createManagedUser(formData: FormData) {
   }
 
   if (role === "teacher") {
+    const { data: teacher, error: teacherError } = await supabaseAdmin
+      .from("teachers")
+      .select("id")
+      .eq("id", teacherId)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (teacherError) {
+      console.error("[Öğretmen kaydı doğrulama hatası]", teacherError);
+      redirectToNewUserForm("Öğretmen kaydı doğrulanamadı.");
+    }
+
+    if (!teacher) {
+      redirectToNewUserForm(
+        "Seçilen öğretmen bulunamadı veya aktif değil."
+      );
+    }
+
     const { data: existingTeacherUser, error: existingTeacherUserError } =
       await supabaseAdmin
         .from("user_profiles")
