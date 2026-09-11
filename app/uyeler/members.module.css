@@ -1,0 +1,196 @@
+.foundation {
+  --member-brand: #264253;
+  --member-brand-dark: #1d3542;
+  --member-brand-soft: #edf4f7;
+  --member-border: #cbd5e1;
+}
+
+.foundation :global(main) {
+  background: transparent !important;
+}
+
+.foundation :global(main > div.max-w-\[1500px\]) {
+  max-width: 1320px !important;
+}
+
+.foundation :global(input),
+.foundation :global(select),
+.foundation :global(textarea) {
+  border-color: var(--member-border) !important;
+}
+
+.foundation :global(input:focus),
+.foundation :global(select:focus),
+.foundation :global(textarea:focus) {
+  border-color: var(--member-brand) !important;
+  box-shadow: 0 0 0 4px rgb(38 66 83 / 10%) !important;
+  outline: none !important;
+}
+
+.foundation :global(.bg-violet-50),
+.foundation :global(.bg-violet-50\/30),
+.foundation :global(.bg-violet-50\/60) {
+  background-color: var(--member-brand-soft) !important;
+}
+
+.foundation :global(.border-violet-200),
+.foundation :global(.border-violet-300) {
+  border-color: rgb(38 66 83 / 24%) !important;
+}
+
+.foundation :global(.text-violet-700),
+.foundation :global(.text-violet-800),
+.foundation :global(.text-violet-900) {
+  color: var(--member-brand) !important;
+}
+
+.foundation :global(a.bg-violet-600),
+.foundation :global(button.bg-violet-600),
+.foundation :global(a.bg-blue-600) {
+  background-image: linear-gradient(to right, #264253, #31596f) !important;
+  background-color: var(--member-brand) !important;
+  box-shadow: 0 8px 22px -16px rgb(38 66 83 / 65%);
+}
+
+.foundation :global(a.hover\:bg-violet-700:hover),
+.foundation :global(button.hover\:bg-violet-700:hover),
+.foundation :global(a.hover\:bg-blue-700:hover) {
+  background-image: linear-gradient(to right, #1d3542, #264253) !important;
+  background-color: var(--member-brand-dark) !important;
+}
+
+.foundation :global(a.text-blue-700) {
+  color: var(--member-brand) !important;
+}
+
+.foundation :global(a.hover\:text-blue-700:hover) {
+  color: var(--member-brand-dark) !important;
+}
+
+.foundation :global(main a[href="/uyeler/yeni"]),
+.foundation :global(main a[href="/uyeler"]),
+.foundation :global(main a[href$="/aidat-duzenle"]),
+.foundation :global(main a[href$="/sepa"]),
+.foundation :global(main a[href^="/odemeler/yeni?paymentType=membership_fee"]) {
+  gap: 0.55rem;
+}
+
+.foundation :global(main a[href="/uyeler/yeni"]::before),
+.foundation :global(main a[href="/uyeler"]::before),
+.foundation :global(main a[href$="/aidat-duzenle"]::before),
+.foundation :global(main a[href$="/sepa"]::before),
+.foundation :global(main a[href^="/odemeler/yeni?paymentType=membership_fee"]::before) {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.foundation :global(main a[href="/uyeler/yeni"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M3 21v-2a6 6 0 0 1 12 0v2M19 8v6M16 11h6'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main a[href="/uyeler"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main a[href$="/aidat-duzenle"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7a6 6 0 1 0 0 10'/%3E%3Cpath d='M4 10h10M4 14h9'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main a[href$="/sepa"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 10 9-6 9 6'/%3E%3Cpath d='M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main a[href^="/odemeler/yeni?paymentType=membership_fee"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h9l3 3v17H6Z'/%3E%3Cpath d='M14 2v4h4M9 11h6M9 15h4'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article),
+.foundation :global(main > div.max-w-7xl > section.mb-8.grid article) {
+  min-height: 100%;
+  position: relative;
+}
+
+.foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article::after),
+.foundation :global(main > div.max-w-7xl > section.mb-8.grid article::after) {
+  content: "";
+  position: absolute;
+  right: 1.2rem;
+  top: 1.1rem;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgb(38 66 83 / 14%);
+  background-color: rgb(255 255 255 / 84%);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 1.1rem;
+  box-shadow: 0 8px 20px -16px rgb(15 23 42 / 60%);
+}
+
+.foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article:nth-child(1)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='m17 11 2 2 4-4'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article:nth-child(2)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M8 12h8'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article:nth-child(3)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M19 8v6M16 11h6'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article:nth-child(4)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7a6 6 0 1 0 0 10'/%3E%3Cpath d='M4 10h10M4 14h9'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-7xl > section.mb-8.grid article:nth-child(1)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7a6 6 0 1 0 0 10'/%3E%3Cpath d='M4 10h10M4 14h9'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-7xl > section.mb-8.grid article:nth-child(2)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h9l3 3v17H6Z'/%3E%3Cpath d='M14 2v4h4M9 11h6M9 15h4'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-7xl > section.mb-8.grid article:nth-child(3)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M3 11h18'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-7xl > section.mb-8.grid article:nth-child(4)::after) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h18M12 3v18'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article > div:first-of-type),
+.foundation :global(main > div.max-w-7xl > section.mb-8.grid article > div:first-of-type) {
+  padding-right: 3.15rem;
+}
+
+.foundation :global(main article.rounded-2xl),
+.foundation :global(main section.rounded-3xl),
+.foundation :global(main details) {
+  border-color: var(--member-border);
+}
+
+.foundation :global(main article.rounded-2xl) {
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.foundation :global(main article.rounded-2xl:hover) {
+  border-color: #b8c6cf;
+  box-shadow: 0 18px 42px -36px rgb(15 23 42 / 58%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foundation :global(main article.rounded-2xl) {
+    transition: none;
+  }
+}
