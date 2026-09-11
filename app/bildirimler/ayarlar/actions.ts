@@ -14,13 +14,31 @@ type BrowserPushSubscription = {
   };
 };
 
+type ExistingPushSubscription = {
+  id: string;
+  user_id: string;
+};
+
+function isRecord(
+  value: unknown,
+): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
 function isValidSubscription(
-  value: BrowserPushSubscription,
-) {
+  value: unknown,
+): value is BrowserPushSubscription {
+  if (!isRecord(value) || !isRecord(value.keys)) {
+    return false;
+  }
+
   return Boolean(
-    value.endpoint?.trim() &&
-      value.keys?.p256dh?.trim() &&
-      value.keys?.auth?.trim(),
+    typeof value.endpoint === "string" &&
+      value.endpoint.trim() &&
+      typeof value.keys.p256dh === "string" &&
+      value.keys.p256dh.trim() &&
+      typeof value.keys.auth === "string" &&
+      value.keys.auth.trim(),
   );
 }
 
@@ -38,40 +56,96 @@ export async function savePushSubscription(
     };
   }
 
+  const endpoint = subscription.endpoint.trim();
+  const p256dh = subscription.keys.p256dh.trim();
+  const auth = subscription.keys.auth.trim();
+
   const requestHeaders = await headers();
   const userAgent =
     requestHeaders.get("user-agent");
 
-  const now = new Date().toISOString();
-
-  const { error } = await supabaseAdmin
+  const {
+    data: existingSubscriptionData,
+    error: ownershipError,
+  } = await supabaseAdmin
     .from("push_subscriptions")
-    .upsert(
+    .select("id, user_id")
+    .eq("endpoint", endpoint)
+    .maybeSingle();
+
+  if (ownershipError) {
+    console.error(
+      "[Push aboneliği sahipliği doğrulanamadı]",
       {
-        user_id: currentUser.id,
-        endpoint:
-          subscription.endpoint,
-        p256dh:
-          subscription.keys.p256dh,
-        auth: subscription.keys.auth,
-        user_agent:
-          userAgent || null,
-        is_active: true,
-        disabled_at: null,
-        last_seen_at: now,
-      },
-      {
-        onConflict: "endpoint",
+        userId: currentUser.id,
+        code: ownershipError.code,
+        message: ownershipError.message,
       },
     );
 
-  if (error) {
+    return {
+      ok: false as const,
+      code: "save-failed",
+    };
+  }
+
+  const existingSubscription =
+    existingSubscriptionData as ExistingPushSubscription | null;
+
+  if (
+    existingSubscription &&
+    existingSubscription.user_id !== currentUser.id
+  ) {
+    console.warn(
+      "[Push aboneliği başka bir kullanıcıya ait olduğu için devralınmadı]",
+      {
+        userId: currentUser.id,
+      },
+    );
+
+    return {
+      ok: false as const,
+      code: "subscription-owned-by-another-user",
+    };
+  }
+
+  const now = new Date().toISOString();
+
+  const subscriptionValues = {
+    p256dh,
+    auth,
+    user_agent:
+      userAgent || null,
+    is_active: true,
+    disabled_at: null,
+    last_seen_at: now,
+  };
+
+  const saveResult = existingSubscription
+    ? await supabaseAdmin
+        .from("push_subscriptions")
+        .update(subscriptionValues)
+        .eq("id", existingSubscription.id)
+        .eq("user_id", currentUser.id)
+        .select("id")
+        .maybeSingle()
+    : await supabaseAdmin
+        .from("push_subscriptions")
+        .insert({
+          user_id: currentUser.id,
+          endpoint,
+          ...subscriptionValues,
+        })
+        .select("id")
+        .maybeSingle();
+
+  if (saveResult.error || !saveResult.data) {
     console.error(
       "[Push aboneliği kaydedilemedi]",
       {
         userId: currentUser.id,
-        code: error.code,
-        message: error.message,
+        code: saveResult.error?.code,
+        message: saveResult.error?.message,
       },
     );
 
