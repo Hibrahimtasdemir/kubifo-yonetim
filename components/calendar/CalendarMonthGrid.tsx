@@ -24,13 +24,22 @@ const sourceLabels: Record<
     manual: "Etkinlik",
     class_schedule: "Ders",
     campaign: "Kampanya",
+    birthday: "Doğum günü",
   },
   de: {
     manual: "Termin",
     class_schedule: "Unterricht",
     campaign: "Kampagne",
+    birthday: "Geburtstag",
   },
 };
+
+const ALL_SOURCES: CalendarItemSource[] = [
+  "manual",
+  "class_schedule",
+  "campaign",
+  "birthday",
+];
 
 function keyForDate(
   year: number,
@@ -84,6 +93,10 @@ function sourceClasses(
     return "border-violet-200 bg-violet-50 text-violet-800";
   }
 
+  if (source === "birthday") {
+    return "border-pink-200 bg-pink-50 text-pink-800";
+  }
+
   return "border-emerald-200 bg-emerald-50 text-emerald-800";
 }
 
@@ -96,6 +109,10 @@ function sourceDot(
 
   if (source === "campaign") {
     return "bg-violet-500";
+  }
+
+  if (source === "birthday") {
+    return "bg-pink-500";
   }
 
   return "bg-emerald-500";
@@ -127,9 +144,7 @@ export default function CalendarMonthGrid({
 }: Props) {
   const [activeSources, setActiveSources] =
     useState<CalendarItemSource[]>([
-      "manual",
-      "class_schedule",
-      "campaign",
+      ...ALL_SOURCES,
     ]);
 
   const todayKey =
@@ -272,6 +287,10 @@ export default function CalendarMonthGrid({
       source: "campaign",
       label: sourceLabels[locale].campaign,
     },
+    {
+      source: "birthday",
+      label: sourceLabels[locale].birthday,
+    },
   ];
 
   function toggleSource(
@@ -303,14 +322,12 @@ export default function CalendarMonthGrid({
             </p>
           </div>
 
-          {activeSources.length < 3 && (
+          {activeSources.length < ALL_SOURCES.length && (
             <button
               type="button"
               onClick={() =>
                 setActiveSources([
-                  "manual",
-                  "class_schedule",
-                  "campaign",
+                  ...ALL_SOURCES,
                 ])
               }
               className="text-left text-xs font-black text-[#264253] underline decoration-[#264253]/30 underline-offset-4 sm:text-right"

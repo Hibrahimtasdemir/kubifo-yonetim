@@ -13,7 +13,8 @@ export type CalendarLocale = "tr" | "de";
 export type CalendarItemSource =
   | "manual"
   | "campaign"
-  | "class_schedule";
+  | "class_schedule"
+  | "birthday";
 
 export type CalendarItem = {
   id: string;
@@ -72,6 +73,23 @@ type ClassScheduleRow = {
   start_time: string;
   end_time: string;
   room: string | null;
+};
+
+type BirthdayClassRow = {
+  id: string;
+  name: string;
+};
+
+type BirthdayEnrollmentRow = {
+  class_id: string | null;
+  student_id: string;
+};
+
+type BirthdayStudentRow = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  birth_date: string | null;
 };
 
 const WEEKDAY_INDEX: Record<string, number> = {
@@ -203,6 +221,206 @@ function* dateRange(
 
 function weekdayForDate(date: string) {
   return new Date(`${date}T12:00:00Z`).getUTCDay();
+}
+
+function birthdayDateForYear(
+  year: number,
+  month: number,
+  day: number,
+) {
+  const lastDayOfMonth = new Date(
+    Date.UTC(year, month, 0, 12),
+  ).getUTCDate();
+  const normalizedDay = Math.min(day, lastDayOfMonth);
+
+  return `${year}-${String(month).padStart(2, "0")}-${String(
+    normalizedDay,
+  ).padStart(2, "0")}`;
+}
+
+function birthdayDatesInRange(
+  birthDate: string,
+  rangeStart: string,
+  rangeEnd: string,
+) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
+
+  if (!match) return [];
+
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
+  if (
+    !Number.isInteger(month) ||
+    !Number.isInteger(day) ||
+    month < 1 ||
+    month > 12 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return [];
+  }
+
+  const startYear = Number(rangeStart.slice(0, 4));
+  const endYear = Number(rangeEnd.slice(0, 4));
+  const dates: string[] = [];
+
+  for (let year = startYear; year <= endYear; year += 1) {
+    const date = birthdayDateForYear(year, month, day);
+
+    if (date >= rangeStart && date <= rangeEnd) {
+      dates.push(date);
+    }
+  }
+
+  return dates;
+}
+
+async function getVisibleBirthdayItems({
+  user,
+  locale,
+  rangeStart,
+  rangeEnd,
+}: {
+  user: AppUser;
+  locale: CalendarLocale;
+  rangeStart: string;
+  rangeEnd: string;
+}): Promise<CalendarItem[]> {
+  if (user.role !== "admin" && user.role !== "teacher") {
+    return [];
+  }
+
+  const access = await getCalendarAccessContext(user);
+
+  let classQuery = supabaseAdmin
+    .from("classes")
+    .select("id, name")
+    .eq("is_active", true)
+    .order("name");
+
+  if (user.role === "teacher") {
+    if (access.classIds.length === 0) {
+      return [];
+    }
+
+    classQuery = classQuery.in("id", access.classIds);
+  }
+
+  const classesResponse = await classQuery;
+
+  if (classesResponse.error) {
+    console.error("[Takvim doğum günü sınıfları alınamadı]", {
+      classesError: classesResponse.error,
+    });
+    return [];
+  }
+
+  const classes = (classesResponse.data ?? []) as BirthdayClassRow[];
+  const classIds = classes.map((classRoom) => classRoom.id);
+
+  if (classIds.length === 0) {
+    return [];
+  }
+
+  const enrollmentsResponse = await supabaseAdmin
+    .from("enrollments")
+    .select("class_id, student_id")
+    .in("class_id", classIds)
+    .eq("is_active", true);
+
+  if (enrollmentsResponse.error) {
+    console.error("[Takvim doğum günü kayıtları alınamadı]", {
+      enrollmentsError: enrollmentsResponse.error,
+    });
+    return [];
+  }
+
+  const enrollments =
+    (enrollmentsResponse.data ?? []) as BirthdayEnrollmentRow[];
+  const studentIds = Array.from(
+    new Set(enrollments.map((enrollment) => enrollment.student_id)),
+  );
+
+  if (studentIds.length === 0) {
+    return [];
+  }
+
+  const studentsResponse = await supabaseAdmin
+    .from("students")
+    .select("id, first_name, last_name, birth_date")
+    .in("id", studentIds)
+    .eq("is_active", true);
+
+  if (studentsResponse.error) {
+    console.error("[Takvim doğum günü öğrencileri alınamadı]", {
+      studentsError: studentsResponse.error,
+    });
+    return [];
+  }
+
+  const classNameById = new Map(
+    classes.map((classRoom) => [classRoom.id, classRoom.name]),
+  );
+  const classNamesByStudentId = new Map<string, Set<string>>();
+
+  enrollments.forEach((enrollment) => {
+    if (!enrollment.class_id) return;
+
+    const className = classNameById.get(enrollment.class_id);
+    if (!className) return;
+
+    const classNames =
+      classNamesByStudentId.get(enrollment.student_id) ??
+      new Set<string>();
+
+    classNames.add(className);
+    classNamesByStudentId.set(enrollment.student_id, classNames);
+  });
+
+  const startDate = isoDateInBerlin(rangeStart);
+  const endDate = isoDateInBerlin(rangeEnd);
+  const students = (studentsResponse.data ?? []) as BirthdayStudentRow[];
+  const items: CalendarItem[] = [];
+
+  students.forEach((student) => {
+    if (!student.birth_date) return;
+
+    const classNames = Array.from(
+      classNamesByStudentId.get(student.id) ?? [],
+    ).sort((first, second) => first.localeCompare(second, "tr-TR"));
+
+    birthdayDatesInRange(student.birth_date, startDate, endDate).forEach(
+      (date) => {
+        const startsAt = berlinWallClockToIso(date, "00:00");
+        const endsAt = berlinWallClockToIso(date, "23:59");
+        const studentName = `${student.first_name} ${student.last_name}`.trim();
+
+        items.push({
+          id: `birthday-${student.id}-${date}`,
+          source: "birthday",
+          status: null,
+          category: "student_birthday",
+          title: `🎂 ${studentName}`,
+          description:
+            classNames.length > 0
+              ? locale === "de"
+                ? `Klasse: ${classNames.join(", ")}`
+                : `Sınıf: ${classNames.join(", ")}`
+              : locale === "de"
+                ? "Schülergeburtstag"
+                : "Öğrenci doğum günü",
+          startsAt,
+          endsAt,
+          isAllDay: true,
+          location: null,
+          href: `/ogrenciler/${student.id}`,
+        });
+      },
+    );
+  });
+
+  return items;
 }
 
 async function getVisibleClassSchedules(
@@ -534,7 +752,7 @@ export async function getVisibleCalendarItems({
   rangeStart: string;
   rangeEnd: string;
 }): Promise<CalendarItem[]> {
-  const [manualItems, classes, campaigns] =
+  const [manualItems, classes, campaigns, birthdayItems] =
     await Promise.all([
       getVisibleManualCalendarItems({
         user,
@@ -546,6 +764,12 @@ export async function getVisibleCalendarItems({
       getVisibleCampaigns({
         user,
         locale,
+      }),
+      getVisibleBirthdayItems({
+        user,
+        locale,
+        rangeStart,
+        rangeEnd,
       }),
     ]);
 
@@ -569,6 +793,7 @@ export async function getVisibleCalendarItems({
     ...manualItems,
     ...classItems,
     ...campaignItems,
+    ...birthdayItems,
   ].sort((left, right) =>
     left.startsAt.localeCompare(right.startsAt),
   );
