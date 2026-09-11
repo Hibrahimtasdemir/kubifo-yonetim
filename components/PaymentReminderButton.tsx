@@ -75,7 +75,6 @@ export default function PaymentReminderButton(
   async function copyReminderText() {
     try {
       await navigator.clipboard.writeText(reminderText);
-
       setCopyState("copied");
 
       window.setTimeout(() => {
@@ -101,33 +100,33 @@ export default function PaymentReminderButton(
           setLanguage("tr");
           setIsOpen(true);
         }}
-        className="text-sm font-bold text-violet-700 hover:underline"
+        className="rounded-lg px-1.5 py-1 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
       >
         Hatırlatma Metni
       </button>
 
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[1px]"
           role="dialog"
           aria-modal="true"
           aria-labelledby="payment-reminder-title"
         >
-          <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-2xl">
+          <div className="w-full max-w-xl rounded-3xl border border-slate-300 bg-white p-5 shadow-2xl sm:p-6">
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-sm font-bold tracking-widest text-violet-700">
+              <div className="min-w-0">
+                <p className="text-sm font-black tracking-widest text-[#264253]">
                   ÖDEME HATIRLATMASI
                 </p>
 
                 <h3
                   id="payment-reminder-title"
-                  className="mt-2 text-xl font-bold text-slate-900"
+                  className="mt-2 text-xl font-black text-slate-950"
                 >
                   Veliye gönderilecek metin
                 </h3>
 
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm leading-6 text-slate-500">
                   Türkçe veya Almanca metni seçip WhatsApp, SMS ya da e-posta
                   üzerinden gönderebilirsin.
                 </p>
@@ -136,20 +135,25 @@ export default function PaymentReminderButton(
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-xl px-3 py-2 font-bold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white font-black text-slate-500 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
                 aria-label="Pencereyi kapat"
               >
                 ✕
               </button>
             </div>
 
-            <div className="mt-6 flex rounded-2xl bg-slate-100 p-1">
+            <div
+              className="mt-6 flex rounded-2xl border border-slate-300 bg-slate-100 p-1"
+              role="group"
+              aria-label="Hatırlatma dili"
+            >
               <button
                 type="button"
                 onClick={() => changeLanguage("tr")}
-                className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold transition ${
+                aria-pressed={language === "tr"}
+                className={`min-h-10 flex-1 rounded-xl px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 ${
                   language === "tr"
-                    ? "bg-white text-violet-700 shadow-sm"
+                    ? "bg-white text-[#264253] shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -159,9 +163,10 @@ export default function PaymentReminderButton(
               <button
                 type="button"
                 onClick={() => changeLanguage("de")}
-                className={`flex-1 rounded-xl px-4 py-2 text-sm font-bold transition ${
+                aria-pressed={language === "de"}
+                className={`min-h-10 flex-1 rounded-xl px-4 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 ${
                   language === "de"
-                    ? "bg-white text-violet-700 shadow-sm"
+                    ? "bg-white text-[#264253] shadow-sm"
                     : "text-slate-500 hover:text-slate-800"
                 }`}
               >
@@ -172,7 +177,8 @@ export default function PaymentReminderButton(
             <textarea
               readOnly
               value={reminderText}
-              className="mt-5 h-64 w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-700 outline-none"
+              aria-label="Ödeme hatırlatma metni"
+              className="mt-5 h-64 w-full resize-none rounded-2xl border border-slate-300 bg-slate-50 p-4 text-sm leading-6 text-slate-700 outline-none"
             />
 
             {copyState === "error" && (
@@ -186,7 +192,7 @@ export default function PaymentReminderButton(
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="rounded-xl border border-slate-200 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
               >
                 Kapat
               </button>
@@ -194,7 +200,7 @@ export default function PaymentReminderButton(
               <button
                 type="button"
                 onClick={copyReminderText}
-                className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
               >
                 {copyState === "copied"
                   ? "Kopyalandı ✓"

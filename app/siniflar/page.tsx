@@ -200,17 +200,11 @@ export default async function ClassesPage({
     getLocale(),
   ]);
   const isGerman = locale === "de";
-  const currentUser = await requireAnyRole(
-    "admin",
-    "finance",
-    "teacher"
-  );
+  const currentUser = await requireAnyRole("admin", "finance", "teacher");
 
   const { success, error } = await searchParams;
-
   const successMessage = getClassSuccessMessage(success, isGerman);
   const errorMessage = getClassErrorMessage(error, isGerman);
-
   const isTeacher = currentUser.role === "teacher";
   const isAdmin = currentUser.role === "admin";
   const currentMonth = getCurrentMonthStart();
@@ -239,7 +233,7 @@ export default async function ClassesPage({
     }
 
     assignedClassIds = (ownAssignments ?? []).map(
-      (assignment) => assignment.class_id
+      (assignment) => assignment.class_id,
     );
   }
 
@@ -265,9 +259,7 @@ export default async function ClassesPage({
 
   const classesQuery = supabaseAdmin
     .from("classes")
-    .select(
-      "id, name, academic_year, meeting_day, start_time, end_time, room"
-    )
+    .select("id, name, academic_year, meeting_day, start_time, end_time, room")
     .eq("is_active", true)
     .order("name");
 
@@ -333,23 +325,14 @@ export default async function ClassesPage({
   }
 
   const students = (studentsResponse.data ?? []) as StudentRow[];
-
-  const enrollments =
-    (enrollmentsResponse.data ?? []) as EnrollmentRow[];
-
+  const enrollments = (enrollmentsResponse.data ?? []) as EnrollmentRow[];
   const payments = (paymentsResponse.data ?? []) as PaymentRow[];
-
   const classes = (classesResponse.data ?? []) as ClassRoom[];
-
   const teachers = (teachersResponse.data ?? []) as Teacher[];
-
   const assignments =
     (assignmentsResponse.data ?? []) as ClassTeacherAssignment[];
 
-  const activeStudentIds = new Set(
-    students.map((student) => student.id)
-  );
-
+  const activeStudentIds = new Set(students.map((student) => student.id));
   const paymentAmountByStudentId = new Map<string, number>();
 
   payments.forEach((payment) => {
@@ -357,45 +340,29 @@ export default async function ClassesPage({
       return;
     }
 
-    const previousAmount =
-      paymentAmountByStudentId.get(payment.student_id) ?? 0;
-
+    const previousAmount = paymentAmountByStudentId.get(payment.student_id) ?? 0;
     paymentAmountByStudentId.set(
       payment.student_id,
-      previousAmount + Number(payment.amount)
+      previousAmount + Number(payment.amount),
     );
   });
 
   const summaryByClassId = new Map<string, ClassSummary>();
 
   classes.forEach((classRoom) => {
-    summaryByClassId.set(
-      classRoom.id,
-      createEmptyClassSummary()
-    );
+    summaryByClassId.set(classRoom.id, createEmptyClassSummary());
   });
 
   enrollments.forEach((enrollment) => {
-    if (
-      !enrollment.class_id ||
-      !activeStudentIds.has(enrollment.student_id)
-    ) {
+    if (!enrollment.class_id || !activeStudentIds.has(enrollment.student_id)) {
       return;
     }
 
     const summary =
-      summaryByClassId.get(enrollment.class_id) ??
-      createEmptyClassSummary();
-
+      summaryByClassId.get(enrollment.class_id) ?? createEmptyClassSummary();
     const monthlyFee = Number(enrollment.monthly_fee);
-
-    const paidAmount =
-      paymentAmountByStudentId.get(enrollment.student_id) ?? 0;
-
-    const outstandingAmount = Math.max(
-      monthlyFee - paidAmount,
-      0
-    );
+    const paidAmount = paymentAmountByStudentId.get(enrollment.student_id) ?? 0;
+    const outstandingAmount = Math.max(monthlyFee - paidAmount, 0);
 
     summary.studentCount += 1;
     summary.expectedAmount += monthlyFee;
@@ -416,10 +383,7 @@ export default async function ClassesPage({
   });
 
   const teacherById = new Map(
-    teachers.map((teacher) => [
-      teacher.id,
-      teacher.display_name,
-    ])
+    teachers.map((teacher) => [teacher.id, teacher.display_name]),
   );
 
   const teacherInfoByClassId = new Map<
@@ -431,57 +395,41 @@ export default async function ClassesPage({
   >();
 
   assignments.forEach((assignment) => {
-    const teacherName = teacherById.get(
-      assignment.teacher_id
-    );
+    const teacherName = teacherById.get(assignment.teacher_id);
 
     if (!teacherName) {
       return;
     }
 
-    const currentInfo =
-      teacherInfoByClassId.get(assignment.class_id) ?? {
-        responsibleTeachers: [],
-        quranTeachers: [],
-      };
+    const currentInfo = teacherInfoByClassId.get(assignment.class_id) ?? {
+      responsibleTeachers: [],
+      quranTeachers: [],
+    };
 
-    if (
-      assignment.assignment_role === "responsible_tdb"
-    ) {
+    if (assignment.assignment_role === "responsible_tdb") {
       currentInfo.responsibleTeachers.push(teacherName);
     }
 
-    if (
-      assignment.assignment_role === "quran_teacher"
-    ) {
+    if (assignment.assignment_role === "quran_teacher") {
       currentInfo.quranTeachers.push(teacherName);
     }
 
-    teacherInfoByClassId.set(
-      assignment.class_id,
-      currentInfo
-    );
+    teacherInfoByClassId.set(assignment.class_id, currentInfo);
   });
 
-  const totalStudents = Array.from(
-    summaryByClassId.values()
-  ).reduce(
+  const totalStudents = Array.from(summaryByClassId.values()).reduce(
     (total, summary) => total + summary.studentCount,
-    0
+    0,
   );
 
-  const totalExpectedAmount = Array.from(
-    summaryByClassId.values()
-  ).reduce(
+  const totalExpectedAmount = Array.from(summaryByClassId.values()).reduce(
     (total, summary) => total + summary.expectedAmount,
-    0
+    0,
   );
 
-  const totalOutstandingAmount = Array.from(
-    summaryByClassId.values()
-  ).reduce(
+  const totalOutstandingAmount = Array.from(summaryByClassId.values()).reduce(
     (total, summary) => total + summary.outstandingAmount,
-    0
+    0,
   );
 
   const classSummaryCards: SummaryCard[] = [
@@ -520,7 +468,9 @@ export default async function ClassesPage({
   if (!isTeacher) {
     classSummaryCards.push(
       {
-        title: isGerman ? "ERWARTETE BEITRÄGE DIESEN MONAT" : "BU AY BEKLENEN AİDAT",
+        title: isGerman
+          ? "ERWARTETE BEITRÄGE DIESEN MONAT"
+          : "BU AY BEKLENEN AİDAT",
         value: formatEuro(totalExpectedAmount),
         description: isGerman
           ? `${formatMonthLabel(currentMonth, locale)} gesamt`
@@ -528,20 +478,28 @@ export default async function ClassesPage({
         tone: "emerald",
       },
       {
-        title: isGerman ? "OFFENE BEITRÄGE DIESEN MONAT" : "BU AY AÇIK AİDAT",
+        title: isGerman
+          ? "OFFENE BEITRÄGE DIESEN MONAT"
+          : "BU AY AÇIK AİDAT",
         value: formatEuro(totalOutstandingAmount),
         description: isGerman
           ? "Teilweise oder noch nicht gezahlte Beiträge"
           : "Kısmi ve hiç ödenmeyen aidatlar",
-        tone:
-          totalOutstandingAmount > 0 ? "red" : "emerald",
-      }
+        tone: totalOutstandingAmount > 0 ? "red" : "emerald",
+      },
     );
   }
 
+  const primaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-2 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
+  const secondaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const brandSoftActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-[1500px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={tAudit("classes.managementEyebrow")}
           title={
@@ -556,37 +514,28 @@ export default async function ClassesPage({
           description={
             isTeacher
               ? isGerman
-                ? "Du kannst nur deine zugewiesenen Klassen und die Anwesenheit verwalten."
-                : "Yalnızca görevli olduğun sınıfları ve yoklama işlemlerini takip edebilirsin."
+                ? "Du kannst deine zugewiesenen Klassen, Unterrichtsabläufe und Anwesenheit zentral verwalten."
+                : "Görevli olduğun sınıfları, eğitim akışını ve yoklama işlemlerini tek merkezden yönet."
               : isGerman
-                ? "Klassen, Lehrkräfte, Schülerzahlen und Beitragsstatus zentral verfolgen."
-                : "Sınıf, öğretmen, öğrenci sayısı ve aidat durumunu tek ekrandan takip et."
+                ? "Klassen, Lehrkräfte und Bildungsabläufe des Samstagsprogramms zentral verwalten."
+                : "Sınıfları, öğretmenleri ve Cumartesi eğitim programını tek merkezden yönet."
           }
           actions={
             !isTeacher ? (
               <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
                 {isAdmin && (
-                  <Link
-                    href="/siniflar/yeni"
-                    className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
-                  >
+                  <Link href="/siniflar/yeni" className={primaryActionClassName}>
                     {isGerman ? "+ Neue Klasse" : "+ Yeni Sınıf Ekle"}
                   </Link>
                 )}
 
                 {isAdmin && (
-                  <Link
-                    href="/siniflar/arsiv"
-                    className="inline-flex h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-4 text-sm font-bold text-amber-700 transition hover:bg-amber-100"
-                  >
+                  <Link href="/siniflar/arsiv" className={secondaryActionClassName}>
                     {isGerman ? "Archivierte Klassen" : "Arşivlenmiş Sınıflar"}
                   </Link>
                 )}
 
-                <Link
-                  href="/ogrenciler"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700"
-                >
+                <Link href="/ogrenciler" className={brandSoftActionClassName}>
                   {isGerman ? "Zur Schülerliste" : "Öğrenci Listesine Git"}
                 </Link>
               </div>
@@ -620,40 +569,29 @@ export default async function ClassesPage({
         {errorMessage && (
           <ToastNotification
             type="error"
-            title={isGerman ? "Vorgang konnte nicht abgeschlossen werden." : "İşlem tamamlanamadı."}
+            title={
+              isGerman
+                ? "Vorgang konnte nicht abgeschlossen werden."
+                : "İşlem tamamlanamadı."
+            }
             description={errorMessage}
           />
         )}
 
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
+          <div className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm">
             <p className="font-bold">
-              {isGerman ? "Klassendaten konnten nicht geladen werden." : "Sınıf verileri alınamadı."}
+              {isGerman
+                ? "Klassendaten konnten nicht geladen werden."
+                : "Sınıf verileri alınamadı."}
             </p>
-
             <p className="mt-1 text-sm">
-              {isGerman ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal." : "VS Code terminalindeki hata mesajını kontrol et."}
+              {isGerman
+                ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal."
+                : "VS Code terminalindeki hata mesajını kontrol et."}
             </p>
           </div>
         )}
-
-        <section
-          className={`mb-8 grid gap-5 sm:grid-cols-2 ${
-            isTeacher
-              ? "xl:grid-cols-2"
-              : "xl:grid-cols-4"
-          }`}
-        >
-          {classSummaryCards.map((card) => (
-            <StatCard
-              key={card.title}
-              title={card.title}
-              value={card.value}
-              description={card.description}
-              tone={card.tone}
-            />
-          ))}
-        </section>
 
         <SectionCard
           eyebrow={tAudit("classes.saturdayProgramEyebrow")}
@@ -663,81 +601,66 @@ export default async function ClassesPage({
                 ? "Meine zugewiesenen Klassen"
                 : "Görevli Olduğum Sınıflar"
               : isGerman
-                ? `${formatMonthLabel(currentMonth, locale)} · Klassenstatus`
-                : `${formatMonthLabel(currentMonth, locale)} Sınıf Durumu`
+                ? "Aktive Klassen"
+                : "Aktif Sınıflar"
           }
           description={
             isTeacher
               ? isGerman
-                ? "Öffne die Klassendetails, um Anwesenheit zu erfassen und frühere Einträge zu prüfen."
-                : "Sınıf detayına girerek yoklama alabilir ve önceki yoklamaları kontrol edebilirsin."
+                ? "Öffne eine Klasse, um Unterricht, Anwesenheit und Lernfortschritt direkt zu verwalten."
+                : "Bir sınıfı açarak eğitim akışını, yoklamayı ve öğrenci gelişimini doğrudan yönet."
               : isGerman
-                ? "Jede Karte zeigt verantwortliche Lehrkräfte, Schülerzahl und Beitragsübersicht."
-                : "Her kartta sınıf sorumluları, öğrenci sayısı ve aidat özeti bulunur."
+                ? "Öffne eine Klasse, um Lehrkräfte, Unterrichtsabläufe, Schüler und weitere Bildungsprozesse zu verwalten."
+                : "Bir sınıfı açarak öğretmenleri, ders akışını, öğrencileri ve diğer eğitim süreçlerini yönet."
           }
         >
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
             {classes.length > 0 ? (
               classes.map((classRoom) => {
                 const summary =
-                  summaryByClassId.get(classRoom.id) ??
-                  createEmptyClassSummary();
-
-                const teacherInfo =
-                  teacherInfoByClassId.get(classRoom.id) ?? {
-                    responsibleTeachers: [],
-                    quranTeachers: [],
-                  };
-
+                  summaryByClassId.get(classRoom.id) ?? createEmptyClassSummary();
+                const teacherInfo = teacherInfoByClassId.get(classRoom.id) ?? {
+                  responsibleTeachers: [],
+                  quranTeachers: [],
+                };
                 const responsibleTeachers = Array.from(
-                  new Set(
-                    teacherInfo.responsibleTeachers
-                  )
+                  new Set(teacherInfo.responsibleTeachers),
                 );
-
                 const quranTeachers = Array.from(
-                  new Set(teacherInfo.quranTeachers)
+                  new Set(teacherInfo.quranTeachers),
                 );
 
                 return (
                   <article
                     key={classRoom.id}
-                    className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none"
+                    className="flex h-full min-w-0 flex-col rounded-3xl border border-slate-300 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none"
                   >
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                      <div>
-                        <p className="text-xs font-bold tracking-widest text-violet-600">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-extrabold tracking-[0.12em] text-[#31596f] sm:text-xs">
                           {classRoom.academic_year}
                         </p>
-
-                        <h3 className="mt-2 text-xl font-bold">
+                        <h3 className="mt-2 break-words text-xl font-black text-slate-950">
                           {classRoom.name}
                         </h3>
                       </div>
 
-                      <StatusPill
-                        tone="info"
-                        className="self-start text-sm sm:shrink-0"
-                      >
+                      <StatusPill tone="info" className="self-start text-sm sm:shrink-0">
                         {summary.studentCount} {isGerman ? "Schüler" : "öğrenci"}
                       </StatusPill>
                     </div>
 
                     <div className="mt-5 space-y-4 text-sm">
-                      <div>
+                      <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
                         <p className="text-slate-500">
                           {isGerman ? "Unterrichtszeit" : "Ders Zamanı"}
                         </p>
-
-                        <p className="mt-1 font-semibold">
+                        <p className="mt-1 font-black text-slate-900">
                           {formatMeetingDay(classRoom.meeting_day, isGerman)}{" "}
-                          {classRoom.start_time.slice(0, 5)}
-                          –
-                          {classRoom.end_time.slice(0, 5)}
+                          {classRoom.start_time.slice(0, 5)}–{classRoom.end_time.slice(0, 5)}
                         </p>
-
                         {classRoom.room && (
-                          <p className="mt-1 text-xs text-slate-500">
+                          <p className="mt-1 text-xs font-semibold text-slate-500">
                             {isGerman ? "Raum" : "Derslik"}: {classRoom.room}
                           </p>
                         )}
@@ -749,12 +672,9 @@ export default async function ClassesPage({
                             ? "Verantwortlich / Religiöse Grundkenntnisse"
                             : "Sorumlu / Temel Dini Bilgiler"}
                         </p>
-
                         {responsibleTeachers.length > 0 ? (
-                          <p className="mt-1 font-semibold">
-                            {formatTeacherList(
-                              responsibleTeachers
-                            )}
+                          <p className="mt-1 font-bold text-slate-900">
+                            {formatTeacherList(responsibleTeachers)}
                           </p>
                         ) : (
                           <div className="mt-2">
@@ -769,12 +689,9 @@ export default async function ClassesPage({
                         <p className="text-slate-500">
                           {isGerman ? "Koranlehrkraft" : "Kur’an Öğretmeni"}
                         </p>
-
                         {quranTeachers.length > 0 ? (
-                          <p className="mt-1 font-semibold">
-                            {formatTeacherList(
-                              quranTeachers
-                            )}
+                          <p className="mt-1 font-bold text-slate-900">
+                            {formatTeacherList(quranTeachers)}
                           </p>
                         ) : (
                           <div className="mt-2">
@@ -786,8 +703,8 @@ export default async function ClassesPage({
                       </div>
 
                       {!isTeacher && (
-                        <div className="rounded-xl bg-slate-50 p-4">
-                          <p className="text-xs font-bold tracking-widest text-slate-500">
+                        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                          <p className="text-[11px] font-extrabold tracking-[0.12em] text-slate-500 sm:text-xs">
                             {isGerman ? "BEITRAGSSTATUS" : "AİDAT DURUMU"}
                           </p>
 
@@ -796,11 +713,8 @@ export default async function ClassesPage({
                               <p className="text-xs text-slate-500">
                                 {isGerman ? "Erwartet" : "Beklenen"}
                               </p>
-
-                              <p className="mt-1 font-bold">
-                                {formatEuro(
-                                  summary.expectedAmount
-                                )}
+                              <p className="mt-1 font-black text-slate-900">
+                                {formatEuro(summary.expectedAmount)}
                               </p>
                             </div>
 
@@ -808,31 +722,25 @@ export default async function ClassesPage({
                               <p className="text-xs text-slate-500">
                                 {isGerman ? "Offen" : "Açık"}
                               </p>
-
                               <p
-                                className={`mt-1 font-bold ${
+                                className={`mt-1 font-black ${
                                   summary.outstandingAmount > 0
-                                    ? "text-red-600"
+                                    ? "text-red-700"
                                     : "text-emerald-700"
                                 }`}
                               >
-                                {formatEuro(
-                                  summary.outstandingAmount
-                                )}
+                                {formatEuro(summary.outstandingAmount)}
                               </p>
                             </div>
                           </div>
 
                           <div className="mt-4 flex flex-wrap gap-2">
                             <StatusPill tone="success">
-                              {isGerman ? "Bezahlt" : "Tamamlandı"}:{" "}
-                              {summary.completedCount}
+                              {isGerman ? "Bezahlt" : "Tamamlandı"}: {summary.completedCount}
                             </StatusPill>
-
                             <StatusPill tone="warning">
                               {isGerman ? "Teilweise" : "Kısmi"}: {summary.partialCount}
                             </StatusPill>
-
                             <StatusPill tone="danger">
                               {isGerman ? "Offen" : "Açık"}: {summary.unpaidCount}
                             </StatusPill>
@@ -841,48 +749,48 @@ export default async function ClassesPage({
                       )}
                     </div>
 
-                    {isTeacher ? (
-                      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                        <Link
-                          href={`/siniflar/${classRoom.id}`}
-                          className="inline-flex h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
-                        >
-                          {isGerman ? "Klassendetails" : "Sınıf Detayı"}
-                        </Link>
-
-                        <Link
-                          href={`/siniflar/${classRoom.id}/yoklama`}
-                          className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-center text-sm font-bold text-white transition hover:bg-violet-700"
-                        >
-                          {isGerman ? "Anwesenheit erfassen" : "Yoklama Al"}
-                        </Link>
-                      </div>
-                    ) : (
-                      <div className="mt-6 space-y-3">
-                        <Link
-                          href={`/siniflar/${classRoom.id}`}
-                          className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-4 text-center text-sm font-bold text-white transition hover:bg-violet-700"
-                        >
-                          {isGerman ? "Klassendetails →" : "Sınıf Detayı →"}
-                        </Link>
-
+                    <div className="mt-auto pt-6">
+                      {isTeacher ? (
                         <div className="grid gap-3 sm:grid-cols-2">
                           <Link
-                            href={`/ogrenciler?classId=${classRoom.id}`}
-                            className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                            href={`/siniflar/${classRoom.id}`}
+                            className={brandSoftActionClassName}
                           >
-                            {isGerman ? "Schüler anzeigen" : "Öğrencileri Gör"}
+                            {isGerman ? "Klassendetails" : "Sınıf Detayı"}
                           </Link>
-
                           <Link
-                            href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-                            className="inline-flex h-11 items-center justify-center rounded-xl bg-red-50 px-4 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+                            href={`/siniflar/${classRoom.id}/yoklama`}
+                            className={primaryActionClassName}
                           >
-                            {isGerman ? "Offene Beiträge anzeigen" : "Açık Aidatları Gör"}
+                            {isGerman ? "Anwesenheit erfassen" : "Yoklama Al"}
                           </Link>
                         </div>
-                      </div>
-                    )}
+                      ) : (
+                        <div className="space-y-3">
+                          <Link
+                            href={`/siniflar/${classRoom.id}`}
+                            className={`${primaryActionClassName} w-full`}
+                          >
+                            {isGerman ? "Klassendetails →" : "Sınıf Detayı →"}
+                          </Link>
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <Link
+                              href={`/ogrenciler?classId=${classRoom.id}`}
+                              className={secondaryActionClassName}
+                            >
+                              {isGerman ? "Schüler anzeigen" : "Öğrencileri Gör"}
+                            </Link>
+                            <Link
+                              href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
+                              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 shadow-sm transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/20"
+                            >
+                              {isGerman ? "Offene Beiträge anzeigen" : "Açık Aidatları Gör"}
+                            </Link>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </article>
                 );
               })
@@ -909,10 +817,7 @@ export default async function ClassesPage({
                   }
                   action={
                     !isTeacher && isAdmin ? (
-                      <Link
-                        href="/siniflar/yeni"
-                        className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
-                      >
+                      <Link href="/siniflar/yeni" className={primaryActionClassName}>
                         {isGerman ? "+ Neue Klasse" : "+ Yeni Sınıf Ekle"}
                       </Link>
                     ) : undefined
@@ -920,6 +825,45 @@ export default async function ClassesPage({
                 />
               </div>
             )}
+          </div>
+        </SectionCard>
+
+        <SectionCard
+          eyebrow={isTeacher ? (isGerman ? "KLASSENÜBERSICHT" : "SINIF ÖZETİ") : isGerman ? "PROGRAMMÜBERSICHT" : "SINIF ÖZETİ"}
+          title={
+            isTeacher
+              ? isGerman
+                ? "Übersicht deines Aufgabenbereichs"
+                : "Görev Alanı Özeti"
+              : isGerman
+                ? "Programm- und Finanzübersicht"
+                : "Program ve Finans Özeti"
+          }
+          description={
+            isTeacher
+              ? isGerman
+                ? "Kompakte Kennzahlen zu deinen zugewiesenen Klassen und Schülern."
+                : "Görevli olduğun sınıflar ve öğrenciler için kompakt genel görünüm."
+              : isGerman
+                ? `${formatMonthLabel(currentMonth, locale)}: aktive Klassen, Schüler und Beitragslage im Überblick.`
+                : `${formatMonthLabel(currentMonth, locale)} için aktif sınıflar, öğrenciler ve aidat durumunun genel özeti.`
+          }
+          className="mt-8"
+        >
+          <div
+            className={`grid gap-5 sm:grid-cols-2 ${
+              isTeacher ? "xl:grid-cols-2" : "xl:grid-cols-4"
+            }`}
+          >
+            {classSummaryCards.map((card) => (
+              <StatCard
+                key={card.title}
+                title={card.title}
+                value={card.value}
+                description={card.description}
+                tone={card.tone}
+              />
+            ))}
           </div>
         </SectionCard>
       </div>

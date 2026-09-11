@@ -335,14 +335,21 @@ export default async function ClassCurriculumPage({
     ? errorMessages[searchParamsValue.error] ?? t("errors.generic")
     : null;
 
+  const primaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
+  const secondaryActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const brandSoftActionClassName =
+    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+
   if (!assignment) {
     const databaseError = Boolean(
       assignmentResponse.error || availableProgramsError,
     );
 
     return (
-      <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
-        <div className="mx-auto max-w-[1200px]">
+      <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+        <div className="mx-auto max-w-[1320px]">
           <PageHeader
             eyebrow={t("header.eyebrow")}
             title={classRoom.name}
@@ -352,7 +359,7 @@ export default async function ClassCurriculumPage({
             actions={
               <Link
                 href={`/siniflar/${classRoom.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={secondaryActionClassName}
               >
                 {t("actions.backToClass")}
               </Link>
@@ -370,7 +377,7 @@ export default async function ClassCurriculumPage({
           {errorMessage && (
             <div
               role="alert"
-              className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+              className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm"
             >
               <p className="font-black">{t("errors.title")}</p>
               <p className="mt-1 text-sm leading-6">{errorMessage}</p>
@@ -380,7 +387,7 @@ export default async function ClassCurriculumPage({
           {databaseError && (
             <div
               role="alert"
-              className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+              className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm"
             >
               <p className="font-black">{t("databaseError.title")}</p>
               <p className="mt-1 text-sm leading-6">
@@ -415,7 +422,7 @@ export default async function ClassCurriculumPage({
                     name="curriculumProgramId"
                     required
                     defaultValue=""
-                    className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
+                    className="mt-2 min-h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   >
                     <option value="" disabled>
                       {t("assignment.programPlaceholder")}
@@ -449,7 +456,7 @@ export default async function ClassCurriculumPage({
                   <div className="mt-6 flex justify-end">
                     <button
                       type="submit"
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white transition hover:bg-violet-700 sm:w-auto"
+                      className={`${primaryActionClassName} w-full sm:w-auto`}
                     >
                       {t("assignment.submit")}
                     </button>
@@ -460,10 +467,7 @@ export default async function ClassCurriculumPage({
                   title={t("assignment.emptyTitle")}
                   description={t("assignment.emptyDescription")}
                   action={
-                    <Link
-                      href="/mufredat"
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 font-black text-violet-700 transition hover:bg-violet-100"
-                    >
+                    <Link href="/mufredat" className={brandSoftActionClassName}>
                       {t("assignment.openCurricula")}
                     </Link>
                   }
@@ -476,7 +480,7 @@ export default async function ClassCurriculumPage({
                 action={
                   <Link
                     href={`/siniflar/${classRoom.id}`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-black text-slate-700 transition hover:bg-slate-50"
+                    className={secondaryActionClassName}
                   >
                     {t("actions.backToClass")}
                   </Link>
@@ -726,8 +730,8 @@ export default async function ClassCurriculumPage({
   });
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
-      <div className="mx-auto max-w-[1300px]">
+    <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={t("header.eyebrow")}
           title={classRoom.name}
@@ -739,7 +743,7 @@ export default async function ClassCurriculumPage({
               {isAdmin && (
                 <Link
                   href={`/mufredat/${program.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 transition hover:bg-violet-100"
+                  className={brandSoftActionClassName}
                 >
                   {t("actions.openMasterCurriculum")}
                 </Link>
@@ -747,7 +751,7 @@ export default async function ClassCurriculumPage({
 
               <Link
                 href={`/siniflar/${classRoom.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={secondaryActionClassName}
               >
                 {t("actions.backToClass")}
               </Link>
@@ -766,7 +770,7 @@ export default async function ClassCurriculumPage({
         {errorMessage && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm"
           >
             <p className="font-black">{t("errors.title")}</p>
             <p className="mt-1 text-sm leading-6">{errorMessage}</p>
@@ -776,7 +780,7 @@ export default async function ClassCurriculumPage({
         {databaseError && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm"
           >
             <p className="font-black">{t("databaseError.title")}</p>
             <p className="mt-1 text-sm leading-6">
@@ -795,7 +799,7 @@ export default async function ClassCurriculumPage({
           })}
           className="mb-6"
         >
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+          <div className="rounded-2xl border border-slate-300 bg-slate-50/80 p-4 shadow-sm sm:p-5">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="min-w-0">
                 <p className="truncate text-base font-black text-slate-950 sm:text-lg">
@@ -814,10 +818,10 @@ export default async function ClassCurriculumPage({
                 >
                   %{progressPercentage}
                 </StatusPill>
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
+                <span className="rounded-full border border-emerald-300 bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-800">
                   {completedCount}/{program.total_weeks}
                 </span>
-                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800">
+                <span className="rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-black text-amber-800">
                   {t("progress.remainingLabel", { count: remainingCount })}
                 </span>
               </div>
@@ -837,22 +841,39 @@ export default async function ClassCurriculumPage({
               />
             </div>
 
-            <div className="mt-4 rounded-xl border border-violet-100 bg-violet-50 px-4 py-3">
-              <p className="text-xs font-black tracking-[0.1em] text-violet-700">
-                {t("summary.nextWeek.title")}
-              </p>
-              <p className="mt-1 text-sm font-black text-violet-950">
-                {nextWeek
-                  ? t("progress.nextLabel", {
-                      number: nextWeek.week_number,
-                      theme: nextWeek.main_theme,
-                    })
-                  : t("progress.finishedLabel")}
-              </p>
+            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 shadow-sm">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[#264253] text-white">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-black tracking-[0.1em] text-[#31596f]">
+                  {t("summary.nextWeek.title")}
+                </p>
+                <p className="mt-1 text-sm font-black text-slate-950">
+                  {nextWeek
+                    ? t("progress.nextLabel", {
+                        number: nextWeek.week_number,
+                        theme: nextWeek.main_theme,
+                      })
+                    : t("progress.finishedLabel")}
+                </p>
+              </div>
             </div>
           </div>
         </SectionCard>
-
 
         <SectionCard
           eyebrow={t("calendar.eyebrow")}
@@ -865,13 +886,34 @@ export default async function ClassCurriculumPage({
         >
           {!hasLessonSchedule ? (
             isAdmin ? (
-              <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4 sm:p-5">
-                <h3 className="text-base font-black text-violet-950">
-                  {t("calendar.generate.title")}
-                </h3>
-                <p className="mt-2 text-sm font-semibold leading-6 text-violet-900/80">
-                  {t("calendar.generate.description")}
-                </p>
+              <div className="rounded-2xl border border-[#264253]/25 bg-[#edf4f7] p-4 shadow-sm sm:p-5">
+                <div className="flex items-start gap-4">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#264253] text-white shadow-sm">
+                    <svg
+                      width="21"
+                      height="21"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M16 3v4M8 3v4M3 10h18" />
+                      <path d="M12 14v4M10 16h4" />
+                    </svg>
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-base font-black text-slate-950">
+                      {t("calendar.generate.title")}
+                    </h3>
+                    <p className="mt-2 text-sm font-semibold leading-6 text-[#31596f]">
+                      {t("calendar.generate.description")}
+                    </p>
+                  </div>
+                </div>
 
                 <form
                   action={generateCurriculumLessonSchedule}
@@ -890,7 +932,7 @@ export default async function ClassCurriculumPage({
 
                   <button
                     type="submit"
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white transition hover:bg-violet-700 sm:w-auto"
+                    className={`${primaryActionClassName} w-full sm:w-auto`}
                   >
                     {t("calendar.generate.submit")}
                   </button>
@@ -905,7 +947,7 @@ export default async function ClassCurriculumPage({
           ) : (
             <div className="space-y-4">
               <div className="grid gap-3 sm:grid-cols-3">
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 shadow-sm">
                   <p className="text-xs font-black tracking-[0.1em] text-emerald-700">
                     {t("calendar.summary.scheduled")}
                   </p>
@@ -914,7 +956,7 @@ export default async function ClassCurriculumPage({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4">
+                <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 shadow-sm">
                   <p className="text-xs font-black tracking-[0.1em] text-amber-700">
                     {t("calendar.summary.unscheduled")}
                   </p>
@@ -923,7 +965,7 @@ export default async function ClassCurriculumPage({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
+                <div className="rounded-2xl border border-red-300 bg-red-50 p-4 shadow-sm">
                   <p className="text-xs font-black tracking-[0.1em] text-red-700">
                     {t("calendar.summary.cancelled")}
                   </p>
@@ -934,7 +976,7 @@ export default async function ClassCurriculumPage({
               </div>
 
               {unscheduledLessonCount > 0 && (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+                <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-950 shadow-sm">
                   <p className="font-black">
                     {t("calendar.missing.title", {
                       count: unscheduledLessonCount,

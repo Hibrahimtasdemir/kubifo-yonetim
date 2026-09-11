@@ -30,6 +30,59 @@ type PageProps = {
   }>;
 };
 
+type ResourceStatIconType = "visible" | "central" | "mine" | "pending";
+
+function ResourceStatIcon({ type }: { type: ResourceStatIconType }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "h-5 w-5",
+    "aria-hidden": true,
+  };
+
+  if (type === "visible") {
+    return (
+      <svg {...common}>
+        <path d="M3 7h7l2 2h9v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+        <path d="M3 7V5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2" />
+      </svg>
+    );
+  }
+
+  if (type === "central") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="8" r="3" />
+        <path d="M5 20a7 7 0 0 1 14 0" />
+        <path d="M5 9H3v5h4" />
+        <path d="M19 9h2v5h-4" />
+      </svg>
+    );
+  }
+
+  if (type === "mine") {
+    return (
+      <svg {...common}>
+        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+        <path d="M8 7h7" />
+        <path d="M8 11h5" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
 function asScope(value: string | undefined): ResourceLibraryScope {
   return ["all", "central", "mine", "pending"].includes(value ?? "")
     ? (value as ResourceLibraryScope)
@@ -156,59 +209,65 @@ export default async function ResourceLibraryPage({
   ).length;
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <PageHeader
-        eyebrow={labels.eyebrow}
-        title={labels.title}
-        description={labels.description}
-      />
+    <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto w-full max-w-[1320px]">
+        <PageHeader
+          eyebrow={labels.eyebrow}
+          title={labels.title}
+          description={labels.description}
+        />
 
-      <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatCard
-          title={labels.stats.visible}
-          value={items.length}
-          tone="blue"
-        />
-        <StatCard
-          title={labels.stats.central}
-          value={centralCount}
-          tone="emerald"
-        />
-        <StatCard
-          title={labels.stats.mine}
-          value={mineCount}
-          tone="violet"
-        />
-        <StatCard
-          title={labels.stats.pending}
-          value={pendingCount}
-          tone="amber"
-        />
-      </section>
+        <section className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <StatCard
+            title={labels.stats.visible}
+            value={items.length}
+            tone="blue"
+            icon={<ResourceStatIcon type="visible" />}
+          />
+          <StatCard
+            title={labels.stats.central}
+            value={centralCount}
+            tone="emerald"
+            icon={<ResourceStatIcon type="central" />}
+          />
+          <StatCard
+            title={labels.stats.mine}
+            value={mineCount}
+            tone="brand"
+            icon={<ResourceStatIcon type="mine" />}
+          />
+          <StatCard
+            title={labels.stats.pending}
+            value={pendingCount}
+            tone="amber"
+            icon={<ResourceStatIcon type="pending" />}
+          />
+        </section>
 
-      <ResourceLibraryWorkspace
-        locale={locale}
-        currentUserId={currentUser.id}
-        canManageOwn={hasPermission(
-          currentUser.role,
-          "education.resources.manageOwn",
-        )}
-        canManageAll={hasPermission(
-          currentUser.role,
-          "education.resources.manageAll",
-        )}
-        canReview={canReview}
-        activeScope={scope}
-        initialItems={items}
-        loadError={result.error}
-        initialFilters={{
-          q: params.q ?? "",
-          subject: asSubject(params.subject),
-          category: asCategory(params.category),
-          type: asType(params.type),
-          age: params.age ?? "",
-        }}
-      />
+        <ResourceLibraryWorkspace
+          locale={locale}
+          currentUserId={currentUser.id}
+          canManageOwn={hasPermission(
+            currentUser.role,
+            "education.resources.manageOwn",
+          )}
+          canManageAll={hasPermission(
+            currentUser.role,
+            "education.resources.manageAll",
+          )}
+          canReview={canReview}
+          activeScope={scope}
+          initialItems={items}
+          loadError={result.error}
+          initialFilters={{
+            q: params.q ?? "",
+            subject: asSubject(params.subject),
+            category: asCategory(params.category),
+            type: asType(params.type),
+            age: params.age ?? "",
+          }}
+        />
+      </div>
     </main>
   );
 }

@@ -71,6 +71,114 @@ const SPECIAL_CATEGORY_CODE =
 const SPECIAL_CATEGORY_PURPOSE_CODE =
   "learning_progress_tracking";
 
+function getSpecialCategoryLabel(isGerman: boolean) {
+  return isGerman
+    ? "Lernfortschritt im Religionsunterricht"
+    : "Dini Eğitim Gelişim Takibi";
+}
+
+function getSpecialCategoryPurposeLabel(isGerman: boolean) {
+  return isGerman
+    ? "Dokumentation des Lernfortschritts"
+    : "Öğrenme Gelişimi Takibi";
+}
+
+function getLegalBasisLabel(
+  value: string | null,
+  isGerman: boolean,
+) {
+  if (!value) return "—";
+
+  const labels: Record<string, [string, string]> = {
+    explicit_consent: [
+      "Ausdrückliche Einwilligung · Art. 9 Abs. 2 lit. a DSGVO",
+      "Açık rıza · GDPR Art. 9(2)(a)",
+    ],
+    art_9_2_a: [
+      "Ausdrückliche Einwilligung · Art. 9 Abs. 2 lit. a DSGVO",
+      "Açık rıza · GDPR Art. 9(2)(a)",
+    ],
+    gdpr_art_9_2_a: [
+      "Ausdrückliche Einwilligung · Art. 9 Abs. 2 lit. a DSGVO",
+      "Açık rıza · GDPR Art. 9(2)(a)",
+    ],
+  };
+
+  const label = labels[value];
+
+  if (label) {
+    return isGerman ? label[0] : label[1];
+  }
+
+  return isGerman
+    ? "Dokumentierte Rechtsgrundlage"
+    : "Tanımlı hukuki dayanak";
+}
+
+function getWithdrawalReasonLabel(
+  value: string | null,
+  isGerman: boolean,
+) {
+  if (!value) return "—";
+
+  const labels: Record<string, [string, string]> = {
+    guardian_withdrawal: [
+      "Durch die erziehungsberechtigte Person widerrufen",
+      "Veli tarafından geri çekildi",
+    ],
+    consent_withdrawn: [
+      "Einwilligung widerrufen",
+      "Rıza geri çekildi",
+    ],
+    authorization_withdrawn: [
+      "Autorisierung widerrufen",
+      "Yetkilendirme geri çekildi",
+    ],
+  };
+
+  const label = labels[value];
+
+  if (label) {
+    return isGerman ? label[0] : label[1];
+  }
+
+  return isGerman
+    ? "Dokumentierter Widerrufsgrund"
+    : "Kayıtlı geri çekme nedeni";
+}
+
+function getProfileErasureReasonLabel(
+  value: string | null,
+  isGerman: boolean,
+) {
+  if (!value) return "—";
+
+  const labels: Record<string, [string, string]> = {
+    data_subject_request: [
+      "Antrag der betroffenen Person",
+      "Veri sahibi talebi",
+    ],
+    relationship_ended_review: [
+      "Prüfung nach Ende der Beziehung",
+      "İlişik sona erme incelemesi",
+    ],
+    data_minimization_review: [
+      "Datenminimierungs- und Governance-Prüfung",
+      "Veri minimizasyonu ve yönetişim incelemesi",
+    ],
+  };
+
+  const label = labels[value];
+
+  if (label) {
+    return isGerman ? label[0] : label[1];
+  }
+
+  return isGerman
+    ? "Dokumentierter Minimierungsgrund"
+    : "Kayıtlı profil minimizasyonu nedeni";
+}
+
 function selectCurrentSpecialCategoryAuthorization(
   rows: SpecialCategoryAuthorizationRow[],
 ) {
@@ -133,7 +241,7 @@ function getErrorMessage(
     ],
     active_enrollment: [
       "Es besteht noch mindestens eine aktive Einschreibung.",
-      "En az bir aktif enrollment bulunduğu için işlem yapılamaz.",
+      "En az bir aktif eğitim kaydı bulunduğu için işlem yapılamaz.",
     ],
     already_erased: [
       "Dieses Schülerprofil wurde bereits minimiert.",
@@ -522,13 +630,13 @@ export default async function StudentDataReviewPage({
             title={
               isGerman
                 ? "AKTIVE EINSCHREIBUNGEN"
-                : "AKTİF ENROLLMENT"
+                : "AKTİF EĞİTİM KAYDI"
             }
             value={activeEnrollmentCount}
             description={
               isGerman
                 ? `${totalEnrollmentCount} Einschreibung(en) insgesamt`
-                : `Toplam ${totalEnrollmentCount} enrollment`
+                : `Toplam ${totalEnrollmentCount} eğitim kaydı`
             }
             tone={activeEnrollmentCount > 0 ? "amber" : "emerald"}
           />
@@ -539,7 +647,7 @@ export default async function StudentDataReviewPage({
             description={
               isGerman
                 ? `${paymentCount} Zahlung(en), ${sepaCount} SEPA-Mandat(e)`
-                : `${paymentCount} ödeme, ${sepaCount} SEPA mandatı`
+                : `${paymentCount} ödeme, ${sepaCount} SEPA talimatı`
             }
             tone="slate"
           />
@@ -656,8 +764,11 @@ export default async function StudentDataReviewPage({
                     )}
                   </p>
                   <p className="mt-2 text-xs text-slate-500">
-                    {isGerman ? "Grundcode" : "Neden kodu"}:{" "}
-                    {student.profile_data_erasure_reason_code ?? "—"}
+                    {isGerman ? "Grund" : "İşlem nedeni"}:{" "}
+                    {getProfileErasureReasonLabel(
+                      student.profile_data_erasure_reason_code,
+                      isGerman,
+                    )}
                   </p>
                 </div>
               )}
@@ -741,13 +852,13 @@ export default async function StudentDataReviewPage({
           }
           title={
             isGerman
-              ? "Governance- und Autorisierungsprüfung"
-              : "Governance ve Yetkilendirme İncelemesi"
+              ? "Regelwerk- und Autorisierungsprüfung"
+              : "Yönetişim ve Yetkilendirme İncelemesi"
           }
           description={
             isGerman
-              ? "Diese Ansicht zeigt ausschließlich den technischen Governance-Status. Die allgemeine DSGVO-Einwilligung der Anmeldung ersetzt keine spezielle Art.-9-Autorisierung."
-              : "Bu görünüm yalnız teknik governance durumunu gösterir. Kayıttaki genel GDPR onayı, özel Art. 9 yetkilendirmesinin yerine geçmez."
+              ? "Diese Ansicht zeigt den Verarbeitungs- und Autorisierungsstatus für besonders geschützte Daten. Die allgemeine DSGVO-Einwilligung der Anmeldung ersetzt keine spezielle Art.-9-Autorisierung."
+              : "Bu görünüm özel nitelikli veriler için işleme ve yetkilendirme durumunu gösterir. Kayıttaki genel GDPR onayı, özel Art. 9 yetkilendirmesinin yerine geçmez."
           }
         >
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -756,7 +867,7 @@ export default async function StudentDataReviewPage({
                 {isGerman ? "KATEGORIE" : "KATEGORİ"}
               </p>
               <p className="mt-2 break-words text-sm font-bold text-slate-900">
-                {SPECIAL_CATEGORY_CODE}
+                {getSpecialCategoryLabel(isGerman)}
               </p>
             </div>
 
@@ -765,7 +876,7 @@ export default async function StudentDataReviewPage({
                 {isGerman ? "ZWECK" : "AMAÇ"}
               </p>
               <p className="mt-2 break-words text-sm font-bold text-slate-900">
-                {SPECIAL_CATEGORY_PURPOSE_CODE}
+                {getSpecialCategoryPurposeLabel(isGerman)}
               </p>
             </div>
 
@@ -803,8 +914,8 @@ export default async function StudentDataReviewPage({
             <div className="rounded-xl bg-slate-50 p-4">
               <p className="text-xs font-black tracking-widest text-slate-500">
                 {isGerman
-                  ? "GENEHMIGTE GOVERNANCE-POLICY"
-                  : "ONAYLI GOVERNANCE POLICY"}
+                  ? "GENEHMIGTE VERARBEITUNGSREGEL"
+                  : "ONAYLI İŞLEME KURALI"}
               </p>
               <div className="mt-2">
                 <StatusPill
@@ -830,16 +941,19 @@ export default async function StudentDataReviewPage({
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
                 <p className="text-xs font-black tracking-widest text-slate-500">
-                  {isGerman ? "RECHTSGRUNDLAGE-CODE" : "HUKUKİ DAYANAK KODU"}
+                  {isGerman ? "RECHTSGRUNDLAGE" : "HUKUKİ DAYANAK"}
                 </p>
                 <p className="mt-2 font-bold text-slate-900">
-                  {specialCategoryAuthorization.legal_basis_code ?? "—"}
+                  {getLegalBasisLabel(
+                    specialCategoryAuthorization.legal_basis_code,
+                    isGerman,
+                  )}
                 </p>
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
                 <p className="text-xs font-black tracking-widest text-slate-500">
-                  {isGerman ? "EVIDENZVERSION" : "KANIT SÜRÜMÜ"}
+                  {isGerman ? "NACHWEISVERSION" : "KANIT SÜRÜMÜ"}
                 </p>
                 <p className="mt-2 font-bold text-slate-900">
                   {specialCategoryAuthorization.evidence_version ?? "—"}
@@ -885,19 +999,21 @@ export default async function StudentDataReviewPage({
 
               <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
                 <p className="text-xs font-black tracking-widest text-slate-500">
-                  {isGerman ? "RÜCKNAHMEGRUND" : "GERİ ÇEKME NEDENİ"}
+                  {isGerman ? "WIDERRUFSGRUND" : "GERİ ÇEKME NEDENİ"}
                 </p>
                 <p className="mt-2 font-bold text-slate-900">
-                  {specialCategoryAuthorization.withdrawal_reason_code ??
-                    "—"}
+                  {getWithdrawalReasonLabel(
+                    specialCategoryAuthorization.withdrawal_reason_code,
+                    isGerman,
+                  )}
                 </p>
               </div>
             </div>
           ) : (
             <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
               {isGerman
-                ? "Für diesen Schüler existiert derzeit kein technischer Art.-9-Prüfeintrag für diesen Verarbeitungsumfang."
-                : "Bu öğrenci için bu işleme kapsamına ait teknik Art. 9 inceleme kaydı bulunmuyor."}
+                ? "Für diesen Schüler existiert derzeit kein Art.-9-Prüfeintrag für diesen Verarbeitungsumfang."
+                : "Bu öğrenci için bu işleme kapsamına ait Art. 9 inceleme kaydı bulunmuyor."}
             </div>
           )}
 
@@ -911,8 +1027,8 @@ export default async function StudentDataReviewPage({
                 </p>
                 <p className="mt-1 leading-6">
                   {isGerman
-                    ? "Für diesen Umfang wurde noch keine Governance-Policy genehmigt. Deshalb wird in dieser Oberfläche bewusst keine Aktivierungsaktion angeboten."
-                    : "Bu kapsam için henüz onaylı governance policy bulunmuyor. Bu nedenle bu ekranda bilinçli olarak herhangi bir aktivasyon işlemi sunulmuyor."}
+                    ? "Für diesen Umfang wurde noch keine Verarbeitungsregel genehmigt. Deshalb wird in dieser Oberfläche bewusst keine Aktivierungsaktion angeboten."
+                    : "Bu kapsam için henüz onaylı bir işleme kuralı bulunmuyor. Bu nedenle bu ekranda bilinçli olarak herhangi bir aktivasyon işlemi sunulmuyor."}
                 </p>
               </div>
             )}
@@ -921,13 +1037,13 @@ export default async function StudentDataReviewPage({
             <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
               <p className="font-black text-slate-900">
                 {isGerman
-                  ? "Genehmigte Policy vorhanden"
-                  : "Onaylı policy mevcut"}
+                  ? "Genehmigte Verarbeitungsregel vorhanden"
+                  : "Onaylı işleme kuralı mevcut"}
               </p>
               <p className="mt-1 leading-6">
                 {isGerman
-                  ? `Evidenzversion: ${approvedGovernancePolicy.evidence_version}. Diese Review-Oberfläche bleibt in diesem Schritt schreibgeschützt.`
-                  : `Kanıt sürümü: ${approvedGovernancePolicy.evidence_version}. Bu review ekranı bu adımda salt okunur kalır.`}
+                  ? `Nachweisversion: ${approvedGovernancePolicy.evidence_version}. Diese Prüfoberfläche bleibt in diesem Schritt schreibgeschützt.`
+                  : `Kanıt sürümü: ${approvedGovernancePolicy.evidence_version}. Bu inceleme ekranı bu adımda salt okunur kalır.`}
               </p>
             </div>
           )}
@@ -961,7 +1077,7 @@ export default async function StudentDataReviewPage({
                   : "Ad, soyad, doğum tarihi, profil notları ile okul adı/sınıfı minimize edilir. Saklanan geçmişler korunur."
                 : isGerman
                   ? "Aktiver Schülerstatus, aktive Einschreibungen oder unvollständige Prüfdaten verhindern die Aktion."
-                  : "Aktif öğrenci durumu, aktif enrollment veya eksik kontrol verileri işlemi engelliyor."
+                  : "Aktif öğrenci durumu, aktif eğitim kaydı veya eksik kontrol verileri işlemi engelliyor."
             }
           >
             {!canAnonymize ? (
@@ -979,7 +1095,7 @@ export default async function StudentDataReviewPage({
                     <li>
                       • {isGerman
                         ? `${activeEnrollmentCount} aktive Einschreibung(en) vorhanden.`
-                        : `${activeEnrollmentCount} aktif enrollment bulunuyor.`}
+                        : `${activeEnrollmentCount} aktif eğitim kaydı bulunuyor.`}
                     </li>
                   )}
 

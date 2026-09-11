@@ -1,0 +1,114 @@
+:root {
+  --kubifo-control-border: #94a3b8;
+  --kubifo-control-border-hover: #64748b;
+  --kubifo-control-border-focus: #264253;
+  --kubifo-surface-border: #cbd5e1;
+  --kubifo-surface-border-hover: #94a3b8;
+}
+
+/*
+ * Kubifo form foundation
+ *
+ * Existing pages still use a mix of border-slate-200 and border-slate-300.
+ * Keep their layout and semantics intact while giving all standard form
+ * controls a stronger, consistent visual boundary across the application.
+ */
+:where(input, select, textarea)[class*="border-slate-"] {
+  border-color: var(--kubifo-control-border) !important;
+}
+
+:where(input, select, textarea)[class*="border-slate-"]:not(:disabled):hover {
+  border-color: var(--kubifo-control-border-hover) !important;
+}
+
+:where(input, select, textarea)[class*="border-slate-"]:focus,
+:where(input, select, textarea)[class*="border-slate-"]:focus-visible {
+  border-color: var(--kubifo-control-border-focus) !important;
+}
+
+:where(input, select, textarea):disabled[class*="border-slate-"] {
+  border-color: #cbd5e1 !important;
+}
+
+/*
+ * List, report and filter surfaces
+ *
+ * Legacy pages use slate-200 borders for white cards, filter panels, report
+ * blocks and table shells. Strengthen rounded container surfaces without
+ * changing fine row separators and internal hairlines.
+ */
+.kubifo-app-content
+  :where(article, form, div, section, details)[class*="rounded-2xl"][class*="border-slate-200"],
+.kubifo-app-content
+  :where(article, form, div, section, details)[class*="rounded-3xl"][class*="border-slate-200"] {
+  border-color: var(--kubifo-surface-border) !important;
+}
+
+.kubifo-app-content
+  :where(article, form, div, section, details)[class*="rounded-2xl"][class*="border-slate-200"]:hover,
+.kubifo-app-content
+  :where(article, form, div, section, details)[class*="rounded-3xl"][class*="border-slate-200"]:hover {
+  border-color: var(--kubifo-surface-border-hover) !important;
+}
+
+.kubifo-app-content
+  div[class*="overflow-x-auto"][class*="rounded-"][class*="border-slate-200"] {
+  border-color: var(--kubifo-surface-border) !important;
+}
+
+/* Secondary bordered actions should remain clearly visible on white cards. */
+.kubifo-app-content
+  :where(a, button)[class*="rounded-"][class*="border-slate-200"][class*="bg-white"] {
+  border-color: var(--kubifo-surface-border) !important;
+}
+
+.kubifo-app-content
+  :where(a, button)[class*="rounded-"][class*="border-slate-200"][class*="bg-white"]:hover {
+  border-color: var(--kubifo-surface-border-hover) !important;
+}
+
+/*
+ * Semantic finance/report surfaces
+ *
+ * Colored cards and notices must stay distinguishable from the page surface,
+ * but the stronger outline should not turn badges/pills into heavy UI. Limit
+ * the rule to rounded container elements rather than inline controls.
+ */
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-blue-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-blue-200"] {
+  border-color: #93c5fd !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-emerald-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-emerald-200"] {
+  border-color: #6ee7b7 !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-red-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-red-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-rose-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-rose-200"] {
+  border-color: #fca5a5 !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-amber-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-amber-200"] {
+  border-color: #fcd34d !important;
+}
+
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-xl"][class*="border-violet-200"],
+.kubifo-app-content
+  :where(article, div, section, details)[class*="rounded-2xl"][class*="border-violet-200"] {
+  border-color: #c4b5fd !important;
+}

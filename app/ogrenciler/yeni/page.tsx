@@ -687,7 +687,7 @@ export default async function NewStudentPage({
         };
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
+    <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-5xl">
         <PageHeader
           eyebrow={t(
@@ -703,7 +703,7 @@ export default async function NewStudentPage({
             <>
               <Link
                 href="/ogrenciler"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
               >
                 ←{" "}
                 {t(
@@ -713,7 +713,7 @@ export default async function NewStudentPage({
 
               <Link
                 href="/ayarlar/ucret-tarifeleri"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] shadow-sm transition hover:bg-[#dce9ef]"
               >
                 {ui.openFeePlans}
               </Link>
@@ -724,7 +724,7 @@ export default async function NewStudentPage({
         {formError && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
               {t(
@@ -741,7 +741,7 @@ export default async function NewStudentPage({
         {classesError && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800"
           >
             {t(
               "errors.classes"
@@ -752,7 +752,7 @@ export default async function NewStudentPage({
         {feePlanError && (
           <div
             role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
+            className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800"
           >
             <p className="font-bold">
               {
@@ -770,7 +770,7 @@ export default async function NewStudentPage({
 
         {!activeFeePlan &&
           !feePlanError && (
-          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
+          <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900">
             <p className="font-bold">
               {
                 ui.noFeePlanTitle
@@ -795,7 +795,7 @@ export default async function NewStudentPage({
         {!sepaEncryptionConfigured && (
           <div
             role="status"
-            className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900"
+            className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900"
           >
             <p className="font-black">
               {
@@ -839,7 +839,7 @@ export default async function NewStudentPage({
               <div className="min-w-0">
                 <label
                   htmlFor="studentFirstName"
-                  className="mb-2 block text-sm font-semibold"
+                  className="mb-2 block text-sm font-bold text-slate-700"
                 >
                   {t(
                     "fields.studentFirstName.label"
@@ -852,17 +852,18 @@ export default async function NewStudentPage({
                   name="studentFirstName"
                   required
                   maxLength={100}
+                  autoComplete="given-name"
                   placeholder={t(
                     "fields.studentFirstName.placeholder"
                   )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 
               <div className="min-w-0">
                 <label
                   htmlFor="studentLastName"
-                  className="mb-2 block text-sm font-semibold"
+                  className="mb-2 block text-sm font-bold text-slate-700"
                 >
                   {t(
                     "fields.studentLastName.label"
@@ -875,10 +876,11 @@ export default async function NewStudentPage({
                   name="studentLastName"
                   required
                   maxLength={100}
+                  autoComplete="family-name"
                   placeholder={t(
                     "fields.studentLastName.placeholder"
                   )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 
@@ -895,7 +897,7 @@ export default async function NewStudentPage({
               <div className="min-w-0">
                 <label
                   htmlFor="schoolName"
-                  className="mb-2 block text-sm font-semibold"
+                  className="mb-2 block text-sm font-bold text-slate-700"
                 >
                   {t(
                     "fields.schoolName.label"
@@ -909,14 +911,14 @@ export default async function NewStudentPage({
                   placeholder={t(
                     "fields.schoolName.placeholder"
                   )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 
               <div className="min-w-0">
                 <label
                   htmlFor="schoolGrade"
-                  className="mb-2 block text-sm font-semibold"
+                  className="mb-2 block text-sm font-bold text-slate-700"
                 >
                   {t(
                     "fields.schoolGrade.label"
@@ -930,21 +932,21 @@ export default async function NewStudentPage({
                   placeholder={t(
                     "fields.schoolGrade.placeholder"
                   )}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 
               <LocalizedDateInput
-  id="registrationDate"
-  name="registrationDate"
-  label={t(
-    "fields.registrationDate.label"
-  )}
-  locale={locale}
-  defaultValue={today}
-  max={today}
-  required
-/>
+                id="registrationDate"
+                name="registrationDate"
+                label={t(
+                  "fields.registrationDate.label"
+                )}
+                locale={locale}
+                defaultValue={today}
+                max={today}
+                required
+              />
             </div>
           </SectionCard>
 
@@ -1050,7 +1052,7 @@ export default async function NewStudentPage({
             <div className="min-w-0">
               <label
                 htmlFor="classId"
-                className="mb-2 block text-sm font-semibold"
+                className="mb-2 block text-sm font-bold text-slate-700"
               >
                 {t(
                   "fields.classId.label"
@@ -1063,7 +1065,7 @@ export default async function NewStudentPage({
                 name="classId"
                 required
                 defaultValue=""
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option
                   value=""
@@ -1108,7 +1110,7 @@ export default async function NewStudentPage({
               {classes.length ===
                 0 &&
                 !classesError && (
-                  <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
+                  <p className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm font-semibold text-amber-800">
                     {t(
                       "educationSection.noClasses"
                     )}
@@ -1147,7 +1149,7 @@ export default async function NewStudentPage({
             {activeFeePlan ? (
               <>
                 <div className="mb-4 grid min-w-0 gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="rounded-xl border border-slate-300 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-[0.12em] text-slate-400">
                       {
                         ui.academicYear
@@ -1161,7 +1163,7 @@ export default async function NewStudentPage({
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <div className="rounded-xl border border-slate-300 bg-slate-50 p-4">
                     <p className="text-xs font-black tracking-[0.12em] text-slate-400">
                       {ui.validity}
                     </p>
@@ -1179,14 +1181,14 @@ export default async function NewStudentPage({
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-                    <p className="text-xs font-black tracking-[0.12em] text-blue-700">
+                  <div className="rounded-xl border border-[#264253]/30 bg-[#edf4f7] p-4">
+                    <p className="text-xs font-black tracking-[0.12em] text-[#264253]">
                       {
                         ui.collectionDay
                       }
                     </p>
 
-                    <p className="mt-2 break-words font-black text-blue-900">
+                    <p className="mt-2 break-words font-black text-[#264253]">
                       {ui.collectionDayValue(
                         activeFeePlan.collection_day
                       )}
@@ -1238,7 +1240,7 @@ export default async function NewStudentPage({
                   />
                 </div>
 
-                <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
+                <div className="mt-4 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 sm:p-5">
                   <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0">
                       <p className="font-bold text-emerald-900">
@@ -1269,7 +1271,7 @@ export default async function NewStudentPage({
                     </p>
                   </div>
 
-                  <p className="mt-3 border-t border-emerald-200 pt-3 text-xs font-semibold leading-5 text-emerald-800">
+                  <p className="mt-3 border-t border-emerald-300 pt-3 text-xs font-semibold leading-5 text-emerald-800">
                     {
                       ui.immutableHint
                     }
@@ -1277,7 +1279,7 @@ export default async function NewStudentPage({
                 </div>
 
                 {activeFeePlan.note && (
-                  <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4">
+                  <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
                     <p className="text-xs font-black tracking-[0.12em] text-amber-700">
                       {
                         ui.feePlanNote
@@ -1308,7 +1310,7 @@ export default async function NewStudentPage({
 
                 <Link
                   href="/ayarlar/ucret-tarifeleri"
-                  className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-600 px-5 py-3 font-bold text-white transition hover:bg-amber-700"
+                  className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-400 bg-white px-5 py-3 font-bold text-amber-900 transition hover:bg-amber-100"
                 >
                   {
                     ui.openFeePlans
@@ -1399,14 +1401,14 @@ export default async function NewStudentPage({
               "consentSection.title"
             )}
           >
-            <div className="rounded-2xl bg-slate-50 p-4 sm:p-5">
+            <div className="rounded-2xl border border-slate-300 bg-slate-50 p-4 sm:p-5">
               <label className="flex cursor-pointer items-start gap-3">
                 <input
                   id="gdprConsent"
                   name="gdprConsent"
                   type="checkbox"
                   required
-                  className="mt-1 h-4 w-4 shrink-0 accent-violet-600"
+                  className="mt-1 h-4 w-4 shrink-0 accent-[#264253]"
                 />
 
                 <span className="min-w-0">
@@ -1429,7 +1431,7 @@ export default async function NewStudentPage({
             <div className="mt-5">
               <label
                 htmlFor="studentNotes"
-                className="mb-2 block text-sm font-semibold"
+                className="mb-2 block text-sm font-bold text-slate-700"
               >
                 {t(
                   "fields.studentNotes.label"
@@ -1444,21 +1446,21 @@ export default async function NewStudentPage({
                 placeholder={t(
                   "fields.studentNotes.placeholder"
                 )}
-                className="w-full resize-y rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                className="w-full resize-y rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
           </SectionCard>
 
-          <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-300 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-end">
             <Link
               href="/ogrenciler"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
             >
               {actions("cancel")}
             </Link>
 
             <SubmitButton
-              variant="violet"
+              variant="primary"
               pendingText={t(
                 "form.pending"
               )}

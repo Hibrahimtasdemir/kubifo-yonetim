@@ -7,6 +7,8 @@ import {
   getTranslations,
 } from "next-intl/server";
 import "./globals.css";
+import "./ui-foundation.css";
+import "./final-route-foundation.css";
 import AppNavigation from "@/components/AppNavigation";
 import { getCurrentAppUser } from "@/lib/auth";
 import { isEmailCommunicationModuleEnabled } from "@/lib/communication/feature";

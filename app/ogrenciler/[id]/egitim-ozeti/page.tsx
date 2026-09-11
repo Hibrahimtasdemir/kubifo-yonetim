@@ -1,12 +1,8 @@
-import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireStudentEducationOverviewAccess } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import PageHeader from "@/components/ui/PageHeader";
-import SectionCard from "@/components/ui/SectionCard";
-import StatCard from "@/components/ui/StatCard";
-import EmptyState from "@/components/ui/EmptyState";
+import StudentEducationOverviewDashboard from "@/components/education/StudentEducationOverviewDashboard";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -96,9 +92,7 @@ type Props = {
 };
 
 function formatDate(value: string | null, locale: string) {
-  if (!value) {
-    return null;
-  }
+  if (!value) return null;
 
   return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     day: "2-digit",
@@ -108,9 +102,7 @@ function formatDate(value: string | null, locale: string) {
 }
 
 function formatDateTime(value: string | null, locale: string) {
-  if (!value) {
-    return null;
-  }
+  if (!value) return null;
 
   return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
     dateStyle: "medium",
@@ -135,26 +127,6 @@ function getBerlinDateString(daysOffset = 0) {
   const day = parts.find((part) => part.type === "day")?.value;
 
   return `${year}-${month}-${day}`;
-}
-
-function progressPercent(completed: number, total: number) {
-  if (total <= 0) {
-    return 0;
-  }
-
-  return Math.round((completed / total) * 100);
-}
-
-function assessmentStatusClassName(status: AssessmentStatus) {
-  if (status === "achieved") {
-    return "border-emerald-200 bg-emerald-50 text-emerald-800";
-  }
-
-  if (status === "developing") {
-    return "border-sky-200 bg-sky-50 text-sky-800";
-  }
-
-  return "border-amber-200 bg-amber-50 text-amber-800";
 }
 
 export default async function StudentEducationOverviewPage({ params }: Props) {
@@ -274,10 +246,20 @@ export default async function StudentEducationOverviewPage({ params }: Props) {
     }
   }
 
-  const latestSubjectAssessments = SUBJECT_AREAS.map((subjectArea) => ({
-    subjectArea,
-    assessment: latestAssessmentBySubject.get(subjectArea) ?? null,
-  }));
+  const latestSubjectAssessments = SUBJECT_AREAS.map((subjectArea) => {
+    const assessment = latestAssessmentBySubject.get(subjectArea) ?? null;
+
+    return {
+      subjectArea,
+      assessment: assessment
+        ? {
+            status: assessment.status,
+            topicSnapshot: assessment.topic_snapshot,
+            weekNumber: assessment.week_number,
+          }
+        : null,
+    };
+  });
 
   const achievedCount = assessments.filter(
     (assessment) => assessment.status === "achieved",
@@ -382,370 +364,66 @@ export default async function StudentEducationOverviewPage({ params }: Props) {
 
   const studentFullName = `${student.first_name} ${student.last_name}`.trim();
   const isAdmin = currentUser.role === "admin";
-  const assessmentStatusLabels: Record<AssessmentStatus, string> = {
-    achieved: t("statuses.achieved"),
-    developing: t("statuses.developing"),
-    review_needed: t("statuses.reviewNeeded"),
-  };
+  const nextMemorizationLabel = nextMemorizationItem
+    ? locale === "de"
+      ? nextMemorizationItem.title_de
+      : nextMemorizationItem.title_tr
+    : null;
+  const nextQuranStageLabel = nextQuranStage
+    ? locale === "de"
+      ? nextQuranStage.title_de
+      : nextQuranStage.title_tr
+    : null;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8 lg:p-10">
-      <div className="mx-auto max-w-[1350px]">
-        <PageHeader
-          eyebrow={t("header.eyebrow")}
-          title={t("header.title", { name: studentFullName })}
-          description={t("header.description")}
-          actions={
-            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
-              {enrollment?.class_id && (
-                <Link
-                  href={`/siniflar/${enrollment.class_id}/ezber-kuran`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
-                >
-                  {t("actions.backToClassOverview", {
-                    className: enrollment.classes?.name ?? t("fallbacks.class"),
-                  })}
-                </Link>
-              )}
-              {isAdmin && (
-                <Link
-                  href={`/ogrenciler/${student.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 transition hover:bg-violet-100"
-                >
-                  {t("actions.openStudentProfile")}
-                </Link>
-              )}
-              <Link
-                href="/"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
-              >
-                {t("actions.backToDashboard")}
-              </Link>
-            </div>
-          }
-        />
-
-        {relatedDataError && (
-          <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800"
-          >
-            <p className="font-black">{t("errors.title")}</p>
-            <p className="mt-1 text-sm leading-6">{t("errors.description")}</p>
-          </div>
-        )}
-
-        {!student.is_active && (
-          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-            <p className="font-black">{t("inactive.title")}</p>
-            <p className="mt-1 text-sm leading-6">{t("inactive.description")}</p>
-          </div>
-        )}
-
-        <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard
-            title={t("summary.learning.title")}
-            value={`${latestAssessmentBySubject.size} / ${SUBJECT_AREAS.length}`}
-            description={t("summary.learning.description")}
-            tone="blue"
-          />
-          <StatCard
-            title={t("summary.memorization.title")}
-            value={`${memorizedCount} / ${orderedCatalog.length}`}
-            description={
-              learningCount > 0
-                ? t("summary.memorization.learning", { count: learningCount })
-                : t("summary.memorization.description")
-            }
-            tone="violet"
-          />
-          <StatCard
-            title={t("summary.elifba.title")}
-            value={`${completedStageCount} / ${quranStages.length}`}
-            description={
-              completedStageCount >= quranStages.length && quranStages.length > 0
-                ? t("summary.elifba.completed")
-                : t("summary.elifba.description")
-            }
-            tone="emerald"
-          />
-          <StatCard
-            title={t("summary.quran.title")}
-            value={readingLevelLabel}
-            description={
-              readingOverdue
-                ? t("summary.quran.followUpNeeded")
-                : t("summary.quran.description")
-            }
-            tone={readingOverdue ? "amber" : "brand"}
-          />
-        </section>
-
-        <SectionCard
-          className="mb-6"
-          eyebrow={t("learning.eyebrow")}
-          title={t("learning.title")}
-          description={
-            latestAssessment
-              ? t("learning.descriptionWithDate", {
-                  date:
-                    formatDateTime(latestAssessment.assessed_at, locale) ?? "—",
-                })
-              : t("learning.description")
-          }
-          actions={
-            <Link
-              href={`/ogrenciler/${student.id}/gelisim`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-black text-sky-700 transition hover:bg-sky-100"
-            >
-              {t("actions.openLearningHistory")}
-            </Link>
-          }
-        >
-          {assessments.length > 0 ? (
-            <>
-              <div className="mb-4 flex flex-wrap gap-2 text-xs font-black">
-                <span className="rounded-full bg-emerald-100 px-3 py-1.5 text-emerald-800">
-                  {t("statuses.achieved")}: {achievedCount}
-                </span>
-                <span className="rounded-full bg-sky-100 px-3 py-1.5 text-sky-800">
-                  {t("statuses.developing")}: {developingCount}
-                </span>
-                <span className="rounded-full bg-amber-100 px-3 py-1.5 text-amber-800">
-                  {t("statuses.reviewNeeded")}: {reviewNeededCount}
-                </span>
-              </div>
-
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                {latestSubjectAssessments.map(({ subjectArea, assessment }) => (
-                  <article
-                    key={subjectArea}
-                    className="rounded-2xl border border-slate-200 bg-white p-4"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-2">
-                      <p className="text-xs font-black tracking-[0.08em] text-[#264253]">
-                        {t(`subjects.${subjectArea}`)}
-                      </p>
-                      {assessment && (
-                        <span
-                          className={`rounded-full border px-2.5 py-1 text-[11px] font-black ${assessmentStatusClassName(
-                            assessment.status,
-                          )}`}
-                        >
-                          {assessmentStatusLabels[assessment.status]}
-                        </span>
-                      )}
-                    </div>
-                    {assessment ? (
-                      <>
-                        <p className="mt-3 line-clamp-3 text-sm font-semibold leading-6 text-slate-800">
-                          {assessment.topic_snapshot}
-                        </p>
-                        <p className="mt-3 text-xs font-semibold text-slate-500">
-                          {t("learning.week", { number: assessment.week_number })}
-                        </p>
-                      </>
-                    ) : (
-                      <p className="mt-3 text-sm font-semibold text-slate-400">
-                        {t("learning.notAssessed")}
-                      </p>
-                    )}
-                  </article>
-                ))}
-              </div>
-            </>
-          ) : (
-            <EmptyState
-              title={t("learning.empty.title")}
-              description={t("learning.empty.description")}
-            />
-          )}
-        </SectionCard>
-
-        <div className="mb-6 grid gap-6 xl:grid-cols-2">
-          <SectionCard
-            eyebrow={t("memorization.eyebrow")}
-            title={t("memorization.title")}
-            description={t("memorization.description")}
-            actions={
-              <Link
-                href={`/ogrenciler/${student.id}/ezber-kuran?tab=memorization`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 transition hover:bg-violet-100"
-              >
-                {t("actions.openMemorization")}
-              </Link>
-            }
-          >
-            <div className="rounded-2xl border border-violet-100 bg-violet-50 p-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-black tracking-[0.08em] text-violet-700">
-                    {t("memorization.completed")}
-                  </p>
-                  <p className="mt-1 text-3xl font-black text-violet-950">
-                    {memorizedCount} / {orderedCatalog.length}
-                  </p>
-                </div>
-                <span className="rounded-full bg-white px-3 py-1.5 text-xs font-black text-violet-800">
-                  %{progressPercent(memorizedCount, orderedCatalog.length)}
-                </span>
-              </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-violet-100">
-                <div
-                  className="h-full rounded-full bg-violet-600"
-                  style={{
-                    width: `${progressPercent(
-                      memorizedCount,
-                      orderedCatalog.length,
-                    )}%`,
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
-              {memorizationCategorySummaries.map((summary) => (
-                <div
-                  key={summary.category}
-                  className="rounded-xl border border-slate-200 bg-slate-50 p-3"
-                >
-                  <p className="text-xs font-black text-slate-500">
-                    {t(`memorization.categories.${summary.category}`)}
-                  </p>
-                  <p className="mt-1 text-lg font-black text-slate-900">
-                    {summary.completed} / {summary.total}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
-              <p className="text-xs font-black tracking-[0.08em] text-slate-500">
-                {t("memorization.nextTarget")}
-              </p>
-              <p className="mt-2 font-black text-slate-900">
-                {nextMemorizationItem
-                  ? locale === "de"
-                    ? nextMemorizationItem.title_de
-                    : nextMemorizationItem.title_tr
-                  : t("memorization.allCompleted")}
-              </p>
-              {learningCount > 0 && (
-                <p className="mt-2 text-xs font-semibold text-slate-500">
-                  {t("memorization.learningCount", { count: learningCount })}
-                </p>
-              )}
-            </div>
-          </SectionCard>
-
-          <SectionCard
-            eyebrow={t("quran.eyebrow")}
-            title={t("quran.title")}
-            description={t("quran.description")}
-            actions={
-              <Link
-                href={`/ogrenciler/${student.id}/ezber-kuran?tab=quran`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
-              >
-                {t("actions.openQuranTracking")}
-              </Link>
-            }
-          >
-            <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <p className="text-xs font-black tracking-[0.08em] text-emerald-700">
-                    {t("quran.elifbaProgress")}
-                  </p>
-                  <p className="mt-1 text-3xl font-black text-emerald-950">
-                    {completedStageCount} / {quranStages.length}
-                  </p>
-                </div>
-                <span className="rounded-full bg-white px-3 py-1.5 text-xs font-black text-emerald-800">
-                  %{progressPercent(completedStageCount, quranStages.length)}
-                </span>
-              </div>
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-emerald-100">
-                <div
-                  className="h-full rounded-full bg-emerald-600"
-                  style={{
-                    width: `${progressPercent(
-                      completedStageCount,
-                      quranStages.length,
-                    )}%`,
-                  }}
-                />
-              </div>
-              <p className="mt-3 text-sm font-semibold text-emerald-950">
-                {nextQuranStage
-                  ? t("quran.nextStage", {
-                      stage:
-                        locale === "de"
-                          ? nextQuranStage.title_de
-                          : nextQuranStage.title_tr,
-                    })
-                  : t("quran.elifbaCompleted")}
-              </p>
-            </div>
-
-            <div
-              className={`mt-4 rounded-2xl border p-4 ${
-                readingOverdue
-                  ? "border-amber-200 bg-amber-50"
-                  : "border-slate-200 bg-white"
-              }`}
-            >
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-black tracking-[0.08em] text-slate-500">
-                    {t("quran.readingProfile")}
-                  </p>
-                  <p className="mt-2 text-lg font-black text-slate-950">
-                    {readingLevelLabel}
-                  </p>
-                </div>
-                {readingOverdue && (
-                  <span className="rounded-full border border-amber-200 bg-white px-3 py-1 text-xs font-black text-amber-800">
-                    {t("quran.followUpNeeded")}
-                  </span>
-                )}
-              </div>
-
-              {quranStarted ? (
-                <dl className="mt-4 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <dt className="text-xs font-black text-slate-500">
-                      {t("quran.position")}
-                    </dt>
-                    <dd className="mt-1 font-bold text-slate-900">
-                      {readingPositionParts.length > 0
-                        ? readingPositionParts.join(" · ")
-                        : t("quran.positionMissing")}
-                    </dd>
-                  </div>
-                  <div className="rounded-xl bg-slate-50 p-3">
-                    <dt className="text-xs font-black text-slate-500">
-                      {t("quran.lastReading")}
-                    </dt>
-                    <dd className="mt-1 font-bold text-slate-900">
-                      {formatDate(readingProfile?.last_reading_date ?? null, locale) ??
-                        t("quran.noReadingDate")}
-                    </dd>
-                  </div>
-                </dl>
-              ) : (
-                <p className="mt-3 text-sm font-semibold leading-6 text-slate-600">
-                  {t("quran.notStartedDescription")}
-                </p>
-              )}
-            </div>
-          </SectionCard>
-        </div>
-
-        <p className="text-center text-xs font-semibold text-slate-400">
-          {t("privacyNotice")}
-        </p>
-      </div>
-    </main>
+    <StudentEducationOverviewDashboard
+      locale={locale}
+      student={{
+        id: student.id,
+        fullName: studentFullName,
+        isActive: student.is_active,
+      }}
+      enrollment={{
+        classId: enrollment?.class_id ?? null,
+        className: enrollment?.classes?.name ?? null,
+      }}
+      isAdmin={isAdmin}
+      relatedDataError={relatedDataError}
+      learning={{
+        assessedSubjectCount: latestAssessmentBySubject.size,
+        totalSubjectCount: SUBJECT_AREAS.length,
+        latestAssessmentDateLabel: formatDateTime(
+          latestAssessment?.assessed_at ?? null,
+          locale,
+        ),
+        achievedCount,
+        developingCount,
+        reviewNeededCount,
+        subjects: latestSubjectAssessments,
+      }}
+      memorization={{
+        memorizedCount,
+        totalCount: orderedCatalog.length,
+        learningCount,
+        nextTarget: nextMemorizationLabel,
+        categories: memorizationCategorySummaries,
+      }}
+      quran={{
+        completedStageCount,
+        totalStageCount: quranStages.length,
+        nextStage: nextQuranStageLabel,
+        started: quranStarted,
+        readingLevelLabel,
+        readingOverdue,
+        readingPosition:
+          readingPositionParts.length > 0
+            ? readingPositionParts.join(" · ")
+            : null,
+        lastReadingDateLabel: formatDate(
+          readingProfile?.last_reading_date ?? null,
+          locale,
+        ),
+      }}
+    />
   );
 }

@@ -33,11 +33,15 @@ type SpecialCategoryAuthorizationRow = {
   created_at: string;
 };
 
-const SPECIAL_CATEGORY_CODE =
-  "religious_education_progress";
+type StudentDataManagementPageProps = {
+  searchParams: Promise<{
+    page?: string;
+  }>;
+};
 
-const SPECIAL_CATEGORY_PURPOSE_CODE =
-  "learning_progress_tracking";
+const SPECIAL_CATEGORY_CODE = "religious_education_progress";
+const SPECIAL_CATEGORY_PURPOSE_CODE = "learning_progress_tracking";
+const STUDENTS_PER_PAGE = 10;
 
 const SPECIAL_CATEGORY_STATUS_PRIORITY: Record<
   SpecialCategoryAuthorizationStatus,
@@ -48,9 +52,30 @@ const SPECIAL_CATEGORY_STATUS_PRIORITY: Record<
   withdrawn: 1,
 };
 
-export default async function StudentDataManagementPage() {
+function getPageNumbers(currentPage: number, totalPages: number) {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1);
+  }
+
+  const pages = new Set<number>([
+    1,
+    totalPages,
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+  ]);
+
+  return Array.from(pages)
+    .filter((page) => page >= 1 && page <= totalPages)
+    .sort((first, second) => first - second);
+}
+
+export default async function StudentDataManagementPage({
+  searchParams,
+}: StudentDataManagementPageProps) {
   const locale = await getLocale();
   const isGerman = locale === "de";
+  const { page } = await searchParams;
 
   await requireAnyRole("admin");
 
@@ -105,15 +130,10 @@ export default async function StudentDataManagementPage() {
     });
   }
 
-  const students =
-    (studentsResponse.data ?? []) as StudentRow[];
-
-  const enrollments =
-    (enrollmentsResponse.data ?? []) as EnrollmentRow[];
-
-  const specialCategoryRows =
-    (specialCategoryResponse.data ??
-      []) as SpecialCategoryAuthorizationRow[];
+  const students = (studentsResponse.data ?? []) as StudentRow[];
+  const enrollments = (enrollmentsResponse.data ?? []) as EnrollmentRow[];
+  const specialCategoryRows = (specialCategoryResponse.data ??
+    []) as SpecialCategoryAuthorizationRow[];
 
   const totalByStudent = new Map<string, number>();
   const activeByStudent = new Map<string, number>();
@@ -121,8 +141,9 @@ export default async function StudentDataManagementPage() {
     new Map<string, SpecialCategoryAuthorizationStatus>();
 
   for (const authorization of specialCategoryRows) {
-    const current =
-      specialCategoryStatusByStudent.get(authorization.student_id);
+    const current = specialCategoryStatusByStudent.get(
+      authorization.student_id,
+    );
 
     if (
       !current ||
@@ -151,11 +172,8 @@ export default async function StudentDataManagementPage() {
   }
 
   const rows = students.map((student) => {
-    const totalEnrollmentCount =
-      totalByStudent.get(student.id) ?? 0;
-
-    const activeEnrollmentCount =
-      activeByStudent.get(student.id) ?? 0;
+    const totalEnrollmentCount = totalByStudent.get(student.id) ?? 0;
+    const activeEnrollmentCount = activeByStudent.get(student.id) ?? 0;
 
     return {
       student,
@@ -171,34 +189,37 @@ export default async function StudentDataManagementPage() {
     };
   });
 
-  const activeCount =
-    rows.filter((row) => row.student.is_active).length;
+  const activeCount = rows.filter((row) => row.student.is_active).length;
+  const inactiveCount = rows.filter((row) => !row.student.is_active).length;
+  const eligibleCount = rows.filter((row) => row.eligible).length;
+  const erasedCount = rows.filter(
+    (row) => row.student.profile_data_erased,
+  ).length;
 
-  const inactiveCount =
-    rows.filter((row) => !row.student.is_active).length;
+  const specialCategoryReviewCount = rows.filter(
+    (row) => row.specialCategoryStatus === "review_required",
+  ).length;
 
-  const eligibleCount =
-    rows.filter((row) => row.eligible).length;
+  const specialCategoryActiveCount = rows.filter(
+    (row) => row.specialCategoryStatus === "active",
+  ).length;
 
-  const erasedCount =
-    rows.filter((row) => row.student.profile_data_erased).length;
-
-  const specialCategoryReviewCount =
-    rows.filter(
-      (row) => row.specialCategoryStatus === "review_required",
-    ).length;
-
-  const specialCategoryActiveCount =
-    rows.filter(
-      (row) => row.specialCategoryStatus === "active",
-    ).length;
-
-  const approvedPolicyCount =
-    approvedPolicyResponse.count ?? 0;
+  const approvedPolicyCount = approvedPolicyResponse.count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(rows.length / STUDENTS_PER_PAGE));
+  const requestedPage = Number.parseInt(page ?? "1", 10);
+  const currentPage = Math.min(
+    Math.max(Number.isFinite(requestedPage) ? requestedPage : 1, 1),
+    totalPages,
+  );
+  const startIndex = (currentPage - 1) * STUDENTS_PER_PAGE;
+  const visibleRows = rows.slice(startIndex, startIndex + STUDENTS_PER_PAGE);
+  const firstVisibleRow = rows.length > 0 ? startIndex + 1 : 0;
+  const lastVisibleRow = Math.min(startIndex + STUDENTS_PER_PAGE, rows.length);
+  const pageNumbers = getPageNumbers(currentPage, totalPages);
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
-      <div className="mx-auto max-w-[1500px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           eyebrow={
             isGerman
@@ -218,7 +239,7 @@ export default async function StudentDataManagementPage() {
           actions={
             <Link
               href="/ogrenciler"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
             >
               {isGerman
                 ? "Zur Schülerverwaltung"
@@ -228,7 +249,7 @@ export default async function StudentDataManagementPage() {
         />
 
         {databaseError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-900">
+          <div className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-sm">
             <p className="font-black">
               {isGerman
                 ? "Ein Teil der Prüfdaten konnte nicht geladen werden."
@@ -299,35 +320,35 @@ export default async function StudentDataManagementPage() {
           }
         >
           <div className="mb-5 grid gap-3 md:grid-cols-3">
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 shadow-sm">
               <p className="text-xs font-black tracking-widest text-amber-800">
                 {isGerman
                   ? "ART. 9 · PRÜFUNG ERFORDERLICH"
                   : "ART. 9 · İNCELEME GEREKLİ"}
               </p>
-              <p className="mt-2 text-2xl font-black text-amber-950 tabular-nums">
+              <p className="mt-2 text-2xl font-black tabular-nums text-amber-950">
                 {specialCategoryReviewCount}
               </p>
             </div>
 
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+            <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 shadow-sm">
               <p className="text-xs font-black tracking-widest text-emerald-800">
                 {isGerman
                   ? "AKTIVE AUTORISIERUNG"
                   : "AKTİF YETKİLENDİRME"}
               </p>
-              <p className="mt-2 text-2xl font-black text-emerald-950 tabular-nums">
+              <p className="mt-2 text-2xl font-black tabular-nums text-emerald-950">
                 {specialCategoryActiveCount}
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="rounded-xl border border-slate-300 bg-slate-50 p-4 shadow-sm">
               <p className="text-xs font-black tracking-widest text-slate-600">
                 {isGerman
                   ? "GENEHMIGTE GOVERNANCE-POLICY"
                   : "ONAYLI GOVERNANCE POLICY"}
               </p>
-              <p className="mt-2 text-2xl font-black text-slate-950 tabular-nums">
+              <p className="mt-2 text-2xl font-black tabular-nums text-slate-950">
                 {approvedPolicyCount}
               </p>
               {approvedPolicyCount === 0 && (
@@ -354,138 +375,220 @@ export default async function StudentDataManagementPage() {
               }
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1160px] border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-slate-200 text-sm text-slate-500">
-                    <th className="pb-3 font-semibold">
-                      {isGerman ? "Schülerprofil" : "Öğrenci"}
-                    </th>
-                    <th className="pb-3 font-semibold">
-                      {isGerman ? "Status" : "Durum"}
-                    </th>
-                    <th className="pb-3 font-semibold">
-                      {isGerman ? "Aktive Einschreibungen" : "Aktif Enrollment"}
-                    </th>
-                    <th className="pb-3 font-semibold">
-                      {isGerman ? "Gesamt" : "Toplam Enrollment"}
-                    </th>
-                    <th className="pb-3 font-semibold">
-                      {isGerman ? "Datenschutzstatus" : "Veri Koruma Durumu"}
-                    </th>
-                    <th className="pb-3 font-semibold">
-                      {isGerman ? "Besondere Kategorie" : "Özel Kategori"}
-                    </th>
-                    <th className="pb-3 font-semibold">
-                      {isGerman ? "Aktion" : "İşlem"}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((row) => {
-                    const displayName =
-                      row.student.profile_data_erased
+            <>
+              <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
+                <table className="w-full min-w-[1160px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-300 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
+                      <th className="px-4 py-3 font-black">
+                        {isGerman ? "Schülerprofil" : "Öğrenci"}
+                      </th>
+                      <th className="px-4 py-3 font-black">
+                        {isGerman ? "Status" : "Durum"}
+                      </th>
+                      <th className="px-4 py-3 font-black">
+                        {isGerman
+                          ? "Aktive Einschreibungen"
+                          : "Aktif Enrollment"}
+                      </th>
+                      <th className="px-4 py-3 font-black">
+                        {isGerman ? "Gesamt" : "Toplam Enrollment"}
+                      </th>
+                      <th className="px-4 py-3 font-black">
+                        {isGerman
+                          ? "Datenschutzstatus"
+                          : "Veri Koruma Durumu"}
+                      </th>
+                      <th className="px-4 py-3 font-black">
+                        {isGerman ? "Besondere Kategorie" : "Özel Kategori"}
+                      </th>
+                      <th className="px-4 py-3 font-black">
+                        {isGerman ? "Aktion" : "İşlem"}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleRows.map((row) => {
+                      const displayName = row.student.profile_data_erased
                         ? isGerman
                           ? "Anonymisiertes Schülerprofil"
                           : "Anonimleştirilmiş Öğrenci"
                         : `${row.student.first_name} ${row.student.last_name}`.trim();
 
-                    return (
-                      <tr
-                        key={row.student.id}
-                        className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
-                      >
-                        <td className="py-4 pr-4">
-                          <p className="font-bold text-slate-950">
-                            {displayName}
-                          </p>
-                          {!row.student.is_active &&
-                            row.student.inactive_at && (
-                              <p className="mt-1 text-xs text-slate-500">
-                                {isGerman ? "Inaktiv seit" : "Pasif tarih"}{" "}
-                                {row.student.inactive_at}
-                              </p>
+                      return (
+                        <tr
+                          key={row.student.id}
+                          className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
+                        >
+                          <td className="px-4 py-4">
+                            <p className="font-bold text-slate-950">
+                              {displayName}
+                            </p>
+                            {!row.student.is_active &&
+                              row.student.inactive_at && (
+                                <p className="mt-1 text-xs text-slate-500">
+                                  {isGerman ? "Inaktiv seit" : "Pasif tarih"}{" "}
+                                  {row.student.inactive_at}
+                                </p>
+                              )}
+                          </td>
+                          <td className="px-4 py-4">
+                            <StatusPill
+                              tone={
+                                row.student.is_active ? "success" : "neutral"
+                              }
+                            >
+                              {row.student.is_active
+                                ? isGerman
+                                  ? "Aktiv"
+                                  : "Aktif"
+                                : isGerman
+                                  ? "Inaktiv"
+                                  : "Pasif"}
+                            </StatusPill>
+                          </td>
+                          <td className="px-4 py-4 tabular-nums">
+                            {row.activeEnrollmentCount}
+                          </td>
+                          <td className="px-4 py-4 tabular-nums">
+                            {row.totalEnrollmentCount}
+                          </td>
+                          <td className="px-4 py-4">
+                            {row.student.profile_data_erased ? (
+                              <StatusPill tone="neutral">
+                                {isGerman ? "Profil minimiert" : "Profil minimize"}
+                              </StatusPill>
+                            ) : row.eligible ? (
+                              <StatusPill tone="success">
+                                {isGerman ? "Prüfbar" : "Uygun"}
+                              </StatusPill>
+                            ) : (
+                              <StatusPill tone="warning">
+                                {isGerman ? "Gesperrt" : "Bloke"}
+                              </StatusPill>
                             )}
-                        </td>
-                        <td className="py-4 pr-4">
-                          <StatusPill
-                            tone={
-                              row.student.is_active
-                                ? "success"
-                                : "neutral"
-                            }
-                          >
-                            {row.student.is_active
-                              ? isGerman
-                                ? "Aktiv"
-                                : "Aktif"
-                              : isGerman
-                                ? "Inaktiv"
-                                : "Pasif"}
-                          </StatusPill>
-                        </td>
-                        <td className="py-4 pr-4 tabular-nums">
-                          {row.activeEnrollmentCount}
-                        </td>
-                        <td className="py-4 pr-4 tabular-nums">
-                          {row.totalEnrollmentCount}
-                        </td>
-                        <td className="py-4 pr-4">
-                          {row.student.profile_data_erased ? (
-                            <StatusPill tone="neutral">
-                              {isGerman ? "Profil minimiert" : "Profil minimize"}
-                            </StatusPill>
-                          ) : row.eligible ? (
-                            <StatusPill tone="success">
-                              {isGerman ? "Prüfbar" : "Uygun"}
-                            </StatusPill>
-                          ) : (
-                            <StatusPill tone="warning">
-                              {isGerman ? "Gesperrt" : "Bloke"}
-                            </StatusPill>
+                          </td>
+                          <td className="px-4 py-4">
+                            {row.specialCategoryStatus === "review_required" ? (
+                              <StatusPill tone="warning">
+                                {isGerman
+                                  ? "Prüfung erforderlich"
+                                  : "İnceleme Gerekli"}
+                              </StatusPill>
+                            ) : row.specialCategoryStatus === "active" ? (
+                              <StatusPill tone="success">
+                                {isGerman
+                                  ? "Aktiv autorisiert"
+                                  : "Aktif Yetkilendirme"}
+                              </StatusPill>
+                            ) : row.specialCategoryStatus === "withdrawn" ? (
+                              <StatusPill tone="neutral">
+                                {isGerman ? "Zurückgezogen" : "Geri Çekildi"}
+                              </StatusPill>
+                            ) : (
+                              <StatusPill tone="neutral">
+                                {isGerman ? "Kein Eintrag" : "Kayıt Yok"}
+                              </StatusPill>
+                            )}
+                          </td>
+                          <td className="px-4 py-4">
+                            <Link
+                              href={`/ogrenciler/veri-yonetimi/${row.student.id}`}
+                              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dce9ef]"
+                            >
+                              {isGerman ? "Prüfen" : "İncele"}
+                            </Link>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {totalPages > 1 && (
+                <nav
+                  aria-label={
+                    isGerman
+                      ? "Seitennavigation der Schülerdaten"
+                      : "Öğrenci verileri sayfalama"
+                  }
+                  className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div>
+                    <p className="text-sm font-black text-slate-700">
+                      {isGerman
+                        ? `Seite ${currentPage} / ${totalPages}`
+                        : `Sayfa ${currentPage} / ${totalPages}`}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold text-slate-500">
+                      {isGerman
+                        ? `${rows.length} Einträge · ${firstVisibleRow}–${lastVisibleRow}`
+                        : `${rows.length} kayıt · ${firstVisibleRow}–${lastVisibleRow}`}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      href={`/ogrenciler/veri-yonetimi?page=${Math.max(currentPage - 1, 1)}`}
+                      aria-disabled={currentPage === 1}
+                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                        currentPage === 1
+                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
+                      }`}
+                    >
+                      {isGerman ? "Zurück" : "Önceki"}
+                    </Link>
+
+                    {pageNumbers.map((pageNumber, index) => {
+                      const previousPageNumber = pageNumbers[index - 1];
+                      const showGap =
+                        previousPageNumber !== undefined &&
+                        pageNumber - previousPageNumber > 1;
+
+                      return (
+                        <span key={pageNumber} className="contents">
+                          {showGap && (
+                            <span
+                              aria-hidden="true"
+                              className="px-1 text-sm font-black text-slate-400"
+                            >
+                              …
+                            </span>
                           )}
-                        </td>
-                        <td className="py-4 pr-4">
-                          {row.specialCategoryStatus === "review_required" ? (
-                            <StatusPill tone="warning">
-                              {isGerman
-                                ? "Prüfung erforderlich"
-                                : "İnceleme Gerekli"}
-                            </StatusPill>
-                          ) : row.specialCategoryStatus === "active" ? (
-                            <StatusPill tone="success">
-                              {isGerman
-                                ? "Aktiv autorisiert"
-                                : "Aktif Yetkilendirme"}
-                            </StatusPill>
-                          ) : row.specialCategoryStatus === "withdrawn" ? (
-                            <StatusPill tone="neutral">
-                              {isGerman
-                                ? "Zurückgezogen"
-                                : "Geri Çekildi"}
-                            </StatusPill>
-                          ) : (
-                            <StatusPill tone="neutral">
-                              {isGerman
-                                ? "Kein Eintrag"
-                                : "Kayıt Yok"}
-                            </StatusPill>
-                          )}
-                        </td>
-                        <td className="py-4">
                           <Link
-                            href={`/ogrenciler/veri-yonetimi/${row.student.id}`}
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] transition hover:bg-[#dce9ef]"
+                            href={`/ogrenciler/veri-yonetimi?page=${pageNumber}`}
+                            aria-current={
+                              pageNumber === currentPage ? "page" : undefined
+                            }
+                            className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
+                              pageNumber === currentPage
+                                ? "border-[#264253] bg-[#264253] text-white shadow-sm"
+                                : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
+                            }`}
                           >
-                            {isGerman ? "Prüfen" : "İncele"}
+                            {pageNumber}
                           </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+                        </span>
+                      );
+                    })}
+
+                    <Link
+                      href={`/ogrenciler/veri-yonetimi?page=${Math.min(currentPage + 1, totalPages)}`}
+                      aria-disabled={currentPage === totalPages}
+                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
+                        currentPage === totalPages
+                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
+                      }`}
+                    >
+                      {isGerman ? "Weiter" : "Sonraki"}
+                    </Link>
+                  </div>
+                </nav>
+              )}
+            </>
           )}
         </SectionCard>
       </div>

@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { requireEmailCommunicationModuleEnabled } from "@/lib/communication/feature";
 
 type CommunicationLayoutProps = Readonly<{
-  children: React.ReactNode;
+  children: ReactNode;
 }>;
 
 export default function CommunicationLayout({
@@ -9,5 +10,9 @@ export default function CommunicationLayout({
 }: CommunicationLayoutProps) {
   requireEmailCommunicationModuleEnabled();
 
-  return children;
+  return (
+    <div className="kubifo-final-route kubifo-communication-route">
+      {children}
+    </div>
+  );
 }

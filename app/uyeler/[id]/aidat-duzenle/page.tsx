@@ -1,5 +1,11 @@
 import Link from "next/link";
+import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import MembershipSupportSelector from "@/components/members/MembershipSupportSelector";
+import PageHeader from "@/components/ui/PageHeader";
+import SectionCard from "@/components/ui/SectionCard";
+import StatusPill from "@/components/ui/StatusPill";
+import SubmitButton from "@/components/ui/SubmitButton";
 import { requirePermission } from "@/lib/auth";
 import {
   isMembershipFeePeriod,
@@ -8,7 +14,6 @@ import {
   type MembershipSupportLevel,
 } from "@/lib/membership/support-levels";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import MembershipSupportSelector from "@/components/members/MembershipSupportSelector";
 import { updateAssociationMemberFeePlan } from "./actions";
 
 type EditMemberFeePlanPageProps = {
@@ -30,19 +35,54 @@ type MemberFeePlan = {
   membership_fee_period: string;
 };
 
+function formatEuro(value: number | string) {
+  const amount = Number(value);
+
+  return new Intl.NumberFormat("de-DE", {
+    style: "currency",
+    currency: "EUR",
+  }).format(Number.isFinite(amount) ? amount : 0);
+}
+
+function supportLevelLabel(
+  level: MembershipSupportLevel,
+  isGerman: boolean,
+) {
+  const labels: Record<MembershipSupportLevel, { tr: string; de: string }> = {
+    standard: { tr: "Temel Üyelik", de: "Basismitgliedschaft" },
+    bronze: { tr: "Bronz Destek", de: "Bronze-Unterstützung" },
+    silver: { tr: "Gümüş Destek", de: "Silber-Unterstützung" },
+    gold: { tr: "Altın Destek", de: "Gold-Unterstützung" },
+    platinum: { tr: "Platin Destek", de: "Platin-Unterstützung" },
+    custom: { tr: "Özel Tutar", de: "Individueller Betrag" },
+  };
+
+  return isGerman ? labels[level].de : labels[level].tr;
+}
+
+function periodLabel(period: MembershipFeePeriod, isGerman: boolean) {
+  if (period === "monthly") {
+    return isGerman ? "Monatlich" : "Aylık";
+  }
+
+  return isGerman ? "Jährlich" : "Yıllık";
+}
+
 export default async function EditMemberFeePlanPage({
   params,
   searchParams,
 }: EditMemberFeePlanPageProps) {
   await requirePermission("association.members.manage");
 
+  const locale = await getLocale();
+  const isGerman = locale === "de";
   const { id } = await params;
   const { error: formError } = await searchParams;
 
   const { data, error } = await supabaseAdmin
     .from("association_members")
     .select(
-      "id, first_name, last_name, status, membership_support_level, membership_fee_amount, membership_fee_period"
+      "id, first_name, last_name, status, membership_support_level, membership_fee_amount, membership_fee_period",
     )
     .eq("id", id)
     .is("deleted_at", null)
@@ -69,76 +109,126 @@ export default async function EditMemberFeePlanPage({
       : "monthly";
 
   const defaultAmount = Number(member.membership_fee_amount);
-
-  const fullName =
-    `${member.first_name} ${member.last_name}`.trim();
+  const fullName = `${member.first_name} ${member.last_name}`.trim();
 
   return (
-    <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
-      <div className="mx-auto max-w-4xl">
-        <header className="mb-6 rounded-3xl bg-white p-6 shadow-sm">
-          <Link
-            href={`/uyeler/${member.id}`}
-            className="text-sm font-semibold text-blue-600 hover:underline"
-          >
-            ← Üye detayına dön
-          </Link>
-
-          <p className="mt-5 text-sm font-bold tracking-widest text-[#264253]">
-            ÜYELİK AİDATI
-          </p>
-
-          <h1 className="mt-2 text-3xl font-bold">
-            Aidat Planını Düzenle
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            {fullName} için üyelik aidatı ve gönüllü destek seviyesini
-            güncelliyorsun.
-          </p>
-        </header>
+    <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-5xl">
+        <PageHeader
+          eyebrow={isGerman ? "MITGLIEDSBEITRAG" : "ÜYELİK AİDATI"}
+          title={isGerman ? "Beitragsplan bearbeiten" : "Aidat Planını Düzenle"}
+          description={
+            isGerman
+              ? `Passe Beitragshöhe und freiwillige Unterstützungsstufe für ${fullName} an.`
+              : `${fullName} için üyelik aidatı ve gönüllü destek seviyesini güncelle.`
+          }
+          actions={
+            <Link
+              href={`/uyeler/${member.id}`}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+            >
+              {isGerman ? "Zurück zu Mitglieddetails" : "Üye Detayına Dön"}
+            </Link>
+          }
+        />
 
         {formError && (
-          <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">
-            <p className="font-bold">Aidat planı güncellenemedi.</p>
+          <div
+            role="alert"
+            className="mb-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800 shadow-sm"
+          >
+            <p className="font-black">
+              {isGerman
+                ? "Beitragsplan konnte nicht aktualisiert werden."
+                : "Aidat planı güncellenemedi."}
+            </p>
             <p className="mt-1 text-sm">{formError}</p>
           </div>
         )}
 
-        <form
-          action={updateAssociationMemberFeePlan}
-          className="rounded-3xl bg-white p-6 shadow-sm md:p-8"
+        <SectionCard
+          className="mb-6"
+          eyebrow={isGerman ? "AKTUELLER PLAN" : "MEVCUT PLAN"}
+          title={isGerman ? "Derzeit hinterlegte Beitragsdaten" : "Şu an kayıtlı aidat bilgileri"}
+          description={
+            isGerman
+              ? "Die folgenden Werte gelten aktuell für dieses Mitglied. Änderungen wirken sich nur auf den Mitgliedsbeitrag dieses Datensatzes aus."
+              : "Aşağıdaki değerler bu üye için şu anda geçerlidir. Yapacağın değişiklik yalnızca bu üyenin aidat planını etkiler."
+          }
+          actions={
+            <StatusPill tone="success">
+              {isGerman ? "Aktives Mitglied" : "Aktif Üye"}
+            </StatusPill>
+          }
         >
-          <input
-            type="hidden"
-            name="memberId"
-            value={member.id}
-          />
+          <div className="grid gap-3 sm:grid-cols-3">
+            <article className="rounded-2xl border border-[#264253]/20 bg-[#edf4f7] p-4">
+              <p className="text-[11px] font-black tracking-[0.12em] text-[#264253]">
+                {isGerman ? "BEITRAG" : "AİDAT"}
+              </p>
+              <p className="mt-2 text-2xl font-black tabular-nums text-slate-950">
+                {formatEuro(member.membership_fee_amount)}
+              </p>
+            </article>
 
-          <MembershipSupportSelector
-            defaultLevel={defaultLevel}
-            defaultPeriod={defaultPeriod}
-            defaultAmount={
-              Number.isFinite(defaultAmount)
-                ? defaultAmount
-                : undefined
+            <article className="rounded-2xl border border-slate-300 bg-white p-4">
+              <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
+                {isGerman ? "ZAHLUNGSZYKLUS" : "ÖDEME DÖNEMİ"}
+              </p>
+              <p className="mt-2 text-lg font-black text-slate-950">
+                {periodLabel(defaultPeriod, isGerman)}
+              </p>
+            </article>
+
+            <article className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+              <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
+                {isGerman ? "UNTERSTÜTZUNGSSTUFE" : "DESTEK SEVİYESİ"}
+              </p>
+              <p className="mt-2 text-lg font-black text-emerald-950">
+                {supportLevelLabel(defaultLevel, isGerman)}
+              </p>
+            </article>
+          </div>
+        </SectionCard>
+
+        <form action={updateAssociationMemberFeePlan} className="space-y-6">
+          <input type="hidden" name="memberId" value={member.id} />
+
+          <SectionCard
+            eyebrow={isGerman ? "NEUER PLAN" : "YENİ PLAN"}
+            title={isGerman ? "Beitrag und Unterstützungsstufe festlegen" : "Aidat ve destek seviyesini belirle"}
+            description={
+              isGerman
+                ? "Der reguläre Mitgliedsbeitrag beträgt 10 € pro Monat. Höhere Unterstützungsstufen sind freiwillig und verändern die Mitgliedsrechte nicht."
+                : "Temel üyelik aidatı aylık 10 € olarak belirlenmiştir. Daha yüksek destek seviyeleri gönüllüdür ve üyelik haklarını değiştirmez."
             }
-          />
+          >
+            <MembershipSupportSelector
+              defaultLevel={defaultLevel}
+              defaultPeriod={defaultPeriod}
+              defaultAmount={
+                Number.isFinite(defaultAmount) ? defaultAmount : undefined
+              }
+            />
+          </SectionCard>
 
-          <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
+          <div className="flex flex-col-reverse gap-3 pb-2 sm:flex-row sm:justify-end">
             <Link
               href={`/uyeler/${member.id}`}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 hover:bg-slate-50"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
             >
-              Vazgeç
+              {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
-            <button
-              type="submit"
-              className="rounded-xl bg-[#264253] px-5 py-3 font-bold text-white hover:bg-[#1b3140]"
+            <SubmitButton
+              pendingText={
+                isGerman
+                  ? "Beitragsplan wird gespeichert..."
+                  : "Aidat planı kaydediliyor..."
+              }
             >
-              Aidat Planını Kaydet
-            </button>
+              {isGerman ? "Beitragsplan speichern" : "Aidat Planını Kaydet"}
+            </SubmitButton>
           </div>
         </form>
       </div>

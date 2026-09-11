@@ -28,17 +28,17 @@ export default function SectionCard({
 
   return (
     <section
-      className={`relative min-w-0 overflow-hidden rounded-3xl border border-white/80 bg-white/90 p-5 shadow-[0_18px_55px_-42px_rgba(15,23,42,0.55)] ring-1 ring-slate-200/70 sm:p-6 ${className}`}
+      className={`relative min-w-0 overflow-hidden rounded-3xl border border-slate-300/90 bg-white/90 p-5 shadow-[0_18px_55px_-42px_rgba(15,23,42,0.55)] ring-1 ring-slate-300/60 sm:p-6 ${className}`}
     >
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#d9695d]/70 to-transparent"
       />
       {hasHeader && (
-        <div className="flex min-w-0 flex-col gap-4 border-b border-slate-200 pb-5 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
+        <div className="flex min-w-0 flex-col gap-4 border-b border-slate-300 pb-5 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
           <div className="min-w-0 flex-1">
             {eyebrow && (
-              <p className="break-words text-xs font-black tracking-[0.16em] text-[#264253] sm:text-sm">
+              <p className="break-words text-[11px] font-extrabold tracking-[0.12em] text-[#31596f] sm:text-xs">
                 {eyebrow}
               </p>
             )}

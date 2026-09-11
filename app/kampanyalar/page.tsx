@@ -19,6 +19,48 @@ type Props = {
   }>;
 };
 
+type CampaignStatIconType = "visible" | "active" | "completed";
+
+function CampaignStatIcon({ type }: { type: CampaignStatIconType }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 2,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    className: "h-5 w-5",
+    "aria-hidden": true,
+  };
+
+  if (type === "visible") {
+    return (
+      <svg {...common}>
+        <path d="M4 13v-2l11-4v10Z" />
+        <path d="M15 10l4-2v8l-4-2" />
+        <path d="M6 13l1 6h3l-1-6" />
+      </svg>
+    );
+  }
+
+  if (type === "active") {
+    return (
+      <svg {...common}>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.5 12 2.2 2.2L15.8 9" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg {...common}>
+      <path d="M5 4h14v16H5Z" />
+      <path d="M9 4V2h6v2" />
+      <path d="m8.5 12 2 2 5-5" />
+    </svg>
+  );
+}
+
 const categoryLabels: Record<
   CampaignCategory,
   { tr: string; de: string }
@@ -124,8 +166,8 @@ export default async function CampaignsPage({
         : null;
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
-      <div className="mx-auto max-w-[1200px]">
+    <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
+      <div className="mx-auto max-w-[1320px]">
         <PageHeader
           className="mb-6"
           eyebrow={
@@ -147,7 +189,7 @@ export default async function CampaignsPage({
             canManage ? (
               <Link
                 href="/kampanyalar/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white transition hover:bg-[#1b3140]"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
               >
                 {locale === "de"
                   ? "+ Neue Kampagne"
@@ -158,7 +200,7 @@ export default async function CampaignsPage({
         />
 
         {successMessage && (
-          <div className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">
+          <div className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-bold text-emerald-800 shadow-sm">
             {successMessage}
           </div>
         )}
@@ -173,6 +215,7 @@ export default async function CampaignsPage({
                 : "Erişim alanındaki kampanyalar"
             }
             tone="blue"
+            icon={<CampaignStatIcon type="visible" />}
           />
           <StatCard
             title={locale === "de" ? "AKTIV" : "AKTİF"}
@@ -182,7 +225,8 @@ export default async function CampaignsPage({
                 ? "Aktuell veröffentlichte Kampagnen"
                 : "Şu anda yayınlanmış kampanyalar"
             }
-            tone={activeCount > 0 ? "emerald" : "blue"}
+            tone={activeCount > 0 ? "emerald" : "slate"}
+            icon={<CampaignStatIcon type="active" />}
           />
           <StatCard
             title={
@@ -194,7 +238,8 @@ export default async function CampaignsPage({
                 ? "Abgeschlossene Kampagnen"
                 : "Tamamlanan kampanyalar"
             }
-            tone="violet"
+            tone="brand"
+            icon={<CampaignStatIcon type="completed" />}
           />
         </section>
 
@@ -229,18 +274,23 @@ export default async function CampaignsPage({
               }
             />
           ) : (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid items-stretch gap-4 lg:grid-cols-2">
               {campaigns.map((campaign) => (
                 <article
                   key={campaign.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+                  className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-md motion-reduce:transform-none sm:p-5"
                 >
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-0 h-full w-1 bg-[#264253]/70"
+                  />
+
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex flex-wrap gap-2">
                       <StatusPill tone={statusTone(campaign.status)}>
                         {statusLabels[campaign.status][locale]}
                       </StatusPill>
-                      <StatusPill tone="violet">
+                      <StatusPill tone="info">
                         {categoryLabels[campaign.category][locale]}
                       </StatusPill>
                     </div>
@@ -256,7 +306,7 @@ export default async function CampaignsPage({
                     </p>
                   )}
 
-                  <dl className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-2">
+                  <dl className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2">
                     <div>
                       <dt className="text-xs font-black uppercase tracking-wide text-slate-500">
                         {locale === "de" ? "Zeitraum" : "Tarih"}
@@ -285,14 +335,15 @@ export default async function CampaignsPage({
                     </div>
                   </dl>
 
-                  <div className="mt-4 flex justify-end">
+                  <div className="mt-auto flex justify-end pt-4">
                     <Link
                       href={`/kampanyalar/${campaign.id}`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-sm font-black text-violet-700 transition hover:bg-violet-100"
+                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
                     >
                       {locale === "de"
-                        ? "Details & Fortschritt →"
-                        : "Detay & İlerleme →"}
+                        ? "Details & Fortschritt"
+                        : "Detay & İlerleme"}
+                      <span aria-hidden="true">→</span>
                     </Link>
                   </div>
                 </article>

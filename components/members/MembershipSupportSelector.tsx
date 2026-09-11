@@ -21,6 +21,72 @@ function roundMoney(value: number) {
   return Math.round(value * 100) / 100;
 }
 
+function periodLabel(
+  period: MembershipFeePeriod,
+  isGerman: boolean
+) {
+  return period === "monthly"
+    ? isGerman
+      ? "Monat"
+      : "ay"
+    : isGerman
+      ? "Jahr"
+      : "yıl";
+}
+
+function presetTitle(
+  level: MembershipSupportLevel,
+  fallback: string,
+  isGerman: boolean
+) {
+  if (!isGerman) {
+    return fallback;
+  }
+
+  switch (level) {
+    case "standard":
+      return "Standard";
+    case "bronze":
+      return "Bronze-Unterstützung";
+    case "silver":
+      return "Silber-Unterstützung";
+    case "gold":
+      return "Gold-Unterstützung";
+    case "platinum":
+      return "Platin-Unterstützung";
+    default:
+      return fallback;
+  }
+}
+
+function presetDescription(
+  level: MembershipSupportLevel,
+  fallback: string,
+  isGerman: boolean
+) {
+  if (!isGerman) {
+    return fallback;
+  }
+
+  switch (level) {
+    case "standard":
+      return "Regulärer Mitgliedsbeitrag.";
+    case "bronze":
+      return "Freiwillige Unterstützung über dem regulären Mitgliedsbeitrag.";
+    case "silver":
+      return "Regelmäßige zusätzliche Unterstützung für die Vereinsarbeit.";
+    case "gold":
+      return "Starke regelmäßige Unterstützung der Vereinsaktivitäten.";
+    case "platinum":
+      return "Hohe freiwillige Unterstützung der Vereinsarbeit.";
+    default:
+      return fallback;
+  }
+}
+
+const selectableCardBase =
+  "rounded-2xl border p-4 text-left shadow-sm transition duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+
 export default function MembershipSupportSelector({
   defaultLevel = "standard",
   defaultPeriod = "monthly",
@@ -67,6 +133,8 @@ export default function MembershipSupportSelector({
     setPeriod(nextPeriod);
   }
 
+  const selectedPeriodLabel = periodLabel(period, isGerman);
+
   return (
     <div className="space-y-6">
       <input
@@ -87,72 +155,98 @@ export default function MembershipSupportSelector({
         value={selectedAmount}
       />
 
-      <div>
-        <p className="text-sm font-semibold text-slate-800">
-          {isGerman ? "Beitragszeitraum" : "Aidat Periyodu"}
-        </p>
+      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <p className="text-sm font-black text-slate-900">
+              {isGerman ? "Beitragszeitraum" : "Aidat Periyodu"}
+            </p>
+            <p className="mt-1 text-xs leading-5 text-slate-500">
+              {isGerman
+                ? "Lege fest, ob der Beitrag monatlich oder als Jahresbetrag geführt wird."
+                : "Aidatın aylık mı yoksa yıllık toplam olarak mı takip edileceğini belirle."}
+            </p>
+          </div>
+
+          <div className="inline-flex self-start rounded-xl border border-[#264253]/10 bg-[#edf4f7] px-3 py-2 text-sm font-black text-[#264253]">
+            {formatMembershipFeeAmount(selectedAmount)} / {selectedPeriodLabel}
+          </div>
+        </div>
 
         <div
-          className="mt-3 grid grid-cols-2 gap-3"
+          className="mt-4 grid grid-cols-2 gap-3"
           role="radiogroup"
           aria-label={isGerman ? "Beitragszeitraum" : "Aidat periyodu"}
         >
-          <button
-            type="button"
-            role="radio"
-            aria-checked={period === "monthly"}
-            onClick={() => changePeriod("monthly")}
-            className={`rounded-xl border px-4 py-3 text-sm font-bold transition ${
-              period === "monthly"
-                ? "border-[#264253] bg-[#edf4f7] text-[#264253] ring-2 ring-[#264253]/10"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            {isGerman ? "Monatlich" : "Aylık"}
-          </button>
+          {(["monthly", "yearly"] as MembershipFeePeriod[]).map(
+            (option) => {
+              const isSelected = period === option;
 
-          <button
-            type="button"
-            role="radio"
-            aria-checked={period === "yearly"}
-            onClick={() => changePeriod("yearly")}
-            className={`rounded-xl border px-4 py-3 text-sm font-bold transition ${
-              period === "yearly"
-                ? "border-[#264253] bg-[#edf4f7] text-[#264253] ring-2 ring-[#264253]/10"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            {isGerman ? "Jährlich" : "Yıllık"}
-          </button>
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  role="radio"
+                  aria-checked={isSelected}
+                  onClick={() => changePeriod(option)}
+                  className={`min-h-11 rounded-xl border px-4 py-3 text-sm font-black transition duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 ${
+                    isSelected
+                      ? "border-[#264253]/30 bg-white text-[#264253] shadow-sm ring-1 ring-[#264253]/10"
+                      : "border-slate-200 bg-white/70 text-slate-600 hover:border-slate-300 hover:bg-white"
+                  }`}
+                >
+                  {option === "monthly"
+                    ? isGerman
+                      ? "Monatlich"
+                      : "Aylık"
+                    : isGerman
+                      ? "Jährlich"
+                      : "Yıllık"}
+                </button>
+              );
+            }
+          )}
         </div>
 
-        <p className="mt-2 text-xs leading-5 text-slate-500">
-          {isGerman ? "Bei jährlicher Auswahl wird das Zwölffache der monatlichen Unterstützungsstufe angewendet." : "Yıllık seçimde aylık destek seviyesinin 12 aylık karşılığı uygulanır."}
+        <p className="mt-3 text-xs leading-5 text-slate-500">
+          {isGerman
+            ? "Bei jährlicher Auswahl wird das Zwölffache der monatlichen Unterstützungsstufe angewendet."
+            : "Yıllık seçimde aylık destek seviyesinin 12 aylık karşılığı uygulanır."}
         </p>
       </div>
 
       <div>
-        <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-sm font-semibold text-slate-800">
-              {isGerman ? "Beitrag / Unterstützungsstufe" : "Aidat / Destek Seviyesi"}
+            <p className="text-sm font-black text-slate-900">
+              {isGerman
+                ? "Beitrag / Unterstützungsstufe"
+                : "Aidat / Destek Seviyesi"}
             </p>
 
-            <p className="mt-1 text-xs leading-5 text-slate-500">
-              {isGerman ? "Alle Optionen entsprechen derselben Vereinsmitgliedschaft; die Stufe beschreibt nur die freiwillige Beitragshöhe." : "Tüm seçenekler aynı dernek üyeliğidir; seviye yalnızca gönüllü aidat desteğini ifade eder."}
+            <p className="mt-1 max-w-3xl text-xs leading-5 text-slate-500">
+              {isGerman
+                ? "Alle Optionen entsprechen derselben Vereinsmitgliedschaft; die Stufe beschreibt nur die freiwillige Beitragshöhe."
+                : "Tüm seçenekler aynı dernek üyeliğidir; seviye yalnızca gönüllü aidat desteğini ifade eder."}
             </p>
           </div>
 
-          <div className="rounded-xl bg-slate-100 px-3 py-2 text-sm font-black text-slate-800">
-            {isGerman ? "Ausgewählt" : "Seçili"}: {formatMembershipFeeAmount(selectedAmount)} /{" "}
-            {period === "monthly" ? (isGerman ? "Monat" : "ay") : (isGerman ? "Jahr" : "yıl")}
+          <div
+            aria-live="polite"
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-black text-slate-800 shadow-sm"
+          >
+            {isGerman ? "Ausgewählt" : "Seçili"}: {formatMembershipFeeAmount(selectedAmount)} / {selectedPeriodLabel}
           </div>
         </div>
 
         <div
           className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3"
           role="radiogroup"
-          aria-label={isGerman ? "Beitrags-Unterstützungsstufe" : "Aidat destek seviyesi"}
+          aria-label={
+            isGerman
+              ? "Beitrags-Unterstützungsstufe"
+              : "Aidat destek seviyesi"
+          }
         >
           {MEMBERSHIP_SUPPORT_PRESETS.map((preset) => {
             const amount =
@@ -169,49 +263,33 @@ export default function MembershipSupportSelector({
                 role="radio"
                 aria-checked={isSelected}
                 onClick={() => setLevel(preset.level)}
-                className={`rounded-2xl border p-4 text-left transition ${
+                className={`${selectableCardBase} ${
                   isSelected
-                    ? "border-[#264253] bg-[#edf4f7] ring-2 ring-[#264253]/10"
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                    ? "border-[#264253]/35 bg-[#edf4f7] ring-1 ring-[#264253]/10"
+                    : "border-slate-200 bg-white hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md motion-reduce:transform-none"
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-black text-slate-950">
-                      {isGerman
-                        ? preset.level === "standard"
-                          ? "Standard"
-                          : preset.level === "bronze"
-                            ? "Bronze-Unterstützung"
-                            : preset.level === "silver"
-                              ? "Silber-Unterstützung"
-                              : preset.level === "gold"
-                                ? "Gold-Unterstützung"
-                                : preset.level === "platinum"
-                                  ? "Platin-Unterstützung"
-                                  : preset.label
-                        : preset.label}
+                      {presetTitle(
+                        preset.level,
+                        preset.label,
+                        isGerman
+                      )}
                     </p>
 
                     <p className="mt-1 text-xs leading-5 text-slate-500">
-                      {isGerman
-                        ? preset.level === "standard"
-                          ? "Regulärer Mitgliedsbeitrag."
-                          : preset.level === "bronze"
-                            ? "Freiwillige Unterstützung über dem regulären Mitgliedsbeitrag."
-                            : preset.level === "silver"
-                              ? "Regelmäßige zusätzliche Unterstützung für die Vereinsarbeit."
-                              : preset.level === "gold"
-                                ? "Starke regelmäßige Unterstützung der Vereinsaktivitäten."
-                                : preset.level === "platinum"
-                                  ? "Hohe freiwillige Unterstützung der Vereinsarbeit."
-                                  : preset.description
-                        : preset.description}
+                      {presetDescription(
+                        preset.level,
+                        preset.description,
+                        isGerman
+                      )}
                     </p>
                   </div>
 
                   {isSelected && (
-                    <span className="rounded-full bg-[#264253] px-2.5 py-1 text-[11px] font-black text-white">
+                    <span className="shrink-0 rounded-full bg-[#264253] px-2.5 py-1 text-[11px] font-black text-white">
                       {isGerman ? "Ausgewählt" : "Seçili"}
                     </span>
                   )}
@@ -222,47 +300,53 @@ export default function MembershipSupportSelector({
                 </p>
 
                 <p className="mt-1 text-xs font-semibold text-slate-500">
-                  / {period === "monthly" ? (isGerman ? "Monat" : "ay") : (isGerman ? "Jahr" : "yıl")}
+                  / {selectedPeriodLabel}
                 </p>
               </button>
             );
           })}
 
-          <button
-            type="button"
-            role="radio"
-            aria-checked={level === "custom"}
-            onClick={() => setLevel("custom")}
-            className={`rounded-2xl border p-4 text-left transition ${
+          <div
+            className={`${selectableCardBase} ${
               level === "custom"
-                ? "border-violet-500 bg-violet-50 ring-2 ring-violet-100"
-                : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                ? "border-[#264253]/35 bg-[#edf4f7] ring-1 ring-[#264253]/10"
+                : "border-slate-200 bg-white"
             }`}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={level === "custom"}
+              onClick={() => setLevel("custom")}
+              className="flex w-full items-start justify-between gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+            >
+              <div className="min-w-0">
                 <p className="font-black text-slate-950">
                   {isGerman ? "Individueller Betrag" : "Özel Tutar"}
                 </p>
 
                 <p className="mt-1 text-xs leading-5 text-slate-500">
-                  {isGerman ? "Einen individuellen Beitrag außerhalb der Standardstufen festlegen." : "Standart seviyelerin dışında farklı bir aidat tutarı belirle."}
+                  {isGerman
+                    ? "Einen individuellen Beitrag außerhalb der Standardstufen festlegen."
+                    : "Standart seviyelerin dışında farklı bir aidat tutarı belirle."}
                 </p>
               </div>
 
               {level === "custom" && (
-                <span className="rounded-full bg-violet-600 px-2.5 py-1 text-[11px] font-black text-white">
+                <span className="shrink-0 rounded-full bg-[#264253] px-2.5 py-1 text-[11px] font-black text-white">
                   {isGerman ? "Ausgewählt" : "Seçili"}
                 </span>
               )}
-            </div>
+            </button>
 
             <div className="mt-4">
               <label
                 htmlFor="membershipCustomAmount"
-                className="text-xs font-bold text-slate-600"
+                className="text-xs font-black text-slate-700"
               >
-                {isGerman ? "Individueller Beitrag (€)" : "Özel aidat (€)"}
+                {isGerman
+                  ? "Individueller Beitrag (€)"
+                  : "Özel aidat (€)"}
               </label>
 
               <input
@@ -272,6 +356,7 @@ export default function MembershipSupportSelector({
                 step="0.01"
                 value={customAmount}
                 disabled={level !== "custom"}
+                onFocus={() => setLevel("custom")}
                 onChange={(event) => {
                   const nextAmount = Number(event.target.value);
 
@@ -279,18 +364,18 @@ export default function MembershipSupportSelector({
                     setCustomAmount(nextAmount);
                   }
                 }}
-                className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-bold outline-none focus:border-violet-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                className="mt-2 min-h-11 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-2.5 font-black text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
               />
 
-              <p className="mt-2 text-xs text-slate-500">
+              <p className="mt-2 text-xs leading-5 text-slate-500">
                 {isGerman ? "Mindestens" : "En az"}{" "}
                 {formatMembershipFeeAmount(
                   getMinimumMembershipFee(period)
                 )}{" "}
-                / {period === "monthly" ? (isGerman ? "Monat" : "ay") : (isGerman ? "Jahr" : "yıl")} .
+                / {selectedPeriodLabel}
               </p>
             </div>
-          </button>
+          </div>
         </div>
       </div>
     </div>

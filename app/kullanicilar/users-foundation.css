@@ -1,0 +1,145 @@
+.user-management-foundation main {
+  background: transparent !important;
+  padding: 1rem;
+}
+
+@media (min-width: 640px) {
+  .user-management-foundation main {
+    padding: 1.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .user-management-foundation main {
+    padding: 2rem;
+  }
+}
+
+.user-management-foundation main > div {
+  max-width: 1320px !important;
+}
+
+.user-management-foundation main > div > section:first-of-type > article {
+  position: relative;
+  padding-right: 4.75rem;
+}
+
+.user-management-foundation main > div > section:first-of-type > article::after {
+  content: "";
+  position: absolute;
+  right: 1.25rem;
+  top: 1.25rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgb(38 66 83 / 0.15);
+  background-color: rgb(255 255 255 / 0.92);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 1.2rem 1.2rem;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.06);
+}
+
+.user-management-foundation main > div > section:first-of-type > article:nth-child(1)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation main > div > section:first-of-type > article:nth-child(2)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 4 4L19 6'/%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation main > div > section:first-of-type > article:nth-child(3)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b45309' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3Cpath d='M10.3 3.7 2.4 17.3A2 2 0 0 0 4.1 20h15.8a2 2 0 0 0 1.7-2.7L13.7 3.7a2 2 0 0 0-3.4 0Z'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation main > div > section:first-of-type > article:nth-child(4)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5Z'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation main > div > section:first-of-type > article:nth-child(5)::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23047857' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Cpath d='m7 16 4-5 4 3 4-6'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation table {
+  border-color: rgb(203 213 225) !important;
+}
+
+.user-management-foundation thead tr {
+  background: rgb(248 250 252) !important;
+}
+
+.user-management-foundation tbody tr {
+  border-color: rgb(226 232 240) !important;
+}
+
+.user-management-foundation tbody tr:hover {
+  background: rgb(237 244 247 / 0.7) !important;
+}
+
+.user-management-foundation a[href="/kullanicilar/yeni"] {
+  gap: 0.5rem;
+}
+
+.user-management-foundation a[href="/kullanicilar/yeni"]::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation a[href="/kullanicilar/veli-veri-yonetimi"] {
+  gap: 0.5rem;
+}
+
+.user-management-foundation a[href="/kullanicilar/veli-veri-yonetimi"]::before {
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 auto;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M19 8v6'/%3E%3Cpath d='M16 11h6'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation a[href*="/duzenle"] {
+  gap: 0.4rem;
+}
+
+.user-management-foundation a[href*="/duzenle"]::before {
+  content: "";
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: 0 0 auto;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
+}
+
+.user-management-foundation [class*="bg-violet-"],
+.user-management-foundation [class*="text-violet-"] {
+  border-color: rgb(38 66 83 / 0.2) !important;
+  background-color: #edf4f7 !important;
+  color: #264253 !important;
+}
+
+.user-management-foundation input:not([type="checkbox"]):not([type="radio"]),
+.user-management-foundation select,
+.user-management-foundation textarea {
+  min-height: 3rem;
+  border-color: rgb(203 213 225) !important;
+  background-color: #fff !important;
+  color: rgb(15 23 42) !important;
+}
+
+.user-management-foundation input:not([type="checkbox"]):not([type="radio"]):focus,
+.user-management-foundation select:focus,
+.user-management-foundation textarea:focus {
+  border-color: #264253 !important;
+  outline: none !important;
+  box-shadow: 0 0 0 4px rgb(38 66 83 / 0.1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-management-foundation *,
+  .user-management-foundation *::before,
+  .user-management-foundation *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

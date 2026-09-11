@@ -1,0 +1,269 @@
+.foundation {
+  --term-brand: #264253;
+  --term-brand-dark: #1d3542;
+  --term-brand-soft: #edf4f7;
+  --term-border: #cbd5e1;
+}
+
+.foundation :global(main) {
+  background: transparent !important;
+  padding: 1rem !important;
+}
+
+.foundation :global(main > div) {
+  max-width: 1320px !important;
+}
+
+.foundation :global(input),
+.foundation :global(select),
+.foundation :global(textarea) {
+  border-color: var(--term-border) !important;
+  color: #020617;
+}
+
+.foundation :global(input:focus),
+.foundation :global(select:focus),
+.foundation :global(textarea:focus) {
+  border-color: var(--term-brand) !important;
+  box-shadow: 0 0 0 3px rgb(38 66 83 / 10%) !important;
+  outline: none !important;
+}
+
+.foundation :global(.bg-violet-600) {
+  background-color: var(--term-brand) !important;
+}
+
+.foundation :global(.hover\:bg-violet-700:hover) {
+  background-color: var(--term-brand-dark) !important;
+}
+
+.foundation :global(.text-violet-600),
+.foundation :global(.text-violet-700),
+.foundation :global(.text-violet-800),
+.foundation :global(.text-violet-900) {
+  color: var(--term-brand) !important;
+}
+
+.foundation :global(.border-violet-100),
+.foundation :global(.border-violet-200),
+.foundation :global(.border-violet-300) {
+  border-color: rgb(38 66 83 / 22%) !important;
+}
+
+.foundation :global(.bg-violet-50),
+.foundation :global(.bg-violet-50\/30),
+.foundation :global(.bg-violet-50\/60) {
+  background-color: var(--term-brand-soft) !important;
+}
+
+.foundation :global(.hover\:bg-violet-100:hover) {
+  background-color: #dfeaf0 !important;
+}
+
+.foundation :global(article.border-violet-300) {
+  background: linear-gradient(135deg, #fff 0%, var(--term-brand-soft) 100%) !important;
+}
+
+.foundation :global(details),
+.foundation :global(article) {
+  border-color: var(--term-border);
+}
+
+.foundation :global(details > summary) {
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.foundation :global(details > summary:hover) {
+  background-color: #f8fafc;
+}
+
+.foundation :global(details[open] > summary) {
+  border-bottom-color: #e2e8f0;
+}
+
+.foundation :global(main a[href="/mufredat"]),
+.foundation :global(main a[href="/siniflar"]),
+.foundation :global(main a[href="/siniflar/yeni"]),
+.foundation :global(main a[href="/ogretmenler/yeni"]) {
+  gap: 0.55rem;
+}
+
+.foundation :global(main a[href="/mufredat"]::before),
+.foundation :global(main a[href="/siniflar"]::before),
+.foundation :global(main a[href="/siniflar/yeni"]::before),
+.foundation :global(main a[href="/ogretmenler/yeni"]::before) {
+  content: "";
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  background-color: currentColor;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.foundation :global(main a[href="/mufredat"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main a[href="/siniflar"]::before),
+.foundation :global(main a[href="/siniflar/yeni"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18'/%3E%3Cpath d='M5 21V7l7-4 7 4v14'/%3E%3Cpath d='M9 9h6M9 13h6M9 17h6'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main a[href="/ogretmenler/yeni"]::before) {
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M3 21v-2a6 6 0 0 1 12 0v2M19 8v6M16 11h6'/%3E%3C/svg%3E");
+}
+
+.foundation :global(main > div > section:first-of-type article) {
+  min-height: 100%;
+}
+
+.foundation :global(main > div > details:first-of-type),
+.foundation :global(main > div > details:last-of-type) {
+  box-shadow: 0 18px 45px -38px rgb(15 23 42 / 55%);
+}
+
+.foundation :global(main > div > details:first-of-type > summary),
+.foundation :global(main > div > details:last-of-type > summary) {
+  position: relative;
+  overflow: hidden;
+}
+
+.foundation :global(main > div > details:first-of-type > summary::before),
+.foundation :global(main > div > details:last-of-type > summary::before) {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 4px;
+  background: var(--term-brand);
+}
+
+.foundation :global(main article.rounded-3xl) {
+  box-shadow: 0 18px 45px -40px rgb(15 23 42 / 60%);
+}
+
+.foundation :global(main article.rounded-3xl > div:first-child) {
+  border-color: #dbe3e8;
+}
+
+.foundation :global(main article.rounded-2xl) {
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    border-color 160ms ease;
+}
+
+.foundation :global(main article.rounded-2xl:hover) {
+  border-color: #b8c6cf;
+  box-shadow: 0 16px 36px -32px rgb(15 23 42 / 55%);
+}
+
+.foundation :global(main button[type="submit"]) {
+  font-weight: 800;
+}
+
+/* Readiness workflow: show actionable preparation work before passive metrics. */
+.foundation :global(main > div > details:last-of-type) {
+  border-color: rgb(38 66 83 / 28%) !important;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbfc 100%);
+  scroll-margin-top: 1.5rem;
+}
+
+.foundation :global(main > div > details:last-of-type > summary) {
+  background: linear-gradient(100deg, #edf4f7 0%, #ffffff 58%, #f8fafc 100%);
+}
+
+.foundation :global(main > div > details:last-of-type > summary:hover) {
+  background: linear-gradient(100deg, #e3eef2 0%, #ffffff 58%, #f8fafc 100%);
+}
+
+.foundation :global(main > div > details:last-of-type[open] > summary) {
+  border-bottom: 1px solid rgb(38 66 83 / 16%);
+}
+
+.foundation :global(main > div > details:last-of-type > summary > div > span:last-child) {
+  transition:
+    transform 160ms ease,
+    color 160ms ease;
+}
+
+.foundation :global(main > div > details:last-of-type[open] > summary > div > span:last-child) {
+  color: var(--term-brand);
+  transform: rotate(45deg);
+}
+
+.foundation :global(main > div > details:last-of-type > div) {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.foundation :global(main > div > details:last-of-type > div > *) {
+  margin-top: 0 !important;
+}
+
+/* 1: risks, 2: quick actions, 3: class readiness, 4: passive totals. */
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(2)) {
+  order: 1;
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(3)) {
+  order: 2;
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(4)) {
+  order: 3;
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(1)) {
+  order: 4;
+  border-top: 1px solid var(--term-border);
+  padding-top: 2rem;
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(2) article) {
+  min-height: 100%;
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(3) > section) {
+  min-height: 100%;
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(3) a) {
+  border-width: 1px;
+  box-shadow: 0 10px 24px -22px rgb(15 23 42 / 45%);
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(4) article) {
+  border-color: var(--term-border);
+  background: #ffffff;
+}
+
+.foundation :global(main > div > details:last-of-type > div > section:nth-of-type(4) article:hover) {
+  border-color: rgb(38 66 83 / 30%);
+}
+
+@media (min-width: 640px) {
+  .foundation :global(main) {
+    padding: 1.5rem !important;
+  }
+}
+
+@media (min-width: 768px) {
+  .foundation :global(main) {
+    padding: 2rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .foundation :global(details > summary),
+  .foundation :global(main article.rounded-2xl),
+  .foundation :global(main > div > details:last-of-type > summary > div > span:last-child) {
+    transition: none;
+  }
+}

@@ -1,0 +1,133 @@
+.kubifo-final-route main {
+  background: transparent !important;
+}
+
+.kubifo-final-route main > div[class*="max-w-"] {
+  max-width: 1320px !important;
+}
+
+.kubifo-final-route :where(input, select, textarea) {
+  color: #0f172a;
+}
+
+.kubifo-final-route :where(input, select, textarea):focus,
+.kubifo-final-route :where(input, select, textarea):focus-visible {
+  border-color: #264253 !important;
+  box-shadow: 0 0 0 4px rgb(38 66 83 / 0.1) !important;
+  outline: none !important;
+}
+
+.kubifo-final-route [class~="text-violet-900"],
+.kubifo-final-route [class~="text-violet-800"],
+.kubifo-final-route [class~="text-violet-700"],
+.kubifo-final-route [class~="text-violet-600"] {
+  color: #264253 !important;
+}
+
+.kubifo-final-route [class~="bg-violet-50"] {
+  background-color: #edf4f7 !important;
+}
+
+.kubifo-final-route [class~="bg-violet-100"] {
+  background-color: #dfecef !important;
+}
+
+.kubifo-final-route [class~="bg-violet-500"] {
+  background-color: #31596f !important;
+}
+
+.kubifo-final-route [class~="bg-violet-600"] {
+  background-color: #264253 !important;
+  background-image: linear-gradient(to right, #264253, #31596f) !important;
+}
+
+.kubifo-final-route [class~="hover:bg-violet-700"]:hover {
+  background-color: #1d3542 !important;
+  background-image: linear-gradient(to right, #1d3542, #264253) !important;
+}
+
+.kubifo-final-route [class~="border-violet-100"],
+.kubifo-final-route [class~="border-violet-200"],
+.kubifo-final-route [class~="border-violet-300"] {
+  border-color: rgb(38 66 83 / 0.25) !important;
+}
+
+.kubifo-final-route [class~="to-violet-50"] {
+  background-image: linear-gradient(to bottom right, #fff, #edf4f7) !important;
+}
+
+.kubifo-final-route :where(section, header)[class~="rounded-3xl"][class~="bg-white"] {
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 18px 45px -38px rgb(15 23 42 / 0.65);
+}
+
+.kubifo-final-route :where(article, details)[class*="border-slate-200"] {
+  border-color: #cbd5e1 !important;
+}
+
+.kubifo-final-route table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.kubifo-final-route table tbody tr:hover {
+  background-color: rgb(237 244 247 / 0.6) !important;
+}
+
+.kubifo-final-route a,
+.kubifo-final-route button,
+.kubifo-final-route input,
+.kubifo-final-route select,
+.kubifo-final-route textarea {
+  transition-duration: 180ms;
+}
+
+.kubifo-facility-route article[class*="border-slate-200"],
+.kubifo-parent-route article[class*="border-slate-200"] {
+  box-shadow: 0 16px 38px -34px rgb(15 23 42 / 0.55);
+}
+
+.kubifo-facility-route article[class*="border-slate-200"]:hover,
+.kubifo-parent-route article[class*="border-slate-200"]:hover {
+  transform: translateY(-1px);
+  border-color: rgb(38 66 83 / 0.28) !important;
+  box-shadow: 0 20px 44px -34px rgb(15 23 42 / 0.5);
+}
+
+.kubifo-communication-route [class~="border-violet-200"][class~="bg-violet-50"] {
+  border-color: rgb(38 66 83 / 0.25) !important;
+  background-color: #edf4f7 !important;
+  color: #264253 !important;
+}
+
+.kubifo-attendance-route form[class*="bg-slate-50"] {
+  border-color: #cbd5e1 !important;
+  background: linear-gradient(135deg, #f8fafc, #fff) !important;
+}
+
+.kubifo-attendance-route table thead tr {
+  background-color: #f8fafc;
+}
+
+.kubifo-dashboard-route details[open] > summary {
+  background-color: rgb(237 244 247 / 0.62);
+}
+
+.kubifo-parent-route [role="progressbar"] {
+  background-color: #e2e8f0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kubifo-final-route *,
+  .kubifo-final-route *::before,
+  .kubifo-final-route *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .kubifo-facility-route article[class*="border-slate-200"]:hover,
+  .kubifo-parent-route article[class*="border-slate-200"]:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,116 @@
+.announcement-scope main {
+  background: transparent !important;
+}
+
+.announcement-scope main > div {
+  max-width: 1320px !important;
+}
+
+.announcement-scope .text-violet-500,
+.announcement-scope .text-violet-600,
+.announcement-scope .text-violet-700,
+.announcement-scope .text-violet-800,
+.announcement-scope .text-violet-900 {
+  color: #264253 !important;
+}
+
+.announcement-scope .bg-violet-600 {
+  background-color: #264253 !important;
+}
+
+.announcement-scope .bg-violet-100,
+.announcement-scope .bg-violet-50 {
+  background-color: #edf4f7 !important;
+}
+
+.announcement-scope .bg-violet-50\/60 {
+  background-color: rgba(237, 244, 247, 0.72) !important;
+}
+
+.announcement-scope .border-violet-100,
+.announcement-scope .border-violet-200,
+.announcement-scope .border-violet-300,
+.announcement-scope .border-violet-400,
+.announcement-scope .border-violet-500,
+.announcement-scope .border-violet-600 {
+  border-color: rgba(38, 66, 83, 0.24) !important;
+}
+
+.announcement-scope .ring-violet-100 {
+  --tw-ring-color: rgba(38, 66, 83, 0.12) !important;
+}
+
+.announcement-scope .hover\:bg-violet-50:hover,
+.announcement-scope .hover\:bg-violet-100:hover {
+  background-color: #e4eef3 !important;
+}
+
+.announcement-scope .hover\:text-violet-700:hover {
+  color: #1d3542 !important;
+}
+
+.announcement-scope input:not([type="radio"]):not([type="checkbox"]),
+.announcement-scope select,
+.announcement-scope textarea {
+  border-color: rgb(203 213 225) !important;
+}
+
+.announcement-scope input:not([type="radio"]):not([type="checkbox"]):focus,
+.announcement-scope select:focus,
+.announcement-scope textarea:focus {
+  border-color: #264253 !important;
+  box-shadow: 0 0 0 3px rgba(38, 66, 83, 0.1) !important;
+  outline: none !important;
+}
+
+.announcement-scope form > section,
+.announcement-scope main section.rounded-2xl {
+  border-color: rgb(203 213 225);
+}
+
+.announcement-scope details {
+  border-color: rgb(203 213 225) !important;
+  box-shadow: 0 14px 34px -30px rgba(15, 23, 42, 0.55);
+}
+
+.announcement-scope details > summary {
+  min-height: 72px;
+}
+
+.announcement-scope article.rounded-2xl {
+  border-color: rgb(203 213 225);
+}
+
+.announcement-scope .announcement-workflow-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgb(203 213 225);
+  background: linear-gradient(145deg, #fff, #f8fafc);
+  box-shadow: 0 16px 38px -32px rgba(15, 23, 42, 0.6);
+}
+
+.announcement-scope .announcement-workflow-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: #264253;
+}
+
+.announcement-scope .announcement-workflow-icon {
+  display: grid;
+  height: 42px;
+  width: 42px;
+  flex: 0 0 42px;
+  place-items: center;
+  border-radius: 14px;
+  border: 1px solid rgba(38, 66, 83, 0.16);
+  background: #edf4f7;
+  color: #264253;
+}
+
+@media (max-width: 640px) {
+  .announcement-scope main {
+    overflow-x: clip;
+  }
+}
