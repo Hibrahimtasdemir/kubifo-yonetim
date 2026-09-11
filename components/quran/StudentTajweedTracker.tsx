@@ -115,18 +115,58 @@ function statusLabel(
 
 function statusBadgeClass(status: TajweedStatus | "") {
   if (status === "completed") {
-    return "border-emerald-200 bg-emerald-100 text-emerald-800";
+    return "border-emerald-200 bg-emerald-50 text-emerald-800";
   }
   if (status === "learning") {
-    return "border-amber-200 bg-amber-100 text-amber-800";
+    return "border-amber-200 bg-amber-50 text-amber-800";
   }
   return "border-slate-200 bg-slate-100 text-slate-600";
 }
 
 function rowClass(status: TajweedStatus | "", recommended: boolean) {
   if (recommended) return "border-amber-300 bg-amber-50/70";
-  if (status === "completed") return "border-emerald-100 bg-emerald-50/40";
-  return "border-slate-200 bg-white";
+  if (status === "completed") return "border-emerald-200 bg-emerald-50/50";
+  return "border-slate-300 bg-white";
+}
+
+function TajweedIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22Z" />
+      <path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22Z" />
+      <path d="m7.5 9 1 1 2-2" />
+      <path d="m15 9 1 1 1.5-1.5" />
+    </svg>
+  );
+}
+
+function TargetIcon({ className = "h-5 w-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="3" />
+      <path d="M18 6 21 3" />
+      <path d="M17 3h4v4" />
+    </svg>
+  );
 }
 
 function SubmitButton({
@@ -142,7 +182,7 @@ function SubmitButton({
     <button
       type="submit"
       disabled={disabled || pending}
-      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-amber-600 px-5 py-3 text-sm font-black text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:bg-slate-300 sm:w-auto"
+      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:shadow-none sm:w-auto"
     >
       {pending ? labels.saving : disabled ? labels.noChanges : labels.save}
     </button>
@@ -206,6 +246,9 @@ export default function StudentTajweedTracker({
     };
   }, [progressByTopicId]);
 
+  const completionPercent =
+    summary.total > 0 ? Math.round((summary.completed / summary.total) * 100) : 0;
+
   const recommendation = useMemo(() => {
     const learningTopic = topics.find(
       (topic) => progressByTopicId[topic.id]?.status === "learning",
@@ -252,65 +295,80 @@ export default function StudentTajweedTracker({
         value={JSON.stringify(payload)}
       />
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm">
         <div className="grid grid-cols-2 divide-x divide-y divide-slate-200 sm:grid-cols-4 sm:divide-y-0">
           {[
             [labels.summary.total, summary.total, "text-slate-950"],
-            [
-              labels.summary.completed,
-              summary.completed,
-              "text-emerald-700",
-            ],
+            [labels.summary.completed, summary.completed, "text-emerald-700"],
             [labels.summary.learning, summary.learning, "text-amber-700"],
             [labels.summary.notStarted, summary.notStarted, "text-slate-600"],
           ].map(([label, value, valueClass]) => (
             <div
               key={String(label)}
-              className="min-w-0 px-4 py-3 text-center"
+              className="min-w-0 bg-gradient-to-br from-white to-slate-50/60 px-4 py-4 text-center"
             >
-              <p className={`text-2xl font-black ${valueClass}`}>{value}</p>
+              <p className={`text-2xl font-black tabular-nums ${valueClass}`}>
+                {value}
+              </p>
               <p className="mt-1 truncate text-[11px] font-black tracking-[0.08em] text-slate-500">
                 {label}
               </p>
             </div>
           ))}
         </div>
+        <div className="h-1.5 bg-slate-100">
+          <div
+            className="h-full bg-emerald-500 transition-[width]"
+            style={{ width: `${completionPercent}%` }}
+          />
+        </div>
       </section>
 
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3">
-        <p className="text-[11px] font-black tracking-[0.1em] text-amber-700">
-          {labels.recommendation.eyebrow}
-        </p>
-        {recommendation ? (
-          <div className="mt-1 flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-            <p className="break-words font-black text-amber-950">
-              {labels.recommendation.title.replace(
-                "{item}",
-                recommendation.topic.title,
-              )}
+      <section className="rounded-2xl border border-amber-300 bg-gradient-to-br from-amber-50 to-white px-4 py-4 shadow-sm">
+        <div className="flex items-start gap-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-200 bg-white text-amber-700 shadow-sm">
+            <TargetIcon />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-[11px] font-black tracking-[0.1em] text-amber-700">
+              {labels.recommendation.eyebrow}
             </p>
-            <p className="text-xs font-semibold text-amber-800">
-              {recommendation.reason}
-            </p>
+            {recommendation ? (
+              <div className="mt-1 flex min-w-0 flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+                <p className="break-words font-black text-amber-950">
+                  {labels.recommendation.title.replace(
+                    "{item}",
+                    recommendation.topic.title,
+                  )}
+                </p>
+                <p className="text-xs font-semibold text-amber-800">
+                  {recommendation.reason}
+                </p>
+              </div>
+            ) : (
+              <p className="mt-1 font-bold text-emerald-800">
+                {labels.recommendation.completed}
+              </p>
+            )}
           </div>
-        ) : (
-          <p className="mt-1 font-bold text-emerald-800">
-            {labels.recommendation.completed}
-          </p>
-        )}
+        </div>
       </section>
 
       <div className="space-y-3">
-        {sections.map((section) => {
+        {sections.map((section, sectionIndex) => {
           const isOpen = openSectionId === section.id;
           const completedCount = section.topics.filter(
             (topic) => progressByTopicId[topic.id]?.status === "completed",
           ).length;
+          const sectionPercent =
+            section.topics.length > 0
+              ? Math.round((completedCount / section.topics.length) * 100)
+              : 0;
 
           return (
             <section
               key={section.id}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+              className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-sm"
             >
               <button
                 type="button"
@@ -322,8 +380,15 @@ export default function StudentTajweedTracker({
                 }}
                 aria-expanded={isOpen}
                 aria-controls={`tajweed-section-${section.id}`}
-                className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-slate-50 sm:px-5"
+                className={`flex min-h-20 w-full items-center gap-3 px-4 py-3 text-left transition sm:px-5 ${
+                  isOpen ? "bg-amber-50/60" : "hover:bg-slate-50"
+                }`}
               >
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-amber-200 bg-amber-50 text-amber-700 shadow-sm">
+                  <span className="text-xs font-black tabular-nums">
+                    {String(sectionIndex + 1).padStart(2, "0")}
+                  </span>
+                </span>
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-black text-slate-950">
                     {section.title}
@@ -333,13 +398,19 @@ export default function StudentTajweedTracker({
                       .replace("{completed}", String(completedCount))
                       .replace("{total}", String(section.topics.length))}
                   </span>
+                  <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-slate-100">
+                    <span
+                      className="block h-full rounded-full bg-amber-500 transition-[width]"
+                      style={{ width: `${sectionPercent}%` }}
+                    />
+                  </span>
                 </span>
-                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-800">
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-black text-emerald-800">
                   {completedCount}/{section.topics.length}
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`text-sm font-black text-slate-400 transition ${
+                  className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-xs font-black text-slate-500 transition ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 >
@@ -353,7 +424,7 @@ export default function StudentTajweedTracker({
               {isOpen && (
                 <div
                   id={`tajweed-section-${section.id}`}
-                  className="space-y-2 border-t border-slate-200 bg-slate-50 p-2 sm:p-3"
+                  className="space-y-2 border-t border-slate-300 bg-slate-50/70 p-2 sm:p-3"
                 >
                   {section.topics.map((topic, index) => {
                     const editableProgress = progressByTopicId[topic.id] ?? {
@@ -361,8 +432,7 @@ export default function StudentTajweedTracker({
                       teacherNote: "",
                     };
                     const itemOpen = openTopicId === topic.id;
-                    const recommended =
-                      recommendation?.topic.id === topic.id;
+                    const recommended = recommendation?.topic.id === topic.id;
                     const sourcePages =
                       topic.sourcePageStart === topic.sourcePageEnd
                         ? String(topic.sourcePageStart)
@@ -371,7 +441,7 @@ export default function StudentTajweedTracker({
                     return (
                       <article
                         key={topic.id}
-                        className={`overflow-hidden rounded-xl border ${rowClass(
+                        className={`overflow-hidden rounded-xl border shadow-sm ${rowClass(
                           editableProgress.status,
                           recommended,
                         )}`}
@@ -385,9 +455,9 @@ export default function StudentTajweedTracker({
                           }
                           aria-expanded={itemOpen}
                           aria-controls={`tajweed-topic-${topic.id}`}
-                          className="flex min-h-14 w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-white/70 sm:px-4"
+                          className="flex min-h-16 w-full items-center gap-3 px-3 py-3 text-left transition hover:bg-white/70 sm:px-4"
                         >
-                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-slate-100 text-xs font-black text-slate-500">
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-slate-200 bg-slate-100 text-xs font-black text-slate-500">
                             {String(index + 1).padStart(2, "0")}
                           </span>
 
@@ -397,16 +467,18 @@ export default function StudentTajweedTracker({
                                 {topic.title}
                               </span>
                               {recommended && (
-                                <span className="rounded-full bg-amber-600 px-2 py-0.5 text-[10px] font-black text-white">
+                                <span className="rounded-full border border-amber-300 bg-amber-600 px-2 py-0.5 text-[10px] font-black text-white">
                                   {labels.item.recommended}
                                 </span>
                               )}
                             </span>
-                            <span className="mt-0.5 block truncate text-xs font-semibold text-slate-500">
+                            <span className="mt-1 block truncate text-xs font-semibold text-slate-500">
                               {labels.item.sourcePage.replace(
                                 "{pages}",
                                 sourcePages,
                               )}
+                              {" · "}
+                              {labels.item.difficulty}: {topic.difficultyLevel}/5
                             </span>
                           </span>
 
@@ -423,7 +495,7 @@ export default function StudentTajweedTracker({
 
                           <span
                             aria-hidden="true"
-                            className={`shrink-0 text-xs font-black text-slate-400 transition ${
+                            className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border border-slate-200 bg-white text-xs font-black text-slate-500 transition ${
                               itemOpen ? "rotate-180" : ""
                             }`}
                           >
@@ -435,7 +507,7 @@ export default function StudentTajweedTracker({
                         {itemOpen && (
                           <div
                             id={`tajweed-topic-${topic.id}`}
-                            className="border-t border-slate-200 bg-white px-3 py-3 sm:px-4"
+                            className="border-t border-slate-300 bg-white px-3 py-4 sm:px-4"
                           >
                             <div className="flex flex-wrap items-center gap-2 sm:hidden">
                               <span
@@ -463,8 +535,7 @@ export default function StudentTajweedTracker({
                                   ["completed", labels.statuses.completed],
                                 ] as const
                               ).map(([value, label]) => {
-                                const selected =
-                                  editableProgress.status === value;
+                                const selected = editableProgress.status === value;
 
                                 return (
                                   <button
@@ -472,18 +543,16 @@ export default function StudentTajweedTracker({
                                     type="button"
                                     disabled={!canManage}
                                     onClick={() =>
-                                      updateProgress(topic.id, {
-                                        status: value,
-                                      })
+                                      updateProgress(topic.id, { status: value })
                                     }
-                                    className={`min-h-10 rounded-xl border px-3 py-2 text-sm font-black transition disabled:cursor-not-allowed disabled:opacity-70 ${
+                                    className={`min-h-11 rounded-xl border px-3 py-2 text-sm font-black shadow-sm transition focus-visible:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-70 ${
                                       selected
                                         ? value === "completed"
-                                          ? "border-emerald-600 bg-emerald-600 text-white"
+                                          ? "border-emerald-600 bg-emerald-600 text-white focus-visible:ring-emerald-100"
                                           : value === "learning"
-                                            ? "border-amber-600 bg-amber-600 text-white"
-                                            : "border-slate-600 bg-slate-700 text-white"
-                                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                            ? "border-amber-600 bg-amber-600 text-white focus-visible:ring-amber-100"
+                                            : "border-slate-700 bg-slate-700 text-white focus-visible:ring-slate-200"
+                                        : "border-slate-300 bg-white text-slate-600 hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-[#264253]/10"
                                     }`}
                                   >
                                     {label}
@@ -492,7 +561,7 @@ export default function StudentTajweedTracker({
                               })}
                             </div>
 
-                            <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-3 sm:grid-cols-2 lg:grid-cols-3">
+                            <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2 lg:grid-cols-3">
                               <div>
                                 <p className="text-[10px] font-black tracking-[0.08em] text-slate-400">
                                   {labels.item.sourcePage.replace(
@@ -514,8 +583,7 @@ export default function StudentTajweedTracker({
                                   {labels.item.startedAt}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
-                                  {topic.progress.startedAtLabel ??
-                                    labels.item.noValue}
+                                  {topic.progress.startedAtLabel ?? labels.item.noValue}
                                 </p>
                               </div>
                               <div>
@@ -523,8 +591,7 @@ export default function StudentTajweedTracker({
                                   {labels.item.completedAt}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
-                                  {topic.progress.completedAtLabel ??
-                                    labels.item.noValue}
+                                  {topic.progress.completedAtLabel ?? labels.item.noValue}
                                 </p>
                               </div>
                               <div>
@@ -532,8 +599,7 @@ export default function StudentTajweedTracker({
                                   {labels.item.lastReviewedAt}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
-                                  {topic.progress.lastReviewedAtLabel ??
-                                    labels.item.noValue}
+                                  {topic.progress.lastReviewedAtLabel ?? labels.item.noValue}
                                 </p>
                               </div>
                               <div>
@@ -541,13 +607,11 @@ export default function StudentTajweedTracker({
                                   {labels.item.assessedBy}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
-                                  {topic.progress.assessedByName ??
-                                    labels.item.noValue}
+                                  {topic.progress.assessedByName ?? labels.item.noValue}
                                 </p>
                                 {topic.progress.assessedAtLabel && (
                                   <p className="mt-0.5 text-xs font-semibold text-slate-500">
-                                    {labels.item.assessedAt}:{" "}
-                                    {topic.progress.assessedAtLabel}
+                                    {labels.item.assessedAt}: {topic.progress.assessedAtLabel}
                                   </p>
                                 )}
                               </div>
@@ -568,7 +632,7 @@ export default function StudentTajweedTracker({
                                   })
                                 }
                                 placeholder={labels.item.teacherNotePlaceholder}
-                                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-100 disabled:cursor-not-allowed disabled:bg-slate-100"
+                                className="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                               />
                             </label>
                           </div>
@@ -583,14 +647,10 @@ export default function StudentTajweedTracker({
         })}
       </div>
 
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-2xl border border-slate-300 bg-white/95 p-3 shadow-xl backdrop-blur sm:flex-row sm:items-center sm:justify-between">
         <p
           className={`text-sm font-bold ${
-            canManage
-              ? hasChanges
-                ? "text-amber-700"
-                : "text-slate-500"
-              : "text-slate-500"
+            canManage && hasChanges ? "text-[#264253]" : "text-slate-500"
           }`}
         >
           {canManage
