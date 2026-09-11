@@ -286,7 +286,7 @@ export default async function DeleteMemberPage({
             <p className="text-sm font-semibold leading-6 text-red-800">
               {isGerman
                 ? "Bitte behebe zuerst den Datenbank- oder Abfragefehler und öffne diese Sicherheitsprüfung anschließend erneut."
-                : "Önce veritabanı veya sorgu hatasını giderip ardından bu güvenlik kontrolünü yeniden aç."
+                : "Önce veritabanı veya sorgu hatasını giderip ardından bu güvenlik kontrolünü yeniden aç."}
             </p>
           </SectionCard>
         ) : canDeletePermanently ? (
