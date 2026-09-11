@@ -5,12 +5,14 @@ import {
   getTeacherDashboardData,
   type TeacherDashboardLocale,
 } from "@/lib/dashboard/teacherDashboardData";
+import { getTeacherBirthdaySummary } from "@/lib/dashboard/teacherBirthdays";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import TeacherPortalCommandCenter from "@/components/dashboard/teacher/TeacherPortalCommandCenter";
 import TeacherAnnouncementsPanel from "@/components/dashboard/teacher/TeacherAnnouncementsPanel";
 import TeacherAttentionCenter from "@/components/dashboard/teacher/TeacherAttentionCenter";
+import TeacherBirthdaysPanel from "@/components/dashboard/teacher/TeacherBirthdaysPanel";
 import TeacherClassWorkspace from "@/components/dashboard/teacher/TeacherClassWorkspace";
 import CampaignDashboardPanel from "@/components/dashboard/CampaignDashboardPanel";
 import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPanel";
@@ -95,7 +97,10 @@ function EmptyTeacherDashboard({ locale, reason }: { locale: TeacherDashboardLoc
 export default async function TeacherDashboard({ currentUser }: { currentUser: AppUser }) {
   const locale = getAppLocale(await getLocale());
   const copy = copyByLocale[locale];
-  const dashboardData = await getTeacherDashboardData({ currentUser, locale });
+  const [dashboardData, birthdaySummary] = await Promise.all([
+    getTeacherDashboardData({ currentUser, locale }),
+    getTeacherBirthdaySummary({ currentUser }),
+  ]);
 
   if (dashboardData.status === "missing-profile") return <EmptyTeacherDashboard locale={locale} reason="profile" />;
   if (dashboardData.status === "no-assignment") return <EmptyTeacherDashboard locale={locale} reason="assignment" />;
@@ -136,6 +141,12 @@ export default async function TeacherDashboard({ currentUser }: { currentUser: A
               unreadCount={dashboardData.announcementSummary.unreadCount}
               items={dashboardData.announcementSummary.items}
               hasError={dashboardData.announcementSummary.error}
+            />
+
+            <TeacherBirthdaysPanel
+              locale={locale}
+              items={birthdaySummary.items}
+              hasError={birthdaySummary.hasError}
             />
 
             <CampaignDashboardPanel
