@@ -125,8 +125,11 @@ export async function updateManagedUser(formData: FormData) {
   }
 
   const ownerEmail = getKubifoOwnerEmail();
+  const ownerSensitiveChange = Boolean(
+    ownerEmail && (!isActive || role !== "admin" || newPassword)
+  );
 
-  if (ownerEmail && (!isActive || role !== "admin")) {
+  if (ownerSensitiveChange) {
     const { data: targetAuthUser, error: targetAuthUserError } =
       await supabaseAdmin.auth.admin.getUserById(userId);
 
@@ -139,16 +142,26 @@ export async function updateManagedUser(formData: FormData) {
 
       redirectToEditUserForm(
         userId,
-        "Ana yönetici hesabı doğrulanamadığı için rol veya aktiflik değişikliği yapılamadı."
+        "Ana yönetici hesabı doğrulanamadığı için hassas hesap değişikliği yapılamadı."
       );
     }
 
     const targetEmail = targetAuthUser.user?.email?.trim().toLowerCase() ?? "";
+    const currentEmail = currentUser.email.trim().toLowerCase();
+    const targetIsOwner = targetEmail === ownerEmail;
+    const currentUserIsOwner = currentEmail === ownerEmail;
 
-    if (targetEmail === ownerEmail) {
+    if (targetIsOwner && (!isActive || role !== "admin")) {
       redirectToEditUserForm(
         userId,
         "Ana yönetici hesabı pasif yapılamaz veya yönetici rolünden çıkarılamaz."
+      );
+    }
+
+    if (targetIsOwner && newPassword && !currentUserIsOwner) {
+      redirectToEditUserForm(
+        userId,
+        "Ana yönetici hesabının şifresini yalnızca ana yönetici değiştirebilir."
       );
     }
   }
