@@ -220,19 +220,26 @@ export async function createManagedUser(formData: FormData) {
     );
   }
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "user_created",
-    entityType: "user",
-    entityId: userId,
-    summary: `Yeni kullanıcı oluşturuldu: ${fullName} · ${roleLabel(role)}.`,
-    metadata: {
-      role,
-      teacher_id: role === "teacher" ? teacherId : null,
-      guardian_id: role === "guardian" ? guardianId : null,
-      is_active: isActive,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "user_created",
+      entityType: "user",
+      entityId: userId,
+      summary: `Yeni kullanıcı oluşturuldu: ${fullName} · ${roleLabel(role)}.`,
+      metadata: {
+        role,
+        teacher_id: role === "teacher" ? teacherId : null,
+        guardian_id: role === "guardian" ? guardianId : null,
+        is_active: isActive,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Kullanıcı oluşturma audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
 
   revalidatePath("/kullanicilar");
   revalidatePath("/islem-gecmisi");
