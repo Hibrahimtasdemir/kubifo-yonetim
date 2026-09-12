@@ -163,11 +163,17 @@ export async function updateCampaignTaskProgress(
     const teacherClassIds =
       await getTeacherAssignedClassIds(user);
 
-    if (
-      !studentClassIds.some((classId) =>
-        teacherClassIds.includes(classId),
-      )
-    ) {
+    const teacherCanTrackStudent = allStudents
+      ? studentClassIds.some((classId) =>
+          teacherClassIds.includes(classId),
+        )
+      : studentClassIds.some(
+          (classId) =>
+            teacherClassIds.includes(classId) &&
+            targetClassIds.includes(classId),
+        );
+
+    if (!teacherCanTrackStudent) {
       redirect("/yetkisiz");
     }
   }
