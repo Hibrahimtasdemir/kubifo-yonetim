@@ -77,6 +77,24 @@ export async function createManagedUser(formData: FormData) {
   }
 
   if (role === "teacher") {
+    const { data: teacher, error: teacherError } = await supabaseAdmin
+      .from("teachers")
+      .select("id")
+      .eq("id", teacherId)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (teacherError) {
+      console.error("[Öğretmen kaydı doğrulama hatası]", teacherError);
+      redirectToNewUserForm("Öğretmen kaydı doğrulanamadı.");
+    }
+
+    if (!teacher) {
+      redirectToNewUserForm(
+        "Seçilen öğretmen bulunamadı veya aktif değil."
+      );
+    }
+
     const { data: existingTeacherUser, error: existingTeacherUserError } =
       await supabaseAdmin
         .from("user_profiles")
@@ -202,19 +220,26 @@ export async function createManagedUser(formData: FormData) {
     );
   }
 
-  await createAuditLog({
-    actorUserId: currentUser.id,
-    action: "user_created",
-    entityType: "user",
-    entityId: userId,
-    summary: `Yeni kullanıcı oluşturuldu: ${fullName} · ${roleLabel(role)}.`,
-    metadata: {
-      role,
-      teacher_id: role === "teacher" ? teacherId : null,
-      guardian_id: role === "guardian" ? guardianId : null,
-      is_active: isActive,
-    },
-  });
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: "user_created",
+      entityType: "user",
+      entityId: userId,
+      summary: `Yeni kullanıcı oluşturuldu: ${fullName} · ${roleLabel(role)}.`,
+      metadata: {
+        role,
+        teacher_id: role === "teacher" ? teacherId : null,
+        guardian_id: role === "guardian" ? guardianId : null,
+        is_active: isActive,
+      },
+    });
+  } catch (auditError) {
+    console.error(
+      "[Kullanıcı oluşturma audit kaydı oluşturulamadı]",
+      auditError
+    );
+  }
 
   revalidatePath("/kullanicilar");
   revalidatePath("/islem-gecmisi");

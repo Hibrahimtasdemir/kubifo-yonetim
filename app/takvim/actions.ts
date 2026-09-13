@@ -4,7 +4,10 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyPermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
-import { getCalendarAccessContext } from "@/lib/calendar/access";
+import {
+  canManageCalendarEvent,
+  getCalendarAccessContext,
+} from "@/lib/calendar/access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { get24HourTimeFromForm } from "@/lib/time";
 
@@ -522,6 +525,10 @@ export async function updateCalendarEventDraft(
     redirect(
       `/takvim/etkinlikler/${eventId}`,
     );
+  }
+
+  if (!(await canManageCalendarEvent(user, eventId))) {
+    redirect("/yetkisiz");
   }
 
   const requestedScope =

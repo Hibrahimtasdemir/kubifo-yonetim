@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
+import { getKubifoOwnerEmail } from "@/lib/env/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
 
@@ -121,6 +122,48 @@ export async function updateManagedUser(formData: FormData) {
     console.error("[Kullanıcı profili bulunamadı]", targetProfileError);
 
     redirect("/kullanicilar?error=Kullanıcı bulunamadı.");
+  }
+
+  const ownerEmail = getKubifoOwnerEmail();
+  const ownerSensitiveChange = Boolean(
+    ownerEmail && (!isActive || role !== "admin" || newPassword)
+  );
+
+  if (ownerSensitiveChange) {
+    const { data: targetAuthUser, error: targetAuthUserError } =
+      await supabaseAdmin.auth.admin.getUserById(userId);
+
+    if (targetAuthUserError) {
+      console.error("[Ana yönetici hesabı doğrulanamadı]", {
+        userId,
+        message: targetAuthUserError.message,
+        status: targetAuthUserError.status,
+      });
+
+      redirectToEditUserForm(
+        userId,
+        "Ana yönetici hesabı doğrulanamadığı için hassas hesap değişikliği yapılamadı."
+      );
+    }
+
+    const targetEmail = targetAuthUser.user?.email?.trim().toLowerCase() ?? "";
+    const currentEmail = currentUser.email.trim().toLowerCase();
+    const targetIsOwner = targetEmail === ownerEmail;
+    const currentUserIsOwner = currentEmail === ownerEmail;
+
+    if (targetIsOwner && (!isActive || role !== "admin")) {
+      redirectToEditUserForm(
+        userId,
+        "Ana yönetici hesabı pasif yapılamaz veya yönetici rolünden çıkarılamaz."
+      );
+    }
+
+    if (targetIsOwner && newPassword && !currentUserIsOwner) {
+      redirectToEditUserForm(
+        userId,
+        "Ana yönetici hesabının şifresini yalnızca ana yönetici değiştirebilir."
+      );
+    }
   }
 
   if (role === "teacher") {
