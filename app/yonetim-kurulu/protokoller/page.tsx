@@ -87,7 +87,7 @@ export default async function BoardMeetingMinutesPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/yonetim-kurulu"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
               >
                 {isGerman ? "Vorstand" : "Yönetim Kurulu"}
               </Link>
@@ -95,7 +95,7 @@ export default async function BoardMeetingMinutesPage({
               {canManage && (
                 <Link
                   href="/yonetim-kurulu/protokoller/yeni"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white hover:bg-[#1b3140]"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white hover:bg-[#1b3140]"
                 >
                   {isGerman ? "Neues Protokoll" : "Yeni Protokol"}
                 </Link>
