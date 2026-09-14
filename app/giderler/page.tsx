@@ -752,7 +752,7 @@ export default async function ExpensesPage({
                     ? "Empfänger, Belegnummer, Kategorie oder Notiz"
                     : "Ödeme yapılan, belge no, kategori veya not"
                 }
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -768,7 +768,7 @@ export default async function ExpensesPage({
                 name="month"
                 type="month"
                 defaultValue={selectedMonth}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -783,7 +783,7 @@ export default async function ExpensesPage({
                 id="status"
                 name="status"
                 defaultValue={selectedStatus}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="all">
                   {isGerman ? "Alle Einträge" : "Tüm kayıtlar"}
@@ -808,7 +808,7 @@ export default async function ExpensesPage({
                 id="category"
                 name="category"
                 defaultValue={selectedCategory}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">
                   {isGerman ? "Alle Kategorien" : "Tüm kategoriler"}
@@ -839,7 +839,7 @@ export default async function ExpensesPage({
                 id="paymentMethod"
                 name="paymentMethod"
                 defaultValue={selectedPaymentMethod}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">
                   {isGerman ? "Alle Methoden" : "Tüm yöntemler"}

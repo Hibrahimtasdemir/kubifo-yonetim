@@ -986,7 +986,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                     ? "Belegnummer, Schüler, Mitglied oder Spender"
                     : "Makbuz no, öğrenci, üye veya bağışçı"
                 }
-                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -999,7 +999,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 name="month"
                 type="month"
                 defaultValue={selectedMonth}
-                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -1011,7 +1011,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 id="paymentType"
                 name="paymentType"
                 defaultValue={selectedPaymentType}
-                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">{isGerman ? "Alle Arten" : "Tüm türler"}</option>
                 <option value="course_fee">
@@ -1035,7 +1035,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 id="paymentMethod"
                 name="paymentMethod"
                 defaultValue={selectedPaymentMethod}
-                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">{isGerman ? "Alle Methoden" : "Tüm yöntemler"}</option>
                 <option value="cash">{isGerman ? "Bar" : "Elden"}</option>
@@ -1053,7 +1053,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 id="paymentStatus"
                 name="paymentStatus"
                 defaultValue={selectedPaymentStatus}
-                className="min-h-11 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">{isGerman ? "Alle Status" : "Tüm durumlar"}</option>
                 <option value="posted">{isGerman ? "Gültig" : "Geçerli"}</option>
