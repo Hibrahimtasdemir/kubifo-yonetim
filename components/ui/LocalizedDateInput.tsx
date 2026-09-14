@@ -191,7 +191,7 @@ export default function LocalizedDateInput({
       className={`min-w-0 ${className}`}
       disabled={disabled}
     >
-      <legend className="mb-2 block text-sm font-semibold text-slate-900">
+      <legend className="mb-2 block text-sm font-bold text-slate-800">
         {label}
         {required && (
           <span aria-hidden="true" className="ml-1">
@@ -237,7 +237,7 @@ export default function LocalizedDateInput({
               setDay(padDatePart(day));
               markAsInteracted();
             }}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
 
@@ -266,7 +266,7 @@ export default function LocalizedDateInput({
               setMonth(padDatePart(month));
               markAsInteracted();
             }}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
 
@@ -293,7 +293,7 @@ export default function LocalizedDateInput({
               markAsInteracted();
             }}
             onBlur={markAsInteracted}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
       </div>
