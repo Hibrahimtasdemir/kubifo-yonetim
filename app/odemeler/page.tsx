@@ -1067,14 +1067,14 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
               {hasActiveFilter && (
                 <Link
                   href="/odemeler"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
                 >
                   {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                 </Link>
               )}
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
               >
                 {isGerman ? "Filtern" : "Filtrele"}
               </button>
