@@ -175,7 +175,7 @@ export default function CalendarEventEditForm({
                 defaultValue={
                   initialValues.audience
                 }
-                className="min-h-11 w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 pr-10 text-sm font-semibold"
+                className="min-h-12 w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 pr-10 text-sm font-semibold"
               >
                 <option value="all">
                   {isGerman
@@ -258,7 +258,7 @@ export default function CalendarEventEditForm({
                 defaultValue={
                   initialValues.category
                 }
-                className="min-h-11 w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 pr-10 text-sm font-semibold"
+                className="min-h-12 w-full appearance-none rounded-xl border border-slate-300 bg-white px-3 pr-10 text-sm font-semibold"
               >
                 <option value="general">
                   {isGerman
@@ -319,7 +319,7 @@ export default function CalendarEventEditForm({
               defaultValue={
                 initialValues.location
               }
-              className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-semibold"
+              className="min-h-12 rounded-xl border border-slate-300 px-3 text-sm font-semibold"
             />
           </label>
 
@@ -336,7 +336,7 @@ export default function CalendarEventEditForm({
               defaultValue={
                 initialValues.startDate
               }
-              className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-semibold"
+              className="min-h-12 rounded-xl border border-slate-300 px-3 text-sm font-semibold"
             />
           </label>
 
@@ -353,7 +353,7 @@ export default function CalendarEventEditForm({
               defaultValue={
                 initialValues.endDate
               }
-              className="min-h-11 rounded-xl border border-slate-300 px-3 text-sm font-semibold"
+              className="min-h-12 rounded-xl border border-slate-300 px-3 text-sm font-semibold"
             />
           </label>
         </div>
@@ -418,7 +418,7 @@ export default function CalendarEventEditForm({
               initialValues.titleTr
             }
             placeholder={tAudit4("calendarEdit.turkishTitle")}
-            className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold"
+            className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold"
           />
 
           <textarea
@@ -462,7 +462,7 @@ export default function CalendarEventEditForm({
                   initialValues.titleDe
                 }
                 placeholder="Deutscher Titel"
-                className="min-h-11 w-full rounded-xl border border-violet-200 bg-white px-3 text-sm font-semibold"
+                className="min-h-12 w-full rounded-xl border border-violet-200 bg-white px-3 text-sm font-semibold"
               />
               <textarea
                 name="descriptionDe"
@@ -483,7 +483,7 @@ export default function CalendarEventEditForm({
         <div className="flex flex-wrap gap-3">
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white transition hover:bg-[#1b3140]"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white transition hover:bg-[#1b3140]"
           >
             {isGerman
               ? "Änderungen speichern"
