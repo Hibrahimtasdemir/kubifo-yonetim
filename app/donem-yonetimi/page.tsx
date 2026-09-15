@@ -8,11 +8,11 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import AcademicYearStatusActionForm from "@/components/academic-years/AcademicYearStatusActionForm";
 import {
   createAcademicYear,
   saveFixedSchoolBreaks,
   updateAcademicYear,
-  updateAcademicYearStatus,
 } from "./actions";
 
 type AcademicYearStatus = "draft" | "active" | "archived";
@@ -119,7 +119,7 @@ const FIXED_BREAKS: {
 ];
 
 const inputClassName =
-  "h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
+  "h-12 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
 const textareaClassName =
   "w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100";
 const labelClassName =
@@ -635,13 +635,13 @@ export default async function TermManagementPage({
             <div className="flex flex-wrap justify-end gap-2">
               <Link
                 href="/mufredat"
-                className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
               >
                 {t("header.actions.curriculum")}
               </Link>
               <Link
                 href="/siniflar"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
               >
                 {t("header.actions.classes")}
               </Link>
@@ -670,7 +670,7 @@ export default async function TermManagementPage({
 
         <details className="mb-8 rounded-3xl border border-slate-200 bg-white shadow-sm">
           <summary className="cursor-pointer list-none p-5 sm:p-6">
-            <div className="flex min-h-11 items-center justify-between gap-4">
+            <div className="flex min-h-12 items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-600">
                   {t("academicYears.create.eyebrow")}
@@ -780,7 +780,7 @@ export default async function TermManagementPage({
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
               >
                 {t("academicYears.create.submit")}
               </button>
@@ -855,58 +855,33 @@ export default async function TermManagementPage({
 
                         <div className="flex flex-wrap gap-2">
                           {academicYear.status !== "active" && (
-                            <form action={updateAcademicYearStatus}>
-                              <input
-                                type="hidden"
-                                name="academicYearId"
-                                value={academicYear.id}
-                              />
-                              <input type="hidden" name="status" value="active" />
-                              <button
-                                type="submit"
-                                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
-                              >
-                                {t("academicYears.actions.activate")}
-                              </button>
-                            </form>
+                            <AcademicYearStatusActionForm
+  locale={locale}
+  academicYearId={academicYear.id}
+  academicYearLabel={academicYear.label}
+  nextStatus="active"
+  label={t("academicYears.actions.activate")}
+/>
                           )}
 
                           {academicYear.status === "active" && (
-                            <form action={updateAcademicYearStatus}>
-                              <input
-                                type="hidden"
-                                name="academicYearId"
-                                value={academicYear.id}
-                              />
-                              <input type="hidden" name="status" value="draft" />
-                              <button
-                                type="submit"
-                                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-                              >
-                                {t("academicYears.actions.moveToDraft")}
-                              </button>
-                            </form>
+                            <AcademicYearStatusActionForm
+  locale={locale}
+  academicYearId={academicYear.id}
+  academicYearLabel={academicYear.label}
+  nextStatus="draft"
+  label={t("academicYears.actions.moveToDraft")}
+/>
                           )}
 
                           {academicYear.status !== "archived" && (
-                            <form action={updateAcademicYearStatus}>
-                              <input
-                                type="hidden"
-                                name="academicYearId"
-                                value={academicYear.id}
-                              />
-                              <input
-                                type="hidden"
-                                name="status"
-                                value="archived"
-                              />
-                              <button
-                                type="submit"
-                                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-                              >
-                                {t("academicYears.actions.archive")}
-                              </button>
-                            </form>
+                            <AcademicYearStatusActionForm
+  locale={locale}
+  academicYearId={academicYear.id}
+  academicYearLabel={academicYear.label}
+  nextStatus="archived"
+  label={t("academicYears.actions.archive")}
+/>
                           )}
                         </div>
                       </div>
@@ -1050,7 +1025,7 @@ export default async function TermManagementPage({
                           <div className="flex justify-end pt-1">
                             <button
                               type="submit"
-                              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
+                              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
                             >
                               {t("schoolBreaks.submit")}
                             </button>
@@ -1060,7 +1035,7 @@ export default async function TermManagementPage({
 
                       <details className="h-fit rounded-2xl border border-slate-200 bg-white">
                         <summary className="cursor-pointer list-none p-4 font-black text-slate-800">
-                          <div className="flex min-h-11 items-center justify-between gap-3">
+                          <div className="flex min-h-12 items-center justify-between gap-3">
                             <span>{t("academicYears.edit.title")}</span>
                             <span className="text-slate-400">＋</span>
                           </div>
@@ -1187,7 +1162,7 @@ export default async function TermManagementPage({
 
                           <button
                             type="submit"
-                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-800"
+                            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-800"
                           >
                             {t("academicYears.edit.submit")}
                           </button>
@@ -1208,7 +1183,7 @@ export default async function TermManagementPage({
 
         <details className="rounded-3xl border border-slate-200 bg-white shadow-sm">
           <summary className="cursor-pointer list-none p-5 sm:p-6">
-            <div className="flex min-h-11 items-center justify-between gap-4">
+            <div className="flex min-h-12 items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-600">
                   {t("operational.header.eyebrow")}
@@ -1258,21 +1233,21 @@ export default async function TermManagementPage({
                 <div className="space-y-3">
                   <Link
                     href="/siniflar/yeni"
-                    className="flex min-h-11 items-center justify-between rounded-2xl border border-violet-100 bg-violet-50 p-4 font-bold text-violet-800 transition hover:bg-violet-100"
+                    className="flex min-h-12 items-center justify-between rounded-2xl border border-violet-100 bg-violet-50 p-4 font-bold text-violet-800 transition hover:bg-violet-100"
                   >
                     <span>{t("operational.quickFlow.newClass")}</span>
                     <span>→</span>
                   </Link>
                   <Link
                     href="/ogretmenler/yeni"
-                    className="flex min-h-11 items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50 p-4 font-bold text-emerald-800 transition hover:bg-emerald-100"
+                    className="flex min-h-12 items-center justify-between rounded-2xl border border-emerald-100 bg-emerald-50 p-4 font-bold text-emerald-800 transition hover:bg-emerald-100"
                   >
                     <span>{t("operational.quickFlow.newTeacher")}</span>
                     <span>→</span>
                   </Link>
                   <Link
                     href="/siniflar"
-                    className="flex min-h-11 items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 p-4 font-bold text-sky-800 transition hover:bg-sky-100"
+                    className="flex min-h-12 items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 p-4 font-bold text-sky-800 transition hover:bg-sky-100"
                   >
                     <span>{t("operational.quickFlow.assignTeacher")}</span>
                     <span>→</span>
@@ -1291,7 +1266,7 @@ export default async function TermManagementPage({
                       <Link
                         key={student.id}
                         href={`/ogrenciler/${student.id}/sinif-kurs`}
-                        className="flex min-h-11 items-center justify-between rounded-2xl border border-red-100 bg-red-50 p-4 font-bold text-red-800 transition hover:bg-red-100"
+                        className="flex min-h-12 items-center justify-between rounded-2xl border border-red-100 bg-red-50 p-4 font-bold text-red-800 transition hover:bg-red-100"
                       >
                         <span>
                           {student.first_name} {student.last_name}
@@ -1332,7 +1307,7 @@ export default async function TermManagementPage({
                       <Link
                         key={teacher.id}
                         href="/siniflar"
-                        className="flex min-h-11 items-center justify-between rounded-2xl border border-amber-100 bg-amber-50 p-4 font-bold text-amber-800 transition hover:bg-amber-100"
+                        className="flex min-h-12 items-center justify-between rounded-2xl border border-amber-100 bg-amber-50 p-4 font-bold text-amber-800 transition hover:bg-amber-100"
                       >
                         <span>{teacher.display_name}</span>
                         <span>
@@ -1482,7 +1457,7 @@ export default async function TermManagementPage({
                   action={
                     <Link
                       href="/siniflar/yeni"
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 font-bold text-white transition hover:bg-violet-700"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 font-bold text-white transition hover:bg-violet-700"
                     >
                       {t("operational.classTable.createClass")}
                     </Link>
