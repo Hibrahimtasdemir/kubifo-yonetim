@@ -512,11 +512,11 @@ export default async function ClassDetailPage({
       ];
 
   const primaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
+    "inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
   const secondaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+    "inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
   const brandSoftActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+    "inline-flex min-h-12 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
 
   const renderSummaryCards = () => (
     <section
@@ -540,7 +540,8 @@ export default async function ClassDetailPage({
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1320px]">
         <PageHeader
-          eyebrow={isGerman ? "KLASSENDETAILS" : "SINIF DETAYI"}
+  className="!overflow-visible z-40"
+  eyebrow={isGerman ? "KLASSENDETAILS" : "SINIF DETAYI"}
           title={classRoom.name}
           description={`${classRoom.academic_year} · ${formatMeetingDay(
             classRoom.meeting_day,
@@ -550,70 +551,76 @@ export default async function ClassDetailPage({
             5,
           )}`}
           actions={
-            <div className="grid w-full min-w-0 gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:justify-end">
-              {!isTeacher && (
-                <Link
-                  href={`/ogrenciler?classId=${classRoom.id}`}
-                  className={secondaryActionClassName}
-                >
-                  {isGerman ? "Alle Schüler" : "Tüm Öğrenciler"}
-                </Link>
-              )}
+  <div className="grid w-full min-w-0 gap-2 sm:grid-cols-2 lg:flex lg:w-auto lg:flex-wrap lg:justify-end">
+    {!isTeacher && (
+      <Link
+        href={`/ogrenciler?classId=${classRoom.id}`}
+        className={secondaryActionClassName}
+      >
+        {isGerman ? "Alle Schüler" : "Tüm Öğrenciler"}
+      </Link>
+    )}
 
-              {isAdmin && (
-                <Link
-                  href={`/siniflar/${classRoom.id}/duzenle`}
-                  className={brandSoftActionClassName}
-                >
-                  {isGerman ? "Bearbeiten" : "Düzenle"}
-                </Link>
-              )}
+    {isAdmin && (
+      <Link
+        href={`/siniflar/${classRoom.id}/duzenle`}
+        className={brandSoftActionClassName}
+      >
+        {isGerman ? "Bearbeiten" : "Düzenle"}
+      </Link>
+    )}
 
-              {canTakeAttendance && (
-                <Link
-                  href={`/siniflar/${classRoom.id}/yoklama`}
-                  className={primaryActionClassName}
-                >
-                  {isGerman ? "Anwesenheit" : "Yoklama Al"}
-                </Link>
-              )}
+    {canTakeAttendance && (
+      <Link
+        href={`/siniflar/${classRoom.id}/yoklama`}
+        className={primaryActionClassName}
+      >
+        {isGerman ? "Anwesenheit" : "Yoklama Al"}
+      </Link>
+    )}
 
-              {!isTeacher && (
-                <details className="relative min-w-0">
-                  <summary className={`${secondaryActionClassName} w-full cursor-pointer list-none lg:w-auto`}>
-                    {isGerman ? "Weitere Aktionen" : "Diğer İşlemler"}
-                  </summary>
+    {!isTeacher && (
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start">
+        {isAdmin && (
+          <Link
+            href={`/siniflar/${classRoom.id}/arsiv`}
+            className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-5 text-center text-sm font-black text-amber-700 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/20"
+          >
+            {isGerman ? "Klasse archivieren" : "Sınıfı Arşive Al"}
+          </Link>
+        )}
 
-                  <div className="mt-2 rounded-2xl border border-slate-300 bg-white p-3 shadow-xl lg:absolute lg:right-0 lg:z-30 lg:w-64">
-                    {isAdmin && (
-                      <Link
-                        href={`/siniflar/${classRoom.id}/ogretmen-ata`}
-                        className="block rounded-xl px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
-                      >
-                        {isGerman ? "Lehrkraft zuweisen" : "Öğretmen Ata"}
-                      </Link>
-                    )}
+        <details className="relative z-40 min-w-0 shrink-0">
+          <summary
+            className={`${secondaryActionClassName} w-full cursor-pointer list-none sm:w-auto`}
+          >
+            {isGerman ? "Weitere Aktionen" : "Diğer İşlemler"}
+          </summary>
 
-                    <Link
-                      href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-                      className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15"
-                    >
-                      {isGerman ? "Offene Beiträge anzeigen" : "Açık Aidatları Gör"}
-                    </Link>
+          <div className="mt-2 rounded-2xl border border-slate-300 bg-white p-3 shadow-xl lg:absolute lg:right-0 lg:z-50 lg:w-64">
+            {isAdmin && (
+              <Link
+                href={`/siniflar/${classRoom.id}/ogretmen-ata`}
+                className="block rounded-xl px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+              >
+                {isGerman ? "Lehrkraft zuweisen" : "Öğretmen Ata"}
+              </Link>
+            )}
 
-                    {isAdmin && (
-                      <Link
-                        href={`/siniflar/${classRoom.id}/arsivle`}
-                        className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-amber-700 transition hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/15"
-                      >
-                        {isGerman ? "Klasse archivieren" : "Sınıfı Arşive Al"}
-                      </Link>
-                    )}
-                  </div>
-                </details>
-              )}
-            </div>
-          }
+            <Link
+              href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
+              className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15"
+            >
+              {isGerman
+                ? "Offene Beiträge anzeigen"
+                : "Açık Aidatları Gör"}
+            </Link>
+          </div>
+        </details>
+      </div>
+    )}
+  </div>
+}
         />
 
         {successMessage && (
@@ -953,7 +960,7 @@ export default async function ClassDetailPage({
                         {canAccessQuranTracking && (
                           <Link
                             href={`/ogrenciler/${row.student.id}/ezber-kuran`}
-                            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-sm font-black text-emerald-700 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/15"
+                            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-sm font-black text-emerald-700 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/15"
                           >
                             {quranTrackingUi.open}
                           </Link>

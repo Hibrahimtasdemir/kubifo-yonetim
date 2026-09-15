@@ -438,7 +438,7 @@ export default async function ClassAttendancePage({
                               aria-label={`${studentFullName} ${
                                 isGerman ? "Status" : "durumu"
                               }`}
-                              className={`min-h-11 min-w-40 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 ${statusClass(
+                              className={`h-12 min-w-40 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 ${statusClass(
                                 attendanceStatus,
                               )}`}
                             >
@@ -467,7 +467,7 @@ export default async function ClassAttendancePage({
                               aria-label={`${studentFullName} ${
                                 isGerman ? "Notiz" : "notu"
                               }`}
-                              className="min-h-11 w-full min-w-72 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                              className="h-12 w-full min-w-72 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                             />
                           </td>
                         </tr>

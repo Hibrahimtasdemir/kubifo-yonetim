@@ -335,7 +335,7 @@ export default async function MembersPage({
                 type="search"
                 defaultValue={query}
                 placeholder={isGerman ? "Name, Nummer, Telefon, E-Mail oder Stadt" : "Üye adı, numarası, telefon, e-posta veya şehir"}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -348,7 +348,7 @@ export default async function MembersPage({
                 id="member-status"
                 name="status"
                 defaultValue={statusFilter}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="all">{tAudit("members.allStatuses")}</option>
                 <option value="active">{tAudit("members.active")}</option>
@@ -359,7 +359,7 @@ export default async function MembersPage({
             <div className="flex min-w-0 flex-col gap-2 sm:flex-row lg:justify-end">
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
               >
                 {isGerman ? "Filtern" : "Filtrele"}
               </button>
@@ -367,7 +367,7 @@ export default async function MembersPage({
               {hasActiveFilters && (
                 <Link
                   href="/uyeler"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
                   {isGerman ? "Zurücksetzen" : "Temizle"}
                 </Link>

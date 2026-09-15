@@ -306,7 +306,7 @@ export default async function CurriculumListPage() {
                     <div className="mt-5 border-t border-slate-200 pt-5">
                       <Link
                         href={`/mufredat/${program.id}`}
-                        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1f3644] sm:w-auto"
+                        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1f3644] sm:w-auto"
                       >
                         {t("list.card.open")}
                       </Link>

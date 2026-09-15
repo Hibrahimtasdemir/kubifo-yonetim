@@ -301,7 +301,7 @@ export default async function DonorsPage({
                 type="search"
                 defaultValue={query}
                 placeholder={isGerman ? "Spender, Kontaktperson, Telefon, E-Mail oder Stadt" : "Bağışçı, irtibat kişisi, telefon, e-posta veya şehir"}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
               />
             </div>
 
@@ -314,7 +314,7 @@ export default async function DonorsPage({
                 id="donor-type"
                 name="type"
                 defaultValue={typeFilter}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
               >
                 <option value="all">{tAudit("donors.allTypes")}</option>
                 <option value="person">{tAudit("donors.person")}</option>
@@ -331,7 +331,7 @@ export default async function DonorsPage({
                 id="donor-status"
                 name="status"
                 defaultValue={statusFilter}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 outline-none transition focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
               >
                 <option value="all">{tAudit("donors.allStatuses")}</option>
                 <option value="active">{tAudit("donors.active")}</option>
@@ -342,7 +342,7 @@ export default async function DonorsPage({
             <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:justify-end">
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
               >
                 {isGerman ? "Filtern" : "Filtrele"}
               </button>
@@ -350,7 +350,7 @@ export default async function DonorsPage({
               {hasActiveFilters && (
                 <Link
                   href="/bagiscilar"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
                   {isGerman ? "Zurücksetzen" : "Temizle"}
                 </Link>

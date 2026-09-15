@@ -676,7 +676,7 @@ export default function FamilyParticipationWorkspace({
             type="date"
             name="availableFrom"
             defaultValue={availableFrom}
-            className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+            className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
           />
           <span className="text-xs font-semibold text-slate-500">
             {ui.visibleFromHelp}
@@ -689,7 +689,7 @@ export default function FamilyParticipationWorkspace({
             type="date"
             name="dueDate"
             defaultValue={dueDate}
-            className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+            className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
           />
           <span
             className="invisible text-xs font-semibold text-slate-500"
@@ -754,7 +754,7 @@ export default function FamilyParticipationWorkspace({
               setEditingItem(null);
               setShowCreate((value) => !value);
             }}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1f3644]"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1f3644]"
           >
             + {ui.add}
           </button>
@@ -813,13 +813,13 @@ export default function FamilyParticipationWorkspace({
               name="titleTr"
               required
               placeholder={ui.titleTr}
-              className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+              className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
             />
             <input
               name="titleDe"
               required
               placeholder={ui.titleDe}
-              className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+              className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
             />
             <textarea
               name="descriptionTr"
@@ -851,7 +851,7 @@ export default function FamilyParticipationWorkspace({
                     .value as FamilyParticipationItemType,
                 )
               }
-              className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+              className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
             >
               {itemTypes.map((type) => (
                 <option key={type} value={type}>
@@ -886,7 +886,7 @@ export default function FamilyParticipationWorkspace({
                         | "class",
                     )
                   }
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+                  className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
                 >
                   <option value="all_guardians">
                     {ui.allGuardians}
@@ -927,7 +927,7 @@ export default function FamilyParticipationWorkspace({
                 type="url"
                 required
                 placeholder={ui.url}
-                className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 md:col-span-2"
+                className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 md:col-span-2"
               />
             )}
 
@@ -946,7 +946,7 @@ export default function FamilyParticipationWorkspace({
               name="workflowAction"
               value="draft"
               disabled={isPending}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 disabled:opacity-60"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 disabled:opacity-60"
             >
               {isPending
                 ? ui.saving
@@ -959,7 +959,7 @@ export default function FamilyParticipationWorkspace({
                 name="workflowAction"
                 value="publish"
                 disabled={isPending}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
               >
                 {ui.publishNow}
               </button>
@@ -969,7 +969,7 @@ export default function FamilyParticipationWorkspace({
                 name="workflowAction"
                 value="submit"
                 disabled={isPending}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-500 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-500 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
               >
                 {ui.submitApproval}
               </button>
@@ -1004,7 +1004,7 @@ export default function FamilyParticipationWorkspace({
                 editingItem.contentTr.title
               }
               placeholder={ui.titleTr}
-              className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+              className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
             />
             <input
               name="titleDe"
@@ -1013,7 +1013,7 @@ export default function FamilyParticipationWorkspace({
                 editingItem.contentDe.title
               }
               placeholder={ui.titleDe}
-              className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+              className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
             />
             <textarea
               name="descriptionTr"
@@ -1054,7 +1054,7 @@ export default function FamilyParticipationWorkspace({
             <select
               name="itemType"
               defaultValue={editingItem.itemType}
-              className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 md:col-span-2"
+              className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 md:col-span-2"
             >
               {itemTypes.map((type) => (
                 <option key={type} value={type}>
@@ -1076,7 +1076,7 @@ export default function FamilyParticipationWorkspace({
                         | "class",
                     )
                   }
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-3"
+                  className="min-h-12 rounded-xl border border-slate-300 bg-white px-3"
                 >
                   <option value="all_guardians">
                     {ui.allGuardians}
@@ -1129,7 +1129,7 @@ export default function FamilyParticipationWorkspace({
                   : "draft"
               }
               disabled={isPending}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
             >
               {isPending ? ui.saving : ui.update}
             </button>
@@ -1141,7 +1141,7 @@ export default function FamilyParticipationWorkspace({
                   name="workflowAction"
                   value="submit"
                   disabled={isPending}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-500 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-500 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
                 >
                   {ui.submitApproval}
                 </button>
@@ -1158,7 +1158,7 @@ export default function FamilyParticipationWorkspace({
             resetListWindow();
           }}
           placeholder={ui.search}
-          className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold"
+          className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold"
         />
 
         <label className="sr-only" htmlFor="family-type-filter">
@@ -1175,7 +1175,7 @@ export default function FamilyParticipationWorkspace({
             );
             resetListWindow();
           }}
-          className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold"
+          className="min-h-12 rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold"
         >
           <option value="all">
             {ui.allTypes}
@@ -1304,7 +1304,7 @@ export default function FamilyParticipationWorkspace({
                         expanded ? null : item.id,
                       )
                     }
-                    className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-700 hover:bg-slate-100"
+                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-700 hover:bg-slate-100"
                   >
                     {expanded
                       ? ui.close
@@ -1336,7 +1336,7 @@ export default function FamilyParticipationWorkspace({
                                 href={href}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white shadow-sm transition hover:bg-[#1d3443]"
+                                className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white shadow-sm transition hover:bg-[#1d3443]"
                               >
                                 {ui.open} →
                               </a>
@@ -1423,7 +1423,7 @@ export default function FamilyParticipationWorkspace({
                                 item.requiresAcknowledgement &&
                                 item.status === "published" &&
                                 (item.acknowledgedAt ? (
-                                  <span className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700">
+                                  <span className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700">
                                     ✓ {ui.acknowledged}
                                   </span>
                                 ) : (
@@ -1443,7 +1443,7 @@ export default function FamilyParticipationWorkspace({
                                         window.location.reload();
                                       })
                                     }
-                                    className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
+                                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
                                   >
                                     {ui.acknowledge}
                                   </button>
@@ -1461,7 +1461,7 @@ export default function FamilyParticipationWorkspace({
                                       behavior: "smooth",
                                     });
                                   }}
-                                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
+                                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
                                 >
                                   {ui.edit}
                                 </button>
@@ -1484,7 +1484,7 @@ export default function FamilyParticipationWorkspace({
                                       window.location.reload();
                                     })
                                   }
-                                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-800 transition hover:bg-amber-100"
+                                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-800 transition hover:bg-amber-100"
                                 >
                                   {ui.submitApproval}
                                 </button>
@@ -1510,7 +1510,7 @@ export default function FamilyParticipationWorkspace({
                                           window.location.reload();
                                         })
                                       }
-                                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
+                                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
                                     >
                                       {ui.approve}
                                     </button>
@@ -1542,7 +1542,7 @@ export default function FamilyParticipationWorkspace({
                                           window.location.reload();
                                         });
                                       }}
-                                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
+                                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
                                     >
                                       {ui.reject}
                                     </button>
@@ -1569,7 +1569,7 @@ export default function FamilyParticipationWorkspace({
                                             window.location.reload();
                                           })
                                         }
-                                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
                                       >
                                         {ui.publishAction}
                                       </button>
@@ -1592,7 +1592,7 @@ export default function FamilyParticipationWorkspace({
                                             window.location.reload();
                                           })
                                         }
-                                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700 transition hover:bg-slate-50"
                                       >
                                         {ui.archiveAction}
                                       </button>
@@ -1615,7 +1615,7 @@ export default function FamilyParticipationWorkspace({
                                             window.location.reload();
                                           })
                                         }
-                                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-700 transition hover:bg-amber-100"
+                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-700 transition hover:bg-amber-100"
                                       >
                                         {ui.restoreDraft}
                                       </button>
@@ -1650,7 +1650,7 @@ export default function FamilyParticipationWorkspace({
                                       window.location.reload();
                                     });
                                   }}
-                                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
+                                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
                                 >
                                   {ui.delete}
                                 </button>
@@ -1684,7 +1684,7 @@ export default function FamilyParticipationWorkspace({
                     ),
               )
             }
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 hover:bg-slate-50"
           >
             {visibleCount >= filteredItems.length
               ? ui.showLess

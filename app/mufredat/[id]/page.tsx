@@ -170,7 +170,7 @@ export default async function CurriculumDetailPage({
             actions={
               <Link
                 href="/mufredat"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50"
               >
                 {t("detail.actions.back")}
               </Link>
@@ -307,13 +307,13 @@ export default async function CurriculumDetailPage({
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={"/mufredat/" + id + "/drive"}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-blue-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-blue-700"
               >
                 {locale === "de" ? "Drive-Zuordnung" : "Drive Eşleştirme"}
               </Link>
               <Link
                 href="/mufredat"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:border-[#264253]/30 hover:bg-slate-50 hover:text-[#264253]"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:border-[#264253]/30 hover:bg-slate-50 hover:text-[#264253]"
               >
                 {t("detail.actions.back")}
               </Link>

@@ -340,7 +340,7 @@ export default async function CurriculumDrivePage({
                       href={week.drive_folder_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800 transition hover:bg-blue-100"
+                      className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800 transition hover:bg-blue-100"
                     >
                       {copy.currentLink} ↗
                     </a>
@@ -368,7 +368,7 @@ export default async function CurriculumDrivePage({
                       defaultValue={week.drive_folder_url ?? ""}
                       placeholder={copy.urlPlaceholder}
                       autoComplete="off"
-                      className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                      className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                     />
                   </label>
                   <button

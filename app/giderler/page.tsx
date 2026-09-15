@@ -752,7 +752,7 @@ export default async function ExpensesPage({
                     ? "Empfänger, Belegnummer, Kategorie oder Notiz"
                     : "Ödeme yapılan, belge no, kategori veya not"
                 }
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -768,7 +768,7 @@ export default async function ExpensesPage({
                 name="month"
                 type="month"
                 defaultValue={selectedMonth}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -783,7 +783,7 @@ export default async function ExpensesPage({
                 id="status"
                 name="status"
                 defaultValue={selectedStatus}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="all">
                   {isGerman ? "Alle Einträge" : "Tüm kayıtlar"}
@@ -808,7 +808,7 @@ export default async function ExpensesPage({
                 id="category"
                 name="category"
                 defaultValue={selectedCategory}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">
                   {isGerman ? "Alle Kategorien" : "Tüm kategoriler"}
@@ -839,7 +839,7 @@ export default async function ExpensesPage({
                 id="paymentMethod"
                 name="paymentMethod"
                 defaultValue={selectedPaymentMethod}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
                 <option value="">
                   {isGerman ? "Alle Methoden" : "Tüm yöntemler"}
@@ -855,7 +855,7 @@ export default async function ExpensesPage({
               {hasActiveFilter && (
                 <Link
                   href={`/giderler?month=${selectedMonth}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                  className="iinline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
                 >
                   {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                 </Link>
@@ -863,7 +863,7 @@ export default async function ExpensesPage({
 
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
               >
                 {isGerman ? "Filtern" : "Filtrele"}
               </button>
