@@ -683,14 +683,14 @@ export default async function TeachersPage({
               <div className="flex flex-wrap justify-end gap-2">
                 <Link
                   href="/ogretmenler/yeni"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
                 >
                   {copy.addTeacher}
                 </Link>
 
                 <Link
                   href="/siniflar"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
                 >
                   {copy.goClasses}
                 </Link>

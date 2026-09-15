@@ -209,25 +209,25 @@ export default function TeacherAccordionList({
                   <div className="mt-5 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2 lg:grid-cols-4">
                     <Link
                       href={`/ogretmenler/${teacher.id}/duzenle`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-blue-700"
                     >
                       {copy.edit}
                     </Link>
                     <Link
                       href={`/ogrenciler?teacherId=${teacher.id}`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-slate-800 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-900"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-slate-800 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-900"
                     >
                       {copy.viewStudents}
                     </Link>
                     <Link
                       href={`/ogretmenler/${teacher.id}/pasife-al`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-red-700"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-red-600 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-red-700"
                     >
                       {copy.deactivate}
                     </Link>
                     <Link
                       href={`/ogretmenler/${teacher.id}/sil`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-rose-700 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-rose-800"
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-rose-700 px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-rose-800"
                     >
                       {copy.deleteCheck}
                     </Link>
@@ -359,7 +359,7 @@ export function InactiveTeacherAccordionList({
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Link
                     href={`/ogretmenler/${teacher.id}/duzenle`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-white px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-50"
+                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-blue-200 bg-white px-4 py-3 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-50"
                   >
                     {copy.edit}
                   </Link>
@@ -368,7 +368,7 @@ export function InactiveTeacherAccordionList({
                     <input type="hidden" name="teacherId" value={teacher.id} />
                     <button
                       type="submit"
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                      className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
                     >
                       {copy.restore}
                     </button>
