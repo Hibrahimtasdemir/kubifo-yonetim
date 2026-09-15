@@ -8,11 +8,11 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import AcademicYearStatusActionForm from "@/components/academic-years/AcademicYearStatusActionForm";
 import {
   createAcademicYear,
   saveFixedSchoolBreaks,
   updateAcademicYear,
-  updateAcademicYearStatus,
 } from "./actions";
 
 type AcademicYearStatus = "draft" | "active" | "archived";
@@ -855,58 +855,33 @@ export default async function TermManagementPage({
 
                         <div className="flex flex-wrap gap-2">
                           {academicYear.status !== "active" && (
-                            <form action={updateAcademicYearStatus}>
-                              <input
-                                type="hidden"
-                                name="academicYearId"
-                                value={academicYear.id}
-                              />
-                              <input type="hidden" name="status" value="active" />
-                              <button
-                                type="submit"
-                                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
-                              >
-                                {t("academicYears.actions.activate")}
-                              </button>
-                            </form>
+                            <AcademicYearStatusActionForm
+  locale={locale}
+  academicYearId={academicYear.id}
+  academicYearLabel={academicYear.label}
+  nextStatus="active"
+  label={t("academicYears.actions.activate")}
+/>
                           )}
 
                           {academicYear.status === "active" && (
-                            <form action={updateAcademicYearStatus}>
-                              <input
-                                type="hidden"
-                                name="academicYearId"
-                                value={academicYear.id}
-                              />
-                              <input type="hidden" name="status" value="draft" />
-                              <button
-                                type="submit"
-                                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-                              >
-                                {t("academicYears.actions.moveToDraft")}
-                              </button>
-                            </form>
+                            <AcademicYearStatusActionForm
+  locale={locale}
+  academicYearId={academicYear.id}
+  academicYearLabel={academicYear.label}
+  nextStatus="draft"
+  label={t("academicYears.actions.moveToDraft")}
+/>
                           )}
 
                           {academicYear.status !== "archived" && (
-                            <form action={updateAcademicYearStatus}>
-                              <input
-                                type="hidden"
-                                name="academicYearId"
-                                value={academicYear.id}
-                              />
-                              <input
-                                type="hidden"
-                                name="status"
-                                value="archived"
-                              />
-                              <button
-                                type="submit"
-                                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
-                              >
-                                {t("academicYears.actions.archive")}
-                              </button>
-                            </form>
+                            <AcademicYearStatusActionForm
+  locale={locale}
+  academicYearId={academicYear.id}
+  academicYearLabel={academicYear.label}
+  nextStatus="archived"
+  label={t("academicYears.actions.archive")}
+/>
                           )}
                         </div>
                       </div>
