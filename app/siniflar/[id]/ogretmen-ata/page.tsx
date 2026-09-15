@@ -112,7 +112,7 @@ export default async function AssignTeacherPage({
           actions={
             <Link
               href={`/siniflar/${classRoom.id}`}
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
               {isGerman ? "Zurück zu Klassendetails" : "Sınıf Detayına Dön"}
             </Link>
@@ -254,14 +254,14 @@ export default async function AssignTeacherPage({
               <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   href={`/siniflar/${classRoom.id}`}
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
                 >
                   {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
 
                 <button
                   type="submit"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-violet-600 px-6 text-sm font-bold text-white transition hover:bg-violet-700"
+                  className="inline-flex h-12 items-center justify-center rounded-xl bg-violet-600 px-6 text-sm font-bold text-white transition hover:bg-violet-700"
                 >
                   {isGerman ? "Lehrkraft zuweisen" : "Öğretmeni Ata"}
                 </button>

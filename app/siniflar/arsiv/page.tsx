@@ -93,7 +93,7 @@ const errorMessage = getArchiveErrorMessage(error, isGerman);
           actions={
             <Link
               href="/siniflar"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+              className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
             >
               {isGerman ? "Zurück zu aktiven Klassen" : "Aktif Sınıflara Dön"}
             </Link>
@@ -203,7 +203,7 @@ const errorMessage = getArchiveErrorMessage(error, isGerman);
 
                     <button
                       type="submit"
-                      className="inline-flex h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                      className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
                     >
                       {isGerman ? "Reaktivieren" : "Yeniden Aktifleştir"}
                     </button>
@@ -232,7 +232,7 @@ const errorMessage = getArchiveErrorMessage(error, isGerman);
 
   <button
     type="submit"
-    className="mt-4 inline-flex h-11 w-full items-center justify-center rounded-xl bg-red-700 px-4 text-sm font-bold text-white transition hover:bg-red-800"
+    className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-red-700 px-4 text-sm font-bold text-white transition hover:bg-red-800"
   >
     {isGerman ? "Vollständig löschen" : "Tamamen Sil"}
   </button>
