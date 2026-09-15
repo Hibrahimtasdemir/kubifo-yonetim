@@ -311,7 +311,7 @@ const copy = {
 } as const;
 
 const controlClassName =
-  "min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-950 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10";
+  "min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-950 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10";
 const textareaClassName =
   "w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10";
 
@@ -706,7 +706,7 @@ export default function ResourceLibraryWorkspace({
                   key={scope}
                   type="button"
                   onClick={() => switchScope(scope)}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20 ${
+                  className={`inline-flex min-h-12 items-center gap-2 rounded-xl border px-3.5 py-2 text-sm font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20 ${
                     activeScope === scope
                       ? "border-[#264253] bg-[#264253] text-white shadow-sm"
                       : "border-slate-300 bg-white text-slate-700 hover:border-[#264253]/30 hover:bg-[#edf4f7] hover:text-[#264253]"
@@ -725,7 +725,7 @@ export default function ResourceLibraryWorkspace({
                   setSourceMode("file");
                   setEditor({ mode: "create", resource: null });
                 }}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-2.5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20 sm:w-auto"
+                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-2.5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20 sm:w-auto"
               >
                 <svg {...iconBase()}>
                   <path d="M12 5v14M5 12h14" />
@@ -844,13 +844,13 @@ export default function ResourceLibraryWorkspace({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="flex min-h-11 flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 sm:flex-none"
+                className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 sm:flex-none"
               >
                 {t.actions.clear}
               </button>
               <button
                 type="submit"
-                className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3542] sm:flex-none"
+                className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3542] sm:flex-none"
               >
                 {filterIcon()}
                 {t.actions.apply}
@@ -1002,7 +1002,7 @@ export default function ResourceLibraryWorkspace({
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#264253] px-3.5 py-2 text-sm font-black text-white transition hover:bg-[#1d3542]"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#264253] px-3.5 py-2 text-sm font-black text-white transition hover:bg-[#1d3542]"
                     >
                       <svg {...iconBase(16)}>
                         <path d="M14 4h6v6M20 4l-9 9" />
@@ -1017,7 +1017,7 @@ export default function ResourceLibraryWorkspace({
                       type="button"
                       disabled={isPending}
                       onClick={() => setEditor({ mode: "edit", resource })}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                     >
                       <svg {...iconBase(16)}>
                         <path d="m4 20 4-1 11-11-3-3L5 16z" />
@@ -1040,7 +1040,7 @@ export default function ResourceLibraryWorkspace({
                             t.success.submitted,
                           )
                         }
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-black text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-black text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
                       >
                         <svg {...iconBase(16)}>
                           <path d="M12 19V5M7 10l5-5 5 5" />
@@ -1064,7 +1064,7 @@ export default function ResourceLibraryWorkspace({
                             t.success.approved,
                           )
                         }
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-50"
                       >
                         <svg {...iconBase(16)}>
                           <path d="m5 12 4 4L19 6" />
@@ -1079,7 +1079,7 @@ export default function ResourceLibraryWorkspace({
                           setReviewing(resource);
                           setReviewNote("");
                         }}
-                        className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-100 disabled:opacity-50"
                       >
                         <svg {...iconBase(16)}>
                           <path d="m6 6 12 12M18 6 6 18" />
@@ -1109,7 +1109,7 @@ export default function ResourceLibraryWorkspace({
                           t.success.deleted,
                         );
                       }}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-50 disabled:opacity-50"
                     >
                       <svg {...iconBase(16)}>
                         <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
@@ -1180,7 +1180,7 @@ export default function ResourceLibraryWorkspace({
                   <button
                     type="button"
                     onClick={() => setSourceMode("file")}
-                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-black transition ${
+                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-black transition ${
                       sourceMode === "file"
                         ? "bg-[#264253] text-white shadow-sm"
                         : "text-slate-600 hover:bg-slate-50"
@@ -1192,7 +1192,7 @@ export default function ResourceLibraryWorkspace({
                   <button
                     type="button"
                     onClick={() => setSourceMode("link")}
-                    className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-black transition ${
+                    className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-black transition ${
                       sourceMode === "link"
                         ? "bg-[#264253] text-white shadow-sm"
                         : "text-slate-600 hover:bg-slate-50"
@@ -1412,14 +1412,14 @@ export default function ResourceLibraryWorkspace({
                   type="button"
                   disabled={isPending}
                   onClick={() => setEditor(null)}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                  className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                 >
                   {t.actions.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="min-h-11 rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2.5 text-sm font-black text-white transition hover:from-[#1d3542] hover:to-[#264253] disabled:opacity-50"
+                  className="min-h-12 rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2.5 text-sm font-black text-white transition hover:from-[#1d3542] hover:to-[#264253] disabled:opacity-50"
                 >
                   {isPending
                     ? locale === "de"
@@ -1480,7 +1480,7 @@ export default function ResourceLibraryWorkspace({
                   type="button"
                   disabled={isPending}
                   onClick={() => setReviewing(null)}
-                  className="min-h-11 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
                 >
                   {t.actions.cancel}
                 </button>
@@ -1509,7 +1509,7 @@ export default function ResourceLibraryWorkspace({
                       router.refresh();
                     })
                   }
-                  className="min-h-11 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-red-700 disabled:opacity-50"
+                  className="min-h-12 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-red-700 disabled:opacity-50"
                 >
                   {t.actions.reject}
                 </button>
