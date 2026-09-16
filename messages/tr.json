@@ -3534,5 +3534,18 @@
     "calendar": {
       "teachers": "Öğretmenler"
     }
+  },
+  "FinalI18nAudit8": {
+    "loading": {
+      "eyebrow": "HAZIRLANIYOR",
+      "label": "Sayfa yükleniyor..."
+    },
+    "error": {
+      "eyebrow": "BEKLENMEYEN HATA",
+      "title": "Sayfa yüklenemedi",
+      "description": "Beklenmeyen bir sorun oluştu. Tekrar deneyebilir veya Dashboard'a dönebilirsin.",
+      "retry": "Tekrar dene",
+      "dashboard": "Dashboard'a dön"
+    }
   }
 }

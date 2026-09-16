@@ -3534,5 +3534,18 @@
     "calendar": {
       "teachers": "Lehrkräfte"
     }
+  },
+  "FinalI18nAudit8": {
+    "loading": {
+      "eyebrow": "WIRD VORBEREITET",
+      "label": "Die Seite wird geladen..."
+    },
+    "error": {
+      "eyebrow": "UNERWARTETER FEHLER",
+      "title": "Die Seite konnte nicht geladen werden",
+      "description": "Ein unerwartetes Problem ist aufgetreten. Versuche es erneut oder kehre zum Dashboard zurück.",
+      "retry": "Erneut versuchen",
+      "dashboard": "Zum Dashboard"
+    }
   }
 }
