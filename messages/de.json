@@ -3506,5 +3506,33 @@
       "previous": "Zurück",
       "next": "Weiter"
     }
+  },
+  "FinalI18nAudit7": {
+    "campaigns": {
+      "categoryReading": "Lesen / Bücher",
+      "categorySpiritual": "Koran / Gebet / Dhikr",
+      "categorySocialResponsibility": "Soziales Engagement",
+      "categoryFamily": "Familienbeteiligung",
+      "categoryValues": "Werte / Charakter",
+      "categoryCustom": "Sonstiges",
+      "taskCheck": "Erledigen",
+      "taskCounter": "Zählerziel"
+    },
+    "payments": {
+      "allTypes": "Alle Arten",
+      "courseFee": "Bildungsbeitrag",
+      "membershipFee": "Mitgliedsbeitrag",
+      "donation": "Spende",
+      "otherIncome": "Sonstige Einnahme",
+      "allMethods": "Alle Methoden",
+      "cash": "Bar",
+      "manualBank": "Manuelle Bankzahlung",
+      "allStatuses": "Alle Status",
+      "posted": "Gültig",
+      "cancelled": "Storniert"
+    },
+    "calendar": {
+      "teachers": "Lehrkräfte"
+    }
   }
 }

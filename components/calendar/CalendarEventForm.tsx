@@ -146,6 +146,7 @@ export default function CalendarEventForm({
 }) {
   const locale = useLocale() === "de" ? "de" : "tr";
   const tAudit = useTranslations("FinalI18nAudit");
+  const tAudit7 = useTranslations("FinalI18nAudit7");
   const isGerman = locale === "de";
   const [scope, setScope] = useState<"association" | "class">(
     canManageAll ? "association" : "class",
@@ -280,7 +281,7 @@ export default function CalendarEventForm({
             </span>
             <select name="audience" defaultValue="all" className={controlClass}>
               <option value="all">{isGerman ? "Alle" : "Herkes"}</option>
-              <option value="teachers">{isGerman ? "Lehrkräfte" : "Öğretmenler"}</option>
+              <option value="teachers">{tAudit7("calendar.teachers")}</option>
               <option value="guardians">{isGerman ? "Eltern" : "Veliler"}</option>
             </select>
           </label>

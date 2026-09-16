@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -530,6 +530,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
 
   const locale = await getLocale();
   const isGerman = locale === "de";
+  const tAudit = await getTranslations("FinalI18nAudit7");
 
   const {
     month,
@@ -1013,16 +1014,16 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 defaultValue={selectedPaymentType}
                 className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
-                <option value="">{isGerman ? "Alle Arten" : "Tüm türler"}</option>
+                <option value="">{tAudit("payments.allTypes")}</option>
                 <option value="course_fee">
-                  {isGerman ? "Bildungsbeitrag" : "Eğitim Aidatı"}
+                  {tAudit("payments.courseFee")}
                 </option>
                 <option value="membership_fee">
-                  {isGerman ? "Mitgliedsbeitrag" : "Üyelik Aidatı"}
+                  {tAudit("payments.membershipFee")}
                 </option>
-                <option value="donation">{isGerman ? "Spende" : "Bağış"}</option>
+                <option value="donation">{tAudit("payments.donation")}</option>
                 <option value="other">
-                  {isGerman ? "Sonstige Einnahme" : "Diğer Gelir"}
+                  {tAudit("payments.otherIncome")}
                 </option>
               </select>
             </div>
@@ -1037,10 +1038,10 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 defaultValue={selectedPaymentMethod}
                 className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
-                <option value="">{isGerman ? "Alle Methoden" : "Tüm yöntemler"}</option>
-                <option value="cash">{isGerman ? "Bar" : "Elden"}</option>
+                <option value="">{tAudit("payments.allMethods")}</option>
+                <option value="cash">{tAudit("payments.cash")}</option>
                 <option value="manual_bank">
-                  {isGerman ? "Manuelle Bankzahlung" : "Manuel Banka"}
+                  {tAudit("payments.manualBank")}
                 </option>
               </select>
             </div>
@@ -1055,10 +1056,10 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 defaultValue={selectedPaymentStatus}
                 className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               >
-                <option value="">{isGerman ? "Alle Status" : "Tüm durumlar"}</option>
-                <option value="posted">{isGerman ? "Gültig" : "Geçerli"}</option>
+                <option value="">{tAudit("payments.allStatuses")}</option>
+                <option value="posted">{tAudit("payments.posted")}</option>
                 <option value="cancelled">
-                  {isGerman ? "Storniert" : "İptal edildi"}
+                  {tAudit("payments.cancelled")}
                 </option>
               </select>
             </div>

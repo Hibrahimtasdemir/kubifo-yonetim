@@ -3506,5 +3506,33 @@
       "previous": "Önceki",
       "next": "Sonraki"
     }
+  },
+  "FinalI18nAudit7": {
+    "campaigns": {
+      "categoryReading": "Kitap / Okuma",
+      "categorySpiritual": "Kur'an / İbadet / Zikir",
+      "categorySocialResponsibility": "Sosyal Sorumluluk",
+      "categoryFamily": "Aile Katılımı",
+      "categoryValues": "Ahlak / Değerler",
+      "categoryCustom": "Diğer",
+      "taskCheck": "Tamamla / işaretle",
+      "taskCounter": "Sayaç hedefi"
+    },
+    "payments": {
+      "allTypes": "Tüm türler",
+      "courseFee": "Eğitim Aidatı",
+      "membershipFee": "Üyelik Aidatı",
+      "donation": "Bağış",
+      "otherIncome": "Diğer Gelir",
+      "allMethods": "Tüm yöntemler",
+      "cash": "Elden",
+      "manualBank": "Manuel Banka",
+      "allStatuses": "Tüm durumlar",
+      "posted": "Geçerli",
+      "cancelled": "İptal edildi"
+    },
+    "calendar": {
+      "teachers": "Öğretmenler"
+    }
   }
 }
