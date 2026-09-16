@@ -1805,7 +1805,8 @@
         "unspecified": "Belirtilmemiş"
       },
       "print": {
-        "label": "Yazdır / PDF Kaydet"
+        "label": "Yazdır / PDF Kaydet",
+        "title": "Yazdırma penceresini aç. Buradan formu yazdırabilir veya PDF olarak kaydedebilirsin."
       }
     },
     "paymentNew": {
@@ -3481,6 +3482,29 @@
   "FinalI18nAudit5": {
     "classDetail": {
       "teachersEyebrow": "ÖĞRETMENLER"
+    }
+  },
+  "FinalI18nAudit6": {
+    "paymentReminder": {
+      "open": "Hatırlatma metni",
+      "eyebrow": "ÖDEME HATIRLATMASI",
+      "title": "Veliye gönderilecek metin",
+      "description": "Türkçe veya Almanca metni seçip WhatsApp, SMS ya da e-posta üzerinden gönderebilirsin.",
+      "close": "Pencereyi kapat",
+      "language": "Hatırlatma dili",
+      "text": "Ödeme hatırlatma metni",
+      "copied": "Kopyalandı ✓",
+      "turkishCopy": "Türkçe Metni Kopyala",
+      "germanCopy": "Almanca Metni Kopyala",
+      "copyError": "Metin otomatik kopyalanamadı. Metni seçip manuel olarak kopyalayabilirsin.",
+      "closeButton": "Kapat"
+    },
+    "report": {
+      "paginationLabel": "Aidat raporu sayfalama",
+      "pageOf": "Sayfa {page} / {total}",
+      "recordsRange": "{count} kaydın {start}–{end} arası",
+      "previous": "Önceki",
+      "next": "Sonraki"
     }
   }
 }

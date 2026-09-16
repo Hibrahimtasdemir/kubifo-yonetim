@@ -1805,7 +1805,8 @@
         "unspecified": "Nicht angegeben"
       },
       "print": {
-        "label": "Drucken / Als PDF speichern"
+        "label": "Drucken / Als PDF speichern",
+        "title": "Druckdialog öffnen. Dort kannst du das Formular drucken oder als PDF speichern."
       }
     },
     "paymentNew": {
@@ -3481,6 +3482,29 @@
   "FinalI18nAudit5": {
     "classDetail": {
       "teachersEyebrow": "LEHRKRÄFTE"
+    }
+  },
+  "FinalI18nAudit6": {
+    "paymentReminder": {
+      "open": "Zahlungserinnerung",
+      "eyebrow": "ZAHLUNGSERINNERUNG",
+      "title": "Nachricht für die erziehungsberechtigte Person",
+      "description": "Wähle eine türkische oder deutsche Nachricht und versende sie per WhatsApp, SMS oder E-Mail.",
+      "close": "Fenster schließen",
+      "language": "Sprache der Erinnerung",
+      "text": "Text der Zahlungserinnerung",
+      "copied": "Kopiert ✓",
+      "turkishCopy": "Türkischen Text kopieren",
+      "germanCopy": "Deutschen Text kopieren",
+      "copyError": "Der Text konnte nicht automatisch kopiert werden. Markiere den Text und kopiere ihn manuell.",
+      "closeButton": "Schließen"
+    },
+    "report": {
+      "paginationLabel": "Seitennavigation des Beitragsberichts",
+      "pageOf": "Seite {page} / {total}",
+      "recordsRange": "Datensätze {start}–{end} von {count}",
+      "previous": "Zurück",
+      "next": "Weiter"
     }
   }
 }
