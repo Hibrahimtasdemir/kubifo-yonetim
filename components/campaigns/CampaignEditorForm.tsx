@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { createCampaign } from "@/app/kampanyalar/actions";
 import { updateDraftCampaign } from "@/app/kampanyalar/[id]/edit/actions";
 
@@ -224,6 +224,7 @@ export default function CampaignEditorForm({
   const locale = useLocale();
   const editorLocale = locale === "de" ? "de" : "tr";
   const isGerman = editorLocale === "de";
+  const tAudit = useTranslations("FinalI18nAudit7");
 
   const [targetMode, setTargetMode] = useState<"all_students" | "classes">(
     initialData?.targetMode ?? (allowAllStudents ? "all_students" : "classes"),
@@ -314,12 +315,12 @@ export default function CampaignEditorForm({
               defaultValue={initialData?.category ?? "reading"}
               className={controlClass}
             >
-              <option value="reading">{isGerman ? "Lesen / Bücher" : "Kitap / Okuma"}</option>
-              <option value="spiritual">{isGerman ? "Koran / Gebet / Dhikr" : "Kur'an / İbadet / Zikir"}</option>
-              <option value="social_responsibility">{isGerman ? "Soziales Engagement" : "Sosyal Sorumluluk"}</option>
-              <option value="family">{isGerman ? "Familienbeteiligung" : "Aile Katılımı"}</option>
-              <option value="values">{isGerman ? "Werte / Charakter" : "Ahlak / Değerler"}</option>
-              <option value="custom">{isGerman ? "Sonstiges" : "Diğer"}</option>
+              <option value="reading">{tAudit("campaigns.categoryReading")}</option>
+              <option value="spiritual">{tAudit("campaigns.categorySpiritual")}</option>
+              <option value="social_responsibility">{tAudit("campaigns.categorySocialResponsibility")}</option>
+              <option value="family">{tAudit("campaigns.categoryFamily")}</option>
+              <option value="values">{tAudit("campaigns.categoryValues")}</option>
+              <option value="custom">{tAudit("campaigns.categoryCustom")}</option>
             </select>
           </label>
 
@@ -616,8 +617,8 @@ export default function CampaignEditorForm({
                         }
                         className={`${controlClass} pl-9`}
                       >
-                        <option value="check">{isGerman ? "Erledigen" : "Tamamla / işaretle"}</option>
-                        <option value="counter">{isGerman ? "Zählerziel" : "Sayaç hedefi"}</option>
+                        <option value="check">{tAudit("campaigns.taskCheck")}</option>
+                        <option value="counter">{tAudit("campaigns.taskCounter")}</option>
                       </select>
                     </div>
                   </label>

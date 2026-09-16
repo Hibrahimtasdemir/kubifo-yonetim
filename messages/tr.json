@@ -1805,7 +1805,8 @@
         "unspecified": "Belirtilmemiş"
       },
       "print": {
-        "label": "Yazdır / PDF Kaydet"
+        "label": "Yazdır / PDF Kaydet",
+        "title": "Yazdırma penceresini aç. Buradan formu yazdırabilir veya PDF olarak kaydedebilirsin."
       }
     },
     "paymentNew": {
@@ -3481,6 +3482,70 @@
   "FinalI18nAudit5": {
     "classDetail": {
       "teachersEyebrow": "ÖĞRETMENLER"
+    }
+  },
+  "FinalI18nAudit6": {
+    "paymentReminder": {
+      "open": "Hatırlatma metni",
+      "eyebrow": "ÖDEME HATIRLATMASI",
+      "title": "Veliye gönderilecek metin",
+      "description": "Türkçe veya Almanca metni seçip WhatsApp, SMS ya da e-posta üzerinden gönderebilirsin.",
+      "close": "Pencereyi kapat",
+      "language": "Hatırlatma dili",
+      "text": "Ödeme hatırlatma metni",
+      "copied": "Kopyalandı ✓",
+      "turkishCopy": "Türkçe Metni Kopyala",
+      "germanCopy": "Almanca Metni Kopyala",
+      "copyError": "Metin otomatik kopyalanamadı. Metni seçip manuel olarak kopyalayabilirsin.",
+      "closeButton": "Kapat"
+    },
+    "report": {
+      "paginationLabel": "Aidat raporu sayfalama",
+      "pageOf": "Sayfa {page} / {total}",
+      "recordsRange": "{count} kaydın {start}–{end} arası",
+      "previous": "Önceki",
+      "next": "Sonraki"
+    }
+  },
+  "FinalI18nAudit7": {
+    "campaigns": {
+      "categoryReading": "Kitap / Okuma",
+      "categorySpiritual": "Kur'an / İbadet / Zikir",
+      "categorySocialResponsibility": "Sosyal Sorumluluk",
+      "categoryFamily": "Aile Katılımı",
+      "categoryValues": "Ahlak / Değerler",
+      "categoryCustom": "Diğer",
+      "taskCheck": "Tamamla / işaretle",
+      "taskCounter": "Sayaç hedefi"
+    },
+    "payments": {
+      "allTypes": "Tüm türler",
+      "courseFee": "Eğitim Aidatı",
+      "membershipFee": "Üyelik Aidatı",
+      "donation": "Bağış",
+      "otherIncome": "Diğer Gelir",
+      "allMethods": "Tüm yöntemler",
+      "cash": "Elden",
+      "manualBank": "Manuel Banka",
+      "allStatuses": "Tüm durumlar",
+      "posted": "Geçerli",
+      "cancelled": "İptal edildi"
+    },
+    "calendar": {
+      "teachers": "Öğretmenler"
+    }
+  },
+  "FinalI18nAudit8": {
+    "loading": {
+      "eyebrow": "HAZIRLANIYOR",
+      "label": "Sayfa yükleniyor..."
+    },
+    "error": {
+      "eyebrow": "BEKLENMEYEN HATA",
+      "title": "Sayfa yüklenemedi",
+      "description": "Beklenmeyen bir sorun oluştu. Tekrar deneyebilir veya Dashboard'a dönebilirsin.",
+      "retry": "Tekrar dene",
+      "dashboard": "Dashboard'a dön"
     }
   }
 }

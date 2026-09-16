@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useTranslations } from "next-intl";
 
 type ReportTone =
   | "slate"
@@ -101,6 +102,7 @@ export default function CollapsibleReportBlock({
   className = "",
 }: CollapsibleReportBlockProps) {
   const classes = toneClasses[tone];
+  const t = useTranslations("FinalI18nAudit6");
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [currentPage, setCurrentPage] = useState(1);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -246,15 +248,19 @@ export default function CollapsibleReportBlock({
 
         {hasStudentPagination && totalPages > 1 && (
           <nav
-            aria-label="Aidat raporu sayfalama"
+            aria-label={t("report.paginationLabel")}
             className="mt-5 flex flex-col gap-3 rounded-2xl border border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
           >
             <div>
               <p className="text-sm font-black text-slate-700">
-                Sayfa {visiblePage} / {totalPages}
+                {t("report.pageOf", { page: visiblePage, total: totalPages })}
               </p>
               <p className="mt-1 text-xs font-semibold text-slate-500">
-                {studentCount} kaydın {firstVisibleStudent}–{lastVisibleStudent} arası
+                {t("report.recordsRange", {
+                  count: studentCount,
+                  start: firstVisibleStudent,
+                  end: lastVisibleStudent,
+                })}
               </p>
             </div>
 
@@ -265,7 +271,7 @@ export default function CollapsibleReportBlock({
                 disabled={visiblePage === 1}
                 className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white"
               >
-                Önceki
+                {t("report.previous")}
               </button>
 
               {Array.from({ length: totalPages }, (_, index) => index + 1).map(
@@ -294,7 +300,7 @@ export default function CollapsibleReportBlock({
                 disabled={visiblePage === totalPages}
                 className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white"
               >
-                Sonraki
+                {t("report.next")}
               </button>
             </div>
           </nav>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 
 type ReminderLanguage = "tr" | "de";
 
@@ -62,6 +63,7 @@ export default function PaymentReminderButton(
   props: PaymentReminderButtonProps
 ) {
   const [isOpen, setIsOpen] = useState(false);
+  const t = useTranslations("FinalI18nAudit6");
   const [language, setLanguage] = useState<ReminderLanguage>("tr");
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">(
     "idle"
@@ -102,7 +104,7 @@ export default function PaymentReminderButton(
         }}
         className="rounded-lg px-1.5 py-1 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
       >
-        Hatırlatma Metni
+        {t("paymentReminder.open")}
       </button>
 
       {isOpen && (
@@ -116,19 +118,18 @@ export default function PaymentReminderButton(
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
                 <p className="text-sm font-black tracking-widest text-[#264253]">
-                  ÖDEME HATIRLATMASI
+                  {t("paymentReminder.eyebrow")}
                 </p>
 
                 <h3
                   id="payment-reminder-title"
                   className="mt-2 text-xl font-black text-slate-950"
                 >
-                  Veliye gönderilecek metin
+                  {t("paymentReminder.title")}
                 </h3>
 
                 <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Türkçe veya Almanca metni seçip WhatsApp, SMS ya da e-posta
-                  üzerinden gönderebilirsin.
+                  {t("paymentReminder.description")}
                 </p>
               </div>
 
@@ -136,7 +137,7 @@ export default function PaymentReminderButton(
                 type="button"
                 onClick={() => setIsOpen(false)}
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white font-black text-slate-500 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
-                aria-label="Pencereyi kapat"
+                aria-label={t("paymentReminder.close")}
               >
                 ✕
               </button>
@@ -145,7 +146,7 @@ export default function PaymentReminderButton(
             <div
               className="mt-6 flex rounded-2xl border border-slate-300 bg-slate-100 p-1"
               role="group"
-              aria-label="Hatırlatma dili"
+              aria-label={t("paymentReminder.language")}
             >
               <button
                 type="button"
@@ -177,14 +178,13 @@ export default function PaymentReminderButton(
             <textarea
               readOnly
               value={reminderText}
-              aria-label="Ödeme hatırlatma metni"
+              aria-label={t("paymentReminder.text")}
               className="mt-5 h-64 w-full resize-none rounded-2xl border border-slate-300 bg-slate-50 p-4 text-sm leading-6 text-slate-700 outline-none"
             />
 
             {copyState === "error" && (
               <p className="mt-3 text-sm font-semibold text-red-700">
-                Metin otomatik kopyalanamadı. Metni seçip manuel olarak
-                kopyalayabilirsin.
+                {t("paymentReminder.copyError")}
               </p>
             )}
 
@@ -194,7 +194,7 @@ export default function PaymentReminderButton(
                 onClick={() => setIsOpen(false)}
                 className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
               >
-                Kapat
+                {t("paymentReminder.closeButton")}
               </button>
 
               <button
@@ -203,10 +203,10 @@ export default function PaymentReminderButton(
                 className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
               >
                 {copyState === "copied"
-                  ? "Kopyalandı ✓"
+                  ? t("paymentReminder.copied")
                   : language === "tr"
-                    ? "Türkçe Metni Kopyala"
-                    : "Deutschen Text kopieren"}
+                    ? t("paymentReminder.turkishCopy")
+                    : t("paymentReminder.germanCopy")}
               </button>
             </div>
           </div>
