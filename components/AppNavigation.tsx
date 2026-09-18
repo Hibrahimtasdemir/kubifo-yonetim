@@ -690,13 +690,7 @@ export default function AppNavigation({
 
   const systemItems: NavigationItem[] = [];
 
-  if (can("system.feePlans.manage")) {
-    systemItems.push({
-      href: "/ayarlar",
-      label: t("items.settings.label"),
-      description: t("items.settings.description"),
-    });
-  }
+
 
   if (can("system.feePlans.manage")) {
     systemItems.push({

@@ -37,6 +37,7 @@ const copy = {
       "Dikkat veya işlem gerektiren bildirimler",
     all: "Tümü",
     unreadOnly: "Okunmamış",
+settings: "Bildirim Ayarları",
     listEyebrow: "GÜNCEL",
     listTitle: "Bildirimler",
     listDescription:
@@ -75,6 +76,7 @@ const copy = {
       "Benachrichtigungen, die Aufmerksamkeit oder eine Aktion erfordern",
     all: "Alle",
     unreadOnly: "Ungelesen",
+settings: "Benachrichtigungseinstellungen",
     listEyebrow: "AKTUELL",
     listTitle: "Benachrichtigungen",
     listDescription:
@@ -444,6 +446,12 @@ export default async function NotificationsPage({
           description={t.listDescription}
           actions={
             <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
+<Link
+  href="/bildirimler/ayarlar"
+  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-transparent bg-white px-4 py-2 text-xs font-black text-[#264253] transition hover:border-[#264253]/20 hover:bg-[#edf4f7]"
+>
+  {t.settings}
+</Link>
               <Link
                 href="/bildirimler"
                 className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-xs font-black transition ${

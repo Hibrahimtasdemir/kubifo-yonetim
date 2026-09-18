@@ -121,10 +121,6 @@
         "label": "Gebührentarife",
         "description": "Bildungsbeiträge und Anmeldegebühren"
       },
-      "settings": {
-        "label": "Einstellungen",
-        "description": "Systemeinstellungen und Benachrichtigungen"
-      },
       "users": {
         "label": "Benutzer",
         "description": "Benutzer- und Rollenverwaltung"
