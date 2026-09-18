@@ -394,11 +394,19 @@ export default async function NotificationsPage({
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1320px]">
         <PageHeader
-          className="mb-6"
-          eyebrow={t.eyebrow}
-          title={t.title}
-          description={t.description}
-        />
+  className="mb-6"
+  eyebrow={t.eyebrow}
+  title={t.title}
+  description={t.description}
+  actions={
+    <Link
+      href="/bildirimler/ayarlar"
+      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253] bg-[#264253] px-5 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3442]"
+    >
+      {t.settings}
+    </Link>
+  }
+/>
 
         <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
@@ -446,12 +454,6 @@ export default async function NotificationsPage({
           description={t.listDescription}
           actions={
             <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-1.5">
-<Link
-  href="/bildirimler/ayarlar"
-  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-transparent bg-white px-4 py-2 text-xs font-black text-[#264253] transition hover:border-[#264253]/20 hover:bg-[#edf4f7]"
->
-  {t.settings}
-</Link>
               <Link
                 href="/bildirimler"
                 className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-xs font-black transition ${
