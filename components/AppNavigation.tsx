@@ -692,6 +692,14 @@ export default function AppNavigation({
 
   if (can("system.feePlans.manage")) {
     systemItems.push({
+      href: "/ayarlar",
+      label: t("items.settings.label"),
+      description: t("items.settings.description"),
+    });
+  }
+
+  if (can("system.feePlans.manage")) {
+    systemItems.push({
       href: "/ayarlar/ucret-tarifeleri",
       label: t("items.feePlans.label"),
       description: t("items.feePlans.description"),

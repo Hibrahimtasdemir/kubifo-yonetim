@@ -121,6 +121,10 @@
         "label": "Ücret Tarifeleri",
         "description": "Eğitim aidatı ve kayıt ücretleri"
       },
+      "settings": {
+        "label": "Ayarlar",
+        "description": "Sistem ayarları ve bildirim tercihleri"
+      },
       "users": {
         "label": "Kullanıcılar",
         "description": "Kullanıcı ve rol yönetimi"
