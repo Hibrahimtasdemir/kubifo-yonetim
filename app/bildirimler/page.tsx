@@ -37,6 +37,7 @@ const copy = {
       "Dikkat veya işlem gerektiren bildirimler",
     all: "Tümü",
     unreadOnly: "Okunmamış",
+settings: "Bildirim Ayarları",
     listEyebrow: "GÜNCEL",
     listTitle: "Bildirimler",
     listDescription:
@@ -75,6 +76,7 @@ const copy = {
       "Benachrichtigungen, die Aufmerksamkeit oder eine Aktion erfordern",
     all: "Alle",
     unreadOnly: "Ungelesen",
+settings: "Benachrichtigungseinstellungen",
     listEyebrow: "AKTUELL",
     listTitle: "Benachrichtigungen",
     listDescription:
@@ -392,11 +394,19 @@ export default async function NotificationsPage({
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1320px]">
         <PageHeader
-          className="mb-6"
-          eyebrow={t.eyebrow}
-          title={t.title}
-          description={t.description}
-        />
+  className="mb-6"
+  eyebrow={t.eyebrow}
+  title={t.title}
+  description={t.description}
+  actions={
+    <Link
+      href="/bildirimler/ayarlar"
+      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253] bg-[#264253] px-5 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3442]"
+    >
+      {t.settings}
+    </Link>
+  }
+/>
 
         <section className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
