@@ -101,6 +101,7 @@ const permissionExpectations = {
       "education.classes.viewAssigned",
       "education.attendance.manageAssigned",
       "education.studentProgress.manageAssigned",
+      "education.teachers.view",
     ],
     deny: ["finance.payments.manage", "education.students.viewAll", "system.users.manage"],
   },
@@ -217,7 +218,48 @@ record(
   "Client ve uygulama kaynaklarinda Supabase secret key referansi yok.",
   `SUPABASE_SECRET_KEY yalnizca server env katmaninda kullanilmali: ${forbiddenSecretFiles.join(", ")}`,
 );
+const routeAuthorizationExpectations = [
+  {
+    relativePath: "app/ogrenciler/yeni/page.tsx",
+    label: "Yeni öğrenci sayfası admin-only",
+    pattern: /requireAnyRole\(\s*"admin"\s*\)/,
+  },
+  {
+    relativePath: "app/ogrenciler/yeni/actions.ts",
+    label: "Yeni öğrenci action admin-only",
+    pattern: /requireAnyRole\(\s*"admin"\s*\)/,
+  },
+  {
+    relativePath: "app/siniflar/[id]/ogretmen-ata/page.tsx",
+    label: "Öğretmen atama sayfası admin-only",
+    pattern: /requireAnyRole\(\s*"admin"\s*\)/,
+  },
+  {
+    relativePath: "app/siniflar/[id]/ogretmen-ata/actions.ts",
+    label: "Öğretmen atama action admin-only",
+    pattern: /requireAnyRole\(\s*"admin"\s*\)/,
+  },
+  {
+    relativePath: "app/uyeler/[id]/page.tsx",
+    label: "Üye detay sayfası admin-finance",
+    pattern: /requireAnyRole\(\s*"admin"\s*,\s*"finance"\s*,?\s*\)/,
+  },
+  {
+    relativePath: "app/uyeler/[id]/actions.ts",
+    label: "Üye IBAN/SEPA action admin-finance",
+    pattern: /requireAnyRole\(\s*"admin"\s*,\s*"finance"\s*,?\s*\)/,
+  },
+];
 
+for (const expectation of routeAuthorizationExpectations) {
+  const source = readRequired(expectation.relativePath);
+
+  record(
+    expectation.pattern.test(source),
+    `${expectation.label}: guard dogrulandi.`,
+    `${expectation.relativePath}: beklenen authorization guard bulunamadi.`,
+  );
+}
 console.log("KUBIFO STAGING ROLE SMOKE STATIC AUDIT");
 console.log("---------------------------------------");
 console.log(`ChecksPassed       : ${checks.length}`);
