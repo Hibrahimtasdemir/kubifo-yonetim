@@ -1357,14 +1357,14 @@ export default async function StudentsPage({
                 </Link>
               )}
 
-              <Link
-                href="/ogrenciler/yeni"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
-              >
-                {actions(
-                  "addNewStudent"
-                )}
-              </Link>
+                            {currentUser.role === "admin" && (
+                <Link
+                  href="/ogrenciler/yeni"
+                  className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                >
+                  {actions("addNewStudent")}
+                </Link>
+              )}
             </>
           }
         />
@@ -1793,7 +1793,7 @@ export default async function StudentsPage({
                   ? t("empty.filteredDescription")
                   : t("empty.defaultDescription")
               }
-              action={
+                            action={
                 hasActiveFilter ? (
                   <Link
                     href="/ogrenciler"
@@ -1801,14 +1801,14 @@ export default async function StudentsPage({
                   >
                     {actions("clearFilters")}
                   </Link>
-                ) : (
+                ) : currentUser.role === "admin" ? (
                   <Link
                     href="/ogrenciler/yeni"
                     className="inline-flex rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
                   >
                     {actions("addNewStudent")}
                   </Link>
-                )
+                ) : null
               }
             />
           )}
