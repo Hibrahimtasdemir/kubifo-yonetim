@@ -50,3 +50,6 @@ supabase/.branches/
 *.backup
 *.dump
 *.dump.gz
+
+playwright-report/
+test-results/

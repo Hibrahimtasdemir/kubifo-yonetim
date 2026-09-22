@@ -4,14 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-  "build": "next build",
-  "start": "next start",
-  "lint": "eslint",
-  "security:role-audit": "node scripts/staging-role-smoke-audit.mjs",
-  "audit:roles": "npm run security:role-audit",
-  "i18n:audit": "node scripts/i18n-audit.mjs",
-  "i18n:ui-audit": "node scripts/i18n-ui-audit.mjs",
-  "verify:security": "npm run security:role-audit && npm run lint && npm run build"
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "security:role-audit": "node scripts/staging-role-smoke-audit.mjs",
+    "audit:roles": "npm run security:role-audit",
+    "i18n:audit": "node scripts/i18n-audit.mjs",
+    "i18n:ui-audit": "node scripts/i18n-ui-audit.mjs",
+    "verify:security": "npm run security:role-audit && npm run lint && npm run build",
+    "test:e2e": "playwright test --config=playwright.config.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.0",
@@ -27,6 +28,7 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
