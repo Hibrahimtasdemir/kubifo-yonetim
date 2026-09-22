@@ -9,6 +9,8 @@
   "lint": "eslint",
   "security:role-audit": "node scripts/staging-role-smoke-audit.mjs",
   "audit:roles": "npm run security:role-audit",
+  "i18n:audit": "node scripts/i18n-audit.mjs",
+  "i18n:ui-audit": "node scripts/i18n-ui-audit.mjs",
   "verify:security": "npm run security:role-audit && npm run lint && npm run build"
   },
   "dependencies": {
