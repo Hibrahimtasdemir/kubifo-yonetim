@@ -61,6 +61,8 @@ const routeMatrix: Record<
       "/yoklama",
       "/kampanyalar",
       "/takvim",
+      "/duyurular",
+"/aile-katilimi",
     ],
     denied: [
       "/odemeler",
@@ -74,14 +76,15 @@ const routeMatrix: Record<
   },
 
   guardian: {
-    allowed: [
-      "/dashboard",
-      "/bildirimler",
-      "/duyurular",
-      "/kampanyalar",
-      "/takvim",
-      "/veli/cocuklar",
-    ],
+  allowed: [
+    "/dashboard",
+    "/bildirimler",
+    "/duyurular",
+    "/aile-katilimi",
+    "/kampanyalar",
+    "/takvim",
+    "/veli/cocuklar",
+  ],
     denied: [
       "/kullanicilar",
       "/ogretmenler",
