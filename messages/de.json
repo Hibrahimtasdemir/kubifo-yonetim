@@ -3546,6 +3546,9 @@
       "description": "Ein unerwartetes Problem ist aufgetreten. Versuche es erneut oder kehre zum Dashboard zurück.",
       "retry": "Erneut versuchen",
       "dashboard": "Zum Dashboard"
+    },
+    "teachers": {
+      "eyebrow": "LEHRKRÄFTE"
     }
   },
   "FinalI18nAudit9": {

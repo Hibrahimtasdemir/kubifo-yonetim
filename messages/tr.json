@@ -3546,6 +3546,9 @@
       "description": "Beklenmeyen bir sorun oluştu. Tekrar deneyebilir veya Dashboard'a dönebilirsin.",
       "retry": "Tekrar dene",
       "dashboard": "Dashboard'a dön"
+    },
+    "teachers": {
+      "eyebrow": "ÖĞRETMENLER"
     }
   },
   "FinalI18nAudit9": {
