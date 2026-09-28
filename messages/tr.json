@@ -3549,6 +3549,13 @@
     },
     "teachers": {
       "eyebrow": "ÖĞRETMENLER"
+    },
+    "familyParticipation": {
+      "eyebrow": "AİLE KATILIMI"
+    },
+    "notifications": {
+      "eyebrow": "BİLDİRİMLER",
+      "emptyTitle": "Gösterilecek bildirim bulunmuyor"
     }
   },
   "FinalI18nAudit9": {

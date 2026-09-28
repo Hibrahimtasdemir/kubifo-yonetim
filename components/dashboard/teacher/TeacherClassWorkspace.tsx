@@ -10,6 +10,7 @@ export type TeacherClassWorkspaceItem = {
   studentCount: number;
   programTitle: string | null;
   curriculumState: "missing" | "active" | "completed";
+  preparationStatus: "missing" | "draft" | "completed" | "not-applicable";
   focusWeekId: string | null;
   focusWeekNumber: number | null;
   focusWeekTheme: string | null;
@@ -46,6 +47,11 @@ const copy = {
     missing: "Müfredat atanmadı",
     classOpen: "Sınıfı Aç",
     attendance: "Yoklama",
+    preparation: "Ders hazırlığı",
+    preparationMissing: "Hazırlık yok",
+    preparationDraft: "Taslak",
+    preparationCompleted: "Hazırlık tamamlandı",
+    preparationOpen: "Ders hazırlığını aç",
   },
   de: {
     eyebrow: "MEINE KLASSEN",
@@ -58,6 +64,11 @@ const copy = {
     missing: "Kein Lehrplan zugewiesen",
     classOpen: "Klasse öffnen",
     attendance: "Anwesenheit",
+    preparation: "Unterrichtsvorbereitung",
+    preparationMissing: "Vorbereitung fehlt",
+    preparationDraft: "Entwurf",
+    preparationCompleted: "Vorbereitung abgeschlossen",
+    preparationOpen: "Vorbereitung öffnen",
   },
 } as const;
 
@@ -115,6 +126,15 @@ export default function TeacherClassWorkspace({ locale, attendanceDate, items }:
               <p className="mt-3 line-clamp-2 text-xs font-semibold text-slate-500">
                 {t.next}: {nextLabel}
               </p>
+              {item.curriculumState === "active" && item.focusWeekId && (
+                <p className="mt-2 text-xs font-bold text-slate-600">
+                  {t.preparation}: {item.preparationStatus === "completed"
+                    ? t.preparationCompleted
+                    : item.preparationStatus === "draft"
+                      ? t.preparationDraft
+                      : t.preparationMissing}
+                </p>
+              )}
 
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link href={`/siniflar/${item.classId}`} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253] transition hover:bg-slate-50">
@@ -126,6 +146,11 @@ export default function TeacherClassWorkspace({ locale, attendanceDate, items }:
                 {hasActiveWeek && item.focusWeekId && (
                   <Link href={`/siniflar/${item.classId}/mufredat?week=${item.focusWeekNumber}`} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 text-xs font-black text-violet-700 transition hover:bg-violet-100">
                     {t.week} {item.focusWeekNumber}
+                  </Link>
+                )}
+                {item.curriculumState === "active" && item.focusWeekId && (
+                  <Link href={`/siniflar/${item.classId}/mufredat/${item.focusWeekId}/ders-hazirligi`} className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 text-xs font-black text-amber-700 transition hover:bg-amber-100">
+                    {t.preparationOpen}
                   </Link>
                 )}
               </div>

@@ -3549,6 +3549,13 @@
     },
     "teachers": {
       "eyebrow": "LEHRKRÄFTE"
+    },
+    "familyParticipation": {
+      "eyebrow": "FAMILIENBETEILIGUNG"
+    },
+    "notifications": {
+      "eyebrow": "BENACHRICHTIGUNGEN",
+      "emptyTitle": "Keine Benachrichtigungen vorhanden"
     }
   },
   "FinalI18nAudit9": {
