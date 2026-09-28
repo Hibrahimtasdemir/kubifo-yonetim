@@ -242,13 +242,14 @@ export default async function StudentDetailPage({
   params,
   searchParams,
 }: StudentDetailPageProps) {
-  const [currentUser, locale, t, common, actions, status] = await Promise.all([
+  const [currentUser, locale, t, common, actions, status, auditT] = await Promise.all([
     requireAnyRole("admin", "finance"),
     getLocale(),
     getTranslations("Students.detail"),
     getTranslations("Common"),
     getTranslations("Actions"),
     getTranslations("Status"),
+    getTranslations("FinalI18nAudit11.studentSepa"),
   ]);
 
   const numberLocale = getNumberLocale(locale);
@@ -358,9 +359,8 @@ export default async function StudentDetailPage({
           address: "Adres",
         };
 
-  const sepaUi =
-    locale === "de"
-      ? {
+  const sepaUi = {
+    ...(locale === "de" ? {
           paymentEyebrow: "ZAHLUNGSART",
           cashTitle: "Barzahlung",
           cashDescription:
@@ -369,7 +369,6 @@ export default async function StudentDetailPage({
           legacyTitle: "Zahlungsart nicht dokumentiert",
           legacyDescription:
             "Bei diesem älteren Datensatz wurde die vereinbarte Zahlungsart noch nicht separat gespeichert.",
-          eyebrow: "SEPA-MANDAT",
           title: "Erfasste Einzugsermächtigung",
           description:
             "Sichere Zusammenfassung des erteilten SEPA-Mandats. Diese Anwendung ist nicht mit einer Bank verbunden und löst selbst keine Abbuchung aus.",
@@ -390,7 +389,6 @@ export default async function StudentDetailPage({
           securityTitle: "Datenschutz",
           securityDescription:
             "Die vollständige IBAN wird verschlüsselt gespeichert und weder auf dieser Seite noch im Aktivitätsprotokoll angezeigt.",
-          emptyTitle: "Kein SEPA-Mandat vorhanden",
           emptyDescription:
             "Für diesen Schüler wurde noch keine SEPA-Einzugsermächtigung erfasst.",
           revokedAt: "Deaktiviert am",
@@ -405,7 +403,6 @@ export default async function StudentDetailPage({
           legacyTitle: "Ödeme yöntemi kayıtlı değil",
           legacyDescription:
             "Bu eski kayıtta veliyle kararlaştırılan ödeme yöntemi ayrı bir alan olarak henüz kayıt altına alınmamış.",
-          eyebrow: "SEPA YETKİSİ",
           title: "Kayıtlı otomatik tahsilat talimatı",
           description:
             "Veli tarafından verilen SEPA yetkisinin güvenli özeti. Bu uygulama bankaya bağlı değildir ve kendi başına tahsilat başlatmaz.",
@@ -426,12 +423,14 @@ export default async function StudentDetailPage({
           securityTitle: "Veri güvenliği",
           securityDescription:
             "Tam IBAN şifreli saklanır; bu sayfada veya işlem geçmişinde hiçbir zaman açık biçimde gösterilmez.",
-          emptyTitle: "SEPA talimatı bulunmuyor",
           emptyDescription:
             "Bu öğrenci için henüz bir SEPA otomatik tahsilat yetkisi kaydedilmemiş.",
           revokedAt: "Pasife Alınma Tarihi",
           revokedReason: "Pasife Alma Nedeni",
-        };
+        }),
+    eyebrow: auditT("eyebrow"),
+    emptyTitle: auditT("emptyTitle"),
+  };
 
   const [
     studentResponse,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { guardianOwnsStudent } from "@/lib/guardian/access";
@@ -20,7 +20,6 @@ const UUID_PATTERN =
 
 const copy = {
   tr: {
-    eyebrow: "VELİ PORTALI · GELİŞİM",
     title: "Gelişim Pasaportu",
     description:
       "Çocuğunun eğitim gelişimini sade ve salt okunur bir görünümde takip et.",
@@ -57,7 +56,6 @@ const copy = {
     },
   },
   de: {
-    eyebrow: "ELTERNPORTAL · ENTWICKLUNG",
     title: "Entwicklungspass",
     description:
       "Verfolge die Lernentwicklung deines Kindes in einer einfachen, schreibgeschützten Ansicht.",
@@ -136,10 +134,11 @@ function ProgressBar({
 export default async function ParentDevelopmentPassportPage({
   params,
 }: Props) {
-  const [{ id }, currentUser, localeValue] = await Promise.all([
+  const [{ id }, currentUser, localeValue, auditT] = await Promise.all([
     params,
     requireAnyRole("guardian"),
     getLocale(),
+    getTranslations("FinalI18nAudit9.parentDevelopment"),
   ]);
 
   if (!UUID_PATTERN.test(id)) {
@@ -159,7 +158,10 @@ export default async function ParentDevelopmentPassportPage({
   }
 
   const locale = (localeValue === "de" ? "de" : "tr") as Locale;
-  const t = copy[locale];
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
   const fullName =
     `${passport.student.firstName} ${passport.student.lastName}`.trim();
 

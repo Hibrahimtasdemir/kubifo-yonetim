@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { AppUser } from "@/lib/auth";
 import {
   getTeacherDashboardData,
@@ -19,7 +19,6 @@ import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPane
 
 const copyByLocale = {
   tr: {
-    eyebrow: "ÖĞRETMEN PANELİ",
     dashboardTitle: "Öğretmen Dashboard'u",
     description: "Sınıflarını, öğrencilerini, haftanın müfredatını ve yoklama durumunu tek ekrandan takip et.",
     classesAction: "Sınıflarım",
@@ -40,7 +39,6 @@ const copyByLocale = {
     databaseErrorDescription: "Sayfayı yenile. Sorun devam ederse terminal veya Vercel loglarını kontrol et.",
   },
   de: {
-    eyebrow: "LEHRKRAFT-DASHBOARD",
     dashboardTitle: "Lehrkraft-Dashboard",
     description: "Behalte deine Klassen, Schüler, den Wochenlehrplan und den Anwesenheitsstatus auf einer Seite im Blick.",
     classesAction: "Meine Klassen",
@@ -66,8 +64,12 @@ function getAppLocale(locale: string): TeacherDashboardLocale {
   return locale === "de" ? "de" : "tr";
 }
 
-function EmptyTeacherDashboard({ locale, reason }: { locale: TeacherDashboardLocale; reason: "profile" | "assignment" | "inactive" | "load" }) {
-  const copy = copyByLocale[locale];
+async function EmptyTeacherDashboard({ locale, reason }: { locale: TeacherDashboardLocale; reason: "profile" | "assignment" | "inactive" | "load" }) {
+  const auditT = await getTranslations("FinalI18nAudit10.teacherDashboard");
+  const copy = {
+    ...copyByLocale[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   return (
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
@@ -96,7 +98,11 @@ function EmptyTeacherDashboard({ locale, reason }: { locale: TeacherDashboardLoc
 
 export default async function TeacherDashboard({ currentUser }: { currentUser: AppUser }) {
   const locale = getAppLocale(await getLocale());
-  const copy = copyByLocale[locale];
+  const auditT = await getTranslations("FinalI18nAudit10.teacherDashboard");
+  const copy = {
+    ...copyByLocale[locale],
+    eyebrow: auditT("eyebrow"),
+  };
   const [dashboardData, birthdaySummary] = await Promise.all([
     getTeacherDashboardData({ currentUser, locale }),
     getTeacherBirthdaySummary({ currentUser }),

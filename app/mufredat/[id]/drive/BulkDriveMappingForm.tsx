@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { parseBulkDriveMappings } from "@/lib/curriculum/drive-links";
@@ -16,13 +17,11 @@ type BulkDriveMappingFormProps = {
 
 const copyByLocale = {
   tr: {
-    eyebrow: "TOPLU EŞLEŞTİRME",
     title: "Hafta bağlantılarını toplu kaydet",
     description:
       "Her satıra hafta numarası ve Drive klasör bağlantısını yazın. Yalnızca listedeki haftalar güncellenir; diğer bağlantılar değişmeden kalır.",
     format: "Biçim",
     example: "1;https://drive.google.com/drive/folders/...",
-    label: "Hafta ve Drive klasörleri",
     placeholder:
       "1;https://drive.google.com/drive/folders/klasor-kimligi\n2;https://drive.google.com/drive/folders/klasor-kimligi",
     valid: "Geçerli",
@@ -52,13 +51,11 @@ const copyByLocale = {
     },
   },
   de: {
-    eyebrow: "SAMMELZUORDNUNG",
     title: "Wochenlinks gesammelt speichern",
     description:
       "Tragen Sie pro Zeile Wochennummer und Drive-Ordnerlink ein. Nur aufgeführte Wochen werden aktualisiert; alle anderen Links bleiben unverändert.",
     format: "Format",
     example: "1;https://drive.google.com/drive/folders/...",
-    label: "Wochen und Drive-Ordner",
     placeholder:
       "1;https://drive.google.com/drive/folders/ordner-id\n2;https://drive.google.com/drive/folders/ordner-id",
     valid: "Gültig",
@@ -95,7 +92,12 @@ export default function BulkDriveMappingForm({
   weeks,
 }: BulkDriveMappingFormProps) {
   const [mappingText, setMappingText] = useState("");
-  const copy = locale === "de" ? copyByLocale.de : copyByLocale.tr;
+  const auditT = useTranslations("FinalI18nAudit8.driveBulk");
+  const copy = {
+    ...(locale === "de" ? copyByLocale.de : copyByLocale.tr),
+    eyebrow: auditT("eyebrow"),
+    label: auditT("label"),
+  };
   const weekByNumber = useMemo(
     () => new Map(weeks.map((week) => [week.weekNumber, week])),
     [weeks],

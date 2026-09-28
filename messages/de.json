@@ -3547,5 +3547,65 @@
       "retry": "Erneut versuchen",
       "dashboard": "Zum Dashboard"
     }
+  },
+  "FinalI18nAudit9": {
+    "drivePage": {
+      "eyebrow": "LEHRPLANVERWALTUNG"
+    },
+    "parentDevelopment": {
+      "eyebrow": "ELTERNPORTAL · ENTWICKLUNG"
+    },
+    "parentChildDetail": {
+      "eyebrow": "ELTERNPORTAL"
+    },
+    "campaigns": {
+      "eyebrow": "AKTIVE KAMPAGNEN"
+    },
+    "financeChart": {
+      "eyebrow": "MONATLICHER VERGLEICH"
+    }
+  },
+  "FinalI18nAudit10": {
+    "parentAnnouncements": {
+      "eyebrow": "AKTUELL"
+    },
+    "parentDashboard": {
+      "eyebrow": "ELTERNPORTAL"
+    },
+    "teacherAnnouncements": {
+      "eyebrow": "BENACHRICHTIGUNGEN"
+    },
+    "teacherAttention": {
+      "eyebrow": "HEUTE"
+    },
+    "teacherBirthdays": {
+      "eyebrow": "ANSTEHENDE GEBURTSTAGE"
+    },
+    "teacherPortal": {
+      "eyebrow": "LEHRKRAFT-PORTAL"
+    },
+    "teacherDashboard": {
+      "eyebrow": "LEHRKRAFT-DASHBOARD"
+    }
+  },
+  "FinalI18nAudit11": {
+    "studentSepa": {
+      "eyebrow": "SEPA-MANDAT",
+      "emptyTitle": "Kein SEPA-Mandat vorhanden"
+    },
+    "notificationSettings": {
+      "eyebrow": "BENACHRICHTIGUNGEN"
+    }
+  },
+  "FinalI18nAudit12": {
+    "dashboard": {
+      "adminOverview": "ÜBERSICHT",
+      "financeOverview": "FINANZÜBERSICHT",
+      "managementPortal": "VERWALTUNGSPORTAL"
+    },
+    "students": {
+      "teacherEyebrow": "BILDUNGSVERWALTUNG",
+      "teacherEmptyTitle": "Keine Schüler gefunden"
+    }
   }
 }

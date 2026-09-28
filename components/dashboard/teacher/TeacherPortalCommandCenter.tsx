@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 type AppLocale = "tr" | "de";
 
@@ -16,7 +17,6 @@ type Props = {
 
 const copy = {
   tr: {
-    eyebrow: "ÖĞRETMEN PORTALI",
     greeting: "Günaydın",
     fallbackName: "Öğretmen",
     description:
@@ -36,7 +36,6 @@ const copy = {
     },
   },
   de: {
-    eyebrow: "LEHRKRAFT-PORTAL",
     greeting: "Guten Morgen",
     fallbackName: "Lehrkraft",
     description:
@@ -90,7 +89,7 @@ function MetricCard({
   );
 }
 
-export default function TeacherPortalCommandCenter({
+export default async function TeacherPortalCommandCenter({
   locale,
   teacherName,
   classCount,
@@ -101,7 +100,11 @@ export default function TeacherPortalCommandCenter({
   unreadAnnouncementCount,
   attendanceDate,
 }: Props) {
-  const t = copy[locale];
+  const auditT = await getTranslations("FinalI18nAudit10.teacherPortal");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
   const displayName = teacherName.trim() || t.fallbackName;
 
   const attendanceComplete =

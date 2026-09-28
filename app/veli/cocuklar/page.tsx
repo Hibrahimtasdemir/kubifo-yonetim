@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
 import PageHeader from "@/components/ui/PageHeader";
@@ -11,7 +11,6 @@ type AppLocale = "tr" | "de";
 
 const copy = {
   tr: {
-    eyebrow: "VELİ PORTALI",
     title: "Çocuklarım",
     description:
       "Çocuklarının sınıf ve eğitim bilgilerine tek yerden ulaş.",
@@ -21,12 +20,10 @@ const copy = {
     noClass: "Aktif sınıf bağlantısı yok",
     progress: "Müfredat ilerlemesi",
     noCurriculum: "Aktif müfredat atanmadı",
-    emptyTitle: "Bağlı aktif öğrenci bulunmuyor",
     emptyDescription:
       "Veli hesabına bağlı aktif bir öğrenci bulunmuyor.",
   },
   de: {
-    eyebrow: "ELTERNPORTAL",
     title: "Meine Kinder",
     description:
       "Klassen- und Lerninformationen deiner Kinder an einem Ort.",
@@ -36,7 +33,6 @@ const copy = {
     noClass: "Keine aktive Klassenzuordnung",
     progress: "Lehrplanfortschritt",
     noCurriculum: "Kein aktiver Lehrplan",
-    emptyTitle: "Keine aktiven Kinder zugeordnet",
     emptyDescription:
       "Deinem Elternkonto ist derzeit kein aktiver Schüler zugeordnet.",
   },
@@ -47,16 +43,21 @@ function getAppLocale(locale: string): AppLocale {
 }
 
 export default async function ParentChildrenPage() {
-  const [currentUser, localeValue] = await Promise.all([
+  const [currentUser, localeValue, auditT] = await Promise.all([
     requireAnyRole("guardian"),
     getLocale(),
+    getTranslations("FinalI18nAudit8.parentChildren"),
   ]);
 
   const dashboardData =
     await getParentDashboardData(currentUser);
 
   const locale = getAppLocale(localeValue);
-  const t = copy[locale];
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+    emptyTitle: auditT("emptyTitle"),
+  };
 
   if (dashboardData.status === "no-children") {
     return (

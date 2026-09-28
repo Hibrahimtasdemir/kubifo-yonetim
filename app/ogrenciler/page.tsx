@@ -451,14 +451,7 @@ function StudentsPagination({
 export default async function StudentsPage({
   searchParams,
 }: StudentsPageProps) {
-  const [
-    currentUser,
-    locale,
-    t,
-    common,
-    actions,
-    status,
-  ] = await Promise.all([
+  const [currentUser, locale, t, common, actions, status, auditT] = await Promise.all([
     requireAnyRole("admin", "finance", "teacher"),
     getLocale(),
     getTranslations(
@@ -467,6 +460,7 @@ export default async function StudentsPage({
     getTranslations("Common"),
     getTranslations("Actions"),
     getTranslations("Status"),
+    getTranslations("FinalI18nAudit12.students"),
   ]);
 
   const {
@@ -633,13 +627,13 @@ export default async function StudentsPage({
             sectionTitle: "Schüler meiner Klassen",
             sectionDescription: `${filteredTeacherStudents.length} Schüler werden angezeigt.`,
             classAction: "Klasse öffnen",
-            emptyTitle: "Keine Schüler gefunden",
+            emptyTitle: auditT("teacherEmptyTitle"),
             emptyDescription: teacherHasActiveFilter
               ? "Für die gewählten Filter wurden keine Schüler gefunden."
               : "In deinen zugewiesenen Klassen befinden sich derzeit keine aktiven Schüler.",
           }
         : {
-            eyebrow: "EĞİTİM YÖNETİMİ",
+            eyebrow: auditT("teacherEyebrow"),
             title: "Öğrencilerim",
             description:
               "Yalnızca görevli olduğun sınıflardaki aktif öğrenciler gösterilir. Finans ve iletişim bilgileri bu ekranda yer almaz.",
@@ -656,7 +650,7 @@ export default async function StudentsPage({
             sectionTitle: "Sınıflarımdaki Öğrenciler",
             sectionDescription: `${filteredTeacherStudents.length} öğrenci gösteriliyor.`,
             classAction: "Sınıfı Aç",
-            emptyTitle: "Öğrenci bulunamadı",
+            emptyTitle: auditT("teacherEmptyTitle"),
             emptyDescription: teacherHasActiveFilter
               ? "Seçili filtrelere uygun öğrenci bulunamadı."
               : "Görevli olduğun sınıflarda henüz aktif öğrenci bulunmuyor.",

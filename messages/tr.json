@@ -3547,5 +3547,65 @@
       "retry": "Tekrar dene",
       "dashboard": "Dashboard'a dön"
     }
+  },
+  "FinalI18nAudit9": {
+    "drivePage": {
+      "eyebrow": "MÜFREDAT YÖNETİMİ"
+    },
+    "parentDevelopment": {
+      "eyebrow": "VELİ PORTALI · GELİŞİM"
+    },
+    "parentChildDetail": {
+      "eyebrow": "VELİ PORTALI"
+    },
+    "campaigns": {
+      "eyebrow": "AKTİF KAMPANYALAR"
+    },
+    "financeChart": {
+      "eyebrow": "AYLIK KARŞILAŞTIRMA"
+    }
+  },
+  "FinalI18nAudit10": {
+    "parentAnnouncements": {
+      "eyebrow": "GÜNCEL"
+    },
+    "parentDashboard": {
+      "eyebrow": "VELİ PORTALI"
+    },
+    "teacherAnnouncements": {
+      "eyebrow": "BİLDİRİMLER"
+    },
+    "teacherAttention": {
+      "eyebrow": "BUGÜN"
+    },
+    "teacherBirthdays": {
+      "eyebrow": "YAKLAŞAN DOĞUM GÜNLERİ"
+    },
+    "teacherPortal": {
+      "eyebrow": "ÖĞRETMEN PORTALI"
+    },
+    "teacherDashboard": {
+      "eyebrow": "ÖĞRETMEN PANELİ"
+    }
+  },
+  "FinalI18nAudit11": {
+    "studentSepa": {
+      "eyebrow": "SEPA YETKİSİ",
+      "emptyTitle": "SEPA talimatı bulunmuyor"
+    },
+    "notificationSettings": {
+      "eyebrow": "BİLDİRİMLER"
+    }
+  },
+  "FinalI18nAudit12": {
+    "dashboard": {
+      "adminOverview": "GENEL BAKIŞ",
+      "financeOverview": "FİNANSAL GENEL BAKIŞ",
+      "managementPortal": "YÖNETİM PORTALI"
+    },
+    "students": {
+      "teacherEyebrow": "EĞİTİM YÖNETİMİ",
+      "teacherEmptyTitle": "Öğrenci bulunamadı"
+    }
   }
 }

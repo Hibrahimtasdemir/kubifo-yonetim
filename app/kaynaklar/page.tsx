@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import {
@@ -131,7 +131,6 @@ function asAge(value: string | undefined) {
 
 const copy = {
   tr: {
-    eyebrow: "EĞİTİM KAYNAKLARI",
     title: "Kaynak Kütüphanesi",
     description:
       "Kendi ders materyallerini oluştur, kurumun ortak kaynaklarını kullan ve faydalı içerikleri ortak kütüphaneye öner.",
@@ -143,7 +142,6 @@ const copy = {
     },
   },
   de: {
-    eyebrow: "UNTERRICHTSMATERIALIEN",
     title: "Materialbibliothek",
     description:
       "Eigene Unterrichtsmaterialien verwalten, gemeinsame Ressourcen nutzen und hilfreiche Inhalte für die zentrale Bibliothek vorschlagen.",
@@ -163,8 +161,15 @@ export default async function ResourceLibraryPage({
     "education.resources.view",
   );
 
-  const locale = ((await getLocale()) === "de" ? "de" : "tr") as AppLocale;
-  const labels = copy[locale] as (typeof copy)["tr"];
+  const [localeValue, auditT] = await Promise.all([
+    getLocale(),
+    getTranslations("FinalI18nAudit8.resources"),
+  ]);
+  const locale = (localeValue === "de" ? "de" : "tr") as AppLocale;
+  const labels = {
+    ...(copy[locale] as (typeof copy)["tr"]),
+    eyebrow: auditT("eyebrow"),
+  };
   const params = await searchParams;
 
   const requestedScope = asScope(params.scope);

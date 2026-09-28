@@ -38,6 +38,7 @@ export default async function EditClassPage({
 
   const locale = await getLocale();
   const isGerman = locale === "de";
+  const weekdaysValue = "Hafta içi";
 
   const { id } = await params;
   const { error } = await searchParams;
@@ -148,7 +149,7 @@ export default async function EditClassPage({
                   <option value="Cumartesi">{isGerman ? "Samstag" : "Cumartesi"}</option>
                   <option value="Pazar">{isGerman ? "Sonntag" : "Pazar"}</option>
                   <option value="Cuma">{isGerman ? "Freitag" : "Cuma"}</option>
-                  <option value="Hafta içi">{tAudit4("classEdit.weekdays")}</option>
+                  <option value={weekdaysValue}>{tAudit4("classEdit.weekdays")}</option>
                 </select>
               </div>
 

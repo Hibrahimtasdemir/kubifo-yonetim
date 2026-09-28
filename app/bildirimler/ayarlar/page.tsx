@@ -39,8 +39,9 @@ function InfoIcon({
 }
 
 export default async function NotificationSettingsPage() {
-  const [tAudit, localeValue] = await Promise.all([
+  const [tAudit, auditT, localeValue] = await Promise.all([
     getTranslations("FinalI18nAudit3"),
+    getTranslations("FinalI18nAudit11.notificationSettings"),
     getLocale(),
     requirePermission(
       "communication.notifications.view",
@@ -49,10 +50,8 @@ export default async function NotificationSettingsPage() {
 
   const locale = localeValue === "de" ? "de" : "tr";
 
-  const ui =
-    locale === "de"
-      ? {
-          eyebrow: "BENACHRICHTIGUNGEN",
+  const ui = {
+    ...(locale === "de" ? {
           title: "Gerätebenachrichtigungen",
           description:
             "KUBIFO auf diesem Gerät für Push-Benachrichtigungen aktivieren und den PWA-Zugriff verwalten.",
@@ -70,7 +69,6 @@ export default async function NotificationSettingsPage() {
           ios: "iPhone / iPad: In Safari über Teilen „Zum Home-Bildschirm“ auswählen. Für Web Push unter iOS muss die App zum Home-Bildschirm hinzugefügt sein.",
         }
       : {
-          eyebrow: "BİLDİRİMLER",
           title: "Telefon ve Cihaz Bildirimleri",
           description:
             "KUBIFO'yu bu cihazda push bildirimi gönderecek şekilde etkinleştir ve PWA erişimini yönet.",
@@ -86,7 +84,9 @@ export default async function NotificationSettingsPage() {
           android: "Android / Chrome: Tarayıcı menüsünden",
           androidEnd: "veya „Ana ekrana ekle“ seçeneğini kullan.",
           ios: "iPhone / iPad: Safari'de Paylaş menüsünden „Ana Ekrana Ekle“ seçeneğini kullan. iOS'ta Web Push için uygulamanın ana ekrana eklenmiş olması gerekir.",
-        };
+        }),
+    eyebrow: auditT("eyebrow"),
+  };
 
   return (
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">

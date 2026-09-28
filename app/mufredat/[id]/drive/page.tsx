@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
@@ -37,7 +37,6 @@ const UUID_PATTERN =
 
 const copyByLocale = {
   tr: {
-    eyebrow: "MÜFREDAT YÖNETİMİ",
     title: "Google Drive hafta eşleştirmesi",
     description:
       "Her müfredat haftasını öğretmenin derste kullanacağı resmî Google Drive klasörüne bağlayın.",
@@ -78,7 +77,6 @@ const copyByLocale = {
     },
   },
   de: {
-    eyebrow: "LEHRPLANVERWALTUNG",
     title: "Google-Drive-Zuordnung pro Woche",
     description:
       "Verknüpfen Sie jede Lehrplanwoche mit dem offiziellen Google-Drive-Ordner für den Unterricht.",
@@ -135,17 +133,21 @@ export default async function CurriculumDrivePage({
 }: CurriculumDrivePageProps) {
   await requireAnyRole("admin");
 
-  const [{ id }, resolvedSearchParams, locale] = await Promise.all([
+  const [{ id }, resolvedSearchParams, locale, auditT] = await Promise.all([
     params,
     searchParams,
     getLocale(),
+    getTranslations("FinalI18nAudit9.drivePage"),
   ]);
 
   if (!UUID_PATTERN.test(id)) {
     notFound();
   }
 
-  const copy = locale === "de" ? copyByLocale.de : copyByLocale.tr;
+  const copy = {
+    ...(locale === "de" ? copyByLocale.de : copyByLocale.tr),
+    eyebrow: auditT("eyebrow"),
+  };
 
   const [programResponse, weeksResponse] = await Promise.all([
     supabaseAdmin

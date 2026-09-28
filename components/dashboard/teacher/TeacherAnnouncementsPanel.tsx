@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import type { TeacherAnnouncementSummaryItem } from "@/lib/dashboard/teacherAnnouncements";
 
 type Props = {
@@ -10,14 +11,12 @@ type Props = {
 
 const copy = {
   tr: {
-    eyebrow: "BİLDİRİMLER",
     title: "Yeni gelişmeler",
     open: "Aç",
     empty: "Yeni bildirim bulunmuyor.",
     error: "Duyurular şu anda alınamadı.",
   },
   de: {
-    eyebrow: "BENACHRICHTIGUNGEN",
     title: "Neue Entwicklungen",
     open: "Öffnen",
     empty: "Keine neuen Mitteilungen.",
@@ -36,13 +35,17 @@ function formatDate(value: string | null, locale: "tr" | "de") {
   }).format(date);
 }
 
-export default function TeacherAnnouncementsPanel({
+export default async function TeacherAnnouncementsPanel({
   locale,
   unreadCount,
   items,
   hasError,
 }: Props) {
-  const t = copy[locale];
+  const auditT = await getTranslations("FinalI18nAudit10.teacherAnnouncements");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4">

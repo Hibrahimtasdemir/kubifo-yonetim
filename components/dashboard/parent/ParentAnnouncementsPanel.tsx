@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import type {
   ParentAnnouncementSummary,
   ParentAnnouncementSummaryItem,
@@ -8,14 +9,12 @@ type AppLocale = "tr" | "de";
 
 const copy = {
   tr: {
-    eyebrow: "GÜNCEL",
     title: "Son bildirimler",
     openAll: "Bildirim Merkezini Aç",
     empty: "Şu anda yeni duyuru bulunmuyor.",
     error: "Duyurular şu anda alınamadı.",
   },
   de: {
-    eyebrow: "AKTUELL",
     title: "Letzte Benachrichtigungen",
     openAll: "Benachrichtigungszentrum öffnen",
     empty: "Zurzeit gibt es keine neue Mitteilung.",
@@ -98,14 +97,18 @@ function AnnouncementRow({
   );
 }
 
-export default function ParentAnnouncementsPanel({
+export default async function ParentAnnouncementsPanel({
   locale,
   summary,
 }: {
   locale: AppLocale;
   summary: ParentAnnouncementSummary;
 }) {
-  const t = copy[locale];
+  const auditT = await getTranslations("FinalI18nAudit10.parentAnnouncements");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4">

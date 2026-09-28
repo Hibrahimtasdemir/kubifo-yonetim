@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireStudentEducationOverviewAccess } from "@/lib/auth";
 import {
@@ -19,7 +19,6 @@ type Locale = "tr" | "de";
 
 const copy = {
   tr: {
-    eyebrow: "ÖĞRENCİ GELİŞİMİ",
     title: "Gelişim Pasaportu",
     description:
       "Müfredat, ezber, Elif-Bâ & Kur’an, Tecvid ve yoklama gelişimini tek ekranda takip et.",
@@ -83,7 +82,6 @@ const copy = {
     },
   },
   de: {
-    eyebrow: "SCHÜLERENTWICKLUNG",
     title: "Entwicklungspass",
     description:
       "Lehrplan, Auswendiglernen, Elif-Bâ & Koran, Tadschwid und Anwesenheit in einer Ansicht verfolgen.",
@@ -202,8 +200,15 @@ export default async function StudentDevelopmentPassportPage({
   params,
 }: Props) {
   const { id } = await params;
-  const locale = ((await getLocale()) === "de" ? "de" : "tr") as Locale;
-  const t = copy[locale];
+  const [localeValue, auditT] = await Promise.all([
+    getLocale(),
+    getTranslations("FinalI18nAudit8.studentDevelopment"),
+  ]);
+  const locale = (localeValue === "de" ? "de" : "tr") as Locale;
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   await requireStudentEducationOverviewAccess(id);
 

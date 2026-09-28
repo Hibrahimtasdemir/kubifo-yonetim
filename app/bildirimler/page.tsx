@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import {
   getNotificationCenterData,
@@ -22,7 +22,6 @@ type Props = {
 
 const copy = {
   tr: {
-    eyebrow: "BİLDİRİMLER",
     title: "Bildirim Merkezi",
     description:
       "Duyuruları ve işlem gerektiren güncel bildirimleri tek yerde takip et.",
@@ -42,7 +41,6 @@ settings: "Bildirim Ayarları",
     listTitle: "Bildirimler",
     listDescription:
       "En yeni bildirimler üstte gösterilir.",
-    emptyTitle: "Gösterilecek bildirim bulunmuyor",
     emptyDescription:
       "Bu filtreye uygun aktif bir bildirim yok.",
     error:
@@ -61,7 +59,6 @@ settings: "Bildirim Ayarları",
     },
   },
   de: {
-    eyebrow: "BENACHRICHTIGUNGEN",
     title: "Benachrichtigungszentrum",
     description:
       "Mitteilungen und aktuelle Aufgaben an einem Ort im Blick behalten.",
@@ -81,7 +78,6 @@ settings: "Benachrichtigungseinstellungen",
     listTitle: "Benachrichtigungen",
     listDescription:
       "Die neuesten Benachrichtigungen werden zuerst angezeigt.",
-    emptyTitle: "Keine Benachrichtigungen vorhanden",
     emptyDescription:
       "Für diesen Filter gibt es keine aktive Benachrichtigung.",
     error:
@@ -360,17 +356,22 @@ function NotificationCard({
 export default async function NotificationsPage({
   searchParams,
 }: Props) {
-  const [currentUser, localeValue, query] =
+  const [currentUser, localeValue, auditT, query] =
     await Promise.all([
       requirePermission(
         "communication.notifications.view",
       ),
       getLocale(),
+      getTranslations("FinalI18nAudit8.notifications"),
       searchParams,
     ]);
 
   const locale = getAppLocale(localeValue);
-  const t = copy[locale];
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+    emptyTitle: auditT("emptyTitle"),
+  };
   const view = getView(query.view);
 
   const data = await getNotificationCenterData({

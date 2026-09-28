@@ -20,6 +20,9 @@ export default async function NewClassPage({
 
   const locale = await getLocale();
   const isGerman = locale === "de";
+  const tuesdayValue = "Salı";
+  const wednesdayValue = "Çarşamba";
+  const thursdayValue = "Perşembe";
 
   const { error } = await searchParams;
 
@@ -106,9 +109,9 @@ export default async function NewClassPage({
                   className="h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
                 >
                   <option value="Pazartesi">{isGerman ? "Montag" : "Pazartesi"}</option>
-                  <option value="Salı">{tAudit("newClass.tuesday")}</option>
-                  <option value="Çarşamba">{tAudit("newClass.wednesday")}</option>
-                  <option value="Perşembe">{tAudit("newClass.thursday")}</option>
+                  <option value={tuesdayValue}>{tAudit("newClass.tuesday")}</option>
+                  <option value={wednesdayValue}>{tAudit("newClass.wednesday")}</option>
+                  <option value={thursdayValue}>{tAudit("newClass.thursday")}</option>
                   <option value="Cuma">{isGerman ? "Freitag" : "Cuma"}</option>
                   <option value="Cumartesi">{isGerman ? "Samstag" : "Cumartesi"}</option>
                   <option value="Pazar">{isGerman ? "Sonntag" : "Pazar"}</option>

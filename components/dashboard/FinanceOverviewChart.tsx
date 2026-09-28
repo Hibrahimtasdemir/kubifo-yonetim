@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Bar,
   BarChart,
@@ -24,7 +24,6 @@ type SupportedLocale = "tr" | "de";
 
 const labelsByLocale = {
   tr: {
-    eyebrow: "AYLIK KARŞILAŞTIRMA",
     title: "Gelir ve Gider Grafiği",
     descriptionSuffix:
       "döneminde kaydedilen gerçek hareketler",
@@ -36,7 +35,6 @@ const labelsByLocale = {
     net: "Net",
   },
   de: {
-    eyebrow: "MONATLICHER VERGLEICH",
     title: "Einnahmen- und Ausgabendiagramm",
     descriptionSuffix:
       "erfasste tatsächliche Finanzbewegungen",
@@ -115,8 +113,12 @@ export default function FinanceOverviewChart({
 
   const numberLocale =
     getNumberLocale(locale);
+  const auditT = useTranslations("FinalI18nAudit9.financeChart");
 
-  const labels = labelsByLocale[locale];
+  const labels = {
+    ...labelsByLocale[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   const chartData = [
     {

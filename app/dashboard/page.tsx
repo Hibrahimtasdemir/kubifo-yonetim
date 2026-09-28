@@ -253,11 +253,12 @@ function getRecentPaymentName(
 }
 
 export default async function Home() {
-  const [currentUser, locale, t, navigationT] = await Promise.all([
+  const [currentUser, locale, t, navigationT, auditT] = await Promise.all([
     requireAnyRole("admin", "finance", "teacher", "guardian"),
     getLocale(),
     getTranslations("Dashboard"),
     getTranslations("Navigation"),
+    getTranslations("FinalI18nAudit12.dashboard"),
   ]);
 
   const numberLocale = getNumberLocale(locale);
@@ -299,26 +300,26 @@ export default async function Home() {
     locale === "de"
       ? isAdmin
         ? {
-            eyebrow: "ÜBERSICHT",
+            eyebrow: auditT("adminOverview"),
             title: "Verwaltungsdashboard",
             description:
               "Aktuelle Kennzahlen zu Bildung, Beiträgen, Finanzen und Vereinsabläufen.",
           }
         : {
-            eyebrow: "FINANZÜBERSICHT",
+            eyebrow: auditT("financeOverview"),
             title: "Finanzdashboard",
             description:
               "Aktuelle Übersicht über Einnahmen, Ausgaben, Bestände und offene Bildungsbeiträge.",
           }
       : isAdmin
         ? {
-            eyebrow: "GENEL BAKIŞ",
+            eyebrow: auditT("adminOverview"),
             title: "Yönetim Dashboard'u",
             description:
               "Eğitim, aidat, finans ve dernek işlemlerinin güncel göstergelerini takip et.",
           }
         : {
-            eyebrow: "FİNANSAL GENEL BAKIŞ",
+            eyebrow: auditT("financeOverview"),
             title: "Finans Dashboard'u",
             description:
               "Gelir, gider, bakiye ve açık eğitim aidatlarının güncel özetini takip et.",
@@ -1066,7 +1067,7 @@ export default async function Home() {
             classOverview: "Klassenübersicht",
           }
         : {
-            eyebrow: "YÖNETİM PORTALI",
+            eyebrow: auditT("managementPortal"),
             title: "Günaydın, yönetim özeti hazır",
             description: "Eğitim, finans ve bekleyen operasyonları tek bakışta takip et.",
             notifications: "Bildirimler",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
@@ -274,7 +274,6 @@ const uiCopy = {
   tr: {
     unspecified: "Belirtilmemiş",
     back: "← Ana sayfaya dön",
-    eyebrow: "SİSTEM GÜVENLİĞİ",
     title: "İşlem Geçmişi",
     description:
       "Sistemde gerçekleştirilen kritik işlemleri, işlemi yapan kullanıcı ve zaman bilgisiyle takip edebilirsin.",
@@ -291,7 +290,6 @@ const uiCopy = {
   de: {
     unspecified: "Nicht angegeben",
     back: "← Zurück zur Startseite",
-    eyebrow: "SYSTEMSICHERHEIT",
     title: "Aktivitätsverlauf",
     description:
       "Kritische Vorgänge im System mit ausführendem Benutzer und Zeitpunkt nachvollziehen.",
@@ -424,9 +422,15 @@ function entityLabel(entityType: string, locale: AppLocale) {
 export default async function AuditLogPage() {
   await requireAnyRole("admin");
 
-  const localeValue = await getLocale();
+  const [localeValue, auditT] = await Promise.all([
+    getLocale(),
+    getTranslations("FinalI18nAudit8.auditLog"),
+  ]);
   const locale: AppLocale = localeValue === "de" ? "de" : "tr";
-  const ui = uiCopy[locale];
+  const ui = {
+    ...uiCopy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   const { data, error } = await supabaseAdmin
     .from("audit_logs")
