@@ -16,6 +16,7 @@ export type TeacherDashboardWorkspaceItem = {
   studentCount: number;
   programTitle: string | null;
   curriculumState: "missing" | "active" | "completed";
+  preparationStatus: "missing" | "draft" | "completed" | "not-applicable";
   focusWeekId: string | null;
   focusWeekNumber: number | null;
   focusWeekTheme: string | null;
@@ -107,6 +108,11 @@ type CurriculumScheduleRow = {
   curriculum_week_id: string;
   planned_date: string | null;
   schedule_status: "planned" | "cancelled" | "unscheduled";
+};
+type CurriculumPreparationRow = {
+  class_curriculum_assignment_id: string;
+  curriculum_week_id: string;
+  status: "draft" | "completed";
 };
 
 type CurriculumAssessmentRow = {
@@ -348,6 +354,7 @@ export async function getTeacherDashboardData({
     curriculumWeeksResponse,
     curriculumProgressResponse,
     curriculumScheduleResponse,
+    curriculumPreparationsResponse,
   ] = await Promise.all([
     curriculumProgramIds.length > 0
       ? supabaseAdmin
@@ -396,6 +403,20 @@ export async function getTeacherDashboardData({
           )
       : Promise.resolve({
           data: [] as CurriculumScheduleRow[],
+          error: null,
+        }),
+    curriculumAssignmentIds.length > 0
+      ? supabaseAdmin
+          .from("class_curriculum_week_preparations")
+          .select(
+            "class_curriculum_assignment_id, curriculum_week_id, status",
+          )
+          .in(
+            "class_curriculum_assignment_id",
+            curriculumAssignmentIds,
+          )
+      : Promise.resolve({
+          data: [] as CurriculumPreparationRow[],
           error: null,
         }),
   ]);
@@ -495,6 +516,8 @@ export async function getTeacherDashboardData({
     (curriculumProgressResponse.data ?? []) as CurriculumProgressRow[];
   const curriculumScheduleRows =
     (curriculumScheduleResponse.data ?? []) as CurriculumScheduleRow[];
+  const curriculumPreparationRows =
+    (curriculumPreparationsResponse.data ?? []) as CurriculumPreparationRow[];
 
   const curriculumAssignmentByClassId = new Map(
     curriculumAssignments.map((assignment) => [
@@ -507,6 +530,13 @@ export async function getTeacherDashboardData({
   );
   const curriculumWeekById = new Map(
     curriculumWeeks.map((week) => [week.id, week]),
+  );
+  const curriculumPreparationByKey = new Map(
+    curriculumPreparationRows.map((preparation) => [
+      preparation.class_curriculum_assignment_id + ":" +
+        preparation.curriculum_week_id,
+      preparation,
+    ]),
   );
   const attendanceByClassId = new Map(
     classAttendanceRows.map((row) => [
@@ -527,6 +557,7 @@ export async function getTeacherDashboardData({
         assignment: null,
         program: null,
         focusWeek: null,
+        preparationStatus: "not-applicable" as const,
         lessonDate: null,
         isThisWeek: false,
         completedCount: 0,
@@ -623,6 +654,11 @@ export async function getTeacherDashboardData({
       assignment,
       program: program ?? null,
       focusWeek,
+      preparationStatus: focusWeek
+        ? curriculumPreparationByKey.get(
+            assignment.id + ":" + focusWeek.id,
+          )?.status ?? "missing"
+        : "not-applicable",
       lessonDate: focusSchedule?.planned_date ?? null,
       isThisWeek: Boolean(thisWeekSchedule),
       completedCount,
@@ -827,6 +863,7 @@ export async function getTeacherDashboardData({
     curriculumWeeksResponse.error ||
     curriculumProgressResponse.error ||
     curriculumScheduleResponse.error ||
+    curriculumPreparationsResponse.error ||
     studentsResponse.error ||
     curriculumAssessmentsResponse.error ||
     memorizationProgressResponse.error ||
@@ -921,6 +958,14 @@ export async function getTeacherDashboardData({
         attendanceExpectedCount:
           attendanceRow?.expectedCount ?? 0,
         attentionCount: row.attentionCount,
+        preparationStatus:
+          row.preparationStatus === "draft"
+            ? "draft"
+            : row.preparationStatus === "completed"
+              ? "completed"
+              : row.preparationStatus === "missing"
+                ? "missing"
+                : "not-applicable",
       };
     });
 
