@@ -1,4 +1,4 @@
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { getFamilyParticipationLibrary } from "@/lib/family-participation/service";
 import { markNotificationRead } from "@/lib/notifications/announcementNotifications";
@@ -94,10 +94,11 @@ function collaborationIcon() {
 export default async function FamilyParticipationPage({
   searchParams,
 }: Props) {
-  const [user, localeValue, query] = await Promise.all([
+  const [user, localeValue, query, auditT] = await Promise.all([
     requirePermission("communication.familyParticipation.view"),
     getLocale(),
     searchParams,
+    getTranslations("FinalI18nAudit8.familyParticipation"),
   ]);
 
   const locale = localeValue === "de" ? "de" : "tr";
@@ -127,10 +128,9 @@ export default async function FamilyParticipationPage({
     (item) => item.approvalStatus === "pending",
   ).length;
 
-  const ui =
+  const baseUi =
     locale === "de"
       ? {
-          eyebrow: "FAMILIENBETEILIGUNG",
           title: "Familienzentrum",
           description:
             "Elterninformationen, Familienaktivitäten, Begleitmaterialien und schulbezogene Hinweise an einem Ort.",
@@ -147,7 +147,6 @@ export default async function FamilyParticipationPage({
             "Familie und Unterricht in einem gemeinsamen Arbeitsbereich verbinden.",
         }
       : {
-          eyebrow: "AİLE KATILIMI",
           title: "Aile Katılım Merkezi",
           description:
             "Veli bültenleri, ev/aile etkinlikleri, takip çizelgeleri ve aile-okul iş birliği içeriklerini tek yerde takip et.",
@@ -163,6 +162,10 @@ export default async function FamilyParticipationPage({
           cooperationDescription:
             "Aileyi eğitim sürecine bağlayan içerik ve takip alanı.",
         };
+  const ui = {
+    ...baseUi,
+    eyebrow: auditT("eyebrow"),
+  };
 
   const secondaryValue = library.canApprove
     ? pendingApprovalCount

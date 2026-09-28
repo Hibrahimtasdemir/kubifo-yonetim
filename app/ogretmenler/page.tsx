@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -162,9 +162,10 @@ function getSuccessMessage(
 export default async function TeachersPage({
   searchParams,
 }: TeachersPageProps) {
-  const [currentUser, localeValue] = await Promise.all([
+  const [currentUser, localeValue, auditT] = await Promise.all([
     requirePermission("education.teachers.view"),
     getLocale(),
+    getTranslations("FinalI18nAudit8.teachers"),
   ]);
 
   const locale: Locale =
@@ -178,10 +179,9 @@ export default async function TeachersPage({
   const { success, error: formError } =
     await searchParams;
 
-  const copy =
+  const baseCopy =
     locale === "de"
       ? {
-          eyebrow: "LEHRKRÄFTE",
           title: "Lehrkräfteteam",
           descriptionManage:
             "Profildaten, Klassenzuweisungen, Schülerzahlen und Archivstatus der Lehrkräfte übersichtlich verwalten.",
@@ -252,7 +252,6 @@ export default async function TeachersPage({
           restore: "Reaktivieren",
         }
       : {
-          eyebrow: "ÖĞRETMENLER",
           title: "Öğretmen Ekibi",
           descriptionManage:
             "Öğretmenlerin profil bilgilerini, sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan yönet.",
@@ -322,6 +321,10 @@ export default async function TeachersPage({
           reason: "Neden",
           restore: "Yeniden Aktifleştir",
         };
+  const copy = {
+    ...baseCopy,
+    eyebrow: auditT("eyebrow"),
+  };
 
   const [
     teachersResponse,

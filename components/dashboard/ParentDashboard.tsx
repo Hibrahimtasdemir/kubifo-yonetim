@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import type { AppUser } from "@/lib/auth";
 import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
 import { getParentDashboardAnnouncementSummary } from "@/lib/dashboard/parentAnnouncements";
@@ -16,7 +16,6 @@ type AppLocale = "tr" | "de";
 
 const copy = {
   tr: {
-    eyebrow: "VELİ PORTALI",
     title: "Merhaba, ailenizin KUBIFO özeti",
     description:
       "Çocuklarınla ilgili güncel bilgiler, bekleyen işler ve duyurular tek ekranda.",
@@ -70,7 +69,6 @@ const copy = {
       "Sayfayı yenile. Sorun devam ederse yöneticiye haber ver.",
   },
   de: {
-    eyebrow: "ELTERNPORTAL",
     title: "Hallo, eure KUBIFO-Familienübersicht",
     description:
       "Aktuelle Informationen, offene Aufgaben und Mitteilungen zu deinen Kindern auf einer Seite.",
@@ -166,14 +164,18 @@ function MetricCard({
   );
 }
 
-function EmptyParentDashboard({
+async function EmptyParentDashboard({
   locale,
   reason,
 }: {
   locale: AppLocale;
   reason: "missing-link" | "no-children" | "load-error";
 }) {
-  const t = copy[locale];
+  const auditT = await getTranslations("FinalI18nAudit10.parentDashboard");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   const title =
     reason === "missing-link"
@@ -221,7 +223,11 @@ export default async function ParentDashboard({
   currentUser: AppUser;
 }) {
   const locale = getAppLocale(await getLocale());
-  const t = copy[locale];
+  const auditT = await getTranslations("FinalI18nAudit10.parentDashboard");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   const dashboardData =
     await getParentDashboardData(currentUser);

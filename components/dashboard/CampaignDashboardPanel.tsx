@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import type { AppUser } from "@/lib/auth";
 import {
   getVisibleCampaigns,
@@ -9,7 +10,6 @@ type AppLocale = "tr" | "de";
 
 const copy = {
   tr: {
-    eyebrow: "AKTİF KAMPANYALAR",
     title: "Öğrenci & aile kampanyaları",
     description:
       "Şu anda devam eden kampanyaları ve görevlerini takip et.",
@@ -28,7 +28,6 @@ const copy = {
     },
   },
   de: {
-    eyebrow: "AKTIVE KAMPAGNEN",
     title: "Schüler- & Familienkampagnen",
     description:
       "Aktuelle Kampagnen und ihre Aufgaben im Blick behalten.",
@@ -111,7 +110,11 @@ export default async function CampaignDashboardPanel({
     return null;
   }
 
-  const t = copy[locale];
+  const auditT = await getTranslations("FinalI18nAudit9.campaigns");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">

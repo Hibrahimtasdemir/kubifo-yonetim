@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import type { TeacherBirthdayItem } from "@/lib/dashboard/teacherBirthdays";
 import type { TeacherDashboardLocale } from "@/lib/dashboard/teacherDashboardData";
 
@@ -10,7 +11,6 @@ type TeacherBirthdaysPanelProps = {
 
 const copyByLocale = {
   tr: {
-    eyebrow: "YAKLAŞAN DOĞUM GÜNLERİ",
     title: "Sınıfındaki doğum günleri",
     description: "Önümüzdeki 30 gün içindeki doğum günlerini buradan takip et.",
     today: "Bugün",
@@ -21,7 +21,6 @@ const copyByLocale = {
     openStudent: "Öğrenci detayını aç",
   },
   de: {
-    eyebrow: "ANSTEHENDE GEBURTSTAGE",
     title: "Geburtstage in deinen Klassen",
     description: "Behalte die Geburtstage der nächsten 30 Tage im Blick.",
     today: "Heute",
@@ -64,12 +63,16 @@ function formatBirthdayDate(
   }).format(new Date(`${dateValue}T12:00:00Z`));
 }
 
-export default function TeacherBirthdaysPanel({
+export default async function TeacherBirthdaysPanel({
   locale,
   items,
   hasError,
 }: TeacherBirthdaysPanelProps) {
-  const copy = copyByLocale[locale];
+  const auditT = await getTranslations("FinalI18nAudit10.teacherBirthdays");
+  const copy = {
+    ...copyByLocale[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   return (
     <section className="overflow-hidden rounded-2xl border border-amber-200 bg-white shadow-sm">

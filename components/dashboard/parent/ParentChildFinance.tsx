@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import type {
   ParentChildFinanceData,
   ParentPaymentMethod,
@@ -9,7 +10,6 @@ type AppLocale = "tr" | "de";
 
 const copy = {
   tr: {
-    eyebrow: "AİDAT & ÖDEMELER",
     title: "Ödeme özeti",
     description:
       "Aktif kurs kaydına ait aylık ücret ve son ödeme kayıtlarının salt okunur özeti.",
@@ -44,7 +44,6 @@ const copy = {
     },
   },
   de: {
-    eyebrow: "BEITRÄGE & ZAHLUNGEN",
     title: "Zahlungsübersicht",
     description:
       "Schreibgeschützte Übersicht des monatlichen Beitrags und der letzten Zahlungen für die aktive Kursanmeldung.",
@@ -223,14 +222,18 @@ function FinanceMetric({
   );
 }
 
-export default function ParentChildFinance({
+export default async function ParentChildFinance({
   locale,
   data,
 }: {
   locale: AppLocale;
   data: ParentChildFinanceData;
 }) {
-  const t = copy[locale];
+  const auditT = await getTranslations("FinalI18nAudit8.parentFinance");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   if (data.status === "load-error") {
     return (

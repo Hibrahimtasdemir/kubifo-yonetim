@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 export type TeacherAttentionItem = {
   id: string;
@@ -23,7 +24,6 @@ type Props = {
 
 const copy = {
   tr: {
-    eyebrow: "BUGÜN",
     title: "Öncelikli işler",
     all: "Tümünü Gör",
     clearTitle: "Bugün için bekleyen iş yok",
@@ -31,7 +31,6 @@ const copy = {
       "Yoklama, değerlendirme, Kur’an veya duyuru tarafında şu anda ek takip gerekmiyor.",
   },
   de: {
-    eyebrow: "HEUTE",
     title: "Prioritäten",
     all: "Alle anzeigen",
     clearTitle: "Keine offenen Aufgaben",
@@ -55,8 +54,12 @@ function sortItems(items: TeacherAttentionItem[]) {
   });
 }
 
-export default function TeacherAttentionCenter({ locale, items }: Props) {
-  const t = copy[locale];
+export default async function TeacherAttentionCenter({ locale, items }: Props) {
+  const auditT = await getTranslations("FinalI18nAudit10.teacherAttention");
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
   const sorted = sortItems(items);
 
   return (

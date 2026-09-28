@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { guardianOwnsStudent } from "@/lib/guardian/access";
 import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
@@ -26,7 +26,6 @@ const UUID_PATTERN =
 
 const copy = {
   tr: {
-    eyebrow: "VELİ PORTALI",
     description:
       "Çocuğunun sınıf, eğitim gelişimi, yoklama ve ödeme durumunu güvenli, salt okunur bir görünümde takip et.",
     back: "Dashboard'a Dön",
@@ -52,7 +51,6 @@ const copy = {
     noClass: "Aktif sınıf bağlantısı bulunmuyor.",
   },
   de: {
-    eyebrow: "ELTERNPORTAL",
     description:
       "Verfolge Klasse, Lernfortschritt, Anwesenheit und Zahlungsstatus deines Kindes in einer sicheren, schreibgeschützten Ansicht.",
     back: "Zurück zum Dashboard",
@@ -90,10 +88,11 @@ function formatTime(value: string) {
 export default async function ParentChildDetailPage({
   params,
 }: Props) {
-  const [{ id }, currentUser, localeValue] = await Promise.all([
+  const [{ id }, currentUser, localeValue, auditT] = await Promise.all([
     params,
     requireAnyRole("guardian"),
     getLocale(),
+    getTranslations("FinalI18nAudit9.parentChildDetail"),
   ]);
 
   if (!UUID_PATTERN.test(id)) {
@@ -138,7 +137,10 @@ export default async function ParentChildDetailPage({
   }
 
   const locale = getAppLocale(localeValue);
-  const t = copy[locale];
+  const t = {
+    ...copy[locale],
+    eyebrow: auditT("eyebrow"),
+  };
 
   const curriculumCount = child.classes.filter(
     (classRoom) =>
