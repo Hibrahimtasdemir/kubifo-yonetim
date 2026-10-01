@@ -3560,6 +3560,9 @@
     "notifications": {
       "eyebrow": "BENACHRICHTIGUNGEN",
       "emptyTitle": "Keine Benachrichtigungen vorhanden"
+    },
+    "studentDevelopment": {
+      "eyebrow": "SCHÜLERENTWICKLUNG"
     }
   },
   "FinalI18nAudit9": {

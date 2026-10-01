@@ -3560,7 +3560,10 @@
     "notifications": {
       "eyebrow": "BİLDİRİMLER",
       "emptyTitle": "Gösterilecek bildirim bulunmuyor"
-    }
+    },
+    "studentDevelopment": {
+  "eyebrow": "ÖĞRENCİ GELİŞİMİ"
+   }
   },
   "FinalI18nAudit9": {
     "drivePage": {
