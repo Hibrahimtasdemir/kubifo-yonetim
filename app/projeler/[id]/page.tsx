@@ -31,6 +31,14 @@ type ProjectRole =
 type ProjectRow = {
   id: string;
   title: string;
+  title_de: string | null;
+  project_type_de: string | null;
+  short_description_de: string | null;
+  description_de: string | null;
+  objectives_de: string | null;
+  target_group_de: string | null;
+  location_de: string | null;
+  partner_organizations_de: string | null;
   project_type: string | null;
   status: ProjectStatus;
   short_description: string | null;
@@ -105,6 +113,36 @@ function formatDate(value: string | null, locale: string) {
   ).format(new Date(`${value}T12:00:00`));
 }
 
+function localizeProjectContent(
+  project: ProjectRow,
+  locale: string,
+): ProjectRow {
+  if (locale !== "de") {
+    return project;
+  }
+
+  return {
+    ...project,
+    title: project.title_de?.trim() || project.title,
+    project_type:
+      project.project_type_de?.trim() || project.project_type,
+    short_description:
+      project.short_description_de?.trim() ||
+      project.short_description,
+    description:
+      project.description_de?.trim() || project.description,
+    objectives:
+      project.objectives_de?.trim() || project.objectives,
+    target_group:
+      project.target_group_de?.trim() || project.target_group,
+    location:
+      project.location_de?.trim() || project.location,
+    partner_organizations:
+      project.partner_organizations_de?.trim() ||
+      project.partner_organizations,
+  };
+}
+
 function statusClassName(status: ProjectStatus) {
   if (status === "active") {
     return "border-emerald-200 bg-emerald-100 text-emerald-800";
@@ -148,7 +186,7 @@ export default async function ProjectDetailPage({ params }: Props) {
   const projectResponse = await supabaseAdmin
     .from("projects")
     .select(
-      "id, title, project_type, status, short_description, description, objectives, target_group, location, partner_organizations, start_date, end_date, project_lead_user_id, project_lead_association_member_id, created_at",
+      "id, title, title_de, project_type, project_type_de, status, short_description, short_description_de, description, description_de, objectives, objectives_de, target_group, target_group_de, location, location_de, partner_organizations, partner_organizations_de, start_date, end_date, project_lead_user_id, project_lead_association_member_id, created_at",
     )
     .eq("id", id)
     .maybeSingle();
@@ -157,7 +195,10 @@ export default async function ProjectDetailPage({ params }: Props) {
     notFound();
   }
 
-  const project = projectResponse.data as ProjectRow;
+  const project = localizeProjectContent(
+    projectResponse.data as ProjectRow,
+    locale,
+  );
 
   if (!canViewAll) {
     const accessResponse = await supabaseAdmin
@@ -183,7 +224,7 @@ export default async function ProjectDetailPage({ params }: Props) {
     .order("created_at", { ascending: true });
 
   if (membersResponse.error) {
-    console.error("[Proje ekibi alınamadı]", {
+    console.error("[Proje ekibi alÄ±namadÄ±]", {
       message: membersResponse.error.message,
       code: membersResponse.error.code,
     });
@@ -514,7 +555,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               {members.map((member) => (
                 <article
                   key={member.id}
-                  className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-white hover:shadow-md"
+                  className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-whitehover:shadow-md"
                 >
                   <p className="break-words text-base font-black text-slate-950">
                     {getMemberName(member)}
@@ -538,3 +579,4 @@ export default async function ProjectDetailPage({ params }: Props) {
     </main>
   );
 }
+

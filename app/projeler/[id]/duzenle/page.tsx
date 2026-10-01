@@ -39,6 +39,14 @@ type ProjectRow = {
   partner_organizations: string | null;
   start_date: string | null;
   end_date: string | null;
+  title_de: string | null;
+  project_type_de: string | null;
+  short_description_de: string | null;
+  description_de: string | null;
+  objectives_de: string | null;
+  target_group_de: string | null;
+  location_de: string | null;
+  partner_organizations_de: string | null;
 };
 
 export default async function EditProjectPage({
@@ -60,7 +68,7 @@ export default async function EditProjectPage({
   const projectResponse = await supabaseAdmin
     .from("projects")
     .select(
-      "id, title, project_type, status, short_description, description, objectives, target_group, location, partner_organizations, start_date, end_date",
+  "id, title, title_de, project_type, project_type_de, status, short_description, short_description_de, description, description_de, objectives, objectives_de, target_group, target_group_de, location, location_de, partner_organizations, partner_organizations_de, start_date, end_date",
     )
     .eq("id", id)
     .maybeSingle();
@@ -294,6 +302,141 @@ export default async function EditProjectPage({
                   className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
                 />
               </label>
+                            <div className="md:col-span-2 rounded-3xl border border-sky-200 bg-sky-50/60 p-5">
+                <div>
+                  <p className="text-xs font-black uppercase tracking-[0.14em] text-sky-800">
+                    {formT("germanContentEyebrow")}
+                  </p>
+
+                  <h3 className="mt-2 text-xl font-black text-slate-950">
+                    {formT("germanContentTitle")}
+                  </h3>
+
+                  <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">
+                    {formT("germanContentDescription")}
+                  </p>
+                </div>
+
+                <div className="mt-5 grid gap-5 md:grid-cols-2">
+                  <label className="block md:col-span-2">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("titleDeLabel")}
+                    </span>
+
+                    <input
+                      name="titleDe"
+                      maxLength={180}
+                      defaultValue={project.title_de ?? ""}
+                      placeholder={formT("titleDePlaceholder")}
+                      className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("typeDeLabel")}
+                    </span>
+
+                    <input
+                      name="projectTypeDe"
+                      defaultValue={project.project_type_de ?? ""}
+                      placeholder={formT("typeDePlaceholder")}
+                      className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("targetGroupDeLabel")}
+                    </span>
+
+                    <input
+                      name="targetGroupDe"
+                      defaultValue={project.target_group_de ?? ""}
+                      placeholder={formT("targetGroupDePlaceholder")}
+                      className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("locationDeLabel")}
+                    </span>
+
+                    <input
+                      name="locationDe"
+                      defaultValue={project.location_de ?? ""}
+                      placeholder={formT("locationDePlaceholder")}
+                      className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+
+                  <label className="block">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("partnersDeLabel")}
+                    </span>
+
+                    <input
+                      name="partnerOrganizationsDe"
+                      defaultValue={
+                        project.partner_organizations_de ?? ""
+                      }
+                      placeholder={formT("partnersDePlaceholder")}
+                      className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+
+                  <label className="block md:col-span-2">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("shortDescriptionDeLabel")}
+                    </span>
+
+                    <textarea
+                      name="shortDescriptionDe"
+                      rows={3}
+                      defaultValue={
+                        project.short_description_de ?? ""
+                      }
+                      placeholder={formT(
+                        "shortDescriptionDePlaceholder",
+                      )}
+                      className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+
+                  <label className="block md:col-span-2">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("descriptionDeLabel")}
+                    </span>
+
+                    <textarea
+                      name="descriptionDe"
+                      rows={6}
+                      defaultValue={project.description_de ?? ""}
+                      placeholder={formT(
+                        "descriptionDePlaceholder",
+                      )}
+                      className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+
+                  <label className="block md:col-span-2">
+                    <span className="text-sm font-black text-slate-700">
+                      {formT("objectivesDeLabel")}
+                    </span>
+
+                    <textarea
+                      name="objectivesDe"
+                      rows={5}
+                      defaultValue={project.objectives_de ?? ""}
+                      placeholder={formT(
+                        "objectivesDePlaceholder",
+                      )}
+                      className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
 
             <div className="flex justify-end border-t border-slate-200 pt-5">

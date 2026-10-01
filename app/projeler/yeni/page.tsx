@@ -254,6 +254,113 @@ export default async function NewProjectPage({
                   className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
                 />
               </label>
+              <div className="md:col-span-2 rounded-3xl border border-sky-200 bg-sky-50/60 p-5">
+  <div>
+    <p className="text-xs font-black uppercase tracking-[0.14em] text-sky-800">
+      {t("germanContentEyebrow")}
+    </p>
+    <h3 className="mt-2 text-xl font-black text-slate-950">
+      {t("germanContentTitle")}
+    </h3>
+    <p className="mt-2 text-sm font-semibold leading-6 text-slate-600">
+      {t("germanContentDescription")}
+    </p>
+  </div>
+
+  <div className="mt-5 grid gap-5 md:grid-cols-2">
+    <label className="block md:col-span-2">
+      <span className="text-sm font-black text-slate-700">
+        {t("titleDeLabel")}
+      </span>
+      <input
+        name="titleDe"
+        maxLength={180}
+        placeholder={t("titleDePlaceholder")}
+        className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+
+    <label className="block">
+      <span className="text-sm font-black text-slate-700">
+        {t("typeDeLabel")}
+      </span>
+      <input
+        name="projectTypeDe"
+        placeholder={t("typeDePlaceholder")}
+        className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+
+    <label className="block">
+      <span className="text-sm font-black text-slate-700">
+        {t("targetGroupDeLabel")}
+      </span>
+      <input
+        name="targetGroupDe"
+        placeholder={t("targetGroupDePlaceholder")}
+        className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+
+    <label className="block">
+      <span className="text-sm font-black text-slate-700">
+        {t("locationDeLabel")}
+      </span>
+      <input
+        name="locationDe"
+        placeholder={t("locationDePlaceholder")}
+        className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+
+    <label className="block">
+      <span className="text-sm font-black text-slate-700">
+        {t("partnersDeLabel")}
+      </span>
+      <input
+        name="partnerOrganizationsDe"
+        placeholder={t("partnersDePlaceholder")}
+        className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+
+    <label className="block md:col-span-2">
+      <span className="text-sm font-black text-slate-700">
+        {t("shortDescriptionDeLabel")}
+      </span>
+      <textarea
+        name="shortDescriptionDe"
+        rows={3}
+        placeholder={t("shortDescriptionDePlaceholder")}
+        className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+
+    <label className="block md:col-span-2">
+      <span className="text-sm font-black text-slate-700">
+        {t("descriptionDeLabel")}
+      </span>
+      <textarea
+        name="descriptionDe"
+        rows={6}
+        placeholder={t("descriptionDePlaceholder")}
+        className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+
+    <label className="block md:col-span-2">
+      <span className="text-sm font-black text-slate-700">
+        {t("objectivesDeLabel")}
+      </span>
+      <textarea
+        name="objectivesDe"
+        rows={5}
+        placeholder={t("objectivesDePlaceholder")}
+        className="mt-2 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-slate-100"
+      />
+    </label>
+  </div>
+</div>
             </div>
 
             <div className="flex justify-end border-t border-slate-200 pt-5">

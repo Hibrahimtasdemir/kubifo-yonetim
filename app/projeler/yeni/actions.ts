@@ -23,22 +23,46 @@ export async function createProject(formData: FormData) {
   );
 
   const title = getString(formData.get("title"));
+  const titleDe = getString(formData.get("titleDe"));
+
   const projectType = getString(formData.get("projectType"));
+  const projectTypeDe = getString(formData.get("projectTypeDe"));
+
   const shortDescription = getString(
     formData.get("shortDescription"),
   );
+  const shortDescriptionDe = getString(
+    formData.get("shortDescriptionDe"),
+  );
+
   const description = getString(formData.get("description"));
+  const descriptionDe = getString(formData.get("descriptionDe"));
+
   const objectives = getString(formData.get("objectives"));
+  const objectivesDe = getString(formData.get("objectivesDe"));
+
   const targetGroup = getString(formData.get("targetGroup"));
+  const targetGroupDe = getString(formData.get("targetGroupDe"));
+
   const location = getString(formData.get("location"));
+  const locationDe = getString(formData.get("locationDe"));
+
   const partnerOrganizations = getString(
     formData.get("partnerOrganizations"),
   );
+  const partnerOrganizationsDe = getString(
+    formData.get("partnerOrganizationsDe"),
+  );
+
   const startDate = getString(formData.get("startDate"));
   const endDate = getString(formData.get("endDate"));
   const lead = getString(formData.get("lead"));
 
-  if (!title || title.length > 180) {
+  if (
+    !title ||
+    title.length > 180 ||
+    titleDe.length > 180
+  ) {
     redirectWithError("validation");
   }
 
@@ -93,16 +117,34 @@ export async function createProject(formData: FormData) {
       .from("projects")
       .insert({
         title,
+        title_de: nullable(titleDe),
+
         project_type: nullable(projectType),
+        project_type_de: nullable(projectTypeDe),
+
         status: "draft",
+
         short_description: nullable(shortDescription),
+        short_description_de: nullable(shortDescriptionDe),
+
         description: nullable(description),
+        description_de: nullable(descriptionDe),
+
         objectives: nullable(objectives),
+        objectives_de: nullable(objectivesDe),
+
         target_group: nullable(targetGroup),
+        target_group_de: nullable(targetGroupDe),
+
         location: nullable(location),
+        location_de: nullable(locationDe),
+
         partner_organizations: nullable(partnerOrganizations),
+        partner_organizations_de: nullable(partnerOrganizationsDe),
+
         start_date: nullable(startDate),
         end_date: nullable(endDate),
+
         project_lead_user_id: leadUserId,
         project_lead_association_member_id:
           leadAssociationMemberId,
@@ -120,51 +162,51 @@ export async function createProject(formData: FormData) {
     redirectWithError("save");
   }
 
- type ProjectMemberInsert = {
-  project_id: string;
-  user_id: string | null;
-  association_member_id: string | null;
-  project_role: "owner" | "manager";
-  responsibility: string | null;
-  is_active: boolean;
-  added_by_user_id: string;
-};
+  type ProjectMemberInsert = {
+    project_id: string;
+    user_id: string | null;
+    association_member_id: string | null;
+    project_role: "owner" | "manager";
+    responsibility: string | null;
+    is_active: boolean;
+    added_by_user_id: string;
+  };
 
-const memberRows: ProjectMemberInsert[] = [
-  {
-    project_id: project.id,
-    user_id: currentUser.id,
-    association_member_id: null,
-    project_role: "owner",
-    responsibility: null,
-    is_active: true,
-    added_by_user_id: currentUser.id,
-  },
-];
+  const memberRows: ProjectMemberInsert[] = [
+    {
+      project_id: project.id,
+      user_id: currentUser.id,
+      association_member_id: null,
+      project_role: "owner",
+      responsibility: null,
+      is_active: true,
+      added_by_user_id: currentUser.id,
+    },
+  ];
 
-if (leadUserId && leadUserId !== currentUser.id) {
-  memberRows.push({
-    project_id: project.id,
-    user_id: leadUserId,
-    association_member_id: null,
-    project_role: "manager",
-    responsibility: null,
-    is_active: true,
-    added_by_user_id: currentUser.id,
-  });
-}
+  if (leadUserId && leadUserId !== currentUser.id) {
+    memberRows.push({
+      project_id: project.id,
+      user_id: leadUserId,
+      association_member_id: null,
+      project_role: "manager",
+      responsibility: null,
+      is_active: true,
+      added_by_user_id: currentUser.id,
+    });
+  }
 
-if (leadAssociationMemberId) {
-  memberRows.push({
-    project_id: project.id,
-    user_id: null,
-    association_member_id: leadAssociationMemberId,
-    project_role: "manager",
-    responsibility: null,
-    is_active: true,
-    added_by_user_id: currentUser.id,
-  });
-}
+  if (leadAssociationMemberId) {
+    memberRows.push({
+      project_id: project.id,
+      user_id: null,
+      association_member_id: leadAssociationMemberId,
+      project_role: "manager",
+      responsibility: null,
+      is_active: true,
+      added_by_user_id: currentUser.id,
+    });
+  }
 
   const membersError = await supabaseAdmin
     .from("project_members")
