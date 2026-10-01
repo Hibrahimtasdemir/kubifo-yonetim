@@ -592,6 +592,16 @@ export default function AppNavigation({
       description: t("items.donors.description"),
     });
   }
+    if (
+    can("association.projects.viewAll") ||
+    can("association.projects.viewAssigned")
+  ) {
+    associationItems.push({
+      href: "/projeler",
+      label: t("items.projects.label"),
+      description: t("items.projects.description"),
+    });
+  }
 
   if (can("venue.view")) {
     associationItems.push({

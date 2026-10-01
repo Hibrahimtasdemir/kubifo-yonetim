@@ -69,6 +69,13 @@ export const APP_PERMISSIONS = [
   "association.donors.view",
   "association.donors.manage",
 
+  "association.projects.viewAll",
+  "association.projects.manageAll",
+  "association.projects.viewAssigned",
+  "association.projects.manageAssigned",
+  "association.projects.finance",
+  "association.projects.create",
+
   "communication.notifications.view",
   "communication.announcements.view",
   "communication.announcements.manage",
@@ -104,18 +111,24 @@ const ROLE_PERMISSIONS: Record<
     "dashboard.view",
     "communication.notifications.view",
     "communication.announcements.view",
+
     "education.students.viewAll",
     "education.classes.viewAll",
+
     "finance.payments.manage",
     "finance.expenses.manage",
     "finance.cashBank.view",
     "finance.feeTracking.view",
     "finance.reports.view",
+
     "association.members.view",
     "association.members.manage",
     "association.members.viewFinancial",
     "association.donors.view",
     "association.donors.manage",
+
+    "association.projects.viewAll",
+    "association.projects.finance",
   ]),
 
   teacher: new Set<AppPermission>([
@@ -147,6 +160,10 @@ const ROLE_PERMISSIONS: Record<
     "education.calendar.viewAssigned",
     "education.calendar.manageAssigned",
 
+    "association.projects.viewAssigned",
+    "association.projects.manageAssigned",
+    "association.projects.create",
+
     "venue.view",
     "venue.bookings.create",
     "venue.bookings.manageOwn",
@@ -171,25 +188,25 @@ export function isAppUserRole(value: string): value is AppUserRole {
 
 export function hasPermission(
   role: AppUserRole,
-  permission: AppPermission
+  permission: AppPermission,
 ) {
   return ROLE_PERMISSIONS[role].has(permission);
 }
 
 export function hasAnyPermission(
   role: AppUserRole,
-  permissions: readonly AppPermission[]
+  permissions: readonly AppPermission[],
 ) {
   return permissions.some((permission) =>
-    hasPermission(role, permission)
+    hasPermission(role, permission),
   );
 }
 
 export function hasAllPermissions(
   role: AppUserRole,
-  permissions: readonly AppPermission[]
+  permissions: readonly AppPermission[],
 ) {
   return permissions.every((permission) =>
-    hasPermission(role, permission)
+    hasPermission(role, permission),
   );
 }
