@@ -30,6 +30,14 @@ type ProjectDocumentType =
 type ProjectRow = {
   id: string;
   title: string;
+  title_de: string | null;
+  project_type_de: string | null;
+  short_description_de: string | null;
+  description_de: string | null;
+  objectives_de: string | null;
+  target_group_de: string | null;
+  location_de: string | null;
+  partner_organizations_de: string | null;
   project_type: string | null;
   status: ProjectStatus;
   short_description: string | null;
@@ -77,6 +85,36 @@ function formatDate(value: string | null, locale: string) {
 
 function formatFileSize(bytes: number) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}
+
+function localizeProjectContent(
+  project: ProjectRow,
+  locale: string,
+): ProjectRow {
+  if (locale !== "de") {
+    return project;
+  }
+
+  return {
+    ...project,
+    title: project.title_de?.trim() || project.title,
+    project_type:
+      project.project_type_de?.trim() || project.project_type,
+    short_description:
+      project.short_description_de?.trim() ||
+      project.short_description,
+    description:
+      project.description_de?.trim() || project.description,
+    objectives:
+      project.objectives_de?.trim() || project.objectives,
+    target_group:
+      project.target_group_de?.trim() || project.target_group,
+    location:
+      project.location_de?.trim() || project.location,
+    partner_organizations:
+      project.partner_organizations_de?.trim() ||
+      project.partner_organizations,
+  };
 }
 
 function statusClassName(status: ProjectStatus) {
@@ -158,7 +196,7 @@ export default async function ProjectExportPage({ params }: Props) {
   const projectResponse = await supabaseAdmin
     .from("projects")
     .select(
-      "id, title, project_type, status, short_description, description, objectives, target_group, location, partner_organizations, start_date, end_date, project_lead_user_id, project_lead_association_member_id",
+      "id, title, title_de, project_type, project_type_de, status, short_description, short_description_de, description, description_de, objectives, objectives_de, target_group, target_group_de, location, location_de, partner_organizations, partner_organizations_de, start_date, end_date, project_lead_user_id, project_lead_association_member_id",
     )
     .eq("id", id)
     .maybeSingle();
@@ -167,7 +205,10 @@ export default async function ProjectExportPage({ params }: Props) {
     notFound();
   }
 
-  const project = projectResponse.data as ProjectRow;
+  const project = localizeProjectContent(
+    projectResponse.data as ProjectRow,
+    locale,
+  );
 
   if (!canViewAll) {
     const accessResponse = await supabaseAdmin
@@ -473,7 +514,7 @@ export default async function ProjectExportPage({ params }: Props) {
                           </p>
 
                           <p className="mt-2 break-words text-xs font-semibold text-slate-500">
-                            {document.original_file_name} ·{" "}
+                            {document.original_file_name} Â·{" "}
                             {formatFileSize(document.file_size_bytes)}
                           </p>
                         </div>
@@ -484,7 +525,7 @@ export default async function ProjectExportPage({ params }: Props) {
                           href={document.signedUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-5 inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#1b3140] print:hidden"
+                          className="mt-5 inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-bold text-whitetransition hover:bg-[#1b3140] print:hidden"
                         >
                           {t("openDocument")}
                         </a>
@@ -507,3 +548,4 @@ export default async function ProjectExportPage({ params }: Props) {
     </main>
   );
 }
+

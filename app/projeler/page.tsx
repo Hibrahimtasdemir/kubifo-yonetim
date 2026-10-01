@@ -18,6 +18,9 @@ type ProjectStatus =
 type ProjectRow = {
   id: string;
   title: string;
+  title_de: string | null;
+  project_type_de: string | null;
+  short_description_de: string | null;
   project_type: string | null;
   status: ProjectStatus;
   short_description: string | null;
@@ -51,6 +54,25 @@ function formatDate(value: string | null, locale: string) {
       timeZone: "Europe/Berlin",
     },
   ).format(new Date(`${value}T12:00:00`));
+}
+
+function localizeProjectContent(
+  project: ProjectRow,
+  locale: string,
+): ProjectRow {
+  if (locale !== "de") {
+    return project;
+  }
+
+  return {
+    ...project,
+    title: project.title_de?.trim() || project.title,
+    project_type:
+      project.project_type_de?.trim() || project.project_type,
+    short_description:
+      project.short_description_de?.trim() ||
+      project.short_description,
+  };
 }
 
 function statusClassName(status: ProjectStatus) {
@@ -98,12 +120,12 @@ export default async function ProjectsPage() {
     const projectsResponse = await supabaseAdmin
       .from("projects")
       .select(
-        "id, title, project_type, status, short_description, start_date, end_date, project_lead_user_id, project_lead_association_member_id, created_at",
+        "id, title, title_de, project_type, project_type_de, status, short_description, short_description_de, start_date, end_date, project_lead_user_id, project_lead_association_member_id, created_at",
       )
       .order("created_at", { ascending: false });
 
     if (projectsResponse.error) {
-      console.error("[Projeler alınamadı]", {
+      console.error("[Projeler alÄ±namadÄ±]", {
         message: projectsResponse.error.message,
         code: projectsResponse.error.code,
       });
@@ -118,7 +140,7 @@ export default async function ProjectsPage() {
       .eq("is_active", true);
 
     if (membershipResponse.error) {
-      console.error("[Proje atamaları alınamadı]", {
+      console.error("[Proje atamalarÄ± alÄ±namadÄ±]", {
         message: membershipResponse.error.message,
         code: membershipResponse.error.code,
       });
@@ -135,13 +157,13 @@ export default async function ProjectsPage() {
         const projectsResponse = await supabaseAdmin
           .from("projects")
           .select(
-            "id, title, project_type, status, short_description, start_date, end_date, project_lead_user_id, project_lead_association_member_id, created_at",
+            "id, title, title_de, project_type, project_type_de, status, short_description, short_description_de, start_date, end_date, project_lead_user_id, project_lead_association_member_id, created_at",
           )
           .in("id", projectIds)
           .order("created_at", { ascending: false });
 
         if (projectsResponse.error) {
-          console.error("[Atanmış projeler alınamadı]", {
+          console.error("[AtanmÄ±ÅŸ projeler alÄ±namadÄ±]", {
             message: projectsResponse.error.message,
             code: projectsResponse.error.code,
           });
@@ -151,6 +173,10 @@ export default async function ProjectsPage() {
       }
     }
   }
+
+  projects = projects.map((project) =>
+    localizeProjectContent(project, locale),
+  );
 
   const leadUserIds = Array.from(
     new Set(
@@ -342,3 +368,4 @@ export default async function ProjectsPage() {
     </main>
   );
 }
+

@@ -72,24 +72,46 @@ export async function updateProject(formData: FormData) {
   }
 
   const title = getString(formData.get("title"));
+  const titleDe = getString(formData.get("titleDe"));
+
   const projectType = getString(formData.get("projectType"));
+  const projectTypeDe = getString(formData.get("projectTypeDe"));
+
   const status = getString(formData.get("status"));
+
   const shortDescription = getString(
     formData.get("shortDescription"),
   );
+  const shortDescriptionDe = getString(
+    formData.get("shortDescriptionDe"),
+  );
+
   const description = getString(formData.get("description"));
+  const descriptionDe = getString(formData.get("descriptionDe"));
+
   const objectives = getString(formData.get("objectives"));
+  const objectivesDe = getString(formData.get("objectivesDe"));
+
   const targetGroup = getString(formData.get("targetGroup"));
+  const targetGroupDe = getString(formData.get("targetGroupDe"));
+
   const location = getString(formData.get("location"));
+  const locationDe = getString(formData.get("locationDe"));
+
   const partnerOrganizations = getString(
     formData.get("partnerOrganizations"),
   );
+  const partnerOrganizationsDe = getString(
+    formData.get("partnerOrganizationsDe"),
+  );
+
   const startDate = getString(formData.get("startDate"));
   const endDate = getString(formData.get("endDate"));
 
   if (
     !title ||
     title.length > 180 ||
+    titleDe.length > 180 ||
     !PROJECT_STATUSES.includes(status as ProjectStatus)
   ) {
     redirectWithError(projectId, "validation");
@@ -108,14 +130,31 @@ export async function updateProject(formData: FormData) {
     .from("projects")
     .update({
       title,
+      title_de: nullable(titleDe),
+
       project_type: nullable(projectType),
+      project_type_de: nullable(projectTypeDe),
+
       status,
+
       short_description: nullable(shortDescription),
+      short_description_de: nullable(shortDescriptionDe),
+
       description: nullable(description),
+      description_de: nullable(descriptionDe),
+
       objectives: nullable(objectives),
+      objectives_de: nullable(objectivesDe),
+
       target_group: nullable(targetGroup),
+      target_group_de: nullable(targetGroupDe),
+
       location: nullable(location),
+      location_de: nullable(locationDe),
+
       partner_organizations: nullable(partnerOrganizations),
+      partner_organizations_de: nullable(partnerOrganizationsDe),
+
       start_date: nullable(startDate),
       end_date: nullable(endDate),
     })
