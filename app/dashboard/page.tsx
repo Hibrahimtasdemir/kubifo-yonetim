@@ -1119,7 +1119,7 @@ export default async function Home() {
                 <p className="mt-2 text-sm font-medium leading-6 text-slate-500">{adminUi.description}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link href="/bildirimler" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50">{adminUi.notifications}</Link>
+                <Link href="/bildirimler" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white shadow-[0_8px_18px_rgba(38,66,83,0.18)] transition hover:bg-[#1b3140]">{adminUi.notifications}</Link>
                 <Link href="/ogrenciler/yeni" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white transition hover:bg-[#1b3140]">{adminUi.newStudent}</Link>
               </div>
             </div>
@@ -1140,29 +1140,32 @@ export default async function Home() {
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
             <div className="min-w-0 space-y-5">
-              <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
-                <div className="mb-3 flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.todayEyebrow}</p>
-                    <h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.todayTitle}</h2>
+              <section className="relative overflow-hidden rounded-[26px] border-2 border-amber-200 bg-white shadow-[0_12px_30px_rgba(15,23,42,0.06)]">
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300" />
+                <div className="border-b border-amber-100 bg-gradient-to-r from-amber-50/80 via-white to-white px-5 pb-4 pt-6 sm:px-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[12px] font-black uppercase tracking-[0.12em] text-amber-700">{adminUi.todayEyebrow}</p>
+                      <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950">{adminUi.todayTitle}</h2>
+                    </div>
+                    {criticalCount > 0 && <span className="rounded-full bg-amber-100 px-3 py-1.5 text-[12px] font-black text-amber-800">{criticalCount}</span>}
                   </div>
-                  {criticalCount > 0 && <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-black text-amber-700">{criticalCount}</span>}
                 </div>
-                <div className="space-y-2">
+                <div className="space-y-3 p-5 sm:p-6">
                   {openStudentCount > 0 && (
-                    <Link href="/aidat-takip" className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-red-200 hover:bg-red-50/30">
+                    <Link href="/aidat-takip" className="group flex min-w-0 items-center gap-4 rounded-2xl border border-red-200 bg-white p-4 transition hover:border-red-300 hover:bg-red-50/50 hover:shadow-sm">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-black text-red-600">!</span>
                       <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.openFees}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{openStudentCount} · {adminUi.openFeesDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
                     </Link>
                   )}
                   {studentsWithoutClass > 0 && (
-                    <Link href="/ogrenciler" className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-amber-200 hover:bg-amber-50/30">
+                    <Link href="/ogrenciler" className="group flex min-w-0 items-center gap-4 rounded-2xl border border-amber-200 bg-white p-4 transition hover:border-amber-300 hover:bg-amber-50/50 hover:shadow-sm">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-sm font-black text-amber-600">!</span>
                       <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.unassigned}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{studentsWithoutClass} · {adminUi.unassignedDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
                     </Link>
                   )}
                   {upcomingBookings.length > 0 && (
-                    <Link href="/mekan-kullanimi/rezervasyonlar" className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-sky-200 hover:bg-sky-50/30">
+                    <Link href="/mekan-kullanimi/rezervasyonlar" className="group flex min-w-0 items-center gap-4 rounded-2xl border border-sky-200 bg-white p-4 transition hover:border-sky-300 hover:bg-sky-50/50 hover:shadow-sm">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sm font-black text-sky-600">i</span>
                       <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.bookings}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{upcomingBookings.length} · {adminUi.bookingsDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
                     </Link>
@@ -1171,18 +1174,23 @@ export default async function Home() {
                 </div>
               </section>
 
-              <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
-                <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.educationEyebrow}</p>
-                <h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.educationTitle}</h2>
-                <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <section className="relative overflow-hidden rounded-[26px] border-2 border-[#b8cbd6] bg-white shadow-[0_12px_30px_rgba(15,23,42,0.06)]">
+                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#264253] via-blue-500 to-violet-500" />
+                <div className="border-b border-slate-200 bg-gradient-to-r from-[#f1f6f8] via-white to-violet-50/40 px-5 pb-4 pt-6 sm:px-6">
+                  <p className="text-[12px] font-black uppercase tracking-[0.12em] text-[#264253]">{adminUi.educationEyebrow}</p>
+                  <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950">{adminUi.educationTitle}</h2>
+                </div>
+                <div className="p-5 sm:p-6">
+                  <div className="grid gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl bg-violet-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.students}</p><p className="mt-1 text-2xl font-black text-slate-950">{students.length}</p></div>
                   <div className="rounded-2xl bg-sky-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.classes}</p><p className="mt-1 text-2xl font-black text-slate-950">{classes.length}</p></div>
                   <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.teachers}</p><p className="mt-1 text-2xl font-black text-slate-950">{teachers.length}</p></div>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  <Link href="/siniflar" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.classAction}</Link>
-                  <Link href="/yoklama" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.attendanceAction}</Link>
-                  <Link href="/mufredat" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.curriculumAction}</Link>
+                <div className="mt-5 flex flex-wrap gap-3">
+                    <Link href="/siniflar" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.classAction}</Link>
+                    <Link href="/yoklama" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.attendanceAction}</Link>
+                    <Link href="/mufredat" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.curriculumAction}</Link>
+                  </div>
                 </div>
               </section>
 
@@ -1314,7 +1322,22 @@ export default async function Home() {
                 </div>
               </section>
 
-              <section className="rounded-2xl bg-[#264253] p-4 text-white"><h2 className="text-lg font-black">{adminUi.quickTitle}</h2><p className="mt-1 text-xs font-semibold text-slate-300">{adminUi.quickDescription}</p><div className="mt-4 grid gap-2">{quickActions.map((action) => <Link key={action.href} href={action.href} className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253]">{action.title}</Link>)}</div></section>
+              <section className="rounded-[22px] bg-[#264253] p-5 text-white shadow-[0_10px_28px_rgba(38,66,83,0.16)]">
+                <h2 className="text-xl font-black">{adminUi.quickTitle}</h2>
+                <p className="mt-1 text-[13px] font-semibold leading-5 text-slate-300">{adminUi.quickDescription}</p>
+                <div className="mt-4 grid gap-2.5">
+                  {quickActions.map((action) => (
+                    <Link
+                      key={action.href}
+                      href={action.href}
+                      className="group inline-flex min-h-11 items-center rounded-xl border border-white/80 bg-white px-4 text-sm font-black text-[#264253] transition hover:border-white hover:bg-[#1b3140] hover:text-white"
+                    >
+                      {action.title}
+                      <span aria-hidden="true" className="ml-auto transition-transform group-hover:translate-x-0.5">→</span>
+                    </Link>
+                  ))}
+                </div>
+              </section>
             </aside>
           </div>
 

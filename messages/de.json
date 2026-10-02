@@ -3563,7 +3563,14 @@
     },
     "studentDevelopment": {
       "eyebrow": "SCHÜLERENTWICKLUNG"
-    }
+    },
+    "driveBulk": {
+    "eyebrow": "DRIVE-MASSENZUORDNUNG",
+    "label": "Massenzuordnung"
+    },
+    "auditLog": {
+    "eyebrow": "AKTIVITÄTSPROTOKOLL"
+   }
   },
   "FinalI18nAudit9": {
     "drivePage": {

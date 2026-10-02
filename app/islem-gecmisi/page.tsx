@@ -107,6 +107,30 @@ const actionLabels: Record<AppLocale, Record<string, string>> = {
     student_family_campaign_published: "Kampanya yayınlandı",
     student_family_campaign_completed: "Kampanya tamamlandı",
     student_family_campaign_archived: "Kampanya arşivlendi",
+    association_project_created: "Yeni proje oluşturuldu",
+association_project_updated: "Proje güncellendi",
+association_project_archived: "Proje arşivlendi",
+association_project_restored: "Proje yeniden aktifleştirildi",
+
+association_project_member_added: "Proje ekip üyesi eklendi",
+association_project_member_updated: "Proje ekip üyesi güncellendi",
+association_project_member_deactivated: "Proje ekip üyesi pasife alındı",
+
+association_project_document_uploaded: "Proje belgesi yüklendi",
+association_project_document_updated: "Proje belgesi güncellendi",
+association_project_document_deleted: "Proje belgesi silindi",
+    class_teacher_assigned: "Sınıfa öğretmen atandı",
+    curriculum_drive_folder_linked: "Müfredat haftasına Drive klasörü bağlandı",
+    curriculum_drive_folders_bulk_linked: "Müfredat Drive klasörleri toplu bağlandı",
+    email_campaign_sent: "E-posta kampanyası gönderildi",
+    expense_document_uploaded: "Gider belgesi yüklendi",
+    finance_year_end_report_exported: "Yıl sonu finans raporu dışa aktarıldı",
+    guardian_auth_soft_deleted: "Veli kullanıcı hesabı kapatıldı",
+    guardian_profile_anonymized: "Veli profili anonimleştirildi",
+    student_special_category_legacy_review_queued:
+      "Özel kategori kaydı inceleme kuyruğuna alındı",
+    student_special_category_write_review_queued:
+      "Özel kategori yazma işlemi inceleme kuyruğuna alındı",
   },
   de: {
     facility_area_created: "Raum angelegt",
@@ -192,6 +216,32 @@ const actionLabels: Record<AppLocale, Record<string, string>> = {
     student_family_campaign_published: "Kampagne veröffentlicht",
     student_family_campaign_completed: "Kampagne abgeschlossen",
     student_family_campaign_archived: "Kampagne archiviert",
+    association_project_created: "Projekt erstellt",
+association_project_updated: "Projekt aktualisiert",
+association_project_archived: "Projekt archiviert",
+association_project_restored: "Projekt reaktiviert",
+
+association_project_member_added: "Projektmitglied hinzugefügt",
+association_project_member_updated: "Projektmitglied aktualisiert",
+association_project_member_deactivated: "Projektmitglied deaktiviert",
+
+association_project_document_uploaded: "Projektdokument hochgeladen",
+association_project_document_updated: "Projektdokument aktualisiert",
+association_project_document_deleted: "Projektdokument gelöscht",
+    class_teacher_assigned: "Lehrkraft einer Klasse zugewiesen",
+    curriculum_drive_folder_linked: "Drive-Ordner mit Lehrplanwoche verknüpft",
+    curriculum_drive_folders_bulk_linked:
+      "Drive-Ordner für Lehrplanwochen gesammelt verknüpft",
+    email_campaign_sent: "E-Mail-Kampagne gesendet",
+    expense_document_uploaded: "Ausgabenbeleg hochgeladen",
+    finance_year_end_report_exported: "Jahresfinanzbericht exportiert",
+    guardian_auth_soft_deleted: "Eltern-/Erziehungsberechtigtenkonto deaktiviert",
+    guardian_profile_anonymized:
+      "Eltern-/Erziehungsberechtigtenprofil anonymisiert",
+    student_special_category_legacy_review_queued:
+      "Bestehender Spezialkategorie-Eintrag zur Prüfung vorgemerkt",
+    student_special_category_write_review_queued:
+      "Spezialkategorie-Schreibvorgang zur Prüfung vorgemerkt",
   },
 };
 
@@ -231,6 +281,17 @@ const entityLabels: Record<AppLocale, Record<string, string>> = {
     student_tajweed_progress: "Öğrenci Tecvid takibi",
     calendar_event: "Takvim etkinliği",
     student_family_campaign: "Öğrenci & Aile Kampanyası",
+    association_project: "Proje",
+project: "Proje",
+project_member: "Proje ekip üyesi",
+project_document: "Proje belgesi",
+    class_teacher_assignment: "Sınıf öğretmen ataması",
+    curriculum_week: "Müfredat haftası",
+    curriculum_program: "Müfredat programı",
+    expense_document: "Gider belgesi",
+    finance_year_end_report: "Yıl sonu finans raporu",
+    guardian: "Veli hesabı",
+    student_special_category_authorization: "Özel kategori yetkilendirmesi",
   },
   de: {
     facility_area: "Raum",
@@ -267,6 +328,17 @@ const entityLabels: Record<AppLocale, Record<string, string>> = {
     student_tajweed_progress: "Tadschwid-Fortschritt",
     calendar_event: "Kalendereintrag",
     student_family_campaign: "Schüler- & Familienkampagne",
+    association_project: "Projekt",
+project: "Projekt",
+project_member: "Projektmitglied",
+project_document: "Projektdokument",
+    class_teacher_assignment: "Klassen-Lehrkraftzuweisung",
+    curriculum_week: "Lehrplanwoche",
+    curriculum_program: "Lehrplanprogramm",
+    expense_document: "Ausgabenbeleg",
+    finance_year_end_report: "Jahresfinanzbericht",
+    guardian: "Eltern-/Erziehungsberechtigtenkonto",
+    student_special_category_authorization: "Spezialkategorie-Berechtigung",
   },
 };
 
@@ -407,6 +479,26 @@ function actionClassName(action: string) {
     student_family_campaign_published: "bg-emerald-100 text-emerald-800",
     student_family_campaign_completed: "bg-cyan-100 text-cyan-800",
     student_family_campaign_archived: "bg-slate-200 text-slate-700",
+    association_project_created: "bg-emerald-100 text-emerald-800",
+    association_project_updated: "bg-blue-100 text-blue-800",
+    association_project_archived: "bg-amber-100 text-amber-800",
+    association_project_restored: "bg-emerald-100 text-emerald-800",
+    association_project_member_added: "bg-emerald-100 text-emerald-800",
+    association_project_member_updated: "bg-blue-100 text-blue-800",
+    association_project_member_deactivated: "bg-amber-100 text-amber-800",
+    association_project_document_uploaded: "bg-cyan-100 text-cyan-800",
+    association_project_document_updated: "bg-blue-100 text-blue-800",
+    association_project_document_deleted: "bg-red-100 text-red-800",
+    class_teacher_assigned: "bg-violet-100 text-violet-800",
+    curriculum_drive_folder_linked: "bg-cyan-100 text-cyan-800",
+    curriculum_drive_folders_bulk_linked: "bg-cyan-100 text-cyan-800",
+    email_campaign_sent: "bg-emerald-100 text-emerald-800",
+    expense_document_uploaded: "bg-cyan-100 text-cyan-800",
+    finance_year_end_report_exported: "bg-cyan-100 text-cyan-800",
+    guardian_auth_soft_deleted: "bg-amber-100 text-amber-800",
+    guardian_profile_anonymized: "bg-violet-100 text-violet-800",
+    student_special_category_legacy_review_queued: "bg-amber-100 text-amber-800",
+    student_special_category_write_review_queued: "bg-amber-100 text-amber-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -416,6 +508,22 @@ function entityLabel(entityType: string, locale: AppLocale) {
   return (
     entityLabels[locale][entityType] ??
     (locale === "de" ? "Sonstiger Eintrag" : "Diğer kayıt")
+  );
+}
+function normalizeComparableText(value: string | null | undefined) {
+  return (value ?? "")
+    .trim()
+    .replace(/[.!?]+$/g, "")
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("tr-TR");
+}
+function isGenericSummary(summary: string | null | undefined) {
+  const normalized = normalizeComparableText(summary);
+  return (
+    !normalized ||
+    normalized === normalizeComparableText("İşlem gerçekleştirildi.") ||
+    normalized === normalizeComparableText("Vorgang durchgeführt.") ||
+    normalized === normalizeComparableText("Aktion durchgeführt.")
   );
 }
 
@@ -530,7 +638,12 @@ export default async function AuditLogPage() {
                   ? profileById.get(log.actor_user_id)
                   : null;
 
-                return (
+                const resolvedActionLabel = actionLabel(log.action, locale);
+                const resolvedEntityLabel = entityLabel(log.entity_type, locale);
+                const displaySummary = isGenericSummary(log.summary)
+                  ? resolvedActionLabel
+                  : log.summary;
+return (
                   <article
                     key={log.id}
                     className="rounded-2xl border border-slate-200 p-5"
@@ -543,16 +656,16 @@ export default async function AuditLogPage() {
                               log.action,
                             )}`}
                           >
-                            {actionLabel(log.action, locale)}
+                            {resolvedActionLabel}
                           </span>
 
                           <span className="text-sm font-semibold text-slate-500">
-                            {entityLabel(log.entity_type, locale)}
+                            {resolvedEntityLabel}
                           </span>
                         </div>
 
                         <p className="mt-4 text-lg font-bold text-slate-900">
-                          {log.summary}
+                          {displaySummary}
                         </p>
                       </div>
 

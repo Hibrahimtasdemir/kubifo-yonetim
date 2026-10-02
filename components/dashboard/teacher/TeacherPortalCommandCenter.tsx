@@ -20,41 +20,88 @@ const copy = {
     greeting: "Günaydın",
     fallbackName: "Öğretmen",
     description:
-      "Bugün yapılması gerekenler ve sınıflarının son durumu.",
+      "Bugünkü derslerini, sınıflarını ve takip gerektiren öğrencileri tek ekrandan yönet.",
     notifications: "Bildirimler",
     attendanceAction: "Yoklamaya Git",
+
+    todayEyebrow: "BUGÜN",
+    todayTitle: "Günün özeti",
+
+    allClear: "Her şey yolunda",
+    attentionNeeded: "Takip gereken işler var",
+
+    attendanceStatus: "Yoklama",
+    attendanceDone: "Bugünkü yoklamalar tamamlandı.",
+    attendanceOpen: "Tamamlanması gereken yoklama bulunuyor.",
+
+    followUpStatus: "Öğrenci takibi",
+    followUpNone: "Takip gerektiren öğrenci bulunmuyor.",
+    followUpExists: "öğrenciyle ilgilenmen gerekiyor.",
+
+    announcementStatus: "Bildirimler",
+    announcementNone: "Okunmamış bildirim bulunmuyor.",
+    announcementExists: "okunmamış bildirimin var.",
+
     metrics: {
-      classes: "Sınıflarım",
-      classesDescription: "Aktif sınıf",
-      students: "Öğrenciler",
-      studentsDescription: "Toplam öğrenci",
-      attendance: "Bugünkü yoklama",
+      classes: "SINIFLARIM",
+      classesDescription: "Aktif olarak görevli olduğun sınıflar",
+
+      students: "ÖĞRENCİLER",
+      studentsDescription: "Görevli olduğun sınıflardaki öğrenciler",
+
+      attendance: "BUGÜNKÜ YOKLAMA",
       attendancePending: "Bir veya daha fazla sınıf bekliyor",
-      attendanceComplete: "Tüm sınıflar tamamlandı",
-      followUp: "Takip",
-      followUpDescription: "İlgilenmen gereken",
+      attendanceComplete: "Tüm sınıfların yoklaması tamamlandı",
+
+      followUp: "TAKİP",
+      followUpDescription: "İlgilenmen gereken öğrenci ve işlemler",
     },
   },
+
   de: {
     greeting: "Guten Morgen",
     fallbackName: "Lehrkraft",
     description:
-      "Die heutigen Aufgaben und der aktuelle Stand deiner Klassen.",
+      "Verwalte deine heutigen Unterrichtsaufgaben, Klassen und Schüler mit Unterstützungsbedarf an einem Ort.",
     notifications: "Benachrichtigungen",
     attendanceAction: "Zur Anwesenheit",
+
+    todayEyebrow: "HEUTE",
+    todayTitle: "Tagesübersicht",
+
+    allClear: "Alles im grünen Bereich",
+    attentionNeeded: "Es gibt offene Aufgaben",
+
+    attendanceStatus: "Anwesenheit",
+    attendanceDone: "Die heutigen Anwesenheiten sind abgeschlossen.",
+    attendanceOpen: "Mindestens eine Anwesenheit ist noch offen.",
+
+    followUpStatus: "Schüler im Blick",
+    followUpNone: "Aktuell besteht kein Handlungsbedarf.",
+    followUpExists: "Schüler benötigen deine Aufmerksamkeit.",
+
+    announcementStatus: "Mitteilungen",
+    announcementNone: "Keine ungelesenen Mitteilungen.",
+    announcementExists: "ungelesene Mitteilungen.",
+
     metrics: {
-      classes: "Meine Klassen",
-      classesDescription: "Aktive Klassen",
-      students: "Schüler",
-      studentsDescription: "Schüler insgesamt",
-      attendance: "Heutige Anwesenheit",
+      classes: "MEINE KLASSEN",
+      classesDescription: "Aktive Klassen mit deiner Zuordnung",
+
+      students: "SCHÜLER",
+      studentsDescription: "Schüler in deinen zugewiesenen Klassen",
+
+      attendance: "HEUTIGE ANWESENHEIT",
       attendancePending: "Mindestens eine Klasse ist noch offen",
-      attendanceComplete: "Alle Klassen abgeschlossen",
-      followUp: "Offen",
-      followUpDescription: "Benötigt Aufmerksamkeit",
+      attendanceComplete: "Alle Anwesenheiten sind abgeschlossen",
+
+      followUp: "HANDLUNGSBEDARF",
+      followUpDescription: "Schüler und Aufgaben mit Handlungsbedarf",
     },
   },
 } as const;
+
+type MetricTone = "violet" | "blue" | "amber" | "emerald";
 
 function MetricCard({
   label,
@@ -65,26 +112,109 @@ function MetricCard({
   label: string;
   value: string | number;
   description: string;
-  tone: "violet" | "sky" | "amber" | "emerald";
+  tone: MetricTone;
 }) {
   const tones = {
-    violet: "bg-violet-50",
-    sky: "bg-sky-50",
-    amber: "bg-amber-50",
-    emerald: "bg-emerald-50",
+    violet: {
+      wrapper:
+        "border-violet-300 bg-gradient-to-br from-white to-violet-50/80",
+      accent: "bg-violet-500",
+      label: "text-violet-700",
+      value: "text-violet-800",
+    },
+    blue: {
+      wrapper:
+        "border-blue-300 bg-gradient-to-br from-white to-blue-50/80",
+      accent: "bg-blue-500",
+      label: "text-blue-700",
+      value: "text-blue-800",
+    },
+    amber: {
+      wrapper:
+        "border-amber-300 bg-gradient-to-br from-white to-amber-50/80",
+      accent: "bg-amber-500",
+      label: "text-amber-700",
+      value: "text-amber-800",
+    },
+    emerald: {
+      wrapper:
+        "border-emerald-300 bg-gradient-to-br from-white to-emerald-50/80",
+      accent: "bg-emerald-500",
+      label: "text-emerald-700",
+      value: "text-emerald-800",
+    },
   } as const;
 
+  const current = tones[tone];
+
   return (
-    <div className={`min-w-0 rounded-2xl p-4 ${tones[tone]}`}>
-      <p className="text-[10px] font-black uppercase tracking-[0.08em] text-slate-500">
+    <article
+      className={`relative min-w-0 overflow-hidden rounded-[24px] border p-5 shadow-[0_10px_30px_rgba(15,23,42,0.04)] ${current.wrapper}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`absolute left-5 top-0 h-1 w-14 rounded-b-full ${current.accent}`}
+      />
+
+      <p
+        className={`pt-1 text-[13px] font-black uppercase tracking-[0.12em] ${current.label}`}
+      >
         {label}
       </p>
-      <p className="mt-1 text-2xl font-black text-slate-950">
+
+      <p className={`mt-5 text-4xl font-black leading-none ${current.value}`}>
         {value}
       </p>
-      <p className="mt-1 text-xs font-semibold text-slate-500">
+
+      <p className="mt-4 text-[15px] font-medium leading-6 text-slate-500">
         {description}
       </p>
+    </article>
+  );
+}
+
+function TodayItem({
+  label,
+  description,
+  state,
+}: {
+  label: string;
+  description: string;
+  state: "ok" | "attention" | "neutral";
+}) {
+  const states = {
+    ok: {
+      dot: "bg-emerald-500",
+      wrapper: "border-emerald-100 bg-emerald-50/60",
+    },
+    attention: {
+      dot: "bg-amber-500",
+      wrapper: "border-amber-100 bg-amber-50/70",
+    },
+    neutral: {
+      dot: "bg-blue-500",
+      wrapper: "border-blue-100 bg-blue-50/60",
+    },
+  } as const;
+
+  const current = states[state];
+
+  return (
+    <div
+      className={`flex min-w-0 gap-3 rounded-2xl border p-4 ${current.wrapper}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${current.dot}`}
+      />
+
+      <div className="min-w-0">
+        <p className="text-[14px] font-black text-slate-900">{label}</p>
+
+        <p className="mt-1 text-[14px] font-medium leading-5 text-slate-500">
+          {description}
+        </p>
+      </div>
     </div>
   );
 }
@@ -100,69 +230,115 @@ export default async function TeacherPortalCommandCenter({
   unreadAnnouncementCount,
   attendanceDate,
 }: Props) {
-  const auditT = await getTranslations("FinalI18nAudit10.teacherPortal");
+  const auditT = await getTranslations(
+    "FinalI18nAudit10.teacherPortal",
+  );
+
   const t = {
     ...copy[locale],
     eyebrow: auditT("eyebrow"),
   };
+
   const displayName = teacherName.trim() || t.fallbackName;
 
   const attendanceComplete =
     totalClassCount > 0 &&
     completedAttendanceCount >= totalClassCount;
 
+  const hasAttention =
+    !attendanceComplete ||
+    followUpCount > 0 ||
+    unreadAnnouncementCount > 0;
+
   return (
     <>
-      <header className="mb-5 rounded-2xl bg-white p-5 sm:p-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.12em] text-violet-600">
-              {t.eyebrow}
-            </p>
-            <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
-              {t.greeting}, {displayName} 👋
-            </h1>
-            <p className="mt-2 text-sm font-medium leading-6 text-slate-500">
-              {t.description}
-            </p>
-          </div>
+      <section className="mb-7 overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_14px_40px_rgba(15,23,42,0.07)]">
+        <div className="relative px-6 py-7 sm:px-8 sm:py-8">
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-[#e96f67] via-[#264253] to-[#264253]"
+          />
 
-          <div className="flex flex-wrap gap-2">
-            <Link
-              href="/bildirimler"
-              className="relative inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
-            >
-              {t.notifications}
-              {unreadAnnouncementCount > 0 && (
-                <span className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full bg-violet-600 px-1.5 py-0.5 text-[10px] font-black text-white">
-                  {unreadAnnouncementCount}
-                </span>
-              )}
-            </Link>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div className="min-w-0">
+              <span className="inline-flex rounded-full border border-slate-200 bg-[#eef5f7] px-4 py-2 text-[13px] font-black uppercase tracking-[0.15em] text-[#264253]">
+                {t.eyebrow}
+              </span>
 
-            <Link
-              href={`/yoklama?date=${attendanceDate}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white transition hover:bg-[#1b3140]"
-            >
-              {t.attendanceAction}
-            </Link>
+              <h1 className="mt-4 break-words text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
+                {t.greeting}, {displayName} 👋
+              </h1>
+
+              <p className="mt-4 max-w-3xl text-base font-medium leading-7 text-slate-500">
+                {t.description}
+              </p>
+            </div>
+
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link
+                href="/bildirimler"
+                className="relative inline-flex min-h-12 items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 text-[14px] font-black text-[#264253] shadow-sm transition hover:bg-slate-50"
+              >
+                {t.notifications}
+
+                {unreadAnnouncementCount > 0 && (
+                  <span className="ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-black text-white">
+                    {unreadAnnouncementCount}
+                  </span>
+                )}
+              </Link>
+
+              <Link
+                href={`/yoklama?date=${attendanceDate}`}
+                className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#264253] px-6 text-[14px] font-black text-white shadow-[0_8px_18px_rgba(38,66,83,0.18)] transition hover:bg-[#1b3140]"
+              >
+                {t.attendanceAction}
+              </Link>
+            </div>
           </div>
         </div>
-      </header>
 
-      <section className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div
+          className={`border-t px-6 py-4 sm:px-8 ${
+            hasAttention
+              ? "border-amber-200 bg-amber-50/70"
+              : "border-emerald-200 bg-emerald-50/70"
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className={`h-2.5 w-2.5 rounded-full ${
+                hasAttention ? "bg-amber-500" : "bg-emerald-500"
+              }`}
+            />
+
+            <p
+              className={`text-[14px] font-black ${
+                hasAttention ? "text-amber-800" : "text-emerald-800"
+              }`}
+            >
+              {hasAttention ? t.attentionNeeded : t.allClear}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mb-7 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <MetricCard
           label={t.metrics.classes}
           value={classCount}
           description={t.metrics.classesDescription}
           tone="violet"
         />
+
         <MetricCard
           label={t.metrics.students}
           value={studentCount}
           description={t.metrics.studentsDescription}
-          tone="sky"
+          tone="blue"
         />
+
         <MetricCard
           label={t.metrics.attendance}
           value={`${completedAttendanceCount} / ${totalClassCount}`}
@@ -173,12 +349,55 @@ export default async function TeacherPortalCommandCenter({
           }
           tone={attendanceComplete ? "emerald" : "amber"}
         />
+
         <MetricCard
           label={t.metrics.followUp}
           value={followUpCount}
           description={t.metrics.followUpDescription}
           tone={followUpCount > 0 ? "amber" : "emerald"}
         />
+      </section>
+
+      <section className="mb-7 rounded-[26px] border border-slate-200 bg-white p-6 shadow-[0_10px_30px_rgba(15,23,42,0.04)] sm:p-7">
+        <div className="mb-5">
+          <p className="text-[13px] font-black uppercase tracking-[0.14em] text-[#264253]">
+            {t.todayEyebrow}
+          </p>
+
+          <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">
+            {t.todayTitle}
+          </h2>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-3">
+          <TodayItem
+            label={t.attendanceStatus}
+            description={
+              attendanceComplete ? t.attendanceDone : t.attendanceOpen
+            }
+            state={attendanceComplete ? "ok" : "attention"}
+          />
+
+          <TodayItem
+            label={t.followUpStatus}
+            description={
+              followUpCount > 0
+                ? `${followUpCount} ${t.followUpExists}`
+                : t.followUpNone
+            }
+            state={followUpCount > 0 ? "attention" : "ok"}
+          />
+
+          <TodayItem
+            label={t.announcementStatus}
+            description={
+              unreadAnnouncementCount > 0
+                ? `${unreadAnnouncementCount} ${t.announcementExists}`
+                : t.announcementNone
+            }
+            state={unreadAnnouncementCount > 0 ? "neutral" : "ok"}
+          />
+        </div>
       </section>
     </>
   );
