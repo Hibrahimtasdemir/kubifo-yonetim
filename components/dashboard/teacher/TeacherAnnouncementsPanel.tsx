@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+
 import type { TeacherAnnouncementSummaryItem } from "@/lib/dashboard/teacherAnnouncements";
 
 type Props = {
@@ -16,6 +17,7 @@ const copy = {
     empty: "Yeni bildirim bulunmuyor.",
     error: "Duyurular şu anda alınamadı.",
   },
+
   de: {
     title: "Neue Entwicklungen",
     open: "Öffnen",
@@ -24,15 +26,27 @@ const copy = {
   },
 } as const;
 
-function formatDate(value: string | null, locale: "tr" | "de") {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
+function formatDate(
+  value: string | null,
+  locale: "tr" | "de",
+) {
+  if (!value) {
+    return "";
+  }
 
-  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
-    dateStyle: "medium",
-    timeZone: "Europe/Berlin",
-  }).format(date);
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "";
+  }
+
+  return new Intl.DateTimeFormat(
+    locale === "de" ? "de-DE" : "tr-TR",
+    {
+      dateStyle: "medium",
+      timeZone: "Europe/Berlin",
+    },
+  ).format(date);
 }
 
 export default async function TeacherAnnouncementsPanel({
@@ -41,23 +55,30 @@ export default async function TeacherAnnouncementsPanel({
   items,
   hasError,
 }: Props) {
-  const auditT = await getTranslations("FinalI18nAudit10.teacherAnnouncements");
+  const auditT = await getTranslations(
+    "FinalI18nAudit10.teacherAnnouncements",
+  );
+
   const t = {
     ...copy[locale],
     eyebrow: auditT("eyebrow"),
   };
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
+    <section className="rounded-[22px] border border-slate-200 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.035)]">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[12px] font-black uppercase tracking-[0.12em] text-[#264253]">
             {t.eyebrow}
           </p>
-          <div className="mt-1 flex items-center gap-2">
-            <h2 className="text-lg font-black text-slate-950">{t.title}</h2>
+
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <h2 className="text-xl font-black tracking-tight text-slate-950">
+              {t.title}
+            </h2>
+
             {unreadCount > 0 && (
-              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-black text-amber-700">
+              <span className="inline-flex min-h-7 items-center justify-center rounded-full bg-amber-50 px-2.5 text-[11px] font-black text-amber-800">
                 {unreadCount}
               </span>
             )}
@@ -66,21 +87,24 @@ export default async function TeacherAnnouncementsPanel({
 
         <Link
           href="/bildirimler"
-          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253] transition hover:bg-slate-50"
+          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]"
         >
           {t.open}
         </Link>
       </div>
 
       {hasError && (
-        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800">
+        <p
+          role="alert"
+          className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[14px] font-semibold leading-6 text-amber-900"
+        >
           {t.error}
         </p>
       )}
 
-      <div className="mt-3 space-y-2">
+      <div className="mt-4 space-y-3">
         {items.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+          <p className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-[14px] font-semibold leading-6 text-slate-500">
             {t.empty}
           </p>
         ) : (
@@ -89,20 +113,29 @@ export default async function TeacherAnnouncementsPanel({
               key={item.id}
               href={`/duyurular/${item.id}`}
               prefetch={false}
-              className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-violet-200 hover:bg-violet-50/30"
+              className="group flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 hover:bg-blue-50/40"
             >
-              <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-black text-violet-600">
+              <span
+                aria-hidden="true"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[14px] font-black text-blue-700 ring-1 ring-blue-100"
+              >
                 i
               </span>
+
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-black text-slate-900">
+                <span className="block truncate text-[14px] font-black leading-5 text-slate-950">
                   {item.title}
                 </span>
-                <span className="mt-0.5 block text-xs font-semibold text-slate-500">
+
+                <span className="mt-1 block text-[13px] font-semibold text-slate-500">
                   {formatDate(item.publishAt, locale)}
                 </span>
               </span>
-              <span aria-hidden="true" className="text-lg font-black text-slate-400 transition group-hover:text-violet-600">
+
+              <span
+                aria-hidden="true"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xl font-black text-slate-400 transition group-hover:bg-white group-hover:text-[#264253]"
+              >
                 ›
               </span>
             </Link>

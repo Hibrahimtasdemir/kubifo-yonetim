@@ -3562,8 +3562,15 @@
       "emptyTitle": "Gösterilecek bildirim bulunmuyor"
     },
     "studentDevelopment": {
-  "eyebrow": "ÖĞRENCİ GELİŞİMİ"
-   }
+    "eyebrow": "ÖĞRENCİ GELİŞİMİ"
+    },
+    "driveBulk": {
+    "eyebrow": "TOPLU DRIVE EŞLEŞTİRME",
+    "label": "Toplu eşleştirme"
+    },
+    "auditLog": {
+    "eyebrow": "İŞLEM GEÇMİŞİ"
+    }
   },
   "FinalI18nAudit9": {
     "drivePage": {

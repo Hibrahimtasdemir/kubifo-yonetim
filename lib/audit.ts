@@ -110,6 +110,35 @@ const SAFE_PERSONAL_SUMMARIES: Record<string, string> = {
   teacher_deleted: "Öğretmen kaydı silindi.",
   user_created: "Kullanıcı hesabı oluşturuldu.",
   user_updated: "Kullanıcı hesabı güncellendi.",
+  association_project_created:
+  "Yeni proje oluşturuldu.",
+
+association_project_updated:
+  "Proje bilgileri güncellendi.",
+
+association_project_archived:
+  "Proje arşivlendi.",
+
+association_project_restored:
+  "Proje yeniden aktifleştirildi.",
+
+association_project_member_added:
+  "Proje ekibine yeni kişi eklendi.",
+
+association_project_member_updated:
+  "Proje ekip üyesi güncellendi.",
+
+association_project_member_deactivated:
+  "Proje ekip üyesi pasife alındı.",
+
+association_project_document_uploaded:
+  "Projeye yeni belge yüklendi.",
+
+association_project_document_updated:
+  "Proje belgesi güncellendi.",
+
+association_project_document_deleted:
+  "Proje belgesi silindi.",
 };
 
 function normalizeMetadataKey(key: string) {

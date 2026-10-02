@@ -700,8 +700,6 @@ export default function AppNavigation({
 
   const systemItems: NavigationItem[] = [];
 
-
-
   if (can("system.feePlans.manage")) {
     systemItems.push({
       href: "/ayarlar/ucret-tarifeleri",
@@ -851,8 +849,8 @@ export default function AppNavigation({
                       }
                       className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-bold transition min-[1600px]:gap-2 min-[1600px]:px-3.5 min-[1600px]:text-sm ${
                         routeActive || open
-                          ? "border-[#264253]/15 bg-gradient-to-r from-[#edf4f7] to-white text-[#264253]"
-                          : "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
+                            ? "border-[#264253] bg-gradient-to-r from-[#264253] to-[#31596f] text-white shadow-sm shadow-[#264253]/20"
+                            : "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
                       }`}
                       aria-expanded={open}
                       aria-haspopup="menu"
@@ -871,9 +869,11 @@ export default function AppNavigation({
 
                       <span
                         aria-hidden="true"
-                        className={`inline-block h-0 w-0 border-x-[6px] border-x-transparent border-t-[7px] border-t-slate-950 transition-transform ${
-                          open ? "rotate-180" : ""
-                        }`}
+                        className={`inline-block h-0 w-0 border-x-[6px] border-x-transparent border-t-[7px] transition-transform ${
+                            routeActive || open
+                              ? "border-t-white"
+                              : "border-t-slate-950"
+                          } ${open ? "rotate-180" : ""}`}
                       />
                     </button>
 
@@ -1110,8 +1110,8 @@ export default function AppNavigation({
                         }
                         className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition ${
                           routeActive
-                            ? "bg-[#edf4f7] text-[#264253]"
-                            : "text-slate-800 hover:bg-slate-50"
+                              ? "bg-[#264253] text-white"
+                              : "text-slate-800 hover:bg-slate-50"
                         }`}
                         aria-expanded={open}
                       >
@@ -1120,16 +1120,22 @@ export default function AppNavigation({
                             {group.title}
                           </p>
 
-                          <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
-                            {group.description}
-                          </p>
+                          <p
+                              className={`mt-1 line-clamp-2 text-xs leading-5 ${
+                                routeActive ? "text-slate-200" : "text-slate-500"
+                              }`}
+                            >
+                              {group.description}
+                            </p>
                         </div>
 
                         <span
                           aria-hidden="true"
-                          className={`inline-block h-0 w-0 shrink-0 border-x-[6px] border-x-transparent border-t-[7px] border-t-slate-950 transition-transform ${
-                            open ? "rotate-180" : ""
-                          }`}
+                          className={`inline-block h-0 w-0 shrink-0 border-x-[6px] border-x-transparent border-t-[7px] transition-transform ${
+                              routeActive
+                                ? "border-t-white"
+                                : "border-t-slate-950"
+                            } ${open ? "rotate-180" : ""}`}
                         />
                       </button>
 

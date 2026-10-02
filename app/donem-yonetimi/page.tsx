@@ -1424,24 +1424,27 @@ export default async function TermManagementPage({
                           </span>
                         </div>
 
-                        <div className="mt-4 flex flex-wrap gap-3 border-t border-slate-200 pt-4 text-sm font-bold">
+                        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
                           <Link
                             href={`/siniflar/${row.classRoom.id}`}
-                            className="text-blue-600 hover:underline"
+                            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
                           >
                             {t("operational.classTable.details")}
+                            <span aria-hidden="true" className="ml-1.5">
+                              →
+                            </span>
                           </Link>
                           {hasMissingRole && (
                             <Link
                               href={`/siniflar/${row.classRoom.id}/ogretmen-ata`}
-                              className="text-emerald-700 hover:underline"
+                              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3.5 text-xs font-black text-amber-800 transition hover:border-amber-300 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
                             >
                               {t("operational.classTable.assignTeacher")}
                             </Link>
                           )}
                           <Link
                             href={`/ogrenciler?classId=${row.classRoom.id}`}
-                            className="text-sky-700 hover:underline"
+                            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3.5 text-xs font-black text-sky-800 transition hover:border-sky-300 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
                           >
                             {t("operational.classTable.students")}
                           </Link>
