@@ -1981,8 +1981,6 @@
       "card": {
         "academicYear": "SCHULJAHR",
         "weekProgress": "ÜBERTRAGENE WOCHEN",
-        "atlasiaReference": "ATLASIA-REFERENZJAHR",
-        "previousYear": "Inhalt des Vorjahres",
         "open": "Lehrplan öffnen"
       },
       "empty": {
@@ -1993,7 +1991,7 @@
     "detail": {
       "header": {
         "eyebrow": "LEHRPLANDETAILS",
-        "description": "Wochenthema, vier feste Unterrichtsbereiche, Hadith der Woche und Atlasia-Inhaltsverteilung."
+        "description": "Wochenthema, vier feste Unterrichtsbereiche und Hadith der Woche."
       },
       "actions": {
         "back": "Zur Lehrplanübersicht"
@@ -2013,11 +2011,6 @@
         "weekProgress": {
           "title": "INHALTSFORTSCHRITT",
           "description": "Übertragene Wochen / Jahresziel"
-        },
-        "atlasia": {
-          "title": "ATLASIA-REFERENZ",
-          "previousYearDescription": "Bis zur Veröffentlichung neuer Inhalte wird das Vorjahr genutzt",
-          "currentYearDescription": "Inhalte desselben Schuljahres werden genutzt"
         },
         "coreSubjects": {
           "title": "HAUPTUNTERRICHTSBEREICHE",
@@ -2043,8 +2036,6 @@
         "weekNumber": "WOCHE {number}",
         "source": "Quelle",
         "weeklyHadith": "HADITH DER WOCHE",
-        "atlasia": "ATLASIA-INHALT",
-        "previousYearAtlasia": "Referenz aus dem Vorjahr",
         "editorialBadge": "Redaktionell ergänzt",
         "editorialTitle": "Fehlender Quellenbereich ergänzt: {subjects}",
         "editorialDescription": "Ein im Quelldokument fehlender Unterrichtsbereich wurde passend zum Wochenthema pädagogisch ergänzt.",
@@ -2218,7 +2209,6 @@
       "completedMeta": "Am {date} von {name} abgeschlossen.",
       "weeklyHadith": "HADITH DER WOCHE",
       "auxiliaryResources": "Hilfsmaterialien anzeigen",
-      "atlasia": "ATLASIA-EMPFEHLUNG",
       "emptyTitle": "Keine Wocheninhalte vorhanden",
       "emptyDescription": "Für dieses Lehrplanprogramm wurden noch keine Wocheninhalte angelegt.",
       "open": "Inhalt öffnen",

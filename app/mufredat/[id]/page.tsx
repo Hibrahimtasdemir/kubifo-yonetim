@@ -35,8 +35,6 @@ type CurriculumProgram = {
   status: ProgramStatus;
   total_weeks: number;
   age_group_label: string | null;
-  atlasia_reference_academic_year: string | null;
-  atlasia_uses_previous_year: boolean;
   source_document_name: string | null;
   notes: string | null;
   education_levels: Relation<EducationLevel>;
@@ -52,7 +50,6 @@ type CurriculumWeek = {
   ahlak_content: string;
   ibadet_content: string;
   weekly_hadith: string | null;
-  atlasia_content: string;
   source_reference: string | null;
 };
 
@@ -132,8 +129,6 @@ export default async function CurriculumDetailPage({
         status,
         total_weeks,
         age_group_label,
-        atlasia_reference_academic_year,
-        atlasia_uses_previous_year,
         source_document_name,
         notes,
         education_levels (
@@ -202,7 +197,6 @@ export default async function CurriculumDetailPage({
           ahlak_content,
           ibadet_content,
           weekly_hadith,
-          atlasia_content,
           source_reference
         `,
       )
@@ -282,7 +276,6 @@ export default async function CurriculumDetailPage({
     ahlakContent: week.ahlak_content,
     ibadetContent: week.ibadet_content,
     weeklyHadith: week.weekly_hadith,
-    atlasiaContent: week.atlasia_content,
     sourceReference: week.source_reference,
   }));
 
@@ -292,7 +285,7 @@ export default async function CurriculumDetailPage({
         <PageHeader
           eyebrow={t("detail.header.eyebrow")}
           title={
-            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
               <span className="min-w-0 break-words">{program.title}</span>
               <StatusPill
                 tone={statusTone(program.status)}
@@ -307,13 +300,14 @@ export default async function CurriculumDetailPage({
             <div className="flex flex-wrap items-center gap-3">
               <Link
                 href={"/mufredat/" + id + "/drive"}
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-blue-700"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
               >
                 {locale === "de" ? "Drive-Zuordnung" : "Drive Eşleştirme"}
               </Link>
+
               <Link
                 href="/mufredat"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:border-[#264253]/30 hover:bg-slate-50 hover:text-[#264253]"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2.5 text-sm font-black text-[#264253] transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
               >
                 {t("detail.actions.back")}
               </Link>
@@ -351,8 +345,8 @@ export default async function CurriculumDetailPage({
           {academicYear ? (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-xs font-black tracking-[0.12em] text-slate-500">
+                <div className="rounded-2xl border border-[#264253]/15 bg-[#edf4f7]/70 p-4">
+                  <p className="text-xs font-black tracking-[0.12em] text-[#264253]">
                     {t("detail.calendar.startDate")}
                   </p>
                   <p className="mt-2 text-lg font-black text-slate-950">
@@ -360,7 +354,7 @@ export default async function CurriculumDetailPage({
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="rounded-2xl border border-slate-200 bg-white p-4">
                   <p className="text-xs font-black tracking-[0.12em] text-slate-500">
                     {t("detail.calendar.endDate")}
                   </p>
@@ -375,6 +369,7 @@ export default async function CurriculumDetailPage({
                   <p className="font-black text-slate-950">
                     {t("detail.calendar.breaksTitle")}
                   </p>
+
                   <StatusPill tone="info">
                     {t("detail.calendar.breakCount", {
                       count: schoolBreaks.length,
@@ -383,7 +378,7 @@ export default async function CurriculumDetailPage({
                 </div>
 
                 {schoolBreaks.length > 0 ? (
-                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {schoolBreaks.map((schoolBreak) => (
                       <div
                         key={schoolBreak.id}
@@ -394,6 +389,7 @@ export default async function CurriculumDetailPage({
                             ? schoolBreak.name_de
                             : schoolBreak.name_tr}
                         </p>
+
                         <p className="mt-1 text-xs font-semibold leading-5 text-slate-500">
                           {formatDate(schoolBreak.starts_on, locale)} –{" "}
                           {formatDate(schoolBreak.ends_on, locale)}
@@ -428,19 +424,14 @@ export default async function CurriculumDetailPage({
             <CurriculumContentAccordion
               totalWeeks={program.total_weeks}
               initialOpenWeekId={accordionWeeks[0]?.id ?? null}
-              usesPreviousYearAtlasia={program.atlasia_uses_previous_year}
               weeks={accordionWeeks}
               labels={{
-                navigatorEyebrow: t(
-                  "detail.weeks.navigatorEyebrow",
-                ),
+                navigatorEyebrow: t("detail.weeks.navigatorEyebrow"),
                 navigatorTitle: t("detail.weeks.navigatorTitle"),
                 navigatorDescription: t(
                   "detail.weeks.navigatorDescription",
                 ),
-                navigatorAriaLabel: t(
-                  "detail.weeks.navigatorAriaLabel",
-                ),
+                navigatorAriaLabel: t("detail.weeks.navigatorAriaLabel"),
                 weekWord: t("detail.weeks.weekWord"),
                 notDefined: t("detail.weeks.notDefined"),
                 open: t("detail.weeks.open"),
@@ -451,14 +442,8 @@ export default async function CurriculumDetailPage({
                   ahlak: t("subjects.ahlak"),
                   ibadet: t("subjects.ibadet"),
                 },
-                auxiliaryResources: t(
-                  "detail.weeks.auxiliaryResources",
-                ),
+                auxiliaryResources: t("detail.weeks.auxiliaryResources"),
                 weeklyHadith: t("detail.weeks.weeklyHadith"),
-                atlasia: t("detail.weeks.atlasia"),
-                previousYearAtlasia: t(
-                  "detail.weeks.previousYearAtlasia",
-                ),
                 source: t("detail.weeks.source"),
                 unspecified: t("common.unspecified"),
               }}

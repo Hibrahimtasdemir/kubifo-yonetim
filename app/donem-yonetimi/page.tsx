@@ -635,13 +635,13 @@ export default async function TermManagementPage({
             <div className="flex flex-wrap justify-end gap-2">
               <Link
                 href="/mufredat"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
               >
                 {t("header.actions.curriculum")}
               </Link>
               <Link
                 href="/siniflar"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 text-sm font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
               >
                 {t("header.actions.classes")}
               </Link>
@@ -668,8 +668,8 @@ export default async function TermManagementPage({
           ))}
         </section>
 
-        <details className="mb-8 rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <summary className="cursor-pointer list-none p-5 sm:p-6">
+        <details className="group mb-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:border-violet-200 hover:shadow-md">
+          <summary className="cursor-pointer list-none bg-gradient-to-r from-white via-white to-violet-50/70 p-5 transition hover:bg-violet-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-200 sm:p-6">
             <div className="flex min-h-12 items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-violet-600">
@@ -682,7 +682,17 @@ export default async function TermManagementPage({
                   {t("academicYears.create.description")}
                 </p>
               </div>
-              <span className="text-xl text-slate-400">＋</span>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="hidden rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 sm:inline-flex">
+                  {t("academicYears.create.submit")}
+                </span>
+                <span
+                  aria-hidden="true"
+                  className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-lg font-black text-white shadow-sm transition-transform duration-200 group-open:rotate-45"
+                >
+                  ＋
+                </span>
+              </div>
             </div>
           </summary>
 
@@ -780,7 +790,7 @@ export default async function TermManagementPage({
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
               >
                 {t("academicYears.create.submit")}
               </button>
@@ -1025,7 +1035,7 @@ export default async function TermManagementPage({
                           <div className="flex justify-end pt-1">
                             <button
                               type="submit"
-                              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 text-sm font-bold text-white transition hover:bg-violet-700"
+                              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
                             >
                               {t("schoolBreaks.submit")}
                             </button>
@@ -1033,11 +1043,16 @@ export default async function TermManagementPage({
                         </form>
                       </div>
 
-                      <details className="h-fit rounded-2xl border border-slate-200 bg-white">
-                        <summary className="cursor-pointer list-none p-4 font-black text-slate-800">
+                      <details className="group h-fit overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:border-[#264253]/25 hover:shadow-md">
+                        <summary className="cursor-pointer list-none p-4 font-black text-slate-800 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#264253]/20">
                           <div className="flex min-h-12 items-center justify-between gap-3">
                             <span>{t("academicYears.edit.title")}</span>
-                            <span className="text-slate-400">＋</span>
+                            <span
+                              aria-hidden="true"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-lg font-black text-slate-500 transition-transform duration-200 group-open:rotate-45"
+                            >
+                              ＋
+                            </span>
                           </div>
                         </summary>
 
@@ -1181,8 +1196,8 @@ export default async function TermManagementPage({
           )}
         </SectionCard>
 
-        <details className="rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <summary className="cursor-pointer list-none p-5 sm:p-6">
+        <details className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:border-sky-200 hover:shadow-md">
+          <summary className="cursor-pointer list-none bg-gradient-to-r from-white via-white to-sky-50/60 p-5 transition hover:bg-sky-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-sky-200 sm:p-6">
             <div className="flex min-h-12 items-center justify-between gap-4">
               <div>
                 <p className="text-xs font-black uppercase tracking-[0.18em] text-sky-600">
@@ -1195,7 +1210,12 @@ export default async function TermManagementPage({
                   {t("operational.header.description")}
                 </p>
               </div>
-              <span className="text-xl text-slate-400">＋</span>
+              <span
+                aria-hidden="true"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 text-lg font-black text-sky-700 transition-transform duration-200 group-open:rotate-45"
+              >
+                ＋
+              </span>
             </div>
           </summary>
 

@@ -51,8 +51,6 @@ type CurriculumProgram = {
   age_group_label: string | null;
   education_level_id: string;
   academic_year_id: string;
-  atlasia_reference_academic_year: string | null;
-  atlasia_uses_previous_year: boolean;
   education_levels: Relation<EducationLevel>;
   academic_years: Relation<AcademicYear>;
 };
@@ -74,7 +72,6 @@ type CurriculumWeek = {
   ahlak_content: string;
   ibadet_content: string;
   weekly_hadith: string | null;
-  atlasia_content: string;
 };
 
 type WeekProgress = {
@@ -217,8 +214,6 @@ export default async function ClassCurriculumPage({
           age_group_label,
           education_level_id,
           academic_year_id,
-          atlasia_reference_academic_year,
-          atlasia_uses_previous_year,
           education_levels (
             id,
             name_tr,
@@ -511,8 +506,6 @@ export default async function ClassCurriculumPage({
           age_group_label,
           education_level_id,
           academic_year_id,
-          atlasia_reference_academic_year,
-          atlasia_uses_previous_year,
           education_levels (
             id,
             name_tr,
@@ -539,8 +532,7 @@ export default async function ClassCurriculumPage({
           siyer_content,
           ahlak_content,
           ibadet_content,
-          weekly_hadith,
-          atlasia_content
+          weekly_hadith
         `,
       )
       .eq("curriculum_program_id", assignment.curriculum_program_id)
@@ -706,7 +698,6 @@ export default async function ClassCurriculumPage({
       ahlakContent: week.ahlak_content,
       ibadetContent: week.ibadet_content,
       weeklyHadith: week.weekly_hadith,
-      atlasiaContent: week.atlasia_content,
       isCompleted,
       isNextWeek: !isCompleted && nextWeek?.id === week.id,
       completedMeta:
@@ -1031,7 +1022,6 @@ export default async function ClassCurriculumPage({
                 },
                 auxiliaryResources: t("weeks.auxiliaryResources"),
                 weeklyHadith: t("weeks.weeklyHadith"),
-                atlasia: t("weeks.atlasia"),
                 unspecified: t("common.unspecified"),
                 completionLabel: t("form.completionLabel"),
                 completedHelp: t("form.completedHelp"),

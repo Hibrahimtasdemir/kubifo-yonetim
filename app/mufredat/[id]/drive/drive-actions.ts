@@ -141,7 +141,7 @@ export async function saveBulkCurriculumWeekDriveLinks(formData: FormData) {
   const weeksResponse = await supabaseAdmin
     .from("curriculum_weeks")
     .select(
-      "id, curriculum_program_id, week_number, main_theme, itikat_content, siyer_content, ahlak_content, ibadet_content, weekly_hadith, atlasia_content, editorial_completion_fields, editorial_notes, source_reference, created_at, drive_folder_id",
+      "id, curriculum_program_id, week_number, main_theme, itikat_content, siyer_content, ahlak_content, ibadet_content, weekly_hadith, editorial_completion_fields, editorial_notes, source_reference, created_at, drive_folder_id",
     )
     .eq("curriculum_program_id", programId)
     .order("week_number");
@@ -185,7 +185,6 @@ export async function saveBulkCurriculumWeekDriveLinks(formData: FormData) {
       ahlak_content: week.ahlak_content,
       ibadet_content: week.ibadet_content,
       weekly_hadith: week.weekly_hadith,
-      atlasia_content: week.atlasia_content,
       editorial_completion_fields: week.editorial_completion_fields,
       editorial_notes: week.editorial_notes,
       source_reference: week.source_reference,

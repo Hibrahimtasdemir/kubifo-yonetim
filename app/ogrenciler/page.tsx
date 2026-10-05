@@ -666,7 +666,7 @@ export default async function StudentsPage({
             actions={
               <Link
                 href="/yoklama"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
               >
                 {copy.attendance}
               </Link>
@@ -760,14 +760,14 @@ export default async function StudentsPage({
 
                 <button
                   type="submit"
-                  className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                  className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
                 >
                   {actions("filter")}
                 </button>
 
                 <Link
                   href="/ogrenciler"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-5 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
                 >
                   {actions("clear")}
                 </Link>
@@ -810,7 +810,7 @@ export default async function StudentsPage({
                       {teacherPagination.items.map((student) => (
                         <tr
                           key={student.id}
-                          className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
+                          className="border-b border-slate-200 transition hover:bg-[#edf4f7] last:border-0"
                         >
                           <td className="px-4 py-4 font-semibold text-slate-900">
                             {student.first_name} {student.last_name}
@@ -829,7 +829,7 @@ export default async function StudentsPage({
                           <td className="px-4 py-4">
                             <Link
                               href={`/siniflar/${student.classId}`}
-                              className="font-bold text-[#264253] hover:underline"
+                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#264253]/20 bg-[#edf4f7] px-3 py-1.5 text-xs font-black text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
                             >
                               {copy.classAction}
                             </Link>
@@ -858,14 +858,14 @@ export default async function StudentsPage({
                   teacherHasActiveFilter ? (
                     <Link
                       href="/ogrenciler"
-                      className="inline-flex rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100"
+                      className="inline-flex rounded-xl border border-[#264253]/20 bg-white px-5 py-3 font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
                     >
                       {actions("clearFilters")}
                     </Link>
                   ) : (
                     <Link
                       href="/siniflar"
-                      className="inline-flex rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                      className="inline-flex rounded-xl bg-[#264253] px-5 py-3 font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
                     >
                       {locale === "de" ? "Meine Klassen" : "Sınıflarım"}
                     </Link>
@@ -1354,7 +1354,7 @@ export default async function StudentsPage({
                             {currentUser.role === "admin" && (
                 <Link
                   href="/ogrenciler/yeni"
-                  className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                  className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
                 >
                   {actions("addNewStudent")}
                 </Link>
@@ -1583,14 +1583,14 @@ export default async function StudentsPage({
 
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
               >
                 {actions("filter")}
               </button>
 
               <Link
                 href="/ogrenciler"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-5 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
               >
                 {actions("clear")}
               </Link>
@@ -1688,7 +1688,7 @@ export default async function StudentsPage({
                     {pagination.items.map((student) => (
                       <tr
                         key={student.id}
-                        className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
+                        className="border-b border-slate-200 transition hover:bg-[#edf4f7] last:border-0"
                       >
                         <td className="px-4 py-4 font-semibold">
                           <Link
@@ -1758,7 +1758,7 @@ export default async function StudentsPage({
                         <td className="px-4 py-4">
                           <Link
                             href={`/ogrenciler/${student.id}`}
-                            className="font-bold text-[#264253] hover:underline"
+                            className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#264253]/20 bg-[#edf4f7] px-3 py-1.5 text-xs font-black text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
                           >
                             {actions("details")}
                           </Link>
@@ -1791,14 +1791,14 @@ export default async function StudentsPage({
                 hasActiveFilter ? (
                   <Link
                     href="/ogrenciler"
-                    className="inline-flex rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100"
+                    className="inline-flex rounded-xl border border-[#264253]/20 bg-white px-5 py-3 font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
                   >
                     {actions("clearFilters")}
                   </Link>
                 ) : currentUser.role === "admin" ? (
                   <Link
                     href="/ogrenciler/yeni"
-                    className="inline-flex rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                    className="inline-flex rounded-xl bg-[#264253] px-5 py-3 font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
                   >
                     {actions("addNewStudent")}
                   </Link>

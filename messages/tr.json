@@ -1981,8 +1981,6 @@
       "card": {
         "academicYear": "EĞİTİM YILI",
         "weekProgress": "AKTARILAN HAFTA",
-        "atlasiaReference": "ATLASIA REFERANS YILI",
-        "previousYear": "Önceki yıl içeriği",
         "open": "Müfredatı Aç"
       },
       "empty": {
@@ -1993,7 +1991,7 @@
     "detail": {
       "header": {
         "eyebrow": "MÜFREDAT DETAYI",
-        "description": "Haftalık ana tema, dört sabit ders alanı, haftanın hadisi ve Atlasia içerik dağılımı."
+        "description": "Haftalık ana tema, dört sabit ders alanı ve haftanın hadisi."
       },
       "actions": {
         "back": "Müfredat Listesine Dön"
@@ -2013,11 +2011,6 @@
         "weekProgress": {
           "title": "İÇERİK İLERLEMESİ",
           "description": "Aktarılan hafta / yıllık hedef"
-        },
-        "atlasia": {
-          "title": "ATLASIA REFERANSI",
-          "previousYearDescription": "Yeni içerik açıklanana kadar önceki yıl kullanılır",
-          "currentYearDescription": "Aynı eğitim yılı içeriği kullanılır"
         },
         "coreSubjects": {
           "title": "ANA DERS ALANLARI",
@@ -2043,8 +2036,6 @@
         "weekNumber": "{number}. HAFTA",
         "source": "Kaynak",
         "weeklyHadith": "HAFTANIN HADİSİ",
-        "atlasia": "ATLASIA İÇERİĞİ",
-        "previousYearAtlasia": "Önceki yıl referansı",
         "editorialBadge": "Editoryal tamamlama",
         "editorialTitle": "Eksik kaynak alanı tamamlandı: {subjects}",
         "editorialDescription": "Kaynak dokümanda bulunmayan ders alanı haftanın temasına uygun pedagojik içerikle tamamlandı.",
@@ -2218,7 +2209,6 @@
       "completedMeta": "{date} tarihinde {name} tarafından tamamlandı.",
       "weeklyHadith": "HAFTANIN HADİSİ",
       "auxiliaryResources": "Yardımcı kaynakları göster",
-      "atlasia": "ATLASIA ÖNERİSİ",
       "emptyTitle": "Haftalık içerik bulunamadı",
       "emptyDescription": "Bu müfredat programına henüz haftalık içerik eklenmemiş.",
       "open": "İçeriği aç",

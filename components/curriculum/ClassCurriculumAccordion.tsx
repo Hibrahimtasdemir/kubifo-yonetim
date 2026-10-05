@@ -19,7 +19,6 @@ type CurriculumWeekItem = {
   ahlakContent: string;
   ibadetContent: string;
   weeklyHadith: string | null;
-  atlasiaContent: string;
   isCompleted: boolean;
   isNextWeek: boolean;
   completedMeta: string | null;
@@ -59,7 +58,6 @@ type ClassCurriculumAccordionProps = {
     };
     auxiliaryResources: string;
     weeklyHadith: string;
-    atlasia: string;
     unspecified: string;
     completionLabel: string;
     completedHelp: string;
@@ -496,22 +494,13 @@ export default function ClassCurriculumAccordion({
                       </span>
                     </summary>
 
-                    <div className="grid gap-3 border-t border-slate-300 p-4 lg:grid-cols-2">
+                    <div className="border-t border-slate-300 p-4">
                       <section>
                         <h3 className="text-xs font-black tracking-[0.1em] text-rose-800">
                           {labels.weeklyHadith}
                         </h3>
                         <p className="mt-2 text-sm font-semibold leading-6 text-slate-700">
                           {week.weeklyHadith ?? labels.unspecified}
-                        </p>
-                      </section>
-
-                      <section>
-                        <h3 className="text-xs font-black tracking-[0.1em] text-indigo-800">
-                          {labels.atlasia}
-                        </h3>
-                        <p className="mt-2 text-sm font-semibold leading-6 text-slate-700">
-                          {week.atlasiaContent}
                         </p>
                       </section>
                     </div>

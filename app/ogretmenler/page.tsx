@@ -246,6 +246,14 @@ export default async function TeachersPage({
           viewStudents: "Schüler anzeigen",
           deactivate: "Deaktivieren",
           deleteCheck: "Löschen / Prüfen",
+          searchLabel: "Lehrkraft suchen",
+          searchPlaceholder: "Name, Aufgabe oder Klasse suchen...",
+          assignmentFilterLabel: "Zuweisungsstatus",
+          allAssignments: "Alle Lehrkräfte",
+          assignedOnly: "Mit Zuweisung",
+          unassignedOnly: "Ohne Zuweisung",
+          noFilterResults: "Keine Lehrkraft passt zu den gewählten Filtern.",
+          clearFilters: "Filter zurücksetzen",
           inactive: "Inaktiv",
           inactiveDate: "Austrittsdatum",
           reason: "Grund",
@@ -316,6 +324,14 @@ export default async function TeachersPage({
           viewStudents: "Öğrencilerini Gör",
           deactivate: "Pasife Al",
           deleteCheck: "Sil / Kontrol Et",
+          searchLabel: "Öğretmen ara",
+          searchPlaceholder: "Ad, görev veya sınıf ara...",
+          assignmentFilterLabel: "Görev durumu",
+          allAssignments: "Tüm öğretmenler",
+          assignedOnly: "Görevli",
+          unassignedOnly: "Atamasız",
+          noFilterResults: "Seçili filtrelere uygun öğretmen bulunamadı.",
+          clearFilters: "Filtreleri temizle",
           inactive: "Pasif",
           inactiveDate: "Ayrılma tarihi",
           reason: "Neden",
@@ -686,14 +702,14 @@ export default async function TeachersPage({
               <div className="flex flex-wrap justify-end gap-2">
                 <Link
                   href="/ogretmenler/yeni"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
                 >
                   {copy.addTeacher}
                 </Link>
 
                 <Link
                   href="/siniflar"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-3 text-sm font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
                 >
                   {copy.goClasses}
                 </Link>
@@ -797,6 +813,22 @@ export default async function TeachersPage({
                   copy.deactivate,
                 deleteCheck:
                   copy.deleteCheck,
+                searchLabel:
+                  copy.searchLabel,
+                searchPlaceholder:
+                  copy.searchPlaceholder,
+                assignmentFilterLabel:
+                  copy.assignmentFilterLabel,
+                allAssignments:
+                  copy.allAssignments,
+                assignedOnly:
+                  copy.assignedOnly,
+                unassignedOnly:
+                  copy.unassignedOnly,
+                noFilterResults:
+                  copy.noFilterResults,
+                clearFilters:
+                  copy.clearFilters,
               }}
             />
           ) : (
