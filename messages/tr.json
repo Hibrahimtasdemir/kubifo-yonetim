@@ -2497,7 +2497,8 @@
       "actions": {
         "activate": "Aktif Et",
         "moveToDraft": "Taslağa Al",
-        "archive": "Arşivle"
+        "archive": "Arşivle",
+        "restoreToDraft": "Taslağa Geri Al"
       },
       "metrics": {
         "startDate": "İLK DERS",
@@ -3560,7 +3561,10 @@
     },
     "auditLog": {
     "eyebrow": "İŞLEM GEÇMİŞİ"
-    }
+    },
+    "resources": {
+    "eyebrow": "EĞİTİM KAYNAKLARI"
+   }
   },
   "FinalI18nAudit9": {
     "drivePage": {
