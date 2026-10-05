@@ -700,7 +700,7 @@ export default async function TermManagementPage({
             action={createAcademicYear}
             className="space-y-5 border-t border-slate-100 p-5 sm:p-6"
           >
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-5">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <div>
                 <label htmlFor="new-year-label" className={labelClassName}>
                   {t("academicYears.fields.label")}
@@ -754,21 +754,6 @@ export default async function TermManagementPage({
                       {t(`weekdays.${weekday}`)}
                     </option>
                   ))}
-                </select>
-              </div>
-              <div>
-                <label htmlFor="new-year-status" className={labelClassName}>
-                  {t("academicYears.fields.status")}
-                </label>
-                <select
-                  id="new-year-status"
-                  name="status"
-                  defaultValue="draft"
-                  required
-                  className={inputClassName}
-                >
-                  <option value="draft">{t("statuses.draft")}</option>
-                  <option value="active">{t("statuses.active")}</option>
                 </select>
               </div>
             </div>
@@ -864,34 +849,84 @@ export default async function TermManagementPage({
                         </div>
 
                         <div className="flex flex-wrap gap-2">
-                          {academicYear.status !== "active" && (
-                            <AcademicYearStatusActionForm
-  locale={locale}
-  academicYearId={academicYear.id}
-  academicYearLabel={academicYear.label}
-  nextStatus="active"
-  label={t("academicYears.actions.activate")}
-/>
+                          {academicYear.status === "draft" && (
+                            <>
+                              <AcademicYearStatusActionForm
+                                locale={locale}
+                                academicYearId={academicYear.id}
+                                academicYearLabel={academicYear.label}
+                                currentStatus={academicYear.status}
+                                nextStatus="active"
+                                label={t("academicYears.actions.activate")}
+                                classCount={classCount}
+                                curriculumCount={curriculumCount}
+                                currentActiveAcademicYearLabel={
+                                  activeAcademicYear?.label ?? null
+                                }
+                              />
+
+                              <AcademicYearStatusActionForm
+                                locale={locale}
+                                academicYearId={academicYear.id}
+                                academicYearLabel={academicYear.label}
+                                currentStatus={academicYear.status}
+                                nextStatus="archived"
+                                label={t("academicYears.actions.archive")}
+                                classCount={classCount}
+                                curriculumCount={curriculumCount}
+                                currentActiveAcademicYearLabel={
+                                  activeAcademicYear?.label ?? null
+                                }
+                              />
+                            </>
                           )}
 
                           {academicYear.status === "active" && (
-                            <AcademicYearStatusActionForm
-  locale={locale}
-  academicYearId={academicYear.id}
-  academicYearLabel={academicYear.label}
-  nextStatus="draft"
-  label={t("academicYears.actions.moveToDraft")}
-/>
+                            <>
+                              <AcademicYearStatusActionForm
+                                locale={locale}
+                                academicYearId={academicYear.id}
+                                academicYearLabel={academicYear.label}
+                                currentStatus={academicYear.status}
+                                nextStatus="draft"
+                                label={t("academicYears.actions.moveToDraft")}
+                                classCount={classCount}
+                                curriculumCount={curriculumCount}
+                                currentActiveAcademicYearLabel={
+                                  activeAcademicYear?.label ?? null
+                                }
+                              />
+
+                              <AcademicYearStatusActionForm
+                                locale={locale}
+                                academicYearId={academicYear.id}
+                                academicYearLabel={academicYear.label}
+                                currentStatus={academicYear.status}
+                                nextStatus="archived"
+                                label={t("academicYears.actions.archive")}
+                                classCount={classCount}
+                                curriculumCount={curriculumCount}
+                                currentActiveAcademicYearLabel={
+                                  activeAcademicYear?.label ?? null
+                                }
+                              />
+                            </>
                           )}
 
-                          {academicYear.status !== "archived" && (
+                          {academicYear.status === "archived" && (
                             <AcademicYearStatusActionForm
-  locale={locale}
-  academicYearId={academicYear.id}
-  academicYearLabel={academicYear.label}
-  nextStatus="archived"
-  label={t("academicYears.actions.archive")}
-/>
+                              locale={locale}
+                              academicYearId={academicYear.id}
+                              academicYearLabel={academicYear.label}
+                              currentStatus={academicYear.status}
+                              nextStatus="draft"
+                              label={t("academicYears.actions.restoreToDraft")}
+                              classCount={classCount}
+                              curriculumCount={curriculumCount}
+                              currentActiveAcademicYearLabel={
+                                activeAcademicYear?.label ?? null
+                              }
+                            />
                           )}
                         </div>
                       </div>
@@ -1125,31 +1160,6 @@ export default async function TermManagementPage({
                                     {t(`weekdays.${weekday}`)}
                                   </option>
                                 ))}
-                              </select>
-                            </div>
-                            <div>
-                              <label
-                                htmlFor={`${academicYear.id}-status`}
-                                className={labelClassName}
-                              >
-                                {t("academicYears.fields.status")}
-                              </label>
-                              <select
-                                id={`${academicYear.id}-status`}
-                                name="status"
-                                defaultValue={academicYear.status}
-                                required
-                                className={inputClassName}
-                              >
-                                <option value="draft">
-                                  {t("statuses.draft")}
-                                </option>
-                                <option value="active">
-                                  {t("statuses.active")}
-                                </option>
-                                <option value="archived">
-                                  {t("statuses.archived")}
-                                </option>
                               </select>
                             </div>
                           </div>
@@ -1399,32 +1409,87 @@ export default async function TermManagementPage({
                           )}
                         </div>
 
-                        <div className="mt-4 grid grid-cols-3 gap-2">
-                          <div className="rounded-xl bg-white p-3 text-center">
-                            <p className="text-xs font-black text-slate-500">
-                              {t("operational.classTable.student")}
-                            </p>
-                            <p className="mt-1 text-lg font-black">
-                              {row.studentCount}
-                            </p>
-                          </div>
-                          <div className="rounded-xl bg-white p-3 text-center">
-                            <p className="text-xs font-black text-slate-500">
-                              {t("operational.classTable.teacher")}
-                            </p>
-                            <p className="mt-1 text-lg font-black">
-                              {row.teacherCount}
-                            </p>
-                          </div>
-                          <div className="rounded-xl bg-white p-3 text-center">
-                            <p className="text-xs font-black text-slate-500">
-                              {t("operational.classTable.monthlyExpectation")}
-                            </p>
-                            <p className="mt-1 text-sm font-black text-emerald-700">
-                              {formatEuro(row.expectedMonthlyFee)}
-                            </p>
-                          </div>
-                        </div>
+                       <div className="mt-4 grid grid-cols-3 gap-2">
+  <div
+    className={`min-h-[88px] rounded-xl border p-3 ${
+      row.studentCount === 0
+        ? "border-amber-200 bg-amber-50"
+        : "border-sky-200 bg-sky-50"
+    }`}
+  >
+    <p
+      className={`text-[11px] font-black uppercase tracking-wide ${
+        row.studentCount === 0 ? "text-amber-700" : "text-sky-700"
+      }`}
+    >
+      {t("operational.classTable.student")}
+    </p>
+
+    <p
+      className={`mt-2 text-xl font-black ${
+        row.studentCount === 0 ? "text-amber-900" : "text-sky-950"
+      }`}
+    >
+      {row.studentCount}
+    </p>
+  </div>
+
+  <div
+    className={`min-h-[88px] rounded-xl border p-3 ${
+      row.teacherCount === 0
+        ? "border-amber-200 bg-amber-50"
+        : "border-emerald-200 bg-emerald-50"
+    }`}
+  >
+    <p
+      className={`text-[11px] font-black uppercase tracking-wide ${
+        row.teacherCount === 0
+          ? "text-amber-700"
+          : "text-emerald-700"
+      }`}
+    >
+      {t("operational.classTable.teacher")}
+    </p>
+
+    <p
+      className={`mt-2 text-xl font-black ${
+        row.teacherCount === 0
+          ? "text-amber-900"
+          : "text-emerald-950"
+      }`}
+    >
+      {row.teacherCount}
+    </p>
+  </div>
+
+  <div
+    className={`min-h-[88px] rounded-xl border p-3 ${
+      row.expectedMonthlyFee > 0
+        ? "border-emerald-200 bg-emerald-50"
+        : "border-slate-200 bg-slate-100"
+    }`}
+  >
+    <p
+      className={`text-[11px] font-black uppercase tracking-wide ${
+        row.expectedMonthlyFee > 0
+          ? "text-emerald-700"
+          : "text-slate-500"
+      }`}
+    >
+      {t("operational.classTable.monthlyExpectation")}
+    </p>
+
+    <p
+      className={`mt-2 text-sm font-black ${
+        row.expectedMonthlyFee > 0
+          ? "text-emerald-800"
+          : "text-slate-700"
+      }`}
+    >
+      {formatEuro(row.expectedMonthlyFee)}
+    </p>
+  </div>
+</div>
 
                         <div className="mt-3 flex flex-wrap gap-2">
                           <span

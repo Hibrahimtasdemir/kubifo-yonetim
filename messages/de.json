@@ -2497,7 +2497,8 @@
       "actions": {
         "activate": "Aktivieren",
         "moveToDraft": "Auf Entwurf setzen",
-        "archive": "Archivieren"
+        "archive": "Archivieren",
+        "restoreToDraft": "Auf Entwurf zurücksetzen"
       },
       "metrics": {
         "startDate": "ERSTER UNTERRICHT",
@@ -3560,6 +3561,9 @@
     },
     "auditLog": {
     "eyebrow": "AKTIVITÄTSPROTOKOLL"
+    },
+    "resources": {
+    "eyebrow": "UNTERRICHTSMATERIALIEN"
    }
   },
   "FinalI18nAudit9": {

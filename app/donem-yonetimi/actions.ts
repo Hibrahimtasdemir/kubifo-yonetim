@@ -53,7 +53,6 @@ type AcademicYearInput = {
   associationStartDate: string;
   associationEndDate: string;
   defaultMeetingWeekday: number;
-  status: AcademicYearStatus;
   notes: string;
 };
 
@@ -120,15 +119,21 @@ function parseAcademicYearLabel(value: string) {
 
 function parseAcademicYearInput(formData: FormData): AcademicYearInput | null {
   const parsedLabel = parseAcademicYearLabel(getTextValue(formData, "label"));
+
   const associationStartDate = getTextValue(
     formData,
     "associationStartDate",
   );
-  const associationEndDate = getTextValue(formData, "associationEndDate");
+
+  const associationEndDate = getTextValue(
+    formData,
+    "associationEndDate",
+  );
+
   const defaultMeetingWeekday = Number(
     getTextValue(formData, "defaultMeetingWeekday"),
   );
-  const status = getTextValue(formData, "status") as AcademicYearStatus;
+
   const notes = getTextValue(formData, "notes");
 
   if (
@@ -139,7 +144,6 @@ function parseAcademicYearInput(formData: FormData): AcademicYearInput | null {
     !Number.isInteger(defaultMeetingWeekday) ||
     defaultMeetingWeekday < 1 ||
     defaultMeetingWeekday > 7 ||
-    !ACADEMIC_YEAR_STATUSES.includes(status) ||
     notes.length > 1500
   ) {
     return null;
@@ -157,7 +161,6 @@ function parseAcademicYearInput(formData: FormData): AcademicYearInput | null {
     associationStartDate,
     associationEndDate,
     defaultMeetingWeekday,
-    status,
     notes,
   };
 }
@@ -235,6 +238,24 @@ async function hasAnotherActiveAcademicYear(currentAcademicYearId?: string) {
 
   return (data ?? []).length > 0;
 }
+function isAllowedAcademicYearStatusTransition(
+  currentStatus: AcademicYearStatus,
+  nextStatus: AcademicYearStatus,
+) {
+  if (currentStatus === nextStatus) {
+    return false;
+  }
+
+  if (currentStatus === "draft") {
+    return nextStatus === "active" || nextStatus === "archived";
+  }
+
+  if (currentStatus === "active") {
+    return nextStatus === "draft" || nextStatus === "archived";
+  }
+
+  return nextStatus === "draft";
+}
 
 export async function createAcademicYear(formData: FormData) {
   const currentUser = await requirePermission("education.term.manage");
@@ -244,10 +265,6 @@ export async function createAcademicYear(formData: FormData) {
     redirectToError("invalid-academic-year");
   }
 
-  if (input.status === "active" && (await hasAnotherActiveAcademicYear())) {
-    redirectToError("active-year-exists");
-  }
-
   const { data, error } = await supabaseAdmin
     .from("academic_years")
     .insert({
@@ -255,7 +272,7 @@ export async function createAcademicYear(formData: FormData) {
       association_start_date: input.associationStartDate,
       association_end_date: input.associationEndDate,
       default_meeting_weekday: input.defaultMeetingWeekday,
-      status: input.status,
+      status: "draft",
       notes: input.notes || null,
     })
     .select("id, label")
@@ -288,7 +305,7 @@ export async function createAcademicYear(formData: FormData) {
     metadata: {
       associationStartDate: input.associationStartDate,
       associationEndDate: input.associationEndDate,
-      status: input.status,
+      status: "draft",
     },
   });
 
@@ -308,7 +325,7 @@ export async function updateAcademicYear(formData: FormData) {
   const { data: existingAcademicYear, error: existingAcademicYearError } =
     await supabaseAdmin
       .from("academic_years")
-      .select("id, label")
+      .select("id, label, status")
       .eq("id", academicYearId)
       .maybeSingle();
 
@@ -324,21 +341,12 @@ export async function updateAcademicYear(formData: FormData) {
   if (input.label !== existingAcademicYear.label) {
     redirectToError("academic-year-label-locked");
   }
-
-  if (
-    input.status === "active" &&
-    (await hasAnotherActiveAcademicYear(academicYearId))
-  ) {
-    redirectToError("active-year-exists");
-  }
-
   const { data, error } = await supabaseAdmin
     .from("academic_years")
     .update({
       association_start_date: input.associationStartDate,
       association_end_date: input.associationEndDate,
       default_meeting_weekday: input.defaultMeetingWeekday,
-      status: input.status,
       notes: input.notes || null,
     })
     .eq("id", academicYearId)
@@ -368,7 +376,7 @@ export async function updateAcademicYear(formData: FormData) {
     metadata: {
       associationStartDate: input.associationStartDate,
       associationEndDate: input.associationEndDate,
-      status: input.status,
+      status: existingAcademicYear.status,
     },
   });
 
@@ -378,6 +386,7 @@ export async function updateAcademicYear(formData: FormData) {
 
 export async function updateAcademicYearStatus(formData: FormData) {
   const currentUser = await requirePermission("education.term.manage");
+
   const academicYearId = getTextValue(formData, "academicYearId");
   const status = getTextValue(formData, "status") as AcademicYearStatus;
 
@@ -386,6 +395,39 @@ export async function updateAcademicYearStatus(formData: FormData) {
     !ACADEMIC_YEAR_STATUSES.includes(status)
   ) {
     redirectToError("invalid-academic-year");
+  }
+
+  const {
+    data: existingAcademicYear,
+    error: existingAcademicYearError,
+  } = await supabaseAdmin
+    .from("academic_years")
+    .select("id, label, status")
+    .eq("id", academicYearId)
+    .maybeSingle();
+
+  if (existingAcademicYearError || !existingAcademicYear) {
+    console.error("[Durumu güncellenecek eğitim yılı bulunamadı]", {
+      message: existingAcademicYearError?.message,
+      code: existingAcademicYearError?.code,
+    });
+
+    redirectToError("academic-year-not-found");
+  }
+
+  const currentStatus = existingAcademicYear.status as AcademicYearStatus;
+
+  if (
+    !ACADEMIC_YEAR_STATUSES.includes(currentStatus) ||
+    !isAllowedAcademicYearStatusTransition(currentStatus, status)
+  ) {
+    console.error("[Geçersiz eğitim yılı durum geçişi]", {
+      academicYearId,
+      currentStatus,
+      nextStatus: status,
+    });
+
+    redirectToError("academic-year-status-failed");
   }
 
   if (
@@ -399,7 +441,8 @@ export async function updateAcademicYearStatus(formData: FormData) {
     .from("academic_years")
     .update({ status })
     .eq("id", academicYearId)
-    .select("id, label")
+    .eq("status", currentStatus)
+    .select("id, label, status")
     .maybeSingle();
 
   if (error || !data) {
@@ -407,6 +450,8 @@ export async function updateAcademicYearStatus(formData: FormData) {
       message: error?.message,
       code: error?.code,
       details: error?.details,
+      currentStatus,
+      nextStatus: status,
     });
 
     if (isSingleActiveYearViolation(error)) {
@@ -421,11 +466,15 @@ export async function updateAcademicYearStatus(formData: FormData) {
     action: "academic_year_status_updated",
     entityType: "academic_year",
     entityId: data.id,
-    summary: `${data.label} eğitim yılı durumu ${status} olarak güncellendi.`,
-    metadata: { status },
+    summary: `${data.label} eğitim yılı durumu ${currentStatus} → ${status} olarak güncellendi.`,
+    metadata: {
+      previousStatus: currentStatus,
+      nextStatus: status,
+    },
   });
 
   revalidateTermManagementPages();
+
   redirectToSuccess("academic-year-status-updated");
 }
 
