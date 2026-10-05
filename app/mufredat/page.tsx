@@ -31,8 +31,6 @@ type CurriculumProgram = {
   title: string;
   status: ProgramStatus;
   total_weeks: number;
-  atlasia_reference_academic_year: string | null;
-  atlasia_uses_previous_year: boolean;
   education_levels: Relation<EducationLevel>;
   academic_years: Relation<AcademicYear>;
 };
@@ -70,6 +68,14 @@ function statusTone(status: ProgramStatus) {
   return "neutral" as const;
 }
 
+function getProgressPercentage(definedWeeks: number, totalWeeks: number) {
+  if (totalWeeks <= 0) {
+    return 0;
+  }
+
+  return Math.min(Math.round((definedWeeks / totalWeeks) * 100), 100);
+}
+
 export default async function CurriculumListPage() {
   const currentUser = await requireAnyPermission(
     "education.curriculum.manageAll",
@@ -91,8 +97,6 @@ export default async function CurriculumListPage() {
           title,
           status,
           total_weeks,
-          atlasia_reference_academic_year,
-          atlasia_uses_previous_year,
           education_levels (
             code,
             name_tr,
@@ -104,12 +108,10 @@ export default async function CurriculumListPage() {
           academic_years (
             label
           )
-        `
+        `,
       )
       .order("created_at", { ascending: false }),
-    supabaseAdmin
-      .from("curriculum_weeks")
-      .select("curriculum_program_id"),
+    supabaseAdmin.from("curriculum_weeks").select("curriculum_program_id"),
   ]);
 
   const databaseError = programsResponse.error || weeksResponse.error;
@@ -121,15 +123,15 @@ export default async function CurriculumListPage() {
     });
   }
 
-  const programs = (programsResponse.data ?? []) as unknown as CurriculumProgram[];
+  const programs = (programsResponse.data ??
+    []) as unknown as CurriculumProgram[];
   const weekReferences = (weeksResponse.data ?? []) as CurriculumWeekReference[];
-
   const weekCounts = new Map<string, number>();
 
   weekReferences.forEach((week) => {
     weekCounts.set(
       week.curriculum_program_id,
-      (weekCounts.get(week.curriculum_program_id) ?? 0) + 1
+      (weekCounts.get(week.curriculum_program_id) ?? 0) + 1,
     );
   });
 
@@ -147,9 +149,11 @@ export default async function CurriculumListPage() {
     return firstOrder - secondOrder;
   });
 
-  const draftCount = programs.filter((program) => program.status === "draft").length;
+  const draftCount = programs.filter(
+    (program) => program.status === "draft",
+  ).length;
   const publishedCount = programs.filter(
-    (program) => program.status === "published"
+    (program) => program.status === "published",
   ).length;
   const definedWeekCount = weekReferences.length;
 
@@ -195,7 +199,7 @@ export default async function CurriculumListPage() {
           actions={
             <Link
               href="/donem-yonetimi"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:border-[#264253]/30 hover:bg-slate-50 hover:text-[#264253]"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2.5 text-sm font-black text-[#264253] transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
             >
               {t("list.actions.termManagement")}
             </Link>
@@ -229,86 +233,146 @@ export default async function CurriculumListPage() {
           description={t("list.section.description")}
         >
           {sortedPrograms.length > 0 ? (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid gap-5 lg:grid-cols-2">
               {sortedPrograms.map((program) => {
                 const educationLevel = firstRelation(program.education_levels);
                 const academicYear = firstRelation(program.academic_years);
                 const definedWeeks = weekCounts.get(program.id) ?? 0;
+                const progressPercentage = getProgressPercentage(
+                  definedWeeks,
+                  program.total_weeks,
+                );
+                const isComplete =
+                  program.total_weeks > 0 &&
+                  definedWeeks >= program.total_weeks;
                 const levelName =
                   locale === "de"
                     ? educationLevel?.name_de
                     : educationLevel?.name_tr;
-                const ageLabel =
-                  locale === "de"
-                    ? educationLevel?.age_label_de
-                    : educationLevel?.age_label_tr;
-
                 return (
                   <article
                     key={program.id}
-                    className="flex min-w-0 flex-col rounded-3xl border border-slate-200 bg-slate-50 p-5 sm:p-6"
+                    className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:border-[#264253]/25 hover:shadow-md"
                   >
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0">
-                        <p className="text-xs font-black tracking-[0.14em] text-[#264253]">
-                          {levelName ?? t("common.unspecified")}
-                        </p>
+                    <div className="flex flex-1 flex-col p-5 sm:p-6">
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="inline-flex rounded-full border border-[#264253]/15 bg-[#edf4f7] px-2.5 py-1 text-[11px] font-black tracking-[0.1em] text-[#264253]">
+                              {levelName ?? t("common.unspecified")}
+                            </span>
 
-                        <h2 className="mt-2 break-words text-xl font-black leading-tight text-slate-950 sm:text-2xl">
-                          {program.title}
-                        </h2>
+                          </div>
 
-                        {ageLabel && (
-                          <p className="mt-2 text-sm font-semibold text-slate-500">
-                            {ageLabel}
-                          </p>
-                        )}
+                          <h2 className="mt-3 break-words text-xl font-black leading-tight text-slate-950 sm:text-2xl">
+                            {program.title}
+                          </h2>
+                        </div>
+
+                        <StatusPill
+                          tone={statusTone(program.status)}
+                          className="shrink-0 self-start whitespace-nowrap"
+                        >
+                          {t(`status.${program.status}`)}
+                        </StatusPill>
                       </div>
 
-                      <StatusPill tone={statusTone(program.status)}>
-                        {t(`status.${program.status}`)}
-                      </StatusPill>
+                      <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+                        <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
+                          <dt className="text-[11px] font-black tracking-[0.12em] text-slate-500">
+                            {t("list.card.academicYear")}
+                          </dt>
+                          <dd className="mt-2 text-lg font-black text-slate-950">
+                            {academicYear?.label ?? t("common.unspecified")}
+                          </dd>
+                        </div>
+
+                        <div
+                          className={`rounded-2xl border p-4 ${
+                            isComplete
+                              ? "border-emerald-200 bg-emerald-50/70"
+                              : "border-amber-200 bg-amber-50/70"
+                          }`}
+                        >
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <dt
+                                className={`text-[11px] font-black tracking-[0.12em] ${
+                                  isComplete
+                                    ? "text-emerald-700"
+                                    : "text-amber-700"
+                                }`}
+                              >
+                                {t("list.card.weekProgress")}
+                              </dt>
+                              <dd
+                                className={`mt-2 text-lg font-black ${
+                                  isComplete
+                                    ? "text-emerald-950"
+                                    : "text-amber-950"
+                                }`}
+                              >
+                                {definedWeeks}/{program.total_weeks}
+                              </dd>
+                            </div>
+
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-1 text-xs font-black ${
+                                isComplete
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : "bg-amber-100 text-amber-800"
+                              }`}
+                            >
+                              %{progressPercentage}
+                            </span>
+                          </div>
+
+                          <div
+                            className={`mt-3 h-2 overflow-hidden rounded-full ${
+                              isComplete ? "bg-emerald-100" : "bg-amber-100"
+                            }`}
+                            role="progressbar"
+                            aria-valuemin={0}
+                            aria-valuemax={program.total_weeks}
+                            aria-valuenow={Math.min(
+                              definedWeeks,
+                              program.total_weeks,
+                            )}
+                            aria-label={t("list.card.weekProgress")}
+                          >
+                            <div
+                              className={`h-full rounded-full transition-all ${
+                                isComplete
+                                  ? "bg-emerald-500"
+                                  : "bg-amber-500"
+                              }`}
+                              style={{ width: `${progressPercentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      </dl>
                     </div>
 
-                    <dl className="mt-5 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                        <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                          {t("list.card.academicYear")}
-                        </dt>
-                        <dd className="mt-2 text-base font-black text-slate-900">
-                          {academicYear?.label ?? t("common.unspecified")}
-                        </dd>
-                      </div>
-
-                      <div className="rounded-2xl border border-slate-200 bg-white p-4">
-                        <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                          {t("list.card.weekProgress")}
-                        </dt>
-                        <dd className="mt-2 text-base font-black text-slate-900">
-                          {definedWeeks}/{program.total_weeks}
-                        </dd>
-                      </div>
-
-                      <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:col-span-2">
-                        <dt className="text-xs font-black tracking-[0.12em] text-slate-500">
-                          {t("list.card.atlasiaReference")}
-                        </dt>
-                        <dd className="mt-2 text-sm font-bold leading-6 text-slate-800">
-                          {program.atlasia_reference_academic_year ??
-                            t("common.unspecified")}
-                          {program.atlasia_uses_previous_year
-                            ? ` · ${t("list.card.previousYear")}`
-                            : ""}
-                        </dd>
-                      </div>
-                    </dl>
-
-                    <div className="mt-5 border-t border-slate-200 pt-5">
+                    <div className="border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6">
                       <Link
                         href={`/mufredat/${program.id}`}
-                        className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1f3644] sm:w-auto"
+                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 sm:w-auto"
                       >
                         {t("list.card.open")}
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M5 12h14" />
+                          <path d="m13 6 6 6-6 6" />
+                        </svg>
                       </Link>
                     </div>
                   </article>

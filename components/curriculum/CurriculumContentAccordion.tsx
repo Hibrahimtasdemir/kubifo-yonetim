@@ -12,14 +12,12 @@ type CurriculumWeekItem = {
   ahlakContent: string;
   ibadetContent: string;
   weeklyHadith: string | null;
-  atlasiaContent: string;
   sourceReference: string | null;
 };
 
 type CurriculumContentAccordionProps = {
   totalWeeks: number;
   initialOpenWeekId: string | null;
-  usesPreviousYearAtlasia: boolean;
   weeks: CurriculumWeekItem[];
   labels: {
     navigatorEyebrow: string;
@@ -38,8 +36,6 @@ type CurriculumContentAccordionProps = {
     };
     auxiliaryResources: string;
     weeklyHadith: string;
-    atlasia: string;
-    previousYearAtlasia: string;
     source: string;
     unspecified: string;
   };
@@ -61,7 +57,6 @@ function navigatorButtonClass(
 export default function CurriculumContentAccordion({
   totalWeeks,
   initialOpenWeekId,
-  usesPreviousYearAtlasia,
   weeks,
   labels,
 }: CurriculumContentAccordionProps) {
@@ -86,7 +81,7 @@ export default function CurriculumContentAccordion({
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+      <section className="rounded-2xl border border-[#264253]/15 bg-[#f7fafb] p-4 sm:p-5">
         <p className="text-xs font-black tracking-[0.12em] text-[#264253]">
           {labels.navigatorEyebrow}
         </p>
@@ -180,7 +175,6 @@ export default function CurriculumContentAccordion({
                   </span>
                 </span>
 
-
                 <span
                   aria-hidden="true"
                   className={`shrink-0 text-sm font-black text-slate-400 transition ${
@@ -197,9 +191,14 @@ export default function CurriculumContentAccordion({
                   className="border-t border-slate-200 bg-white p-4 sm:p-5"
                 >
                   {week.sourceReference && (
-                    <p className="mb-4 text-xs font-semibold leading-5 text-slate-500">
-                      {labels.source}: {week.sourceReference}
-                    </p>
+                    <div className="mb-4">
+                      <span className="inline-flex max-w-full rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold leading-5 text-slate-600">
+                        <span className="mr-1 font-black text-slate-700">
+                          {labels.source}:
+                        </span>
+                        <span className="truncate">{week.sourceReference}</span>
+                      </span>
+                    </div>
                   )}
 
                   <div className="grid gap-3 md:grid-cols-2">
@@ -240,41 +239,26 @@ export default function CurriculumContentAccordion({
                     </section>
                   </div>
 
-                  <details className="mt-3 rounded-xl border border-slate-200 bg-slate-50">
-                    <summary className="cursor-pointer list-none px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-100/80">
+                  <details className="group mt-3 rounded-xl border border-[#264253]/15 bg-[#f7fafb]">
+                    <summary className="cursor-pointer list-none px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7]">
                       <span className="flex items-center justify-between gap-3">
                         <span>{labels.auxiliaryResources}</span>
-                        <span aria-hidden="true" className="text-xs">
+                        <span
+                          aria-hidden="true"
+                          className="text-xs transition-transform duration-200 group-open:rotate-180"
+                        >
                           ▼
                         </span>
                       </span>
                     </summary>
 
-                    <div className="grid gap-4 border-t border-slate-200 p-4 lg:grid-cols-2">
+                    <div className="border-t border-[#264253]/10 bg-white p-4">
                       <section>
                         <h3 className="text-xs font-black tracking-[0.1em] text-rose-800">
                           {labels.weeklyHadith}
                         </h3>
                         <p className="mt-2 text-sm font-semibold leading-6 text-slate-700">
                           {week.weeklyHadith ?? labels.unspecified}
-                        </p>
-                      </section>
-
-                      <section>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-xs font-black tracking-[0.1em] text-indigo-800">
-                            {labels.atlasia}
-                          </h3>
-
-                          {usesPreviousYearAtlasia && (
-                            <span className="inline-flex rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-black text-violet-800">
-                              {labels.previousYearAtlasia}
-                            </span>
-                          )}
-                        </div>
-
-                        <p className="mt-2 text-sm font-semibold leading-6 text-slate-700">
-                          {week.atlasiaContent}
                         </p>
                       </section>
                     </div>

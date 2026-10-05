@@ -45,7 +45,6 @@ type CurriculumWeek = {
   ahlak_content: string;
   ibadet_content: string;
   weekly_hadith: string | null;
-  atlasia_content: string;
   drive_folder_url: string | null;
   drive_folder_id: string | null;
 };
@@ -122,7 +121,6 @@ const copyByLocale = {
       ahlak: "AHLAK",
       ibadet: "İBADET",
       hadith: "Haftanın Hadisi",
-      atlasia: "Atlasia / Yardımcı İçerik",
       unspecified: "Belirtilmedi",
     },
     officialDrive: {
@@ -263,7 +261,6 @@ const copyByLocale = {
       ahlak: "ETHIK",
       ibadet: "GOTTESDIENST",
       hadith: "Hadith der Woche",
-      atlasia: "Atlasia / Zusatzinhalt",
       unspecified: "Nicht angegeben",
     },
     officialDrive: {
@@ -450,7 +447,7 @@ export default async function LessonPreparationPage({ params }: PageProps) {
       supabaseAdmin
         .from("curriculum_weeks")
         .select(
-          "id, week_number, main_theme, itikat_content, siyer_content, ahlak_content, ibadet_content, weekly_hadith, atlasia_content, drive_folder_url, drive_folder_id",
+          "id, week_number, main_theme, itikat_content, siyer_content, ahlak_content, ibadet_content, weekly_hadith, drive_folder_url, drive_folder_id",
         )
         .eq("id", weekId)
         .eq("curriculum_program_id", assignment.curriculum_program_id)
@@ -749,22 +746,13 @@ export default async function LessonPreparationPage({ params }: PageProps) {
               </section>
             </div>
 
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+            <div className="mt-4">
               <section className="rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
                 <h3 className="text-xs font-black tracking-[0.1em] text-rose-800">
                   {copy.curriculum.hadith}
                 </h3>
                 <p className="mt-2 whitespace-pre-line text-sm font-semibold leading-6 text-slate-700">
                   {week.weekly_hadith ?? copy.curriculum.unspecified}
-                </p>
-              </section>
-
-              <section className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
-                <h3 className="text-xs font-black tracking-[0.1em] text-indigo-800">
-                  {copy.curriculum.atlasia}
-                </h3>
-                <p className="mt-2 whitespace-pre-line text-sm font-semibold leading-6 text-slate-700">
-                  {week.atlasia_content || copy.curriculum.unspecified}
                 </p>
               </section>
             </div>
