@@ -12,6 +12,7 @@ type AnnouncementRow = {
   id: string;
   status: string;
   publish_at: string | null;
+  expires_at: string | null;
 };
 
 type FamilyItemRow = {
@@ -115,7 +116,7 @@ export async function notifyAnnouncementPublished(
       await supabaseAdmin
         .from("announcements")
         .select(
-          "id, status, publish_at",
+          "id, status, publish_at, expires_at",
         )
         .eq("id", announcementId)
         .maybeSingle();
@@ -127,12 +128,21 @@ export async function notifyAnnouncementPublished(
     const announcement =
       data as AnnouncementRow;
 
+    const expiresAt = announcement.expires_at
+      ? new Date(
+          announcement.expires_at,
+        ).getTime()
+      : null;
+
     if (
       announcement.status !==
         "published" ||
       !isPublishTimeReached(
         announcement.publish_at,
-      )
+      ) ||
+      (expiresAt !== null &&
+        Number.isFinite(expiresAt) &&
+        expiresAt <= Date.now())
     ) {
       return;
     }
@@ -183,6 +193,39 @@ export async function notifyAnnouncementPublished(
       },
     );
   }
+}
+
+export async function deliverDueAnnouncementPushes() {
+  const { data, error } =
+    await supabaseAdmin.rpc(
+      "get_due_announcement_push_ids",
+      {
+        p_limit: 100,
+      },
+    );
+
+  if (error) {
+    throw error;
+  }
+
+  const announcements =
+    (data ?? []) as Array<{
+      id: string;
+    }>;
+
+  let processedCount = 0;
+
+  for (const announcement of announcements) {
+    await notifyAnnouncementPublished(
+      announcement.id,
+    );
+
+    processedCount += 1;
+  }
+
+  return {
+    processedCount,
+  };
 }
 
 export async function notifyFamilyParticipationPublished(

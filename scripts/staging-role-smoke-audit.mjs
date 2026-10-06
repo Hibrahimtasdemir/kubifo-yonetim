@@ -190,6 +190,28 @@ function hasAuthorizationBarrier(source) {
   return hasCentralGuard || hasManualGuard;
 }
 
+const machineAuthorizationExpectations = new Map([
+  [
+    "app/api/cron/announcement-push/route.ts",
+    (source) =>
+      source.includes("getAnnouncementPushCronSecret") &&
+      source.includes('request.headers.get("authorization")') &&
+      source.includes('startsWith("Bearer ")') &&
+      source.includes("timingSafeEqual(") &&
+      source.includes('error: "unauthorized"'),
+  ],
+]);
+
+function hasMachineAuthorizationBarrier(path, source) {
+  const validator = machineAuthorizationExpectations.get(path);
+
+  if (!validator) {
+    return false;
+  }
+
+  return validator(source);
+}
+
 record(
   protectedEntryPoints.length >= 100,
   `${protectedEntryPoints.length} korumali server giris noktasi tarandi.`,
@@ -200,10 +222,17 @@ for (const filePath of protectedEntryPoints) {
   const path = normalizePath(filePath);
   const source = readFileSync(filePath, "utf8");
 
+  const hasAppUserAuthorization =
+    source.includes('from "@/lib/auth"') &&
+    hasAuthorizationBarrier(source);
+
+  const hasMachineAuthorization =
+    hasMachineAuthorizationBarrier(path, source);
+
   record(
-    source.includes('from "@/lib/auth"') && hasAuthorizationBarrier(source),
+    hasAppUserAuthorization || hasMachineAuthorization,
     `${path}: auth guard mevcut.`,
-    `${path}: merkezi require* guard veya acik getCurrentAppUser bariyeri bulunmali.`,
+    `${path}: merkezi require* guard, acik getCurrentAppUser bariyeri veya tanimli machine-to-machine authorization bariyeri bulunmali.`,
   );
 }
 

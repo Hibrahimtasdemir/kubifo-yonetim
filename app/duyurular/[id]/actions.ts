@@ -6,6 +6,7 @@ import { requirePermission } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
 import { getAnnouncementAccess } from "@/lib/announcements/access";
 import { hasPermission } from "@/lib/permissions";
+import { notifyAnnouncementPublished } from "@/lib/push/events";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const UUID_PATTERN =
@@ -643,6 +644,10 @@ export async function publishAnnouncement(
       source: "announcement-detail",
     },
   });
+
+  await notifyAnnouncementPublished(
+    announcementId,
+  );
 
   revalidateAnnouncementPages(announcementId);
   detailRedirect(
