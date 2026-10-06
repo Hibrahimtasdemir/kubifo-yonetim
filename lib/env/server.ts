@@ -63,6 +63,12 @@ export function getVapidServerEnv() {
   };
 }
 
+export function getAnnouncementPushCronSecret() {
+  return getOptionalServerEnv(
+    process.env.ANNOUNCEMENT_PUSH_CRON_SECRET,
+  );
+}
+
 export function isEmailCommunicationFeatureEnabled() {
   return (
     getOptionalServerEnv(
