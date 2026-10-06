@@ -3,6 +3,15 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getPublicSupabaseEnv } from "@/lib/env/public";
 
 export async function updateSession(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  if (
+    pathname ===
+    "/api/cron/announcement-push"
+  ) {
+    return NextResponse.next();
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -46,7 +55,6 @@ if (error) {
   });
 }
 
-  const pathname = request.nextUrl.pathname;
   const isLoginPage = pathname === "/giris" || pathname.startsWith("/giris/");
 
   if (!claims && !isLoginPage) {
