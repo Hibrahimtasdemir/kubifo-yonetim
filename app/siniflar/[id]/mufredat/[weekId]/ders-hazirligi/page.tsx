@@ -13,6 +13,10 @@ import {
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import LessonPreparationForm from "@/components/curriculum/LessonPreparationForm";
 import PageHeader from "@/components/ui/PageHeader";
+import ClassCurriculumResourceWorkspace from "@/components/curriculum/ClassCurriculumResourceWorkspace";
+import {
+  getLessonPreparationResourceWorkspace,
+} from "@/lib/curriculum/class-resource-links";
 
 type AppLocale = "tr" | "de";
 type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
@@ -89,6 +93,10 @@ type PageProps = {
   params: Promise<{
     id: string;
     weekId: string;
+  }>;
+  searchParams: Promise<{
+    resourceStatus?: string;
+    notice?: string;
   }>;
 };
 
@@ -396,9 +404,17 @@ function formatDateTime(value: string, locale: AppLocale) {
   }).format(new Date(value));
 }
 
-export default async function LessonPreparationPage({ params }: PageProps) {
-  const [{ id: classId, weekId }, rawLocale] = await Promise.all([
+export default async function LessonPreparationPage({
+  params,
+  searchParams,
+}: PageProps) {
+  const [
+    { id: classId, weekId },
+    resolvedSearchParams,
+    rawLocale,
+  ] = await Promise.all([
     params,
+    searchParams,
     getLocale(),
   ]);
   const locale = getAppLocale(rawLocale);
@@ -408,6 +424,7 @@ export default async function LessonPreparationPage({ params }: PageProps) {
     notFound();
   }
 
+  const currentUser =
   await requireClassLessonPreparationAccess(classId);
 
   const [classResponse, assignmentResponse] = await Promise.all([
@@ -575,8 +592,24 @@ export default async function LessonPreparationPage({ params }: PageProps) {
   const supportingResources = resourcesWithUrls.filter(
     (resource) => resource.resourceCategory === "supporting_resource",
   );
+const curriculumResourceWorkspace =
+  await getLessonPreparationResourceWorkspace(
+    currentUser,
+    assignment.id,
+    week.id,
+  );
 
-  return (
+const resourceStatus =
+  typeof resolvedSearchParams.resourceStatus === "string"
+    ? resolvedSearchParams.resourceStatus
+    : null;
+
+const resourceNotice =
+  typeof resolvedSearchParams.notice === "string"
+    ? resolvedSearchParams.notice
+    : null;
+
+    return (
     <main className="min-h-screen overflow-x-clip bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8 lg:p-10">
       <div className="mx-auto max-w-[1400px]">
         <PageHeader
@@ -758,6 +791,26 @@ export default async function LessonPreparationPage({ params }: PageProps) {
             </div>
           </div>
         </details>
+        <ClassCurriculumResourceWorkspace
+  locale={locale}
+  classId={classId}
+  weekId={week.id}
+  globalResources={
+    curriculumResourceWorkspace.globalResources
+  }
+  classResources={
+    curriculumResourceWorkspace.classResources
+  }
+  selectableResources={
+    curriculumResourceWorkspace.selectableResources
+  }
+  loadError={
+    curriculumResourceWorkspace.error
+  }
+  resourceStatus={resourceStatus}
+  notice={resourceNotice}
+/>
+
 
         <LessonPreparationForm
           classId={classId}
