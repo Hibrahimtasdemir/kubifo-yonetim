@@ -6,11 +6,17 @@ import {
   type LessonResourceType,
 } from "@/lib/curriculum/lesson-preparation";
 
-export const EDUCATION_RESOURCE_BUCKET = LESSON_RESOURCE_BUCKET;
-export const MAX_EDUCATION_RESOURCE_BYTES = MAX_LESSON_RESOURCE_BYTES;
-export const EDUCATION_RESOURCE_TYPES = LESSON_RESOURCE_TYPES;
+export const EDUCATION_RESOURCE_BUCKET =
+  LESSON_RESOURCE_BUCKET;
 
-export type EducationResourceType = LessonResourceType;
+export const MAX_EDUCATION_RESOURCE_BYTES =
+  MAX_LESSON_RESOURCE_BYTES;
+
+export const EDUCATION_RESOURCE_TYPES =
+  LESSON_RESOURCE_TYPES;
+
+export type EducationResourceType =
+  LessonResourceType;
 
 export const EDUCATION_RESOURCE_CATEGORIES = [
   "lesson_plan",
@@ -78,28 +84,70 @@ export type EducationResourceSourceOrigin =
 export const ACCEPTED_EDUCATION_RESOURCE_MIME_TYPES =
   ACCEPTED_LESSON_RESOURCE_MIME_TYPES;
 
+export type EducationResourceUsageKind =
+  | "global"
+  | "class";
+export type EducationResourceUsageFilter =
+  | "all"
+  | "used"
+  | "unused";
+export type EducationResourceUsageLocation = {
+  kind: EducationResourceUsageKind;
+
+  curriculumProgramId: string;
+  curriculumProgramTitle: string;
+
+  curriculumWeekId: string;
+  weekNumber: number;
+  mainTheme: string;
+
+  classId: string | null;
+  className: string | null;
+};
+
+export type EducationResourceUsageSummary = {
+  globalCount: number;
+  classCount: number;
+  totalCount: number;
+
+  locations: EducationResourceUsageLocation[];
+
+  loadError: boolean;
+};
+
 export type EducationResourceView = {
   id: string;
   title: string;
   description: string | null;
+
   resourceType: EducationResourceType;
   resourceCategory: EducationResourceCategory;
   subjectArea: EducationResourceSubjectArea;
+
   ageMin: number | null;
   ageMax: number | null;
+
   externalUrl: string | null;
   signedUrl: string | null;
+
   originalFileName: string | null;
   mimeType: string | null;
   fileSizeBytes: number | null;
+
   usageNote: string | null;
+
   ownerUserId: string;
   ownerName: string | null;
+
   visibility: EducationResourceVisibility;
   approvalStatus: EducationResourceApprovalStatus;
   status: EducationResourceStatus;
   sourceOrigin: EducationResourceSourceOrigin;
+
   tags: string[];
+
+  usage: EducationResourceUsageSummary;
+
   createdAt: string;
   updatedAt: string;
 };
@@ -156,9 +204,30 @@ export function getAgeRangeLabel(
   ageMin: number | null,
   ageMax: number | null,
 ) {
-  if (ageMin === null && ageMax === null) return null;
-  if (ageMin !== null && ageMax === null) return `${ageMin}+`;
-  if (ageMin === null && ageMax !== null) return `≤${ageMax}`;
-  if (ageMin === ageMax) return String(ageMin);
+  if (
+    ageMin === null &&
+    ageMax === null
+  ) {
+    return null;
+  }
+
+  if (
+    ageMin !== null &&
+    ageMax === null
+  ) {
+    return `${ageMin}+`;
+  }
+
+  if (
+    ageMin === null &&
+    ageMax !== null
+  ) {
+    return `≤${ageMax}`;
+  }
+
+  if (ageMin === ageMax) {
+    return String(ageMin);
+  }
+
   return `${ageMin}–${ageMax}`;
 }

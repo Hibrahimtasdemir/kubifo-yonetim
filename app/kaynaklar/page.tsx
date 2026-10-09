@@ -11,6 +11,7 @@ import {
   type EducationResourceCategory,
   type EducationResourceSubjectArea,
   type EducationResourceType,
+  type EducationResourceUsageFilter,
 } from "@/lib/education/resources";
 import {
   getResourceLibrary,
@@ -30,6 +31,7 @@ type PageProps = {
     category?: string;
     type?: string;
     age?: string;
+    usage?: string;
     create?: string;
     returnTo?: string;
   }>;
@@ -141,7 +143,18 @@ type LessonPreparationReturnContext = {
   classId: string;
   weekId: string;
 };
+function asUsage(
+  value: string | undefined,
+): EducationResourceUsageFilter {
+  if (
+    value === "used" ||
+    value === "unused"
+  ) {
+    return value;
+  }
 
+  return "all";
+}
 function asLessonPreparationReturnContext(
   value: string | undefined,
 ): LessonPreparationReturnContext | null {
@@ -251,6 +264,7 @@ export default async function ResourceLibraryPage({
     resourceCategory: asCategory(params.category),
     resourceType: asType(params.type),
     age: asAge(params.age),
+    usage: asUsage(params.usage),
     includeInactive:
       scope === "mine" ||
       hasPermission(currentUser.role, "education.resources.manageAll"),
@@ -337,6 +351,7 @@ returnTo={
             category: asCategory(params.category),
             type: asType(params.type),
             age: params.age ?? "",
+            usage: asUsage(params.usage),
           }}
         />
       </div>

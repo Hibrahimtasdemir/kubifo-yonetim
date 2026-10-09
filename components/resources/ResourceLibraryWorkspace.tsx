@@ -28,10 +28,12 @@ import {
   type EducationResourceSubjectArea,
   type EducationResourceType,
   type EducationResourceView,
+  type EducationResourceUsageFilter,
 } from "@/lib/education/resources";
 import type { ResourceLibraryScope } from "@/lib/education/resource-library";
 import { createClient } from "@/lib/supabase/client";
 import ToastNotification from "@/components/ui/ToastNotification";
+import ResourceUsagePanel from "@/components/resources/ResourceUsagePanel";
 
 type AppLocale = "tr" | "de";
 
@@ -41,6 +43,7 @@ type Filters = {
   category: EducationResourceCategory | "all";
   type: EducationResourceType | "all";
   age: string;
+  usage: EducationResourceUsageFilter;
 };
 
 type Props = {
@@ -94,14 +97,18 @@ const copy = {
       showMore: "Daha Fazla Göster",
     },
     filters: {
-      search: "Kaynak ara",
-      searchPlaceholder: "Başlık, açıklama veya kullanım notu...",
-      subject: "Ders alanı",
-      category: "Kategori",
-      type: "Kaynak türü",
-      age: "Yaş",
-      all: "Tümü",
-    },
+  search: "Kaynak ara",
+  searchPlaceholder:
+    "Başlık, açıklama veya kullanım notu...",
+  subject: "Ders alanı",
+  category: "Kategori",
+  type: "Kaynak türü",
+  age: "Yaş",
+  usage: "Kullanım",
+  used: "Kullanılan",
+  unused: "Henüz kullanılmayan",
+  all: "Tümü",
+},
     form: {
       newTitle: "Yeni Kaynak",
       editTitle: "Kaynağı Düzenle",
@@ -216,14 +223,18 @@ const copy = {
       showMore: "Mehr anzeigen",
     },
     filters: {
-      search: "Material suchen",
-      searchPlaceholder: "Titel, Beschreibung oder Verwendungshinweis...",
-      subject: "Fachbereich",
-      category: "Kategorie",
-      type: "Materialtyp",
-      age: "Alter",
-      all: "Alle",
-    },
+  search: "Material suchen",
+  searchPlaceholder:
+    "Titel, Beschreibung oder Verwendungshinweis...",
+  subject: "Fachbereich",
+  category: "Kategorie",
+  type: "Materialtyp",
+  age: "Alter",
+  usage: "Verwendung",
+  used: "In Verwendung",
+  unused: "Noch nicht verwendet",
+  all: "Alle",
+},
     form: {
       newTitle: "Neues Material",
       editTitle: "Material bearbeiten",
@@ -837,116 +848,164 @@ return;
           </div>
 
           <form
-            action="/kaynaklar"
-            method="get"
-            className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
-          >
-            <input type="hidden" name="scope" value={activeScope} />
-            {returnTo && (
+  action="/kaynaklar"
+  method="get"
+  className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5"
+>
   <input
     type="hidden"
-    name="returnTo"
-    value={returnTo}
+    name="scope"
+    value={activeScope}
   />
-)}
 
-            <label className="sm:col-span-2 lg:col-span-2">
-              <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
-                {t.filters.search}
-              </span>
-              <input
-                name="q"
-                defaultValue={initialFilters.q}
-                placeholder={t.filters.searchPlaceholder}
-                className={controlClassName}
-              />
-            </label>
+  {returnTo && (
+    <input
+      type="hidden"
+      name="returnTo"
+      value={returnTo}
+    />
+  )}
 
-            <label>
-              <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
-                {t.filters.subject}
-              </span>
-              <select
-                name="subject"
-                defaultValue={initialFilters.subject}
-                className={controlClassName}
-              >
-                <option value="all">{t.filters.all}</option>
-                {EDUCATION_RESOURCE_SUBJECT_AREAS.map((value) => (
-                  <option key={value} value={value}>
-                    {t.subjects[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
+  <label className="min-w-0">
+    <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
+      {t.filters.search}
+    </span>
 
-            <label>
-              <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
-                {t.filters.category}
-              </span>
-              <select
-                name="category"
-                defaultValue={initialFilters.category}
-                className={controlClassName}
-              >
-                <option value="all">{t.filters.all}</option>
-                {EDUCATION_RESOURCE_CATEGORIES.map((value) => (
-                  <option key={value} value={value}>
-                    {t.categories[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
+    <input
+      name="q"
+      defaultValue={initialFilters.q}
+      placeholder={t.filters.searchPlaceholder}
+      className={controlClassName}
+    />
+  </label>
 
-            <label>
-              <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
-                {t.filters.type}
-              </span>
-              <select
-                name="type"
-                defaultValue={initialFilters.type}
-                className={controlClassName}
-              >
-                <option value="all">{t.filters.all}</option>
-                {EDUCATION_RESOURCE_TYPES.map((value) => (
-                  <option key={value} value={value}>
-                    {t.types[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
+  <label className="min-w-0">
+    <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
+      {t.filters.subject}
+    </span>
 
-            <label>
-              <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
-                {t.filters.age}
-              </span>
-              <input
-                name="age"
-                type="number"
-                min={3}
-                max={25}
-                defaultValue={initialFilters.age}
-                className={controlClassName}
-              />
-            </label>
+    <select
+      name="subject"
+      defaultValue={initialFilters.subject}
+      className={controlClassName}
+    >
+      <option value="all">
+        {t.filters.all}
+      </option>
 
-            <div className="flex gap-2 sm:col-span-2 lg:col-span-6 lg:justify-end">
-              <button
-                type="button"
-                onClick={clearFilters}
-                className="flex min-h-12 flex-1 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 sm:flex-none"
-              >
-                {t.actions.clear}
-              </button>
-              <button
-                type="submit"
-                className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3542] sm:flex-none"
-              >
-                {filterIcon()}
-                {t.actions.apply}
-              </button>
-            </div>
-          </form>
+      {EDUCATION_RESOURCE_SUBJECT_AREAS.map(
+        (value) => (
+          <option
+            key={value}
+            value={value}
+          >
+            {t.subjects[value]}
+          </option>
+        ),
+      )}
+    </select>
+  </label>
+
+  <label className="min-w-0">
+    <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
+      {t.filters.category}
+    </span>
+
+    <select
+      name="category"
+      defaultValue={initialFilters.category}
+      className={controlClassName}
+    >
+      <option value="all">
+        {t.filters.all}
+      </option>
+
+      {EDUCATION_RESOURCE_CATEGORIES.map(
+        (value) => (
+          <option
+            key={value}
+            value={value}
+          >
+            {t.categories[value]}
+          </option>
+        ),
+      )}
+    </select>
+  </label>
+
+  <label className="min-w-0">
+    <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
+      {t.filters.type}
+    </span>
+
+    <select
+      name="type"
+      defaultValue={initialFilters.type}
+      className={controlClassName}
+    >
+      <option value="all">
+        {t.filters.all}
+      </option>
+
+      {EDUCATION_RESOURCE_TYPES.map(
+        (value) => (
+          <option
+            key={value}
+            value={value}
+          >
+            {t.types[value]}
+          </option>
+        ),
+      )}
+    </select>
+  </label>
+
+  <label className="min-w-0">
+    <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
+      {t.filters.age}
+    </span>
+
+    <select
+      name="age"
+      defaultValue={initialFilters.age}
+      className={controlClassName}
+    >
+      <option value="">
+        {t.filters.all}
+      </option>
+
+      {Array.from(
+        { length: 23 },
+        (_, index) => index + 3,
+      ).map((age) => (
+        <option
+          key={age}
+          value={age}
+        >
+          {age}
+        </option>
+      ))}
+    </select>
+  </label>
+
+  <div className="flex flex-wrap justify-end gap-2 sm:col-span-2 lg:col-span-5">
+    <button
+      type="button"
+      onClick={clearFilters}
+      className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+    >
+      {t.actions.clear}
+    </button>
+
+    <button
+      type="submit"
+      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3542] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+    >
+      {filterIcon()}
+      {t.actions.apply}
+    </button>
+  </div>
+</form>
         </div>
       </section>
 
@@ -990,9 +1049,9 @@ return;
             return (
               <article
                 key={resource.id}
-                className={`group/resource relative flex min-w-0 flex-col overflow-hidden rounded-3xl border p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none ${cardClass(
-                  resource,
-                )}`}
+                className={`group/resource relative flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none ${cardClass(
+  resource,
+)}`}
               >
                 <span
                   aria-hidden="true"
@@ -1078,7 +1137,10 @@ return;
                     </p>
                   </div>
                 )}
-
+                <ResourceUsagePanel
+  locale={locale}
+  usage={resource.usage}
+/>
                 {resource.ownerName && (
                   <p className="mt-4 text-xs text-slate-500">
                     <span className="font-bold">{t.labels.owner}:</span>{" "}
