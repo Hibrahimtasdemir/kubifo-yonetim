@@ -1,5 +1,8 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { requirePermission } from "@/lib/auth";
+import {
+  requireClassLessonPreparationAccess,
+  requirePermission,
+} from "@/lib/auth";
 import { hasPermission } from "@/lib/permissions";
 import {
   EDUCATION_RESOURCE_CATEGORIES,
@@ -27,6 +30,8 @@ type PageProps = {
     category?: string;
     type?: string;
     age?: string;
+    create?: string;
+    returnTo?: string;
   }>;
 };
 
@@ -128,6 +133,50 @@ function asAge(value: string | undefined) {
     ? parsed
     : null;
 }
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+type LessonPreparationReturnContext = {
+  path: string;
+  classId: string;
+  weekId: string;
+};
+
+function asLessonPreparationReturnContext(
+  value: string | undefined,
+): LessonPreparationReturnContext | null {
+  if (!value) {
+    return null;
+  }
+
+  const segments = value.split("/");
+
+  if (
+    segments.length !== 6 ||
+    segments[0] !== "" ||
+    segments[1] !== "siniflar" ||
+    segments[3] !== "mufredat" ||
+    segments[5] !== "ders-hazirligi"
+  ) {
+    return null;
+  }
+
+  const classId = segments[2];
+  const weekId = segments[4];
+
+  if (
+    !UUID_PATTERN.test(classId) ||
+    !UUID_PATTERN.test(weekId)
+  ) {
+    return null;
+  }
+
+  return {
+    path: value,
+    classId,
+    weekId,
+  };
+}
 
 const copy = {
   tr: {
@@ -157,9 +206,22 @@ const copy = {
 export default async function ResourceLibraryPage({
   searchParams,
 }: PageProps) {
+  const params = await searchParams;
+
   const currentUser = await requirePermission(
     "education.resources.view",
   );
+
+  const returnContext =
+    asLessonPreparationReturnContext(
+      params.returnTo,
+    );
+
+  if (returnContext) {
+    await requireClassLessonPreparationAccess(
+      returnContext.classId,
+    );
+  }
 
   const [localeValue, auditT] = await Promise.all([
     getLocale(),
@@ -170,7 +232,6 @@ export default async function ResourceLibraryPage({
     ...(copy[locale] as (typeof copy)["tr"]),
     eyebrow: auditT("eyebrow"),
   };
-  const params = await searchParams;
 
   const requestedScope = asScope(params.scope);
   const canReview = hasPermission(
@@ -264,6 +325,12 @@ export default async function ResourceLibraryPage({
           activeScope={scope}
           initialItems={items}
           loadError={result.error}
+          openCreateOnLoad={
+  params.create === "1"
+}
+returnTo={
+  returnContext?.path ?? null
+}
           initialFilters={{
             q: params.q ?? "",
             subject: asSubject(params.subject),

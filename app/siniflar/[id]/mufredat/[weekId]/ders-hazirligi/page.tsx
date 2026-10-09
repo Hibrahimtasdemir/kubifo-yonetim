@@ -95,9 +95,10 @@ type PageProps = {
     weekId: string;
   }>;
   searchParams: Promise<{
-    resourceStatus?: string;
-    notice?: string;
-  }>;
+  resourceStatus?: string;
+  notice?: string;
+  selectedResourceId?: string;
+}>;
 };
 
 const UUID_PATTERN =
@@ -425,7 +426,7 @@ export default async function LessonPreparationPage({
   }
 
   const currentUser =
-  await requireClassLessonPreparationAccess(classId);
+    await requireClassLessonPreparationAccess(classId);
 
   const [classResponse, assignmentResponse] = await Promise.all([
     supabaseAdmin
@@ -592,21 +593,29 @@ export default async function LessonPreparationPage({
   const supportingResources = resourcesWithUrls.filter(
     (resource) => resource.resourceCategory === "supporting_resource",
   );
-const curriculumResourceWorkspace =
+  const curriculumResourceWorkspace =
   await getLessonPreparationResourceWorkspace(
     currentUser,
     assignment.id,
     week.id,
   );
 
-const resourceStatus =
+  const resourceStatus =
   typeof resolvedSearchParams.resourceStatus === "string"
     ? resolvedSearchParams.resourceStatus
     : null;
 
-const resourceNotice =
+  const resourceNotice =
   typeof resolvedSearchParams.notice === "string"
     ? resolvedSearchParams.notice
+    : null;
+  const selectedResourceId =
+  typeof resolvedSearchParams.selectedResourceId ===
+    "string" &&
+  UUID_PATTERN.test(
+    resolvedSearchParams.selectedResourceId,
+  )
+    ? resolvedSearchParams.selectedResourceId
     : null;
 
     return (
@@ -809,6 +818,9 @@ const resourceNotice =
   }
   resourceStatus={resourceStatus}
   notice={resourceNotice}
+  selectedResourceId={
+    selectedResourceId
+  }
 />
 
 
