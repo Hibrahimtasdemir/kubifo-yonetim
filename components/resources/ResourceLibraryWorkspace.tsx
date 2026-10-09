@@ -53,6 +53,8 @@ type Props = {
   initialItems: EducationResourceView[];
   loadError: boolean;
   initialFilters: Filters;
+  openCreateOnLoad: boolean;
+  returnTo: string | null;
 };
 
 type ToastState = {
@@ -89,6 +91,7 @@ const copy = {
       save: "Kaydet",
       create: "Kaynağı Oluştur",
       close: "Kapat",
+      showMore: "Daha Fazla Göster",
     },
     filters: {
       search: "Kaynak ara",
@@ -154,6 +157,7 @@ const copy = {
       owner: "Sahibi",
       allAges: "Tüm yaşlar",
       tags: "Etiketler",
+      showing: "kaynak gösteriliyor",
     },
     categories: {
       lesson_plan: "Ders planı",
@@ -209,6 +213,7 @@ const copy = {
       save: "Speichern",
       create: "Material erstellen",
       close: "Schließen",
+      showMore: "Mehr anzeigen",
     },
     filters: {
       search: "Material suchen",
@@ -274,6 +279,7 @@ const copy = {
       owner: "Besitzer",
       allAges: "Alle Altersgruppen",
       tags: "Tags",
+      showing: "Materialien angezeigt",
     },
     categories: {
       lesson_plan: "Unterrichtsplan",
@@ -309,7 +315,7 @@ const copy = {
     },
   },
 } as const;
-
+const RESOURCE_PAGE_SIZE = 9;
 const controlClassName =
   "min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-950 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10";
 const textareaClassName =
@@ -485,20 +491,45 @@ export default function ResourceLibraryWorkspace({
   initialItems,
   loadError,
   initialFilters,
+  openCreateOnLoad,
+  returnTo,
 }: Props) {
   const t = copy[locale];
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toastIdRef = useRef(0);
 
-  const [editor, setEditor] = useState<EditorState>(null);
+  const [editor, setEditor] =
+  useState<EditorState>(
+    canManageOwn && openCreateOnLoad
+      ? {
+          mode: "create",
+          resource: null,
+        }
+      : null,
+  );
   const [sourceMode, setSourceMode] = useState<"file" | "link">("file");
   const [linkType, setLinkType] = useState<"website" | "youtube">("website");
   const [toast, setToast] = useState<ToastState | null>(null);
   const [reviewing, setReviewing] = useState<EducationResourceView | null>(null);
   const [reviewNote, setReviewNote] = useState("");
   const [isPending, startTransition] = useTransition();
+  const [visibleCount, setVisibleCount] =
+  useState(RESOURCE_PAGE_SIZE);
 
+  const visibleItems =
+  initialItems.slice(0, visibleCount);
+
+  const hasMoreItems =
+  visibleCount < initialItems.length;
+
+  const remainingItemCount = Math.min(
+  RESOURCE_PAGE_SIZE,
+  Math.max(
+    0,
+    initialItems.length - visibleCount,
+  ),
+);
   const scopes = useMemo(() => {
     const result: ResourceLibraryScope[] = ["all", "central", "mine"];
     if (canReview) result.push("pending");
@@ -525,23 +556,79 @@ export default function ResourceLibraryWorkspace({
       description,
     });
   }
+function finishResourceCreation(
+  resourceId: string | undefined,
+) {
+  if (!resourceId) {
+    showToast(
+      "error",
+      t.error.generic,
+    );
+    return;
+  }
 
+  setEditor(null);
+
+  if (returnTo) {
+    const params = new URLSearchParams();
+
+    params.set(
+      "resourceStatus",
+      "created",
+    );
+    params.set(
+      "selectedResourceId",
+      resourceId,
+    );
+    params.set(
+  "notice",
+  resourceId,
+);
+
+    router.push(
+      `${returnTo}?${params.toString()}#class-library-resources`,
+    );
+
+    return;
+  }
+
+  showToast(
+    "success",
+    t.success.created,
+  );
+
+  router.refresh();
+}
   function navigateWith(params: URLSearchParams) {
     const query = params.toString();
     router.push(query ? `/kaynaklar?${query}` : "/kaynaklar");
   }
 
-  function switchScope(scope: ResourceLibraryScope) {
-    const params = new URLSearchParams(window.location.search);
-    params.set("scope", scope);
-    navigateWith(params);
+  function switchScope(
+  scope: ResourceLibraryScope,
+) {
+  const params =
+    new URLSearchParams(
+      window.location.search,
+    );
+
+  params.set("scope", scope);
+  params.delete("create");
+
+  navigateWith(params);
+}
+
+ function clearFilters() {
+  const params = new URLSearchParams();
+
+  params.set("scope", activeScope);
+
+  if (returnTo) {
+    params.set("returnTo", returnTo);
   }
 
-  function clearFilters() {
-    const params = new URLSearchParams();
-    params.set("scope", activeScope);
-    navigateWith(params);
-  }
+  navigateWith(params);
+}
 
   async function handleEditorSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -591,10 +678,8 @@ export default function ResourceLibraryWorkspace({
           return;
         }
 
-        setEditor(null);
-        showToast("success", t.success.created);
-        router.refresh();
-        return;
+        finishResourceCreation(result.id);
+return;
       }
 
       const file = fileInputRef.current?.files?.[0];
@@ -659,9 +744,7 @@ export default function ResourceLibraryWorkspace({
         return;
       }
 
-      setEditor(null);
-      showToast("success", t.success.created);
-      router.refresh();
+      finishResourceCreation(result.id);
     });
   }
 
@@ -759,6 +842,13 @@ export default function ResourceLibraryWorkspace({
             className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6"
           >
             <input type="hidden" name="scope" value={activeScope} />
+            {returnTo && (
+  <input
+    type="hidden"
+    name="returnTo"
+    value={returnTo}
+  />
+)}
 
             <label className="sm:col-span-2 lg:col-span-2">
               <span className="mb-1.5 block text-xs font-black tracking-wide text-slate-600">
@@ -878,7 +968,7 @@ export default function ResourceLibraryWorkspace({
         </div>
       ) : (
         <section className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {initialItems.map((resource) => {
+          {visibleItems.map((resource) => {
             const ageLabel =
               getAgeRangeLabel(resource.ageMin, resource.ageMax) ??
               t.labels.allAges;
@@ -1088,39 +1178,70 @@ export default function ResourceLibraryWorkspace({
                       </button>
                     </>
                   )}
+{canDelete && (
+  <button
+    type="button"
+    disabled={isPending}
+    onClick={() => {
+      const confirmed = window.confirm(
+        locale === "de"
+          ? `"${resource.title}" wirklich dauerhaft löschen?`
+          : `"${resource.title}" kaynağını kalıcı olarak silmek istediğine emin misin?`,
+      );
 
-                  {canDelete && (
-                    <button
-                      type="button"
-                      disabled={isPending}
-                      onClick={() => {
-                        const confirmed = window.confirm(
-                          locale === "de"
-                            ? `"${resource.title}" wirklich dauerhaft löschen?`
-                            : `"${resource.title}" kaynağını kalıcı olarak silmek istediğine emin misin?`,
-                        );
+      if (!confirmed) {
+        return;
+      }
 
-                        if (!confirmed) {
-                          return;
-                        }
-
-                        mutate(
-                          () => deleteEducationResource(resource.id),
-                          t.success.deleted,
-                        );
-                      }}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-50 disabled:opacity-50"
-                    >
-                      <svg {...iconBase(16)}>
-                        <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
-                      </svg>
-                      {t.actions.delete}
-                    </button>
-                  )}
+      mutate(
+        () =>
+          deleteEducationResource(
+            resource.id,
+          ),
+        t.success.deleted,
+      );
+    }}
+    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+  >
+    <svg {...iconBase(16)}>
+      <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
+    </svg>
+    {t.actions.delete}
+  </button>
+)}
                 </div>
               </article>
             );
           })}
+
+          <div className="flex flex-col items-center justify-center gap-3 pt-2 md:col-span-2 xl:col-span-3">
+            <p className="text-xs font-bold text-slate-500">
+              {Math.min(
+                visibleCount,
+                initialItems.length,
+              )}{" "}
+              / {initialItems.length}{" "}
+              {t.labels.showing}
+            </p>
+
+            {hasMoreItems && (
+              <button
+                type="button"
+                onClick={() =>
+                  setVisibleCount(
+                    (current) =>
+                      current +
+                      RESOURCE_PAGE_SIZE,
+                  )
+                }
+                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-5 py-2.5 text-sm font-black text-[#264253] shadow-sm transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+              >
+                {t.actions.showMore}
+                {" · "}
+                +{remainingItemCount}
+              </button>
+            )}
+          </div>
         </section>
       )}
 
