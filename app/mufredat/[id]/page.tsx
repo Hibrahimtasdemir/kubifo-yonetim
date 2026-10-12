@@ -65,6 +65,9 @@ type CurriculumDetailPageProps = {
   params: Promise<{
     id: string;
   }>;
+  searchParams: Promise<{
+    week?: string;
+  }>;
 };
 
 type StatCardTone =
@@ -104,17 +107,45 @@ function formatDate(value: string, locale: string) {
     dateStyle: "medium",
   }).format(new Date(`${value}T12:00:00`));
 }
+function parseRequestedWeek(
+  value: string | undefined,
+) {
+  if (
+    !value ||
+    !/^\d{1,2}$/.test(value)
+  ) {
+    return null;
+  }
 
+  const weekNumber =
+    Number(value);
+
+  return (
+    weekNumber >= 1 &&
+    weekNumber <= 40
+  )
+    ? weekNumber
+    : null;
+}
 export default async function CurriculumDetailPage({
   params,
+  searchParams,
 }: CurriculumDetailPageProps) {
   await requireAnyRole("admin");
 
-  const [{ id }, locale, t] = await Promise.all([
-    params,
-    getLocale(),
-    getTranslations("Curriculum"),
-  ]);
+  const [
+  { id },
+  searchParamsValue,
+  locale,
+  t,
+] = await Promise.all([
+  params,
+  searchParams,
+  getLocale(),
+  getTranslations(
+    "Curriculum",
+  ),
+]);
 
   if (!UUID_PATTERN.test(id)) {
     notFound();
@@ -278,7 +309,24 @@ export default async function CurriculumDetailPage({
     weeklyHadith: week.weekly_hadith,
     sourceReference: week.source_reference,
   }));
+const requestedWeekNumber =
+  parseRequestedWeek(
+    searchParamsValue.week,
+  );
 
+const requestedWeek =
+  requestedWeekNumber
+    ? weeks.find(
+        (week) =>
+          week.week_number ===
+          requestedWeekNumber,
+      )
+    : null;
+
+const initialOpenWeekId =
+  requestedWeek?.id ??
+  accordionWeeks[0]?.id ??
+  null;
   return (
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-10">
       <div className="mx-auto max-w-[1500px]">
@@ -432,7 +480,7 @@ export default async function CurriculumDetailPage({
           {weeks.length > 0 ? (
             <CurriculumContentAccordion
               totalWeeks={program.total_weeks}
-              initialOpenWeekId={accordionWeeks[0]?.id ?? null}
+              initialOpenWeekId={initialOpenWeekId}
               weeks={accordionWeeks}
               labels={{
                 navigatorEyebrow: t("detail.weeks.navigatorEyebrow"),

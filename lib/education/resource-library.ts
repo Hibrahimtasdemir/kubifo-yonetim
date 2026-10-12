@@ -234,6 +234,108 @@ function normalizeSearch(
       .slice(0, 120) ?? ""
   );
 }
+async function getResourceIdsByTagSearch(
+  search: string,
+) {
+  if (!search) {
+    return [] as string[];
+  }
+
+  const tagResponse =
+    await supabaseAdmin
+      .from(
+        "education_resource_tags",
+      )
+      .select("id")
+      .ilike(
+        "name",
+        `%${search}%`,
+      )
+      .limit(100);
+
+  if (tagResponse.error) {
+    console.error(
+      "[Kaynak etiket araması yapılamadı]",
+      {
+        search,
+        message:
+          tagResponse.error
+            .message,
+        code:
+          tagResponse.error
+            .code,
+      },
+    );
+
+    return [] as string[];
+  }
+
+  const tagIds =
+    Array.from(
+      new Set(
+        (
+          tagResponse.data ??
+          []
+        ).map(
+          (tag) =>
+            String(
+              tag.id,
+            ),
+        ),
+      ),
+    );
+
+  if (
+    tagIds.length === 0
+  ) {
+    return [] as string[];
+  }
+
+  const linkResponse =
+    await supabaseAdmin
+      .from(
+        "education_resource_tag_links",
+      )
+      .select(
+        "resource_id",
+      )
+      .in(
+        "tag_id",
+        tagIds,
+      )
+      .limit(1000);
+
+  if (linkResponse.error) {
+    console.error(
+      "[Etikete bağlı kaynaklar alınamadı]",
+      {
+        search,
+        message:
+          linkResponse.error
+            .message,
+        code:
+          linkResponse.error
+            .code,
+      },
+    );
+
+    return [] as string[];
+  }
+
+  return Array.from(
+    new Set(
+      (
+        linkResponse.data ??
+        []
+      ).map(
+        (link) =>
+          String(
+            link.resource_id,
+          ),
+      ),
+    ),
+  );
+}
 
 function normalizeLimit(
   value: number | undefined,
@@ -656,15 +758,34 @@ export async function getResourceLibrary(
   const scope =
     filters.scope ?? "all";
 
-  const search =
-    normalizeSearch(
-      filters.search,
-    );
+ const search =
+  normalizeSearch(
+    filters.search,
+  );
 
-  const limit =
-    normalizeLimit(
-      filters.limit,
-    );
+const safeSearch =
+  search
+    .replace(
+      /[%_,()]/g,
+      " ",
+    )
+    .replace(
+      /\s+/g,
+      " ",
+    )
+    .trim();
+
+const tagResourceIds =
+  safeSearch
+    ? await getResourceIdsByTagSearch(
+        safeSearch,
+      )
+    : [];
+
+const limit =
+  normalizeLimit(
+    filters.limit,
+  );
 
   let query =
     supabaseAdmin
@@ -742,26 +863,31 @@ export async function getResourceLibrary(
         );
   }
 
-  if (search) {
-    const safeSearch =
-      search
-        .replace(
-          /[%_,()]/g,
-          " ",
-        )
-        .replace(
-          /\s+/g,
-          " ",
-        )
-        .trim();
+  if (safeSearch) {
+  const searchFilters = [
+    `title.ilike.%${safeSearch}%`,
+    `description.ilike.%${safeSearch}%`,
+    `usage_note.ilike.%${safeSearch}%`,
+  ];
 
-    if (safeSearch) {
-      query =
-        query.or(
-          `title.ilike.%${safeSearch}%,description.ilike.%${safeSearch}%,usage_note.ilike.%${safeSearch}%`,
-        );
-    }
+  if (
+    tagResourceIds.length >
+    0
+  ) {
+    searchFilters.push(
+      `id.in.(${tagResourceIds.join(
+        ",",
+      )})`,
+    );
   }
+
+  query =
+    query.or(
+      searchFilters.join(
+        ",",
+      ),
+    );
+}
 
   if (
     hasPermission(

@@ -99,7 +99,7 @@ const copy = {
     filters: {
   search: "Kaynak ara",
   searchPlaceholder:
-    "Başlık, açıklama veya kullanım notu...",
+  "Başlık, açıklama, kullanım notu veya etiket...",
   subject: "Ders alanı",
   category: "Kategori",
   type: "Kaynak türü",
@@ -225,7 +225,7 @@ const copy = {
     filters: {
   search: "Material suchen",
   searchPlaceholder:
-    "Titel, Beschreibung oder Verwendungshinweis...",
+  "Titel, Beschreibung, Verwendungshinweis oder Tag...",
   subject: "Fachbereich",
   category: "Kategorie",
   type: "Materialtyp",
@@ -1137,9 +1137,10 @@ return;
                     </p>
                   </div>
                 )}
-                <ResourceUsagePanel
+   <ResourceUsagePanel
   locale={locale}
   usage={resource.usage}
+  canManageAll={canManageAll}
 />
                 {resource.ownerName && (
                   <p className="mt-4 text-xs text-slate-500">
