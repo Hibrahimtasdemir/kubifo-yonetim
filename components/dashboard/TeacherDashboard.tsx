@@ -336,72 +336,54 @@ export default async function TeacherDashboard({
             />
 
             <section className="rounded-[22px] bg-[#264253] p-5 text-white shadow-[0_10px_28px_rgba(38,66,83,0.16)]">
-              <p className="text-[12px] font-black uppercase tracking-[0.12em] text-slate-300">
-                {copy.quickEyebrow}
-              </p>
+  <p className="text-[12px] font-black uppercase tracking-[0.12em] text-slate-300">
+    {copy.quickEyebrow}
+  </p>
 
-              <h2 className="mt-2 text-xl font-black tracking-tight">
-                {copy.quickTitle}
-              </h2>
+  <h2 className="mt-2 text-xl font-black tracking-tight">
+    {copy.quickTitle}
+  </h2>
 
-              <p className="mt-2 text-[14px] font-medium leading-6 text-slate-300">
-                {copy.quickDescription}
-              </p>
+  <p className="mt-2 text-[14px] font-medium leading-6 text-slate-300">
+    {copy.quickDescription}
+  </p>
 
-              <div className="mt-5 grid gap-3">
-                <Link
-                  href="/kaynaklar"
-                  className="inline-flex min-h-12 items-center rounded-xl bg-white px-4 text-[14px] font-black text-[#264253] shadow-sm transition hover:bg-slate-50"
-                >
-                  {copy.resources}
-                  <span
-                    aria-hidden="true"
-                    className="ml-auto text-lg"
-                  >
-                    →
-                  </span>
-                </Link>
+  <div className="mt-5 grid gap-3">
+    {[
+      {
+        href: "/kaynaklar",
+        label: copy.resources,
+      },
+      {
+        href: "/ogrenciler",
+        label: copy.students,
+      },
+      {
+        href: "/aile-katilimi",
+        label: copy.family,
+      },
+      {
+        href: "/kampanyalar",
+        label: copy.campaigns,
+      },
+    ].map((action) => (
+      <Link
+        key={action.href}
+        href={action.href}
+        className="group inline-flex min-h-12 items-center rounded-xl border border-white/80 bg-white px-4 text-[14px] font-black text-[#264253] shadow-sm transition duration-200 hover:border-white hover:bg-[#1b3140] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/25"
+      >
+        <span>{action.label}</span>
 
-                <Link
-                  href="/ogrenciler"
-                  className="inline-flex min-h-12 items-center rounded-xl bg-white px-4 text-[14px] font-black text-[#264253] shadow-sm transition hover:bg-slate-50"
-                >
-                  {copy.students}
-                  <span
-                    aria-hidden="true"
-                    className="ml-auto text-lg"
-                  >
-                    →
-                  </span>
-                </Link>
-
-                <Link
-                  href="/aile-katilimi"
-                  className="inline-flex min-h-12 items-center rounded-xl bg-white px-4 text-[14px] font-black text-[#264253] shadow-sm transition hover:bg-slate-50"
-                >
-                  {copy.family}
-                  <span
-                    aria-hidden="true"
-                    className="ml-auto text-lg"
-                  >
-                    →
-                  </span>
-                </Link>
-
-                <Link
-                  href="/kampanyalar"
-                  className="inline-flex min-h-12 items-center rounded-xl bg-white px-4 text-[14px] font-black text-[#264253] shadow-sm transition hover:bg-slate-50"
-                >
-                  {copy.campaigns}
-                  <span
-                    aria-hidden="true"
-                    className="ml-auto text-lg"
-                  >
-                    →
-                  </span>
-                </Link>
-              </div>
-            </section>
+        <span
+          aria-hidden="true"
+          className="ml-auto text-lg transition-transform duration-200 group-hover:translate-x-1"
+        >
+          →
+        </span>
+      </Link>
+    ))}
+  </div>
+</section>
           </aside>
         </div>
       </div>
