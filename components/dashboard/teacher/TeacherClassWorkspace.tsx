@@ -73,6 +73,7 @@ const copy = {
 
     curriculumProgress: "MÜFREDAT",
     classOpen: "Sınıfı Aç",
+    yearEndReport: "Yıl Sonu Raporu",
 
     attendance: "Yoklama",
     attendanceComplete: "Tamamlandı",
@@ -120,6 +121,7 @@ const copy = {
 
     curriculumProgress: "LEHRPLAN",
     classOpen: "Klasse öffnen",
+    yearEndReport: "Jahresbericht",
 
     attendance: "Anwesenheit",
     attendanceComplete: "Abgeschlossen",
@@ -164,7 +166,9 @@ function StatusBox({
     | "neutral"
     | "success"
     | "warning"
-    | "violet";
+    | "violet"
+    | "info"
+    | "danger";
 }) {
   const tones = {
     neutral:
@@ -178,6 +182,12 @@ function StatusBox({
 
     violet:
       "border-violet-200 bg-violet-50 text-violet-800",
+
+    info:
+      "border-sky-200 bg-sky-50 text-sky-800",
+
+    danger:
+      "border-rose-200 bg-rose-50 text-rose-800",
   } as const;
 
   return (
@@ -330,11 +340,11 @@ export default function TeacherClassWorkspace({
                     : t.attendancePending;
 
               const attendanceTone =
-                item.attendanceState === "complete"
-                  ? "success"
-                  : item.attendanceState === "pending"
-                    ? "warning"
-                    : "neutral";
+  item.attendanceState === "complete"
+    ? "success"
+    : item.attendanceState === "pending"
+      ? "info"
+      : "neutral";
 
               const attendanceValue =
                 item.attendanceState === "no-students"
@@ -447,14 +457,14 @@ export default function TeacherClassWorkspace({
                     />
 
                     <StatusBox
-                      label={t.attention}
-                      value={attentionLabel}
-                      tone={
-                        item.attentionCount > 0
-                          ? "warning"
-                          : "success"
-                      }
-                    />
+  label={t.attention}
+  value={attentionLabel}
+  tone={
+    item.attentionCount > 0
+      ? "danger"
+      : "success"
+  }
+/>
                   </div>
 
                   {item.attentionCount > 0 && (
@@ -496,7 +506,12 @@ export default function TeacherClassWorkspace({
                     >
                       {t.classOpen}
                     </Link>
-
+                    <Link
+  href={`/siniflar/${item.classId}/yil-sonu-raporu`}
+  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 text-[13px] font-black text-emerald-800 transition hover:bg-emerald-100"
+>
+  {t.yearEndReport}
+</Link>
                     <Link
                       href={`/yoklama?date=${attendanceDate}`}
                       className={`inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-[13px] font-black transition ${
