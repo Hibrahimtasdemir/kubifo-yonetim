@@ -78,9 +78,9 @@ export default async function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} min-h-screen antialiased`}
       >
         <a
-          className="fixed left-4 top-4 z-[100] -translate-y-24 rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white no-underline shadow-xl transition-transform focus:translate-y-0"
-          href="#kubifo-main-content"
-        >
+  className="no-print fixed left-4 top-4 z-[100] -translate-y-24 rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white no-underline shadow-xl transition-transform focus:translate-y-0"
+  href="#kubifo-main-content"
+>
           {skipLinkLabel}
         </a>
         <NextIntlClientProvider

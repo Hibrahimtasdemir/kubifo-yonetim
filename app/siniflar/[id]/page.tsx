@@ -332,7 +332,14 @@ export default async function ClassDetailPage({
           assignment.teacher_id === currentUser.teacherId &&
           assignment.assignment_role === "responsible_tdb",
       ));
-
+  const canViewYearEndReport =
+  isAdmin ||
+  (isTeacher &&
+    Boolean(currentUser.teacherId) &&
+    assignments.some(
+      (assignment) =>
+        assignment.teacher_id === currentUser.teacherId,
+    ));
   const studentById = new Map(
     students.map((student) => [student.id, student]),
   );
@@ -839,7 +846,67 @@ export default async function ClassDetailPage({
             </div>
           </SectionCard>
         )}
+{canViewYearEndReport && (
+  <SectionCard
+    eyebrow={isGerman ? "BERICHTE" : "RAPORLAMA"}
+    title={
+      isGerman
+        ? "Jahresbericht der Klasse"
+        : "Sınıf Yıl Sonu Raporu"
+    }
+    description={
+      isGerman
+        ? "Lehrplanfortschritt, behandelte Themen und Anwesenheit des gesamten Bildungsjahres in einem Bericht zusammenfassen."
+        : "Eğitim yılı boyunca müfredat ilerlemesini, işlenen konuları ve yoklama durumunu tek raporda görüntüle."
+    }
+    className="mb-8"
+    actions={
+      <Link
+        href={`/siniflar/${classRoom.id}/yil-sonu-raporu`}
+        className={brandSoftActionClassName}
+      >
+        {isGerman
+          ? "Jahresbericht öffnen"
+          : "Yıl Sonu Raporunu Aç"}
+      </Link>
+    }
+  >
+    <div className="grid gap-3 sm:grid-cols-3">
+      <div className="rounded-2xl border border-[#264253]/20 bg-[#edf4f7] p-4">
+        <p className="text-xs font-black tracking-[0.12em] text-[#31596f]">
+          {isGerman ? "LEHRPLAN" : "MÜFREDAT"}
+        </p>
+        <p className="mt-2 text-sm font-bold leading-6 text-slate-700">
+          {isGerman
+            ? "Abgeschlossene Wochen und behandelte Inhalte."
+            : "Tamamlanan haftalar ve işlenen içerikler."}
+        </p>
+      </div>
 
+      <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4">
+        <p className="text-xs font-black tracking-[0.12em] text-blue-700">
+          {isGerman ? "ANWESENHEIT" : "YOKLAMA"}
+        </p>
+        <p className="mt-2 text-sm font-bold leading-6 text-blue-950">
+          {isGerman
+            ? "Anwesenheit, Verspätung und Fehlzeiten."
+            : "Katılım, geç kalma ve devamsızlık özeti."}
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+        <p className="text-xs font-black tracking-[0.12em] text-emerald-700">
+          {isGerman ? "SCHÜLER" : "ÖĞRENCİLER"}
+        </p>
+        <p className="mt-2 text-sm font-bold leading-6 text-emerald-950">
+          {isGerman
+            ? "Anwesenheitsübersicht je Schüler."
+            : "Öğrenci bazlı dönem katılım özeti."}
+        </p>
+      </div>
+    </div>
+  </SectionCard>
+)}
         <SectionCard
           eyebrow={locale === "de" ? "SCHÜLERLISTE" : "ÖĞRENCİ LİSTESİ"}
           title={

@@ -261,7 +261,7 @@ export default function PushOptInBanner() {
   }
 
   return (
-    <div className="border-b border-violet-200 bg-violet-50 px-4 py-3 sm:px-6">
+    <div className="no-print border-b border-violet-200 bg-violet-50 px-4 py-3 sm:px-6">
       <div className="mx-auto flex max-w-[1400px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex items-start gap-3">
