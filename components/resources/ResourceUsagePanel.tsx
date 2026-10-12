@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import {
   useEffect,
   useState,
 } from "react";
 import type {
+  EducationResourceUsageLocation,
   EducationResourceUsageSummary,
 } from "@/lib/education/resources";
 
@@ -13,6 +15,7 @@ type AppLocale = "tr" | "de";
 type Props = {
   locale: AppLocale;
   usage: EducationResourceUsageSummary;
+  canManageAll: boolean;
 };
 
 const copy = {
@@ -31,6 +34,8 @@ const copy = {
       "KUBIFO Müfredat Önerisi",
     modalTitle:
       "Kaynak kullanım yerleri",
+    openLocation:
+      "Kullanım yerine git",
     close: "Kapat",
   },
 
@@ -50,13 +55,45 @@ const copy = {
       "KUBIFO-Lehrplanempfehlung",
     modalTitle:
       "Verwendung des Materials",
+    openLocation:
+      "Zur Verwendung",
     close: "Schließen",
   },
 } as const;
 
+function getLocationHref(
+  location: EducationResourceUsageLocation,
+  canManageAll: boolean,
+) {
+  if (
+    location.kind === "class" &&
+    location.classId
+  ) {
+    return (
+      `/siniflar/${location.classId}` +
+      `/mufredat?week=${location.weekNumber}` +
+      `#week-${location.weekNumber}`
+    );
+  }
+
+  if (
+    location.kind === "global" &&
+    canManageAll
+  ) {
+    return (
+      `/mufredat/${location.curriculumProgramId}` +
+      `?week=${location.weekNumber}` +
+      `#curriculum-week-${location.weekNumber}`
+    );
+  }
+
+  return null;
+}
+
 export default function ResourceUsagePanel({
   locale,
   usage,
+  canManageAll,
 }: Props) {
   const t = copy[locale];
 
@@ -232,52 +269,78 @@ export default function ResourceUsagePanel({
 
               <div className="space-y-3">
                 {usage.locations.map(
-                  (
-                    location,
-                  ) => (
-                    <article
-                      key={`${location.kind}-${location.classId ?? "global"}-${location.curriculumWeekId}`}
-                      className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-black ${
-                            location.kind ===
+                  (location) => {
+                    const href =
+                      getLocationHref(
+                        location,
+                        canManageAll,
+                      );
+
+                    return (
+                      <article
+                        key={`${location.kind}-${location.classId ?? "global"}-${location.curriculumWeekId}`}
+                        className="rounded-2xl border border-slate-200 bg-slate-50 p-4"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span
+                            className={`inline-flex rounded-full border px-2.5 py-1 text-[11px] font-black ${
+                              location.kind ===
+                              "global"
+                                ? "border-blue-200 bg-blue-50 text-blue-800"
+                                : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                            }`}
+                          >
+                            {location.kind ===
                             "global"
-                              ? "border-blue-200 bg-blue-50 text-blue-800"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-800"
-                          }`}
-                        >
-                          {location.kind ===
-                          "global"
-                            ? t.official
-                            : location.className}
-                        </span>
+                              ? t.official
+                              : location.className}
+                          </span>
 
-                        <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black text-slate-600">
+                          <span className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-black text-slate-600">
+                            {
+                              location.weekNumber
+                            }
+                            .{" "}
+                            {
+                              t.week
+                            }
+                          </span>
+                        </div>
+
+                        <h3 className="mt-3 text-base font-black text-slate-950">
                           {
-                            location.weekNumber
+                            location.mainTheme
                           }
-                          .{" "}
+                        </h3>
+
+                        <p className="mt-1 text-sm font-semibold leading-6 text-slate-500">
                           {
-                            t.week
+                            location.curriculumProgramTitle
                           }
-                        </span>
-                      </div>
+                        </p>
 
-                      <h3 className="mt-3 text-base font-black text-slate-950">
-                        {
-                          location.mainTheme
-                        }
-                      </h3>
+                        {href && (
+                          <Link
+                            href={href}
+                            onClick={() =>
+                              setIsOpen(false)
+                            }
+                            className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#264253]/20 bg-white px-3.5 py-2 text-xs font-black text-[#264253] shadow-sm transition hover:border-[#264253]/35 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+                          >
+                            {
+                              t.openLocation
+                            }
 
-                      <p className="mt-1 text-sm font-semibold leading-6 text-slate-500">
-                        {
-                          location.curriculumProgramTitle
-                        }
-                      </p>
-                    </article>
-                  ),
+                            <span
+                              aria-hidden="true"
+                            >
+                              →
+                            </span>
+                          </Link>
+                        )}
+                      </article>
+                    );
+                  },
                 )}
               </div>
             </div>
