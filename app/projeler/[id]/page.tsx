@@ -87,12 +87,12 @@ type InfoTileProps = {
 
 function InfoTile({ label, children }: InfoTileProps) {
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-slate-300 hover:bg-white hover:shadow-sm">
-      <p className="break-words text-xs font-black uppercase tracking-[0.12em] text-slate-500">
+    <div className="min-w-0 rounded-2xl border border-slate-300 bg-white p-4 shadow-[0_4px_14px_rgba(38,66,83,0.07)] transition duration-200 hover:-translate-y-0.5 hover:border-[#8faab8] hover:shadow-[0_8px_22px_rgba(38,66,83,0.11)] motion-reduce:transform-none">
+      <p className="break-words text-[11px] font-black uppercase tracking-[0.14em] text-[#5d7280]">
         {label}
       </p>
 
-      <div className="mt-3 min-w-0 break-words text-sm font-bold leading-6 text-slate-800">
+      <div className="mt-3 min-w-0 break-words text-[15px] font-black leading-6 text-[#1d3542]">
         {children}
       </div>
     </div>
@@ -361,54 +361,55 @@ export default async function ProjectDetailPage({ params }: Props) {
     <main className="min-h-screen bg-slate-100 p-4 text-slate-900 sm:p-6 md:p-8">
       <div className="mx-auto max-w-[1500px]">
         <PageHeader
-          eyebrow={t("eyebrow")}
-          title={project.title}
-          description={
-            project.short_description || t("noShortDescription")
-          }
-          actions={
-            <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3 lg:w-auto lg:min-w-[720px] lg:grid-cols-5">
-  {canEdit && (
-    <Link
-      href={`/projeler/${project.id}/ekip`}
-      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#00845f] px-4 py-3 text-center text-sm font-bold leading-5 text-white transition hover:bg-[#006b4d]"
-    >
-      {t("manageTeamButton")}
-    </Link>
-  )}
+  eyebrow={t("eyebrow")}
+  title={project.title}
+  description={
+    project.short_description || t("noShortDescription")
+  }
+  actionsWidthClassName="lg:max-w-none"
+  actions={
+    <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
+      {canEdit && (
+        <Link
+          href={`/projeler/${project.id}/ekip`}
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#00845f] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#006b4d] hover:shadow-md sm:w-auto"
+        >
+          {t("manageTeamButton")}
+        </Link>
+      )}
 
-  {canEdit && (
-    <Link
-      href={`/projeler/${project.id}/duzenle`}
-      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-center text-sm font-bold leading-5 text-white transition hover:bg-[#1b3140]"
-    >
-      {t("editButton")}
-    </Link>
-  )}
+      {canEdit && (
+        <Link
+          href={`/projeler/${project.id}/duzenle`}
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#1b3140] hover:shadow-md sm:w-auto"
+        >
+          {t("editButton")}
+        </Link>
+      )}
 
-  <Link
-    href={`/projeler/${project.id}/belgeler`}
-    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#3f647a] px-4 py-3 text-center text-sm font-bold leading-5 text-white transition hover:bg-[#315267]"
-  >
-    {t("documentsButton")}
-  </Link>
+      <Link
+        href={`/projeler/${project.id}/belgeler`}
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#3f647a] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#315267] hover:shadow-md sm:w-auto"
+      >
+        {t("documentsButton")}
+      </Link>
 
-  <Link
-    href={`/projeler/${project.id}/cikti`}
-    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#d9695d] px-4 py-3 text-center text-sm font-bold leading-5 text-white transition hover:bg-[#bd574d]"
-  >
-    {t("exportButton")}
-  </Link>
+      <Link
+        href={`/projeler/${project.id}/cikti`}
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#d9695d] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#bd574d] hover:shadow-md sm:w-auto"
+      >
+        {t("exportButton")}
+      </Link>
 
-  <Link
-    href="/projeler"
-    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-bold leading-5 text-[#264253] transition hover:border-[#264253] hover:bg-slate-50"
-  >
-    {t("back")}
-  </Link>
-</div>
-          }
-        />
+      <Link
+        href="/projeler"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#9fb3bf] bg-white px-4 py-3 text-center text-sm font-black leading-5 text-[#264253] shadow-sm transition hover:border-[#264253] hover:bg-[#edf4f7] sm:w-auto"
+      >
+        {t("back")}
+      </Link>
+    </div>
+  }
+/>
 
         <div className="grid gap-6 lg:grid-cols-3">
           <SectionCard
@@ -555,7 +556,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               {members.map((member) => (
                 <article
                   key={member.id}
-                  className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 transition hover:-translate-y-0.5 hover:border-slate-300 hover:bg-whitehover:shadow-md"
+                  className="min-w-0 rounded-2xl border border-slate-300 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[#8faab8] hover:shadow-md motion-reduce:transform-none"
                 >
                   <p className="break-words text-base font-black text-slate-950">
                     {getMemberName(member)}

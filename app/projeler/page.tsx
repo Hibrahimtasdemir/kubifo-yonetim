@@ -295,70 +295,77 @@ export default async function ProjectsPage() {
 
                 return (
                   <article
-                    key={project.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                  >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0">
-                        <h2 className="break-words text-lg font-black text-slate-950">
-                          {project.title}
-                        </h2>
-
-                        <p className="mt-1 text-sm font-semibold text-slate-500">
-                          {project.project_type ||
-                            t("typeFallback")}
-                        </p>
-                      </div>
-
-                      <span
-                        className={`inline-flex w-fit shrink-0 rounded-full border px-3 py-1 text-xs font-black ${statusClassName(
-                          project.status,
-                        )}`}
-                      >
-                        {statusLabels[project.status]}
-                      </span>
-                    </div>
-
-                    <p className="mt-4 whitespace-pre-line text-sm leading-6 text-slate-600">
-                      {project.short_description ||
-                        t("noDescription")}
-                    </p>
-
-                    <dl className="mt-5 grid gap-4 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2">
-                      <div>
-                        <dt className="font-black text-slate-500">
-                          {t("leadLabel")}
-                        </dt>
-                        <dd className="mt-1 font-bold text-slate-800">
-                          {leadName || t("unassigned")}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt className="font-black text-slate-500">
-                          {t("periodLabel")}
-                        </dt>
-                        <dd className="mt-1 font-bold text-slate-800">
-                          {startDate || endDate
-                            ? t("dateRange", {
-                                start:
-                                  startDate ||
-                                  t("unknownDate"),
-                                end:
-                                  endDate ||
-                                  t("unknownDate"),
-                              })
-                            : t("unknownDate")}
-                        </dd>
-                      </div>
-                    </dl>
-                    <Link
-  href={`/projeler/${project.id}`}
-  className="mt-5 inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+  key={project.id}
+  className="flex min-w-0 flex-col rounded-2xl border border-slate-300 bg-white p-5 shadow-[0_4px_16px_rgba(38,66,83,0.08)] transition duration-200 hover:-translate-y-0.5 hover:border-[#8faab8] hover:shadow-[0_10px_28px_rgba(38,66,83,0.12)] motion-reduce:transform-none"
 >
-  {t("detailsButton")}
-</Link>
-                  </article>
+  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="min-w-0">
+      <h2 className="break-words text-xl font-black tracking-tight text-slate-950">
+        {project.title}
+      </h2>
+
+      <p className="mt-2 inline-flex w-fit max-w-full rounded-full border border-[#c4d5dd] bg-[#edf4f7] px-3 py-1 text-xs font-black text-[#264253]">
+        {project.project_type || t("typeFallback")}
+      </p>
+    </div>
+
+    <span
+      className={`inline-flex w-fit shrink-0 rounded-full border px-3 py-1 text-xs font-black ${statusClassName(
+        project.status,
+      )}`}
+    >
+      {statusLabels[project.status]}
+    </span>
+  </div>
+
+  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+    <p className="whitespace-pre-line text-sm font-medium leading-6 text-slate-700">
+      {project.short_description || t("noDescription")}
+    </p>
+  </div>
+
+  <dl className="mt-5 grid gap-3 sm:grid-cols-2">
+    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+      <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">
+        {t("leadLabel")}
+      </dt>
+
+      <dd className="mt-2 break-words text-sm font-black text-[#1d3542]">
+        {leadName || t("unassigned")}
+      </dd>
+    </div>
+
+    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm">
+      <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-slate-500">
+        {t("periodLabel")}
+      </dt>
+
+      <dd className="mt-2 break-words text-sm font-black text-[#1d3542]">
+        {startDate || endDate
+          ? t("dateRange", {
+              start: startDate || t("unknownDate"),
+              end: endDate || t("unknownDate"),
+            })
+          : t("unknownDate")}
+      </dd>
+    </div>
+  </dl>
+
+  <div className="mt-5 border-t border-slate-200 pt-4">
+    <Link
+      href={`/projeler/${project.id}`}
+      className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-5 py-2.5 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 sm:w-auto"
+    >
+      {t("detailsButton")}
+      <span
+        aria-hidden="true"
+        className="ml-2 text-base"
+      >
+        →
+      </span>
+    </Link>
+  </div>
+</article>
                 );
               })}
             </div>

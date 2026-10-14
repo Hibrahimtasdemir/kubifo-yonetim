@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
+import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -442,7 +443,12 @@ function ExpenseCard({
 export default async function ExpensesPage({
   searchParams,
 }: ExpensesPageProps) {
-  await requireAnyRole("admin", "finance");
+  const currentUser = await requireAnyRole("admin", "finance");
+
+const canManageExpenseCategories = hasPermission(
+  currentUser.role,
+  "finance.expenseCategories.manage",
+);
 
   const locale = await getLocale();
   const isGerman = locale === "de";
@@ -666,12 +672,14 @@ export default async function ExpensesPage({
                 {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
 
-              <Link
-                href="/giderler/kategoriler"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
-              >
-                {isGerman ? "Kategorien" : "Kategoriler"}
-              </Link>
+              {canManageExpenseCategories && (
+  <Link
+    href="/giderler/kategoriler"
+    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+  >
+    {isGerman ? "Kategorien" : "Kategoriler"}
+  </Link>
+)}
 
               <Link
                 href="/giderler/yeni"

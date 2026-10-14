@@ -96,16 +96,16 @@ export default function PaymentReminderButton(
   return (
     <>
       <button
-        type="button"
-        onClick={() => {
-          setCopyState("idle");
-          setLanguage("tr");
-          setIsOpen(true);
-        }}
-        className="rounded-lg px-1.5 py-1 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] hover:underline focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
-      >
-        {t("paymentReminder.open")}
-      </button>
+  type="button"
+  onClick={() => {
+    setCopyState("idle");
+    setLanguage("tr");
+    setIsOpen(true);
+  }}
+  className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 sm:flex-none"
+>
+  {t("paymentReminder.open")}
+</button>
 
       {isOpen && (
         <div

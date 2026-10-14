@@ -351,13 +351,13 @@ function paymentDetailLinks(payment: PaymentRow, isGerman: boolean) {
   ];
 
   if (payment.student_id) {
-    links.push({
-      href: `/ogrenciler/${payment.student_id}`,
-      label: isGerman ? "Zum Schüler" : "Öğrenciye Git",
-      className:
-        "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50",
-    });
-  }
+  links.push({
+    href: `/ogrenciler/${payment.student_id}`,
+    label: isGerman ? "Zum Schüler" : "Öğrenciye Git",
+    className:
+      "border-[#31596f] bg-[#31596f] text-white shadow-sm hover:border-[#264253] hover:bg-[#264253] hover:shadow-md",
+  });
+}
 
   if (payment.association_member_id) {
     links.push({
@@ -471,16 +471,25 @@ function PaymentCard({
         </div>
       </div>
 
-      {payment.note && (
-        <div className="mt-3 min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-3">
-          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-            {isGerman ? "NOTIZ" : "NOT"}
-          </p>
-          <p className="mt-1 break-words text-sm leading-6 text-slate-600">
-            {payment.note}
-          </p>
-        </div>
-      )}
+      <div className="mt-3 min-h-[76px] min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-3">
+  <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+    {isGerman ? "NOTIZ" : "NOT"}
+  </p>
+
+  <p
+    className={`mt-1 break-words text-sm leading-6 ${
+      payment.note?.trim()
+        ? "font-medium text-slate-600"
+        : "italic text-slate-400"
+    }`}
+  >
+    {payment.note?.trim()
+      ? payment.note
+      : isGerman
+        ? "Keine Notiz eingetragen."
+        : "Not girilmedi."}
+  </p>
+</div>
 
       {payment.status === "cancelled" &&
         (payment.cancellation_reason || cancelledAt) && (
@@ -503,7 +512,7 @@ function PaymentCard({
           </div>
         )}
 
-      <div className="mt-4 flex min-w-0 flex-wrap gap-2">
+      <div className="mt-auto flex min-w-0 flex-wrap gap-2 pt-4">
         {paymentDetailLinks(payment, isGerman).map((link) => (
           <Link
             key={link.href}
@@ -669,9 +678,6 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
   const firstVisibleNumber =
     filteredPayments.length > 0 ? firstPaymentIndex + 1 : 0;
   const lastVisibleNumber = firstPaymentIndex + visiblePayments.length;
-
-  const desktopLeftPayments = visiblePayments.filter((_, index) => index % 2 === 0);
-  const desktopRightPayments = visiblePayments.filter((_, index) => index % 2 === 1);
 
   const buildPageHref = (targetPage: number) => {
     const params = new URLSearchParams();
@@ -1111,14 +1117,9 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 {visiblePayments.map(renderPaymentCard)}
               </div>
 
-              <div className="hidden min-w-0 items-start gap-4 xl:grid xl:grid-cols-2">
-                <div className="flex min-w-0 flex-col gap-4">
-                  {desktopLeftPayments.map(renderPaymentCard)}
-                </div>
-                <div className="flex min-w-0 flex-col gap-4">
-                  {desktopRightPayments.map(renderPaymentCard)}
-                </div>
-              </div>
+              <div className="hidden min-w-0 gap-4 xl:grid xl:grid-cols-2">
+  {visiblePayments.map(renderPaymentCard)}
+</div>
 
               {totalPages > 1 && (
                 <nav

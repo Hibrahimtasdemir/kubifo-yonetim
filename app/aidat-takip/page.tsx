@@ -708,11 +708,11 @@ export default async function AidatTakipPage({
               </button>
 
               <Link
-                href="/aidat-takip"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-100"
-              >
-                {isGerman ? "Zurücksetzen" : "Temizle"}
-              </Link>
+  href="/aidat-takip"
+  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+>
+  {isGerman ? "Zurücksetzen" : "Temizle"}
+</Link>
             </div>
           </form>
 
@@ -813,11 +813,11 @@ export default async function AidatTakipPage({
                             </Link>
 
                             <Link
-                              href={`/ogrenciler/${row.studentId}`}
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
-                            >
-                              {isGerman ? "Details" : "Detay"}
-                            </Link>
+  href={`/ogrenciler/${row.studentId}`}
+  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#31596f] bg-[#31596f] px-3 py-1.5 text-xs font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+>
+  {isGerman ? "Details" : "Detay"}
+</Link>
                           </div>
                         </td>
                       </tr>

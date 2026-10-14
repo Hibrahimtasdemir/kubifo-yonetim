@@ -28,6 +28,7 @@ const routeMatrix: Record<
       "/kullanicilar",
       "/ogrenciler/yeni",
       "/ayarlar/ucret-tarifeleri",
+      "/giderler/kategoriler",
       "/islem-gecmisi",
     ],
     denied: [],
@@ -44,6 +45,7 @@ const routeMatrix: Record<
       "/bagiscilar",
     ],
     denied: [
+      "/giderler/kategoriler",
       "/kullanicilar",
       "/ogrenciler/yeni",
       "/ayarlar/ucret-tarifeleri",

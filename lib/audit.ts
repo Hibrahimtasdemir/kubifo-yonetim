@@ -139,6 +139,19 @@ association_project_document_updated:
 
 association_project_document_deleted:
   "Proje belgesi silindi.",
+  curriculum_week_resource_linked:
+  "Müfredat haftasına merkezi kaynak bağlandı.",
+curriculum_week_resource_updated:
+  "Müfredat haftasının kaynak eşleştirmesi güncellendi.",
+curriculum_week_resource_removed:
+  "Müfredat haftasından merkezi kaynak kaldırıldı.",
+
+class_curriculum_week_resource_linked:
+  "Sınıf haftasına özel kaynak bağlandı.",
+class_curriculum_week_resource_updated:
+  "Sınıf haftasının kaynak eşleştirmesi güncellendi.",
+class_curriculum_week_resource_removed:
+  "Sınıf haftasından özel kaynak kaldırıldı.",
 };
 
 function normalizeMetadataKey(key: string) {
@@ -209,8 +222,28 @@ function sanitizeAuditMetadata(metadata: Record<string, unknown>) {
   return sanitizeAuditValue(metadata) as Record<string, unknown>;
 }
 
-function sanitizeAuditSummary(action: string) {
-  return SAFE_PERSONAL_SUMMARIES[action] ?? "İşlem gerçekleştirildi.";
+function sanitizeAuditSummary(
+  action: string,
+  entityType: string,
+) {
+  if (
+    action === "create" &&
+    entityType === "education_resource"
+  ) {
+    return "Kaynak oluşturuldu.";
+  }
+
+  if (
+    action === "delete" &&
+    entityType === "education_resource"
+  ) {
+    return "Kaynak silindi.";
+  }
+
+  return (
+    SAFE_PERSONAL_SUMMARIES[action] ??
+    "İşlem gerçekleştirildi."
+  );
 }
 
 export async function createAuditLog({
@@ -228,7 +261,7 @@ export async function createAuditLog({
     action,
     entity_type: entityType,
     entity_id: entityId,
-    summary: sanitizeAuditSummary(action),
+    summary: sanitizeAuditSummary(action, entityType),
     metadata: sanitizeAuditMetadata(metadata),
   });
 

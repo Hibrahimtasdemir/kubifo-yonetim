@@ -122,6 +122,19 @@ association_project_document_deleted: "Proje belgesi silindi",
     class_teacher_assigned: "Sınıfa öğretmen atandı",
     curriculum_drive_folder_linked: "Müfredat haftasına Drive klasörü bağlandı",
     curriculum_drive_folders_bulk_linked: "Müfredat Drive klasörleri toplu bağlandı",
+    curriculum_week_resource_linked:
+  "Müfredat haftasına kaynak bağlandı",
+curriculum_week_resource_updated:
+  "Müfredat kaynak eşleştirmesi güncellendi",
+curriculum_week_resource_removed:
+  "Müfredat haftasından kaynak kaldırıldı",
+
+class_curriculum_week_resource_linked:
+  "Sınıfa özel kaynak bağlandı",
+class_curriculum_week_resource_updated:
+  "Sınıf kaynak eşleştirmesi güncellendi",
+class_curriculum_week_resource_removed:
+  "Sınıfa özel kaynak kaldırıldı",
     email_campaign_sent: "E-posta kampanyası gönderildi",
     expense_document_uploaded: "Gider belgesi yüklendi",
     finance_year_end_report_exported: "Yıl sonu finans raporu dışa aktarıldı",
@@ -232,6 +245,19 @@ association_project_document_deleted: "Projektdokument gelöscht",
     curriculum_drive_folder_linked: "Drive-Ordner mit Lehrplanwoche verknüpft",
     curriculum_drive_folders_bulk_linked:
       "Drive-Ordner für Lehrplanwochen gesammelt verknüpft",
+      curriculum_week_resource_linked:
+  "Material mit Lehrplanwoche verknüpft",
+curriculum_week_resource_updated:
+  "Lehrplan-Materialzuordnung aktualisiert",
+curriculum_week_resource_removed:
+  "Material aus Lehrplanwoche entfernt",
+
+class_curriculum_week_resource_linked:
+  "Klassenspezifisches Material verknüpft",
+class_curriculum_week_resource_updated:
+  "Klassen-Materialzuordnung aktualisiert",
+class_curriculum_week_resource_removed:
+  "Klassenspezifisches Material entfernt",
     email_campaign_sent: "E-Mail-Kampagne gesendet",
     expense_document_uploaded: "Ausgabenbeleg hochgeladen",
     finance_year_end_report_exported: "Jahresfinanzbericht exportiert",
@@ -292,6 +318,10 @@ project_document: "Proje belgesi",
     finance_year_end_report: "Yıl sonu finans raporu",
     guardian: "Veli hesabı",
     student_special_category_authorization: "Özel kategori yetkilendirmesi",
+    curriculum_week_resource_link:
+  "Müfredat kaynak eşleştirmesi",
+class_curriculum_week_resource_link:
+  "Sınıf kaynak eşleştirmesi",
   },
   de: {
     facility_area: "Raum",
@@ -339,6 +369,10 @@ project_document: "Projektdokument",
     finance_year_end_report: "Jahresfinanzbericht",
     guardian: "Eltern-/Erziehungsberechtigtenkonto",
     student_special_category_authorization: "Spezialkategorie-Berechtigung",
+    curriculum_week_resource_link:
+  "Lehrplan-Materialzuordnung",
+class_curriculum_week_resource_link:
+  "Klassen-Materialzuordnung",
   },
 };
 
@@ -397,7 +431,27 @@ function actionLabel(action: string, locale: AppLocale) {
     (locale === "de" ? "Sonstiger Vorgang" : "Diğer işlem")
   );
 }
+function contextualActionLabel(
+  action: string,
+  entityType: string,
+  locale: AppLocale,
+) {
+  if (entityType === "education_resource") {
+    if (action === "create") {
+      return locale === "de"
+        ? "Material erstellt"
+        : "Kaynak oluşturuldu";
+    }
 
+    if (action === "delete") {
+      return locale === "de"
+        ? "Material gelöscht"
+        : "Kaynak silindi";
+    }
+  }
+
+  return actionLabel(action, locale);
+}
 function actionClassName(action: string) {
   const classes: Record<string, string> = {
     facility_area_created: "bg-blue-100 text-blue-800",
@@ -499,6 +553,19 @@ function actionClassName(action: string) {
     guardian_profile_anonymized: "bg-violet-100 text-violet-800",
     student_special_category_legacy_review_queued: "bg-amber-100 text-amber-800",
     student_special_category_write_review_queued: "bg-amber-100 text-amber-800",
+    curriculum_week_resource_linked:
+  "bg-emerald-100 text-emerald-800",
+curriculum_week_resource_updated:
+  "bg-blue-100 text-blue-800",
+curriculum_week_resource_removed:
+  "bg-red-100 text-red-800",
+
+class_curriculum_week_resource_linked:
+  "bg-emerald-100 text-emerald-800",
+class_curriculum_week_resource_updated:
+  "bg-blue-100 text-blue-800",
+class_curriculum_week_resource_removed:
+  "bg-red-100 text-red-800",
   };
 
   return classes[action] ?? "bg-slate-100 text-slate-700";
@@ -526,7 +593,49 @@ function isGenericSummary(summary: string | null | undefined) {
     normalized === normalizeComparableText("Aktion durchgeführt.")
   );
 }
+function fallbackAuditSummary(
+  action: string,
+  locale: AppLocale,
+) {
+  const summaries: Record<
+    AppLocale,
+    Record<string, string>
+  > = {
+    tr: {
+      curriculum_week_resource_linked:
+        "Müfredat haftasına merkezi kaynak bağlandı.",
+      curriculum_week_resource_updated:
+        "Müfredat haftasının kaynak eşleştirmesi güncellendi.",
+      curriculum_week_resource_removed:
+        "Müfredat haftasından merkezi kaynak kaldırıldı.",
 
+      class_curriculum_week_resource_linked:
+        "Sınıf haftasına özel kaynak bağlandı.",
+      class_curriculum_week_resource_updated:
+        "Sınıf haftasının kaynak eşleştirmesi güncellendi.",
+      class_curriculum_week_resource_removed:
+        "Sınıf haftasından özel kaynak kaldırıldı.",
+    },
+
+    de: {
+      curriculum_week_resource_linked:
+        "Ein zentrales Material wurde mit der Lehrplanwoche verknüpft.",
+      curriculum_week_resource_updated:
+        "Die Materialzuordnung der Lehrplanwoche wurde aktualisiert.",
+      curriculum_week_resource_removed:
+        "Ein zentrales Material wurde aus der Lehrplanwoche entfernt.",
+
+      class_curriculum_week_resource_linked:
+        "Ein klassenspezifisches Material wurde mit der Woche verknüpft.",
+      class_curriculum_week_resource_updated:
+        "Die klassenspezifische Materialzuordnung wurde aktualisiert.",
+      class_curriculum_week_resource_removed:
+        "Ein klassenspezifisches Material wurde aus der Woche entfernt.",
+    },
+  };
+
+  return summaries[locale][action] ?? actionLabel(action, locale);
+}
 export default async function AuditLogPage() {
   await requireAnyRole("admin");
 
@@ -638,11 +747,15 @@ export default async function AuditLogPage() {
                   ? profileById.get(log.actor_user_id)
                   : null;
 
-                const resolvedActionLabel = actionLabel(log.action, locale);
+                const resolvedActionLabel = contextualActionLabel(
+  log.action,
+  log.entity_type,
+  locale,
+);
                 const resolvedEntityLabel = entityLabel(log.entity_type, locale);
                 const displaySummary = isGenericSummary(log.summary)
-                  ? resolvedActionLabel
-                  : log.summary;
+  ? fallbackAuditSummary(log.action, locale)
+  : log.summary;
 return (
                   <article
                     key={log.id}
