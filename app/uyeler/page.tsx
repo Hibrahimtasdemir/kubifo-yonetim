@@ -399,133 +399,167 @@ export default async function MembersPage({
 
                 return (
                   <article
-                    key={member.id}
-                    className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md motion-reduce:transform-none sm:p-5"
-                  >
-                    <div className="flex min-w-0 items-start justify-between gap-3">
-                      <div className="min-w-0 flex-1">
-                        <p className="break-words font-mono text-xs font-black tracking-wider text-slate-400">
-                          {member.member_number ?? (isGerman ? "KEINE MITGLIEDS-NR." : "ÜYE NO YOK")}
-                        </p>
+  key={member.id}
+  className="flex min-w-0 flex-col rounded-2xl border border-slate-300 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#8faab8] hover:shadow-md motion-reduce:transform-none sm:p-5"
+>
+  <div className="flex min-w-0 items-start justify-between gap-4">
+    <div className="min-w-0 flex-1">
+      <p className="break-words font-mono text-xs font-black tracking-wider text-slate-400">
+        {member.member_number ??
+          (isGerman
+            ? "KEINE MITGLIEDS-NR."
+            : "ÜYE NO YOK")}
+      </p>
 
-                        {canManageMembers ? (
-                          <Link
-                            href={`/uyeler/${member.id}`}
-                            className="mt-1 block break-words text-lg font-black leading-6 text-slate-950 transition hover:text-blue-700"
-                          >
-                            {memberFullName}
-                          </Link>
-                        ) : (
-                          <h3 className="mt-1 break-words text-lg font-black leading-6 text-slate-950">
-                            {memberFullName}
-                          </h3>
-                        )}
-                      </div>
+      {canManageMembers ? (
+        <Link
+          href={`/uyeler/${member.id}`}
+          className="mt-1 block break-words text-xl font-black leading-7 text-slate-950 transition hover:text-[#31596f]"
+        >
+          {memberFullName}
+        </Link>
+      ) : (
+        <h3 className="mt-1 break-words text-xl font-black leading-7 text-slate-950">
+          {memberFullName}
+        </h3>
+      )}
+    </div>
 
-                      <StatusPill
-                        tone={memberStatusTone(member.status)}
-                        shine={member.status === "active"}
-                        className="shrink-0"
-                      >
-                        {memberStatusLabel(member.status, isGerman)}
-                      </StatusPill>
-                    </div>
+    <StatusPill
+      tone={memberStatusTone(member.status)}
+      shine={member.status === "active"}
+      className="shrink-0"
+    >
+      {memberStatusLabel(
+        member.status,
+        isGerman,
+      )}
+    </StatusPill>
+  </div>
 
-                    <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
-                      <div className="min-w-0 rounded-xl bg-slate-50 p-3">
-                        <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                          {isGerman ? "KONTAKT" : "İLETİŞİM"}
-                        </dt>
+  <div className="mt-4 rounded-2xl border border-slate-300 bg-slate-50/80 p-4">
+    <dl className="grid min-w-0 gap-4 sm:grid-cols-2">
+      <div className="min-w-0">
+        <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-[#607889]">
+          {isGerman ? "KONTAKT" : "İLETİŞİM"}
+        </dt>
 
-                        <dd className="mt-2 min-w-0 text-sm">
-                          {member.phone && (
-                            <a
-                              href={`tel:${member.phone}`}
-                              className="block break-words font-bold text-blue-700 hover:underline"
-                            >
-                              {member.phone}
-                            </a>
-                          )}
+        <dd className="mt-2 min-w-0 text-sm">
+          {member.phone && (
+            <a
+              href={`tel:${member.phone}`}
+              className="block break-words font-black text-[#264253] hover:underline"
+            >
+              {member.phone}
+            </a>
+          )}
 
-                          {member.email && (
-                            <a
-                              href={`mailto:${member.email}`}
-                              className="mt-1 block break-all text-slate-600 hover:text-blue-700 hover:underline"
-                            >
-                              {member.email}
-                            </a>
-                          )}
+          {member.email && (
+            <a
+              href={`mailto:${member.email}`}
+              className="mt-1 block break-all font-medium text-slate-600 transition hover:text-[#264253] hover:underline"
+            >
+              {member.email}
+            </a>
+          )}
 
-                          {!member.phone && !member.email && (
-                            <span className="text-slate-400">—</span>
-                          )}
-                        </dd>
-                      </div>
+          {!member.phone &&
+            !member.email && (
+              <span className="text-slate-400">
+                —
+              </span>
+            )}
+        </dd>
+      </div>
 
-                      <div className="min-w-0 rounded-xl bg-slate-50 p-3">
-                        <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                          {isGerman ? "STADT / BEGINN" : "ŞEHİR / BAŞLANGIÇ"}
-                        </dt>
+      <div className="min-w-0 border-t border-slate-200 pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+        <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-[#607889]">
+          {isGerman
+            ? "STADT / BEGINN"
+            : "ŞEHİR / BAŞLANGIÇ"}
+        </dt>
 
-                        <dd className="mt-2 break-words text-sm font-bold text-slate-800">
-                          {member.city ?? "—"}
-                        </dd>
+        <dd className="mt-2 break-words text-sm font-black text-[#264253]">
+          {member.city ?? "—"}
+        </dd>
 
-                        <dd className="mt-1 text-xs text-slate-500">
-                          {formatDate(member.joined_date, locale)}
-                        </dd>
-                      </div>
-                    </dl>
+        <dd className="mt-1 text-xs font-semibold text-slate-500">
+          {formatDate(
+            member.joined_date,
+            locale,
+          )}
+        </dd>
+      </div>
+    </dl>
+  </div>
 
-                    {canViewFinancial &&
-                      member.membership_fee_amount !== undefined && (
-                        <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                          <div className="flex min-w-0 items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                                {isGerman ? "MITGLIEDSBEITRAG" : "ÜYELİK AİDATI"}
-                              </p>
+  {canViewFinancial &&
+    member.membership_fee_amount !==
+      undefined && (
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-4 shadow-sm">
+          <p className="text-[11px] font-black uppercase tracking-[0.12em] text-emerald-700">
+            {isGerman
+              ? "MITGLIEDSBEITRAG"
+              : "ÜYELİK AİDATI"}
+          </p>
 
-                              <p className="mt-1 break-words text-lg font-black tabular-nums text-emerald-900">
-                                {formatEuro(member.membership_fee_amount)}
-                              </p>
+          <p className="mt-2 break-words text-xl font-black tabular-nums text-emerald-900">
+            {formatEuro(
+              member.membership_fee_amount,
+            )}
+          </p>
 
-                              <p className="mt-1 text-xs font-semibold text-emerald-700">
-                                {periodLabel(member.membership_fee_period, isGerman)}
-                              </p>
-                            </div>
+          <p className="mt-1 text-xs font-bold text-emerald-700">
+            {periodLabel(
+              member.membership_fee_period,
+              isGerman,
+            )}
+          </p>
+        </div>
 
-                            <div className="min-w-0 text-right">
-                              <p className="text-[11px] font-black tracking-[0.12em] text-emerald-700">
-                                {isGerman ? "JAHRESPLAN" : "YILLIK PLAN"}
-                              </p>
+        <div className="rounded-2xl border border-[#8faab8] bg-[#dfecef] p-4 shadow-sm">
+          <p className="text-[11px] font-black uppercase tracking-[0.12em] text-[#31596f]">
+            {isGerman
+              ? "JAHRESPLAN"
+              : "YILLIK PLAN"}
+          </p>
 
-                              <p className="mt-1 break-words text-sm font-black tabular-nums text-emerald-900">
-                                {formatEuro(expectedYearlyFee)}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      )}
+          <p className="mt-2 break-words text-xl font-black tabular-nums text-[#264253]">
+            {formatEuro(expectedYearlyFee)}
+          </p>
 
-                    {canManageMembers && (
-                      <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
-                        <Link
-                          href={`/uyeler/${member.id}`}
-                          className="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-blue-700"
-                        >
-                          {isGerman ? "Mitglieddetails" : "Üye Detayı"}
-                        </Link>
+          <p className="mt-1 text-xs font-bold text-[#527387]">
+            {isGerman
+              ? "Geplanter Jahresbeitrag"
+              : "Planlanan yıllık toplam"}
+          </p>
+        </div>
+      </div>
+    )}
 
-                        <Link
-                          href={`/uyeler/${member.id}/sil`}
-                          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
-                        >
-                          {isGerman ? "Löschen / Prüfen" : "Sil / Kontrol Et"}
-                        </Link>
-                      </div>
-                    )}
-                  </article>
+  {canManageMembers && (
+    <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
+      <Link
+        href={`/uyeler/${member.id}`}
+        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md"
+      >
+        {isGerman
+          ? "Mitglieddetails"
+          : "Üye Detayı"}
+      </Link>
+
+      <Link
+        href={`/uyeler/${member.id}/sil`}
+        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 shadow-sm transition hover:border-rose-400 hover:bg-rose-100"
+      >
+        {isGerman
+          ? "Löschen / Prüfen"
+          : "Sil / Kontrol Et"}
+      </Link>
+    </div>
+  )}
+</article>
                 );
               })}
             </div>

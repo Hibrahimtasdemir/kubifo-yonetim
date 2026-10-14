@@ -377,107 +377,122 @@ export default async function DonorsPage({
             <div className="grid min-w-0 gap-4 md:grid-cols-2 2xl:grid-cols-3">
               {filteredDonors.map((donor) => (
                 <article
-                  key={donor.id}
-                  className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md motion-reduce:transform-none sm:p-5"
-                >
-                  <div className="flex min-w-0 items-start justify-between gap-3">
-                    <div className="min-w-0 flex-1">
-                      <StatusPill tone={donorTypeTone(donor.donor_type)}>
-                        {donorTypeLabel(donor.donor_type, isGerman)}
-                      </StatusPill>
+  key={donor.id}
+  className="flex min-w-0 flex-col rounded-2xl border border-slate-300 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-[#8faab8] hover:shadow-md motion-reduce:transform-none sm:p-5"
+>
+  <div className="flex min-w-0 items-start justify-between gap-4">
+    <div className="min-w-0 flex-1">
+      <StatusPill tone={donorTypeTone(donor.donor_type)}>
+        {donorTypeLabel(
+          donor.donor_type,
+          isGerman,
+        )}
+      </StatusPill>
 
-                      {canManageDonors ? (
-                        <Link
-                          href={`/bagiscilar/${donor.id}`}
-                          className="mt-2 block break-words text-lg font-black leading-6 text-slate-950 transition hover:text-violet-700"
-                        >
-                          {donor.display_name}
-                        </Link>
-                      ) : (
-                        <h3 className="mt-2 break-words text-lg font-black leading-6 text-slate-950">
-                          {donor.display_name}
-                        </h3>
-                      )}
+      {canManageDonors ? (
+        <Link
+          href={`/bagiscilar/${donor.id}`}
+          className="mt-2 block break-words text-xl font-black leading-7 text-slate-950 transition hover:text-[#31596f]"
+        >
+          {donor.display_name}
+        </Link>
+      ) : (
+        <h3 className="mt-2 break-words text-xl font-black leading-7 text-slate-950">
+          {donor.display_name}
+        </h3>
+      )}
 
-                      {donor.contact_person_name && (
-                        <p className="mt-1 break-words text-sm text-slate-500">
-                          {isGerman ? "Kontakt" : "İrtibat"}:{" "}
-                          <span className="font-bold text-slate-700">
-                            {donor.contact_person_name}
-                          </span>
-                        </p>
-                      )}
-                    </div>
+      {donor.contact_person_name && (
+        <p className="mt-1 break-words text-sm font-medium text-slate-500">
+          {isGerman ? "Kontakt" : "İrtibat"}:{" "}
+          <span className="font-black text-slate-700">
+            {donor.contact_person_name}
+          </span>
+        </p>
+      )}
+    </div>
 
-                    <StatusPill
-                      tone={donorStatusTone(donor.is_active)}
-                      shine={donor.is_active}
-                      className="shrink-0"
-                    >
-                      {donorStatusLabel(donor.is_active, isGerman)}
-                    </StatusPill>
-                  </div>
+    <StatusPill
+      tone={donorStatusTone(donor.is_active)}
+      shine={donor.is_active}
+      className="shrink-0"
+    >
+      {donorStatusLabel(
+        donor.is_active,
+        isGerman,
+      )}
+    </StatusPill>
+  </div>
 
-                  <dl className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
-                    <div className="min-w-0 rounded-xl bg-slate-50 p-3">
-                      <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                        {isGerman ? "KONTAKT" : "İLETİŞİM"}
-                      </dt>
+  <div className="mt-4 rounded-2xl border border-slate-300 bg-slate-50/80 p-4">
+    <dl className="grid min-w-0 gap-4 sm:grid-cols-2">
+      <div className="min-w-0">
+        <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-[#607889]">
+          {isGerman ? "KONTAKT" : "İLETİŞİM"}
+        </dt>
 
-                      <dd className="mt-2 min-w-0 text-sm">
-                        {donor.phone && (
-                          <a
-                            href={`tel:${donor.phone}`}
-                            className="block break-words font-bold text-violet-700 hover:underline"
-                          >
-                            {donor.phone}
-                          </a>
-                        )}
+        <dd className="mt-2 min-w-0 text-sm">
+          {donor.phone && (
+            <a
+              href={`tel:${donor.phone}`}
+              className="block break-words font-black text-[#264253] hover:underline"
+            >
+              {donor.phone}
+            </a>
+          )}
 
-                        {donor.email && (
-                          <a
-                            href={`mailto:${donor.email}`}
-                            className="mt-1 block break-all text-slate-600 hover:text-violet-700 hover:underline"
-                          >
-                            {donor.email}
-                          </a>
-                        )}
+          {donor.email && (
+            <a
+              href={`mailto:${donor.email}`}
+              className="mt-1 block break-all font-medium text-slate-600 transition hover:text-[#264253] hover:underline"
+            >
+              {donor.email}
+            </a>
+          )}
 
-                        {!donor.phone && !donor.email && (
-                          <span className="text-slate-400">—</span>
-                        )}
-                      </dd>
-                    </div>
+          {!donor.phone &&
+            !donor.email && (
+              <span className="text-slate-400">
+                —
+              </span>
+            )}
+        </dd>
+      </div>
 
-                    <div className="min-w-0 rounded-xl bg-slate-50 p-3">
-                      <dt className="text-[11px] font-black tracking-[0.12em] text-slate-400">
-                        {isGerman ? "STADT" : "ŞEHİR"}
-                      </dt>
+      <div className="min-w-0 border-t border-slate-200 pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+        <dt className="text-[11px] font-black uppercase tracking-[0.12em] text-[#607889]">
+          {isGerman ? "STADT" : "ŞEHİR"}
+        </dt>
 
-                      <dd className="mt-2 break-words text-sm font-bold text-slate-800">
-                        {donor.city ?? "—"}
-                      </dd>
-                    </div>
-                  </dl>
+        <dd className="mt-2 break-words text-sm font-black text-[#264253]">
+          {donor.city ?? "—"}
+        </dd>
+      </div>
+    </dl>
+  </div>
 
-                  {canManageDonors && (
-                    <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
-                      <Link
-                        href={`/bagiscilar/${donor.id}`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-violet-700"
-                      >
-                        {isGerman ? "Spenderdetails" : "Bağışçı Detayı"}
-                      </Link>
+  {canManageDonors && (
+    <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
+      <Link
+        href={`/bagiscilar/${donor.id}`}
+        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md"
+      >
+        {isGerman
+          ? "Spenderdetails"
+          : "Bağışçı Detayı"}
+      </Link>
 
-                      <Link
-                        href={`/bagiscilar/${donor.id}/sil`}
-                        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-bold text-rose-700 transition hover:bg-rose-100"
-                      >
-                        {isGerman ? "Löschen / Prüfen" : "Sil / Kontrol Et"}
-                      </Link>
-                    </div>
-                  )}
-                </article>
+      <Link
+        href={`/bagiscilar/${donor.id}/sil`}
+        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 shadow-sm transition hover:border-rose-400 hover:bg-rose-100"
+      >
+        {isGerman
+          ? "Löschen / Prüfen"
+          : "Sil / Kontrol Et"}
+      </Link>
+    </div>
+  )}
+</article>
               ))}
             </div>
           ) : (
