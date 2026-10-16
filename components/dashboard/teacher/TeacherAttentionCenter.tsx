@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-
+import AttentionGlow from "@/components/ui/AttentionGlow";
 export type TeacherAttentionItem = {
   id: string;
   kind:
@@ -141,12 +141,16 @@ export default async function TeacherAttentionCenter({
 
   return (
     <section
-      className={`relative overflow-hidden rounded-[28px] border-2 bg-white shadow-[0_14px_34px_rgba(15,23,42,0.07)] ${
-        hasItems
-          ? "border-amber-200"
-          : "border-emerald-200"
-      }`}
-    >
+  className={`relative isolate overflow-hidden rounded-[28px] border-2 bg-white transition duration-300 ${
+    hasItems
+      ? "border-amber-300 shadow-[0_18px_44px_-22px_rgba(245,158,11,0.42)] ring-1 ring-amber-200/70"
+      : "border-emerald-200 shadow-[0_12px_32px_-24px_rgba(16,185,129,0.28)]"
+  }`}
+>
+  <AttentionGlow
+    tone={hasItems ? "warning" : "success"}
+    active={hasItems}
+  />
       <div
         aria-hidden="true"
         className={`absolute inset-x-0 top-0 h-1.5 ${

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import DelightActionLink from "@/components/ui/DelightActionLink";
 
 type AppLocale = "tr" | "de";
 
@@ -101,7 +101,11 @@ const copy = {
   },
 } as const;
 
-type MetricTone = "violet" | "blue" | "amber" | "emerald";
+type MetricTone =
+  | "violet"
+  | "blue"
+  | "amber"
+  | "emerald";
 
 function MetricCard({
   label,
@@ -121,27 +125,34 @@ function MetricCard({
       accent: "bg-violet-500",
       label: "text-violet-700",
       value: "text-violet-800",
+      glow: "bg-violet-400/12",
     },
+
     blue: {
       wrapper:
         "border-blue-300 bg-gradient-to-br from-white to-blue-50/80",
       accent: "bg-blue-500",
       label: "text-blue-700",
       value: "text-blue-800",
+      glow: "bg-blue-400/12",
     },
+
     amber: {
       wrapper:
         "border-amber-300 bg-gradient-to-br from-white to-amber-50/80",
       accent: "bg-amber-500",
       label: "text-amber-700",
       value: "text-amber-800",
+      glow: "bg-amber-400/12",
     },
+
     emerald: {
       wrapper:
         "border-emerald-300 bg-gradient-to-br from-white to-emerald-50/80",
       accent: "bg-emerald-500",
       label: "text-emerald-700",
       value: "text-emerald-800",
+      glow: "bg-emerald-400/12",
     },
   } as const;
 
@@ -149,24 +160,31 @@ function MetricCard({
 
   return (
     <article
-      className={`relative min-w-0 overflow-hidden rounded-[24px] border p-5 shadow-[0_10px_30px_rgba(15,23,42,0.04)] ${current.wrapper}`}
+      className={`group/metric relative min-w-0 overflow-hidden rounded-[24px] border p-5 shadow-[0_16px_40px_-34px_rgba(15,23,42,0.55)] transition duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(15,23,42,0.48)] motion-reduce:transform-none motion-reduce:transition-none ${current.wrapper}`}
     >
       <span
         aria-hidden="true"
-        className={`absolute left-5 top-0 h-1 w-14 rounded-b-full ${current.accent}`}
+        className={`pointer-events-none absolute -right-10 -top-12 h-28 w-28 rounded-full ${current.glow} opacity-0 blur-2xl transition duration-300 group-hover/metric:opacity-100 motion-reduce:transition-none`}
+      />
+
+      <span
+        aria-hidden="true"
+        className={`absolute left-5 top-0 h-1 w-14 rounded-b-full ${current.accent} transition-all duration-300 group-hover/metric:w-20 motion-reduce:transition-none`}
       />
 
       <p
-        className={`pt-1 text-[13px] font-black uppercase tracking-[0.12em] ${current.label}`}
+        className={`relative z-10 pt-1 text-[13px] font-black uppercase tracking-[0.12em] ${current.label}`}
       >
         {label}
       </p>
 
-      <p className={`mt-5 text-4xl font-black leading-none ${current.value}`}>
+      <p
+        className={`relative z-10 mt-5 text-4xl font-black leading-none ${current.value}`}
+      >
         {value}
       </p>
 
-      <p className="mt-4 text-[15px] font-medium leading-6 text-slate-500">
+      <p className="relative z-10 mt-4 text-[15px] font-medium leading-6 text-slate-500">
         {description}
       </p>
     </article>
@@ -275,26 +293,29 @@ export default async function TeacherPortalCommandCenter({
             </div>
 
             <div className="flex shrink-0 flex-wrap gap-3">
-              <Link
-                href="/bildirimler"
-                className="relative inline-flex min-h-12 items-center justify-center rounded-2xl border border-slate-200 bg-white px-5 text-[14px] font-black text-[#264253] shadow-sm transition hover:bg-slate-50"
-              >
-                {t.notifications}
+  <DelightActionLink
+    href="/bildirimler"
+    variant="secondary"
+    size="lg"
+  >
+    {t.notifications}
 
-                {unreadAnnouncementCount > 0 && (
-                  <span className="ml-2 inline-flex min-w-6 items-center justify-center rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-black text-white">
-                    {unreadAnnouncementCount}
-                  </span>
-                )}
-              </Link>
+    {unreadAnnouncementCount > 0 && (
+      <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-black text-white">
+        {unreadAnnouncementCount}
+      </span>
+    )}
+  </DelightActionLink>
 
-              <Link
-                href={`/yoklama?date=${attendanceDate}`}
-                className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-[#264253] px-6 text-[14px] font-black text-white shadow-[0_8px_18px_rgba(38,66,83,0.18)] transition hover:bg-[#1b3140]"
-              >
-                {t.attendanceAction}
-              </Link>
-            </div>
+  <DelightActionLink
+    href={`/yoklama?date=${attendanceDate}`}
+    variant="primary"
+    size="lg"
+    showArrow
+  >
+    {t.attendanceAction}
+  </DelightActionLink>
+</div>
           </div>
         </div>
 

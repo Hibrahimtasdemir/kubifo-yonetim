@@ -14,6 +14,9 @@ import ClassOverviewGrid, {
 import TeacherDashboard from "@/components/dashboard/TeacherDashboard";
 import ParentDashboard from "@/components/dashboard/ParentDashboard";
 import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPanel";
+import DelightActionLink from "@/components/ui/DelightActionLink";
+import AttentionGlow from "@/components/ui/AttentionGlow";
+import DelightActionTile from "@/components/ui/DelightActionTile";
 
 type StudentRow = {
   id: string;
@@ -1119,9 +1122,21 @@ export default async function Home() {
                 <p className="mt-2 text-sm font-medium leading-6 text-slate-500">{adminUi.description}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Link href="/bildirimler" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white shadow-[0_8px_18px_rgba(38,66,83,0.18)] transition hover:bg-[#1b3140]">{adminUi.notifications}</Link>
-                <Link href="/ogrenciler/yeni" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white transition hover:bg-[#1b3140]">{adminUi.newStudent}</Link>
-              </div>
+  <DelightActionLink
+    href="/bildirimler"
+    variant="secondary"
+  >
+    {adminUi.notifications}
+  </DelightActionLink>
+
+  <DelightActionLink
+    href="/ogrenciler/yeni"
+    variant="primary"
+    showArrow
+  >
+    {adminUi.newStudent}
+  </DelightActionLink>
+</div>
             </div>
           </header>
 
@@ -1140,8 +1155,25 @@ export default async function Home() {
 
           <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
             <div className="min-w-0 space-y-5">
-              <section className="relative overflow-hidden rounded-[26px] border-2 border-amber-200 bg-white shadow-[0_12px_30px_rgba(15,23,42,0.06)]">
-                <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300" />
+             <section
+  className={`relative isolate overflow-hidden rounded-[26px] border-2 bg-white transition duration-300 ${
+    criticalCount > 0
+      ? "border-amber-300 shadow-[0_18px_42px_-22px_rgba(245,158,11,0.42)] ring-1 ring-amber-200/70"
+      : "border-emerald-200 shadow-[0_12px_30px_-24px_rgba(16,185,129,0.28)]"
+  }`}
+>
+  <AttentionGlow
+    tone={criticalCount > 0 ? "warning" : "success"}
+    active={criticalCount > 0}
+  />
+                <div
+  aria-hidden="true"
+  className={`absolute inset-x-0 top-0 h-1.5 ${
+    criticalCount > 0
+      ? "bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300"
+      : "bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-300"
+  }`}
+/>
                 <div className="border-b border-amber-100 bg-gradient-to-r from-amber-50/80 via-white to-white px-5 pb-4 pt-6 sm:px-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -1327,15 +1359,14 @@ export default async function Home() {
                 <p className="mt-1 text-[13px] font-semibold leading-5 text-slate-300">{adminUi.quickDescription}</p>
                 <div className="mt-4 grid gap-2.5">
                   {quickActions.map((action) => (
-                    <Link
-                      key={action.href}
-                      href={action.href}
-                      className="group inline-flex min-h-11 items-center rounded-xl border border-white/80 bg-white px-4 text-sm font-black text-[#264253] transition hover:border-white hover:bg-[#1b3140] hover:text-white"
-                    >
-                      {action.title}
-                      <span aria-hidden="true" className="ml-auto transition-transform group-hover:translate-x-0.5">→</span>
-                    </Link>
-                  ))}
+  <DelightActionTile
+    key={action.href}
+    href={action.href}
+    title={action.title}
+    compact
+    className="border-white/80 bg-white text-[#264253] hover:border-white hover:bg-[#1b3140] hover:text-white"
+  />
+))}
                 </div>
               </section>
             </aside>
@@ -1357,41 +1388,38 @@ export default async function Home() {
           eyebrow={dashboardHeader.eyebrow}
           title={dashboardHeader.title}
           description={dashboardHeader.description}
-          actions={
-            <>
-              <Link
-                href={
-                  isAdmin
-                    ? "/ogrenciler/yeni"
-                    : "/odemeler/yeni"
-                }
-                className={`inline-flex min-h-11 items-center justify-center rounded-xl px-5 py-3 text-center text-sm font-bold text-white transition ${
-                  isAdmin
-                    ? "bg-blue-600 hover:bg-blue-700"
-                    : "bg-emerald-600 hover:bg-emerald-700"
-                }`}
-              >
-                {isAdmin
-                  ? t(
-                      "page.quickActions.newStudent.title"
-                    )
-                  : t("page.header.addIncome")}
-              </Link>
+         actions={
+  <>
+    <DelightActionLink
+      href={
+        isAdmin
+          ? "/ogrenciler/yeni"
+          : "/odemeler/yeni"
+      }
+      variant="primary"
+      showArrow
+    >
+      {isAdmin
+        ? t(
+            "page.quickActions.newStudent.title"
+          )
+        : t("page.header.addIncome")}
+    </DelightActionLink>
 
-              <Link
-                href={
-                  isAdmin
-                    ? "/yoklama"
-                    : "/finans-raporlari"
-                }
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
-              >
-                {isAdmin
-                  ? t("page.modules.links.attendance")
-                  : t("page.header.financeReport")}
-              </Link>
-            </>
-          }
+    <DelightActionLink
+      href={
+        isAdmin
+          ? "/yoklama"
+          : "/finans-raporlari"
+      }
+      variant="secondary"
+    >
+      {isAdmin
+        ? t("page.modules.links.attendance")
+        : t("page.header.financeReport")}
+    </DelightActionLink>
+  </>
+}
         />
 
         {databaseError && (
@@ -1442,31 +1470,14 @@ export default async function Home() {
         >
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {quickActions.map((action) => (
-              <Link
-                key={action.href}
-                href={action.href}
-                className={`group/action min-w-0 rounded-2xl border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none motion-reduce:transition-none ${action.className}`}
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="break-words font-black leading-5">
-                      {action.title}
-                    </p>
-
-                    <p className="mt-1 text-xs leading-5 opacity-80">
-                      {action.description}
-                    </p>
-                  </div>
-
-                  <span
-                    aria-hidden="true"
-                    className="shrink-0 text-sm font-black opacity-40 transition group-hover/action:translate-x-0.5 group-hover/action:opacity-100"
-                  >
-                    →
-                  </span>
-                </div>
-              </Link>
-            ))}
+  <DelightActionTile
+    key={action.href}
+    href={action.href}
+    title={action.title}
+    description={action.description}
+    className={action.className}
+  />
+))}
           </div>
         </SectionCard>
 
@@ -1649,10 +1660,14 @@ export default async function Home() {
         </SectionCard>
 
         <SectionCard
-          className="mb-6 overflow-hidden"
-          eyebrow={t(
-            "page.feeSummary.eyebrow"
-          )}
+  className={`mb-6 overflow-hidden transition duration-300 ${
+    openStudentCount > 0
+      ? "ring-2 ring-amber-200/70 shadow-[0_18px_44px_-26px_rgba(245,158,11,0.36)]"
+      : ""
+  }`}
+  eyebrow={t(
+    "page.feeSummary.eyebrow"
+  )}
           title={t(
             "page.feeSummary.title",
             {
@@ -1665,7 +1680,16 @@ export default async function Home() {
           description={t(
             "page.feeSummary.description"
           )}
-        >
+        > <AttentionGlow
+  tone={
+    unpaidPaymentsCount > 0
+      ? "danger"
+      : openStudentCount > 0
+        ? "warning"
+        : "success"
+  }
+  active={openStudentCount > 0}
+/>
           <div className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <div className="min-w-0">
               <FeeStatusDonutChart
