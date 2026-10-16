@@ -11,7 +11,9 @@ import ParentChildProgress from "@/components/dashboard/parent/ParentChildProgre
 import ParentAnnouncementsPanel from "@/components/dashboard/parent/ParentAnnouncementsPanel";
 import CampaignDashboardPanel from "@/components/dashboard/CampaignDashboardPanel";
 import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPanel";
-
+import DelightActionLink from "@/components/ui/DelightActionLink";
+import AttentionGlow from "@/components/ui/AttentionGlow";
+import DelightActionTile from "@/components/ui/DelightActionTile";
 type AppLocale = "tr" | "de";
 
 const copy = {
@@ -140,27 +142,82 @@ function MetricCard({
   label: string;
   value: string | number;
   description: string;
-  tone: "violet" | "sky" | "amber" | "emerald";
+  tone:
+    | "violet"
+    | "sky"
+    | "amber"
+    | "emerald";
 }) {
   const tones = {
-    violet: "bg-violet-50",
-    sky: "bg-sky-50",
-    amber: "bg-amber-50",
-    emerald: "bg-emerald-50",
+    violet: {
+      wrapper:
+        "border-violet-300 bg-gradient-to-br from-white to-violet-50/80",
+      accent: "bg-violet-500",
+      label: "text-violet-700",
+      value: "text-violet-800",
+      glow: "bg-violet-400/12",
+    },
+
+    sky: {
+      wrapper:
+        "border-sky-300 bg-gradient-to-br from-white to-sky-50/80",
+      accent: "bg-sky-500",
+      label: "text-sky-700",
+      value: "text-sky-800",
+      glow: "bg-sky-400/12",
+    },
+
+    amber: {
+      wrapper:
+        "border-amber-300 bg-gradient-to-br from-white to-amber-50/80",
+      accent: "bg-amber-500",
+      label: "text-amber-700",
+      value: "text-amber-800",
+      glow: "bg-amber-400/12",
+    },
+
+    emerald: {
+      wrapper:
+        "border-emerald-300 bg-gradient-to-br from-white to-emerald-50/80",
+      accent: "bg-emerald-500",
+      label: "text-emerald-700",
+      value: "text-emerald-800",
+      glow: "bg-emerald-400/12",
+    },
   } as const;
 
+  const current = tones[tone];
+
   return (
-    <div className={`min-w-0 rounded-2xl p-4 ${tones[tone]}`}>
-      <p className="text-[10px] font-black uppercase tracking-[0.08em] text-slate-500">
+    <article
+      className={`group/metric relative min-w-0 overflow-hidden rounded-[24px] border p-5 shadow-[0_16px_40px_-34px_rgba(15,23,42,0.55)] transition duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(15,23,42,0.48)] motion-reduce:transform-none motion-reduce:transition-none ${current.wrapper}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -right-10 -top-12 h-28 w-28 rounded-full ${current.glow} opacity-0 blur-2xl transition duration-300 group-hover/metric:opacity-100 motion-reduce:transition-none`}
+      />
+
+      <span
+        aria-hidden="true"
+        className={`absolute left-5 top-0 h-1 w-14 rounded-b-full ${current.accent} transition-all duration-300 group-hover/metric:w-20 motion-reduce:transition-none`}
+      />
+
+      <p
+        className={`relative z-10 pt-1 text-[11px] font-black uppercase tracking-[0.1em] ${current.label}`}
+      >
         {label}
       </p>
-      <p className="mt-1 text-2xl font-black text-slate-950">
+
+      <p
+        className={`relative z-10 mt-4 text-3xl font-black leading-none ${current.value}`}
+      >
         {value}
       </p>
-      <p className="mt-1 text-xs font-semibold text-slate-500">
+
+      <p className="relative z-10 mt-3 text-sm font-semibold leading-5 text-slate-500">
         {description}
       </p>
-    </div>
+    </article>
   );
 }
 
@@ -200,13 +257,14 @@ async function EmptyParentDashboard({
           title={t.title}
           description={t.description}
           actions={
-            <Link
-              href="/bildirimler"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
-            >
-              {t.notifications}
-            </Link>
-          }
+  <DelightActionLink
+    href="/bildirimler"
+    variant="primary"
+    showArrow
+  >
+    {t.notifications}
+  </DelightActionLink>
+}
         />
 
         <SectionCard>
@@ -295,30 +353,33 @@ export default async function ParentDashboard({
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <Link
-                href="/aile-katilimi"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
-              >
-                {t.familyParticipation}
-                {pendingFamilyCount > 0 && (
-                  <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
-                    {pendingFamilyCount}
-                  </span>
-                )}
-              </Link>
+  <DelightActionLink
+    href="/aile-katilimi"
+    variant="secondary"
+  >
+    {t.familyParticipation}
 
-              <Link
-                href="/bildirimler"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-black text-white transition hover:bg-[#1b3140]"
-              >
-                {t.notifications}
-                {unreadCount > 0 && (
-                  <span className="ml-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-[#264253]">
-                    {unreadCount}
-                  </span>
-                )}
-              </Link>
-            </div>
+    {pendingFamilyCount > 0 && (
+      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+        {pendingFamilyCount}
+      </span>
+    )}
+  </DelightActionLink>
+
+  <DelightActionLink
+    href="/bildirimler"
+    variant="primary"
+    showArrow
+  >
+    {t.notifications}
+
+    {unreadCount > 0 && (
+      <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-[#264253]">
+        {unreadCount}
+      </span>
+    )}
+  </DelightActionLink>
+</div>
           </div>
         </header>
 
@@ -351,7 +412,17 @@ export default async function ParentDashboard({
 
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_350px]">
           <div className="min-w-0 space-y-5">
-            <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
+            <section
+  className={`relative isolate overflow-hidden rounded-2xl border bg-white p-4 transition duration-300 sm:p-[18px] ${
+    attentionCount > 0
+      ? "border-amber-300 shadow-[0_18px_40px_-24px_rgba(245,158,11,0.42)] ring-1 ring-amber-200/70"
+      : "border-emerald-200 shadow-[0_12px_30px_-24px_rgba(16,185,129,0.24)]"
+  }`}
+>
+  <AttentionGlow
+    tone={attentionCount > 0 ? "warning" : "success"}
+    active={attentionCount > 0}
+  />
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
                   <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
@@ -588,31 +659,33 @@ export default async function ParentDashboard({
               </p>
 
               <div className="mt-4 grid gap-2">
-                <Link
-                  href="/aile-katilimi"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
-                >
-                  {t.quickFamily}
-                </Link>
-                <Link
-                  href="/kampanyalar"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
-                >
-                  {t.quickCampaigns}
-                </Link>
-                <Link
-                  href="/veli/cocuklar"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
-                >
-                  {t.quickChildren}
-                </Link>
-                <Link
-                  href="/duyurular"
-                  className="inline-flex min-h-11 items-center rounded-xl bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-slate-50"
-                >
-                  {t.quickAnnouncements}
-                </Link>
-              </div>
+  {[
+    {
+      href: "/aile-katilimi",
+      label: t.quickFamily,
+    },
+    {
+      href: "/kampanyalar",
+      label: t.quickCampaigns,
+    },
+    {
+      href: "/veli/cocuklar",
+      label: t.quickChildren,
+    },
+    {
+      href: "/duyurular",
+      label: t.quickAnnouncements,
+    },
+  ].map((action) => (
+    <DelightActionTile
+      key={action.href}
+      href={action.href}
+      title={action.label}
+      compact
+      className="border-white/80 bg-white text-[#264253] hover:border-white hover:bg-[#1b3140] hover:text-white"
+    />
+  ))}
+</div>
             </section>
           </aside>
         </div>

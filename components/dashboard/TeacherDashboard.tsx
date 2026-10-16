@@ -1,11 +1,10 @@
-import Link from "next/link";
 import {
   getLocale,
   getTranslations,
 } from "next-intl/server";
 
 import type { AppUser } from "@/lib/auth";
-
+import DelightActionTile from "@/components/ui/DelightActionTile";
 import {
   getTeacherDashboardData,
   type TeacherDashboardLocale,
@@ -22,7 +21,7 @@ import TeacherAnnouncementsPanel from "@/components/dashboard/teacher/TeacherAnn
 import TeacherAttentionCenter from "@/components/dashboard/teacher/TeacherAttentionCenter";
 import TeacherBirthdaysPanel from "@/components/dashboard/teacher/TeacherBirthdaysPanel";
 import TeacherClassWorkspace from "@/components/dashboard/teacher/TeacherClassWorkspace";
-
+import DelightActionLink from "@/components/ui/DelightActionLink";
 import CampaignDashboardPanel from "@/components/dashboard/CampaignDashboardPanel";
 import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPanel";
 
@@ -167,13 +166,15 @@ async function EmptyTeacherDashboard({
           title={copy.dashboardTitle}
           description={copy.description}
           actions={
-            <Link
-              href="/siniflar"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-[14px] font-black text-white shadow-[0_8px_18px_rgba(38,66,83,0.18)] transition hover:bg-[#1b3140]"
-            >
-              {copy.classesAction}
-            </Link>
-          }
+  <DelightActionLink
+    href="/siniflar"
+    variant="primary"
+    size="lg"
+    showArrow
+  >
+    {copy.classesAction}
+  </DelightActionLink>
+}
         />
 
         <SectionCard>
@@ -367,20 +368,13 @@ export default async function TeacherDashboard({
         label: copy.campaigns,
       },
     ].map((action) => (
-      <Link
-        key={action.href}
-        href={action.href}
-        className="group inline-flex min-h-12 items-center rounded-xl border border-white/80 bg-white px-4 text-[14px] font-black text-[#264253] shadow-sm transition duration-200 hover:border-white hover:bg-[#1b3140] hover:text-white focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/25"
-      >
-        <span>{action.label}</span>
-
-        <span
-          aria-hidden="true"
-          className="ml-auto text-lg transition-transform duration-200 group-hover:translate-x-1"
-        >
-          →
-        </span>
-      </Link>
+      <DelightActionTile
+  key={action.href}
+  href={action.href}
+  title={action.label}
+  compact
+  className="border-white/80 bg-white text-[#264253] shadow-sm hover:border-white hover:bg-[#1b3140] hover:text-white"
+/>
     ))}
   </div>
 </section>
