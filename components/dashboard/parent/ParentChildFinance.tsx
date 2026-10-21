@@ -229,7 +229,7 @@ export default async function ParentChildFinance({
   locale: AppLocale;
   data: ParentChildFinanceData;
 }) {
-  const auditT = await getTranslations("FinalI18nAudit8.parentFinance");
+  const auditT = await getTranslations("FinalI18nAudit9.parentChildDetail");
   const t = {
     ...copy[locale],
     eyebrow: auditT("eyebrow"),
