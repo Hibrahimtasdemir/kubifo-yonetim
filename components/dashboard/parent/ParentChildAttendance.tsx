@@ -139,11 +139,11 @@ function Metric({
   tone: MetricTone;
 }) {
   return (
-    <div
-      className={`rounded-xl border p-4 ${metricClasses(
-        tone,
-      )}`}
-    >
+   <div
+  className={`relative overflow-hidden rounded-2xl border p-4 shadow-[0_12px_28px_-24px_rgba(15,23,42,0.38)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-22px_rgba(15,23,42,0.4)] motion-reduce:transform-none motion-reduce:transition-none ${metricClasses(
+    tone,
+  )}`}
+>
       <p
         className={`text-xs font-black tracking-[0.08em] ${metricMutedTextClasses(
           tone,
@@ -152,7 +152,7 @@ function Metric({
         {label}
       </p>
 
-      <p className="mt-1 text-xl font-black">
+      <p className="mt-2 text-2xl font-black tracking-tight">
         {value}
       </p>
 

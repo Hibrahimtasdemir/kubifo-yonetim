@@ -85,42 +85,103 @@ function formatDate(
   ).format(new Date(`${value.slice(0, 10)}T12:00:00`));
 }
 
+type ProgressTone =
+  | "violet"
+  | "sky"
+  | "emerald";
+
 function ProgressBox({
   title,
   value,
   detail,
   progress,
+  tone,
 }: {
   title: string;
   value: string;
   detail: string;
   progress: number;
+  tone: ProgressTone;
 }) {
+  const tones = {
+    violet: {
+      box:
+        "border-violet-200 bg-gradient-to-br from-white to-violet-50/90",
+      label: "text-violet-700",
+      value: "text-violet-950",
+      badge:
+        "border-violet-200 bg-violet-50 text-violet-700",
+      bar:
+        "bg-gradient-to-r from-violet-500 to-indigo-500",
+      glow: "bg-violet-400/15",
+    },
+
+    sky: {
+      box:
+        "border-sky-200 bg-gradient-to-br from-white to-sky-50/90",
+      label: "text-sky-700",
+      value: "text-sky-950",
+      badge:
+        "border-sky-200 bg-sky-50 text-sky-700",
+      bar:
+        "bg-gradient-to-r from-sky-500 to-blue-500",
+      glow: "bg-sky-400/15",
+    },
+
+    emerald: {
+      box:
+        "border-emerald-200 bg-gradient-to-br from-white to-emerald-50/90",
+      label: "text-emerald-700",
+      value: "text-emerald-950",
+      badge:
+        "border-emerald-200 bg-emerald-50 text-emerald-700",
+      bar:
+        "bg-gradient-to-r from-emerald-500 to-teal-500",
+      glow: "bg-emerald-400/15",
+    },
+  } as const;
+
+  const current = tones[tone];
+
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-      <div className="flex items-start justify-between gap-2">
+    <div
+      className={`group/progress relative overflow-hidden rounded-2xl border p-4 shadow-[0_14px_34px_-28px_rgba(15,23,42,0.45)] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_20px_38px_-26px_rgba(15,23,42,0.42)] motion-reduce:transform-none motion-reduce:transition-none ${current.box}`}
+    >
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute -right-8 -top-10 h-24 w-24 rounded-full ${current.glow} opacity-0 blur-2xl transition duration-300 group-hover/progress:opacity-100`}
+      />
+
+      <div className="relative z-10 flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.06em] text-slate-500">
+          <p
+            className={`text-[11px] font-black uppercase tracking-[0.1em] ${current.label}`}
+          >
             {title}
           </p>
-          <p className="mt-1 text-sm font-black text-slate-950">
+
+          <p
+            className={`mt-2 text-2xl font-black leading-none ${current.value}`}
+          >
             {value}
           </p>
         </div>
 
-        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-black text-violet-700">
+        <span
+          className={`rounded-full border px-2.5 py-1 text-[11px] font-black ${current.badge}`}
+        >
           {progress}%
         </span>
       </div>
 
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-200">
+      <div className="relative z-10 mt-4 h-2 overflow-hidden rounded-full bg-slate-200/80">
         <div
-          className="h-full rounded-full bg-violet-600"
+          className={`h-full rounded-full transition-[width] duration-500 ${current.bar}`}
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <p className="mt-2 text-[11px] font-semibold leading-5 text-slate-500">
+      <p className="relative z-10 mt-3 text-xs font-semibold leading-5 text-slate-500">
         {detail}
       </p>
     </div>
@@ -196,22 +257,25 @@ export default function ParentChildProgress({
           value={`${progress.memorization.memorizedCount}/${progress.memorization.totalCount}`}
           detail={`${progress.memorization.memorizedCount} ${t.memorized} · ${progress.memorization.learningCount} ${t.learning}`}
           progress={memorizationPercentage}
+           tone="violet"
         />
         <ProgressBox
           title={t.quran}
           value={`${progress.quran.completedStageCount}/${progress.quran.totalStageCount}`}
           detail={`${progress.quran.completedStageCount} ${t.stage}`}
           progress={quranPercentage}
+          tone="sky"
         />
         <ProgressBox
           title={t.tajweed}
           value={`${progress.tajweed.completedCount}/${progress.tajweed.totalCount}`}
           detail={`${progress.tajweed.completedCount} ${t.topic} · ${progress.tajweed.learningCount} ${t.learning}`}
           progress={tajweedPercentage}
+          tone="emerald"
         />
-      </div>
+        </div>
 
-      <div className="mt-2 rounded-xl border border-sky-100 bg-sky-50 p-3">
+      <div className="mt-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-[#edf4f7] via-sky-50 to-violet-50/60 p-4 shadow-[0_12px_30px_-26px_rgba(14,116,144,0.35)]">
         <p className="text-[10px] font-black uppercase tracking-[0.06em] text-sky-700">
           {t.currentPosition}
         </p>

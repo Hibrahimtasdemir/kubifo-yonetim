@@ -12,6 +12,8 @@ import ParentChildFinance from "@/components/dashboard/parent/ParentChildFinance
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
+import ParentClassWeeklyOverview from "@/components/dashboard/parent/ParentClassWeeklyOverview";
+import DelightActionLink from "@/components/ui/DelightActionLink";
 
 type AppLocale = "tr" | "de";
 
@@ -79,10 +81,6 @@ const copy = {
 
 function getAppLocale(locale: string): AppLocale {
   return locale === "de" ? "de" : "tr";
-}
-
-function formatTime(value: string) {
-  return value.slice(0, 5);
 }
 
 export default async function ParentChildDetailPage({
@@ -156,29 +154,30 @@ export default async function ParentChildDetailPage({
           title={`${child.firstName} ${child.lastName}`}
           description={t.description}
           actions={
-            <div className="flex flex-wrap gap-2">
-              <Link
-                href="/dashboard"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
-              >
-                {t.back}
-              </Link>
+  <div className="flex flex-wrap gap-2">
+    <DelightActionLink
+      href="/dashboard"
+      variant="secondary"
+    >
+      {t.back}
+    </DelightActionLink>
 
-              <Link
-                href={`/veli/cocuklar/${id}/gelisim-pasaportu`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
-              >
-                {t.developmentPassport}
-              </Link>
+    <Link
+      href={`/veli/cocuklar/${id}/gelisim-pasaportu`}
+      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-gradient-to-br from-white to-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 shadow-[0_8px_22px_-16px_rgba(16,185,129,0.45)] transition duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-[0_13px_26px_-15px_rgba(16,185,129,0.5)] motion-reduce:transform-none motion-reduce:transition-none"
+    >
+      {t.developmentPassport}
+    </Link>
 
-              <Link
-                href="/duyurular"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
-              >
-                {t.announcements}
-              </Link>
-            </div>
-          }
+    <DelightActionLink
+      href="/duyurular"
+      variant="primary"
+      showArrow
+    >
+      {t.announcements}
+    </DelightActionLink>
+  </div>
+}
         />
 
         <section className="mb-6 grid gap-4 sm:grid-cols-2">
@@ -203,143 +202,32 @@ export default async function ParentChildDetailPage({
           title={t.classesTitle}
           description={t.classesDescription}
         >
-          {child.classes.length > 0 ? (
-            <div className="grid gap-4 lg:grid-cols-2">
-              {child.classes.map(
-                (classRoom) => (
-                  <article
-                    key={classRoom.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5"
-                  >
-                    <h2 className="text-lg font-black text-slate-950">
-                      {classRoom.name}
-                    </h2>
+         {child.classes.length > 0 ? (
+  <div className="space-y-5">
+    {child.classes.map((classRoom) => {
+      const latestAttendance =
+        attendanceData.status === "ready"
+          ? attendanceData.items.find(
+              (item) =>
+                item.classId === classRoom.id,
+            ) ?? null
+          : null;
 
-                    <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
-                      <div>
-                        <dt className="font-bold text-slate-500">
-                          {t.academicYear}
-                        </dt>
-                        <dd className="mt-1 font-semibold text-slate-800">
-                          {classRoom.academicYear}
-                        </dd>
-                      </div>
-
-                      <div>
-                        <dt className="font-bold text-slate-500">
-                          {t.meeting}
-                        </dt>
-                        <dd className="mt-1 font-semibold text-slate-800">
-                          {classRoom.meetingDay} ·{" "}
-                          {formatTime(
-                            classRoom.startTime,
-                          )}
-                          –
-                          {formatTime(
-                            classRoom.endTime,
-                          )}
-                        </dd>
-                      </div>
-
-                      {classRoom.room && (
-                        <div className="sm:col-span-2">
-                          <dt className="font-bold text-slate-500">
-                            {t.room}
-                          </dt>
-                          <dd className="mt-1 font-semibold text-slate-800">
-                            {classRoom.room}
-                          </dd>
-                        </div>
-                      )}
-                    </dl>
-
-                    {classRoom.curriculum ? (
-                      <div className="mt-5 border-t border-slate-200 pt-5">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-xs font-black tracking-[0.08em] text-slate-500">
-                              {t.curriculum}
-                            </p>
-                            <p className="mt-1 font-black text-slate-900">
-                              {
-                                classRoom
-                                  .curriculum
-                                  .programTitle
-                              }
-                            </p>
-                          </div>
-
-                          <span className="rounded-full bg-violet-50 px-3 py-1 text-xs font-black text-violet-700">
-                            {
-                              classRoom
-                                .curriculum
-                                .progressPercentage
-                            }
-                            %
-                          </span>
-                        </div>
-
-                        <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-slate-200">
-                          <div
-                            className="h-full rounded-full bg-violet-500"
-                            style={{
-                              width: `${classRoom.curriculum.progressPercentage}%`,
-                            }}
-                          />
-                        </div>
-
-                        <p className="mt-3 text-sm font-semibold text-slate-600">
-                          {t.annualProgress}:{" "}
-                          {
-                            classRoom
-                              .curriculum
-                              .completedCount
-                          }
-                          /
-                          {
-                            classRoom
-                              .curriculum
-                              .totalWeeks
-                          }{" "}
-                          {t.completed}
-                        </p>
-
-                        <p className="mt-2 text-sm font-semibold text-slate-600">
-                          {classRoom
-                            .curriculum
-                            .nextWeekNumber ? (
-                            <>
-                              {t.nextWeek}:{" "}
-                              {
-                                classRoom
-                                  .curriculum
-                                  .nextWeekNumber
-                              }
-                              {classRoom
-                                .curriculum
-                                .nextWeekTheme
-                                ? ` · ${classRoom.curriculum.nextWeekTheme}`
-                                : ""}
-                            </>
-                          ) : (
-                            t.curriculumCompleted
-                          )}
-                        </p>
-                      </div>
-                    ) : (
-                      <p className="mt-5 border-t border-slate-200 pt-5 text-sm font-semibold text-slate-500">
-                        {t.noCurriculum}
-                      </p>
-                    )}
-                  </article>
-                ),
-              )}
-            </div>
-          ) : (
-            <p className="rounded-xl border border-dashed border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
-              {t.noClass}
-            </p>
-          )}
+      return (
+        <ParentClassWeeklyOverview
+          key={classRoom.id}
+          locale={locale}
+          classRoom={classRoom}
+          latestAttendance={latestAttendance}
+        />
+      );
+    })}
+  </div>
+) : (
+  <p className="rounded-xl border border-dashed border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
+    {t.noClass}
+  </p>
+)}
         </SectionCard>
 
         <SectionCard className="mb-6">
