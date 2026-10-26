@@ -1,3 +1,4 @@
+import MultiRoleFields from "@/components/users/MultiRoleFields";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -89,6 +90,7 @@ export default async function EditManagedUserPage({
     teachersResponse,
     guardiansResponse,
     authUserResponse,
+    roleRowsResponse,
   ] = await Promise.all([
       supabaseAdmin
         .from("user_profiles")
@@ -109,6 +111,7 @@ export default async function EditManagedUserPage({
         .order("first_name"),
 
       supabaseAdmin.auth.admin.getUserById(id),
+      supabaseAdmin.from("user_roles").select("role").eq("user_id", id),
     ]);
 
   if (profileResponse.error || !profileResponse.data) {
@@ -121,6 +124,12 @@ export default async function EditManagedUserPage({
   const authUser = authUserResponse.data?.user;
 
   const role = getSafeRole(profile.role);
+  if (roleRowsResponse.error) {
+    console.error("[Kullanıcı rolleri alınamadı]", roleRowsResponse.error);
+    throw new Error("Kullanıcı rol bilgileri yüklenemedi.");
+  }
+  const assignedRoles = Array.from(new Set([role, ...(roleRowsResponse.data ?? []).map((row) => getSafeRole(row.role))]))
+    .filter((value): value is ManageableRole => manageableRoles.includes(value)) as ManageableRole[];
   const email = authUser?.email ?? t("edit.emailNotFound");
   const lastSignInAt = authUser?.last_sign_in_at ?? null;
 
@@ -243,26 +252,7 @@ export default async function EditManagedUserPage({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="role"
-                className="mb-2 block text-sm font-bold text-slate-700"
-              >
-                {t("fields.role")}
-              </label>
-
-              <select
-                id="role"
-                name="role"
-                defaultValue={role}
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
-              >
-                <option value="teacher">{t("roles.teacher")}</option>
-                <option value="guardian">{t("roles.guardian")}</option>
-                <option value="finance">{t("roles.finance")}</option>
-                <option value="admin">{t("roles.admin")}</option>
-              </select>
-            </div>
+            <MultiRoleFields defaultRoles={assignedRoles} defaultPrimary={role} isGerman={locale === "de"} />
 
             <div>
               <label

@@ -133,6 +133,7 @@ export default async function UsersPage() {
     teachersResponse,
     guardiansResponse,
     authUsersResponse,
+    rolesResponse,
   ] = await Promise.all([
     supabaseAdmin
       .from("user_profiles")
@@ -157,13 +158,15 @@ export default async function UsersPage() {
       page: 1,
       perPage: 1000,
     }),
+    supabaseAdmin.from("user_roles").select("user_id, role"),
   ]);
 
   const databaseError =
     profilesResponse.error ||
     teachersResponse.error ||
     guardiansResponse.error ||
-    authUsersResponse.error;
+    authUsersResponse.error ||
+    rolesResponse.error;
 
   if (databaseError) {
     console.error("[Kullanıcı yönetimi veri hatası]", {
@@ -171,6 +174,7 @@ export default async function UsersPage() {
       teachersError: teachersResponse.error,
       guardiansError: guardiansResponse.error,
       authUsersError: authUsersResponse.error,
+      rolesError: rolesResponse.error,
     });
   }
 
@@ -207,6 +211,12 @@ export default async function UsersPage() {
     ])
   );
 
+  const rolesByUser = new Map<string, AppUserRole[]>();
+  for (const row of rolesResponse.data ?? []) {
+    const r = getSafeRole(row.role);
+    if (r !== "pending") rolesByUser.set(row.user_id, [...(rolesByUser.get(row.user_id) ?? []), r]);
+  }
+
   const userRows = profiles.map((profile) => {
     const authUser = authUserById.get(profile.id);
     const role = getSafeRole(profile.role);
@@ -227,6 +237,7 @@ export default async function UsersPage() {
         authUser?.email ??
         (isGerman ? "Keine E-Mail gefunden" : "E-posta bulunamadı"),
       role,
+      roles: rolesByUser.get(profile.id) ?? [],
       isActive: profile.is_active,
       teacherId: profile.teacher_id,
       teacherName:
@@ -408,15 +419,18 @@ export default async function UsersPage() {
                       </td>
 
                       <td className="px-4 py-4">
-                        <StatusPill
-                          tone={roleTone(user.role)}
-                        >
-                          {localizedRoleLabel(user.role, isGerman)}
-                        </StatusPill>
+                        <div className="flex flex-wrap gap-1">
+                          {user.roles.map((userRole) => (
+                            <StatusPill key={userRole} tone={roleTone(userRole)}>
+                              {localizedRoleLabel(userRole, isGerman)}{userRole === user.role ? " ★" : ""}
+                            </StatusPill>
+                          ))}
+                          {user.roles.length === 0 && <StatusPill tone="warning">{isGerman ? "Keine Rolle" : "Rol yok"}</StatusPill>}
+                        </div>
                       </td>
 
                       <td className="px-4 py-4">
-                        {user.role === "teacher" ? (
+                        {user.roles.includes("teacher") ? (
                           user.hasValidTeacherConnection ? (
                             <StatusPill tone="info">
                               {user.teacherName}
@@ -426,7 +440,7 @@ export default async function UsersPage() {
                               {isGerman ? "Lehrkraftverknüpfung fehlt" : "Öğretmen bağlantısı eksik"}
                             </StatusPill>
                           )
-                        ) : user.role === "guardian" ? (
+                        ) : user.roles.includes("guardian") ? (
                           user.hasValidGuardianConnection ? (
                             <StatusPill tone="neutral">
                               {user.guardianName}

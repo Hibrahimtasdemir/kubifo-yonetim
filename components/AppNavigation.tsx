@@ -21,6 +21,7 @@ type NavigationUser = {
   fullName: string;
   email: string;
   role: AppUserRole;
+  roles: AppUserRole[];
 };
 
 type NavigationItem = {
@@ -291,8 +292,13 @@ export default function AppNavigation({
     return null;
   }
 
-  const can = (permission: AppPermission) =>
-    hasPermission(user.role, permission);
+  const can = (
+  permission: AppPermission,
+) =>
+  hasPermission(
+    user.roles,
+    permission,
+  );
 
   const directNavigationItems: NavigationItem[] = can(
     "dashboard.view"

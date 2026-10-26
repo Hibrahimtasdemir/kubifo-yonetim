@@ -59,6 +59,7 @@ export default async function RootLayout({
           fullName: currentUser.fullName,
           email: currentUser.email,
           role: currentUser.role,
+          roles: currentUser.roles,
         }
       : null;
 
