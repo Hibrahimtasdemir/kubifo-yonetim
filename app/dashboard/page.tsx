@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { requireAnyRole } from "@/lib/auth";
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
@@ -264,6 +265,8 @@ export default async function Home() {
     getTranslations("FinalI18nAudit12.dashboard"),
   ]);
 
+  const activeRole = await getActivePortalRole(currentUser);
+
   const numberLocale = getNumberLocale(locale);
 
   const formatEuro = (amount: number | string) =>
@@ -297,7 +300,7 @@ export default async function Home() {
   const currentMonth = getCurrentMonthStart();
   const currentMonthEnd = getMonthEnd(currentMonth);
 
-  const isAdmin = currentUser.role === "admin";
+  const isAdmin = activeRole === "admin";
 
   const dashboardHeader =
     locale === "de"
@@ -328,11 +331,11 @@ export default async function Home() {
               "Gelir, gider, bakiye ve açık eğitim aidatlarının güncel özetini takip et.",
           };
 
-  if (currentUser.role === "teacher") {
+  if (activeRole === "teacher") {
     return <TeacherDashboard currentUser={currentUser} />;
   }
 
-  if (currentUser.role === "guardian") {
+  if (activeRole === "guardian") {
     return <ParentDashboard currentUser={currentUser} />;
   }
 

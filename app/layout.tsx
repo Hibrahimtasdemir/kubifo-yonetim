@@ -56,6 +56,7 @@ export default async function RootLayout({
     currentUser.isActive &&
     currentUser.role !== "pending"
       ? {
+          id: currentUser.id,
           fullName: currentUser.fullName,
           email: currentUser.email,
           role: currentUser.role,
