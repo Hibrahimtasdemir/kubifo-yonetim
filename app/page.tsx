@@ -1,4 +1,5 @@
 import DirectionHoverLink from "@/components/ui/DirectionHoverLink";
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import { getTranslations } from "next-intl/server";
 import { KubifoGlobe } from "@/components/ui/KubifoGlobe";
 import {
@@ -304,7 +305,8 @@ export default async function WelcomePage() {
     copy.fallbackUser,
   );
 
-  const cards = getWelcomeCards(currentUser.role, copy);
+  const activeRole = await getActivePortalRole(currentUser);
+  const cards = getWelcomeCards(activeRole, copy);
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -345,7 +347,7 @@ export default async function WelcomePage() {
                   </p>
 
                   <p className="mt-1 font-bold text-white">
-                    {copy.roles[currentUser.role]}
+                    {copy.roles[activeRole]}
                   </p>
                 </div>
 

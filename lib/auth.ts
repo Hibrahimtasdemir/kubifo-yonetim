@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import { getKubifoOwnerEmail } from "@/lib/env/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -22,7 +23,18 @@ export type AppUser = {
   id: string;
   email: string;
   fullName: string;
+
+  /**
+   * Varsayılan / ana portal rolü.
+   * Backward compatibility için user_profiles.role alanından gelir.
+   */
   role: AppUserRole;
+
+  /**
+   * Kullanıcının sahip olduğu tüm roller.
+   */
+  roles: AppUserRole[];
+
   teacherId: string | null;
   guardianId: string | null;
   isActive: boolean;
@@ -36,7 +48,14 @@ type UserProfileRow = {
   guardian_id: string | null;
   is_active: boolean;
 };
+type UserRoleRow = {
+  role: string;
+};
 
+function resolveUserRoles(primaryRole: AppUserRole, rows: UserRoleRow[]): AppUserRole[] {
+  if (primaryRole === "pending") return ["pending"];
+  return [...new Set(rows.map((row) => row.role).filter(isAppUserRole).filter((role) => role !== "pending"))];
+}
 export function roleLabel(role: AppUserRole) {
   const labels: Record<AppUserRole, string> = {
     admin: "Yönetici",
@@ -121,40 +140,99 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
 
         return null;
       }
-
-      return {
-        id: restoredProfile.id,
-        email,
-        fullName: restoredProfile.full_name,
+const { error: ownerRoleError } =
+  await supabaseAdmin
+    .from("user_roles")
+    .upsert(
+      {
+        user_id: restoredProfile.id,
         role: "admin",
-        teacherId: null,
-        guardianId: null,
-        isActive: true,
-      };
+      },
+      {
+        onConflict: "user_id,role",
+      },
+    );
+
+if (ownerRoleError) {
+  console.error(
+    "[Ana yönetici çoklu rol kaydı oluşturulamadı]",
+    {
+      userId: restoredProfile.id,
+      message:
+        ownerRoleError.message,
+      code:
+        ownerRoleError.code,
+    },
+  );
+}
+      return {
+  id: restoredProfile.id,
+  email,
+  fullName: restoredProfile.full_name,
+  role: "admin",
+  roles: ["admin"],
+  teacherId: null,
+  guardianId: null,
+  isActive: true,
+};
     }
 
     return {
-      id: userId,
-      email,
-      fullName: "",
-      role: "pending",
-      teacherId: null,
-      guardianId: null,
-      isActive: false,
-    };
+  id: userId,
+  email,
+  fullName: "",
+  role: "pending",
+  roles: ["pending"],
+  teacherId: null,
+  guardianId: null,
+  isActive: false,
+};
   }
 
-  const profile = profileData as UserProfileRow;
+  const profile =
+  profileData as UserProfileRow;
 
-  return {
-    id: profile.id,
-    email,
-    fullName: profile.full_name,
-    role: isAppUserRole(profile.role) ? profile.role : "pending",
-    teacherId: profile.teacher_id,
-    guardianId: profile.guardian_id,
-    isActive: profile.is_active,
-  };
+const primaryRole: AppUserRole =
+  isAppUserRole(profile.role)
+    ? profile.role
+    : "pending";
+
+const {
+  data: roleRowsData,
+  error: roleRowsError,
+} = await supabaseAdmin
+  .from("user_roles")
+  .select("role")
+  .eq("user_id", profile.id);
+
+if (roleRowsError) {
+  console.error(
+    "[Kullanıcı rolleri alınamadı]",
+    {
+      userId: profile.id,
+      message:
+        roleRowsError.message,
+      code:
+        roleRowsError.code,
+    },
+  );
+}
+
+const roles = resolveUserRoles(
+  primaryRole,
+  (roleRowsError ? [] : roleRowsData ?? []) as UserRoleRow[],
+);
+
+return {
+  id: profile.id,
+  email,
+  fullName: profile.full_name,
+  role: primaryRole,
+  roles,
+  teacherId: profile.teacher_id,
+  guardianId: profile.guardian_id,
+  isActive: profile.is_active,
+};
 }
 
 export async function requireActiveAppUser() {
@@ -171,10 +249,17 @@ export async function requireActiveAppUser() {
   return user;
 }
 
-export async function requireAnyRole(...allowedRoles: AppUserRole[]) {
+export async function requireAnyRole(
+  ...allowedRoles: AppUserRole[]
+) {
   const user = await requireActiveAppUser();
 
-  if (!allowedRoles.includes(user.role)) {
+  const hasAllowedRole =
+    user.roles.some((role) =>
+      allowedRoles.includes(role),
+    );
+
+  if (!hasAllowedRole) {
     redirect("/yetkisiz");
   }
 
@@ -184,7 +269,7 @@ export async function requireAnyRole(...allowedRoles: AppUserRole[]) {
 export async function requirePermission(permission: AppPermission) {
   const user = await requireActiveAppUser();
 
-  if (!hasPermission(user.role, permission)) {
+  if (!hasPermission(user.roles, permission)) {
     redirect("/yetkisiz");
   }
 
@@ -196,7 +281,7 @@ export async function requireAnyPermission(
 ) {
   const user = await requireActiveAppUser();
 
-  if (!hasAnyPermission(user.role, permissions)) {
+  if (!hasAnyPermission(user.roles, permissions)) {
     redirect("/yetkisiz");
   }
 
@@ -208,7 +293,7 @@ export async function getTeacherAssignedClassIds(
 ): Promise<string[]> {
   if (
     !user.teacherId ||
-    !hasAnyPermission(user.role, [
+    !hasAnyPermission(user.roles, [
       "education.students.viewAssigned",
       "education.classes.viewAssigned",
       "education.curriculum.manageAssigned",
@@ -248,6 +333,22 @@ export async function getTeacherAssignedClassIds(
   );
 }
 
+/** UI scope is not a grant: verify the selected role against server-side assigned roles.
+ * In teacher view, never fall back to admin-wide data for a class/student. */
+async function enforceTeacherViewClassScope(user: AppUser, classId: string) {
+  if (await getActivePortalRole(user) === "teacher") {
+    if (!user.roles.includes("teacher")) redirect("/yetkisiz");
+    await requireTeacherClassAssignment(user, classId);
+  }
+}
+
+async function enforceTeacherViewStudentScope(user: AppUser, studentId: string) {
+  if (await getActivePortalRole(user) === "teacher") {
+    if (!user.roles.includes("teacher")) redirect("/yetkisiz");
+    await requireTeacherStudentAssignment(user, studentId);
+  }
+}
+
 async function requireTeacherClassAssignment(
   user: AppUser,
   classId: string
@@ -263,12 +364,13 @@ async function requireTeacherClassAssignment(
 
 export async function requireClassViewAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
-  if (hasPermission(user.role, "education.classes.viewAll")) {
+  if (hasPermission(user.roles, "education.classes.viewAll")) {
     return user;
   }
 
-  if (hasPermission(user.role, "education.classes.viewAssigned")) {
+  if (hasPermission(user.roles, "education.classes.viewAssigned")) {
     return requireTeacherClassAssignment(user, classId);
   }
 
@@ -277,8 +379,9 @@ export async function requireClassViewAccess(classId: string) {
 
 export async function requireClassCurriculumAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
-  if (hasPermission(user.role, "education.curriculum.manageAll")) {
+  if (hasPermission(user.roles, "education.curriculum.manageAll")) {
     return user;
   }
 
@@ -286,7 +389,7 @@ export async function requireClassCurriculumAccess(classId: string) {
   // müfredatını birlikte takip eder. Aktif sınıf ataması bulunan
   // her öğretmen müfredatı görüntüleyebilir ve ilerlemeyi güncelleyebilir.
   if (
-    hasPermission(user.role, "education.curriculum.manageAssigned")
+    hasPermission(user.roles, "education.curriculum.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }
@@ -296,15 +399,16 @@ export async function requireClassCurriculumAccess(classId: string) {
 
 export async function requireClassLessonPreparationAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (
-    hasPermission(user.role, "education.lessonPreparations.manageAll")
+    hasPermission(user.roles, "education.lessonPreparations.manageAll")
   ) {
     return user;
   }
 
   if (
-    hasPermission(user.role, "education.lessonPreparations.manageAssigned")
+    hasPermission(user.roles, "education.lessonPreparations.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }
@@ -368,9 +472,10 @@ export async function requireStudentLearningProgressViewAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.studentProgress.viewAll",
       "education.studentProgress.manageAll",
     ])
@@ -379,7 +484,7 @@ export async function requireStudentLearningProgressViewAccess(
   }
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.studentProgress.viewAssigned",
       "education.studentProgress.manageAssigned",
     ])
@@ -394,13 +499,14 @@ export async function requireStudentLearningProgressManageAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
-  if (hasPermission(user.role, "education.studentProgress.manageAll")) {
+  if (hasPermission(user.roles, "education.studentProgress.manageAll")) {
     return user;
   }
 
   if (
-    hasPermission(user.role, "education.studentProgress.manageAssigned")
+    hasPermission(user.roles, "education.studentProgress.manageAssigned")
   ) {
     return requireTeacherStudentAssignment(user, studentId);
   }
@@ -412,9 +518,10 @@ export async function requireClassLearningProgressViewAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.studentProgress.viewAll",
       "education.studentProgress.manageAll",
     ])
@@ -423,7 +530,7 @@ export async function requireClassLearningProgressViewAccess(
   }
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.studentProgress.viewAssigned",
       "education.studentProgress.manageAssigned",
     ])
@@ -438,13 +545,14 @@ export async function requireClassLearningProgressManageAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
-  if (hasPermission(user.role, "education.studentProgress.manageAll")) {
+  if (hasPermission(user.roles, "education.studentProgress.manageAll")) {
     return user;
   }
 
   if (
-    hasPermission(user.role, "education.studentProgress.manageAssigned")
+    hasPermission(user.roles, "education.studentProgress.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }
@@ -456,12 +564,13 @@ export async function requireStudentEducationOverviewAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
-  const canViewAllLearningProgress = hasAnyPermission(user.role, [
+  const canViewAllLearningProgress = hasAnyPermission(user.roles, [
     "education.studentProgress.viewAll",
     "education.studentProgress.manageAll",
   ]);
-  const canViewAllQuranTracking = hasAnyPermission(user.role, [
+  const canViewAllQuranTracking = hasAnyPermission(user.roles, [
     "education.quranTracking.viewAll",
     "education.quranTracking.manageAll",
   ]);
@@ -470,11 +579,11 @@ export async function requireStudentEducationOverviewAccess(
     return user;
   }
 
-  const canViewAssignedLearningProgress = hasAnyPermission(user.role, [
+  const canViewAssignedLearningProgress = hasAnyPermission(user.roles, [
     "education.studentProgress.viewAssigned",
     "education.studentProgress.manageAssigned",
   ]);
-  const canViewAssignedQuranTracking = hasAnyPermission(user.role, [
+  const canViewAssignedQuranTracking = hasAnyPermission(user.roles, [
     "education.quranTracking.viewAssigned",
     "education.quranTracking.manageAssigned",
   ]);
@@ -493,9 +602,10 @@ export async function requireStudentQuranTrackingViewAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.quranTracking.viewAll",
       "education.quranTracking.manageAll",
     ])
@@ -504,7 +614,7 @@ export async function requireStudentQuranTrackingViewAccess(
   }
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.quranTracking.viewAssigned",
       "education.quranTracking.manageAssigned",
     ])
@@ -519,13 +629,14 @@ export async function requireStudentQuranTrackingManageAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
-  if (hasPermission(user.role, "education.quranTracking.manageAll")) {
+  if (hasPermission(user.roles, "education.quranTracking.manageAll")) {
     return user;
   }
 
   if (
-    hasPermission(user.role, "education.quranTracking.manageAssigned")
+    hasPermission(user.roles, "education.quranTracking.manageAssigned")
   ) {
     return requireTeacherStudentAssignment(user, studentId);
   }
@@ -537,9 +648,10 @@ export async function requireClassQuranTrackingViewAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.quranTracking.viewAll",
       "education.quranTracking.manageAll",
     ])
@@ -548,7 +660,7 @@ export async function requireClassQuranTrackingViewAccess(
   }
 
   if (
-    hasAnyPermission(user.role, [
+    hasAnyPermission(user.roles, [
       "education.quranTracking.viewAssigned",
       "education.quranTracking.manageAssigned",
     ])
@@ -563,13 +675,14 @@ export async function requireClassQuranTrackingManageAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
-  if (hasPermission(user.role, "education.quranTracking.manageAll")) {
+  if (hasPermission(user.roles, "education.quranTracking.manageAll")) {
     return user;
   }
 
   if (
-    hasPermission(user.role, "education.quranTracking.manageAssigned")
+    hasPermission(user.roles, "education.quranTracking.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }
@@ -579,13 +692,14 @@ export async function requireClassQuranTrackingManageAccess(
 
 export async function requireClassAttendanceAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
-  if (hasPermission(user.role, "education.attendance.manageAll")) {
+  if (hasPermission(user.roles, "education.attendance.manageAll")) {
     return user;
   }
 
   if (
-    hasPermission(user.role, "education.attendance.manageAssigned")
+    hasPermission(user.roles, "education.attendance.manageAssigned")
   ) {
     return requireTeacherClassAssignment(user, classId);
   }
@@ -598,14 +712,14 @@ export async function requireFacilityBookingManagementAccess(
 ) {
   const user = await requireActiveAppUser();
 
-  if (hasPermission(user.role, "venue.bookings.manageAll")) {
+  if (hasPermission(user.roles, "venue.bookings.manageAll")) {
     return {
       user,
       canManageAll: true as const,
     };
   }
 
-  if (!hasPermission(user.role, "venue.bookings.manageOwn")) {
+  if (!hasPermission(user.roles, "venue.bookings.manageOwn")) {
     redirect("/yetkisiz");
   }
 

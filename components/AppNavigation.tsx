@@ -4,11 +4,13 @@ import {
   useEffect,
   useRef,
   useState,
+  useCallback,
+  useSyncExternalStore,
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
 import SignOutButton from "@/components/SignOutButton";
 import {
@@ -18,9 +20,11 @@ import {
 } from "@/lib/permissions";
 
 type NavigationUser = {
+  id: string;
   fullName: string;
   email: string;
   role: AppUserRole;
+  roles: AppUserRole[];
 };
 
 type NavigationItem = {
@@ -212,19 +216,59 @@ export default function AppNavigation({
   const t = useTranslations("Navigation");
   const locale = useLocale();
   const pathname = usePathname();
+  const router = useRouter();
 
-  const navigationRef =
-    useRef<HTMLElement | null>(null);
+  // UI preference only. Server-side authorization still uses assigned roles.
+  const navigationRef = useRef<HTMLElement | null>(null);
+  const [openGroupId, setOpenGroupId] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const [
-    openGroupId,
-    setOpenGroupId,
-  ] = useState<string | null>(null);
+  const userEmail = user?.email.toLowerCase() ?? "";
+  const storageKey = `kubifo:active-view:${userEmail}`;
+  const subscribeToPreference = useCallback((onStoreChange: () => void) => {
+    window.addEventListener("storage", onStoreChange);
+    window.addEventListener("kubifo:active-view-changed", onStoreChange);
+    return () => {
+      window.removeEventListener("storage", onStoreChange);
+      window.removeEventListener("kubifo:active-view-changed", onStoreChange);
+    };
+  }, []);
+  const readPreference = useCallback(() => {
+    if (!userEmail) return null;
+    try {
+      return window.localStorage.getItem(storageKey);
+    } catch {
+      return null;
+    }
+  }, [storageKey, userEmail]);
+  const preferredRole = useSyncExternalStore(
+    subscribeToPreference,
+    readPreference,
+    () => null,
+  );
+  const assignedRoles = user?.roles.filter((role) => role !== "pending") ?? [];
+  const activeRole = preferredRole && assignedRoles.some((role) => role === preferredRole)
+    ? preferredRole as AppUserRole
+    : assignedRoles.some((role) => role === user?.role)
+      ? user!.role
+      : assignedRoles[0] ?? "pending";
 
-  const [
-    mobileMenuOpen,
-    setMobileMenuOpen,
-  ] = useState(false);
+  const switchView = (role: AppUserRole) => {
+    if (!user || !user.roles.includes(role) || role === "pending") return;
+    try {
+      window.localStorage.setItem(storageKey, role);
+    } catch {
+      // Private browsing or disabled storage: continue without persistence.
+    }
+    // Cookie is a UI preference only; the server validates user ID and assigned roles.
+    document.cookie = `kubifo_active_view=${encodeURIComponent(`${user.id}:${role}`)}; Path=/; Max-Age=2592000; SameSite=Lax`;
+    window.dispatchEvent(new Event("kubifo:active-view-changed"));
+    setOpenGroupId(null);
+    setMobileMenuOpen(false);
+    // Rerender server components using the validated active-view cookie.
+    router.replace("/dashboard");
+    router.refresh();
+  };
 
   const hiddenRoutes = [
     "/giris",
@@ -291,8 +335,13 @@ export default function AppNavigation({
     return null;
   }
 
-  const can = (permission: AppPermission) =>
-    hasPermission(user.role, permission);
+  const can = (
+  permission: AppPermission,
+) =>
+  hasPermission(
+    activeRole,
+    permission,
+  );
 
   const directNavigationItems: NavigationItem[] = can(
     "dashboard.view"
@@ -324,13 +373,13 @@ export default function AppNavigation({
     educationItems.push({
       href: "/ogrenciler",
       label:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? t("items.myStudents.label")
           : t("items.students.label"),
       description:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? t("items.myStudents.description")
-          : user.role === "finance"
+          : activeRole === "finance"
             ? t("items.students.financeDescription")
             : t("items.students.description"),
     });
@@ -343,13 +392,13 @@ export default function AppNavigation({
     educationItems.push({
       href: "/siniflar",
       label:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? t("items.myClasses.label")
           : t("items.classes.label"),
       description:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? t("items.myClasses.description")
-          : user.role === "finance"
+          : activeRole === "finance"
             ? t("items.classes.financeDescription")
             : t("items.classes.description"),
     });
@@ -371,11 +420,11 @@ export default function AppNavigation({
       id: "education",
       title: t("groups.education.title"),
       description:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? locale === "de"
             ? "Eigene Klassen, Schüler und Anwesenheit im Unterricht verwalten"
             : "Kendi sınıflarını, öğrencilerini ve yoklamayı yönet"
-          : user.role === "finance"
+          : activeRole === "finance"
             ? t("groups.education.financeDescription")
             : locale === "de"
               ? "Schüler, Klassen, Lehrkräfte und Anwesenheit verwalten"
@@ -403,7 +452,7 @@ export default function AppNavigation({
       href: "/mufredat",
       label: t("items.curriculum.label"),
       description:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? locale === "de"
             ? "Lehrplan und Fortschritt der eigenen Klassen verwalten"
             : "Kendi sınıflarının müfredatını ve ilerlemesini yönet"
@@ -437,7 +486,7 @@ export default function AppNavigation({
           ? "Kampagnen"
           : "Kampanyalar",
       description:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? locale === "de"
             ? "Kampagnen für die eigenen Klassen planen und begleiten"
             : "Kendi sınıflarının kampanyalarını planla ve takip et"
@@ -459,7 +508,7 @@ export default function AppNavigation({
           ? "Kalender"
           : "Takvim",
       description:
-        user.role === "teacher"
+        activeRole === "teacher"
           ? locale === "de"
             ? "Termine und Ziele der eigenen Klassen planen"
             : "Kendi sınıflarının etkinlik ve hedeflerini planla"
@@ -473,7 +522,7 @@ export default function AppNavigation({
     navigationGroups.push({
       id: "education-planning",
       title:
-        user.role === "guardian"
+        activeRole === "guardian"
           ? locale === "de"
             ? "BILDUNGSÜBERSICHT"
             : "EĞİTİM TAKİBİ"
@@ -481,11 +530,11 @@ export default function AppNavigation({
             ? "BILDUNGSPLANUNG"
             : "EĞİTİM PLANLAMA",
       description:
-        user.role === "guardian"
+        activeRole === "guardian"
           ? locale === "de"
             ? "Kalender und Kampagnen rund um die eigenen Kinder verfolgen"
             : "Çocuklarınla ilgili takvim ve kampanyaları takip et"
-          : user.role === "teacher"
+          : activeRole === "teacher"
             ? locale === "de"
               ? "Lehrplan, Materialien, Kampagnen und Kalender der eigenen Klassen"
               : "Kendi sınıflarının müfredat, kaynak, kampanya ve takvim planlaması"
@@ -503,7 +552,7 @@ export default function AppNavigation({
       href: "/odemeler",
       label: t("items.payments.label"),
       description:
-        user.role === "finance"
+        activeRole === "finance"
           ? t("items.payments.financeDescription")
           : t("items.payments.description"),
     });
@@ -514,7 +563,7 @@ export default function AppNavigation({
       href: "/giderler",
       label: t("items.expenses.label"),
       description:
-        user.role === "finance"
+        activeRole === "finance"
           ? t("items.expenses.financeDescription")
           : t("items.expenses.description"),
     });
@@ -549,7 +598,7 @@ export default function AppNavigation({
       href: "/finans-raporlari",
       label: t("items.financeReport.label"),
       description:
-        user.role === "finance"
+        activeRole === "finance"
           ? t("items.financeReport.financeDescription")
           : t("items.financeReport.description"),
     });
@@ -579,7 +628,7 @@ export default function AppNavigation({
       href: "/uyeler",
       label: t("items.members.label"),
       description:
-        user.role === "finance"
+        activeRole === "finance"
           ? t("items.members.financeDescription")
           : t("items.members.description"),
     });
@@ -622,7 +671,7 @@ export default function AppNavigation({
       id: "association",
       title: t("groups.association.title"),
       description:
-        user.role === "finance"
+        activeRole === "finance"
           ? t("groups.association.financeDescription")
           : locale === "de"
             ? "Vereinsorgane, Mitglieder, Spender und Räume verwalten"
@@ -961,6 +1010,22 @@ export default function AppNavigation({
 
             <LanguageSwitcher />
 
+            {assignedRoles.length > 1 && (
+              <label className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                <span className="sr-only">{locale === "de" ? "Portalansicht" : "Portal görünümü"}</span>
+                <select
+                  aria-label={locale === "de" ? "Portalansicht wechseln" : "Portal görünümünü değiştir"}
+                  value={activeRole}
+                  onChange={(event) => switchView(event.target.value as AppUserRole)}
+                  className="h-11 max-w-36 rounded-xl border border-slate-200 bg-white px-2 text-xs font-bold text-[#264253] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600"
+                >
+                  {assignedRoles.map((role) => (
+                    <option key={role} value={role}>{roleLabels[role]}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+
             <div className="flex h-11 min-w-0 items-center gap-2 self-center rounded-2xl border border-white/80 bg-gradient-to-br from-white to-slate-100/80 px-2.5 py-1 shadow-sm ring-1 ring-slate-200/70">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-violet-100 text-xs font-black text-violet-700">
                 {initials}
@@ -972,7 +1037,7 @@ export default function AppNavigation({
                 </p>
 
                 <p className="mt-0.5 text-[10px] font-bold text-violet-700">
-                  {roleLabels[user.role]}
+                  {roleLabels[activeRole]}
                 </p>
               </div>
             </div>
@@ -1045,9 +1110,27 @@ export default function AppNavigation({
               </div>
 
               <span className="shrink-0 rounded-full bg-violet-100 px-2.5 py-1 text-[11px] font-black text-violet-700">
-                {roleLabels[user.role]}
+                {roleLabels[activeRole]}
               </span>
             </div>
+
+            {assignedRoles.length > 1 && (
+              <div className="mb-4 rounded-2xl border border-slate-200 bg-white p-3">
+                <label htmlFor="kubifo-active-mobile-view" className="mb-2 block text-xs font-bold text-slate-700">
+                  {locale === "de" ? "Portalansicht" : "Portal görünümü"}
+                </label>
+                <select
+                  id="kubifo-active-mobile-view"
+                  value={activeRole}
+                  onChange={(event) => switchView(event.target.value as AppUserRole)}
+                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-bold text-[#264253]"
+                >
+                  {assignedRoles.map((role) => (
+                    <option key={role} value={role}>{roleLabels[role]}</option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="grid gap-2">
               {directNavigationItems.map(

@@ -1,3 +1,4 @@
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -205,8 +206,9 @@ export default async function ClassesPage({
   const { success, error } = await searchParams;
   const successMessage = getClassSuccessMessage(success, isGerman);
   const errorMessage = getClassErrorMessage(error, isGerman);
-  const isTeacher = currentUser.role === "teacher";
-  const isAdmin = currentUser.role === "admin";
+  const activeRole = await getActivePortalRole(currentUser);
+  const isTeacher = activeRole === "teacher";
+  const isAdmin = activeRole === "admin";
   const currentMonth = getCurrentMonthStart();
 
   let assignedClassIds: string[] = [];

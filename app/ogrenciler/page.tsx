@@ -1,3 +1,4 @@
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
@@ -474,7 +475,9 @@ export default async function StudentsPage({
 
   const requestedPage = normalizePageNumber(page);
 
-  if (currentUser.role === "teacher") {
+  const activeRole = await getActivePortalRole(currentUser);
+
+  if (activeRole === "teacher") {
     if (!currentUser.teacherId) {
       redirect("/yetkisiz");
     }
@@ -1340,7 +1343,7 @@ export default async function StudentsPage({
           )}
           actions={
             <>
-              {currentUser.role === "admin" && (
+              {activeRole === "admin" && (
                 <Link
                   href="/ogrenciler/veri-yonetimi"
                   className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-5 text-sm font-black text-[#264253] shadow-sm transition hover:bg-[#dce9ef]"
@@ -1351,7 +1354,7 @@ export default async function StudentsPage({
                 </Link>
               )}
 
-                            {currentUser.role === "admin" && (
+                            {activeRole === "admin" && (
                 <Link
                   href="/ogrenciler/yeni"
                   className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
@@ -1795,7 +1798,7 @@ export default async function StudentsPage({
                   >
                     {actions("clearFilters")}
                   </Link>
-                ) : currentUser.role === "admin" ? (
+                ) : activeRole === "admin" ? (
                   <Link
                     href="/ogrenciler/yeni"
                     className="inline-flex rounded-xl bg-[#264253] px-5 py-3 font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"

@@ -1,3 +1,4 @@
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import {
@@ -322,7 +323,8 @@ export default async function AttendanceOverviewPage({
   ]);
   const isGerman = locale === "de";
   const currentUser = await requireAnyRole("admin", "teacher");
-  const isTeacher = currentUser.role === "teacher";
+  const activeRole = await getActivePortalRole(currentUser);
+  const isTeacher = activeRole === "teacher";
   const assignedClassIds = isTeacher
     ? await getTeacherAssignedClassIds(currentUser)
     : [];

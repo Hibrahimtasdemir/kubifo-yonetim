@@ -186,27 +186,67 @@ export function isAppUserRole(value: string): value is AppUserRole {
   return APP_USER_ROLES.includes(value as AppUserRole);
 }
 
-export function hasPermission(
+type AppUserRoleInput =
+  | AppUserRole
+  | readonly AppUserRole[];
+
+function normalizeRoles(
+  roleOrRoles: AppUserRoleInput,
+): readonly AppUserRole[] {
+  return typeof roleOrRoles === "string"
+    ? [roleOrRoles]
+    : roleOrRoles;
+}
+
+export function hasRole(
+  roleOrRoles: AppUserRoleInput,
   role: AppUserRole,
+) {
+  return normalizeRoles(roleOrRoles).includes(role);
+}
+
+export function hasAnyRole(
+  roleOrRoles: AppUserRoleInput,
+  roles: readonly AppUserRole[],
+) {
+  const currentRoles =
+    normalizeRoles(roleOrRoles);
+
+  return roles.some((role) =>
+    currentRoles.includes(role),
+  );
+}
+
+export function hasPermission(
+  roleOrRoles: AppUserRoleInput,
   permission: AppPermission,
 ) {
-  return ROLE_PERMISSIONS[role].has(permission);
+  return normalizeRoles(roleOrRoles).some(
+    (role) =>
+      ROLE_PERMISSIONS[role].has(permission),
+  );
 }
 
 export function hasAnyPermission(
-  role: AppUserRole,
+  roleOrRoles: AppUserRoleInput,
   permissions: readonly AppPermission[],
 ) {
   return permissions.some((permission) =>
-    hasPermission(role, permission),
+    hasPermission(
+      roleOrRoles,
+      permission,
+    ),
   );
 }
 
 export function hasAllPermissions(
-  role: AppUserRole,
+  roleOrRoles: AppUserRoleInput,
   permissions: readonly AppPermission[],
 ) {
   return permissions.every((permission) =>
-    hasPermission(role, permission),
+    hasPermission(
+      roleOrRoles,
+      permission,
+    ),
   );
 }

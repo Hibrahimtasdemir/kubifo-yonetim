@@ -1,5 +1,6 @@
+import MultiRoleFields from "@/components/users/MultiRoleFields";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createManagedUser } from "./actions";
@@ -28,6 +29,7 @@ export default async function NewManagedUserPage({
 }: NewManagedUserPageProps) {
   await requireAnyRole("admin");
   const t = await getTranslations("ManagedUsers");
+  const locale = await getLocale();
 
   const { error: formError } = await searchParams;
 
@@ -144,27 +146,7 @@ export default async function NewManagedUserPage({
               />
             </div>
 
-            <div>
-              <label
-                htmlFor="role"
-                className="mb-2 block text-sm font-bold text-slate-700"
-              >
-                {t("fields.role")}
-              </label>
-
-              <select
-                id="role"
-                name="role"
-                required
-                defaultValue="teacher"
-                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500"
-              >
-                <option value="teacher">{t("roles.teacher")}</option>
-                <option value="guardian">{t("roles.guardian")}</option>
-                <option value="finance">{t("roles.finance")}</option>
-                <option value="admin">{t("roles.admin")}</option>
-              </select>
-            </div>
+            <MultiRoleFields defaultRoles={["teacher"]} defaultPrimary="teacher" isGerman={locale === "de"} />
 
             <div>
               <label
