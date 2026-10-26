@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireClassViewAccess } from "@/lib/auth";
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
@@ -200,24 +201,25 @@ export default async function ClassDetailPage({
   const { success } = await searchParams;
   const isGerman = locale === "de";
   const successMessage = getClassDetailSuccessMessage(success, isGerman);
-  const isAdmin = currentUser.role === "admin";
-  const isTeacher = currentUser.role === "teacher";
+  const viewRole = await getActivePortalRole(currentUser);
+  const isAdmin = viewRole === "admin";
+  const isTeacher = viewRole === "teacher";
   const canSeeFinance =
-    currentUser.role === "admin" || currentUser.role === "finance";
+    viewRole === "admin" || viewRole === "finance";
   const canTakeAttendance =
-    currentUser.role === "admin" || currentUser.role === "teacher";
+    viewRole === "admin" || viewRole === "teacher";
   const canAccessQuranTracking =
-    currentUser.role === "admin" || currentUser.role === "teacher";
+    viewRole === "admin" || viewRole === "teacher";
   const canViewResources = hasPermission(
-    currentUser.role,
+    viewRole,
     "education.resources.view",
   );
   const canViewCampaigns =
-    hasPermission(currentUser.role, "education.campaigns.viewAll") ||
-    hasPermission(currentUser.role, "education.campaigns.viewAssigned");
+    hasPermission(viewRole, "education.campaigns.viewAll") ||
+    hasPermission(viewRole, "education.campaigns.viewAssigned");
   const canViewCalendar =
-    hasPermission(currentUser.role, "education.calendar.viewAll") ||
-    hasPermission(currentUser.role, "education.calendar.viewAssigned");
+    hasPermission(viewRole, "education.calendar.viewAll") ||
+    hasPermission(viewRole, "education.calendar.viewAssigned");
 
   const quranTrackingUi =
     locale === "de"

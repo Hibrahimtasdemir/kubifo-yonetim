@@ -1,3 +1,4 @@
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -82,7 +83,9 @@ export default async function CurriculumListPage() {
     "education.curriculum.manageAssigned",
   );
 
-  if (currentUser.role === "teacher") {
+  const activeRole = await getActivePortalRole(currentUser);
+
+  if (activeRole === "teacher") {
     redirect("/siniflar");
   }
 

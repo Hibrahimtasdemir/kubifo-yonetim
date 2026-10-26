@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { getActivePortalRole } from "@/lib/active-portal-view";
 import { getKubifoOwnerEmail } from "@/lib/env/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -332,6 +333,22 @@ export async function getTeacherAssignedClassIds(
   );
 }
 
+/** UI scope is not a grant: verify the selected role against server-side assigned roles.
+ * In teacher view, never fall back to admin-wide data for a class/student. */
+async function enforceTeacherViewClassScope(user: AppUser, classId: string) {
+  if (await getActivePortalRole(user) === "teacher") {
+    if (!user.roles.includes("teacher")) redirect("/yetkisiz");
+    await requireTeacherClassAssignment(user, classId);
+  }
+}
+
+async function enforceTeacherViewStudentScope(user: AppUser, studentId: string) {
+  if (await getActivePortalRole(user) === "teacher") {
+    if (!user.roles.includes("teacher")) redirect("/yetkisiz");
+    await requireTeacherStudentAssignment(user, studentId);
+  }
+}
+
 async function requireTeacherClassAssignment(
   user: AppUser,
   classId: string
@@ -347,6 +364,7 @@ async function requireTeacherClassAssignment(
 
 export async function requireClassViewAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (hasPermission(user.roles, "education.classes.viewAll")) {
     return user;
@@ -361,6 +379,7 @@ export async function requireClassViewAccess(classId: string) {
 
 export async function requireClassCurriculumAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (hasPermission(user.roles, "education.curriculum.manageAll")) {
     return user;
@@ -380,6 +399,7 @@ export async function requireClassCurriculumAccess(classId: string) {
 
 export async function requireClassLessonPreparationAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (
     hasPermission(user.roles, "education.lessonPreparations.manageAll")
@@ -452,6 +472,7 @@ export async function requireStudentLearningProgressViewAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
   if (
     hasAnyPermission(user.roles, [
@@ -478,6 +499,7 @@ export async function requireStudentLearningProgressManageAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
   if (hasPermission(user.roles, "education.studentProgress.manageAll")) {
     return user;
@@ -496,6 +518,7 @@ export async function requireClassLearningProgressViewAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (
     hasAnyPermission(user.roles, [
@@ -522,6 +545,7 @@ export async function requireClassLearningProgressManageAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (hasPermission(user.roles, "education.studentProgress.manageAll")) {
     return user;
@@ -540,6 +564,7 @@ export async function requireStudentEducationOverviewAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
   const canViewAllLearningProgress = hasAnyPermission(user.roles, [
     "education.studentProgress.viewAll",
@@ -577,6 +602,7 @@ export async function requireStudentQuranTrackingViewAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
   if (
     hasAnyPermission(user.roles, [
@@ -603,6 +629,7 @@ export async function requireStudentQuranTrackingManageAccess(
   studentId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewStudentScope(user, studentId);
 
   if (hasPermission(user.roles, "education.quranTracking.manageAll")) {
     return user;
@@ -621,6 +648,7 @@ export async function requireClassQuranTrackingViewAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (
     hasAnyPermission(user.roles, [
@@ -647,6 +675,7 @@ export async function requireClassQuranTrackingManageAccess(
   classId: string
 ) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (hasPermission(user.roles, "education.quranTracking.manageAll")) {
     return user;
@@ -663,6 +692,7 @@ export async function requireClassQuranTrackingManageAccess(
 
 export async function requireClassAttendanceAccess(classId: string) {
   const user = await requireActiveAppUser();
+  await enforceTeacherViewClassScope(user, classId);
 
   if (hasPermission(user.roles, "education.attendance.manageAll")) {
     return user;

@@ -18,7 +18,7 @@ type EnrollmentRow = {
 };
 
 function requireGuardianLink(user: AppUser) {
-  if (user.role !== "guardian" || !user.guardianId) {
+  if (!user.roles.includes("guardian") || !user.guardianId) {
     redirect("/yetkisiz");
   }
 
