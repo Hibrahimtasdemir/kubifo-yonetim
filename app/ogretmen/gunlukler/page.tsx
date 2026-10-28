@@ -6,7 +6,7 @@ import { getActivePortalRole } from "@/lib/active-portal-view";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import DiaryTeacherReview from "@/components/teacher/DiaryTeacherReview";
 
-type Week = {id:string;student_id:string;week_number:number;student_note:string|null;parent_note:string|null;book_title:string|null;status:string};
+type Week = {id:string;student_id:string;week_number:number;student_note:string|null;parent_note:string|null;book_title:string|null;status:string;teacher_note:string|null};
 type Day = {diary_week_id:string;quran_pages:number|null;book_pages:number|null;memorization_review:boolean|null;memorization_name:string|null};
 
 export default async function TeacherDiariesPage(){
@@ -38,7 +38,7 @@ export default async function TeacherDiariesPage(){
         const permittedIds=(students??[]).map(s=>s.id);
         names=new Map((students??[]).map(s=>[s.id,`${s.first_name} ${s.last_name}`]));
         if(permittedIds.length){
-          const {data:w,error:wError}=await supabaseAdmin.from("learning_diary_weeks").select("id,student_id,week_number,student_note,parent_note,book_title,status").in("student_id",permittedIds).in("academic_year_id",yearIds).eq("status","parent_approved").order("updated_at",{ascending:false}).limit(100);
+          const {data:w,error:wError}=await supabaseAdmin.from("learning_diary_weeks").select("id,student_id,week_number,student_note,parent_note,book_title,status,teacher_note").in("student_id",permittedIds).in("academic_year_id",yearIds).in("status",["parent_approved","teacher_reviewed"]).order("updated_at",{ascending:false}).limit(100);
           if(wError)throw new Error("Günlükler okunamadı.");
           weeks=(w??[]) as Week[];
           if(weeks.length){
@@ -52,15 +52,15 @@ export default async function TeacherDiariesPage(){
   }
   return <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8"><div className="mx-auto max-w-5xl space-y-5">
     <Link href="/dashboard" className="inline-flex min-h-11 items-center rounded-lg border bg-white px-4 py-2 font-semibold">← {de?"Dashboard":"Öğretmen paneli"}</Link>
-    <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-violet-900 p-6 text-white"><p className="text-sm text-violet-200">KUBIFO · {de?"Lehrkräfteportal":"Öğretmen portalı"}</p><h1 className="mt-1 text-3xl font-bold">{de?"Lerntagebücher prüfen":"Öğrenme Günlükleri"}</h1><p className="mt-2 text-sm text-violet-100">{de?"Elternfreigegebene Einträge aus deinen Klassen":"Sınıflarındaki veli onaylı çalışmalar"}</p></header>
-    {!weeks.length&&<p className="rounded-xl bg-white p-5">{de?"Keine Tagebücher zur Bewertung vorhanden.":"Şu anda değerlendirme bekleyen günlük yok."}</p>}
+    <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-violet-900 p-6 text-white"><p className="text-sm text-violet-200">KUBIFO · {de?"Lehrkräfteportal":"Öğretmen portalı"}</p><h1 className="mt-1 text-3xl font-bold">{de?"Lerntagebücher prüfen":"Öğrenme Günlükleri"}</h1><p className="mt-2 text-sm text-violet-100">{de?"Freigegebene und bereits bewertete Lerntagebücher deiner Klassen":"Sınıflarındaki bekleyen ve tamamlanan değerlendirmeler"}</p></header>
+    {!weeks.length&&<p className="rounded-xl bg-white p-5">{de?"Keine Lerntagebücher vorhanden.":"Henüz değerlendirilecek veya tamamlanmış günlük yok."}</p>}
     {weeks.map(w=>{const records=days.filter(d=>d.diary_week_id===w.id);const q=records.reduce((s,d)=>s+(d.quran_pages??0),0);const b=records.reduce((s,d)=>s+(d.book_pages??0),0);const m=records.filter(d=>d.memorization_review===true).length;return <article key={w.id} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
-      <h2 className="text-xl font-bold">{names.get(w.student_id)??(de?"Schüler/in":"Öğrenci")} · {de?"Woche":"Hafta"} {w.week_number}</h2>
+      <h2 className="text-xl font-bold">{names.get(w.student_id)??(de?"Schüler/in":"Öğrenci")} · {de?"Woche":"Hafta"} {w.week_number} <span className="ml-2 rounded-full bg-violet-100 px-3 py-1 text-sm text-violet-900">{w.status==="teacher_reviewed"?(de?"Bewertet":"Değerlendirildi"):(de?"Offen":"Bekliyor")}</span></h2>
       <p className="text-sm text-slate-600">{de?"Buch":"Kitap"}: {w.book_title||"—"}</p>
       <div className="grid gap-2 sm:grid-cols-3"><p className="rounded-lg bg-slate-100 p-3">{de?"Koranseiten":"Kur'an sayfası"}: <strong>{q}</strong></p><p className="rounded-lg bg-slate-100 p-3">{de?"Buchseiten":"Kitap sayfası"}: <strong>{b}</strong></p><p className="rounded-lg bg-slate-100 p-3">{de?"Wiederholungstage":"Ezber tekrar günü"}: <strong>{m}</strong></p></div>
       {w.student_note&&<p className="whitespace-pre-wrap text-sm"><strong>{de?"Schülernotiz":"Öğrenci notu"}:</strong> {w.student_note}</p>}
       {w.parent_note&&<p className="whitespace-pre-wrap text-sm"><strong>{de?"Elternnotiz":"Veli notu"}:</strong> {w.parent_note}</p>}
-      <DiaryTeacherReview weekId={w.id} locale={locale}/>
+      {w.status==="parent_approved"?<DiaryTeacherReview weekId={w.id} locale={locale}/>:<p className="whitespace-pre-wrap rounded-lg bg-emerald-50 p-4"><strong>{de?"Meine Rückmeldung":"Öğretmen değerlendirmesi"}:</strong> {w.teacher_note||"—"}</p>}
     </article>})}
   </div></main>;
 }
