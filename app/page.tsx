@@ -1,6 +1,7 @@
+import { redirect } from "next/navigation";
 import DirectionHoverLink from "@/components/ui/DirectionHoverLink";
 import { getActivePortalRole } from "@/lib/active-portal-view";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { KubifoGlobe } from "@/components/ui/KubifoGlobe";
 import {
   requireActiveAppUser,
@@ -205,6 +206,7 @@ function getGreetingName(
 export default async function WelcomePage() {
   const currentUser = await requireActiveAppUser();
   const t = await getTranslations("WelcomePage");
+  const isGerman = (await getLocale()) === "de";
 
   const copy: WelcomeCopy = {
     fallbackUser: t("fallbackUser"),
@@ -213,6 +215,7 @@ export default async function WelcomePage() {
       finance: t("roles.finance"),
       teacher: t("roles.teacher"),
       guardian: t("roles.guardian"),
+      student: isGerman ? "Schüler/in" : "Öğrenci",
       pending: t("roles.pending"),
     },
     cards: {
@@ -307,6 +310,10 @@ export default async function WelcomePage() {
 
   const activeRole = await getActivePortalRole(currentUser);
   const cards = getWelcomeCards(activeRole, copy);
+
+  if (activeRole === "student") {
+    redirect("/ogrenci");
+  }
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">

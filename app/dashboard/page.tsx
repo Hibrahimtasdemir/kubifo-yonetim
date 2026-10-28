@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -258,7 +259,7 @@ function getRecentPaymentName(
 
 export default async function Home() {
   const [currentUser, locale, t, navigationT, auditT] = await Promise.all([
-    requireAnyRole("admin", "finance", "teacher", "guardian"),
+    requireAnyRole("admin", "finance", "teacher", "guardian", "student"),
     getLocale(),
     getTranslations("Dashboard"),
     getTranslations("Navigation"),
@@ -330,6 +331,10 @@ export default async function Home() {
             description:
               "Gelir, gider, bakiye ve açık eğitim aidatlarının güncel özetini takip et.",
           };
+
+  if (activeRole === "student") {
+    redirect("/ogrenci");
+  }
 
   if (activeRole === "teacher") {
     return <TeacherDashboard currentUser={currentUser} />;

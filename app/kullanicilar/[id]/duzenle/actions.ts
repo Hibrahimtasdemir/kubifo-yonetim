@@ -139,7 +139,12 @@ export async function updateManagedUser(formData: FormData) {
     primary: targetProfile.role,
     teacherId: targetProfile.teacher_id,
     guardianId: targetProfile.guardian_id,
+    studentId: null,
   } as ReturnType<typeof readRoleSelection>;
+  const { data: oldStudentLink, error: oldStudentError } = await supabaseAdmin
+    .from("student_accounts").select("student_id").eq("user_id", userId).maybeSingle();
+  if (oldStudentError) redirectToEditUserForm(userId, "Eski öğrenci bağlantısı okunamadı.");
+  oldSelection.studentId = oldStudentLink?.student_id ?? null;
   try {
     await persistManagedRoles(userId, fullName, selection, isActive);
   } catch (error) { redirectToEditUserForm(userId, (error as Error).message); }
@@ -210,6 +215,9 @@ export async function updateManagedUser(formData: FormData) {
     changes.push("öğretmen bağlantısı değiştirildi");
   }
 
+  if (oldSelection.studentId !== selection.studentId) {
+    changes.push("öğrenci bağlantısı değiştirildi");
+  }
   if (targetProfile.guardian_id !== newGuardianId) {
     changes.push("veli bağlantısı değiştirildi");
   }
@@ -232,6 +240,7 @@ export async function updateManagedUser(formData: FormData) {
           roles: oldRoles,
           teacher_id: targetProfile.teacher_id,
           guardian_id: targetProfile.guardian_id,
+          student_id: oldSelection.studentId,
           is_active: targetProfile.is_active,
         },
         current: {
@@ -240,6 +249,7 @@ export async function updateManagedUser(formData: FormData) {
           roles: selection.roles,
           teacher_id: newTeacherId,
           guardian_id: newGuardianId,
+          student_id: selection.studentId,
           is_active: isActive,
         },
         password_changed: Boolean(newPassword),

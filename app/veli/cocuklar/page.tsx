@@ -111,6 +111,7 @@ export default async function ParentChildrenPage() {
           }
         />
 
+        <Link href="/veli/gunlukler" className="mb-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-800 px-4 py-3 font-bold text-white">{locale === "tr" ? "Bekleyen Günlükler" : "Lerntagebücher zur Prüfung"}</Link>
         <div className="grid gap-4 lg:grid-cols-2">
           {dashboardData.children.map((child) => {
             const primaryClass = child.classes[0] ?? null;

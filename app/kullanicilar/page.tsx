@@ -77,6 +77,7 @@ function localizedRoleLabel(role: AppUserRole, isGerman: boolean) {
       finance: "Kasa Sorumlusu",
       teacher: "Öğretmen",
       guardian: "Veli",
+      student: "Öğrenci",
       pending: "Yetki Bekliyor",
     };
 
@@ -88,6 +89,7 @@ function localizedRoleLabel(role: AppUserRole, isGerman: boolean) {
     finance: "Finanzverantwortlicher",
     teacher: "Lehrkraft",
     guardian: "Elternteil",
+    student: "Schüler/in",
     pending: "Freigabe ausstehend",
   };
 

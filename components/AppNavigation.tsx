@@ -343,7 +343,9 @@ export default function AppNavigation({
     permission,
   );
 
-  const directNavigationItems: NavigationItem[] = can(
+  const directNavigationItems: NavigationItem[] = activeRole === "student"
+    ? [{ href: "/ogrenci", label: locale === "de" ? "Mein Lernbereich" : "Öğrenci Portalım" }]
+    : can(
     "dashboard.view"
   )
     ? [
@@ -790,6 +792,7 @@ export default function AppNavigation({
     finance: t("roles.finance"),
     teacher: t("roles.teacher"),
     guardian: t("roles.guardian"),
+    student: locale === "de" ? "Schüler/in" : "Öğrenci",
     pending: t("roles.pending"),
   };
 

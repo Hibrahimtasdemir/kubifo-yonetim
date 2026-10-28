@@ -18,6 +18,8 @@ type Guardian = {
   phone: string;
 };
 
+type Student = { id: string; first_name: string; last_name: string };
+
 type NewManagedUserPageProps = {
   searchParams: Promise<{
     error?: string;
@@ -33,7 +35,7 @@ export default async function NewManagedUserPage({
 
   const { error: formError } = await searchParams;
 
-  const [teachersResponse, guardiansResponse] = await Promise.all([
+  const [teachersResponse, guardiansResponse, studentsResponse, studentLinksResponse] = await Promise.all([
     supabaseAdmin
       .from("teachers")
       .select("id, display_name")
@@ -44,10 +46,14 @@ export default async function NewManagedUserPage({
       .select("id, first_name, last_name, email, phone")
       .order("last_name")
       .order("first_name"),
+    supabaseAdmin.from("students").select("id, first_name, last_name").eq("is_active", true).order("last_name").order("first_name"),
+    supabaseAdmin.from("student_accounts").select("student_id"),
   ]);
 
-  if (teachersResponse.error || guardiansResponse.error) {
+  if (teachersResponse.error || guardiansResponse.error || studentsResponse.error || studentLinksResponse.error) {
     console.error("[Yeni kullanıcı bağlantı listeleri hatası]", {
+      studentsError: studentsResponse.error,
+      studentLinksError: studentLinksResponse.error,
       teachersError: teachersResponse.error,
       guardiansError: guardiansResponse.error,
     });
@@ -55,6 +61,11 @@ export default async function NewManagedUserPage({
 
   const teachers = (teachersResponse.data ?? []) as Teacher[];
   const guardians = (guardiansResponse.data ?? []) as Guardian[];
+  if (studentsResponse.error || studentLinksResponse.error) {
+    throw new Error("Öğrenci bağlantıları yüklenemedi. Form güvenli şekilde kapatıldı.");
+  }
+  const linkedStudentIds = new Set((studentLinksResponse.data ?? []).map((row) => row.student_id));
+  const students = ((studentsResponse.data ?? []) as Student[]).filter((student) => !linkedStudentIds.has(student.id));
 
   return (
     <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -203,6 +214,26 @@ export default async function NewManagedUserPage({
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
                 {t("new.guardianRequired")}
+              </p>
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="studentId" className="mb-2 block text-sm font-bold text-slate-700">
+                {locale === "de" ? "Verknüpfte Schülerin / verknüpfter Schüler" : "Bağlı öğrenci"}
+              </label>
+              <select id="studentId" name="studentId" defaultValue={""}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500">
+                <option value="">{locale === "de" ? "Schüler/in auswählen" : "Öğrenci seçin"}</option>
+                {students.map((student) => (
+                  <option key={student.id} value={student.id}>
+                    {student.first_name} {student.last_name}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                {locale === "de"
+                  ? "Nur aktive, noch nicht mit einem anderen Konto verknüpfte Schüler/innen sind auswählbar."
+                  : "Yalnızca aktif ve başka hesaba bağlı olmayan öğrenciler seçilebilir."}
               </p>
             </div>
           </div>
