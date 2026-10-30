@@ -120,15 +120,45 @@ export default async function StudentPortalPage() {
               {tr ? "Günlüğe git" : "Zum Tagebuch"}
             </Link>
           </section>
-
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-xl font-extrabold">{tr ? "Öğrenme Günlüğüm" : "Mein Lerntagebuch"}</h2>
-            <p className="mt-3 text-slate-600">{tr ? "40 haftalık çalışmalarını kaydet ve takip et." : "Erfasse und verfolge deine 40 Lernwochen."}</p>
-            <Link href="/ogrenci/gecmis" className="mt-4 inline-flex min-h-11 items-center rounded-lg border border-violet-700 px-4 py-2 font-bold text-violet-900">{tr ? "Geçmiş ve geri bildirimler" : "Verlauf und Rückmeldungen"}</Link>
-            <Link href="/ogrenci/gunlugum" className="mt-4 inline-flex rounded-lg bg-violet-800 px-4 py-2 text-sm font-bold text-white hover:bg-violet-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700">
-              {tr ? "Günlüğümü aç" : "Tagebuch öffnen"}
-            </Link>
-          </section>
+  <h2 className="text-xl font-extrabold">
+    {tr ? "Öğrenme Günlüğüm" : "Mein Lerntagebuch"}
+  </h2>
+
+  <p className="mt-3 text-sm leading-6 text-slate-600">
+    {tr
+      ? "40 haftalık çalışmalarını kaydet, gelişimini takip et ve öğretmeninin geri bildirimlerini incele."
+      : "Erfasse deine Lernwochen, verfolge deine Entwicklung und lies das Feedback deiner Lehrkraft."}
+  </p>
+
+  <div className="mt-5 grid gap-3 sm:grid-cols-2">
+    <Link
+      href="/ogrenci/gunlugum"
+      className="flex min-h-12 items-center justify-center rounded-xl bg-violet-800 px-4 py-3 text-center text-sm font-bold text-white hover:bg-violet-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+    >
+      {tr ? "Günlüğümü Aç" : "Tagebuch öffnen"}
+    </Link>
+
+    <Link
+      href="/ogrenci/gelisim"
+      className="flex min-h-12 items-center justify-center rounded-xl border border-violet-300 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-900 hover:bg-violet-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+    >
+      {tr ? "40 Haftalık Gelişimim" : "Meine Lernentwicklung"}
+    </Link>
+  </div>
+
+  <Link
+    href="/ogrenci/gecmis"
+    className="mt-3 flex min-h-12 flex-col items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-center hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+  >
+    <span className="text-sm font-bold text-slate-900">
+      {tr ? "Geçmiş ve Geri Bildirimler" : "Verlauf und Rückmeldungen"}
+    </span>
+    <span className="mt-1 text-xs text-slate-600">
+      {tr ? "Önceki kayıtlar ve öğretmen değerlendirmeleri" : "Frühere Einträge und Lehrkraft-Rückmeldungen"}
+    </span>
+  </Link>
+</section>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
             <h2 className="text-xl font-extrabold">{tr ? "Gelişimim" : "Meine Entwicklung"}</h2>
