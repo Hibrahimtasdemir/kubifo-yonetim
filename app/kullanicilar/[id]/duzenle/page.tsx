@@ -29,6 +29,8 @@ type Guardian = {
   phone: string;
 };
 
+type Student = { id: string; first_name: string; last_name: string };
+
 type EditManagedUserPageProps = {
   params: Promise<{
     id: string;
@@ -39,7 +41,7 @@ type EditManagedUserPageProps = {
   }>;
 };
 
-const manageableRoles = ["admin", "finance", "teacher", "guardian"] as const;
+const manageableRoles = ["admin", "finance", "teacher", "guardian", "student"] as const;
 
 type ManageableRole = (typeof manageableRoles)[number];
 
@@ -91,6 +93,9 @@ export default async function EditManagedUserPage({
     guardiansResponse,
     authUserResponse,
     roleRowsResponse,
+    studentsResponse,
+    studentLinksResponse,
+    ownStudentLinkResponse,
   ] = await Promise.all([
       supabaseAdmin
         .from("user_profiles")
@@ -112,6 +117,9 @@ export default async function EditManagedUserPage({
 
       supabaseAdmin.auth.admin.getUserById(id),
       supabaseAdmin.from("user_roles").select("role").eq("user_id", id),
+      supabaseAdmin.from("students").select("id, first_name, last_name").eq("is_active", true).order("last_name").order("first_name"),
+      supabaseAdmin.from("student_accounts").select("student_id"),
+      supabaseAdmin.from("student_accounts").select("student_id").eq("user_id", id).maybeSingle(),
     ]);
 
   if (profileResponse.error || !profileResponse.data) {
@@ -119,6 +127,13 @@ export default async function EditManagedUserPage({
   }
 
   const profile = profileResponse.data as UserProfile;
+  if (studentsResponse.error || studentLinksResponse.error || ownStudentLinkResponse.error) {
+    throw new Error("Öğrenci bağlantıları yüklenemedi. Form güvenli şekilde kapatıldı.");
+  }
+  const currentStudentId = ownStudentLinkResponse.data?.student_id ?? "";
+  const linkedStudentIds = new Set((studentLinksResponse.data ?? [])
+    .filter((row) => row.student_id !== currentStudentId).map((row) => row.student_id));
+  const students = ((studentsResponse.data ?? []) as Student[]).filter((student) => !linkedStudentIds.has(student.id));
   const teachers = (teachersResponse.data ?? []) as Teacher[];
   const guardians = (guardiansResponse.data ?? []) as Guardian[];
   const authUser = authUserResponse.data?.user;
@@ -210,7 +225,7 @@ export default async function EditManagedUserPage({
             <p className="text-sm font-medium text-slate-500">{t("edit.currentRole")}</p>
 
             <p className="mt-2 font-bold text-violet-700">
-              {t(`roles.${role}`)}
+              {role === "student" ? (locale === "de" ? "Schüler/in" : "Öğrenci") : t(`roles.${role}`)}
             </p>
           </article>
 
@@ -336,6 +351,26 @@ export default async function EditManagedUserPage({
 
               <p className="mt-2 text-xs leading-5 text-slate-500">
                 {t("edit.passwordHint")}
+              </p>
+            </div>
+
+            <div className="md:col-span-2">
+              <label htmlFor="studentId" className="mb-2 block text-sm font-bold text-slate-700">
+                {locale === "de" ? "Verknüpfte Schülerin / verknüpfter Schüler" : "Bağlı öğrenci"}
+              </label>
+              <select id="studentId" name="studentId" defaultValue={currentStudentId}
+                className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 outline-none transition focus:border-violet-500">
+                <option value="">{locale === "de" ? "Schüler/in auswählen" : "Öğrenci seçin"}</option>
+                {students.map((student) => (
+                  <option key={student.id} value={student.id}>
+                    {student.first_name} {student.last_name}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-2 text-xs leading-5 text-slate-500">
+                {locale === "de"
+                  ? "Nur aktive, noch nicht mit einem anderen Konto verknüpfte Schüler/innen sind auswählbar."
+                  : "Yalnızca aktif ve başka hesaba bağlı olmayan öğrenciler seçilebilir."}
               </p>
             </div>
           </div>

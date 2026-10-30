@@ -62,6 +62,7 @@ export function roleLabel(role: AppUserRole) {
     finance: "Kasa Sorumlusu",
     teacher: "Öğretmen",
     guardian: "Veli",
+    student: "Öğrenci",
     pending: "Yetki Bekliyor",
   };
 

@@ -7,6 +7,7 @@ const roleOptions = [
   { value: "finance", tr: "Kasa Sorumlusu", de: "Finanzverantwortlicher" },
   { value: "teacher", tr: "Öğretmen", de: "Lehrkraft" },
   { value: "guardian", tr: "Veli", de: "Elternteil" },
+  { value: "student", tr: "Öğrenci", de: "Schüler/in" },
 ] as const;
 
 type Role = (typeof roleOptions)[number]["value"];
@@ -51,7 +52,7 @@ export default function MultiRoleFields({ defaultRoles, defaultPrimary, isGerman
         {isGerman ? "Mindestens eine Rolle wählen." : "En az bir rol seçilmelidir."}
       </p>}
       <p className="mt-3 text-xs text-slate-500">
-        {isGerman ? "Für Lehrkraft und Elternteil muss die jeweilige Verknüpfung unten angegeben werden." : "Öğretmen ve Veli rolleri seçildiğinde aşağıdaki bağlantıları da seçmelisiniz."}
+        {isGerman ? "Für Lehrkraft und Elternteil muss die jeweilige Verknüpfung unten angegeben werden." : "Öğretmen, Veli ve Öğrenci rolleri için ilgili profil bağlantısı zorunludur."}
       </p>
     </fieldset>
   );

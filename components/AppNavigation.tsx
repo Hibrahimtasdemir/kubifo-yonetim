@@ -343,7 +343,9 @@ export default function AppNavigation({
     permission,
   );
 
-  const directNavigationItems: NavigationItem[] = can(
+  const directNavigationItems: NavigationItem[] = activeRole === "student"
+    ? [{ href: "/ogrenci", label: locale === "de" ? "Mein Lernbereich" : "Öğrenci Portalım" }]
+    : can(
     "dashboard.view"
   )
     ? [
@@ -415,6 +417,21 @@ export default function AppNavigation({
     });
   }
 
+  // Student diary reviews are restricted to the active teacher view.
+  // The route and Server Action enforce assigned-class authorization.
+  if (activeRole === "teacher") {
+    educationItems.push({
+      href: "/ogretmen/gunlukler",
+      label:
+        locale === "de"
+          ? "Lerntageb\u00fccher"
+          : "\u00d6\u011frenme G\u00fcnl\u00fckleri",
+      description:
+        locale === "de"
+          ? "Von Eltern best\u00e4tigte Lerntageb\u00fccher bewerten"
+          : "Veli onayl\u0131 \u00f6\u011frenme g\u00fcnl\u00fcklerini de\u011ferlendir",
+    });
+  }
   if (educationItems.length > 0) {
     navigationGroups.push({
       id: "education",
@@ -790,6 +807,7 @@ export default function AppNavigation({
     finance: t("roles.finance"),
     teacher: t("roles.teacher"),
     guardian: t("roles.guardian"),
+    student: locale === "de" ? "Schüler/in" : "Öğrenci",
     pending: t("roles.pending"),
   };
 

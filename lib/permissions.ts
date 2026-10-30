@@ -3,6 +3,7 @@ export const APP_USER_ROLES = [
   "finance",
   "teacher",
   "guardian",
+  "student",
   "pending",
 ] as const;
 
@@ -178,6 +179,10 @@ const ROLE_PERMISSIONS: Record<
     "education.campaigns.trackOwnFamily",
     "education.calendar.viewOwnFamily",
   ]),
+
+  // Student data permissions are introduced only together with scoped portal routes.
+  // No existing admin/teacher/guardian permission is inherited.
+  student: new Set<AppPermission>(),
 
   pending: new Set<AppPermission>(),
 };

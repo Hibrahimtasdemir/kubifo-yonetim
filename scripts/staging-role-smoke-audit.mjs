@@ -63,7 +63,7 @@ const rolesDeclaration = permissionsSource.match(
   /export const APP_USER_ROLES\s*=\s*\[([\s\S]*?)\]\s*as const/,
 )?.[1] ?? "";
 const declaredRoles = extractQuotedValues(rolesDeclaration);
-const expectedRoles = ["admin", "finance", "teacher", "guardian", "pending"];
+const expectedRoles = ["admin", "finance", "teacher", "guardian", "student", "pending"];
 
 record(
   JSON.stringify(declaredRoles) === JSON.stringify(expectedRoles),
@@ -71,7 +71,7 @@ record(
   `lib/permissions.ts: rol listesi beklenen sirada olmali (${expectedRoles.join(", ")}).`,
 );
 
-const roleOrder = ["admin", "finance", "teacher", "guardian", "pending"];
+const roleOrder = expectedRoles;
 const roleBlocks = Object.fromEntries(
   roleOrder.map((role, index) => [
     role,
@@ -90,6 +90,29 @@ record(
   "Pending rolunun permission listesi bos.",
   "lib/permissions.ts: pending rolune permission verilmemeli.",
 );
+
+// Student is deliberately deny-by-default until the scoped student portal is built.
+// Keep these checks independent from the number of app entrypoints.
+record(
+  /new Set<AppPermission>\(\s*\[\s*\]\s*\)/.test(roleBlocks.student) ||
+    /new Set<AppPermission>\(\s*\)/.test(roleBlocks.student),
+  "Student rolunun permission listesi bos.",
+  "lib/permissions.ts: student rolune mevcut yonetim/egitim izinleri verilmemeli.",
+);
+
+for (const permission of [
+  "system.users.manage",
+  "finance.payments.manage",
+  "finance.expenses.manage",
+  "education.students.viewAll",
+  "education.classes.viewAll",
+]) {
+  record(
+    !roleBlocks.student.includes(`"${permission}"`),
+    `student: ${permission} izni verilmemis.`,
+    `lib/permissions.ts: student rolune ${permission} izni verilmemeli.`,
+  );
+}
 
 const permissionExpectations = {
   finance: {

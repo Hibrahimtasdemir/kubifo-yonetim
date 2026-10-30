@@ -85,6 +85,7 @@ export async function createManagedUser(formData: FormData) {
         roles: selection.roles,
         teacher_id: selection.teacherId,
         guardian_id: selection.guardianId,
+        student_id: selection.studentId,
         is_active: isActive,
       },
     });
