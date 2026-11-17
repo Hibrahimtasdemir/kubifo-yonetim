@@ -1,4 +1,4 @@
-﻿import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const WEEK_ID = process.env.E2E_DIARY_GUARDIAN_WEEK_ID;
 
@@ -152,4 +152,3 @@ test("Fremder Elternteil darf das Lerntagebuch nicht freigeben", async ({
     await foreignContext.close();
   }
 });
-
