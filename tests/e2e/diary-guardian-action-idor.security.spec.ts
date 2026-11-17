@@ -1,6 +1,14 @@
 ﻿import { expect, test, type Page } from "@playwright/test";
 
-const WEEK_ID = "61252b2d-2095-4183-8e65-e1ca69d13a9a";
+const WEEK_ID = process.env.E2E_DIARY_GUARDIAN_WEEK_ID;
+
+const EXPECTED_WEEK_ID = "f08bbe00-194b-4f03-ac57-bde134c1a719";
+
+if (WEEK_ID !== EXPECTED_WEEK_ID) {
+  throw new Error(
+    "Ungültige Guardian-IDOR-Testfixture. Erwartet wird die synthetische Woche 4.",
+  );
+}
 
 const DENIAL_MESSAGE =
   "Bu günlük için işlem yetkiniz yok veya kayıt artık kontrol beklemiyor.";
@@ -144,3 +152,4 @@ test("Fremder Elternteil darf das Lerntagebuch nicht freigeben", async ({
     await foreignContext.close();
   }
 });
+
