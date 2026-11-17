@@ -297,7 +297,18 @@ export default function TeacherClassEducationHub(props: Props) {
       action: de ? "Lerntagebücher öffnen" : "Günlükleri Aç",
       tone: "blue",
       priority: "primary",
-      badge: de ? "Klassenübersicht" : "Sınıf takibi",
+      badge:
+        props.summary.pendingDiaryReviewCount === null
+          ? de
+            ? "Status nicht verfügbar"
+            : "Durum alınamadı"
+          : props.summary.pendingDiaryReviewCount > 0
+            ? de
+              ? `${props.summary.pendingDiaryReviewCount} Bewertungen offen`
+              : `${props.summary.pendingDiaryReviewCount} değerlendirme bekliyor`
+            : de
+              ? "Keine offenen Bewertungen"
+              : "Bekleyen değerlendirme yok",
       metaLines: [
         de ? "Freigegebene Tagebücher prüfen" : "Onaylanan günlükleri incele",
         de ? "Rückmeldungen geben" : "Öğrenciye geri bildirim ver",
