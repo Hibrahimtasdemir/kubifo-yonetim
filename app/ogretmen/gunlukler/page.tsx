@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
@@ -9,7 +9,11 @@ import DiaryTeacherReview from "@/components/teacher/DiaryTeacherReview";
 type Week = {id:string;student_id:string;week_number:number;student_note:string|null;parent_note:string|null;book_title:string|null;status:string;teacher_note:string|null};
 type Day = {diary_week_id:string;quran_pages:number|null;book_pages:number|null;memorization_review:boolean|null;memorization_name:string|null};
 
-export default async function TeacherDiariesPage(){
+export default async function TeacherDiariesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ classId?: string }>;
+}){
   const user=await requireAnyRole("teacher");
   if((await getActivePortalRole(user))!=="teacher")redirect("/dashboard");
   const locale=(await getLocale())==="de"?"de":"tr";
@@ -21,9 +25,23 @@ export default async function TeacherDiariesPage(){
   const {data:assignments,error:aError}=await supabaseAdmin.from("class_teacher_assignments").select("class_id").eq("teacher_id",teacher.id).eq("is_active",true);
   if(aError)throw new Error("Öğretmen sınıfları yüklenemedi.");
   const assignedIds=[...new Set((assignments??[]).map(a=>a.class_id))];
+  const { classId: requestedClassId } = await searchParams;
+
+  if (
+    requestedClassId !== undefined &&
+    (typeof requestedClassId !== "string" ||
+      !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(requestedClassId) ||
+      !assignedIds.includes(requestedClassId))
+  ) {
+    notFound();
+  }
+
+  const scopedIds = requestedClassId
+    ? [requestedClassId]
+    : assignedIds;
   let weeks:Week[]=[];let names=new Map<string,string>();let days:Day[]=[];
-  if(assignedIds.length){
-    const {data:classes,error:cError}=await supabaseAdmin.from("classes").select("id").in("id",assignedIds).eq("is_active",true);
+  if(scopedIds.length){
+    const {data:classes,error:cError}=await supabaseAdmin.from("classes").select("id").in("id",scopedIds).eq("is_active",true);
     const {data:years,error:yError}=await supabaseAdmin.from("academic_years").select("id,label").eq("status","active");
     if(cError||yError)throw new Error("Aktif dönem bilgisi alınamadı.");
     const activeClassIds=(classes??[]).map(c=>c.id);
@@ -53,6 +71,19 @@ export default async function TeacherDiariesPage(){
   return <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8"><div className="mx-auto max-w-5xl space-y-5">
     <Link href="/dashboard" className="inline-flex min-h-11 items-center rounded-lg border bg-white px-4 py-2 font-semibold">← {de?"Dashboard":"Öğretmen paneli"}</Link>
     <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-violet-900 p-6 text-white"><p className="text-sm text-violet-200">KUBIFO · {de?"Lehrkräfteportal":"Öğretmen portalı"}</p><h1 className="mt-1 text-3xl font-bold">{de?"Lerntagebücher prüfen":"Öğrenme Günlükleri"}</h1><p className="mt-2 text-sm text-violet-100">{de?"Freigegebene und bereits bewertete Lerntagebücher deiner Klassen":"Sınıflarındaki bekleyen ve tamamlanan değerlendirmeler"}</p></header>
+    {requestedClassId && (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm">
+        <span className="font-semibold text-blue-900">
+          {de ? "Klassenfilter aktiv" : "Sınıf filtresi aktif"}
+        </span>
+        <Link
+          href="/ogretmen/gunlukler"
+          className="rounded-lg bg-white px-3 py-2 font-bold text-blue-800 underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          {de ? "Alle meine Klassen" : "Tüm sınıflarım"}
+        </Link>
+      </div>
+    )}
     {!weeks.length&&<p className="rounded-xl bg-white p-5">{de?"Keine Lerntagebücher vorhanden.":"Henüz değerlendirilecek veya tamamlanmış günlük yok."}</p>}
     {weeks.map(w=>{const records=days.filter(d=>d.diary_week_id===w.id);const q=records.reduce((s,d)=>s+(d.quran_pages??0),0);const b=records.reduce((s,d)=>s+(d.book_pages??0),0);const m=records.filter(d=>d.memorization_review===true).length;return <article key={w.id} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
       <h2 className="text-xl font-bold">{names.get(w.student_id)??(de?"Schüler/in":"Öğrenci")} · {de?"Woche":"Hafta"} {w.week_number} <span className="ml-2 rounded-full bg-violet-100 px-3 py-1 text-sm text-violet-900">{w.status==="teacher_reviewed"?(de?"Bewertet":"Değerlendirildi"):(de?"Offen":"Bekliyor")}</span></h2>

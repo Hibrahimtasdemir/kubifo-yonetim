@@ -683,6 +683,7 @@ export default async function ClassDetailPage({
             className={classRoom.name}
             classId={classRoom.id}
             canTakeAttendance={canTakeAttendance}
+            canViewDiaries={isTeacher}
             canViewCurriculum={canViewCurriculum}
             canAccessQuranTracking={canAccessQuranTracking}
             canViewResources={canViewResources}

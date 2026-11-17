@@ -7,7 +7,7 @@ import type { ClassEducationHubSummary } from "@/lib/education/class-hub-summary
 type ToolTone = "brand" | "emerald" | "teal" | "blue" | "amber" | "slate";
 
 type Tool = {
-  id: "attendance" | "curriculum" | "quran" | "resources" | "campaigns" | "calendar";
+  id: "attendance" | "curriculum" | "quran" | "diary" | "resources" | "campaigns" | "calendar";
   href: string;
   title: string;
   description: string;
@@ -23,6 +23,7 @@ type Props = {
   className: string;
   classId: string;
   canTakeAttendance: boolean;
+  canViewDiaries: boolean;
   canViewCurriculum: boolean;
   canAccessQuranTracking: boolean;
   canViewResources: boolean;
@@ -164,6 +165,15 @@ function toolIcon(toolId: Tool["id"]) {
     );
   }
 
+  if (toolId === "diary") {
+    return (
+      <svg {...commonProps}>
+        <rect x="4" y="3" width="16" height="18" rx="2" />
+        <path d="M8 8h8M8 12h8M8 16h5" />
+      </svg>
+    );
+  }
+
   if (toolId === "resources") {
     return (
       <svg {...commonProps}>
@@ -272,6 +282,25 @@ export default function TeacherClassEducationHub(props: Props) {
       metaLines: [
         de ? "Individuelle Auswendiglernziele" : "Bireysel ezber hedefleri",
         de ? "Koranfortschritt dokumentieren" : "Kur’an gelişimini kaydet",
+      ],
+    });
+  }
+
+  if (props.canViewDiaries) {
+    tools.push({
+      id: "diary",
+      href: `/ogretmen/gunlukler?classId=${props.classId}`,
+      title: de ? "Lerntagebücher" : "Öğrenme Günlükleri",
+      description: de
+        ? "Lerntagebücher der eigenen Klasse prüfen und bewerten."
+        : "Kendi sınıfındaki öğrenme günlüklerini incele ve değerlendir.",
+      action: de ? "Lerntagebücher öffnen" : "Günlükleri Aç",
+      tone: "blue",
+      priority: "primary",
+      badge: de ? "Klassenübersicht" : "Sınıf takibi",
+      metaLines: [
+        de ? "Freigegebene Tagebücher prüfen" : "Onaylanan günlükleri incele",
+        de ? "Rückmeldungen geben" : "Öğrenciye geri bildirim ver",
       ],
     });
   }
