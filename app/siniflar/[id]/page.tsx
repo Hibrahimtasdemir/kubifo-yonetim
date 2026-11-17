@@ -702,6 +702,7 @@ export default async function ClassDetailPage({
                   completedWeeks: 0,
                   preparationStatus: null,
                 },
+                pendingDiaryReviewCount: 0,
                 attentionStudentCount: 0,
                 attentionStudents: [],
               }

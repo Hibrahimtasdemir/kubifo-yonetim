@@ -30,6 +30,7 @@ export type ClassEducationHubSummary = {
       | "ready"
       | null;
   };
+  pendingDiaryReviewCount: number | null;
   attentionStudentCount: number;
   attentionStudents: AttentionStudent[];
 };
@@ -62,6 +63,7 @@ export async function getClassEducationHubSummary({
       completedWeeks: 0,
       preparationStatus: null,
     },
+    pendingDiaryReviewCount: 0,
     attentionStudentCount: 0,
     attentionStudents: [],
   };
@@ -425,7 +427,51 @@ export async function getClassEducationHubSummary({
     }
   }
 
+  let pendingDiaryReviewCount: number | null = 0;
+
+  if (studentIds.length > 0) {
+    const yearsResponse = await supabaseAdmin
+      .from("academic_years")
+      .select("id")
+      .eq("status", "active");
+
+    if (yearsResponse.error) {
+      console.error("[Bekleyen günlük dönemi alınamadı]", {
+        classId,
+        code: yearsResponse.error.code,
+      });
+      pendingDiaryReviewCount = null;
+    } else {
+      const activeYearIds = (yearsResponse.data ?? []).map(
+        (year) => year.id,
+      );
+
+      if (activeYearIds.length > 0) {
+        const pendingResponse = await supabaseAdmin
+          .from("learning_diary_weeks")
+          .select("id", { count: "exact", head: true })
+          .in("student_id", [...new Set(studentIds)])
+          .in("academic_year_id", activeYearIds)
+          .eq("status", "parent_approved");
+
+        if (
+          pendingResponse.error ||
+          pendingResponse.count === null
+        ) {
+          console.error("[Bekleyen günlük sayısı alınamadı]", {
+            classId,
+            code: pendingResponse.error?.code,
+          });
+          pendingDiaryReviewCount = null;
+        } else {
+          pendingDiaryReviewCount = pendingResponse.count;
+        }
+      }
+    }
+  }
+
   return {
+    pendingDiaryReviewCount,
     nextLesson,
     curriculum,
     attentionStudentCount:
