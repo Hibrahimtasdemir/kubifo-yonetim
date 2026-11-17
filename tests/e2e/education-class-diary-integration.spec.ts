@@ -113,7 +113,7 @@ test.describe("EDU-1 – Klassenbezogene Lerntagebücher", () => {
     );
   });
 
-  
+
 test("E2 – Lehrkraft kann den Klassenfilter entfernen", async ({
   page,
   baseURL,
@@ -159,7 +159,7 @@ test("E2 – Lehrkraft kann den Klassenfilter entfernen", async ({
 });
 
 
- 
+
 test("E3 – Fremde Klasse wird serverseitig abgewiesen", async ({
   page,
   baseURL,
