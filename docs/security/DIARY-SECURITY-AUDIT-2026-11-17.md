@@ -1,10 +1,10 @@
 # Sicherheitsprüfbericht – Lerntagebuch (KuBiFO)
 
-**Stand:** 17.11.2026  
-**Projekt:** KuBiFO – Vereinsverwaltung  
-**Umgebung:** Lokale Next.js-Anwendung (`http://localhost:3000`) mit Supabase-Staging-Datenbank  
-**Branch:** `test/diary-security-audit`  
-**Referenz-Commit:** `912c67e`  
+**Stand:** 17.11.2026
+**Projekt:** KuBiFO – Vereinsverwaltung
+**Umgebung:** Lokale Next.js-Anwendung (`http://localhost:3000`) mit Supabase-Staging-Datenbank
+**Branch:** `test/diary-security-audit`
+**Referenz-Commit:** `912c67e`
 **Prüfstatus:** Durchgeführte Prüfungen bestanden; Freigabe der Gesamtanwendung nicht Gegenstand dieses Berichts.
 
 ## 1. Ziel und Umfang
@@ -49,7 +49,7 @@ Die erfolgreiche Ablehnung belegt die getesteten konkreten Berechtigungsfälle, 
 | Guardian-IDOR | 4 | `f08bbe00-194b-4f03-ac57-bde134c1a719` | `submitted`; `parent_approved_at = NULL`; `teacher_reviewed_at = NULL` | 3 |
 | Teacher-IDOR | 5 | `ba315f39-0c04-4f65-a325-1aa4bd4ad831` | `parent_approved`; `teacher_reviewed_at = NULL` | 4 |
 
-**Synthetischer Schüler:** `d283ca0a-95e2-49a8-b2fc-b2928a61e856`  
+**Synthetischer Schüler:** `d283ca0a-95e2-49a8-b2fc-b2928a61e856`
 **Schuljahr:** `a7b2de69-ab44-4e6c-a6aa-50d78a6f18d6`
 
 Die Werte wurden nach den IDOR-Läufen über eine ausschließlich lesende SQL-Abfrage in Supabase-Staging bestätigt. Die Fixtures dürfen durch reguläre Freigabe/Bewertung nicht unbeabsichtigt in einen anderen Status überführt werden. Vor erneuter Ausführung sind ihre Voraussetzungen zu kontrollieren.
