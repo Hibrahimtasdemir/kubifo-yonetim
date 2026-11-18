@@ -703,6 +703,15 @@ export default async function ClassDetailPage({
                   preparationStatus: null,
                 },
                 pendingDiaryReviewCount: 0,
+                weeklyAssessment: {
+                  status: "no_week",
+                  weekId: null,
+                  weekNumber: null,
+                  studentCount: 0,
+                  assessedCount: 0,
+                  totalCount: 0,
+                  completionPercentage: 0,
+                },
                 attentionStudentCount: 0,
                 attentionStudents: [],
               }

@@ -31,6 +31,15 @@ export type ClassEducationHubSummary = {
       | null;
   };
   pendingDiaryReviewCount: number | null;
+  weeklyAssessment: {
+    status: "ready" | "no_week" | "unavailable";
+    weekId: string | null;
+    weekNumber: number | null;
+    studentCount: number;
+    assessedCount: number;
+    totalCount: number;
+    completionPercentage: number;
+  };
   attentionStudentCount: number;
   attentionStudents: AttentionStudent[];
 };
@@ -64,6 +73,15 @@ export async function getClassEducationHubSummary({
       preparationStatus: null,
     },
     pendingDiaryReviewCount: 0,
+    weeklyAssessment: {
+      status: "no_week",
+      weekId: null,
+      weekNumber: null,
+      studentCount: 0,
+      assessedCount: 0,
+      totalCount: 0,
+      completionPercentage: 0,
+    },
     attentionStudentCount: 0,
     attentionStudents: [],
   };
@@ -92,6 +110,7 @@ export async function getClassEducationHubSummary({
 
   let nextLesson = empty.nextLesson;
   let curriculum = empty.curriculum;
+  let weeklyAssessment = empty.weeklyAssessment;
 
   if (assignment) {
     const [
@@ -197,6 +216,84 @@ export async function getClassEducationHubSummary({
               currentWeek.id,
           ) ?? null
         : null;
+
+    if (weeksResponse.error || progressResponse.error) {
+      weeklyAssessment = {
+        ...empty.weeklyAssessment,
+        status: "unavailable",
+      };
+    } else if (currentWeek) {
+      const activeStudentsResponse = studentIds.length
+        ? await supabaseAdmin
+            .from("students")
+            .select("id")
+            .in("id", [...new Set(studentIds)])
+            .eq("is_active", true)
+        : null;
+
+      if (activeStudentsResponse?.error) {
+        console.error("[Haftalik aktif ogrenciler alinamadi]", {
+          classId,
+          code: activeStudentsResponse.error.code,
+        });
+        weeklyAssessment = {
+          ...empty.weeklyAssessment,
+          status: "unavailable",
+        };
+      } else {
+        const activeStudentIds = [
+          ...new Set(
+            (activeStudentsResponse?.data ?? []).map(
+              (student) => student.id,
+            ),
+          ),
+        ];
+        const totalCount = activeStudentIds.length * 4;
+
+        const assessmentResponse = activeStudentIds.length
+          ? await supabaseAdmin
+              .from("student_curriculum_assessments")
+              .select("id", {
+                count: "exact",
+                head: true,
+              })
+              .eq("class_id", classId)
+              .eq("class_curriculum_assignment_id", assignment.id)
+              .eq("curriculum_week_id", currentWeek.id)
+              .in("student_id", activeStudentIds)
+          : null;
+
+        if (
+          assessmentResponse?.error ||
+          (assessmentResponse &&
+            assessmentResponse.count === null)
+        ) {
+          console.error("[Haftalik degerlendirmeler alinamadi]", {
+            classId,
+            code: assessmentResponse?.error?.code,
+          });
+          weeklyAssessment = {
+            ...empty.weeklyAssessment,
+            status: "unavailable",
+          };
+        } else {
+          const assessedCount = assessmentResponse?.count ?? 0;
+
+          weeklyAssessment = {
+            status: "ready",
+            weekId: currentWeek.id,
+            weekNumber: currentWeek.week_number,
+            studentCount: activeStudentIds.length,
+            assessedCount,
+            totalCount,
+            completionPercentage:
+              totalCount > 0
+                ? Math.round((assessedCount / totalCount) * 100)
+                : 0,
+          };
+        }
+      }
+    }
 
     curriculum = {
       currentWeekNumber:
@@ -472,6 +569,7 @@ export async function getClassEducationHubSummary({
 
   return {
     pendingDiaryReviewCount,
+    weeklyAssessment,
     nextLesson,
     curriculum,
     attentionStudentCount:

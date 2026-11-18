@@ -684,6 +684,110 @@ export default function TeacherClassEducationHub(props: Props) {
         </article>
       </div>
 
+      {props.canViewCurriculum && (
+        <section
+          aria-labelledby="weekly-assessment-title"
+          data-testid="weekly-assessment-summary"
+          className="mx-4 mt-5 rounded-2xl border border-teal-200 bg-gradient-to-br from-teal-50 to-white p-5 shadow-sm sm:mx-5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3
+                id="weekly-assessment-title"
+                className="text-lg font-black text-slate-950"
+              >
+                {de
+                  ? "Wöchentlicher Lernfortschritt"
+                  : "Haftalık Kazanım Takibi"}
+              </h3>
+              <p className="mt-1 text-sm font-medium text-slate-600">
+                {de
+                  ? "Fortschritt der erfassten Fachbewertungen"
+                  : "Kaydedilen kazanım değerlendirmelerinin ilerlemesi"}
+              </p>
+            </div>
+
+            {props.summary.weeklyAssessment.status === "ready" &&
+              props.summary.weeklyAssessment.weekNumber !== null && (
+                <span className="rounded-full border border-teal-200 bg-white px-3 py-1 text-xs font-black text-teal-800">
+                  {de
+                    ? `Woche ${props.summary.weeklyAssessment.weekNumber}`
+                    : `${props.summary.weeklyAssessment.weekNumber}. hafta`}
+                </span>
+              )}
+          </div>
+
+          {props.summary.weeklyAssessment.status === "ready" ? (
+            <div className="mt-5 space-y-4">
+              <div className="flex flex-wrap items-baseline gap-3">
+                <strong className="text-3xl font-black text-teal-800">
+                  %{props.summary.weeklyAssessment.completionPercentage}
+                </strong>
+                <span className="text-sm font-bold text-slate-700">
+                  {props.summary.weeklyAssessment.assessedCount}/
+                  {props.summary.weeklyAssessment.totalCount}{" "}
+                  {de
+                    ? "Bewertungen erfasst"
+                    : "değerlendirme kaydedildi"}
+                </span>
+              </div>
+
+              <div
+                role="progressbar"
+                aria-label={
+                  de
+                    ? "Erfassungsfortschritt der Bewertungen"
+                    : "Değerlendirme kayıt ilerlemesi"
+                }
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={
+                  props.summary.weeklyAssessment.completionPercentage
+                }
+                className="h-3 overflow-hidden rounded-full bg-teal-100"
+              >
+                <div
+                  className="h-full rounded-full bg-teal-600"
+                  style={{
+                    width: `${props.summary.weeklyAssessment.completionPercentage}%`,
+                  }}
+                />
+              </div>
+
+              <p className="text-sm font-semibold text-slate-600">
+                {props.summary.weeklyAssessment.studentCount}{" "}
+                {de ? "aktive Schüler" : "aktif öğrenci"}
+                {" · "}
+                {de ? "4 Fachbereiche" : "4 kazanım alanı"}
+              </p>
+
+              {props.summary.weeklyAssessment.weekId && (
+                <Link
+                  href={`/siniflar/${props.classId}/mufredat/${props.summary.weeklyAssessment.weekId}/degerlendirmeler`}
+                  className="inline-flex min-h-11 items-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white transition hover:bg-[#31596f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300"
+                >
+                  {de
+                    ? "Wochenbewertungen öffnen"
+                    : "Haftalık Değerlendirmeleri Aç"}
+                </Link>
+              )}
+            </div>
+          ) : (
+            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-4">
+              <p className="text-sm font-semibold text-slate-700">
+                {props.summary.weeklyAssessment.status === "no_week"
+                  ? de
+                    ? "Keine aktuelle Lehrplanwoche für Bewertungen vorhanden."
+                    : "Değerlendirilecek güncel müfredat haftası bulunmuyor."
+                  : de
+                    ? "Bewertungsdaten sind derzeit nicht verfügbar."
+                    : "Değerlendirme verileri şu anda alınamıyor."}
+              </p>
+            </div>
+          )}
+        </section>
+      )}
+
       {primaryTools.length > 0 && (
         <div className="p-4 pb-2 sm:p-5 sm:pb-2">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
