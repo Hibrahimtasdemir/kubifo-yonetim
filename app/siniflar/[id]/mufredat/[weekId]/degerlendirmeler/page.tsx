@@ -9,6 +9,8 @@ import StatCard from "@/components/ui/StatCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import StudentAssessmentGrid from "@/components/curriculum/StudentAssessmentGrid";
+import StudentAssessmentInsightsCard from "@/components/education/StudentAssessmentInsightsCard";
+import { calculateStudentAssessmentInsights } from "@/lib/education/student-assessment-insights";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -177,6 +179,7 @@ export default async function StudentLearningProgressPage({
   );
 
   let students: StudentRow[] = [];
+  let studentsLoadFailed = false;
 
   if (studentIds.length > 0) {
     const studentsResponse = await supabaseAdmin
@@ -186,6 +189,7 @@ export default async function StudentLearningProgressPage({
       .eq("is_active", true);
 
     if (studentsResponse.error) {
+      studentsLoadFailed = true;
       console.error("[Değerlendirilecek aktif öğrenciler alınamadı]", {
         message: studentsResponse.error.message,
         code: studentsResponse.error.code,
@@ -219,6 +223,18 @@ export default async function StudentLearningProgressPage({
     totalPossibleAssessments > 0
       ? Math.round((assessedCount / totalPossibleAssessments) * 100)
       : 0;
+
+  const assessmentInsights =
+    !databaseError && !studentsLoadFailed
+      ? calculateStudentAssessmentInsights(
+          sortedStudents,
+          assessments.map((assessment) => ({
+            studentId: assessment.student_id,
+            subjectArea: assessment.subject_area,
+            status: assessment.status,
+          })),
+        )
+      : null;
 
   const subjectTopics: Record<SubjectArea, string> = {
     itikat: week.itikat_content,
@@ -369,6 +385,22 @@ export default async function StudentLearningProgressPage({
             ))}
           </div>
         </SectionCard>
+
+        {assessmentInsights ? (
+          <StudentAssessmentInsightsCard
+            insights={assessmentInsights}
+            locale={locale}
+          />
+        ) : (
+          <div
+            role="status"
+            className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900"
+          >
+            {locale === "de"
+              ? "Die Lernfortschrittsübersicht ist derzeit nicht verfügbar."
+              : "Öğrenci kazanım özeti şu anda görüntülenemiyor."}
+          </div>
+        )}
 
         <SectionCard
           eyebrow={t("assessment.eyebrow")}
