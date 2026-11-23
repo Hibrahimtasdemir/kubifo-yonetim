@@ -3,6 +3,7 @@ import "server-only";
 import type { AppUser } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getTeacherDashboardAnnouncementSummary } from "@/lib/dashboard/teacherAnnouncements";
+import { calculateTeacherWeeklyAssessmentSummary } from "@/lib/dashboard/teacher-weekly-assessment-summary";
 
 export type TeacherDashboardLocale = "tr" | "de";
 
@@ -775,40 +776,22 @@ export async function getTeacherDashboardData({
               ),
           )
         : [];
-    const assessedSubjectsByStudentId =
-      new Map<string, Set<string>>();
-
-    assessmentRows.forEach((assessment) => {
-      const subjects =
-        assessedSubjectsByStudentId.get(
-          assessment.student_id,
-        ) ?? new Set<string>();
-
-      subjects.add(assessment.subject_area);
-      assessedSubjectsByStudentId.set(
-        assessment.student_id,
-        subjects,
-      );
-    });
+    const weeklyAssessmentSummary = row.focusWeek
+      ? calculateTeacherWeeklyAssessmentSummary(
+          classStudentIdList,
+          assessmentRows.map((assessment) => ({
+            studentId: assessment.student_id,
+            subjectArea: assessment.subject_area,
+            status: assessment.status,
+          })),
+        )
+      : null;
 
     const pendingAssessmentStudentCount =
-      row.focusWeek
-        ? classStudentIdList.filter(
-            (studentId) =>
-              (assessedSubjectsByStudentId.get(studentId)
-                ?.size ?? 0) < 4,
-          ).length
-        : 0;
-    const reviewNeededStudentCount = new Set(
-      assessmentRows
-        .filter(
-          (assessment) =>
-            assessment.status === "review_needed",
-        )
-        .map(
-          (assessment) => assessment.student_id,
-        ),
-    ).size;
+      weeklyAssessmentSummary?.pendingAssessmentCount ?? 0;
+
+    const reviewNeededStudentCount =
+      weeklyAssessmentSummary?.reviewNeededCount ?? 0;
     const memorizationLearningStudentCount =
       new Set(
         memorizationProgressRows
