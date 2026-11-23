@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import AttentionGlow from "@/components/ui/AttentionGlow";
+import { sortTeacherPriorityItems } from "@/lib/dashboard/teacher-priority-sort";
 export type TeacherAttentionItem = {
   id: string;
   kind:
@@ -27,7 +28,8 @@ const copy = {
     title: "Öncelikli işler",
     description:
       "Bugün dikkat etmen gereken yoklama, değerlendirme ve öğrenci takiplerini burada gör.",
-    all: "Tümünü Gör",
+    all: "Bildirimler",
+    showMore: "Diğer görevleri göster",
 
     clearTitle: "Bugün için bekleyen iş yok",
     clearDescription:
@@ -49,7 +51,8 @@ const copy = {
     title: "Prioritäten",
     description:
       "Hier siehst du Anwesenheit, Bewertungen und Schüleraufgaben, die heute deine Aufmerksamkeit benötigen.",
-    all: "Alle anzeigen",
+    all: "Benachrichtigungen",
+    showMore: "Weitere Aufgaben anzeigen",
 
     clearTitle: "Keine offenen Aufgaben",
     clearDescription:
@@ -100,23 +103,6 @@ const severity = {
   },
 } as const;
 
-function sortItems(items: TeacherAttentionItem[]) {
-  const weight = {
-    danger: 0,
-    warning: 1,
-    info: 2,
-  } as const;
-
-  return [...items].sort((a, b) => {
-    const severityDiff =
-      weight[a.severity] - weight[b.severity];
-
-    return severityDiff !== 0
-      ? severityDiff
-      : b.count - a.count;
-  });
-}
-
 export default async function TeacherAttentionCenter({
   locale,
   items,
@@ -130,7 +116,7 @@ export default async function TeacherAttentionCenter({
     eyebrow: auditT("eyebrow"),
   };
 
-  const sorted = sortItems(items);
+  const sorted = sortTeacherPriorityItems(items);
 
   const totalCount = sorted.reduce(
     (sum, item) => sum + Math.max(item.count, 1),
@@ -139,8 +125,72 @@ export default async function TeacherAttentionCenter({
 
   const hasItems = sorted.length > 0;
 
+  const renderItem = (item: TeacherAttentionItem) => {
+              const tone = severity[item.severity];
+              const kindLabel = t.kinds[item.kind];
+
+              return (
+                <Link
+                  key={item.id}
+                  data-testid="teacher-priority-item"
+                  href={item.href}
+                  prefetch={false}
+                  className={`group flex min-w-0 items-center gap-4 rounded-[20px] border bg-white p-4 shadow-[0_4px_12px_rgba(15,23,42,0.025)] transition ${tone.borderClass} ${tone.hoverClass}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[15px] font-black ring-1 ${tone.iconClass}`}
+                  >
+                    {tone.icon}
+                  </span>
+
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex min-h-7 items-center rounded-full px-2.5 text-[11px] font-black uppercase tracking-[0.07em] ${tone.badgeClass}`}
+                      >
+                        {kindLabel}
+                      </span>
+
+                      {item.count > 1 && (
+                        <span className="inline-flex min-h-7 items-center rounded-full bg-slate-100 px-2.5 text-[11px] font-black text-slate-600">
+                          {item.count}
+                        </span>
+                      )}
+                    </span>
+
+                    <span className="mt-2 block text-[15px] font-black leading-5 text-slate-950">
+                      {item.title}
+                    </span>
+
+                    <span className="mt-1 block text-[14px] font-medium leading-6 text-slate-500">
+                      {item.className ? (
+                        <>
+                          <span className="font-bold text-slate-700">
+                            {item.className}
+                          </span>
+                          {" · "}
+                          {item.description}
+                        </>
+                      ) : (
+                        item.description
+                      )}
+                    </span>
+                  </span>
+
+                  <span
+                    aria-hidden="true"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-2xl font-black text-slate-400 transition group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-[#264253]"
+                  >
+                    ›
+                  </span>
+                </Link>
+              );
+  };
+
   return (
     <section
+  data-testid="teacher-priority-center"
   className={`relative isolate overflow-hidden rounded-[28px] border-2 bg-white transition duration-300 ${
     hasItems
       ? "border-amber-300 shadow-[0_18px_44px_-22px_rgba(245,158,11,0.42)] ring-1 ring-amber-200/70"
@@ -220,67 +270,17 @@ export default async function TeacherAttentionCenter({
           </div>
         ) : (
           <div className="space-y-3">
-            {sorted.slice(0, 4).map((item) => {
-              const tone = severity[item.severity];
-              const kindLabel = t.kinds[item.kind];
-
-              return (
-                <Link
-                  key={item.id}
-                  href={item.href}
-                  prefetch={false}
-                  className={`group flex min-w-0 items-center gap-4 rounded-[20px] border bg-white p-4 shadow-[0_4px_12px_rgba(15,23,42,0.025)] transition ${tone.borderClass} ${tone.hoverClass}`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-[15px] font-black ring-1 ${tone.iconClass}`}
-                  >
-                    {tone.icon}
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex min-h-7 items-center rounded-full px-2.5 text-[11px] font-black uppercase tracking-[0.07em] ${tone.badgeClass}`}
-                      >
-                        {kindLabel}
-                      </span>
-
-                      {item.count > 1 && (
-                        <span className="inline-flex min-h-7 items-center rounded-full bg-slate-100 px-2.5 text-[11px] font-black text-slate-600">
-                          {item.count}
-                        </span>
-                      )}
-                    </span>
-
-                    <span className="mt-2 block text-[15px] font-black leading-5 text-slate-950">
-                      {item.title}
-                    </span>
-
-                    <span className="mt-1 block text-[14px] font-medium leading-6 text-slate-500">
-                      {item.className ? (
-                        <>
-                          <span className="font-bold text-slate-700">
-                            {item.className}
-                          </span>
-                          {" · "}
-                          {item.description}
-                        </>
-                      ) : (
-                        item.description
-                      )}
-                    </span>
-                  </span>
-
-                  <span
-                    aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-2xl font-black text-slate-400 transition group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-[#264253]"
-                  >
-                    ›
-                  </span>
-                </Link>
-              );
-            })}
+            {sorted.slice(0, 4).map(renderItem)}
+            {sorted.length > 4 && (
+              <details data-testid="teacher-priority-more" className="mt-4 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                <summary className="cursor-pointer rounded-xl px-3 py-3 text-sm font-bold text-[#264253] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#264253]">
+                  {t.showMore} ({sorted.length - 4})
+                </summary>
+                <div className="mt-3 space-y-3">
+                  {sorted.slice(4).map(renderItem)}
+                </div>
+              </details>
+            )}
           </div>
         )}
       </div>
