@@ -78,6 +78,7 @@ type AssessmentPageProps = {
   searchParams: Promise<{
     success?: string;
     error?: string;
+    studentId?: string;
   }>;
 };
 
@@ -390,6 +391,8 @@ export default async function StudentLearningProgressPage({
           <StudentAssessmentInsightsCard
             insights={assessmentInsights}
             locale={locale}
+            classId={classRoom.id}
+            weekId={week.id}
           />
         ) : (
           <div
@@ -409,10 +412,22 @@ export default async function StudentLearningProgressPage({
         >
           {sortedStudents.length > 0 ? (
             <StudentAssessmentGrid
+              key={
+                searchParamsValue.studentId &&
+                activeStudentIdSet.has(searchParamsValue.studentId)
+                  ? searchParamsValue.studentId
+                  : "all-students"
+              }
               classId={classRoom.id}
               assignmentId={assignment.id}
               weekId={week.id}
               students={sortedStudents}
+              initialStudentId={
+                searchParamsValue.studentId &&
+                activeStudentIdSet.has(searchParamsValue.studentId)
+                  ? searchParamsValue.studentId
+                  : undefined
+              }
               initialAssessments={assessments.map((assessment) => ({
                 studentId: assessment.student_id,
                 subjectArea: assessment.subject_area,
@@ -420,6 +435,10 @@ export default async function StudentLearningProgressPage({
                 teacherNote: assessment.teacher_note ?? "",
               }))}
               labels={{
+                showAllStudents:
+                  locale === "de"
+                    ? "Alle Schüler anzeigen"
+                    : "Tüm öğrencileri göster",
                 subjects: {
                   itikat: t("subjects.itikat"),
                   siyer: t("subjects.siyer"),
