@@ -2,6 +2,8 @@
 "use client";
 
 import { useId, useState } from "react";
+import Link from "next/link";
+import { createStudentAssessmentLink } from "@/lib/education/student-assessment-link";
 import type {
   AssessmentSubject,
   StudentAssessmentInsights,
@@ -11,6 +13,8 @@ import type {
 type Props = {
   insights: StudentAssessmentInsights;
   locale: string;
+  classId: string;
+  weekId: string;
 };
 
 type Filter = StudentPriority | "attention";
@@ -57,6 +61,8 @@ const priorityOrder: StudentPriority[] = [
 export default function StudentAssessmentInsightsCard({
   insights,
   locale,
+  classId,
+  weekId,
 }: Props) {
   const de = locale === "de";
 
@@ -299,6 +305,24 @@ export default function StudentAssessmentInsightsCard({
                             );
                           })}
                       </ul>
+                    )}
+
+                    {student.priority !== "completed" && (
+                      <div className="mt-3 flex justify-end">
+                        <Link
+                          href={createStudentAssessmentLink({
+                            classId,
+                            weekId,
+                            studentId: student.id,
+                          })}
+                          data-testid="student-assessment-direct-link"
+                          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-300 bg-white px-4 py-2 text-sm font-bold text-teal-900 transition hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                        >
+                          {de
+                            ? "Zur Bewertung"
+                            : "Değerlendirmeye git"}
+                        </Link>
+                      </div>
                     )}
                   </li>
                 ))}

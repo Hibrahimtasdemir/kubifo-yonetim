@@ -32,8 +32,10 @@ type StudentAssessmentGridProps = {
   assignmentId: string;
   weekId: string;
   students: StudentItem[];
+  initialStudentId?: string;
   initialAssessments: InitialAssessment[];
   labels: {
+    showAllStudents: string;
     subjects: Record<SubjectArea, string>;
     statuses: {
       notAssessed: string;
@@ -113,11 +115,19 @@ export default function StudentAssessmentGrid({
   assignmentId,
   weekId,
   students,
+  initialStudentId,
   initialAssessments,
   labels,
 }: StudentAssessmentGridProps) {
   const [activeSubject, setActiveSubject] = useState<SubjectArea>("itikat");
   const [searchTerm, setSearchTerm] = useState("");
+  const [focusedStudentId, setFocusedStudentId] = useState<string | null>(
+    () =>
+      initialStudentId &&
+      students.some((student) => student.id === initialStudentId)
+        ? initialStudentId
+        : null,
+  );
   const [bulkStatus, setBulkStatus] = useState<AssessmentStatus>("");
   const [assessments, setAssessments] = useState<AssessmentState>(() =>
     createInitialState(students, initialAssessments),
@@ -126,6 +136,10 @@ export default function StudentAssessmentGrid({
   const normalizedSearchTerm = searchTerm.trim().toLocaleLowerCase();
 
   const visibleStudents = useMemo(() => {
+    if (focusedStudentId) {
+      return students.filter((student) => student.id === focusedStudentId);
+    }
+
     if (!normalizedSearchTerm) {
       return students;
     }
@@ -133,7 +147,7 @@ export default function StudentAssessmentGrid({
     return students.filter((student) =>
       student.fullName.toLocaleLowerCase().includes(normalizedSearchTerm),
     );
-  }, [normalizedSearchTerm, students]);
+  }, [focusedStudentId, normalizedSearchTerm, students]);
 
   const payload = useMemo(
     () =>
@@ -227,6 +241,27 @@ export default function StudentAssessmentGrid({
         value={JSON.stringify(payload)}
       />
 
+      {focusedStudentId && (
+        <div
+          data-testid="focused-assessment-student"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-teal-200 bg-teal-50 p-4"
+        >
+          <p className="text-sm font-bold text-teal-950">
+            {students.find((student) => student.id === focusedStudentId)?.fullName}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setFocusedStudentId(null);
+              setSearchTerm("");
+            }}
+            className="min-h-11 rounded-lg border border-teal-300 bg-white px-4 py-2 text-sm font-bold text-teal-900 hover:bg-teal-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          >
+            {labels.showAllStudents}
+          </button>
+        </div>
+      )}
+
       <div
         className="grid grid-cols-2 gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2 sm:grid-cols-4"
         role="tablist"
@@ -262,7 +297,10 @@ export default function StudentAssessmentGrid({
           <input
             type="search"
             value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
+            onChange={(event) => {
+              setFocusedStudentId(null);
+              setSearchTerm(event.target.value);
+            }}
             placeholder={labels.searchPlaceholder}
             className="mt-2 min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 outline-none transition focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/10"
           />
