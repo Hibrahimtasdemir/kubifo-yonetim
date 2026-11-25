@@ -2,7 +2,6 @@ import "server-only";
 
 import { redirect } from "next/navigation";
 import { getActivePortalRole } from "@/lib/active-portal-view";
-import { getKubifoOwnerEmail } from "@/lib/env/server";
 import { createClient } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import {
@@ -99,97 +98,17 @@ export async function getCurrentAppUser(): Promise<AppUser | null> {
   }
 
   if (!profileData) {
-    const ownerEmail =
-      getKubifoOwnerEmail();
-
-    const normalizedEmail = email.trim().toLowerCase();
-
-    if (ownerEmail && normalizedEmail === ownerEmail) {
-      const fallbackFullName =
-        typeof claims?.user_metadata === "object" &&
-        claims.user_metadata !== null &&
-        "full_name" in claims.user_metadata &&
-        typeof claims.user_metadata.full_name === "string"
-          ? claims.user_metadata.full_name.trim()
-          : email.split("@")[0];
-
-      const { data: restoredProfile, error: restoreError } =
-        await supabaseAdmin
-          .from("user_profiles")
-          .upsert(
-            {
-              id: userId,
-              full_name: fallbackFullName,
-              role: "admin",
-              teacher_id: null,
-              is_active: true,
-            },
-            {
-              onConflict: "id",
-            }
-          )
-          .select("id, full_name, role, teacher_id, guardian_id, is_active")
-          .single();
-
-      if (restoreError || !restoredProfile) {
-        console.error("[Ana yönetici profili geri yüklenemedi]", {
-          message: restoreError?.message,
-          code: restoreError?.code,
-          details: restoreError?.details,
-          hint: restoreError?.hint,
-        });
-
-        return null;
-      }
-const { error: ownerRoleError } =
-  await supabaseAdmin
-    .from("user_roles")
-    .upsert(
-      {
-        user_id: restoredProfile.id,
-        role: "admin",
-      },
-      {
-        onConflict: "user_id,role",
-      },
-    );
-
-if (ownerRoleError) {
-  console.error(
-    "[Ana yönetici çoklu rol kaydı oluşturulamadı]",
-    {
-      userId: restoredProfile.id,
-      message:
-        ownerRoleError.message,
-      code:
-        ownerRoleError.code,
-    },
-  );
-}
-      return {
-  id: restoredProfile.id,
-  email,
-  fullName: restoredProfile.full_name,
-  role: "admin",
-  roles: ["admin"],
-  teacherId: null,
-  guardianId: null,
-  isActive: true,
-};
-    }
-
     return {
-  id: userId,
-  email,
-  fullName: "",
-  role: "pending",
-  roles: ["pending"],
-  teacherId: null,
-  guardianId: null,
-  isActive: false,
-};
+      id: userId,
+      email,
+      fullName: "",
+      role: "pending",
+      roles: ["pending"],
+      teacherId: null,
+      guardianId: null,
+      isActive: false,
+    };
   }
-
   const profile =
   profileData as UserProfileRow;
 
