@@ -1,5 +1,6 @@
 import Image from "next/image";
 import LoginForm from "@/components/LoginForm";
+import { getSafeLoginRedirect } from "@/lib/security/safe-login-redirect";
 import DotMatrixBackground from "@/components/ui/DotMatrixBackground";
 
 type LoginPageProps = {
@@ -13,10 +14,7 @@ export default async function LoginPage({
 }: LoginPageProps) {
   const { next } = await searchParams;
 
-  const nextPath =
-    next && next.startsWith("/") && !next.startsWith("//")
-      ? next
-      : "/";
+  const nextPath = getSafeLoginRedirect(next);
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-950 p-5 md:p-8">
