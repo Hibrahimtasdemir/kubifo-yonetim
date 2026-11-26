@@ -6,11 +6,11 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   if (
-    pathname ===
-    "/api/cron/announcement-push"
-  ) {
-    return NextResponse.next();
-  }
+  pathname === "/api/cron/announcement-push" ||
+  pathname === "/manifest.webmanifest"
+) {
+  return NextResponse.next();
+}
 
   let supabaseResponse = NextResponse.next({
     request,
