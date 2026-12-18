@@ -8,6 +8,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import { getAccountBalances } from "@/lib/finance/get-account-balances";
 
 type AccountCode = "cash" | "manual_bank";
 
@@ -27,20 +28,6 @@ type OpeningBalance = {
   note: string | null;
 };
 
-type PaymentMovement = {
-  id: string;
-  payment_date: string;
-  amount: number | string;
-  payment_method: AccountCode;
-};
-
-type ExpenseMovement = {
-  id: string;
-  expense_date: string;
-  amount: number | string;
-  payment_method: AccountCode;
-};
-
 type AccountBalanceRow = {
   account: FinanceAccount;
   openingBalance: OpeningBalance | null;
@@ -50,7 +37,7 @@ type AccountBalanceRow = {
   monthlyIncome: number;
   monthlyExpense: number;
   monthlyNet: number;
-  currentBalance: number;
+  currentBalance: number | null;
 };
 
 type CashBankPageProps = {
@@ -167,19 +154,15 @@ function formatEuro(amount: number | string) {
   }).format(fromCents(toCents(amount)));
 }
 
-function isAfterOpeningDate(
-  movementDate: string,
-  openingDate: string | null
+function formatBalance(
+  amount: number | null | undefined,
+  isGerman: boolean
 ) {
-  return !openingDate || movementDate > openingDate;
-}
+  if (amount == null) {
+    return isGerman ? "Nicht definiert" : "Tanımlanmadı";
+  }
 
-function isInMonth(
-  movementDate: string,
-  monthStart: string,
-  monthEnd: string
-) {
-  return movementDate >= monthStart && movementDate <= monthEnd;
+  return formatEuro(amount);
 }
 
 function accountMovementLabel(code: AccountCode, isGerman: boolean) {
@@ -233,14 +216,29 @@ export default async function CashBankPage({
 
   const selectedMonth = isValidMonth(month) ? month : getCurrentMonth();
   const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
-  const today = getTodayInBerlin();
+const today = getTodayInBerlin();
 
-  const [
-    accountsResponse,
-    openingBalancesResponse,
-    paymentsResponse,
-    expensesResponse,
-  ] = await Promise.all([
+// FIN-01B.4A — Ortak PostgreSQL bakiye hesaplama katmanı.
+// Bu aşamada eski ekran hesaplamaları henüz değiştirilmez.
+const rpcAccountBalances = await getAccountBalances({
+  asOfDate: today,
+  monthStart,
+  monthEnd,
+});
+
+if (
+  rpcAccountBalances.some(
+    (account) =>
+      account.account_code !== "cash" &&
+      account.account_code !== "manual_bank"
+  )
+) {
+  throw new Error(
+    "FIN-01: Unexpected finance account code"
+  );
+}
+
+  const [accountsResponse, openingBalancesResponse] = await Promise.all([
     supabaseAdmin
       .from("finance_accounts")
       .select("id, code, name, description, sort_order")
@@ -249,107 +247,62 @@ export default async function CashBankPage({
       .order("name"),
     supabaseAdmin
       .from("finance_opening_balances")
-      .select("id, account_id, balance_date, amount, note")
-      .order("balance_date", { ascending: false }),
-    supabaseAdmin
-      .from("payments")
-      .select("id, payment_date, amount, payment_method")
-      .eq("status", "posted")
-      .in("payment_method", ["cash", "manual_bank"])
-      .order("payment_date"),
-    supabaseAdmin
-      .from("expenses")
-      .select("id, expense_date, amount, payment_method")
-      .eq("status", "posted")
-      .in("payment_method", ["cash", "manual_bank"])
-      .order("expense_date"),
+      .select("id, account_id, balance_date, amount, note"),
   ]);
 
   const databaseError =
-    accountsResponse.error ||
-    openingBalancesResponse.error ||
-    paymentsResponse.error ||
-    expensesResponse.error;
+    accountsResponse.error || openingBalancesResponse.error;
 
   if (databaseError) {
-    console.error("[Kasa ve banka verileri alınamadı]", {
-      accountsError: accountsResponse.error,
-      openingBalancesError: openingBalancesResponse.error,
-      paymentsError: paymentsResponse.error,
-      expensesError: expensesResponse.error,
-    });
+    console.error("[FIN-01: Finance metadata error]", databaseError);
+    throw new Error("FIN-01: Finance account metadata could not be loaded");
   }
 
-  const accounts = (accountsResponse.data ?? []) as unknown as FinanceAccount[];
-  const openingBalances = (openingBalancesResponse.data ??
-    []) as unknown as OpeningBalance[];
-  const payments = (paymentsResponse.data ?? []) as unknown as PaymentMovement[];
-  const expenses = (expensesResponse.data ?? []) as unknown as ExpenseMovement[];
+  const accounts = (accountsResponse.data ?? []) as FinanceAccount[];
+  const openingBalances =
+    (openingBalancesResponse.data ?? []) as OpeningBalance[];
 
-  const openingBalanceByAccountId = new Map<string, OpeningBalance>();
+  const openingByAccountId = new Map(
+    openingBalances.map((opening) => [opening.account_id, opening])
+  );
 
-  openingBalances.forEach((openingBalance) => {
-    if (!openingBalanceByAccountId.has(openingBalance.account_id)) {
-      openingBalanceByAccountId.set(openingBalance.account_id, openingBalance);
-    }
-  });
+  const rpcByAccountId = new Map(
+    rpcAccountBalances.map((balance) => [
+      balance.account_id,
+      balance,
+    ])
+  );
+
+  if (
+    rpcByAccountId.size !== rpcAccountBalances.length ||
+    rpcByAccountId.size !== accounts.length
+  ) {
+    throw new Error("FIN-01: Finance account count mismatch");
+  }
 
   const accountRows: AccountBalanceRow[] = accounts.map((account) => {
-    const openingBalance = openingBalanceByAccountId.get(account.id) ?? null;
-    const openingDate = openingBalance?.balance_date ?? null;
-    const openingAmount = toNumber(openingBalance?.amount);
+    const balance = rpcByAccountId.get(account.id);
 
-    const accountPayments = payments.filter(
-      (payment) =>
-        payment.payment_method === account.code &&
-        payment.payment_date <= today &&
-        isAfterOpeningDate(payment.payment_date, openingDate)
-    );
+    if (!balance || balance.account_code !== account.code) {
+      throw new Error("FIN-01: Finance account balance mismatch");
+    }
 
-    const accountExpenses = expenses.filter(
-      (expense) =>
-        expense.payment_method === account.code &&
-        expense.expense_date <= today &&
-        isAfterOpeningDate(expense.expense_date, openingDate)
-    );
+    const openingBalance = openingByAccountId.get(account.id) ?? null;
 
-    const totalIncome = fromCents(
-      accountPayments.reduce(
-        (total, payment) => total + toCents(payment.amount),
-        0
-      )
-    );
-
-    const totalExpense = fromCents(
-      accountExpenses.reduce(
-        (total, expense) => total + toCents(expense.amount),
-        0
-      )
-    );
-
-    const monthlyIncome = fromCents(
-      accountPayments
-        .filter((payment) =>
-          isInMonth(payment.payment_date, monthStart, monthEnd)
-        )
-        .reduce((total, payment) => total + toCents(payment.amount), 0)
-    );
-
-    const monthlyExpense = fromCents(
-      accountExpenses
-        .filter((expense) =>
-          isInMonth(expense.expense_date, monthStart, monthEnd)
-        )
-        .reduce((total, expense) => total + toCents(expense.amount), 0)
-    );
+    const openingAmount = toNumber(balance.opening_amount);
+    const totalIncome = toNumber(balance.total_income);
+    const totalExpense = toNumber(balance.total_expense);
+    const monthlyIncome = toNumber(balance.monthly_income);
+    const monthlyExpense = toNumber(balance.monthly_expense);
 
     const monthlyNet = fromCents(
       toCents(monthlyIncome) - toCents(monthlyExpense)
     );
 
-    const currentBalance = fromCents(
-      toCents(openingAmount) + toCents(totalIncome) - toCents(totalExpense)
-    );
+    const currentBalance =
+      balance.current_balance === null
+        ? null
+        : toNumber(balance.current_balance);
 
     return {
       account,
@@ -369,12 +322,17 @@ export default async function CashBankPage({
     (row) => row.account.code === "manual_bank"
   );
 
-  const totalRecordedBalance = fromCents(
-    accountRows.reduce(
-      (total, row) => total + toCents(row.currentBalance),
-      0
-    )
-  );
+  const totalRecordedBalance =
+    accountRows.length > 0 &&
+    accountRows.every((row) => row.currentBalance !== null)
+      ? fromCents(
+          accountRows.reduce(
+            (total, row) => total + toCents(row.currentBalance),
+            0
+          )
+        )
+      : null;
+
 
   const monthlyIncomeTotal = fromCents(
     accountRows.reduce(
@@ -398,43 +356,81 @@ export default async function CashBankPage({
     (row) => row.openingBalance
   ).length;
   const negativeBalanceCount = accountRows.filter(
-    (row) => row.currentBalance < 0
+    (row) => row.currentBalance !== null && row.currentBalance < 0
   ).length;
   const missingOpeningBalanceCount =
     accountRows.length - configuredAccountCount;
+const hasFinanceAccounts = accountRows.length > 0;
 
+const hasCashAccount = Boolean(cashRow);
+const hasBankAccount = Boolean(bankRow);
+
+const cashBalanceLabel = hasCashAccount
+  ? formatBalance(cashRow?.currentBalance, isGerman)
+  : isGerman
+    ? "Nicht definiert"
+    : "Tanımlanmadı";
+
+const bankBalanceLabel = hasBankAccount
+  ? formatBalance(bankRow?.currentBalance, isGerman)
+  : isGerman
+    ? "Nicht definiert"
+    : "Tanımlanmadı";
+
+const totalBalanceLabel = hasFinanceAccounts
+  ? formatBalance(totalRecordedBalance, isGerman)
+  : isGerman
+    ? "Nicht berechenbar"
+    : "Hesaplanamadı";
   const summaryCards = [
     {
       title: isGerman ? "KASSENBESTAND" : "KASA BAKİYESİ",
-      value: formatEuro(cashRow?.currentBalance ?? 0),
+      value: cashBalanceLabel,
       description: isGerman
         ? "Erfasster Bestand aus Bareinnahmen und Barausgaben"
         : "Elden gelir ve giderlere göre kayıtlı bakiye",
-      tone: (cashRow?.currentBalance ?? 0) >= 0 ? "emerald" : "red",
+      tone:
+  cashRow?.currentBalance == null
+    ? "slate"
+    : cashRow.currentBalance >= 0
+      ? "emerald"
+      : "red",
     },
     {
       title: isGerman ? "BANKSALDO" : "BANKA BAKİYESİ",
-      value: formatEuro(bankRow?.currentBalance ?? 0),
+      value: bankBalanceLabel,
       description: isGerman
         ? "Erfasster Saldo aus manuellen Bankbewegungen"
         : "Manuel banka hareketlerine göre kayıtlı bakiye",
-      tone: (bankRow?.currentBalance ?? 0) >= 0 ? "brand" : "red",
+      tone:
+  bankRow?.currentBalance == null
+    ? "slate"
+    : bankRow.currentBalance >= 0
+      ? "brand"
+      : "red",
     },
     {
       title: isGerman
         ? "GESAMTER ERFASSTER BESTAND"
         : "TOPLAM KAYITLI BAKİYE",
-      value: formatEuro(totalRecordedBalance),
+      value: totalBalanceLabel,
       description: isGerman
         ? "Summe aus Kassen- und Bankkonten"
         : "Kasa ve banka hesaplarının toplamı",
-      tone: totalRecordedBalance >= 0 ? "brand" : "red",
+      tone:
+  totalRecordedBalance === null
+    ? "slate"
+    : totalRecordedBalance >= 0
+      ? "brand"
+      : "red",
     },
     {
       title: isGerman
         ? "NETTOBEWEGUNG DES ZEITRAUMS"
         : "DÖNEM NET HAREKETİ",
-      value: formatEuro(monthlyNetTotal),
+      value: hasFinanceAccounts
+  ? formatEuro(monthlyNetTotal)
+  : "—",
       description: `${formatMonth(selectedMonth, locale)} ${
         isGerman ? "Einnahmen − Ausgaben" : "gelir − gider"
       }`,
@@ -530,7 +526,23 @@ export default async function CashBankPage({
             </p>
           </div>
         )}
-
+{!hasFinanceAccounts && (
+  <div
+    role="status"
+    className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-sm"
+  >
+    <p className="font-black">
+      {isGerman
+        ? "Keine Finanzkonten eingerichtet"
+        : "Finans hesapları henüz oluşturulmadı"}
+    </p>
+    <p className="mt-1 text-sm leading-6">
+      {isGerman
+        ? "Bitte richte zunächst ein Kassen- oder Bankkonto ein. Ohne Finanzkonten können keine Kontosalden berechnet werden."
+        : "Kasa veya banka hesabı tanımlanmadığı için hesap bakiyeleri hesaplanamıyor. Kayıtlı gelir ve giderleriniz silinmedi."}
+    </p>
+  </div>
+)}
         {(missingOpeningBalanceCount > 0 || negativeBalanceCount > 0) && (
           <div className="mb-6 grid gap-3 md:grid-cols-2">
             {missingOpeningBalanceCount > 0 && (
@@ -758,19 +770,19 @@ export default async function CashBankPage({
                         </p>
                         <p
                           className={`mt-2 break-words text-2xl font-black tabular-nums ${
-                            row.currentBalance >= 0
+                            row.currentBalance === null ? "text-amber-700" : row.currentBalance >= 0
                               ? "text-slate-950"
                               : "text-red-700"
                           }`}
                         >
-                          {formatEuro(row.currentBalance)}
+                          {formatBalance(row.currentBalance, isGerman)}
                         </p>
                       </div>
 
                       <StatusPill
-                        tone={row.currentBalance >= 0 ? "success" : "danger"}
+                        tone={row.currentBalance === null ? "warning" : row.currentBalance >= 0 ? "success" : "danger"}
                       >
-                        {row.currentBalance >= 0
+                        {row.currentBalance === null ? (isGerman ? "Nicht definiert" : "Tanımlanmadı") : row.currentBalance >= 0
                           ? isGerman
                             ? "Positiver Saldo"
                             : "Pozitif bakiye"
@@ -876,12 +888,12 @@ export default async function CashBankPage({
                           </p>
                           <p
                             className={`mt-2 break-words text-3xl font-black tabular-nums ${
-                              row.currentBalance >= 0
+                              row.currentBalance === null ? "text-amber-700" : row.currentBalance >= 0
                                 ? "text-slate-950"
                                 : "text-red-700"
                             }`}
                           >
-                            {formatEuro(row.currentBalance)}
+                            {formatBalance(row.currentBalance, isGerman)}
                           </p>
                         </div>
 

@@ -16,6 +16,9 @@ import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { fetchAllPages } from "@/lib/finance/fetch-all-pages";
+import { getMonthlyFinanceSummary } from "@/lib/finance/get-monthly-summary";
+import { getExpenseCategorySummary } from "@/lib/finance/get-expense-category-summary";
 
 type Student = {
   id: string;
@@ -50,18 +53,6 @@ type Payment = {
   status: "posted" | "cancelled";
 };
 
-type IncomeSummaryPayment = {
-  id: string;
-  amount: number | string;
-  payment_date: string;
-  status: "posted" | "cancelled";
-};
-
-type TrendIncomePayment = {
-  amount: number | string;
-  payment_date: string;
-};
-
 type AssociationMember = {
   id: string;
   member_number: string | null;
@@ -75,21 +66,6 @@ type Donor = {
   donor_type: "person" | "organization";
   display_name: string;
   personal_data_erased: boolean;
-};
-
-type Expense = {
-  id: string;
-  expense_date: string;
-  amount: number | string;
-  status: "posted" | "cancelled";
-  expense_categories: {
-    name: string;
-  } | null;
-};
-
-type TrendExpense = {
-  amount: number | string;
-  expense_date: string;
 };
 
 type Guardian = {
@@ -428,140 +404,150 @@ export default async function FinanceReportPage({
   const { monthStart, monthEnd } = getMonthBounds(selectedMonth);
 
   const trendMonths = getTrendMonths(selectedMonth, 6);
-  const trendStart = `${trendMonths[0]}-01`;
 
-  const [
-    enrollmentsResponse,
-    coursePaymentsResponse,
-    periodLinkedIncomeResponse,
-    datedOtherIncomeResponse,
-    incomePaymentsResponse,
-    expensesResponse,
-    trendIncomeResponse,
-    trendExpensesResponse,
-    guardianLinksResponse,
-    membersResponse,
-    donorsResponse,
-  ] = await Promise.all([
-    supabaseAdmin
-      .from("enrollments")
-      .select(
-        "id, student_id, monthly_fee, start_date, end_date, students(id, first_name, last_name, is_active), classes(name)"
-      )
-      .lte("start_date", monthEnd)
-      .or(`end_date.is.null,end_date.gte.${monthStart}`)
-      .order("start_date"),
-    supabaseAdmin
-      .from("payments")
-      .select(
-        "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status"
-      )
-      .eq("payment_type", "course_fee")
-      .eq("for_month", monthStart)
-      .eq("status", "posted"),
-    supabaseAdmin
-      .from("payments")
-      .select(
-        "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status"
-      )
-      .in("payment_type", ["membership_fee", "donation"])
-      .eq("for_month", monthStart)
-      .eq("status", "posted"),
-    supabaseAdmin
-      .from("payments")
-      .select(
-        "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status"
-      )
-      .in("payment_type", ["membership_fee", "donation", "other"])
-      .eq("status", "posted")
-      .gte("payment_date", monthStart)
-      .lte("payment_date", monthEnd),
-    supabaseAdmin
-      .from("payments")
-      .select("id, amount, payment_date, status")
-      .eq("status", "posted")
-      .gte("payment_date", monthStart)
-      .lte("payment_date", monthEnd),
-    supabaseAdmin
-      .from("expenses")
-      .select("id, expense_date, amount, status, expense_categories(name)")
-      .eq("status", "posted")
-      .gte("expense_date", monthStart)
-      .lte("expense_date", monthEnd),
-    supabaseAdmin
-      .from("payments")
-      .select("amount, payment_date")
-      .eq("status", "posted")
-      .gte("payment_date", trendStart)
-      .lte("payment_date", monthEnd),
-    supabaseAdmin
-      .from("expenses")
-      .select("amount, expense_date")
-      .eq("status", "posted")
-      .gte("expense_date", trendStart)
-      .lte("expense_date", monthEnd),
-    supabaseAdmin
-      .from("student_guardians")
-      .select("student_id, guardians(first_name, last_name, phone, email)")
-      .eq("is_primary", true),
-    supabaseAdmin
-      .from("association_members")
-      .select(
-        "id, member_number, first_name, last_name, personal_data_erased"
-      ),
-    supabaseAdmin
-      .from("donors")
-      .select("id, donor_type, display_name, personal_data_erased"),
+
+
+// FIN-01B.7.4: Paginated student fees, no 1000-row truncation.
+  const [enrollments, coursePayments] = await Promise.all([
+    fetchAllPages<Enrollment>({
+      label: "finance enrollments",
+      fetchPage: async (from, to) => {
+        const { data, error } = await supabaseAdmin
+          .from("enrollments")
+          .select(
+            "id, student_id, monthly_fee, start_date, end_date, students(id, first_name, last_name, is_active), classes(name)"
+          )
+          .lte("start_date", monthEnd)
+          .or(`end_date.is.null,end_date.gte.${monthStart}`)
+          .order("id", { ascending: true })
+          .range(from, to);
+
+        return {
+          data: data as unknown as Enrollment[] | null,
+          error,
+        };
+      },
+    }),
+    fetchAllPages<Payment>({
+      label: "finance course payments",
+      fetchPage: async (from, to) => {
+        const { data, error } = await supabaseAdmin
+          .from("payments")
+          .select(
+            "id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status"
+          )
+          .eq("payment_type", "course_fee")
+          .eq("for_month", monthStart)
+          .eq("status", "posted")
+          .order("id", { ascending: true })
+          .range(from, to);
+
+        return {
+          data: data as unknown as Payment[] | null,
+          error,
+        };
+      },
+    }),
   ]);
+  // FIN-01B.7.4: Paginated primary guardians.
+  const guardianLinks = await fetchAllPages<GuardianLink>({
+    label: "finance primary guardians",
+    fetchPage: async (from, to) => {
+      const { data, error } = await supabaseAdmin
+        .from("student_guardians")
+        .select(
+          "student_id, guardians(first_name, last_name, phone, email)"
+        )
+        .eq("is_primary", true)
+        .order("student_id", { ascending: true })
+        .order("guardian_id", { ascending: true })
+        .range(from, to);
 
-  const databaseError =
-    enrollmentsResponse.error ||
-    coursePaymentsResponse.error ||
-    periodLinkedIncomeResponse.error ||
-    datedOtherIncomeResponse.error ||
-    incomePaymentsResponse.error ||
-    expensesResponse.error ||
-    trendIncomeResponse.error ||
-    trendExpensesResponse.error ||
-    guardianLinksResponse.error ||
-    membersResponse.error ||
-    donorsResponse.error;
+      return {
+        data: data as unknown as GuardianLink[] | null,
+        error,
+      };
+    },
+  });
+  // FIN-01B.7.5: Paginated other income and reference data.
+  const [
+    periodLinkedIncome,
+    datedOtherIncome,
+    members,
+    donors,
+  ] = await Promise.all([
+    fetchAllPages<Payment>({
+      label: "finance period-linked income",
+      fetchPage: async (from, to) => {
+        const { data, error } = await supabaseAdmin
+          .from("payments")
+          .select("id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status")
+          .in("payment_type", ["membership_fee", "donation"])
+          .eq("for_month", monthStart)
+          .eq("status", "posted")
+          .order("id", { ascending: true })
+          .range(from, to);
 
-  if (databaseError) {
-    console.error("[Finans raporu verileri alınamadı]", {
-      enrollmentsError: enrollmentsResponse.error,
-      coursePaymentsError: coursePaymentsResponse.error,
-      periodLinkedIncomeError: periodLinkedIncomeResponse.error,
-      datedOtherIncomeError: datedOtherIncomeResponse.error,
-      incomePaymentsError: incomePaymentsResponse.error,
-      expensesError: expensesResponse.error,
-      trendIncomeError: trendIncomeResponse.error,
-      trendExpensesError: trendExpensesResponse.error,
-      guardianLinksError: guardianLinksResponse.error,
-      membersError: membersResponse.error,
-      donorsError: donorsResponse.error,
-    });
-  }
+        return {
+          data: data as unknown as Payment[] | null,
+          error,
+        };
+      },
+    }),
+    fetchAllPages<Payment>({
+      label: "finance dated other income",
+      fetchPage: async (from, to) => {
+        const { data, error } = await supabaseAdmin
+          .from("payments")
+          .select("id, student_id, association_member_id, donor_id, payer_name, payment_type, payment_method, amount, payment_date, for_month, status")
+          .in("payment_type", ["membership_fee", "donation", "other"])
+          .eq("status", "posted")
+          .gte("payment_date", monthStart)
+          .lte("payment_date", monthEnd)
+          .order("id", { ascending: true })
+          .range(from, to);
 
-  const enrollments =
-    (enrollmentsResponse.data ?? []) as unknown as Enrollment[];
-  const coursePayments =
-    (coursePaymentsResponse.data ?? []) as unknown as Payment[];
-  const periodLinkedIncome =
-    (periodLinkedIncomeResponse.data ?? []) as unknown as Payment[];
-  const datedOtherIncome =
-    (datedOtherIncomeResponse.data ?? []) as unknown as Payment[];
-  const incomePayments =
-    (incomePaymentsResponse.data ?? []) as IncomeSummaryPayment[];
-  const expenses = (expensesResponse.data ?? []) as unknown as Expense[];
-  const trendIncomePayments =
-    (trendIncomeResponse.data ?? []) as TrendIncomePayment[];
-  const trendExpenses = (trendExpensesResponse.data ?? []) as TrendExpense[];
-  const guardianLinks =
-    (guardianLinksResponse.data ?? []) as unknown as GuardianLink[];
-  const members =
-    (membersResponse.data ?? []) as unknown as AssociationMember[];
-  const donors = (donorsResponse.data ?? []) as unknown as Donor[];
+        return {
+          data: data as unknown as Payment[] | null,
+          error,
+        };
+      },
+    }),
+    fetchAllPages<AssociationMember>({
+      label: "finance association members",
+      fetchPage: async (from, to) => {
+        const { data, error } = await supabaseAdmin
+          .from("association_members")
+          .select(
+            "id, member_number, first_name, last_name, personal_data_erased"
+          )
+          .order("id", { ascending: true })
+          .range(from, to);
+
+        return {
+          data: data as unknown as AssociationMember[] | null,
+          error,
+        };
+      },
+    }),
+    fetchAllPages<Donor>({
+      label: "finance donors",
+      fetchPage: async (from, to) => {
+        const { data, error } = await supabaseAdmin
+          .from("donors")
+          .select(
+            "id, donor_type, display_name, personal_data_erased"
+          )
+          .order("id", { ascending: true })
+          .range(from, to);
+
+        return {
+          data: data as unknown as Donor[] | null,
+          error,
+        };
+      },
+    }),
+  ]);
 
   const memberById = new Map(
     members.map((member) => [member.id, buildMemberName(member, isGerman)])
@@ -726,105 +712,85 @@ export default async function FinanceReportPage({
     otherIncome.reduce((total, payment) => total + toCents(payment.amount), 0)
   );
 
-  const totalIncome = fromCents(
-    incomePayments.reduce(
-      (total, payment) => total + toCents(payment.amount),
-      0
-    )
-  );
-
-  const totalExpense = fromCents(
-    expenses.reduce((total, expense) => total + toCents(expense.amount), 0)
-  );
-
-  const netBalance = fromCents(toCents(totalIncome) - toCents(totalExpense));
-
-  const trendTotalsByMonth = new Map<
-    string,
-    { incomeCents: number; expenseCents: number }
-  >(
-    trendMonths.map((monthValue) => [
-      monthValue,
-      { incomeCents: 0, expenseCents: 0 },
-    ])
-  );
-
-  trendIncomePayments.forEach((payment) => {
-    const monthValue = payment.payment_date.slice(0, 7);
-    const monthTotals = trendTotalsByMonth.get(monthValue);
-
-    if (monthTotals) {
-      monthTotals.incomeCents += toCents(payment.amount);
-    }
+  // FIN-01B.7: Complete totals from PostgreSQL, not capped API rows.
+  const monthlyFinance = await getMonthlyFinanceSummary({
+    monthStart,
+    monthEnd,
   });
 
-  trendExpenses.forEach((expense) => {
-    const monthValue = expense.expense_date.slice(0, 7);
-    const monthTotals = trendTotalsByMonth.get(monthValue);
+  const totalIncome = monthlyFinance.totalIncome;
+  const totalExpense = monthlyFinance.totalExpense;
+  const netBalance = monthlyFinance.netAmount;
 
-    if (monthTotals) {
-      monthTotals.expenseCents += toCents(expense.amount);
-    }
-  });
+  // FIN-01B.7.2: Database-side trend, no capped row queries.
+  const trendSummaries = await Promise.all(
+    trendMonths.map(async (monthValue) => {
+      const bounds = getMonthBounds(monthValue);
 
-  const financeTrendData: MonthlyFinanceTrendPoint[] = trendMonths.map(
-    (monthValue) => {
-      const monthTotals = trendTotalsByMonth.get(monthValue) ?? {
-        incomeCents: 0,
-        expenseCents: 0,
-      };
+      const summary =
+        monthValue === selectedMonth
+          ? monthlyFinance
+          : await getMonthlyFinanceSummary(bounds);
 
-      return {
-        month: monthValue,
-        label: formatShortMonth(monthValue, locale),
-        income: fromCents(monthTotals.incomeCents),
-        expense: fromCents(monthTotals.expenseCents),
-        net: fromCents(monthTotals.incomeCents - monthTotals.expenseCents),
-      };
-    }
+      return { monthValue, summary };
+    })
   );
+
+  const financeTrendData: MonthlyFinanceTrendPoint[] =
+    trendSummaries.map(({ monthValue, summary }) => ({
+      month: monthValue,
+      label: formatShortMonth(monthValue, locale),
+      income: summary.totalIncome,
+      expense: summary.totalExpense,
+      net: summary.netAmount,
+    }));
+
+  // FIN-01B.7.3: Category RPC, no capped expense rows.
+  const categorySummaries = await getExpenseCategorySummary({
+    monthStart,
+    monthEnd,
+  });
 
   const expenseCategoryMap = new Map<
     string,
     { totalAmount: number; count: number }
   >();
 
-  expenses.forEach((expense) => {
+  for (const category of categorySummaries) {
     const categoryName =
-      expense.expense_categories?.name ??
+      category.categoryName ??
       (isGerman ? "Keine Kategorie angegeben" : "Kategori belirtilmemiş");
 
-    const currentValue = expenseCategoryMap.get(categoryName) ?? {
+    const previous = expenseCategoryMap.get(categoryName) ?? {
       totalAmount: 0,
       count: 0,
     };
 
     expenseCategoryMap.set(categoryName, {
       totalAmount: fromCents(
-        toCents(currentValue.totalAmount) + toCents(expense.amount)
+        toCents(previous.totalAmount) + toCents(category.totalAmount)
       ),
-      count: currentValue.count + 1,
+      count: previous.count + category.count,
     });
-  });
+  }
 
-  const expenseCategoryRows: ExpenseCategoryChartRow[] = Array.from(
-    expenseCategoryMap.entries()
-  )
-    .map(([categoryName, value]) => ({
-      categoryName,
-      totalAmount: value.totalAmount,
-      count: value.count,
-    }))
-    .sort((first, second) => {
-      if (second.totalAmount !== first.totalAmount) {
-        return second.totalAmount - first.totalAmount;
-      }
+  const expenseCategoryRows: ExpenseCategoryChartRow[] =
+    Array.from(expenseCategoryMap.entries())
+      .map(([categoryName, value]) => ({
+        categoryName,
+        totalAmount: value.totalAmount,
+        count: value.count,
+      }))
+      .sort((first, second) => {
+        if (second.totalAmount !== first.totalAmount) {
+          return second.totalAmount - first.totalAmount;
+        }
 
-      return first.categoryName.localeCompare(
-        second.categoryName,
-        isGerman ? "de-DE" : "tr-TR"
-      );
-    });
+        return first.categoryName.localeCompare(
+          second.categoryName,
+          isGerman ? "de-DE" : "tr-TR"
+        );
+      });
 
   const financeSummaryCards = [
     {
@@ -898,23 +864,6 @@ export default async function FinanceReportPage({
           }
         />
 
-        {databaseError && (
-          <div
-            role="alert"
-            className="mb-6 rounded-2xl border border-red-300 bg-red-50 p-4 text-red-800 shadow-sm"
-          >
-            <p className="font-black">
-              {isGerman
-                ? "Finanzbericht konnte nicht geladen werden."
-                : "Finans raporu alınamadı."}
-            </p>
-            <p className="mt-1 text-sm leading-6">
-              {isGerman
-                ? "Bitte prüfe die Fehlermeldung im Terminal."
-                : "Terminaldeki hata mesajını kontrol et."}
-            </p>
-          </div>
-        )}
 
         <SectionCard
           className="mb-6"
