@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getAccountBalances } from "@/lib/finance/get-account-balances";
+import { getMonthlyFinanceSummary } from "@/lib/finance/get-monthly-summary";
 import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
 import PageHeader from "@/components/ui/PageHeader";
@@ -39,32 +41,6 @@ type PaymentRow = {
   status: string;
   amount: number | string;
   for_month: string | null;
-};
-
-type IncomePaymentRow = {
-  id: string;
-  amount: number | string;
-  payment_method: string;
-  payment_date: string;
-  status: string;
-};
-
-type ExpenseRow = {
-  id: string;
-  amount: number | string;
-  payment_method: string;
-  expense_date: string;
-  status: string;
-};
-
-type FinanceAccount = {
-  id: string;
-  code: "cash" | "manual_bank";
-  name: string;
-  opening_balance: number | string;
-  opening_balance_date: string;
-  sort_order: number;
-  is_active: boolean;
 };
 
 type RecentPayment = {
@@ -273,6 +249,20 @@ export default async function Home() {
   const formatEuro = (amount: number | string) =>
     formatEuroValue(amount, numberLocale);
 
+  const formatAccountBalance = (amount: number | null) =>
+    amount === null
+      ? locale === "de"
+        ? "Nicht definiert"
+        : "Tan\u0131mlanmad\u0131"
+      : formatEuro(amount);
+
+  const formatTotalBalance = (amount: number | null) =>
+    amount === null
+      ? locale === "de"
+        ? "Nicht berechenbar"
+        : "Hesaplanamad\u0131"
+      : formatEuro(amount);
+
   const formatMonthLabel = (value: string) =>
     formatMonthLabelValue(value, numberLocale);
 
@@ -351,11 +341,6 @@ export default async function Home() {
     classesResponse,
     teachersResponse,
     assignmentsResponse,
-    incomePaymentsResponse,
-    monthExpensesResponse,
-    accountsResponse,
-    allPaymentsResponse,
-    allExpensesResponse,
     recentPaymentsResponse,
     recentExpensesResponse,
     upcomingBookingsResponse,
@@ -400,38 +385,6 @@ export default async function Home() {
 
     supabaseAdmin
       .from("payments")
-      .select("id, amount, payment_method, payment_date, status")
-      .eq("status", "posted")
-      .gte("payment_date", currentMonth)
-      .lte("payment_date", currentMonthEnd),
-
-    supabaseAdmin
-      .from("expenses")
-      .select("id, amount, payment_method, expense_date, status")
-      .eq("status", "posted")
-      .gte("expense_date", currentMonth)
-      .lte("expense_date", currentMonthEnd),
-
-    supabaseAdmin
-      .from("finance_accounts")
-      .select(
-        "id, code, name, opening_balance, opening_balance_date, sort_order, is_active"
-      )
-      .eq("is_active", true)
-      .order("sort_order"),
-
-    supabaseAdmin
-      .from("payments")
-      .select("id, amount, payment_method, payment_date, status")
-      .eq("status", "posted"),
-
-    supabaseAdmin
-      .from("expenses")
-      .select("id, amount, payment_method, expense_date, status")
-      .eq("status", "posted"),
-
-    supabaseAdmin
-      .from("payments")
       .select(
         "id, student_id, payer_name, payment_type, payment_method, amount, payment_date, students(first_name, last_name)"
       )
@@ -467,11 +420,6 @@ export default async function Home() {
     classesResponse.error ||
     teachersResponse.error ||
     assignmentsResponse.error ||
-    incomePaymentsResponse.error ||
-    monthExpensesResponse.error ||
-    accountsResponse.error ||
-    allPaymentsResponse.error ||
-    allExpensesResponse.error ||
     recentPaymentsResponse.error ||
     recentExpensesResponse.error ||
     upcomingBookingsResponse.error;
@@ -487,11 +435,6 @@ export default async function Home() {
           classesError: classesResponse.error,
           teachersError: teachersResponse.error,
           assignmentsError: assignmentsResponse.error,
-          incomePaymentsError: incomePaymentsResponse.error,
-          monthExpensesError: monthExpensesResponse.error,
-          accountsError: accountsResponse.error,
-          allPaymentsError: allPaymentsResponse.error,
-          allExpensesError: allExpensesResponse.error,
           recentPaymentsError: recentPaymentsResponse.error,
           recentExpensesError: recentExpensesResponse.error,
           upcomingBookingsError: upcomingBookingsResponse.error,
@@ -516,21 +459,6 @@ export default async function Home() {
 
   const assignments =
     (assignmentsResponse.data ?? []) as ClassTeacherAssignment[];
-
-  const incomePayments =
-    (incomePaymentsResponse.data ?? []) as IncomePaymentRow[];
-
-  const monthExpenses =
-    (monthExpensesResponse.data ?? []) as ExpenseRow[];
-
-  const accounts =
-    (accountsResponse.data ?? []) as FinanceAccount[];
-
-  const allPayments =
-    (allPaymentsResponse.data ?? []) as IncomePaymentRow[];
-
-  const allExpenses =
-    (allExpensesResponse.data ?? []) as ExpenseRow[];
 
   const recentPayments =
     (recentPaymentsResponse.data ?? []) as unknown as RecentPayment[];
@@ -664,62 +592,42 @@ export default async function Home() {
   const totalPaidAmount = fromCents(totalPaidCents);
   const totalOutstandingAmount = fromCents(totalOutstandingCents);
 
-  const monthIncome = fromCents(
-    incomePayments.reduce(
-      (total, payment) => total + toCents(payment.amount),
-      0
-    )
-  );
-
-  const monthExpense = fromCents(
-    monthExpenses.reduce(
-      (total, expense) => total + toCents(expense.amount),
-      0
-    )
-  );
-
-  const monthNetBalance = fromCents(
-    toCents(monthIncome) - toCents(monthExpense)
-  );
-
-  const accountRows = accounts.map((account) => {
-    const openingBalanceCents = toCents(account.opening_balance);
-
-    const incomeCents = allPayments
-      .filter(
-        (payment) =>
-          payment.payment_method === account.code &&
-          payment.payment_date >= account.opening_balance_date
-      )
-      .reduce((total, payment) => total + toCents(payment.amount), 0);
-
-    const expenseCents = allExpenses
-      .filter(
-        (expense) =>
-          expense.payment_method === account.code &&
-          expense.expense_date >= account.opening_balance_date
-      )
-      .reduce((total, expense) => total + toCents(expense.amount), 0);
-
-    const balanceCents = openingBalanceCents + incomeCents - expenseCents;
-
-    return {
-      code: account.code,
-      name: account.name,
-      balance: fromCents(balanceCents),
-    };
+  // FIN-01B.6: Database-side monthly aggregation.
+  const monthlyFinance = await getMonthlyFinanceSummary({
+    monthStart: currentMonth,
+    monthEnd: currentMonthEnd,
   });
 
-  const cashBalance =
-    accountRows.find((account) => account.code === "cash")?.balance ?? 0;
+  const monthIncome = monthlyFinance.totalIncome;
+  const monthExpense = monthlyFinance.totalExpense;
+  const monthNetBalance = monthlyFinance.netAmount;
 
-  const bankBalance =
-    accountRows.find((account) => account.code === "manual_bank")?.balance ??
-    0;
+  // FIN-01B.5: Shared finance balance source.
+  const financeBalances = await getAccountBalances({
+    asOfDate: today,
+    monthStart: currentMonth,
+    monthEnd: currentMonthEnd,
+  });
 
-  const totalRegisteredBalance = fromCents(
-    toCents(cashBalance) + toCents(bankBalance)
-  );
+  const getBalance = (code: "cash" | "manual_bank"): number | null => {
+    const account = financeBalances.find(
+      (row) => row.account_code === code
+    );
+
+    if (!account || account.current_balance === null) {
+      return null;
+    }
+
+    return toNumber(account.current_balance);
+  };
+
+  const cashBalance = getBalance("cash");
+  const bankBalance = getBalance("manual_bank");
+
+  const totalRegisteredBalance =
+    cashBalance !== null && bankBalance !== null
+      ? fromCents(toCents(cashBalance) + toCents(bankBalance))
+      : null;
 
   const openStudentCount =
     partialPaymentsCount + unpaidPaymentsCount;
@@ -811,7 +719,7 @@ export default async function Home() {
         },
         {
           title: t("page.balances.total.label"),
-          value: formatEuro(totalRegisteredBalance),
+          value: formatTotalBalance(totalRegisteredBalance),
           description: t(
             "page.balances.total.description"
           ),
@@ -1268,6 +1176,51 @@ export default async function Home() {
                       net={monthNetBalance}
                       monthLabel={formatMonthLabel(currentMonth)}
                     />
+                      {/* FIN-01B.5 — Admin finance account balances */}
+                      <div className="mt-5 border-t border-slate-200 pt-5">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-sm font-black text-slate-900">
+                            {locale === "de"
+                              ? "Aktuelle Kontostände"
+                              : "Güncel hesap bakiyeleri"}
+                          </h3>
+                          <Link
+                            href="/kasa-banka"
+                            className="text-xs font-bold text-[#264253] underline-offset-4 hover:underline"
+                          >
+                            {locale === "de" ? "Kasse und Bank" : "Kasa ve Banka"}
+                          </Link>
+                        </div>
+
+                        <div className="grid min-w-0 gap-3 sm:grid-cols-3">
+                          <div className="min-w-0 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                            <p className="text-[11px] font-black uppercase text-emerald-800">
+                              {locale === "de" ? "Kasse" : "Kasa"}
+                            </p>
+                            <p className="mt-2 break-words text-base font-black tabular-nums text-emerald-900">
+                              {formatAccountBalance(cashBalance)}
+                            </p>
+                          </div>
+
+                          <div className="min-w-0 rounded-xl border border-blue-200 bg-blue-50 p-4">
+                            <p className="text-[11px] font-black uppercase text-blue-800">
+                              {locale === "de" ? "Bank" : "Banka"}
+                            </p>
+                            <p className="mt-2 break-words text-base font-black tabular-nums text-blue-900">
+                              {formatAccountBalance(bankBalance)}
+                            </p>
+                          </div>
+
+                          <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                            <p className="text-[11px] font-black uppercase text-slate-700">
+                              {locale === "de" ? "Gesamtbestand" : "Toplam"}
+                            </p>
+                            <p className="mt-2 break-words text-base font-black tabular-nums text-slate-900">
+                              {formatTotalBalance(totalRegisteredBalance)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
                   </div>
                 </details>
               </section>
@@ -1631,9 +1584,7 @@ export default async function Home() {
                   </p>
 
                   <p className="text-lg font-black tabular-nums text-[#264253]">
-                    {formatEuro(
-                      totalRegisteredBalance
-                    )}
+                    {formatTotalBalance(totalRegisteredBalance)}
                   </p>
                 </div>
 
@@ -1646,7 +1597,7 @@ export default async function Home() {
                     </dt>
 
                     <dd className="shrink-0 font-black tabular-nums text-emerald-800">
-                      {formatEuro(cashBalance)}
+                      {formatAccountBalance(cashBalance)}
                     </dd>
                   </div>
 
@@ -1658,7 +1609,7 @@ export default async function Home() {
                     </dt>
 
                     <dd className="shrink-0 font-black tabular-nums text-blue-800">
-                      {formatEuro(bankBalance)}
+                      {formatAccountBalance(bankBalance)}
                     </dd>
                   </div>
                 </dl>
