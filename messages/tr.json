@@ -87,6 +87,10 @@
         "label": "Kasa & Banka",
         "description": "Kasa ve banka bakiyesi"
       },
+      "bankImport": {
+        "label": "Banka Dökümü Aktarımı",
+        "description": "Banka hareketlerini aktar ve incele"
+},
       "feeTracking": {
         "label": "Aidat Takip",
         "description": "Öğrenci eğitim aidatlarının aylık takibi"

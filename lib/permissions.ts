@@ -57,6 +57,7 @@ export const APP_PERMISSIONS = [
   "finance.expenses.manage",
   "finance.expenseCategories.manage",
   "finance.cashBank.view",
+  "finance.bankImport.manage",
   "finance.feeTracking.view",
   "finance.reports.view",
 
@@ -119,6 +120,7 @@ const ROLE_PERMISSIONS: Record<
     "finance.payments.manage",
     "finance.expenses.manage",
     "finance.cashBank.view",
+    "finance.bankImport.manage",
     "finance.feeTracking.view",
     "finance.reports.view",
 
