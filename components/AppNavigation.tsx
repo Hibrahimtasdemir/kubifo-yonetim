@@ -562,7 +562,7 @@ export default function AppNavigation({
     });
   }
 
-  const financeItems: NavigationItem[] = [];
+    const financeItems: NavigationItem[] = [];
 
   if (can("finance.payments.manage")) {
     financeItems.push({
@@ -599,6 +599,14 @@ export default function AppNavigation({
       href: "/kasa-banka",
       label: t("items.cashBank.label"),
       description: t("items.cashBank.description"),
+    });
+  }
+
+  if (can("finance.bankImport.manage")) {
+    financeItems.push({
+      href: "/banka-aktarim",
+      label: t("items.bankImport.label"),
+      description: t("items.bankImport.description"),
     });
   }
 

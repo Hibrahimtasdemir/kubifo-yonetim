@@ -87,6 +87,10 @@
         "label": "Kasse & Bank",
         "description": "Kassen- und Bankbestand"
       },
+      "bankImport": {
+        "label": "Kontoauszug importieren",
+        "description": "Bankbewegungen importieren und prüfen"
+    },
       "feeTracking": {
         "label": "Beitragsübersicht",
         "description": "Monatliche Übersicht der Bildungsbeiträge"
