@@ -91,6 +91,10 @@
         "label": "Kontoauszug importieren",
         "description": "Bankbewegungen importieren und prüfen"
     },
+      "bankTransactions": {
+        "label": "Bankbewegungen",
+        "description": "Importierte Bankbewegungen, Beitragsvorschläge und mögliche Dubletten prüfen"
+      },
       "feeTracking": {
         "label": "Beitragsübersicht",
         "description": "Monatliche Übersicht der Bildungsbeiträge"

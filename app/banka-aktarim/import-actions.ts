@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
+import { requireBankAccess } from "@/lib/bank-import/require-bank-access";
 
 import {
   supabaseAdmin,
@@ -101,10 +101,7 @@ export async function importBankCsv(
   _previousState: BankImportState,
   formData: FormData
 ): Promise<BankImportState> {
-  const user = await requireAnyRole(
-    "admin",
-    "finance"
-  );
+  const user = await requireBankAccess();
 
   try {
     const file = formData.get("file");
