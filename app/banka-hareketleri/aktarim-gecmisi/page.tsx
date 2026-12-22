@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
+import { requireBankAccess } from "@/lib/bank-import/require-bank-access";
+
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
@@ -202,6 +204,8 @@ const secondaryButtonClass =
 export default async function BankImportHistoryPage({
   searchParams,
 }: PageProps) {
+  await requireBankAccess();
+
 
   const params = await searchParams;
 

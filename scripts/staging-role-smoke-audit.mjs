@@ -183,6 +183,72 @@ record(
   'lib/supabase/admin.ts: import "server-only" korunmali.',
 );
 
+const bankGuardSource = readRequired(
+  "lib/bank-import/require-bank-access.ts"
+);
+
+const bankGuardCompact =
+  bankGuardSource.replace(/\s+/g, "");
+
+const bankGuardIsValid =
+  bankGuardSource.includes('import "server-only"') &&
+  bankGuardCompact.includes(
+    'import{requirePermission,}from"@/lib/auth";'
+  ) &&
+  bankGuardCompact.includes(
+    'import{getActivePortalRole,}from"@/lib/active-portal-view";'
+  ) &&
+  bankGuardCompact.includes(
+    'exportasyncfunctionrequireBankAccess(){'
+  ) &&
+  bankGuardCompact.includes(
+    'constuser=awaitrequirePermission("finance.bankImport.manage");'
+  ) &&
+  bankGuardCompact.includes(
+    'constactiveRole=awaitgetActivePortalRole(user);'
+  ) &&
+  bankGuardCompact.includes(
+    'if((activeRole!=="admin"&&activeRole!=="finance")||!user.roles.includes(activeRole)){redirect("/yetkisiz");}'
+  ) &&
+  bankGuardCompact.includes("returnuser;");
+
+record(
+  bankGuardIsValid,
+  "Merkezi banka authorization guard dogrulandi.",
+  "lib/bank-import/require-bank-access.ts: banka yetki bariyeri eksik veya degismis.",
+);
+
+const bankEntryPointPaths = new Set([
+  "app/banka-aktarim/page.tsx",
+  "app/banka-aktarim/actions.ts",
+  "app/banka-aktarim/import-actions.ts",
+  "app/banka-hareketleri/page.tsx",
+  "app/banka-hareketleri/[transactionId]/page.tsx",
+  "app/banka-hareketleri/aktarim-gecmisi/page.tsx",
+]);
+
+function hasBankAuthorizationBarrier(source) {
+  const hasBankGuardImport =
+    /import\s*\{\s*requireBankAccess\s*,?\s*\}\s*from\s*"@\/lib\/bank-import\/require-bank-access"/.test(
+      source
+    );
+
+  const hasBankGuardCall =
+    /\bawait\s+requireBankAccess\s*\(\s*\)/.test(
+      source
+    );
+
+  return (
+    bankGuardIsValid &&
+    hasBankGuardImport &&
+    hasBankGuardCall
+  );
+}
+
+for (const path of bankEntryPointPaths) {
+  readRequired(path);
+}
+
 const publicPageAllowlist = new Set([
   "app/giris/page.tsx",
   "app/beklemede/page.tsx",
@@ -193,7 +259,12 @@ const appSourceFiles = listSourceFiles(join(repositoryRoot, "app")).filter((file
 );
 const entryPointFiles = appSourceFiles.filter((filePath) => {
   const path = normalizePath(filePath);
-  return path.endsWith("/page.tsx") || path.endsWith("/actions.ts") || path.endsWith("/route.ts");
+  return (
+    bankEntryPointPaths.has(path) ||
+    path.endsWith("/page.tsx") ||
+    path.endsWith("/actions.ts") ||
+    path.endsWith("/route.ts")
+  );
 });
 const protectedEntryPoints = entryPointFiles.filter(
   (filePath) => !publicPageAllowlist.has(normalizePath(filePath)),
@@ -246,8 +317,10 @@ for (const filePath of protectedEntryPoints) {
   const source = readFileSync(filePath, "utf8");
 
   const hasAppUserAuthorization =
-    source.includes('from "@/lib/auth"') &&
-    hasAuthorizationBarrier(source);
+    bankEntryPointPaths.has(path)
+      ? hasBankAuthorizationBarrier(source)
+      : source.includes('from "@/lib/auth"') &&
+        hasAuthorizationBarrier(source);
 
   const hasMachineAuthorization =
     hasMachineAuthorizationBarrier(path, source);
