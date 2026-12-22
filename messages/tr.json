@@ -91,6 +91,10 @@
         "label": "Banka Dökümü Aktarımı",
         "description": "Banka hareketlerini aktar ve incele"
 },
+      "bankTransactions": {
+        "label": "Banka Hareketleri",
+        "description": "Aktarılan banka hareketlerini, aidat önerilerini ve mükerrer işlemleri incele"
+      },
       "feeTracking": {
         "label": "Aidat Takip",
         "description": "Öğrenci eğitim aidatlarının aylık takibi"

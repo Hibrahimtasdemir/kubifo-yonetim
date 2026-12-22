@@ -608,6 +608,11 @@ export default function AppNavigation({
       label: t("items.bankImport.label"),
       description: t("items.bankImport.description"),
     });
+    financeItems.push({
+      href: "/banka-hareketleri",
+      label: t("items.bankTransactions.label"),
+      description: t("items.bankTransactions.description"),
+    });
   }
 
   if (can("finance.feeTracking.view")) {

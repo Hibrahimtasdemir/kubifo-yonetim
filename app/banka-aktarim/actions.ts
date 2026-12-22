@@ -1,6 +1,6 @@
 "use server";
 
-import { requireAnyRole } from "@/lib/auth";
+import { requireBankAccess } from "@/lib/bank-import/require-bank-access";
 
 import {
   decodeBankCsv,
@@ -125,10 +125,7 @@ export async function previewBankCsv(
   _previousState: PreviewState,
   formData: FormData
 ): Promise<PreviewState> {
-  const user = await requireAnyRole(
-    "admin",
-    "finance"
-  );
+  const user = await requireBankAccess();
 
   try {
     const file = formData.get("file");

@@ -1,6 +1,6 @@
 import "server-only";
 
-import { requireAnyRole } from "@/lib/auth";
+import { requireBankAccess } from "@/lib/bank-import/require-bank-access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { fetchAllPages } from "@/lib/finance/fetch-all-pages";
 import type { FeeCandidate } from "./match-course-fee";
@@ -58,7 +58,7 @@ function firstDayOfMonth(value: string): string {
 export async function getCourseFeeCandidates(
   forMonth: string
 ): Promise<FeeCandidate[]> {
-  await requireAnyRole("admin", "finance");
+  await requireBankAccess();
 
   if (!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(forMonth)) {
     throw new Error("Invalid fee month.");
