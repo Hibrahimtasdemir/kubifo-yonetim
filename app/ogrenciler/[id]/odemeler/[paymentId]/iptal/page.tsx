@@ -6,6 +6,8 @@ import {
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getBankPaymentOrigin } from "@/lib/bank-import/get-bank-payment-origin";
+import BankPaymentOriginNotice from "@/components/BankPaymentOriginNotice";
 import { cancelPayment } from "./actions";
 import SubmitButton from "@/components/ui/SubmitButton";
 
@@ -132,6 +134,11 @@ export default async function CancelPaymentPage({
   const payment =
     paymentResponse.data as Payment;
 
+  const bankOrigin = await getBankPaymentOrigin(
+    payment.id,
+    payment.status
+  );
+
   const studentFullName =
     `${student.first_name} ${student.last_name}`.trim();
 
@@ -168,6 +175,29 @@ export default async function CancelPaymentPage({
     ),
   };
 
+  if (
+    payment.status !== "cancelled" &&
+    bankOrigin.kind !== "none"
+  ) {
+    return (
+      <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
+        <div className="mx-auto max-w-3xl space-y-6">
+          <Link
+            href={`/ogrenciler/${student.id}`}
+            className="inline-block font-semibold text-blue-600 hover:underline"
+          >
+            {t("actions.backToDetail")}
+          </Link>
+
+          <BankPaymentOriginNotice
+            origin={bankOrigin}
+            german={locale === "de"}
+          />
+        </div>
+      </main>
+    );
+  }
+
   if (payment.status === "cancelled") {
     return (
       <main className="min-h-screen bg-slate-100 p-6 text-slate-900 md:p-10">
@@ -183,6 +213,15 @@ export default async function CancelPaymentPage({
               "alreadyCancelled.description"
             )}
           </p>
+
+          {bankOrigin.kind !== "none" && (
+            <div className="mt-6">
+              <BankPaymentOriginNotice
+                origin={bankOrigin}
+                german={locale === "de"}
+              />
+            </div>
+          )}
 
           <Link
             href={`/ogrenciler/${student.id}`}

@@ -224,6 +224,7 @@ const bankEntryPointPaths = new Set([
   "app/banka-aktarim/import-actions.ts",
   "app/banka-hareketleri/page.tsx",
   "app/banka-hareketleri/[transactionId]/page.tsx",
+  "app/banka-hareketleri/[transactionId]/actions.ts",
   "app/banka-hareketleri/aktarim-gecmisi/page.tsx",
 ]);
 
@@ -344,6 +345,16 @@ record(
   `SUPABASE_SECRET_KEY yalnizca server env katmaninda kullanilmali: ${forbiddenSecretFiles.join(", ")}`,
 );
 const routeAuthorizationExpectations = [
+  {
+    relativePath: "app/banka-hareketleri/[transactionId]/actions.ts",
+    label: "Bank course fee approval action authorization",
+    pattern: /export\s+async\s+function\s+approveBankCourseFeeAction\s*\([^)]*\)\s*:\s*Promise<BankAllocationActionState>\s*\{\s*const\s+user\s*=\s*await\s+requireBankAccess\s*\(\s*\)\s*;/,
+  },
+  {
+    relativePath: "app/banka-hareketleri/[transactionId]/actions.ts",
+    label: "Bank allocation reversal action authorization",
+    pattern: /export\s+async\s+function\s+reverseBankCourseFeeAction\s*\([^)]*\)\s*:\s*Promise<BankAllocationActionState>\s*\{\s*const\s+user\s*=\s*await\s+requireBankAccess\s*\(\s*\)\s*;/,
+  },
   {
     relativePath: "app/ogrenciler/yeni/page.tsx",
     label: "Yeni öğrenci sayfası admin-only",

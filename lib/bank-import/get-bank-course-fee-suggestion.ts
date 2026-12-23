@@ -28,6 +28,7 @@ export type BankCourseFeeSuggestion = {
 
   periodHint: BankPeriodHint | null;
 
+  suggestedStudentId: string | null;
   suggestedStudentName: string | null;
 
   remainingCents: number | null;
@@ -49,6 +50,7 @@ export async function getBankCourseFeeSuggestion(
       status: "not_applicable",
       reason: "not_positive_income",
       periodHint: null,
+      suggestedStudentId: null,
       suggestedStudentName: null,
       remainingCents: null,
     };
@@ -62,6 +64,7 @@ export async function getBankCourseFeeSuggestion(
       status: "not_applicable",
       reason: "transaction_not_open",
       periodHint: null,
+      suggestedStudentId: null,
       suggestedStudentName: null,
       remainingCents: null,
     };
@@ -87,6 +90,7 @@ export async function getBankCourseFeeSuggestion(
       status: "needs_review",
       reason: "month_missing_or_ambiguous",
       periodHint,
+      suggestedStudentId: null,
       suggestedStudentName: null,
       remainingCents: null,
     };
@@ -133,6 +137,7 @@ export async function getBankCourseFeeSuggestion(
 
         periodHint,
 
+        suggestedStudentId: candidate.studentId,
         suggestedStudentName:
           candidate.studentName,
 
@@ -145,6 +150,7 @@ export async function getBankCourseFeeSuggestion(
       status: "needs_review",
       reason: "candidate_not_available",
       periodHint,
+      suggestedStudentId: null,
       suggestedStudentName: null,
       remainingCents: null,
     };
@@ -163,6 +169,7 @@ export async function getBankCourseFeeSuggestion(
 
     periodHint,
 
+    suggestedStudentId: null,
     suggestedStudentName: null,
 
     remainingCents: null,

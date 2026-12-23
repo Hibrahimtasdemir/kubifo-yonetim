@@ -3,6 +3,8 @@ import "server-only";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 
+import BankAllocationForm from "./BankAllocationForm";
+
 import {
   getBankCourseFeeSuggestion,
   type BankCourseFeeSuggestion,
@@ -347,9 +349,31 @@ export default async function BankCourseFeeSuggestion({
 
       )}
 
-      <p className="mt-4 text-xs leading-5 text-slate-500">
-        {t.readOnly}
-      </p>
+      {(
+        transaction.status === "pending" &&
+        transaction.duplicateCheckAvailable &&
+        transaction.duplicateCandidateCount === 0 &&
+        transaction.amountCents > 0 &&
+        suggestion.status === "suggested" &&
+        suggestion.suggestedStudentId &&
+        suggestion.periodHint?.source === "explicit" &&
+        suggestion.periodHint.month &&
+        suggestion.remainingCents === transaction.amountCents
+      ) ? (
+        <BankAllocationForm
+          key={`${transaction.id}:${suggestion.suggestedStudentId}:${suggestion.periodHint.month}:${transaction.amountCents}`}
+          german={german}
+          mode="approve"
+          transactionId={transaction.id}
+          studentId={suggestion.suggestedStudentId}
+          forMonth={suggestion.periodHint.month}
+          amountCents={transaction.amountCents}
+        />
+      ) : (
+        <p className="mt-4 text-xs leading-5 text-slate-500">
+          {t.readOnly}
+        </p>
+      )}
 
     </SectionCard>
   );
