@@ -3,6 +3,8 @@ import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getBankPaymentOrigin } from "@/lib/bank-import/get-bank-payment-origin";
+import BankPaymentOriginNotice from "@/components/BankPaymentOriginNotice";
 import { cancelPaymentFromOverview } from "../actions";
 import CancelPaymentSubmitButton from "@/components/CancelPaymentSubmitButton";
 import PageHeader from "@/components/ui/PageHeader";
@@ -151,6 +153,11 @@ export default async function CancelPaymentPage({
   }
 
   const payment = data as Payment;
+
+  const bankOrigin = await getBankPaymentOrigin(
+    payment.id,
+    payment.status
+  );
   const isCancelled =
     payment.status === "cancelled";
 
@@ -317,7 +324,19 @@ export default async function CancelPaymentPage({
           )}
         </SectionCard>
 
-        {isCancelled ? (
+        {isCancelled && bankOrigin.kind !== "none" && (
+          <BankPaymentOriginNotice
+            origin={bankOrigin}
+            german={isGerman}
+          />
+        )}
+
+        {!isCancelled && bankOrigin.kind !== "none" ? (
+          <BankPaymentOriginNotice
+            origin={bankOrigin}
+            german={isGerman}
+          />
+        ) : isCancelled ? (
           <SectionCard
             eyebrow={isGerman ? "VORGANGSSTATUS" : "İŞLEM DURUMU"}
             title={isGerman ? "Diese Zahlung wurde bereits storniert" : "Bu ödeme zaten iptal edilmiş"}

@@ -154,12 +154,173 @@ test("invalid calendar date is rejected", () => {
 });
 
 test("invalid monetary amount is rejected", () => {
-  for (const amount of ["40.00", "12,345", "0,00"]) {
+  for (const amount of [
+    "40.00",
+    "12,345",
+    "",
+    "1.25,00",
+    "1,00 EUR",
+    "10000000000,00",
+  ]) {
     expectFailure(
       csv(record({ amount })),
       /Invalid/
     );
   }
+});
+
+test("ZERO-01 Valid zero monetary amounts are parsed", () => {
+  for (const amount of [
+    "0,00",
+    "+0,00",
+    "-0,00",
+  ]) {
+    const rows = parseSparkasseCsv(
+      csv(record({ amount }))
+    );
+
+    assert.equal(rows.length, 1);
+    assert.equal(rows[0].amountCents, 0);
+    assert.equal(rows[0].sourceRowNumber, 2);
+  }
+});
+
+const syntheticSourceIban =
+  "DE36000000000000000000";
+
+function loadBankSourceValidator() {
+  const validatorSource = readFileSync(
+    "lib/bank-import/validate-bank-import-source.ts",
+    "utf8"
+  );
+
+  const validatorCompiled = ts.transpileModule(
+    validatorSource,
+    {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2022,
+      },
+    }
+  );
+
+  const validatorModule = {
+    exports: {},
+  };
+
+  vm.runInNewContext(
+    validatorCompiled.outputText,
+    {
+      module: validatorModule,
+      exports: validatorModule.exports,
+
+      process: {
+        env: {
+          BANK_IMPORT_SOURCE_IBAN:
+            syntheticSourceIban,
+        },
+      },
+
+      require(id) {
+        if (id === "server-only") {
+          return {};
+        }
+
+        if (id === "@/lib/security/sepa") {
+          return {
+            isValidIban(value) {
+              return value === syntheticSourceIban;
+            },
+          };
+        }
+
+        throw new Error(
+          `Unexpected dependency: ${id}`
+        );
+      },
+    }
+  );
+
+  return validatorModule.exports
+    .validateBankImportSource;
+}
+
+function sourceCsv(...transactions) {
+  return [
+    `${header};Auftragskonto;Info`,
+
+    ...transactions.map(
+      ({ amount, bookingStatus }) =>
+        `${record({ amount })};${syntheticSourceIban};${bookingStatus}`
+    ),
+  ].join("\r\n");
+}
+
+test("ZERO-02 Zero and pending movements are excluded from import", () => {
+  const validateBankImportSource =
+    loadBankSourceValidator();
+
+  const rows = parseSparkasseCsv(
+    sourceCsv(
+      {
+        amount: "0,00",
+        bookingStatus: "Umsatz gebucht",
+      },
+      {
+        amount: "25,00",
+        bookingStatus: "Umsatz vorgemerkt",
+      },
+      {
+        amount: "50,00",
+        bookingStatus: "Umsatz gebucht",
+      }
+    )
+  );
+
+  assert.equal(rows.length, 3);
+
+  const validated =
+    validateBankImportSource(rows);
+
+  assert.equal(validated.totalRows, 3);
+  assert.equal(validated.eligibleCount, 1);
+  assert.equal(validated.zeroAmountCount, 1);
+  assert.equal(validated.pendingBankCount, 1);
+
+  assert.equal(
+    validated.transactions.length,
+    1
+  );
+
+  assert.equal(
+    validated.transactions[0].amountCents,
+    5000
+  );
+
+  assert.equal(
+    validated.transactions[0].sourceRowNumber,
+    4
+  );
+});
+
+test("ZERO-03 Zero-only CSV has no eligible transactions", () => {
+  const validateBankImportSource =
+    loadBankSourceValidator();
+
+  const rows = parseSparkasseCsv(
+    sourceCsv({
+      amount: "0,00",
+      bookingStatus: "Umsatz gebucht",
+    })
+  );
+
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].amountCents, 0);
+
+  assert.throws(
+    () => validateBankImportSource(rows),
+    /BANK_IMPORT_NO_ELIGIBLE_TRANSACTIONS/
+  );
 });
 
 test("non-EUR currency is rejected", () => {

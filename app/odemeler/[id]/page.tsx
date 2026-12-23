@@ -3,6 +3,8 @@ import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getBankPaymentOrigin } from "@/lib/bank-import/get-bank-payment-origin";
+import BankPaymentOriginNotice from "@/components/BankPaymentOriginNotice";
 import PrintReceiptButton from "@/components/PrintReceiptButton";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusPill from "@/components/ui/StatusPill";
@@ -321,6 +323,11 @@ export default async function PaymentDetailPage({
   }
 
   const payment = data as Payment;
+
+  const bankOrigin = await getBankPaymentOrigin(
+    payment.id,
+    payment.status
+  );
 
   const [
     studentResponse,
@@ -727,6 +734,15 @@ export default async function PaymentDetailPage({
               </p>
             </div>
 
+            {bankOrigin.kind !== "none" && (
+              <div className="no-print mt-6">
+                <BankPaymentOriginNotice
+                  origin={bankOrigin}
+                  german={isGerman}
+                />
+              </div>
+            )}
+
             <div className="no-print mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
@@ -747,7 +763,8 @@ export default async function PaymentDetailPage({
                   )}
               </div>
 
-              {payment.status === "posted" && (
+              {payment.status === "posted" &&
+                bankOrigin.kind === "none" && (
                 <Link
                   href={`/odemeler/${payment.id}/iptal`}
                   className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-center font-bold text-red-700 transition hover:bg-red-100 sm:w-auto"

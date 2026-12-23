@@ -14,6 +14,11 @@ import {
 } from "@/lib/bank-import/get-bank-transaction-detail";
 
 import BankCourseFeeSuggestion from "./BankCourseFeeSuggestion";
+import BankAllocationCard from "./BankAllocationCard";
+
+import {
+  getBankTransactionAllocation,
+} from "@/lib/bank-import/get-bank-transaction-allocation";
 
 import type {
   BankTransactionStatus,
@@ -218,6 +223,9 @@ export default async function BankTransactionDetailPage({
   if (!transaction) {
     notFound();
   }
+
+  const allocation =
+    await getBankTransactionAllocation(transaction);
 
   const locale = await getLocale();
 
@@ -675,14 +683,19 @@ export default async function BankTransactionDetailPage({
 
         </SectionCard>
 
-        <BankCourseFeeSuggestion
-          transaction={transaction}
-          german={language === "de"}
-        />
+        {allocation.kind === "none" ? (
+          <BankCourseFeeSuggestion
+            transaction={transaction}
+            german={language === "de"}
+          />
+        ) : (
+          <BankAllocationCard
+            record={allocation}
+            german={language === "de"}
+          />
+        )}
 
-<div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 text-sm leading-6 text-blue-800">
-          {t.readOnly}
-        </div>
+
 
       </div>
 
