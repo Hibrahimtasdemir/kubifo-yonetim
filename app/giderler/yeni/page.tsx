@@ -160,7 +160,7 @@ export default async function NewExpensePage({
                     name="categoryId"
                     required
                     defaultValue=""
-                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   >
                     <option value="" disabled>
                       {isGerman ? "Kategorie auswählen" : "Kategori seçiniz"}
@@ -204,7 +204,7 @@ export default async function NewExpensePage({
                     step="0.01"
                     required
                     placeholder={isGerman ? "z. B. 125,50" : "Örn. 125,50"}
-                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   />
                 </div>
 
@@ -221,7 +221,7 @@ export default async function NewExpensePage({
                     name="paymentMethod"
                     required
                     defaultValue="cash"
-                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   >
                     <option value="cash">{isGerman ? "Bar" : "Elden"}</option>
                     <option value="manual_bank">{tAudit4("expense.manualBank")}</option>
@@ -241,7 +241,7 @@ export default async function NewExpensePage({
                     name="payeeName"
                     required
                     placeholder={isGerman ? "z. B. Stadtwerke Bonn, REWE, Hausverwaltung ..." : "Örn. Stadtwerke Bonn, REWE, Hausverwaltung ..."}
-                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   />
                 </div>
 
@@ -257,7 +257,7 @@ export default async function NewExpensePage({
                     id="referenceNumber"
                     name="referenceNumber"
                     placeholder={isGerman ? "z. B. RE-2026-0084" : "Örn. RE-2026-0084"}
-                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   />
                 </div>
               </div>
@@ -290,7 +290,7 @@ export default async function NewExpensePage({
                 rows={4}
                 maxLength={1000}
                 placeholder={isGerman ? "z. B. Reinigungsmaterial für den Unterrichtsraum im Juli." : "Örn. Temmuz ayı sınıf temizlik malzemeleri."}
-                className="min-h-12 w-full resize-y rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="min-h-12 w-full resize-y rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </section>
 

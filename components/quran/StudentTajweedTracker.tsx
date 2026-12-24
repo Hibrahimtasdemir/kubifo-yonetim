@@ -447,7 +447,7 @@ export default function StudentTajweedTracker({
                                 {topic.title}
                               </span>
                               {recommended && (
-                                <span className="rounded-full border border-amber-300 bg-amber-600 px-2 py-0.5 text-[10px] font-black text-white">
+                                <span className="rounded-full border border-amber-300 bg-amber-600 px-2 py-0.5 text-[11px] font-black text-white">
                                   {labels.item.recommended}
                                 </span>
                               )}
@@ -543,7 +543,7 @@ export default function StudentTajweedTracker({
 
                             <div className="mt-4 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-2 lg:grid-cols-3">
                               <div>
-                                <p className="text-[10px] font-black tracking-[0.08em] text-slate-400">
+                                <p className="text-[11px] font-black tracking-[0.08em] text-slate-500">
                                   {labels.item.sourcePage.replace(
                                     "{pages}",
                                     sourcePages,
@@ -551,7 +551,7 @@ export default function StudentTajweedTracker({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-black tracking-[0.08em] text-slate-400">
+                                <p className="text-[11px] font-black tracking-[0.08em] text-slate-500">
                                   {labels.item.difficulty}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
@@ -559,7 +559,7 @@ export default function StudentTajweedTracker({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-black tracking-[0.08em] text-slate-400">
+                                <p className="text-[11px] font-black tracking-[0.08em] text-slate-500">
                                   {labels.item.startedAt}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
@@ -567,7 +567,7 @@ export default function StudentTajweedTracker({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-black tracking-[0.08em] text-slate-400">
+                                <p className="text-[11px] font-black tracking-[0.08em] text-slate-500">
                                   {labels.item.completedAt}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
@@ -575,7 +575,7 @@ export default function StudentTajweedTracker({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-black tracking-[0.08em] text-slate-400">
+                                <p className="text-[11px] font-black tracking-[0.08em] text-slate-500">
                                   {labels.item.lastReviewedAt}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">
@@ -583,7 +583,7 @@ export default function StudentTajweedTracker({
                                 </p>
                               </div>
                               <div>
-                                <p className="text-[10px] font-black tracking-[0.08em] text-slate-400">
+                                <p className="text-[11px] font-black tracking-[0.08em] text-slate-500">
                                   {labels.item.assessedBy}
                                 </p>
                                 <p className="mt-1 text-sm font-bold text-slate-700">

@@ -133,7 +133,7 @@ export default async function LoginPage({
           </div>
 
           <div className="mt-8 border-t border-slate-200 pt-5">
-            <p className="text-xs leading-5 text-slate-400">
+            <p className="text-xs leading-5 text-slate-500">
               Bu sistem yalnızca yetkilendirilmiş KUBIFO kullanıcıları
               tarafından kullanılabilir.
             </p>

@@ -341,7 +341,7 @@ export default async function ParentDashboard({
         <header className="mb-5 rounded-2xl bg-white p-5 sm:p-6">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div className="min-w-0">
-              <p className="text-[10px] font-black uppercase tracking-[0.12em] text-violet-600">
+              <p className="text-[11px] font-black uppercase tracking-[0.12em] text-violet-600">
                 {t.eyebrow}
               </p>
               <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
@@ -360,7 +360,7 @@ export default async function ParentDashboard({
     {t.familyParticipation}
 
     {pendingFamilyCount > 0 && (
-      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-black text-emerald-700">
+      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-black text-emerald-700">
         {pendingFamilyCount}
       </span>
     )}
@@ -374,7 +374,7 @@ export default async function ParentDashboard({
     {t.notifications}
 
     {unreadCount > 0 && (
-      <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-black text-[#264253]">
+      <span className="rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-black text-[#264253]">
         {unreadCount}
       </span>
     )}
@@ -425,7 +425,7 @@ export default async function ParentDashboard({
   />
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
+                  <p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">
                     {t.todayEyebrow}
                   </p>
                   <h2 className="mt-1 text-lg font-black text-slate-950">
@@ -471,7 +471,7 @@ export default async function ParentDashboard({
                           {t.familyPendingDescription}
                         </span>
                       </span>
-                      <span className="text-xl font-black text-slate-400 group-hover:text-emerald-600">
+                      <span className="text-xl font-black text-slate-500 group-hover:text-emerald-600">
                         ›
                       </span>
                     </Link>
@@ -497,7 +497,7 @@ export default async function ParentDashboard({
                           {t.announcementDescription}
                         </span>
                       </span>
-                      <span className="text-xl font-black text-slate-400 group-hover:text-sky-600">
+                      <span className="text-xl font-black text-slate-500 group-hover:text-sky-600">
                         ›
                       </span>
                     </Link>
@@ -509,7 +509,7 @@ export default async function ParentDashboard({
             <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
               <div className="mb-3 flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
+                  <p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">
                     {t.childrenEyebrow}
                   </p>
                   <h2 className="mt-1 text-lg font-black text-slate-950">

@@ -379,7 +379,7 @@ export default async function CalendarEventDetailPage({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-xs font-black uppercase tracking-wide text-slate-400">
+                  <p className="text-xs font-black uppercase tracking-wide text-slate-500">
                     {locale === "de"
                       ? "BEGINN"
                       : "BAŞLANGIÇ"}
@@ -394,7 +394,7 @@ export default async function CalendarEventDetailPage({
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-xs font-black uppercase tracking-wide text-slate-400">
+                  <p className="text-xs font-black uppercase tracking-wide text-slate-500">
                     {locale === "de"
                       ? "ENDE"
                       : "BİTİŞ"}
@@ -419,7 +419,7 @@ export default async function CalendarEventDetailPage({
 
               {content?.description && (
                 <div>
-                  <p className="text-xs font-black uppercase tracking-wide text-slate-400">
+                  <p className="text-xs font-black uppercase tracking-wide text-slate-500">
                     {locale === "de"
                       ? "BESCHREIBUNG"
                       : "AÇIKLAMA"}
@@ -432,7 +432,7 @@ export default async function CalendarEventDetailPage({
 
               {event.location && (
                 <div>
-                  <p className="text-xs font-black uppercase tracking-wide text-slate-400">
+                  <p className="text-xs font-black uppercase tracking-wide text-slate-500">
                     {locale === "de"
                       ? "ORT"
                       : "YER"}
@@ -444,7 +444,7 @@ export default async function CalendarEventDetailPage({
               )}
 
               <div>
-                <p className="text-xs font-black uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-black uppercase tracking-wide text-slate-500">
                   {locale === "de"
                     ? "ZIELGRUPPE"
                     : "HEDEF KİTLE"}

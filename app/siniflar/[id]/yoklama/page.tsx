@@ -384,8 +384,8 @@ export default async function ClassAttendancePage({
             }
           >
             {sortedStudents.length > 0 ? (
-              <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white">
-                <table className="w-full min-w-[900px] border-collapse text-left">
+              <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-300 bg-white">
+                <table className="kubifo-card-table w-full min-w-[900px] border-collapse text-left">
                   <thead className="bg-slate-50">
                     <tr className="border-b border-slate-300 text-sm text-slate-500">
                       <th className="px-4 py-3 font-bold">
@@ -414,7 +414,7 @@ export default async function ClassAttendancePage({
                           key={student.id}
                           className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                         >
-                          <td className="px-4 py-4">
+                          <td data-card="title" className="px-4 py-4">
                             <span className="mr-3 inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-300 bg-slate-50 text-xs font-black text-slate-600">
                               {index + 1}
                             </span>
@@ -431,7 +431,11 @@ export default async function ClassAttendancePage({
                               </span>
                             )}
                           </td>
-                          <td className="px-4 py-4">
+                          <td
+                            data-label={isGerman ? "Status" : "Durum"}
+                            data-card="field"
+                            className="px-4 py-4"
+                          >
                             <select
                               name={`status_${student.id}`}
                               defaultValue={attendanceStatus}
@@ -456,7 +460,11 @@ export default async function ClassAttendancePage({
                               </option>
                             </select>
                           </td>
-                          <td className="px-4 py-4">
+                          <td
+                            data-label={isGerman ? "Notiz" : "Not"}
+                            data-card="field"
+                            className="px-4 py-4"
+                          >
                             <input
                               name={`note_${student.id}`}
                               type="text"

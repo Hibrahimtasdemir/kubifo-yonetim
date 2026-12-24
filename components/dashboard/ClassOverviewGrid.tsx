@@ -218,7 +218,7 @@ export default async function ClassOverviewGrid({
 
                   <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
                     <div className="min-w-0 rounded-xl border border-slate-200 p-3">
-                      <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                      <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
                         {t("responsibleTeacher")}
                       </p>
 
@@ -229,7 +229,7 @@ export default async function ClassOverviewGrid({
                     </div>
 
                     <div className="min-w-0 rounded-xl border border-slate-200 p-3">
-                      <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                      <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
                         {t("quranTeacher")}
                       </p>
 

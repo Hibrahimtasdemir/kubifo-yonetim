@@ -393,7 +393,7 @@ function StudentsPagination({
             <span
               key={`ellipsis-${index}`}
               aria-hidden="true"
-              className="inline-flex h-10 min-w-8 items-center justify-center text-sm font-black text-slate-400"
+              className="inline-flex h-10 min-w-8 items-center justify-center text-sm font-black text-slate-500"
             >
               …
             </span>
@@ -724,7 +724,7 @@ export default async function StudentsPage({
                     type="search"
                     defaultValue={q ?? ""}
                     placeholder={t("filters.searchPlaceholder")}
-                    className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                    className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                   />
                 </div>
 
@@ -1450,7 +1450,7 @@ export default async function StudentsPage({
                   placeholder={t(
                     "filters.searchPlaceholder"
                   )}
-                  className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  className="h-12 w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 

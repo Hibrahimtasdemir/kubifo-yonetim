@@ -221,7 +221,7 @@ export default function AnnouncementEditForm({
                 <h3 className="font-black text-slate-900">
                   {language.heading}
                 </h3>
-                <span className="rounded-full bg-white px-2.5 py-1 text-[10px] font-black text-slate-500">
+                <span className="rounded-full bg-white px-2.5 py-1 text-[11px] font-black text-slate-500">
                   {labels.content.optional}
                 </span>
               </div>
@@ -247,7 +247,7 @@ export default function AnnouncementEditForm({
                     );
                   }}
                   placeholder={language.titlePlaceholder}
-                  className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                  className="min-h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
                 />
               </label>
 
@@ -272,7 +272,7 @@ export default function AnnouncementEditForm({
                     );
                   }}
                   placeholder={language.bodyPlaceholder}
-                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium leading-6 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium leading-6 text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-violet-500 focus:ring-4 focus:ring-violet-500/10"
                 />
               </label>
             </div>
@@ -331,7 +331,7 @@ export default function AnnouncementEditForm({
 
               <h4
                 className={`mt-4 break-words text-2xl font-black ${
-                  previewTitle ? "text-slate-950" : "text-slate-300"
+                  previewTitle ? "text-slate-950" : "text-slate-500"
                 }`}
               >
                 {previewTitle || labels.content.previewEmptyTitle}
@@ -341,7 +341,7 @@ export default function AnnouncementEditForm({
                 className={`mt-3 whitespace-pre-wrap break-words text-sm leading-7 ${
                   previewBody
                     ? "font-medium text-slate-700"
-                    : "font-semibold italic text-slate-300"
+                    : "font-semibold italic text-slate-500"
                 }`}
               >
                 {previewBody || labels.content.previewEmptyBody}

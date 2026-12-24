@@ -400,7 +400,7 @@ export default async function BoardPage({
                             {member.email && (
                               <p className="mt-1 break-all">{member.email}</p>
                             )}
-                            <p className="mt-3 text-xs text-slate-400">
+                            <p className="mt-3 text-xs text-slate-500">
                               {isGerman ? "Aufgabenbeginn" : "Görev başlangıcı"}:{" "}
                               {formatDate(
   assignment?.start_date ?? null,

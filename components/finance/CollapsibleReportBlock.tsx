@@ -217,7 +217,7 @@ export default function CollapsibleReportBlock({
                   </p>
 
                   {summaryLabel && (
-                    <p className="mt-1 break-words text-left text-[10px] font-bold uppercase tracking-[0.1em] opacity-75 sm:text-[11px] lg:text-right">
+                    <p className="mt-1 break-words text-left text-[11px] font-bold uppercase tracking-[0.1em] opacity-75 sm:text-[11px] lg:text-right">
                       {summaryLabel}
                     </p>
                   )}

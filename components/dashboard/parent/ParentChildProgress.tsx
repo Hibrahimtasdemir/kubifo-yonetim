@@ -276,7 +276,7 @@ export default function ParentChildProgress({
         </div>
 
       <div className="mt-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-[#edf4f7] via-sky-50 to-violet-50/60 p-4 shadow-[0_12px_30px_-26px_rgba(14,116,144,0.35)]">
-        <p className="text-[10px] font-black uppercase tracking-[0.06em] text-sky-700">
+        <p className="text-[11px] font-black uppercase tracking-[0.06em] text-sky-700">
           {t.currentPosition}
         </p>
 
@@ -314,7 +314,7 @@ export default function ParentChildProgress({
           </span>
           <span
             aria-hidden="true"
-            className="text-sm font-black text-slate-400 transition group-open:rotate-180"
+            className="text-sm font-black text-slate-500 transition group-open:rotate-180"
           >
             ▼
           </span>

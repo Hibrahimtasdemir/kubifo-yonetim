@@ -381,7 +381,7 @@ export default async function ParentChildFinance({
                       className={`text-base font-black ${
                         payment.status === "posted"
                           ? "text-slate-950"
-                          : "text-slate-400 line-through"
+                          : "text-slate-500 line-through"
                       }`}
                     >
                       {formatEuro(

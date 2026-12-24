@@ -357,7 +357,7 @@ export default function StudentMemorizationTracker({
                 </span>
                 <span
                   aria-hidden="true"
-                  className={`text-sm font-black text-slate-400 transition ${
+                  className={`text-sm font-black text-slate-500 transition ${
                     isOpen ? "rotate-180" : ""
                   }`}
                 >
@@ -409,7 +409,7 @@ export default function StudentMemorizationTracker({
                                 {item.title}
                               </span>
                               {recommended && (
-                                <span className="rounded-full bg-[#264253] px-2 py-0.5 text-[10px] font-black text-white">
+                                <span className="rounded-full bg-[#264253] px-2 py-0.5 text-[11px] font-black text-white">
                                   {labels.item.recommended}
                                 </span>
                               )}
@@ -429,7 +429,7 @@ export default function StudentMemorizationTracker({
                           </span>
                           <span
                             aria-hidden="true"
-                            className={`shrink-0 text-xs font-black text-slate-400 transition ${
+                            className={`shrink-0 text-xs font-black text-slate-500 transition ${
                               itemOpen ? "rotate-180" : ""
                             }`}
                           >

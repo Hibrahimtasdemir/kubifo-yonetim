@@ -526,15 +526,15 @@
       },
       "summaryCards": {
         "activeStudents": {
-          "title": "Aktive Schüler",
+          "title": "AKTIVE SCHÜLER",
           "description": "Aktive Schüler im System"
         },
         "activeClasses": {
-          "title": "Aktive Klassen",
+          "title": "AKTIVE KLASSEN",
           "description": "Samstags stattfindende Klassen"
         },
         "activeTeachers": {
-          "title": "Aktive Lehrkräfte",
+          "title": "AKTIVE LEHRKRÄFTE",
           "description": "Lehrkräfte mit Klassenzuweisung"
         },
         "plannedMonthlyFee": {

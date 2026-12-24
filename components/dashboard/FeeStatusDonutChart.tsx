@@ -104,7 +104,7 @@ export default function FeeStatusDonutChart({
       aria-label={`${t("title")}: ${monthLabel}`}
     >
       <div className="min-w-0">
-        <p className="text-xs font-black tracking-[0.14em] text-slate-400">
+        <p className="text-xs font-black tracking-[0.14em] text-slate-500">
           {t("eyebrow")}
         </p>
 
@@ -191,7 +191,7 @@ export default function FeeStatusDonutChart({
                 {totalStudentCount}
               </p>
 
-              <p className="mt-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-400">
+              <p className="mt-1 text-[11px] font-black uppercase tracking-[0.16em] text-slate-500">
                 {t("student")}
               </p>
             </div>

@@ -300,7 +300,7 @@ function DocumentField({
 }: DocumentFieldProps) {
   return (
     <div className={`min-w-0 ${className}`}>
-      <dt className="registration-field-label text-[10px] font-black uppercase tracking-[0.08em] text-slate-400">
+      <dt className="registration-field-label text-[10px] font-black uppercase tracking-[0.08em] text-slate-500">
         {label}
       </dt>
 

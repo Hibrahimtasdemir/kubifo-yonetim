@@ -447,7 +447,7 @@ export default function CampaignProgressPanel({
                         <p className="text-lg font-black text-violet-700">
                           %{average}
                         </p>
-                        <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
                           {isGerman
                             ? "Durchschnitt"
                             : "ortalama"}

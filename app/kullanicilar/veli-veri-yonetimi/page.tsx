@@ -317,8 +317,8 @@ export default async function GuardianDataManagementPage() {
               }
             />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[1120px] border-collapse text-left">
+            <div className="kubifo-card-table-shell overflow-x-auto">
+              <table className="kubifo-card-table w-full min-w-[1120px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-200 text-sm text-slate-500">
                     <th className="pb-3 font-semibold">
@@ -360,33 +360,51 @@ export default async function GuardianDataManagementPage() {
                         key={row.guardian.id}
                         className="border-b border-slate-100 transition hover:bg-slate-50 last:border-0"
                       >
-                        <td className="py-4 pr-4">
+                        <td data-card="title" className="py-4 pr-4">
                           <p className="font-bold text-slate-950">
                             {displayName}
                           </p>
                         </td>
 
-                        <td className="py-4 pr-4 tabular-nums">
+                        <td
+                          data-label={isGerman ? "Aktive Schüler" : "Aktif Öğrenci"}
+                          className="py-4 pr-4 tabular-nums"
+                        >
                           {row.activeStudentCount}
                         </td>
 
-                        <td className="py-4 pr-4 tabular-nums">
+                        <td
+                          data-label={isGerman ? "Schüler gesamt" : "Toplam Öğrenci Bağı"}
+                          className="py-4 pr-4 tabular-nums"
+                        >
                           {row.totalStudentCount}
                         </td>
 
-                        <td className="py-4 pr-4 tabular-nums">
+                        <td
+                          data-label={isGerman ? "Portal" : "Portal"}
+                          className="py-4 pr-4 tabular-nums"
+                        >
                           {row.portalCount}
                         </td>
 
-                        <td className="py-4 pr-4 tabular-nums">
+                        <td
+                          data-label="SEPA"
+                          className="py-4 pr-4 tabular-nums"
+                        >
                           {row.sepaCount}
                         </td>
 
-                        <td className="py-4 pr-4 tabular-nums">
+                        <td
+                          data-label={isGerman ? "E-Mail-Historie" : "E-posta Geçmişi"}
+                          className="py-4 pr-4 tabular-nums"
+                        >
                           {row.emailCount}
                         </td>
 
-                        <td className="py-4 pr-4">
+                        <td
+                          data-label={isGerman ? "Status" : "Durum"}
+                          className="py-4 pr-4"
+                        >
                           {row.guardian.profile_data_erased ? (
                             <StatusPill tone="neutral">
                               {isGerman
@@ -414,7 +432,7 @@ export default async function GuardianDataManagementPage() {
                           )}
                         </td>
 
-                        <td className="py-4">
+                        <td data-card="action" className="py-4">
                           <Link
                             href={`/kullanicilar/veli-veri-yonetimi/${row.guardian.id}`}
                             className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] transition hover:bg-[#dce9ef]"

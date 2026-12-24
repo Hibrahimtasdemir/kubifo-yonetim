@@ -612,7 +612,7 @@ export default async function StudentProgressHistoryPage({
           </p>
         )}
 
-        <p className="mt-6 text-center text-xs font-semibold text-slate-400">
+        <p className="mt-6 text-center text-xs font-semibold text-slate-500">
           {t("privacyNotice")}
         </p>
       </div>

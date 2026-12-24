@@ -180,7 +180,7 @@ export default async function TeacherAttentionCenter({
 
                   <span
                     aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-2xl font-black text-slate-400 transition group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-[#264253]"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-2xl font-black text-slate-500 transition group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-[#264253]"
                   >
                     ›
                   </span>

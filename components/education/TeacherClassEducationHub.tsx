@@ -468,7 +468,7 @@ export default function TeacherClassEducationHub(props: Props) {
             <p className="text-[11px] font-black uppercase tracking-[0.16em] text-white/85">
               {de ? "KLASSENMANAGEMENT" : "SINIF YÖNETİMİ"}
             </p>
-            <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-white">
+            <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white">
               {de ? "Arbeitszentrum" : "Çalışma Merkezi"}
             </span>
           </div>
@@ -547,7 +547,7 @@ export default function TeacherClassEducationHub(props: Props) {
                     : "Tamamlandı"}
               </p>
             </div>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[10px] font-black text-emerald-700">
+            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-black text-emerald-700">
               %{curriculumProgress}
             </span>
           </div>

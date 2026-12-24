@@ -335,7 +335,7 @@ export default async function MembersPage({
                 type="search"
                 defaultValue={query}
                 placeholder={isGerman ? "Name, Nummer, Telefon, E-Mail oder Stadt" : "Üye adı, numarası, telefon, e-posta veya şehir"}
-                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -404,7 +404,7 @@ export default async function MembersPage({
 >
   <div className="flex min-w-0 items-start justify-between gap-4">
     <div className="min-w-0 flex-1">
-      <p className="break-words font-mono text-xs font-black tracking-wider text-slate-400">
+      <p className="break-words font-mono text-xs font-black tracking-wider text-slate-500">
         {member.member_number ??
           (isGerman
             ? "KEINE MITGLIEDS-NR."
@@ -465,7 +465,7 @@ export default async function MembersPage({
 
           {!member.phone &&
             !member.email && (
-              <span className="text-slate-400">
+              <span className="text-slate-500">
                 —
               </span>
             )}

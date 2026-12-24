@@ -196,7 +196,7 @@ export default async function BoardMeetingMinutesPage({
                       {minute.location ? ` · ${minute.location}` : ""}
                     </p>
 
-                    <p className="mt-1 break-words text-xs text-slate-400">
+                    <p className="mt-1 break-words text-xs text-slate-500">
                       {minute.original_file_name}
                     </p>
                   </div>

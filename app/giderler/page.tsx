@@ -311,7 +311,7 @@ function ExpenseCard({
     >
       <div className="flex min-w-0 items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-black tracking-[0.12em] text-slate-400">
+          <p className="text-xs font-black tracking-[0.12em] text-slate-500">
             {formatDate(expense.expense_date, locale)}
           </p>
 
@@ -357,7 +357,7 @@ function ExpenseCard({
 
       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
         <div className="min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-3 sm:col-span-2">
-          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+          <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
             {isGerman ? "BESCHREIBUNG / NOTIZ" : "AÇIKLAMA / NOT"}
           </p>
           <p className="mt-2 break-words text-sm leading-6 text-slate-700">
@@ -760,7 +760,7 @@ const canManageExpenseCategories = hasPermission(
                     ? "Empfänger, Belegnummer, Kategorie oder Notiz"
                     : "Ödeme yapılan, belge no, kategori veya not"
                 }
-                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="h-12 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 
@@ -971,7 +971,7 @@ const canManageExpenseCategories = hasPermission(
                       return (
                         <span key={pageNumber} className="contents">
                           {showGap && (
-                            <span className="inline-flex h-10 min-w-6 items-center justify-center text-sm font-bold text-slate-400">
+                            <span className="inline-flex h-10 min-w-6 items-center justify-center text-sm font-bold text-slate-500">
                               …
                             </span>
                           )}

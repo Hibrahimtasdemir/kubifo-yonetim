@@ -370,8 +370,8 @@ export default async function UsersPage() {
           }
         >
           {userRows.length > 0 ? (
-            <div className="overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-              <table className="w-full min-w-[1180px] border-collapse text-left text-sm">
+            <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <table className="kubifo-card-table w-full min-w-[1180px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                     <th className="px-4 py-3 font-black">
@@ -410,7 +410,7 @@ export default async function UsersPage() {
                       key={user.id}
                       className="border-b border-slate-100 transition hover:bg-[#edf4f7]/60 last:border-0"
                     >
-                      <td className="px-4 py-4">
+                      <td data-card="title" className="px-4 py-4">
                         <p className="font-bold">
                           {user.fullName}
                         </p>
@@ -420,7 +420,10 @@ export default async function UsersPage() {
                         </p>
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td
+                        data-label={isGerman ? "Rolle" : "Rol"}
+                        className="px-4 py-4"
+                      >
                         <div className="flex flex-wrap gap-1">
                           {user.roles.map((userRole) => (
                             <StatusPill key={userRole} tone={roleTone(userRole)}>
@@ -431,7 +434,10 @@ export default async function UsersPage() {
                         </div>
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td
+                        data-label={isGerman ? "Verknüpfter Datensatz" : "Bağlı Kayıt"}
+                        className="px-4 py-4"
+                      >
                         {user.roles.includes("teacher") ? (
                           user.hasValidTeacherConnection ? (
                             <StatusPill tone="info">
@@ -453,13 +459,16 @@ export default async function UsersPage() {
                             </StatusPill>
                           )
                         ) : (
-                          <span className="text-sm text-slate-400">
+                          <span className="text-sm text-slate-500">
                             {isGerman ? "Nicht erforderlich" : "Gerekli değil"}
                           </span>
                         )}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td
+                        data-label={isGerman ? "Kontostatus" : "Hesap Durumu"}
+                        className="px-4 py-4"
+                      >
                         <StatusPill
                           tone={accountStatusTone(
                             user.isActive
@@ -475,15 +484,21 @@ export default async function UsersPage() {
                         </StatusPill>
                       </td>
 
-                      <td className="px-4 py-4 text-slate-600">
+                      <td
+                        data-label={isGerman ? "Letzte Anmeldung" : "Son Giriş"}
+                        className="px-4 py-4 text-slate-600"
+                      >
                         {formatDate(user.lastSignInAt, locale, isGerman)}
                       </td>
 
-                      <td className="px-4 py-4 text-slate-600">
+                      <td
+                        data-label={isGerman ? "Erstellt" : "Oluşturulma"}
+                        className="px-4 py-4 text-slate-600"
+                      >
                         {formatDate(user.createdAt, locale, isGerman)}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td data-card="action" className="px-4 py-4">
                         <Link
                           href={`/kullanicilar/${user.id}/duzenle`}
                           className="inline-flex min-h-10 items-center rounded-xl border border-[#264253]/15 bg-[#edf4f7] px-3 py-2 text-sm font-black text-[#264253] transition hover:border-[#264253]/25 hover:bg-[#dce9ef]"

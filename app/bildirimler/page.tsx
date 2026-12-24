@@ -480,7 +480,7 @@ export default async function NotificationsPage({
                 {t.unreadOnly}
                 {data.unreadCount > 0 && (
                   <span
-                    className={`ml-2 rounded-full px-2 py-0.5 text-[10px] ${
+                    className={`ml-2 rounded-full px-2 py-0.5 text-[11px] ${
                       view === "unread"
                         ? "bg-white/15 text-white"
                         : "bg-[#264253] text-white"

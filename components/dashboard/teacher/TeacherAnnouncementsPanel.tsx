@@ -134,7 +134,7 @@ export default async function TeacherAnnouncementsPanel({
 
               <span
                 aria-hidden="true"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xl font-black text-slate-400 transition group-hover:bg-white group-hover:text-[#264253]"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xl font-black text-slate-500 transition group-hover:bg-white group-hover:text-[#264253]"
               >
                 ›
               </span>

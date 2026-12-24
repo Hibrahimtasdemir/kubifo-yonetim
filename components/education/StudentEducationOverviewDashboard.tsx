@@ -636,7 +636,7 @@ export default async function StudentEducationOverviewDashboard({
 
                     ) : (
 
-                      <p className="mt-3 text-sm font-semibold text-slate-400">
+                      <p className="mt-3 text-sm font-semibold text-slate-500">
 
                         {t("learning.notAssessed")}
 
@@ -998,7 +998,7 @@ export default async function StudentEducationOverviewDashboard({
 
 
 
-        <p className="text-center text-xs font-semibold text-slate-400">
+        <p className="text-center text-xs font-semibold text-slate-500">
 
           {t("privacyNotice")}
 

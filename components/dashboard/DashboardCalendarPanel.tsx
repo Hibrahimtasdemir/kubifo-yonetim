@@ -137,7 +137,7 @@ export default async function DashboardCalendarPanel({
     <section className="rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
+          <p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">
             {locale === "de"
               ? "KALENDER"
               : "TAKVİM"}
@@ -185,7 +185,7 @@ export default async function DashboardCalendarPanel({
             const content = (
               <div className="flex min-w-0 items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:bg-slate-50">
                 <span
-                  className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[9px] font-black uppercase tracking-wide ${sourceClasses(
+                  className={`mt-0.5 shrink-0 rounded-full px-2 py-1 text-[11px] font-black uppercase tracking-wide ${sourceClasses(
                     item.source,
                   )}`}
                 >
@@ -208,7 +208,7 @@ export default async function DashboardCalendarPanel({
                   </p>
 
                   {item.status === "draft" && (
-                    <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-black text-amber-700">
+                    <span className="mt-2 inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-black text-amber-700">
                       {locale === "de"
                         ? "Entwurf"
                         : "Taslak"}
@@ -218,7 +218,7 @@ export default async function DashboardCalendarPanel({
 
                 <span
                   aria-hidden="true"
-                  className="shrink-0 text-base font-black text-slate-400"
+                  className="shrink-0 text-base font-black text-slate-500"
                 >
                   →
                 </span>

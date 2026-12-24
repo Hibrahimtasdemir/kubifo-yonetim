@@ -1129,7 +1129,7 @@ return;
 
                 {resource.usageNote && (
                   <div className="mt-4 rounded-xl border border-slate-200 bg-white/80 p-3">
-                    <p className="mb-1 text-[10px] font-black tracking-[0.1em] text-[#264253]">
+                    <p className="mb-1 text-[11px] font-black tracking-[0.1em] text-[#264253]">
                       {locale === "de" ? "VERWENDUNG" : "KULLANIM NOTU"}
                     </p>
                     <p className="text-sm font-semibold leading-6 text-slate-600">
