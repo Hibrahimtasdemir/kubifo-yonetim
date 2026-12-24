@@ -13,6 +13,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import UpdateStudentClassCourseButton from "@/components/UpdateStudentClassCourseButton";
 import { updateStudentClassCourse } from "./actions";
+import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 
 type Student = {
   id: string;
@@ -88,14 +89,8 @@ function getNumberLocale(locale: string) {
     : "tr-TR";
 }
 
-function formatEuro(
-  amount: number | string,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(toNumber(amount));
+function formatEuro(amount: number | string) {
+  return formatEuroAmount(toNumber(amount));
 }
 
 function formatDate(
@@ -531,8 +526,7 @@ export default async function StudentClassCoursePage({
               "summary.monthlyFee.title"
             )}
             value={formatEuro(
-              displayedMonthlyFee,
-              numberLocale
+              displayedMonthlyFee
             )}
             description={t(
               "summary.monthlyFee.description"
@@ -696,8 +690,7 @@ export default async function StudentClassCoursePage({
 
                     <p className="mt-2 text-xl font-black text-emerald-700">
                       {formatEuro(
-                        enrollment.monthly_fee,
-                        numberLocale
+                        enrollment.monthly_fee
                       )}
                     </p>
                   </div>
@@ -876,8 +869,7 @@ export default async function StudentClassCoursePage({
                       <p className="mt-2 text-xl font-black">
                         {formatEuro(
                           activeProgram.default_monthly_fee ??
-                            30,
-                          numberLocale
+                            30
                         )}
                       </p>
                     </div>

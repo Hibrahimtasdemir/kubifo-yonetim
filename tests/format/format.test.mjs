@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import vm from "node:vm";
+
+const require = createRequire(import.meta.url);
+const ts = require("typescript");
+
+function load(path) {
+  const { outputText } = ts.transpileModule(readFileSync(path, "utf8"), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  });
+  const context = { exports: {}, Intl, Date };
+  vm.runInNewContext(outputText, context);
+  return context.exports;
+}
+
+const { formatEuro } = load("lib/format/euro.ts");
+const { getCurrentMonthStartInBerlin } = load("lib/format/berlin-month.ts");
+
+test("tutar her yerde 1.234,56 € biçiminde gösterilir", () => {
+  assert.equal(formatEuro(1234.56).replace(/\s/g, " "), "1.234,56 €");
+});
+
+test("ay sınırında Berlin saati esas alınır", () => {
+  assert.equal(
+    getCurrentMonthStartInBerlin(new Date("2026-12-31T22:59:00Z")),
+    "2026-12-01",
+  );
+  assert.equal(
+    getCurrentMonthStartInBerlin(new Date("2026-12-31T23:30:00Z")),
+    "2027-01-01",
+  );
+  assert.equal(
+    getCurrentMonthStartInBerlin(new Date("2027-06-30T22:30:00Z")),
+    "2027-07-01",
+  );
+});

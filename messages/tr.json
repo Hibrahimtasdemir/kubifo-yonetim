@@ -3550,6 +3550,12 @@
       "retry": "Tekrar dene",
       "dashboard": "Dashboard'a dön"
     },
+    "notFound": {
+      "eyebrow": "SAYFA BULUNAMADI",
+      "title": "Aradığın sayfa burada değil",
+      "description": "Sayfa taşınmış, silinmiş ya da adres yanlış yazılmış olabilir.",
+      "dashboard": "Dashboard'a dön"
+    },
     "teachers": {
       "eyebrow": "ÖĞRETMENLER"
     },

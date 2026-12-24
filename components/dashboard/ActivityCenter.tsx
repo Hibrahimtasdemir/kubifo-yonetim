@@ -1,10 +1,8 @@
 import Link from "next/link";
-import {
-  getLocale,
-  getTranslations,
-} from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { formatEuro } from "@/lib/format/euro";
 
 type FinanceActivity = {
   id: string;
@@ -37,22 +35,6 @@ type ActivityTone =
   | "emerald"
   | "red"
   | "violet";
-
-function getNumberLocale(locale: string) {
-  return locale === "de"
-    ? "de-DE"
-    : "tr-TR";
-}
-
-function formatEuro(
-  amount: number,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
-}
 
 function bookingStatusTone(
   status: BookingActivity["status"]
@@ -180,7 +162,6 @@ type FinanceActivityColumnProps = {
   emptyTitle: string;
   emptyDescription: string;
   tone: "emerald" | "red";
-  numberLocale: string;
   showNegative?: boolean;
 };
 
@@ -193,7 +174,6 @@ function FinanceActivityColumn({
   emptyTitle,
   emptyDescription,
   tone,
-  numberLocale,
   showNegative = false,
 }: FinanceActivityColumnProps) {
   const toneClasses =
@@ -240,8 +220,7 @@ function FinanceActivityColumn({
                 >
                   {showNegative && "−"}
                   {formatEuro(
-                    activity.amount,
-                    numberLocale
+                    activity.amount
                   )}
                 </p>
               </Link>
@@ -364,16 +343,9 @@ export default async function ActivityCenter({
   expenses,
   bookings,
 }: ActivityCenterProps) {
-  const [locale, t] =
-    await Promise.all([
-      getLocale(),
-      getTranslations(
-        "Dashboard.activityCenter"
-      ),
-    ]);
-
-  const numberLocale =
-    getNumberLocale(locale);
+  const t = await getTranslations(
+    "Dashboard.activityCenter"
+  );
 
   const bookingStatusLabels: Record<
     BookingActivity["status"],
@@ -411,7 +383,6 @@ export default async function ActivityCenter({
             "payments.emptyDescription"
           )}
           tone="emerald"
-          numberLocale={numberLocale}
         />
 
         <FinanceActivityColumn
@@ -429,7 +400,6 @@ export default async function ActivityCenter({
             "expenses.emptyDescription"
           )}
           tone="red"
-          numberLocale={numberLocale}
           showNegative
         />
 

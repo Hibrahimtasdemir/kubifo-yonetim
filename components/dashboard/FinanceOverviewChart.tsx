@@ -12,6 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { formatEuro } from "@/lib/format/euro";
 
 type FinanceOverviewChartProps = {
   income: number;
@@ -56,29 +57,8 @@ function getSupportedLocale(
   return locale === "de" ? "de" : "tr";
 }
 
-function getNumberLocale(
-  locale: SupportedLocale
-) {
-  return locale === "de"
-    ? "de-DE"
-    : "tr-TR";
-}
-
-function formatEuro(
-  value: number,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(value);
-}
-
-function formatCompactEuro(
-  value: number,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
+function formatCompactEuro(value: number) {
+  return new Intl.NumberFormat("de-DE", {
     style: "currency",
     currency: "EUR",
     notation: "compact",
@@ -111,8 +91,6 @@ export default function FinanceOverviewChart({
     useLocale()
   );
 
-  const numberLocale =
-    getNumberLocale(locale);
   const auditT = useTranslations("FinalI18nAudit9.financeChart");
 
   const labels = {
@@ -228,8 +206,7 @@ export default function FinanceOverviewChart({
               }}
               tickFormatter={(value) =>
                 formatCompactEuro(
-                  Number(value),
-                  numberLocale
+                  Number(value)
                 )
               }
             />
@@ -254,8 +231,7 @@ export default function FinanceOverviewChart({
               }}
               formatter={(value) => [
                 formatEuro(
-                  Number(value ?? 0),
-                  numberLocale
+                  Number(value ?? 0)
                 ),
                 monthLabel,
               ]}
@@ -306,8 +282,7 @@ export default function FinanceOverviewChart({
                 }`}
               >
                 {formatEuro(
-                  item.amount,
-                  numberLocale
+                  item.amount
                 )}
               </p>
             </div>

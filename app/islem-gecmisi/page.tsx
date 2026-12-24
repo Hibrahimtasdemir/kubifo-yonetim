@@ -383,7 +383,12 @@ const uiCopy = {
     title: "İşlem Geçmişi",
     description:
       "Sistemde gerçekleştirilen kritik işlemleri, işlemi yapan kullanıcı ve zaman bilgisiyle takip edebilirsin.",
-    shown: "GÖSTERİLEN KAYIT",
+    shown: "TOPLAM KAYIT",
+    pagination: "İşlem geçmişi sayfaları",
+    firstPage: "İlk",
+    previousPage: "Önceki",
+    nextPage: "Sonraki",
+    lastPage: "Son",
     loadError: "İşlem geçmişi alınamadı.",
     loadErrorDescription: "VS Code terminalindeki hata mesajını kontrol et.",
     sectionEyebrow: "AUDIT LOG",
@@ -399,7 +404,12 @@ const uiCopy = {
     title: "Aktivitätsverlauf",
     description:
       "Kritische Vorgänge im System mit ausführendem Benutzer und Zeitpunkt nachvollziehen.",
-    shown: "ANGEZEIGTE EINTRÄGE",
+    shown: "EINTRÄGE GESAMT",
+    pagination: "Seiten des Aktivitätsverlaufs",
+    firstPage: "Erste",
+    previousPage: "Zurück",
+    nextPage: "Weiter",
+    lastPage: "Letzte",
     loadError: "Der Aktivitätsverlauf konnte nicht geladen werden.",
     loadErrorDescription: "Bitte prüfe die Fehlermeldung im VS-Code-Terminal.",
     sectionEyebrow: "AUDIT LOG",
@@ -636,7 +646,96 @@ function fallbackAuditSummary(
 
   return summaries[locale][action] ?? actionLabel(action, locale);
 }
-export default async function AuditLogPage() {
+const AUDIT_PAGE_SIZE = 25;
+
+function normalizePageNumber(value: string | string[] | undefined) {
+  const parsedValue =
+    typeof value === "string" ? Number.parseInt(value, 10) : 1;
+
+  return Number.isSafeInteger(parsedValue) && parsedValue > 0
+    ? parsedValue
+    : 1;
+}
+
+function buildPageHref(pageNumber: number) {
+  return pageNumber > 1
+    ? `/islem-gecmisi?page=${pageNumber}`
+    : "/islem-gecmisi";
+}
+
+function AuditPagination({
+  currentPage,
+  totalPages,
+  totalItems,
+  locale,
+}: {
+  currentPage: number;
+  totalPages: number;
+  totalItems: number;
+  locale: AppLocale;
+}) {
+  if (totalPages <= 1) {
+    return null;
+  }
+
+  const ui = uiCopy[locale];
+  const firstItem = (currentPage - 1) * AUDIT_PAGE_SIZE + 1;
+  const lastItem = Math.min(currentPage * AUDIT_PAGE_SIZE, totalItems);
+  const links = [
+    { label: ui.firstPage, page: 1, enabled: currentPage > 1 },
+    { label: ui.previousPage, page: currentPage - 1, enabled: currentPage > 1 },
+    { label: ui.nextPage, page: currentPage + 1, enabled: currentPage < totalPages },
+    { label: ui.lastPage, page: totalPages, enabled: currentPage < totalPages },
+  ];
+
+  return (
+    <nav
+      aria-label={ui.pagination}
+      className="mt-6 flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div>
+        <p className="text-sm font-black text-slate-700">
+          {locale === "de"
+            ? `Seite ${currentPage} von ${totalPages}`
+            : `Sayfa ${currentPage} / ${totalPages}`}
+        </p>
+        <p className="mt-1 text-xs font-semibold text-slate-500">
+          {locale === "de"
+            ? `${firstItem}–${lastItem} von ${totalItems} Einträgen`
+            : `${totalItems} kaydın ${firstItem}–${lastItem} arası`}
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {links.map((link) =>
+          link.enabled ? (
+            <Link
+              key={link.label}
+              href={buildPageHref(link.page)}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 py-2 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+            >
+              {link.label}
+            </Link>
+          ) : (
+            <span
+              key={link.label}
+              aria-disabled="true"
+              className="inline-flex min-h-11 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-400"
+            >
+              {link.label}
+            </span>
+          ),
+        )}
+      </div>
+    </nav>
+  );
+}
+
+export default async function AuditLogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string | string[] }>;
+}) {
   await requireAnyRole("admin");
 
   const [localeValue, auditT] = await Promise.all([
@@ -649,17 +748,35 @@ export default async function AuditLogPage() {
     eyebrow: auditT("eyebrow"),
   };
 
-  const { data, error } = await supabaseAdmin
+  const requestedPage = normalizePageNumber((await searchParams).page);
+
+  const { count, error: countError } = await supabaseAdmin
+    .from("audit_logs")
+    .select("id", { count: "exact", head: true });
+
+  if (countError) {
+    console.error("[Audit kayıt sayısı alınamadı]", countError);
+  }
+
+  const totalItems = count ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalItems / AUDIT_PAGE_SIZE));
+  const currentPage = Math.min(requestedPage, totalPages);
+  const firstIndex = (currentPage - 1) * AUDIT_PAGE_SIZE;
+
+  const { data, error: logsError } = await supabaseAdmin
     .from("audit_logs")
     .select(
       "id, occurred_at, actor_user_id, action, entity_type, entity_id, summary, metadata",
     )
     .order("occurred_at", { ascending: false })
-    .limit(150);
+    .order("id", { ascending: false })
+    .range(firstIndex, firstIndex + AUDIT_PAGE_SIZE - 1);
 
-  if (error) {
-    console.error("[Audit kayıtları alınamadı]", error);
+  if (logsError) {
+    console.error("[Audit kayıtları alınamadı]", logsError);
   }
+
+  const error = countError ?? logsError;
 
   const logs = (data ?? []) as AuditLog[];
 
@@ -718,7 +835,7 @@ export default async function AuditLogPage() {
               {ui.shown}
             </p>
 
-            <p className="mt-1 text-3xl font-black">{logs.length}</p>
+            <p className="mt-1 text-3xl font-black">{totalItems}</p>
           </div>
         </header>
 
@@ -799,6 +916,13 @@ return (
                   </article>
                 );
               })}
+
+              <AuditPagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={totalItems}
+                locale={locale}
+              />
             </div>
           ) : (
             <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-10 text-center text-slate-500">

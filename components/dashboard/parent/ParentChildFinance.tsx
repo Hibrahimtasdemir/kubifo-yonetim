@@ -5,6 +5,7 @@ import type {
   ParentPaymentStatus,
   ParentPaymentType,
 } from "@/lib/dashboard/parentFinanceData";
+import { formatEuro } from "@/lib/format/euro";
 
 type AppLocale = "tr" | "de";
 
@@ -78,19 +79,6 @@ const copy = {
     },
   },
 } as const;
-
-function formatCurrency(
-  value: number,
-  locale: AppLocale,
-) {
-  return new Intl.NumberFormat(
-    locale === "de" ? "de-DE" : "tr-TR",
-    {
-      style: "currency",
-      currency: "EUR",
-    },
-  ).format(value);
-}
 
 function formatDate(
   value: string,
@@ -310,9 +298,8 @@ export default async function ParentChildFinance({
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <FinanceMetric
           label={t.monthlyFee}
-          value={formatCurrency(
+          value={formatEuro(
             data.monthlyFee,
-            locale,
           )}
           detail={`${t.currentMonth}: ${formatMonth(
             data.currentMonth,
@@ -323,18 +310,16 @@ export default async function ParentChildFinance({
 
         <FinanceMetric
           label={t.paidThisMonth}
-          value={formatCurrency(
+          value={formatEuro(
             data.paidThisMonth,
-            locale,
           )}
           tone="emerald"
         />
 
         <FinanceMetric
           label={t.outstanding}
-          value={formatCurrency(
+          value={formatEuro(
             data.outstandingThisMonth,
-            locale,
           )}
           tone={outstandingTone}
         />
@@ -399,9 +384,8 @@ export default async function ParentChildFinance({
                           : "text-slate-400 line-through"
                       }`}
                     >
-                      {formatCurrency(
+                      {formatEuro(
                         payment.amount,
-                        locale,
                       )}
                     </p>
 

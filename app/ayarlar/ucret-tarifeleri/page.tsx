@@ -12,6 +12,7 @@ import {
   setEducationFeePlanStatus,
   updateEducationFeePlan,
 } from "./actions";
+import { getCurrentYearMonthInBerlin } from "@/lib/format/berlin-month";
 
 type EducationFeePlan = {
   id: string;
@@ -101,12 +102,7 @@ function formatDate(
 }
 
 function getCurrentAcademicYear() {
-  const today = new Date();
-  const currentYear =
-    today.getFullYear();
-
-  const month =
-    today.getMonth() + 1;
+  const { year: currentYear, month } = getCurrentYearMonthInBerlin();
 
   if (month >= 8) {
     return `${currentYear}/${

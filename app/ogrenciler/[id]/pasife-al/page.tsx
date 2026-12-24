@@ -12,6 +12,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 
 type Student = {
   id: string;
@@ -96,19 +97,11 @@ function formatDate(
   );
 }
 
-function formatEuro(
-  amount: number | string,
-  locale: string
-) {
+function formatEuro(amount: number | string) {
   const numberValue = Number(amount ?? 0);
 
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(
-    Number.isFinite(numberValue)
-      ? numberValue
-      : 0
+  return formatEuroAmount(
+    Number.isFinite(numberValue) ? numberValue : 0
   );
 }
 
@@ -440,8 +433,7 @@ export default async function DeactivateStudentPage({
               <p className="mt-2 font-bold text-emerald-700">
                 {enrollment
                   ? formatEuro(
-                      enrollment.monthly_fee,
-                      intlLocale
+                      enrollment.monthly_fee
                     )
                   : "—"}
               </p>

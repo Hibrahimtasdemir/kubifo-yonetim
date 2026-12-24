@@ -10,6 +10,7 @@ import { getBankPaymentOrigin } from "@/lib/bank-import/get-bank-payment-origin"
 import BankPaymentOriginNotice from "@/components/BankPaymentOriginNotice";
 import { cancelPayment } from "./actions";
 import SubmitButton from "@/components/ui/SubmitButton";
+import { formatEuro } from "@/lib/format/euro";
 
 type Student = {
   id: string;
@@ -42,16 +43,6 @@ function getIntlLocale(locale: string) {
   return locale === "de"
     ? "de-DE"
     : "tr-TR";
-}
-
-function formatEuro(
-  amount: number,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
 }
 
 function formatDate(
@@ -355,8 +346,7 @@ export default async function CancelPaymentPage({
 
                 <dd className="mt-1 font-semibold">
                   {formatEuro(
-                    payment.amount,
-                    intlLocale
+                    payment.amount
                   )}
                 </dd>
               </div>

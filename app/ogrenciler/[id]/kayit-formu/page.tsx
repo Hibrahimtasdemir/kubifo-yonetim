@@ -13,6 +13,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { decryptIban } from "@/lib/security/sepa";
 import { kubifo } from "@/lib/kubifo";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 
 type Student = {
   id: string;
@@ -167,21 +168,8 @@ function formatDate(
   ).format(date);
 }
 
-function formatEuro(
-  amount:
-    | number
-    | string
-    | null
-    | undefined,
-  locale: string
-) {
-  return new Intl.NumberFormat(
-    locale,
-    {
-      style: "currency",
-      currency: "EUR",
-    }
-  ).format(toNumber(amount));
+function formatEuro(amount: number | string | null | undefined) {
+  return formatEuroAmount(toNumber(amount));
 }
 
 function translateWeekday(
@@ -1158,19 +1146,19 @@ export default async function StudentRegistrationFormPage({
                 <div className="mt-2 grid min-w-0 grid-cols-4 gap-1.5">
                   <FeeCard
                     label={t("feesSection.monthlyFee")}
-                    value={formatEuro(monthlyFee, intlLocale)}
+                    value={formatEuro(monthlyFee)}
                   />
                   <FeeCard
                     label={t("feesSection.registrationFee")}
-                    value={formatEuro(registrationFee, intlLocale)}
+                    value={formatEuro(registrationFee)}
                   />
                   <FeeCard
                     label={t("feesSection.materialFee")}
-                    value={formatEuro(materialFee, intlLocale)}
+                    value={formatEuro(materialFee)}
                   />
                   <FeeCard
                     label={t("feesSection.initialTotal")}
-                    value={formatEuro(initialTotal, intlLocale)}
+                    value={formatEuro(initialTotal)}
                     accent
                   />
                 </div>

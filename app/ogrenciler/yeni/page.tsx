@@ -15,6 +15,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { isSepaEncryptionConfigured } from "@/lib/env/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createStudentRegistration } from "./actions";
+import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 
 type ClassRoom = {
   id: string;
@@ -77,19 +78,8 @@ function getNumberLocale(
     : "tr-TR";
 }
 
-function formatEuro(
-  amount:
-    | number
-    | string,
-  locale: string
-) {
-  return new Intl.NumberFormat(
-    locale,
-    {
-      style: "currency",
-      currency: "EUR",
-    }
-  ).format(toNumber(amount));
+function formatEuro(amount: number | string) {
+  return formatEuroAmount(toNumber(amount));
 }
 
 function formatDate(
@@ -1202,8 +1192,7 @@ export default async function NewStudentPage({
                       "fees.monthly.title"
                     )}
                     value={formatEuro(
-                      monthlyFee,
-                      numberLocale
+                      monthlyFee
                     )}
                     description={t(
                       "fees.monthly.description"
@@ -1216,8 +1205,7 @@ export default async function NewStudentPage({
                       "fees.registration.title"
                     )}
                     value={formatEuro(
-                      registrationFee,
-                      numberLocale
+                      registrationFee
                     )}
                     description={t(
                       "fees.registration.description"
@@ -1230,8 +1218,7 @@ export default async function NewStudentPage({
                       "fees.material.title"
                     )}
                     value={formatEuro(
-                      annualMaterialFee,
-                      numberLocale
+                      annualMaterialFee
                     )}
                     description={t(
                       "fees.material.description"
@@ -1249,8 +1236,7 @@ export default async function NewStudentPage({
                           {
                             amount:
                               formatEuro(
-                                initialTotal,
-                                numberLocale
+                                initialTotal
                               ),
                           }
                         )}
@@ -1265,8 +1251,7 @@ export default async function NewStudentPage({
 
                     <p className="shrink-0 break-words text-2xl font-black tabular-nums text-emerald-950">
                       {formatEuro(
-                        initialTotal,
-                        numberLocale
+                        initialTotal
                       )}
                     </p>
                   </div>
@@ -1382,8 +1367,7 @@ export default async function NewStudentPage({
               sepaConsentText:
                 ui.sepaConsentText(
                   formatEuro(
-                    monthlyFee,
-                    numberLocale
+                    monthlyFee
                   ),
                   activeFeePlan?.collection_day ??
                     1

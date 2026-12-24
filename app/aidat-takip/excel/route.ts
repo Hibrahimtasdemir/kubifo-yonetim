@@ -2,6 +2,7 @@ import * as XLSX from "xlsx";
 import { NextResponse } from "next/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { getCurrentMonthStartInBerlin } from "@/lib/format/berlin-month";
 
 type Student = {
   id: string;
@@ -51,21 +52,13 @@ function toNumber(value: number | string | null | undefined) {
   return Number.isFinite(numberValue) ? numberValue : 0;
 }
 
-function getCurrentMonthStart() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-
-  return `${year}-${month}-01`;
-}
-
 function isValidMonth(value: string | null) {
   return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
 }
 
 function normalizeMonth(value: string | null) {
   if (!isValidMonth(value)) {
-    return getCurrentMonthStart();
+    return getCurrentMonthStartInBerlin();
   }
 
   return `${value}-01`;
