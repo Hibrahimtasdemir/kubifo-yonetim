@@ -413,9 +413,9 @@ export default async function CancelPaymentPage({
                 />
 
                 <p className="mt-2 text-xs leading-5 text-slate-500">
-                  En az 10, en fazla 500 karakter.
-                  Gerekçe işlem geçmişinde
-                  saklanır.
+                  {isGerman
+                    ? "Mindestens 10 und höchstens 500 Zeichen. Die Begründung wird bei der Zahlung gespeichert und auf der Belegseite angezeigt."
+                    : "En az 10, en fazla 500 karakter. Gerekçe ödeme kaydında saklanır ve makbuz sayfasında görünür."}
                 </p>
               </div>
 
