@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-import type { TeacherAnnouncementSummaryItem } from "@/lib/dashboard/teacherAnnouncements";
+import type { NotificationCenterItem } from "@/lib/notifications/announcementNotifications";
 
 type Props = {
   locale: "tr" | "de";
   unreadCount: number;
-  items: TeacherAnnouncementSummaryItem[];
+  items: NotificationCenterItem[];
   hasError: boolean;
 };
 
@@ -15,14 +15,14 @@ const copy = {
     title: "Yeni gelişmeler",
     open: "Aç",
     empty: "Yeni bildirim bulunmuyor.",
-    error: "Duyurular şu anda alınamadı.",
+    error: "Bildirimlerin bir kısmı şu anda alınamadı.",
   },
 
   de: {
     title: "Neue Entwicklungen",
     open: "Öffnen",
-    empty: "Keine neuen Mitteilungen.",
-    error: "Mitteilungen konnten nicht geladen werden.",
+    empty: "Keine neuen Benachrichtigungen.",
+    error: "Einige Benachrichtigungen konnten nicht geladen werden.",
   },
 } as const;
 
@@ -63,6 +63,12 @@ export default async function TeacherAnnouncementsPanel({
     ...copy[locale],
     eyebrow: auditT("eyebrow"),
   };
+
+  // Okunmamışlar önce gelir; her grup kendi içinde yeniden eskiye sıralıdır.
+  const latestItems = [
+    ...items.filter((item) => !item.isRead),
+    ...items.filter((item) => item.isRead),
+  ].slice(0, 3);
 
   return (
     <section className="rounded-[22px] border border-slate-200 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.035)]">
@@ -108,10 +114,10 @@ export default async function TeacherAnnouncementsPanel({
             {t.empty}
           </p>
         ) : (
-          items.slice(0, 3).map((item) => (
+          latestItems.map((item) => (
             <Link
-              key={item.id}
-              href={`/duyurular/${item.id}`}
+              key={`${item.notificationType}:${item.id}`}
+              href={item.href}
               prefetch={false}
               className="group flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 hover:bg-blue-50/40"
             >
@@ -127,8 +133,17 @@ export default async function TeacherAnnouncementsPanel({
                   {item.title}
                 </span>
 
+                <span className="mt-1 block truncate text-[13px] font-medium text-slate-500">
+                  {item.excerpt}
+                </span>
+
                 <span className="mt-1 block text-[13px] font-semibold text-slate-500">
-                  {formatDate(item.publishAt, locale)}
+                  {!item.isRead && (
+                    <span className="mr-2 font-black text-amber-700">
+                      {locale === "de" ? "Neu" : "Yeni"}
+                    </span>
+                  )}
+                  {formatDate(item.publishedAt, locale)}
                 </span>
               </span>
 

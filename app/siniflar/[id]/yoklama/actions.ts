@@ -2,8 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { createAuditLog } from "@/lib/audit";
 import { requireClassAttendanceAccess } from "@/lib/auth";
+import { getLessonDateIssue } from "@/lib/calendar/lesson-days";
+import { getLessonBlockingBreaks } from "@/lib/calendar/school-breaks";
+import { getTodayInBerlin } from "@/lib/format/berlin-month";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 function getTextValue(formData: FormData, fieldName: string) {
@@ -29,18 +33,43 @@ export async function saveClassAttendance(formData: FormData) {
   // Finance ve pending kullanıcıları burada yetkisiz ekranına gider.
   const currentUser = await requireClassAttendanceAccess(classId);
 
-  const { data: enrollments, error: enrollmentError } = await supabaseAdmin
-    .from("enrollments")
-    .select("student_id")
-    .eq("class_id", classId)
-    .eq("is_active", true);
+  const isGerman = (await getLocale()) === "de";
+
+  const [
+    { data: enrollments, error: enrollmentError },
+    { data: classRoom },
+    schoolBreaks,
+  ] = await Promise.all([
+    supabaseAdmin
+      .from("enrollments")
+      .select("student_id")
+      .eq("class_id", classId)
+      .eq("is_active", true),
+    supabaseAdmin
+      .from("classes")
+      .select("meeting_day")
+      .eq("id", classId)
+      .maybeSingle(),
+    getLessonBlockingBreaks(attendanceDate, attendanceDate),
+  ]);
+
+  const lessonDateIssue = classRoom
+    ? getLessonDateIssue({
+        meetingDay: classRoom.meeting_day,
+        isoDate: attendanceDate,
+        today: getTodayInBerlin(),
+        schoolBreaks,
+      })
+    : null;
 
   if (enrollmentError) {
     console.error("Yoklama öğrenci listesi alınamadı:", enrollmentError);
 
     redirect(
       `/siniflar/${classId}/yoklama?date=${attendanceDate}&error=${encodeURIComponent(
-        "Öğrenci listesi alınamadı. Lütfen tekrar deneyin."
+        isGerman
+          ? "Die Schülerliste konnte nicht geladen werden. Bitte versuche es erneut."
+          : "Öğrenci listesi alınamadı. Lütfen tekrar deneyin."
       )}`
     );
   }
@@ -86,6 +115,21 @@ export async function saveClassAttendance(formData: FormData) {
     });
   }
 
+  if (
+    lessonDateIssue &&
+    !previousRecordsError &&
+    (previousRecords ?? []).length === 0 &&
+    getTextValue(formData, "confirmLessonDate") !== "yes"
+  ) {
+    redirect(
+      `/siniflar/${classId}/yoklama?date=${attendanceDate}&error=${encodeURIComponent(
+        isGerman
+          ? "An diesem Datum findet normalerweise kein Unterricht statt. Bitte bestätige das Datum."
+          : "Bu tarihte normalde ders yok. Kaydetmek için tarihi onayla."
+      )}`
+    );
+  }
+
   const previousRecordByStudentId = new Map(
     (previousRecords ?? []).map((record) => [record.student_id, record]),
   );
@@ -115,7 +159,9 @@ export async function saveClassAttendance(formData: FormData) {
 
     redirect(
       `/siniflar/${classId}/yoklama?date=${attendanceDate}&error=${encodeURIComponent(
-        "Yoklama kaydedilemedi. Bilgileri kontrol edip tekrar deneyin."
+        isGerman
+          ? "Die Anwesenheit konnte nicht gespeichert werden. Bitte prüfe die Angaben."
+          : "Yoklama kaydedilemedi. Bilgileri kontrol edip tekrar deneyin."
       )}`
     );
   }

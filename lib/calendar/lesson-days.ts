@@ -47,6 +47,28 @@ export function isClassLessonDate(
   );
 }
 
+export type LessonDateIssue = "break" | "weekday" | "future";
+
+/**
+ * Yoklama tarihinin neden şüpheli olduğunu söyler; normal ders günü ise null.
+ */
+export function getLessonDateIssue({
+  meetingDay,
+  isoDate,
+  today,
+  schoolBreaks,
+}: {
+  meetingDay: string;
+  isoDate: string;
+  today: string;
+  schoolBreaks: readonly LessonBlockingBreak[];
+}): LessonDateIssue | null {
+  if (isBlockedLessonDate(isoDate, schoolBreaks)) return "break";
+  if (!isClassLessonDate(meetingDay, isoDate, [])) return "weekday";
+
+  return isoDate > today ? "future" : null;
+}
+
 export function shiftIsoDate(isoDate: string, days: number) {
   const date = new Date(`${isoDate}T12:00:00Z`);
 

@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import DelightActionLink from "@/components/ui/DelightActionLink";
+import { getGreeting } from "@/lib/format/greeting";
 
 type AppLocale = "tr" | "de";
 
@@ -11,13 +12,12 @@ type Props = {
   completedAttendanceCount: number;
   dueAttendanceCount: number;
   followUpCount: number;
-  unreadAnnouncementCount: number;
+  unreadNotificationCount: number;
   attendanceDate: string;
 };
 
 const copy = {
   tr: {
-    greeting: "Günaydın",
     fallbackName: "Öğretmen",
     description:
       "Bugünkü derslerini, sınıflarını ve takip gerektiren öğrencileri tek ekrandan yönet.",
@@ -61,7 +61,6 @@ const copy = {
   },
 
   de: {
-    greeting: "Guten Morgen",
     fallbackName: "Lehrkraft",
     description:
       "Verwalte deine heutigen Unterrichtsaufgaben, Klassen und Schüler mit Unterstützungsbedarf an einem Ort.",
@@ -85,9 +84,9 @@ const copy = {
     followUpSingle: "Aufgabe wartet auf dich.",
     followUpMultiple: "Aufgaben warten auf dich.",
 
-    announcementStatus: "Mitteilungen",
-    announcementNone: "Keine ungelesenen Mitteilungen.",
-    announcementExists: "ungelesene Mitteilungen.",
+    announcementStatus: "Benachrichtigungen",
+    announcementNone: "Keine ungelesenen Benachrichtigungen.",
+    announcementExists: "ungelesene Benachrichtigungen.",
 
     metrics: {
       classes: "MEINE KLASSEN",
@@ -250,7 +249,7 @@ export default async function TeacherPortalCommandCenter({
   completedAttendanceCount,
   dueAttendanceCount,
   followUpCount,
-  unreadAnnouncementCount,
+  unreadNotificationCount,
   attendanceDate,
 }: Props) {
   const auditT = await getTranslations(
@@ -271,7 +270,7 @@ export default async function TeacherPortalCommandCenter({
   const hasAttention =
     !attendanceComplete ||
     followUpCount > 0 ||
-    unreadAnnouncementCount > 0;
+    unreadNotificationCount > 0;
 
   return (
     <>
@@ -289,7 +288,7 @@ export default async function TeacherPortalCommandCenter({
               </span>
 
               <h1 className="mt-4 break-words text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-                {t.greeting}, {displayName} 👋
+                {getGreeting(locale)}, {displayName} 👋
               </h1>
 
               <p className="mt-4 max-w-3xl text-base font-medium leading-7 text-slate-500">
@@ -305,9 +304,9 @@ export default async function TeacherPortalCommandCenter({
   >
     {t.notifications}
 
-    {unreadAnnouncementCount > 0 && (
+    {unreadNotificationCount > 0 && (
       <span className="inline-flex min-w-6 items-center justify-center rounded-full bg-violet-600 px-2 py-0.5 text-[11px] font-black text-white">
-        {unreadAnnouncementCount}
+        {unreadNotificationCount}
       </span>
     )}
   </DelightActionLink>
@@ -431,11 +430,11 @@ export default async function TeacherPortalCommandCenter({
           <TodayItem
             label={t.announcementStatus}
             description={
-              unreadAnnouncementCount > 0
-                ? `${unreadAnnouncementCount} ${t.announcementExists}`
+              unreadNotificationCount > 0
+                ? `${unreadNotificationCount} ${t.announcementExists}`
                 : t.announcementNone
             }
-            state={unreadAnnouncementCount > 0 ? "neutral" : "ok"}
+            state={unreadNotificationCount > 0 ? "neutral" : "ok"}
           />
         </div>
       </section>

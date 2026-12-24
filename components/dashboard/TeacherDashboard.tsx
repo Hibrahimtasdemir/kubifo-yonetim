@@ -11,6 +11,7 @@ import {
 } from "@/lib/dashboard/teacherDashboardData";
 
 import { getTeacherBirthdaySummary } from "@/lib/dashboard/teacherBirthdays";
+import { getNotificationCenterData } from "@/lib/notifications/announcementNotifications";
 
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
@@ -204,7 +205,7 @@ export default async function TeacherDashboard({
     eyebrow: auditT("eyebrow"),
   };
 
-  const [dashboardData, birthdaySummary] =
+  const [dashboardData, birthdaySummary, notifications] =
     await Promise.all([
       getTeacherDashboardData({
         currentUser,
@@ -213,6 +214,13 @@ export default async function TeacherDashboard({
 
       getTeacherBirthdaySummary({
         currentUser,
+      }),
+
+      // Zildeki sayıyla aynı kaynak ve aynı sınır kullanılır.
+      getNotificationCenterData({
+        user: currentUser,
+        locale,
+        limit: 100,
       }),
     ]);
 
@@ -282,9 +290,7 @@ export default async function TeacherDashboard({
             dashboardData.dueAttendanceCount
           }
           followUpCount={dashboardData.followUpCount}
-          unreadAnnouncementCount={
-            dashboardData.announcementSummary.unreadCount
-          }
+          unreadNotificationCount={notifications.unreadCount}
           attendanceDate={
             dashboardData.attendanceDate
           }
@@ -309,17 +315,9 @@ export default async function TeacherDashboard({
           <aside className="min-w-0 space-y-5">
             <TeacherAnnouncementsPanel
               locale={locale}
-              unreadCount={
-                dashboardData.announcementSummary
-                  .unreadCount
-              }
-              items={
-                dashboardData.announcementSummary
-                  .items
-              }
-              hasError={
-                dashboardData.announcementSummary.error
-              }
+              unreadCount={notifications.unreadCount}
+              items={notifications.items}
+              hasError={notifications.error}
             />
 
             <TeacherBirthdaysPanel

@@ -588,12 +588,12 @@ export default function TeacherClassEducationHub(props: Props) {
                     hasAttention ? "text-amber-700" : "text-emerald-700"
                   }`}
                 >
-                  {de ? "LEHRER-FOKUS" : "ÖĞRETMEN DİKKATİ"}
+                  {de ? "SCHÜLER IM BLICK" : "ÖĞRENCİ TAKİBİ"}
                 </p>
                 <p className="mt-3 text-2xl font-black text-slate-950">
                   {props.summary.attentionStudentCount}{" "}
                   <span className="text-sm font-black text-slate-500">
-                    {de ? "offen" : "açık takip"}
+                    {de ? "Schüler" : "öğrenci"}
                   </span>
                 </p>
               </div>
@@ -623,8 +623,8 @@ export default function TeacherClassEducationHub(props: Props) {
                   ? "Schüler mit Wiederholungsbedarf oder Abwesenheit/Verspätung in den letzten 30 Tagen"
                   : "Tekrar ihtiyacı veya son 30 günde devamsızlık/geç kalma kaydı bulunan öğrenciler"
                 : de
-                  ? "Aktuell kein hervorgehobener Nachverfolgungsbedarf"
-                  : "Şu anda öne çıkan takip ihtiyacı yok"}
+                  ? "Kein Schüler mit Wiederholungsbedarf oder Abwesenheit/Verspätung in den letzten 30 Tagen"
+                  : "Tekrar ihtiyacı veya son 30 günde devamsızlık/geç kalma kaydı olan öğrenci yok"}
             </p>
 
             {hasAttention && (

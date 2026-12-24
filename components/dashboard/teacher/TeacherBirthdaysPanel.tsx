@@ -139,7 +139,7 @@ export default async function TeacherBirthdaysPanel({
               return (
                 <Link
                   key={item.studentId}
-                  href={`/ogrenciler/${item.studentId}`}
+                  href={`/ogrenciler/${item.studentId}/egitim-ozeti`}
                   title={copy.openStudent}
                   className={`group block rounded-2xl border p-4 transition hover:-translate-y-0.5 hover:shadow-sm motion-reduce:transform-none ${
                     item.daysUntil === 0

@@ -37,3 +37,11 @@ test("ay sınırında Berlin saati esas alınır", () => {
     "2027-07-01",
   );
 });
+
+test("selamlama Berlin saatine göre değişir", () => {
+  const { getGreeting } = load("lib/format/greeting.ts");
+
+  assert.equal(getGreeting("tr", new Date("2026-12-25T07:00:00Z")), "Günaydın");
+  assert.equal(getGreeting("de", new Date("2026-12-25T12:00:00Z")), "Guten Tag");
+  assert.equal(getGreeting("tr", new Date("2026-12-24T23:10:00Z")), "İyi akşamlar");
+});

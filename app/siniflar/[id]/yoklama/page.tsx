@@ -2,6 +2,14 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { requireClassAttendanceAccess } from "@/lib/auth";
+import {
+  getLatestLessonDate,
+  getLessonDateIssue,
+  shiftIsoDate,
+  type LessonDateIssue,
+} from "@/lib/calendar/lesson-days";
+import { getLessonBlockingBreaks } from "@/lib/calendar/school-breaks";
+import { getTodayInBerlin } from "@/lib/format/berlin-month";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { saveClassAttendance } from "./actions";
 import PageHeader from "@/components/ui/PageHeader";
@@ -49,20 +57,8 @@ type ClassAttendancePageProps = {
   }>;
 };
 
-function getTodayDate() {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(new Date());
-
-  const year = parts.find((part) => part.type === "year")?.value;
-  const month = parts.find((part) => part.type === "month")?.value;
-  const day = parts.find((part) => part.type === "day")?.value;
-
-  return `${year}-${month}-${day}`;
-}
+// Yaz tatilinden sonra da son dersi bulabilecek kadar geriye bakılır.
+const LAST_LESSON_LOOKBACK_DAYS = 60;
 
 function isValidDate(value: string | undefined): value is string {
   return (
@@ -112,6 +108,29 @@ function statusLabel(
   return labels[status];
 }
 
+function lessonDateIssueText(
+  issue: LessonDateIssue,
+  date: string,
+  meetingDay: string,
+  isGerman: boolean,
+) {
+  if (issue === "break") {
+    return isGerman
+      ? `Der ${date} liegt in den Ferien.`
+      : `${date} tatile denk geliyor.`;
+  }
+
+  if (issue === "weekday") {
+    return isGerman
+      ? `Der ${date} ist kein regulärer Unterrichtstag dieser Klasse. Unterrichtstag: ${meetingDay}.`
+      : `${date} bu sınıfın normal ders günü değil. Ders günü: ${meetingDay}.`;
+  }
+
+  return isGerman
+    ? `Der ${date} liegt in der Zukunft.`
+    : `${date} henüz gelmedi.`;
+}
+
 export default async function ClassAttendancePage({
   params,
   searchParams,
@@ -126,19 +145,16 @@ export default async function ClassAttendancePage({
   const searchParamsValue = await searchParams;
   const canOpenStudentProfile = currentUser.role === "admin";
 
-  const selectedDate: string = isValidDate(searchParamsValue.date)
+  const today = getTodayInBerlin();
+  const requestedDate = isValidDate(searchParamsValue.date)
     ? searchParamsValue.date
-    : getTodayDate();
+    : null;
+  const lookbackStart = shiftIsoDate(today, -LAST_LESSON_LOOKBACK_DAYS);
 
   const success = searchParamsValue.success;
   const formError = searchParamsValue.error;
 
-  const [
-    classResponse,
-    enrollmentsResponse,
-    studentsResponse,
-    attendanceResponse,
-  ] = await Promise.all([
+  const [classResponse, schoolBreaks] = await Promise.all([
     supabaseAdmin
       .from("classes")
       .select("id, name, meeting_day, start_time, end_time")
@@ -146,6 +162,41 @@ export default async function ClassAttendancePage({
       .eq("is_active", true)
       .maybeSingle(),
 
+    getLessonBlockingBreaks(
+      requestedDate && requestedDate < lookbackStart
+        ? requestedDate
+        : lookbackStart,
+      requestedDate && requestedDate > today ? requestedDate : today,
+    ),
+  ]);
+
+  if (classResponse.error || !classResponse.data) {
+    notFound();
+  }
+
+  const classRoom = classResponse.data as ClassRoom;
+
+  const latestLessonDate = getLatestLessonDate({
+    meetingDay: classRoom.meeting_day,
+    today,
+    schoolBreaks,
+    lookbackDays: LAST_LESSON_LOOKBACK_DAYS,
+  });
+
+  // Tarih seçilmeden açılınca bugün değil, son ders günü gelir.
+  const selectedDate = requestedDate ?? latestLessonDate ?? today;
+  const lessonDateIssue = getLessonDateIssue({
+    meetingDay: classRoom.meeting_day,
+    isoDate: selectedDate,
+    today,
+    schoolBreaks,
+  });
+
+  const [
+    enrollmentsResponse,
+    studentsResponse,
+    attendanceResponse,
+  ] = await Promise.all([
     supabaseAdmin
       .from("enrollments")
       .select("student_id")
@@ -165,12 +216,6 @@ export default async function ClassAttendancePage({
       .eq("class_id", id)
       .eq("attendance_date", selectedDate),
   ]);
-
-  if (classResponse.error || !classResponse.data) {
-    notFound();
-  }
-
-  const classRoom = classResponse.data as ClassRoom;
 
   const databaseError =
     enrollmentsResponse.error ||
@@ -211,6 +256,11 @@ export default async function ClassAttendancePage({
   );
 
   const savedAttendanceCount = attendanceRecords.length;
+  // Kayıtlı bir yoklama düzeltilirken onay yeniden istenmez.
+  const needsDateConfirmation =
+    lessonDateIssue !== null &&
+    savedAttendanceCount === 0 &&
+    sortedStudents.length > 0;
 
   const statusOptions = (
     ["present", "absent", "excused", "late"] as const
@@ -310,6 +360,35 @@ export default async function ClassAttendancePage({
                 ? "Bitte prüfe die Fehlermeldung im VS-Code-Terminal."
                 : "VS Code terminalindeki hata mesajını kontrol et."}
             </p>
+          </div>
+        )}
+
+        {lessonDateIssue && (
+          <div
+            role="status"
+            className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-sm"
+          >
+            <p className="font-black">
+              {isGerman ? "Bitte Datum prüfen" : "Tarihi kontrol et"}
+            </p>
+            <p className="mt-1 text-sm leading-6">
+              {lessonDateIssueText(
+                lessonDateIssue,
+                formatDate(selectedDate, isGerman),
+                formatMeetingDay(classRoom.meeting_day, isGerman),
+                isGerman,
+              )}
+            </p>
+            {latestLessonDate && latestLessonDate !== selectedDate && (
+              <Link
+                href={`/siniflar/${classRoom.id}/yoklama?date=${latestLessonDate}`}
+                className={`mt-3 ${secondaryActionClassName}`}
+              >
+                {isGerman
+                  ? `Zum letzten Unterricht (${formatDate(latestLessonDate, isGerman)})`
+                  : `Son derse git (${formatDate(latestLessonDate, isGerman)})`}
+              </Link>
+            )}
           </div>
         )}
 
@@ -484,6 +563,23 @@ export default async function ClassAttendancePage({
                   </Link>
                 }
               />
+            )}
+
+            {needsDateConfirmation && (
+              <label className="mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm font-bold leading-6 text-amber-900">
+                <input
+                  type="checkbox"
+                  name="confirmLessonDate"
+                  value="yes"
+                  required
+                  className="mt-1 h-4 w-4 shrink-0"
+                />
+                <span>
+                  {isGerman
+                    ? `Das Datum ${formatDate(selectedDate, isGerman)} stimmt. Anwesenheit trotzdem speichern.`
+                    : `${formatDate(selectedDate, isGerman)} tarihi doğru. Yoklamayı yine de kaydet.`}
+                </span>
+              </label>
             )}
 
             <div className="mt-8 flex flex-col-reverse gap-4 border-t border-slate-300 pt-6 sm:flex-row sm:items-center sm:justify-between">

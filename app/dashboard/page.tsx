@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getAccountBalances } from "@/lib/finance/get-account-balances";
+import { getGreeting } from "@/lib/format/greeting";
 import { getMonthlyFinanceSummary } from "@/lib/finance/get-monthly-summary";
 import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
@@ -959,7 +960,7 @@ export default async function Home() {
       locale === "de"
         ? {
             eyebrow: "VERWALTUNGSPORTAL",
-            title: "Guten Morgen, die Verwaltungsübersicht ist bereit",
+            title: `${getGreeting("de")}, die Verwaltungsübersicht ist bereit`,
             description: "Bildung, Finanzen und offene Vorgänge auf einen Blick.",
             notifications: "Benachrichtigungen",
             newStudent: "Neuer Schüler",
@@ -994,7 +995,7 @@ export default async function Home() {
           }
         : {
             eyebrow: auditT("managementPortal"),
-            title: "Günaydın, yönetim özeti hazır",
+            title: `${getGreeting("tr")}, yönetim özeti hazır`,
             description: "Eğitim, finans ve bekleyen operasyonları tek bakışta takip et.",
             notifications: "Bildirimler",
             newStudent: "Yeni Öğrenci",
