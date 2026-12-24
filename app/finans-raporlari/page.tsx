@@ -1258,7 +1258,7 @@ export default async function FinanceReportPage({
                           <p className="break-words text-lg font-black leading-6 text-slate-950">
                             {payerInfo.name}
                           </p>
-                          <p className="mt-1 text-xs font-semibold text-slate-400">
+                          <p className="mt-1 text-xs font-semibold text-slate-500">
                             {payerInfo.label}
                           </p>
                         </div>
@@ -1283,7 +1283,7 @@ export default async function FinanceReportPage({
 
                       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-2">
                         <div className="min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-3">
-                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
                             {isGerman ? "ZAHLUNGSDATUM" : "ÖDEME TARİHİ"}
                           </p>
                           <p className="mt-2 break-words text-sm font-bold text-slate-800">
@@ -1425,7 +1425,7 @@ export default async function FinanceReportPage({
                     <div className="mt-3 min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-3">
                       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0">
-                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-400">
+                          <p className="text-[11px] font-black tracking-[0.12em] text-slate-500">
                             {isGerman
                               ? "PRIMÄRE KONTAKTPERSON"
                               : "BİRİNCİL VELİ"}
@@ -1457,7 +1457,7 @@ export default async function FinanceReportPage({
                             {row.guardianPhone}
                           </a>
                         ) : (
-                          <span className="text-slate-400">
+                          <span className="text-slate-500">
                             {isGerman
                               ? "Keine Telefonnummer"
                               : "Telefon bilgisi yok"}
@@ -1594,7 +1594,7 @@ export default async function FinanceReportPage({
 
                     <div className="mt-4 grid min-w-0 grid-cols-3 gap-2">
                       <div className="min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-3">
-                        <p className="text-[10px] font-black tracking-[0.1em] text-slate-400">
+                        <p className="text-[11px] font-black tracking-[0.1em] text-slate-500">
                           BEKLENEN
                         </p>
                         <p className="mt-2 break-words text-sm font-black tabular-nums text-slate-900">
@@ -1603,7 +1603,7 @@ export default async function FinanceReportPage({
                       </div>
 
                       <div className="min-w-0 rounded-xl border border-emerald-300 bg-emerald-50 p-3">
-                        <p className="text-[10px] font-black tracking-[0.1em] text-emerald-700">
+                        <p className="text-[11px] font-black tracking-[0.1em] text-emerald-700">
                           ÖDENEN
                         </p>
                         <p className="mt-2 break-words text-sm font-black tabular-nums text-emerald-900">
@@ -1619,7 +1619,7 @@ export default async function FinanceReportPage({
                         }`}
                       >
                         <p
-                          className={`text-[10px] font-black tracking-[0.1em] ${
+                          className={`text-[11px] font-black tracking-[0.1em] ${
                             row.outstandingAmount > 0
                               ? "text-red-700"
                               : "text-emerald-700"

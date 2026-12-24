@@ -296,8 +296,8 @@ export default async function YearEndReportPage({
                     : "Yıllık özet"
               }
             >
-              <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
-                <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
+              <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
+                <table className="kubifo-card-table w-full min-w-[760px] border-separate border-spacing-0 text-sm">
                   <thead className="bg-slate-50">
                     <tr className="text-left text-xs font-black tracking-wide text-slate-500">
                       <th className="border-b border-slate-300 px-3 py-3">
@@ -326,22 +326,37 @@ export default async function YearEndReportPage({
                         key={row.year}
                         className="transition hover:bg-[#edf4f7]/50"
                       >
-                        <td className="border-b border-slate-200 px-3 py-3 font-black text-slate-900">
+                        <td data-card="title" className="border-b border-slate-200 px-3 py-3 font-black text-slate-900">
                           {row.year}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-emerald-700">
+                        <td
+                          data-label={isGerman ? "Einnahmen" : "Gelir"}
+                          className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-emerald-700"
+                        >
                           {formatEuro(row.income)}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-rose-700">
+                        <td
+                          data-label={isGerman ? "Ausgaben" : "Gider"}
+                          className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-rose-700"
+                        >
                           {formatEuro(row.expense)}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right font-black tabular-nums text-slate-950">
+                        <td
+                          data-label={isGerman ? "Ergebnis" : "Sonuç"}
+                          className="border-b border-slate-200 px-3 py-3 text-right font-black tabular-nums text-slate-950"
+                        >
                           {formatEuro(row.net)}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right tabular-nums">
+                        <td
+                          data-label={isGerman ? "Gültige Buchungen" : "Geçerli kayıt"}
+                          className="border-b border-slate-200 px-3 py-3 text-right tabular-nums"
+                        >
                           {row.postedPaymentCount + row.postedExpenseCount}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right tabular-nums">
+                        <td
+                          data-label={isGerman ? "Storniert" : "İptal"}
+                          className="border-b border-slate-200 px-3 py-3 text-right tabular-nums"
+                        >
                           {row.cancelledPaymentCount + row.cancelledExpenseCount}
                         </td>
                       </tr>
@@ -476,8 +491,8 @@ export default async function YearEndReportPage({
                   : "Takvim yılının tamamı görülebilsin diye kayıtsız aylar da listede tutulur."
               }
             >
-              <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
-                <table className="w-full min-w-[760px] border-separate border-spacing-0 text-sm">
+              <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
+                <table className="kubifo-card-table w-full min-w-[760px] border-separate border-spacing-0 text-sm">
                   <thead className="bg-slate-50">
                     <tr className="text-left text-xs font-black tracking-wide text-slate-500">
                       <th className="border-b border-slate-300 px-3 py-3">
@@ -505,19 +520,31 @@ export default async function YearEndReportPage({
                         key={row.month}
                         className="transition hover:bg-[#edf4f7]/50"
                       >
-                        <td className="border-b border-slate-200 px-3 py-3 font-bold text-slate-800">
+                        <td data-card="title" className="border-b border-slate-200 px-3 py-3 font-bold text-slate-800">
                           {formatMonth(row.month, locale)}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-emerald-700">
+                        <td
+                          data-label={isGerman ? "Einnahmen" : "Gelir"}
+                          className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-emerald-700"
+                        >
                           {formatEuro(row.income)}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-rose-700">
+                        <td
+                          data-label={isGerman ? "Ausgaben" : "Gider"}
+                          className="border-b border-slate-200 px-3 py-3 text-right font-bold tabular-nums text-rose-700"
+                        >
                           {formatEuro(row.expense)}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right font-black tabular-nums text-slate-950">
+                        <td
+                          data-label={isGerman ? "Ergebnis" : "Sonuç"}
+                          className="border-b border-slate-200 px-3 py-3 text-right font-black tabular-nums text-slate-950"
+                        >
                           {formatEuro(row.net)}
                         </td>
-                        <td className="border-b border-slate-200 px-3 py-3 text-right tabular-nums">
+                        <td
+                          data-label={isGerman ? "Einnahmen / Ausgaben" : "Gelir / gider kaydı"}
+                          className="border-b border-slate-200 px-3 py-3 text-right tabular-nums"
+                        >
                           {row.postedPaymentCount} / {row.postedExpenseCount}
                         </td>
                       </tr>

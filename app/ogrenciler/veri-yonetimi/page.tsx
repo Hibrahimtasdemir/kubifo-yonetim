@@ -376,8 +376,8 @@ export default async function StudentDataManagementPage({
             />
           ) : (
             <>
-              <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
-                <table className="w-full min-w-[1160px] border-collapse text-left text-sm">
+              <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
+                <table className="kubifo-card-table w-full min-w-[1160px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-300 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                       <th className="px-4 py-3 font-black">
@@ -420,7 +420,7 @@ export default async function StudentDataManagementPage({
                           key={row.student.id}
                           className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                         >
-                          <td className="px-4 py-4">
+                          <td data-card="title" className="px-4 py-4">
                             <p className="font-bold text-slate-950">
                               {displayName}
                             </p>
@@ -432,7 +432,10 @@ export default async function StudentDataManagementPage({
                                 </p>
                               )}
                           </td>
-                          <td className="px-4 py-4">
+                          <td
+                            data-label={isGerman ? "Status" : "Durum"}
+                            className="px-4 py-4"
+                          >
                             <StatusPill
                               tone={
                                 row.student.is_active ? "success" : "neutral"
@@ -447,13 +450,22 @@ export default async function StudentDataManagementPage({
                                   : "Pasif"}
                             </StatusPill>
                           </td>
-                          <td className="px-4 py-4 tabular-nums">
+                          <td
+                            data-label={isGerman ? "Aktive Einschreibungen" : "Aktif Enrollment"}
+                            className="px-4 py-4 tabular-nums"
+                          >
                             {row.activeEnrollmentCount}
                           </td>
-                          <td className="px-4 py-4 tabular-nums">
+                          <td
+                            data-label={isGerman ? "Gesamt" : "Toplam Enrollment"}
+                            className="px-4 py-4 tabular-nums"
+                          >
                             {row.totalEnrollmentCount}
                           </td>
-                          <td className="px-4 py-4">
+                          <td
+                            data-label={isGerman ? "Datenschutzstatus" : "Veri Koruma Durumu"}
+                            className="px-4 py-4"
+                          >
                             {row.student.profile_data_erased ? (
                               <StatusPill tone="neutral">
                                 {isGerman ? "Profil minimiert" : "Profil minimize"}
@@ -468,7 +480,10 @@ export default async function StudentDataManagementPage({
                               </StatusPill>
                             )}
                           </td>
-                          <td className="px-4 py-4">
+                          <td
+                            data-label={isGerman ? "Besondere Kategorie" : "Özel Kategori"}
+                            className="px-4 py-4"
+                          >
                             {row.specialCategoryStatus === "review_required" ? (
                               <StatusPill tone="warning">
                                 {isGerman
@@ -491,7 +506,7 @@ export default async function StudentDataManagementPage({
                               </StatusPill>
                             )}
                           </td>
-                          <td className="px-4 py-4">
+                          <td data-card="action" className="px-4 py-4">
                             <Link
                               href={`/ogrenciler/veri-yonetimi/${row.student.id}`}
                               className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dce9ef]"
@@ -552,7 +567,7 @@ export default async function StudentDataManagementPage({
                           {showGap && (
                             <span
                               aria-hidden="true"
-                              className="px-1 text-sm font-black text-slate-400"
+                              className="px-1 text-sm font-black text-slate-500"
                             >
                               …
                             </span>

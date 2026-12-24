@@ -962,7 +962,6 @@ export default async function Home() {
             educationTitle: "Operative Übersicht",
             students: "Schüler",
             classes: "Klassen",
-            teachers: "Lehrkräfte",
             classAction: "Klassen öffnen",
             attendanceAction: "Anwesenheit",
             curriculumAction: "Lehrplan",
@@ -998,7 +997,6 @@ export default async function Home() {
             educationTitle: "Operasyon özeti",
             students: "Öğrenciler",
             classes: "Sınıflar",
-            teachers: "Öğretmenler",
             classAction: "Sınıfları Aç",
             attendanceAction: "Yoklama",
             curriculumAction: "Müfredat",
@@ -1028,7 +1026,7 @@ export default async function Home() {
           <header className="mb-5 rounded-2xl bg-white p-5 sm:p-6">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0">
-                <p className="text-[10px] font-black uppercase tracking-[0.12em] text-violet-600">{adminUi.eyebrow}</p>
+                <p className="text-[11px] font-black uppercase tracking-[0.12em] text-violet-600">{adminUi.eyebrow}</p>
                 <h1 className="mt-2 break-words text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">{adminUi.title}</h1>
                 <p className="mt-2 text-sm font-medium leading-6 text-slate-500">{adminUi.description}</p>
               </div>
@@ -1098,19 +1096,19 @@ export default async function Home() {
                   {openStudentCount > 0 && (
                     <Link href="/aidat-takip" className="group flex min-w-0 items-center gap-4 rounded-2xl border border-red-200 bg-white p-4 transition hover:border-red-300 hover:bg-red-50/50 hover:shadow-sm">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-50 text-sm font-black text-red-600">!</span>
-                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.openFees}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{openStudentCount} · {adminUi.openFeesDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.openFees}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{openStudentCount} · {adminUi.openFeesDescription}</span></span><span className="text-xl font-black text-slate-500">›</span>
                     </Link>
                   )}
                   {studentsWithoutClass > 0 && (
                     <Link href="/ogrenciler" className="group flex min-w-0 items-center gap-4 rounded-2xl border border-amber-200 bg-white p-4 transition hover:border-amber-300 hover:bg-amber-50/50 hover:shadow-sm">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-sm font-black text-amber-600">!</span>
-                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.unassigned}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{studentsWithoutClass} · {adminUi.unassignedDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.unassigned}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{studentsWithoutClass} · {adminUi.unassignedDescription}</span></span><span className="text-xl font-black text-slate-500">›</span>
                     </Link>
                   )}
                   {upcomingBookings.length > 0 && (
                     <Link href="/mekan-kullanimi/rezervasyonlar" className="group flex min-w-0 items-center gap-4 rounded-2xl border border-sky-200 bg-white p-4 transition hover:border-sky-300 hover:bg-sky-50/50 hover:shadow-sm">
                       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sm font-black text-sky-600">i</span>
-                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.bookings}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{upcomingBookings.length} · {adminUi.bookingsDescription}</span></span><span className="text-xl font-black text-slate-400">›</span>
+                      <span className="min-w-0 flex-1"><span className="block text-sm font-black text-slate-900">{adminUi.bookings}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{upcomingBookings.length} · {adminUi.bookingsDescription}</span></span><span className="text-xl font-black text-slate-500">›</span>
                     </Link>
                   )}
                   {criticalCount === 0 && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800">✓</div>}
@@ -1124,12 +1122,7 @@ export default async function Home() {
                   <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950">{adminUi.educationTitle}</h2>
                 </div>
                 <div className="p-5 sm:p-6">
-                  <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-violet-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.students}</p><p className="mt-1 text-2xl font-black text-slate-950">{students.length}</p></div>
-                  <div className="rounded-2xl bg-sky-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.classes}</p><p className="mt-1 text-2xl font-black text-slate-950">{classes.length}</p></div>
-                  <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.teachers}</p><p className="mt-1 text-2xl font-black text-slate-950">{teachers.length}</p></div>
-                </div>
-                <div className="mt-5 flex flex-wrap gap-3">
+                  <div className="flex flex-wrap gap-3">
                     <Link href="/siniflar" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.classAction}</Link>
                     <Link href="/yoklama" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.attendanceAction}</Link>
                     <Link href="/mufredat" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.curriculumAction}</Link>
@@ -1138,11 +1131,11 @@ export default async function Home() {
               </section>
 
               <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
-                <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.financeEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.financeTitle}</h2></div><Link href="/finans-raporlari" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.reports}</Link></div>
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.financeEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.financeTitle}</h2></div><Link href="/finans-raporlari" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.reports}</Link></div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.income}</p><p className="mt-1 text-xl font-black text-emerald-800">{formatEuro(monthIncome)}</p></div>
-                  <div className="rounded-2xl bg-red-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.expense}</p><p className="mt-1 text-xl font-black text-red-800">{formatEuro(monthExpense)}</p></div>
-                  <div className="rounded-2xl bg-sky-50 p-4"><p className="text-[10px] font-black uppercase text-slate-500">{adminUi.net}</p><p className="mt-1 text-xl font-black text-[#264253]">{formatEuro(monthNetBalance)}</p></div>
+                  <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-[11px] font-black uppercase text-slate-500">{adminUi.income}</p><p className="mt-1 text-xl font-black text-emerald-800">{formatEuro(monthIncome)}</p></div>
+                  <div className="rounded-2xl bg-red-50 p-4"><p className="text-[11px] font-black uppercase text-slate-500">{adminUi.expense}</p><p className="mt-1 text-xl font-black text-red-800">{formatEuro(monthExpense)}</p></div>
+                  <div className="rounded-2xl bg-sky-50 p-4"><p className="text-[11px] font-black uppercase text-slate-500">{adminUi.net}</p><p className="mt-1 text-xl font-black text-[#264253]">{formatEuro(monthNetBalance)}</p></div>
                 </div>
                 <details className="group mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white transition hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-md open:border-violet-200 open:ring-2 open:ring-violet-100">
                   <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition hover:bg-violet-50/40">
@@ -1302,7 +1295,7 @@ export default async function Home() {
               />
 
               <section className="rounded-2xl border border-slate-200 bg-white p-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.currentEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.currentTitle}</h2>
+                <p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.currentEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.currentTitle}</h2>
                 <div className="mt-3 space-y-3">
                   {paymentActivities.slice(0, 2).map((item) => <Link key={item.id} href={item.href} className="block rounded-xl border border-emerald-100 bg-emerald-50 p-3"><p className="truncate text-sm font-black text-slate-900">{item.title}</p><p className="mt-1 text-xs font-semibold text-slate-500">{item.meta} · {formatEuro(item.amount)}</p></Link>)}
                   {expenseActivities.slice(0, 2).map((item) => <Link key={item.id} href={item.href} className="block rounded-xl border border-red-100 bg-red-50 p-3"><p className="truncate text-sm font-black text-slate-900">{item.title}</p><p className="mt-1 text-xs font-semibold text-slate-500">{item.meta} · {formatEuro(item.amount)}</p></Link>)}

@@ -374,7 +374,7 @@ export default function StudentAssessmentGrid({
               >
                 <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,300px)] lg:items-center">
                   <div className="min-w-0">
-                    <p className="text-xs font-black tracking-[0.1em] text-slate-400">
+                    <p className="text-xs font-black tracking-[0.1em] text-slate-500">
                       {String(index + 1).padStart(2, "0")}
                     </p>
                     <div className="mt-1 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
@@ -431,7 +431,7 @@ export default function StudentAssessmentGrid({
                         <span>{hasNote ? labels.noteEdit : labels.noteAdd}</span>
                         <span
                           aria-hidden="true"
-                          className="text-xs text-slate-400"
+                          className="text-xs text-slate-500"
                         >
                           ▼
                         </span>

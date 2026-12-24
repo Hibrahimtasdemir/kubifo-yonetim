@@ -306,7 +306,7 @@ export default function ClassYearEndCurriculumOverview({
               className={`text-[7px] font-black leading-none ${
                 week.isCompleted
                   ? "text-emerald-700"
-                  : "text-slate-400"
+                  : "text-slate-500"
               }`}
             >
               {week.isCompleted

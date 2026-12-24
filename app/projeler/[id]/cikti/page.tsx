@@ -537,7 +537,7 @@ export default async function ProjectExportPage({ params }: Props) {
             </section>
 
             <footer className="border-t border-slate-200 pt-6">
-              <div className="flex flex-col gap-2 text-xs font-semibold text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 text-xs font-semibold text-slate-500 sm:flex-row sm:items-center sm:justify-between">
                 <span>{t("eyebrow")}</span>
                 <span>{project.title}</span>
               </div>

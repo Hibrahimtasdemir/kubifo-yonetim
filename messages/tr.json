@@ -526,15 +526,15 @@
       },
       "summaryCards": {
         "activeStudents": {
-          "title": "Aktif Öğrenci",
+          "title": "AKTİF ÖĞRENCİ",
           "description": "Sistemde kayıtlı aktif öğrenciler"
         },
         "activeClasses": {
-          "title": "Aktif Sınıf",
+          "title": "AKTİF SINIF",
           "description": "Cumartesi günü devam eden sınıflar"
         },
         "activeTeachers": {
-          "title": "Aktif Öğretmen",
+          "title": "AKTİF ÖĞRETMEN",
           "description": "Sınıflarda görev alan öğretmenler"
         },
         "plannedMonthlyFee": {

@@ -375,7 +375,7 @@ export default async function AnnouncementDetailPage({
         >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-[10px] font-black tracking-[0.1em] text-slate-400">
+              <p className="text-[11px] font-black tracking-[0.1em] text-slate-500">
                 {t("timing.created")}
               </p>
               <p className="mt-2 text-sm font-black text-slate-800">
@@ -387,7 +387,7 @@ export default async function AnnouncementDetailPage({
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-[10px] font-black tracking-[0.1em] text-slate-400">
+              <p className="text-[11px] font-black tracking-[0.1em] text-slate-500">
                 {t("timing.published")}
               </p>
               <p className="mt-2 text-sm font-black text-slate-800">
@@ -399,7 +399,7 @@ export default async function AnnouncementDetailPage({
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-[10px] font-black tracking-[0.1em] text-slate-400">
+              <p className="text-[11px] font-black tracking-[0.1em] text-slate-500">
                 {t("timing.expires")}
               </p>
               <p className="mt-2 text-sm font-black text-slate-800">
@@ -411,7 +411,7 @@ export default async function AnnouncementDetailPage({
             </div>
 
             <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-[10px] font-black tracking-[0.1em] text-slate-400">
+              <p className="text-[11px] font-black tracking-[0.1em] text-slate-500">
                 {t("timing.updated")}
               </p>
               <p className="mt-2 text-sm font-black text-slate-800">
@@ -462,7 +462,7 @@ export default async function AnnouncementDetailPage({
                 <div className="overflow-x-auto">
                   <table className="min-w-full border-separate border-spacing-0">
                     <thead>
-                      <tr className="text-left text-xs font-black tracking-[0.08em] text-slate-400">
+                      <tr className="text-left text-xs font-black tracking-[0.08em] text-slate-500">
                         <th className="border-b border-slate-200 px-3 py-3">
                           {t("analytics.person")}
                         </th>

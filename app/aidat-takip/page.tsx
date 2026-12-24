@@ -689,7 +689,7 @@ export default async function AidatTakipPage({
                   type="search"
                   defaultValue={searchQuery}
                   placeholder={isGerman ? "z. B. Ali Sami" : "Örn. Ali Sami"}
-                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                  className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
                 />
               </div>
 
@@ -721,8 +721,8 @@ export default async function AidatTakipPage({
 
           {feeRows.length > 0 ? (
             <>
-              <div className="overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
-                <table className="w-full min-w-[1050px] border-collapse text-left">
+              <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
+                <table className="kubifo-card-table w-full min-w-[1050px] border-collapse text-left">
                   <thead className="bg-slate-50">
                     <tr className="border-b border-slate-300 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                       <th className="px-4 py-3">
@@ -758,7 +758,7 @@ export default async function AidatTakipPage({
                         key={row.studentId}
                         className="border-b border-slate-200 transition hover:bg-[#edf4f7]/60 last:border-0"
                       >
-                        <td className="px-4 py-4 font-bold">
+                        <td data-card="title" className="px-4 py-4 font-bold">
                           <Link
                             href={`/ogrenciler/${row.studentId}`}
                             className="text-slate-950 transition hover:text-[#264253] hover:underline"
@@ -767,27 +767,45 @@ export default async function AidatTakipPage({
                           </Link>
                         </td>
 
-                        <td className="px-4 py-4 text-slate-600">
+                        <td
+                          data-label={isGerman ? "Klasse" : "Sınıf"}
+                          className="px-4 py-4 text-slate-600"
+                        >
                           {row.className}
                         </td>
 
-                        <td className="px-4 py-4 text-slate-600">
+                        <td
+                          data-label={isGerman ? "Bildungsprogramm" : "Eğitim Programı"}
+                          className="px-4 py-4 text-slate-600"
+                        >
                           {row.programName}
                         </td>
 
-                        <td className="px-4 py-4 font-bold tabular-nums text-slate-900">
+                        <td
+                          data-label={isGerman ? "Monatsbeitrag" : "Aylık Aidat"}
+                          className="px-4 py-4 font-bold tabular-nums text-slate-900"
+                        >
                           {formatEuro(row.monthlyFee)}
                         </td>
 
-                        <td className="px-4 py-4 font-semibold tabular-nums text-emerald-700">
+                        <td
+                          data-label={isGerman ? "Bezahlt" : "Ödenen"}
+                          className="px-4 py-4 font-semibold tabular-nums text-emerald-700"
+                        >
                           {formatEuro(row.paidAmount)}
                         </td>
 
-                        <td className="px-4 py-4 font-semibold tabular-nums text-red-700">
+                        <td
+                          data-label={isGerman ? "Offener Betrag" : "Açık Tutar"}
+                          className="px-4 py-4 font-semibold tabular-nums text-red-700"
+                        >
                           {formatEuro(row.outstandingAmount)}
                         </td>
 
-                        <td className="px-4 py-4">
+                        <td
+                          data-label={isGerman ? "Status" : "Durum"}
+                          className="px-4 py-4"
+                        >
                           <StatusPill
                             tone={statusTone(row.status)}
                             shine={row.status === "paid"}
@@ -796,7 +814,7 @@ export default async function AidatTakipPage({
                           </StatusPill>
                         </td>
 
-                        <td className="px-4 py-4">
+                        <td data-card="action" className="px-4 py-4">
                           <div className="flex flex-col gap-2">
                             <Link
                               href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
@@ -858,7 +876,7 @@ export default async function AidatTakipPage({
                       return (
                         <span key={pageNumber} className="contents">
                           {showGap && (
-                            <span className="inline-flex h-10 min-w-6 items-center justify-center text-sm font-bold text-slate-400">
+                            <span className="inline-flex h-10 min-w-6 items-center justify-center text-sm font-bold text-slate-500">
                               …
                             </span>
                           )}

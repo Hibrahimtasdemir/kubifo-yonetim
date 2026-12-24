@@ -136,7 +136,7 @@ export default function ResourceUsagePanel({
   ) {
     return (
       <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3">
-        <p className="text-[10px] font-black tracking-[0.1em] text-amber-800">
+        <p className="text-[11px] font-black tracking-[0.1em] text-amber-800">
           {t.eyebrow}
         </p>
 
@@ -150,7 +150,7 @@ export default function ResourceUsagePanel({
   if (usage.totalCount === 0) {
     return (
       <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-        <p className="text-[10px] font-black tracking-[0.1em] text-slate-500">
+        <p className="text-[11px] font-black tracking-[0.1em] text-slate-500">
           {t.eyebrow}
         </p>
 
@@ -164,7 +164,7 @@ export default function ResourceUsagePanel({
   return (
     <>
       <div className="mt-4 rounded-xl border border-[#264253]/15 bg-[#edf4f7]/70 p-3">
-        <p className="text-[10px] font-black tracking-[0.1em] text-[#264253]">
+        <p className="text-[11px] font-black tracking-[0.1em] text-[#264253]">
           {t.eyebrow}
         </p>
 

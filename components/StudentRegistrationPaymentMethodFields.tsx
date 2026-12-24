@@ -48,7 +48,7 @@ type StudentRegistrationPaymentMethodFieldsProps = {
 const labelClassName = "mb-2 block text-sm font-bold text-slate-800";
 
 const controlClassName =
-  "min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10";
+  "min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10";
 
 export default function StudentRegistrationPaymentMethodFields({
   locale,

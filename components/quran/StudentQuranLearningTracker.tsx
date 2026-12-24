@@ -578,7 +578,7 @@ export default function StudentQuranLearningTracker({
                                   {stage.title}
                                 </p>
                                 {isNext && (
-                                  <span className="rounded-full border border-sky-200 bg-white px-2.5 py-1 text-[10px] font-black text-sky-700">
+                                  <span className="rounded-full border border-sky-200 bg-white px-2.5 py-1 text-[11px] font-black text-sky-700">
                                     {labels.stage.quickComplete}
                                   </span>
                                 )}
@@ -874,7 +874,7 @@ export default function StudentQuranLearningTracker({
                         {log.teacherNote}
                       </p>
                     )}
-                    <p className="mt-2 text-xs font-semibold text-slate-400">
+                    <p className="mt-2 text-xs font-semibold text-slate-500">
                       {labels.reading.assessedBy}: {log.assessedByName}
                     </p>
                   </article>

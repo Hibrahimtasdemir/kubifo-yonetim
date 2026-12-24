@@ -64,7 +64,7 @@ type EditorIconType =
   | "counter";
 
 const controlClass =
-  "min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10";
+  "min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-950 outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10";
 
 function EditorIcon({ type, className = "h-5 w-5" }: { type: EditorIconType; className?: string }) {
   const common = {
@@ -605,7 +605,7 @@ export default function CampaignEditorForm({
                       {isGerman ? "Aufgabentyp" : "Görev tipi"}
                     </span>
                     <div className="relative">
-                      <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-400">
+                      <span className="pointer-events-none absolute left-3 top-1/2 z-10 -translate-y-1/2 text-slate-500">
                         <EditorIcon type={task.taskType === "counter" ? "counter" : "check"} className="h-4 w-4" />
                       </span>
                       <select

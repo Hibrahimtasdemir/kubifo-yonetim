@@ -1212,7 +1212,7 @@ export default function FamilyParticipationWorkspace({
                   item.approvalStatus ===
                   "pending",
               ).length > 0 && (
-                <span className="ml-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] text-amber-800">
+                <span className="ml-2 rounded-full bg-white/90 px-2 py-0.5 text-[11px] text-amber-800">
                   {
                     items.filter(
                       (item) =>
@@ -1380,7 +1380,7 @@ export default function FamilyParticipationWorkspace({
 
                         <dl className="divide-y divide-slate-100">
                           <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-3">
-                            <dt className="text-[11px] font-black uppercase tracking-[0.06em] text-slate-400">
+                            <dt className="text-[11px] font-black uppercase tracking-[0.06em] text-slate-500">
                               {ui.target}
                             </dt>
                             <dd className="text-right text-sm font-black text-slate-800">
@@ -1390,7 +1390,7 @@ export default function FamilyParticipationWorkspace({
 
                           {item.availableFrom && (
                             <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 px-4 py-3">
-                              <dt className="text-[11px] font-black uppercase tracking-[0.06em] text-slate-400">
+                              <dt className="text-[11px] font-black uppercase tracking-[0.06em] text-slate-500">
                                 {ui.visibleFrom}
                               </dt>
                               <dd className="text-right text-sm font-black text-slate-800">

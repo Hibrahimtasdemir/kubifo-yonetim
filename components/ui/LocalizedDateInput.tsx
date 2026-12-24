@@ -237,7 +237,7 @@ export default function LocalizedDateInput({
               setDay(padDatePart(day));
               markAsInteracted();
             }}
-            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
 
@@ -266,7 +266,7 @@ export default function LocalizedDateInput({
               setMonth(padDatePart(month));
               markAsInteracted();
             }}
-            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
 
@@ -293,14 +293,14 @@ export default function LocalizedDateInput({
               markAsInteracted();
             }}
             onBlur={markAsInteracted}
-            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+            className="h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-3 py-3 text-center font-bold tabular-nums text-slate-950 shadow-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
           />
         </div>
       </div>
 
       <div
         aria-hidden="true"
-        className="mt-1 grid grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1.25fr)] gap-2 px-1 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400"
+        className="mt-1 grid grid-cols-[minmax(0,0.8fr)_minmax(0,0.8fr)_minmax(0,1.25fr)] gap-2 px-1 text-center text-[11px] font-bold uppercase tracking-wider text-slate-500"
       >
         <span>{labels.day}</span>
         <span>{labels.month}</span>

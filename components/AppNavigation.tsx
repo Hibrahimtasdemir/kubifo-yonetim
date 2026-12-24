@@ -170,7 +170,7 @@ function NotificationBell({
       </svg>
 
       {unreadCount > 0 && (
-        <span className="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[10px] font-black leading-none text-white shadow-sm">
+        <span className="absolute -right-1 -top-1 inline-flex min-h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[11px] font-black leading-none text-white shadow-sm">
           {badgeLabel}
         </span>
       )}
@@ -1067,7 +1067,7 @@ export default function AppNavigation({
                   {displayName}
                 </p>
 
-                <p className="mt-0.5 text-[10px] font-bold text-violet-700">
+                <p className="mt-0.5 text-[11px] font-bold text-violet-700">
                   {roleLabels[activeRole]}
                 </p>
               </div>

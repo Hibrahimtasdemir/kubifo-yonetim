@@ -172,7 +172,7 @@ export default function ParentClassWeeklyOverview({
           {/* Class header */}
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.14em] text-sky-700">
+              <p className="text-[11px] font-black uppercase tracking-[0.14em] text-sky-700">
                 {t.activeClass}
               </p>
 
@@ -193,7 +193,7 @@ export default function ParentClassWeeklyOverview({
           {/* Class meta */}
           <dl className="mt-5 grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-3.5 shadow-[0_10px_26px_-24px_rgba(15,23,42,0.5)]">
-              <dt className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">
+              <dt className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-500">
                 {t.academicYear}
               </dt>
 
@@ -203,7 +203,7 @@ export default function ParentClassWeeklyOverview({
             </div>
 
             <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-3.5 shadow-[0_10px_26px_-24px_rgba(15,23,42,0.5)]">
-              <dt className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">
+              <dt className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-500">
                 {t.meeting}
               </dt>
 
@@ -219,7 +219,7 @@ export default function ParentClassWeeklyOverview({
 
             {classRoom.room && (
               <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-3.5 shadow-[0_10px_26px_-24px_rgba(15,23,42,0.5)] sm:col-span-2">
-                <dt className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500">
+                <dt className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-500">
                   {t.room}
                 </dt>
 
@@ -236,7 +236,7 @@ export default function ParentClassWeeklyOverview({
               <div className="border-b border-violet-100 bg-gradient-to-r from-violet-50 via-white to-sky-50 px-4 py-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[10px] font-black uppercase tracking-[0.12em] text-violet-700">
+                    <p className="text-[11px] font-black uppercase tracking-[0.12em] text-violet-700">
                       {t.curriculum}
                     </p>
 
@@ -263,7 +263,7 @@ export default function ParentClassWeeklyOverview({
 
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-xl bg-[#edf4f7] p-3">
-                    <p className="text-[10px] font-black uppercase tracking-[0.08em] text-[#31596f]">
+                    <p className="text-[11px] font-black uppercase tracking-[0.08em] text-[#31596f]">
                       {t.annualProgress}
                     </p>
 
@@ -275,7 +275,7 @@ export default function ParentClassWeeklyOverview({
                   </div>
 
                   <div className="rounded-xl bg-violet-50 p-3">
-                    <p className="text-[10px] font-black uppercase tracking-[0.08em] text-violet-700">
+                    <p className="text-[11px] font-black uppercase tracking-[0.08em] text-violet-700">
                       {t.nextWeek}
                     </p>
 
@@ -326,7 +326,7 @@ export default function ParentClassWeeklyOverview({
           </span>
 
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.14em] text-[#31596f]">
+            <p className="text-[11px] font-black uppercase tracking-[0.14em] text-[#31596f]">
               {plannedLesson?.isThisWeek
                 ? t.thisWeek
                 : t.upcoming}
@@ -377,7 +377,7 @@ export default function ParentClassWeeklyOverview({
 
         {/* Quick summary */}
         <div className="relative z-10 mt-5">
-          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
+          <p className="text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">
             {t.quickSummary}
           </p>
 
@@ -385,7 +385,7 @@ export default function ParentClassWeeklyOverview({
             {/* Curriculum */}
             <div className="rounded-2xl border border-violet-200 bg-white p-3.5 shadow-[0_10px_24px_-22px_rgba(124,58,237,0.4)]">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-[9px] font-black uppercase tracking-[0.1em] text-violet-700">
+                <p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-700">
                   {t.progress}
                 </p>
 
@@ -412,7 +412,7 @@ export default function ParentClassWeeklyOverview({
 
             {/* Attendance */}
             <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-[0_10px_24px_-22px_rgba(15,23,42,0.38)]">
-              <p className="text-[9px] font-black uppercase tracking-[0.1em] text-slate-500">
+              <p className="text-[11px] font-black uppercase tracking-[0.1em] text-slate-500">
                 {t.lastAttendance}
               </p>
 

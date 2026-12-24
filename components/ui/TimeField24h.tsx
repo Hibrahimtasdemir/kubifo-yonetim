@@ -88,7 +88,7 @@ export default function TimeField24h({
           fill="none"
           stroke="currentColor"
           strokeWidth="1.8"
-          className="mr-3 h-5 w-5 shrink-0 text-slate-400"
+          className="mr-3 h-5 w-5 shrink-0 text-slate-500"
         >
           <circle
             cx="12"
@@ -133,7 +133,7 @@ export default function TimeField24h({
 
         <span
           aria-hidden="true"
-          className="px-1 text-base font-black text-slate-400"
+          className="px-1 text-base font-black text-slate-500"
         >
           :
         </span>
@@ -168,7 +168,7 @@ export default function TimeField24h({
         />
       </div>
 
-      <p className="mt-1.5 text-xs font-semibold text-slate-400">
+      <p className="mt-1.5 text-xs font-semibold text-slate-500">
         {isGerman
           ? "24-Stunden-Format, z. B. 19:30"
           : "24 saat formatı, örn. 19:30"}

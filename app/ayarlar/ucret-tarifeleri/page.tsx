@@ -700,7 +700,7 @@ export default async function FeePlansPage({
                     >
                       <div className="flex min-w-0 items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-xs font-black tracking-[0.14em] text-slate-400">
+                          <p className="text-xs font-black tracking-[0.14em] text-slate-500">
                             {isGerman ? "BILDUNGSJAHR" : "EĞİTİM DÖNEMİ"}
                           </p>
 

@@ -34,6 +34,9 @@ const labelsByLocale = {
     income: "Gelir",
     expense: "Gider",
     net: "Net",
+    emptyTitle: "Bu ay hareket yok",
+    emptyDescription:
+      "Gelir veya gider kaydedildiğinde grafik burada görünür.",
   },
   de: {
     title: "Einnahmen- und Ausgabendiagramm",
@@ -45,6 +48,9 @@ const labelsByLocale = {
     income: "Einnahmen",
     expense: "Ausgaben",
     net: "Saldo",
+    emptyTitle: "Keine Bewegungen in diesem Monat",
+    emptyDescription:
+      "Sobald Einnahmen oder Ausgaben erfasst sind, erscheint hier das Diagramm.",
   },
 } satisfies Record<
   SupportedLocale,
@@ -119,6 +125,8 @@ export default function FinanceOverviewChart({
     },
   ];
 
+  const hasMovement = income !== 0 || expense !== 0;
+
   const netStatusLabel =
     getNetStatusLabel(net, labels);
 
@@ -129,7 +137,7 @@ export default function FinanceOverviewChart({
     >
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <p className="text-xs font-black tracking-[0.14em] text-slate-400">
+          <p className="text-xs font-black tracking-[0.14em] text-slate-500">
             {labels.eyebrow}
           </p>
 
@@ -156,103 +164,114 @@ export default function FinanceOverviewChart({
         </div>
       </div>
 
-      <div
-        className="mt-4 h-[230px] w-full min-w-0 sm:h-[250px]"
-        aria-hidden="true"
-      >
-        <ResponsiveContainer
-          width="100%"
-          height="100%"
+      {hasMovement ? (
+        <div
+          className="mt-4 h-[230px] w-full min-w-0 sm:h-[250px]"
+          aria-hidden="true"
         >
-          <BarChart
-            data={chartData}
-            margin={{
-              top: 8,
-              right: 4,
-              left: -12,
-              bottom: 0,
-            }}
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
           >
-            <CartesianGrid
-              vertical={false}
-              strokeDasharray="4 4"
-              stroke="#e2e8f0"
-            />
-
-            <ReferenceLine
-              y={0}
-              stroke="#cbd5e1"
-              strokeWidth={1}
-            />
-
-            <XAxis
-              dataKey="name"
-              axisLine={false}
-              tickLine={false}
-              tick={{
-                fill: "#64748b",
-                fontSize: 12,
-                fontWeight: 700,
+            <BarChart
+              data={chartData}
+              margin={{
+                top: 8,
+                right: 4,
+                left: -12,
+                bottom: 0,
               }}
-            />
-
-            <YAxis
-              axisLine={false}
-              tickLine={false}
-              width={72}
-              tick={{
-                fill: "#94a3b8",
-                fontSize: 10,
-              }}
-              tickFormatter={(value) =>
-                formatCompactEuro(
-                  Number(value)
-                )
-              }
-            />
-
-            <Tooltip
-              cursor={{
-                fill:
-                  "rgba(148, 163, 184, 0.10)",
-              }}
-              contentStyle={{
-                borderRadius: "14px",
-                border:
-                  "1px solid #e2e8f0",
-                backgroundColor:
-                  "rgba(255, 255, 255, 0.97)",
-                boxShadow:
-                  "0 12px 30px rgba(15, 23, 42, 0.10)",
-              }}
-              labelStyle={{
-                color: "#0f172a",
-                fontWeight: 800,
-              }}
-              formatter={(value) => [
-                formatEuro(
-                  Number(value ?? 0)
-                ),
-                monthLabel,
-              ]}
-            />
-
-            <Bar
-              dataKey="amount"
-              radius={[8, 8, 3, 3]}
-              maxBarSize={72}
-              isAnimationActive={false}
             >
-              {chartData.map((item) => (
-                <Cell
-                  key={item.name}
-                  fill={item.color}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
+              <CartesianGrid
+                vertical={false}
+                strokeDasharray="4 4"
+                stroke="#e2e8f0"
+              />
+
+              <ReferenceLine
+                y={0}
+                stroke="#cbd5e1"
+                strokeWidth={1}
+              />
+
+              <XAxis
+                dataKey="name"
+                axisLine={false}
+                tickLine={false}
+                tick={{
+                  fill: "#64748b",
+                  fontSize: 12,
+                  fontWeight: 700,
+                }}
+              />
+
+              <YAxis
+                axisLine={false}
+                tickLine={false}
+                width={72}
+                tick={{
+                  fill: "#64748b",
+                  fontSize: 10,
+                }}
+                tickFormatter={(value) =>
+                  formatCompactEuro(
+                    Number(value)
+                  )
+                }
+              />
+
+              <Tooltip
+                cursor={{
+                  fill:
+                    "rgba(148, 163, 184, 0.10)",
+                }}
+                contentStyle={{
+                  borderRadius: "14px",
+                  border:
+                    "1px solid #e2e8f0",
+                  backgroundColor:
+                    "rgba(255, 255, 255, 0.97)",
+                  boxShadow:
+                    "0 12px 30px rgba(15, 23, 42, 0.10)",
+                }}
+                labelStyle={{
+                  color: "#0f172a",
+                  fontWeight: 800,
+                }}
+                formatter={(value) => [
+                  formatEuro(
+                    Number(value ?? 0)
+                  ),
+                  monthLabel,
+                ]}
+              />
+
+              <Bar
+                dataKey="amount"
+                radius={[8, 8, 3, 3]}
+                maxBarSize={72}
+                isAnimationActive={false}
+              >
+                {chartData.map((item) => (
+                  <Cell
+                    key={item.name}
+                    fill={item.color}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      ) : (
+        <div className="mt-4 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center">
+          <p className="font-black text-slate-800">
+            {labels.emptyTitle}
+          </p>
+          <p className="mt-1 text-sm leading-6 text-slate-500">
+            {labels.emptyDescription}
+          </p>
+        </div>
+      )}
 
       <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-3">
         {chartData.map((item) => (

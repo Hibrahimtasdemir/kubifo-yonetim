@@ -562,7 +562,7 @@ export default async function CampaignHistoryPage({
                 type="search"
                 defaultValue={q}
                 placeholder={copy.searchPlaceholder}
-                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
+                className="min-h-11 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition placeholder:text-slate-500 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
               />
             </div>
 

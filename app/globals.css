@@ -19,6 +19,11 @@
   --font-mono: var(--font-geist-mono);
 }
 
+@theme {
+  /* İkincil metinler renkli açık zeminlerde de en az 4,5:1 kontrast versin. */
+  --color-slate-500: #56657c;
+}
+
 html {
   background: var(--background);
   scroll-behavior: smooth;

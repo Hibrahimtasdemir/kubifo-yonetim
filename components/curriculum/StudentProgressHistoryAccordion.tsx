@@ -155,7 +155,7 @@ export default function StudentProgressHistoryAccordion({
 
               <span
                 aria-hidden="true"
-                className={`shrink-0 text-sm font-black text-slate-400 transition ${
+                className={`shrink-0 text-sm font-black text-slate-500 transition ${
                   open ? "rotate-180" : ""
                 }`}
               >

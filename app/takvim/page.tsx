@@ -397,7 +397,7 @@ export default async function CalendarPage({ searchParams }: Props) {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${sourceTone(item.source)}`}
+                          className={`rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${sourceTone(item.source)}`}
                         >
                           {sourceLabel(item.source, locale)}
                         </span>

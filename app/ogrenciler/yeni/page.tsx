@@ -1140,7 +1140,7 @@ export default async function NewStudentPage({
               <>
                 <div className="mb-4 grid min-w-0 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl border border-slate-300 bg-slate-50 p-4">
-                    <p className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    <p className="text-xs font-black tracking-[0.12em] text-slate-500">
                       {
                         ui.academicYear
                       }
@@ -1154,7 +1154,7 @@ export default async function NewStudentPage({
                   </div>
 
                   <div className="rounded-xl border border-slate-300 bg-slate-50 p-4">
-                    <p className="text-xs font-black tracking-[0.12em] text-slate-400">
+                    <p className="text-xs font-black tracking-[0.12em] text-slate-500">
                       {ui.validity}
                     </p>
 

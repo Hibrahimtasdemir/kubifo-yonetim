@@ -89,7 +89,7 @@ function AnnouncementRow({
 
       <span
         aria-hidden="true"
-        className="text-lg font-black text-slate-400 transition group-hover:text-violet-600"
+        className="text-lg font-black text-slate-500 transition group-hover:text-violet-600"
       >
         ›
       </span>
@@ -112,7 +112,7 @@ export default async function ParentAnnouncementsPanel({
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4">
-      <p className="text-[10px] font-black uppercase tracking-[0.1em] text-violet-600">
+      <p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">
         {t.eyebrow}
       </p>
       <h2 className="mt-1 text-lg font-black text-slate-950">

@@ -205,7 +205,7 @@ export default function TajweedLearningContent({
 
               {content.exampleTransliteration && (
                 <div className="mt-3 border-t border-slate-100 pt-3">
-                  <p className="text-[10px] font-black uppercase tracking-[0.08em] text-slate-400">
+                  <p className="text-[11px] font-black uppercase tracking-[0.08em] text-slate-500">
                     {labels.pronunciation}
                   </p>
                   <p className="mt-1 text-sm font-black text-slate-700">

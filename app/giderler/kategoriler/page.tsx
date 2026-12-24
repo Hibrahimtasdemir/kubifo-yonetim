@@ -238,8 +238,8 @@ export default async function ExpenseCategoriesPage({
           </div>
 
           {categories.length > 0 ? (
-            <div className="mt-6 overflow-x-auto">
-              <table className="min-w-[940px] w-full text-left">
+            <div className="kubifo-card-table-shell mt-6 overflow-x-auto">
+              <table className="kubifo-card-table min-w-[940px] w-full text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
                   <tr>
                     <th className="px-4 py-3 font-bold">{isGerman ? "Reihenfolge" : "Sıra"}</th>
@@ -256,19 +256,28 @@ export default async function ExpenseCategoriesPage({
                       key={category.id}
                       className="border-b border-slate-100 last:border-0"
                     >
-                      <td className="px-4 py-4 font-semibold text-slate-600">
+                      <td
+                        data-label={isGerman ? "Reihenfolge" : "Sıra"}
+                        className="px-4 py-4 font-semibold text-slate-600"
+                      >
                         {category.sort_order}
                       </td>
 
-                      <td className="px-4 py-4 font-bold text-slate-900">
+                      <td data-card="title" className="px-4 py-4 font-bold text-slate-900">
                         {category.name}
                       </td>
 
-                      <td className="max-w-md px-4 py-4 text-sm text-slate-600">
+                      <td
+                        data-label={isGerman ? "Beschreibung" : "Açıklama"}
+                        className="max-w-md px-4 py-4 text-sm text-slate-600"
+                      >
                         {category.description ?? "—"}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td
+                        data-label={isGerman ? "Status" : "Durum"}
+                        className="px-4 py-4"
+                      >
                         {category.is_active ? (
                           <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                             {isGerman ? "Aktiv" : "Aktif"}
@@ -280,7 +289,7 @@ export default async function ExpenseCategoriesPage({
                         )}
                       </td>
 
-                      <td className="px-4 py-4">
+                      <td data-card="action" className="px-4 py-4">
                         <div className="flex items-center justify-end gap-4">
                           <Link
                             href={`/giderler/kategoriler/${category.id}/duzenle`}

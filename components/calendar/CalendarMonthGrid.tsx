@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type {
   CalendarItem,
@@ -166,6 +166,9 @@ export default function CalendarMonthGrid({
         : null,
     );
 
+  const calendarRef = useRef<HTMLDivElement>(null);
+  const detailRef = useRef<HTMLElement>(null);
+
   const filteredItems = useMemo(
     () =>
       items.filter((item) =>
@@ -293,6 +296,34 @@ export default function CalendarMonthGrid({
     },
   ];
 
+  function openDayDetail(dateKey: string) {
+    setSelectedDate(dateKey);
+
+    // Detay alanı takvimin altında kaldığı için seçimden sonra görünür yapılır.
+    requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      detailRef.current?.focus({ preventScroll: true });
+      detailRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  }
+
+  function returnToCalendar() {
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    calendarRef.current?.scrollIntoView({
+      behavior: reduceMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }
+
   function toggleSource(
     source: CalendarItemSource,
   ) {
@@ -359,7 +390,7 @@ export default function CalendarMonthGrid({
                     ? sourceClasses(
                         filter.source,
                       )
-                    : "border-slate-200 bg-white text-slate-400"
+                    : "border-slate-200 bg-white text-slate-500"
                 }`}
               >
                 <span
@@ -379,7 +410,10 @@ export default function CalendarMonthGrid({
         </div>
       </div>
 
-      <div className="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white md:block">
+      <div
+        ref={calendarRef}
+        className="hidden scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white md:block"
+      >
         <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
           {weekdayLabels.map((label) => (
             <div
@@ -429,9 +463,7 @@ export default function CalendarMonthGrid({
                   <button
                     type="button"
                     onClick={() =>
-                      setSelectedDate(
-                        cell.key,
-                      )
+                      openDayDetail(cell.key)
                     }
                     className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-xs font-black transition ${
                       isSelected ||
@@ -449,7 +481,7 @@ export default function CalendarMonthGrid({
                   </button>
 
                   {cell.items.length > 0 && (
-                    <span className="text-[10px] font-black text-slate-400">
+                    <span className="text-[11px] font-black text-slate-500">
                       {cell.items.length}
                     </span>
                   )}
@@ -464,7 +496,7 @@ export default function CalendarMonthGrid({
                             item.source,
                           )}`}
                         >
-                          <div className="truncate text-[10px] font-black uppercase opacity-70">
+                          <div className="truncate text-[11px] font-black uppercase opacity-70">
                             {
                               sourceLabels[
                                 locale
@@ -496,9 +528,7 @@ export default function CalendarMonthGrid({
                           key={item.id}
                           type="button"
                           onClick={() =>
-                            setSelectedDate(
-                              cell.key,
-                            )
+                            openDayDetail(cell.key)
                           }
                           className="block w-full text-left"
                         >
@@ -512,9 +542,7 @@ export default function CalendarMonthGrid({
                     <button
                       type="button"
                       onClick={() =>
-                        setSelectedDate(
-                          cell.key,
-                        )
+                        openDayDetail(cell.key)
                       }
                       className="px-1 text-left text-[11px] font-black text-slate-500 hover:underline"
                     >
@@ -535,7 +563,7 @@ export default function CalendarMonthGrid({
         {weekdayLabels.map((label) => (
           <div
             key={label}
-            className="pb-1 text-center text-[10px] font-black uppercase text-slate-400"
+            className="pb-1 text-center text-[11px] font-black uppercase text-slate-500"
           >
             {label}
           </div>
@@ -608,7 +636,7 @@ export default function CalendarMonthGrid({
               )}
 
               {cell.items.length > 1 && (
-                <div className="mt-1 text-[9px] font-black text-slate-400">
+                <div className="mt-1 text-[10px] font-black text-slate-500">
                   {cell.items.length}
                 </div>
               )}
@@ -617,7 +645,12 @@ export default function CalendarMonthGrid({
         })}
       </div>
 
-      <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+      <section
+        ref={detailRef}
+        tabIndex={-1}
+        aria-label={locale === "de" ? "Tagesdetail" : "Gün detayı"}
+        className="mt-5 scroll-mt-24 overflow-hidden rounded-2xl border border-slate-200 bg-white outline-none"
+      >
         <div className="border-b border-slate-200 bg-slate-50 px-4 py-4 sm:px-5">
           <p className="text-xs font-black uppercase tracking-[0.14em] text-violet-600">
             {locale === "de"
@@ -645,6 +678,16 @@ export default function CalendarMonthGrid({
                 ? "Wähle einen Tag im Kalender aus."
                 : "Takvimden bir güne dokun veya tıkla."}
           </p>
+
+          <button
+            type="button"
+            onClick={returnToCalendar}
+            className="mt-3 hidden min-h-10 items-center rounded-xl border border-[#264253]/20 bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] md:inline-flex"
+          >
+            {locale === "de"
+              ? "↑ Zurück zum Kalender"
+              : "↑ Takvime dön"}
+          </button>
         </div>
 
         {selectedDate ? (
@@ -654,7 +697,7 @@ export default function CalendarMonthGrid({
                 const content = (
                   <div className="flex min-w-0 items-start gap-3 p-4 sm:p-5">
                     <span
-                      className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wide ${sourceClasses(
+                      className={`mt-0.5 shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-black uppercase tracking-wide ${sourceClasses(
                         item.source,
                       )}`}
                     >
@@ -696,7 +739,7 @@ export default function CalendarMonthGrid({
                     {item.href && (
                       <span
                         aria-hidden="true"
-                        className="shrink-0 text-lg font-black text-slate-400"
+                        className="shrink-0 text-lg font-black text-slate-500"
                       >
                         →
                       </span>

@@ -376,7 +376,7 @@ export default function TeacherClassWorkspace({
                       </p>
 
                       {item.academicYear && (
-                        <p className="mt-1 text-[13px] font-semibold text-slate-400">
+                        <p className="mt-1 text-[13px] font-semibold text-slate-500">
                           {item.academicYear}
                         </p>
                       )}

@@ -210,7 +210,7 @@ function FinanceActivityColumn({
                     {activity.description}
                   </p>
 
-                  <p className="mt-1 text-[11px] font-semibold text-slate-400">
+                  <p className="mt-1 text-[11px] font-semibold text-slate-500">
                     {activity.meta}
                   </p>
                 </div>
@@ -301,7 +301,7 @@ function BookingActivityColumn({
                       {booking.description}
                     </p>
 
-                    <p className="mt-1 text-[11px] font-semibold text-slate-400">
+                    <p className="mt-1 text-[11px] font-semibold text-slate-500">
                       {booking.meta}
                     </p>
                   </div>
