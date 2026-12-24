@@ -460,20 +460,18 @@ export default function AppNavigation({
     });
   }
 
+  // Öğretmen müfredata kendi sınıfının sayfasından ulaşır; /mufredat bu
+  // görünümde Sınıflarım sayfasına yönlendirdiği için menüde gösterilmez.
   if (
-    can("education.curriculum.catalog.view") ||
-    can("education.curriculum.manageAll") ||
-    can("education.curriculum.manageAssigned")
+    activeRole !== "teacher" &&
+    (can("education.curriculum.catalog.view") ||
+      can("education.curriculum.manageAll") ||
+      can("education.curriculum.manageAssigned"))
   ) {
     educationPlanningItems.push({
       href: "/mufredat",
       label: t("items.curriculum.label"),
-      description:
-        activeRole === "teacher"
-          ? locale === "de"
-            ? "Lehrplan und Fortschritt der eigenen Klassen verwalten"
-            : "Kendi sınıflarının müfredatını ve ilerlemesini yönet"
-          : t("items.curriculum.description"),
+      description: t("items.curriculum.description"),
     });
   }
 

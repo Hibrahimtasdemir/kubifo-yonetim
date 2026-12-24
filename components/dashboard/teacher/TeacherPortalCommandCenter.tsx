@@ -9,7 +9,7 @@ type Props = {
   classCount: number;
   studentCount: number;
   completedAttendanceCount: number;
-  totalClassCount: number;
+  dueAttendanceCount: number;
   followUpCount: number;
   unreadAnnouncementCount: number;
   attendanceDate: string;
@@ -31,12 +31,14 @@ const copy = {
     attentionNeeded: "Takip gereken işler var",
 
     attendanceStatus: "Yoklama",
-    attendanceDone: "Bugünkü yoklamalar tamamlandı.",
+    attendanceNone: "Son 7 günde ders yapılmadı.",
+    attendanceDone: "Son derslerin yoklaması tamamlandı.",
     attendanceOpen: "Tamamlanması gereken yoklama bulunuyor.",
 
-    followUpStatus: "Öğrenci takibi",
-    followUpNone: "Takip gerektiren öğrenci bulunmuyor.",
-    followUpExists: "öğrenciyle ilgilenmen gerekiyor.",
+    followUpStatus: "Görevler",
+    followUpNone: "Bekleyen görev bulunmuyor.",
+    followUpSingle: "görev seni bekliyor.",
+    followUpMultiple: "görev seni bekliyor.",
 
     announcementStatus: "Bildirimler",
     announcementNone: "Okunmamış bildirim bulunmuyor.",
@@ -49,12 +51,12 @@ const copy = {
       students: "ÖĞRENCİLER",
       studentsDescription: "Görevli olduğun sınıflardaki öğrenciler",
 
-      attendance: "BUGÜNKÜ YOKLAMA",
+      attendance: "SON DERS YOKLAMASI",
       attendancePending: "Bir veya daha fazla sınıf bekliyor",
       attendanceComplete: "Tüm sınıfların yoklaması tamamlandı",
 
       followUp: "TAKİP",
-      followUpDescription: "İlgilenmen gereken öğrenci ve işlemler",
+      followUpDescription: "Bekleyen yoklama, değerlendirme ve takip görevleri",
     },
   },
 
@@ -73,12 +75,15 @@ const copy = {
     attentionNeeded: "Es gibt offene Aufgaben",
 
     attendanceStatus: "Anwesenheit",
-    attendanceDone: "Die heutigen Anwesenheiten sind abgeschlossen.",
+    attendanceNone: "In den letzten 7 Tagen fand kein Unterricht statt.",
+    attendanceDone:
+      "Die Anwesenheit der letzten Unterrichtstage ist abgeschlossen.",
     attendanceOpen: "Mindestens eine Anwesenheit ist noch offen.",
 
-    followUpStatus: "Schüler im Blick",
+    followUpStatus: "Aufgaben",
     followUpNone: "Aktuell besteht kein Handlungsbedarf.",
-    followUpExists: "Schüler benötigen deine Aufmerksamkeit.",
+    followUpSingle: "Aufgabe wartet auf dich.",
+    followUpMultiple: "Aufgaben warten auf dich.",
 
     announcementStatus: "Mitteilungen",
     announcementNone: "Keine ungelesenen Mitteilungen.",
@@ -91,12 +96,12 @@ const copy = {
       students: "SCHÜLER",
       studentsDescription: "Schüler in deinen zugewiesenen Klassen",
 
-      attendance: "HEUTIGE ANWESENHEIT",
+      attendance: "LETZTE ANWESENHEIT",
       attendancePending: "Mindestens eine Klasse ist noch offen",
       attendanceComplete: "Alle Anwesenheiten sind abgeschlossen",
 
       followUp: "HANDLUNGSBEDARF",
-      followUpDescription: "Schüler und Aufgaben mit Handlungsbedarf",
+      followUpDescription: "Offene Anwesenheiten, Bewertungen und weitere Aufgaben",
     },
   },
 } as const;
@@ -243,7 +248,7 @@ export default async function TeacherPortalCommandCenter({
   classCount,
   studentCount,
   completedAttendanceCount,
-  totalClassCount,
+  dueAttendanceCount,
   followUpCount,
   unreadAnnouncementCount,
   attendanceDate,
@@ -259,9 +264,9 @@ export default async function TeacherPortalCommandCenter({
 
   const displayName = teacherName.trim() || t.fallbackName;
 
+  const hasDueAttendance = dueAttendanceCount > 0;
   const attendanceComplete =
-    totalClassCount > 0 &&
-    completedAttendanceCount >= totalClassCount;
+    completedAttendanceCount >= dueAttendanceCount;
 
   const hasAttention =
     !attendanceComplete ||
@@ -362,11 +367,17 @@ export default async function TeacherPortalCommandCenter({
 
         <MetricCard
           label={t.metrics.attendance}
-          value={`${completedAttendanceCount} / ${totalClassCount}`}
+          value={
+            hasDueAttendance
+              ? `${completedAttendanceCount} / ${dueAttendanceCount}`
+              : "–"
+          }
           description={
-            attendanceComplete
-              ? t.metrics.attendanceComplete
-              : t.metrics.attendancePending
+            !hasDueAttendance
+              ? t.attendanceNone
+              : attendanceComplete
+                ? t.metrics.attendanceComplete
+                : t.metrics.attendancePending
           }
           tone={attendanceComplete ? "emerald" : "amber"}
         />
@@ -394,7 +405,11 @@ export default async function TeacherPortalCommandCenter({
           <TodayItem
             label={t.attendanceStatus}
             description={
-              attendanceComplete ? t.attendanceDone : t.attendanceOpen
+              !hasDueAttendance
+                ? t.attendanceNone
+                : attendanceComplete
+                  ? t.attendanceDone
+                  : t.attendanceOpen
             }
             state={attendanceComplete ? "ok" : "attention"}
           />
@@ -403,7 +418,11 @@ export default async function TeacherPortalCommandCenter({
             label={t.followUpStatus}
             description={
               followUpCount > 0
-                ? `${followUpCount} ${t.followUpExists}`
+                ? `${followUpCount} ${
+                    followUpCount === 1
+                      ? t.followUpSingle
+                      : t.followUpMultiple
+                  }`
                 : t.followUpNone
             }
             state={followUpCount > 0 ? "attention" : "ok"}

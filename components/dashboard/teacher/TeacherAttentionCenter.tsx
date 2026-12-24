@@ -25,18 +25,18 @@ type Props = {
 
 const copy = {
   tr: {
-    title: "Öncelikli işler",
+    title: "Öncelikli görevler",
     description:
       "Bugün dikkat etmen gereken yoklama, değerlendirme ve öğrenci takiplerini burada gör.",
     all: "Bildirimler",
     showMore: "Diğer görevleri göster",
 
-    clearTitle: "Bugün için bekleyen iş yok",
+    clearTitle: "Bekleyen görev yok",
     clearDescription:
       "Yoklama, değerlendirme, Kur’an veya duyuru tarafında şu anda ek takip gerekmiyor.",
 
-    countSingle: "iş",
-    countMultiple: "iş",
+    countSingle: "görev",
+    countMultiple: "görev",
 
     kinds: {
       announcement: "Bildirim",
@@ -118,10 +118,7 @@ export default async function TeacherAttentionCenter({
 
   const sorted = sortTeacherPriorityItems(items);
 
-  const totalCount = sorted.reduce(
-    (sum, item) => sum + Math.max(item.count, 1),
-    0,
-  );
+  const totalCount = sorted.length;
 
   const hasItems = sorted.length > 0;
 

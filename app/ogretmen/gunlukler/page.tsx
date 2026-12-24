@@ -5,6 +5,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import DiaryTeacherReview from "@/components/teacher/DiaryTeacherReview";
+import PageHeader from "@/components/ui/PageHeader";
 
 type Week = {id:string;student_id:string;week_number:number;student_note:string|null;parent_note:string|null;book_title:string|null;status:string;teacher_note:string|null};
 type Day = {diary_week_id:string;quran_pages:number|null;book_pages:number|null;memorization_review:boolean|null;memorization_name:string|null};
@@ -68,9 +69,25 @@ export default async function TeacherDiariesPage({
       }
     }
   }
-  return <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8"><div className="mx-auto max-w-5xl space-y-5">
-    <Link href="/dashboard" className="inline-flex min-h-11 items-center rounded-lg border bg-white px-4 py-2 font-semibold">← {de?"Dashboard":"Öğretmen paneli"}</Link>
-    <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-violet-900 p-6 text-white"><p className="text-sm text-violet-200">KUBIFO · {de?"Lehrkräfteportal":"Öğretmen portalı"}</p><h1 className="mt-1 text-3xl font-bold">{de?"Lerntagebücher prüfen":"Öğrenme Günlükleri"}</h1><p className="mt-2 text-sm text-violet-100">{de?"Freigegebene und bereits bewertete Lerntagebücher deiner Klassen":"Sınıflarındaki bekleyen ve tamamlanan değerlendirmeler"}</p></header>
+  return <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8"><div className="mx-auto max-w-[1320px] space-y-5">
+    <PageHeader
+      className="mb-0"
+      eyebrow={de ? "LEHRKRÄFTEPORTAL" : "ÖĞRETMEN PORTALI"}
+      title={de ? "Lerntagebücher prüfen" : "Öğrenme Günlükleri"}
+      description={
+        de
+          ? "Freigegebene und bereits bewertete Lerntagebücher deiner Klassen"
+          : "Sınıflarındaki bekleyen ve tamamlanan değerlendirmeler"
+      }
+      actions={
+        <Link
+          href="/dashboard"
+          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+        >
+          ← {de ? "Dashboard" : "Öğretmen paneli"}
+        </Link>
+      }
+    />
     {requestedClassId && (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm">
         <span className="font-semibold text-blue-900">
