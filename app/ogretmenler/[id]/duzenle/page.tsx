@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import { updateTeacher } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type EditTeacherPageProps = {
   params: Promise<{
@@ -106,6 +107,7 @@ export default async function EditTeacherPage({
           description={isGerman ? "Name ist erforderlich. Die übrigen Felder sind optional." : "Ad soyad zorunludur. Diğer alanlar isteğe bağlıdır."}
         >
           <form action={updateTeacher} className="space-y-6">
+            <FormDraftKeeper hasError={Boolean(formError)} />
             <input type="hidden" name="teacherId" value={teacher.id} />
 
             <div>

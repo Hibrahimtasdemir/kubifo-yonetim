@@ -9,6 +9,10 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import AttendanceDateField from "@/components/attendance/AttendanceDateField";
+import AttendanceStatusSelect from "@/components/attendance/AttendanceStatusSelect";
+import SubmitButton from "@/components/ui/SubmitButton";
 
 type ClassRoom = {
   id: string;
@@ -106,17 +110,6 @@ function statusLabel(
   };
 
   return labels[status];
-}
-
-function statusClass(status: AttendanceRecord["status"]) {
-  const classes: Record<AttendanceRecord["status"], string> = {
-    present: "bg-emerald-50 text-emerald-800",
-    absent: "bg-red-50 text-red-800",
-    excused: "bg-amber-50 text-amber-800",
-    late: "bg-violet-50 text-violet-800",
-  };
-
-  return classes[status];
 }
 
 export default async function ClassAttendancePage({
@@ -219,6 +212,22 @@ export default async function ClassAttendancePage({
 
   const savedAttendanceCount = attendanceRecords.length;
 
+  const statusOptions = (
+    ["present", "absent", "excused", "late"] as const
+  ).map((value) => ({
+    value,
+    label: statusLabel(value, isGerman),
+  }));
+
+  // Tarih veya kayıtlı yoklama değişince form yeni değerlerle baştan kurulur.
+  const formKey = JSON.stringify([
+    selectedDate,
+    sortedStudents.map((student) => {
+      const record = attendanceByStudentId.get(student.id);
+      return [student.id, record?.status, record?.note];
+    }),
+  ]);
+
   const presentCount = attendanceRecords.filter(
     (record) => record.status === "present",
   ).length;
@@ -236,8 +245,6 @@ export default async function ClassAttendancePage({
     0,
   );
 
-  const primaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-500 disabled:shadow-none";
   const secondaryActionClassName =
     "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
 
@@ -349,7 +356,8 @@ export default async function ClassAttendancePage({
           />
         </section>
 
-        <form action={saveClassAttendance}>
+        <form key={formKey} action={saveClassAttendance}>
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <input type="hidden" name="classId" value={classRoom.id} />
 
           <SectionCard
@@ -365,22 +373,10 @@ export default async function ClassAttendancePage({
                 : "Varsayılan olarak tüm öğrenciler “Geldi” seçilidir. Sadece farklı durumu olan öğrencileri değiştirmen yeterli."
             }
             actions={
-              <div className="w-full min-w-[220px]">
-                <label
-                  htmlFor="attendanceDate"
-                  className="mb-2 block text-sm font-black text-slate-700"
-                >
-                  {isGerman ? "Anwesenheitsdatum" : "Yoklama tarihi"}
-                </label>
-                <input
-                  id="attendanceDate"
-                  name="attendanceDate"
-                  type="date"
-                  required
-                  defaultValue={selectedDate}
-                  className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10"
-                />
-              </div>
+              <AttendanceDateField
+                loadedDate={selectedDate}
+                isGerman={isGerman}
+              />
             }
           >
             {sortedStudents.length > 0 ? (
@@ -436,29 +432,14 @@ export default async function ClassAttendancePage({
                             data-card="field"
                             className="px-4 py-4"
                           >
-                            <select
+                            <AttendanceStatusSelect
                               name={`status_${student.id}`}
-                              defaultValue={attendanceStatus}
-                              aria-label={`${studentFullName} ${
+                              label={`${studentFullName} ${
                                 isGerman ? "Status" : "durumu"
                               }`}
-                              className={`h-12 min-w-40 rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold shadow-sm outline-none transition hover:border-slate-400 focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10 ${statusClass(
-                                attendanceStatus,
-                              )}`}
-                            >
-                              <option value="present">
-                                {statusLabel("present", isGerman)}
-                              </option>
-                              <option value="absent">
-                                {statusLabel("absent", isGerman)}
-                              </option>
-                              <option value="excused">
-                                {statusLabel("excused", isGerman)}
-                              </option>
-                              <option value="late">
-                                {statusLabel("late", isGerman)}
-                              </option>
-                            </select>
+                              defaultStatus={attendanceStatus}
+                              options={statusOptions}
+                            />
                           </td>
                           <td
                             data-label={isGerman ? "Notiz" : "Not"}
@@ -523,13 +504,18 @@ export default async function ClassAttendancePage({
                 >
                   {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
-                <button
-                  type="submit"
-                  disabled={sortedStudents.length === 0}
-                  className={primaryActionClassName}
+                <SubmitButton
+                  // Kayıtlı yoklama okunamadıysa "Geldi" varsayılanı eski
+                  // kaydın üzerine yazılmasın.
+                  disabled={
+                    sortedStudents.length === 0 || Boolean(databaseError)
+                  }
+                  pendingText={
+                    isGerman ? "Wird gespeichert..." : "Kaydediliyor..."
+                  }
                 >
                   {isGerman ? "Anwesenheit speichern" : "Yoklamayı Kaydet"}
-                </button>
+                </SubmitButton>
               </div>
             </div>
           </SectionCard>

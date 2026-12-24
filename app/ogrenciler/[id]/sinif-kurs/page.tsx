@@ -14,6 +14,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import UpdateStudentClassCourseButton from "@/components/UpdateStudentClassCourseButton";
 import { updateStudentClassCourse } from "./actions";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Student = {
   id: string;
@@ -739,6 +740,7 @@ export default async function StudentClassCoursePage({
                   }
                   className="space-y-6"
                 >
+                  <FormDraftKeeper hasError={Boolean(formError)} />
                   <input
                     type="hidden"
                     name="studentId"

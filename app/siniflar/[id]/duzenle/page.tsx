@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import TimeField24h from "@/components/ui/TimeField24h";
 import { updateClassRoom } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type ClassRoom = {
   id: string;
@@ -87,6 +88,7 @@ export default async function EditClassPage({
           description={isGerman ? "Klassenname, Schuljahr, Unterrichtszeit, Raum und Notizen bearbeiten." : "Sınıf adı, akademik yıl, ders zamanı, derslik ve not bilgilerini değiştirebilirsin."}
         >
           <form action={updateClassRoom} className="space-y-6">
+            <FormDraftKeeper hasError={Boolean(error)} />
             <input
               type="hidden"
               name="classId"

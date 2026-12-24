@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createDonor } from "../actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type NewDonorPageProps = {
   searchParams: Promise<{
@@ -69,6 +70,7 @@ export default async function NewDonorPage({
         )}
 
         <form action={createDonor} className="space-y-6">
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <SectionCard
             eyebrow={isGerman ? "STAMMDATEN" : "TEMEL BİLGİLER"}
             title={isGerman ? "Spenderdaten" : "Bağışçı Bilgileri"}

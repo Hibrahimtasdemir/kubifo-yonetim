@@ -8,6 +8,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createExpense } from "../actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type ExpenseCategory = {
   id: string;
@@ -120,6 +121,7 @@ export default async function NewExpensePage({
           </SectionCard>
         ) : (
           <form action={createExpense}>
+            <FormDraftKeeper hasError={Boolean(formError)} />
             <SectionCard
               eyebrow={isGerman ? "NEUE AUSGABE" : "YENİ GİDER"}
               title={isGerman ? "Ausgabeninformationen" : "Gider Bilgileri"}

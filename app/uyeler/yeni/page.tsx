@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createAssociationMember } from "../actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type NewMemberPageProps = {
   searchParams: Promise<{
@@ -87,6 +88,7 @@ export default async function NewMemberPage({
         )}
 
         <form action={createAssociationMember} className="space-y-6">
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <SectionCard
             eyebrow={isGerman ? "STAMMDATEN" : "TEMEL BİLGİLER"}
             title={isGerman ? "Mitgliedsdaten" : "Üye Bilgileri"}

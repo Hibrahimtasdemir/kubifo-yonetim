@@ -12,6 +12,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Student = {
   id: string;
@@ -556,6 +557,7 @@ export default async function EditStudentPage({
         <form
           action={updateStudentRegistration}
         >
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <input
             type="hidden"
             name="studentId"

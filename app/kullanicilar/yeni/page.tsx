@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createManagedUser } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Teacher = {
   id: string;
@@ -100,6 +101,7 @@ export default async function NewManagedUserPage({
           action={createManagedUser}
           className="rounded-3xl bg-white p-6 shadow-sm md:p-8"
         >
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <div className="grid gap-5 md:grid-cols-2">
             <div className="md:col-span-2">
               <label

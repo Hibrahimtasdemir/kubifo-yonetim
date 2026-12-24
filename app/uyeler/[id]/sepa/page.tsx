@@ -8,6 +8,7 @@ import SubmitButton from "@/components/ui/SubmitButton";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { replaceAssociationMemberSepaMandate } from "../actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type MemberSepaPageProps = {
   params: Promise<{
@@ -415,6 +416,7 @@ export default async function MemberSepaPage({
                 action={replaceAssociationMemberSepaMandate}
                 className="space-y-4"
               >
+                <FormDraftKeeper hasError={Boolean(error)} />
                 <input type="hidden" name="memberId" value={member.id} />
 
                 <label className={labelClassName}>

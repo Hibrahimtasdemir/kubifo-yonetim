@@ -5,6 +5,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createStudentPayment } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Student = {
   id: string;
@@ -193,6 +194,7 @@ export default async function NewPaymentPage({
           action={createStudentPayment}
           className="rounded-2xl bg-white p-6 shadow-sm md:p-8"
         >
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <input
             type="hidden"
             name="studentId"

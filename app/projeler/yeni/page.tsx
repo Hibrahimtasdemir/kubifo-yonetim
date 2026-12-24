@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createProject } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Props = {
   searchParams: Promise<{
@@ -99,6 +100,7 @@ export default async function NewProjectPage({
           description={t("formDescription")}
         >
           <form action={createProject} className="space-y-6">
+            <FormDraftKeeper hasError={Boolean(errorMessage)} />
             <div className="grid gap-5 md:grid-cols-2">
               <label className="block md:col-span-2">
                 <span className="text-sm font-black text-slate-700">

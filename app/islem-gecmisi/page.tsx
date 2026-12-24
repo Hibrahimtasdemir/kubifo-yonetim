@@ -74,6 +74,7 @@ const actionLabels: Record<AppLocale, Record<string, string>> = {
     association_member_iban_revealed: "Üye IBAN bilgisi görüntülendi",
     donor_created: "Yeni bağışçı kaydedildi",
     donor_deleted: "Bağışçı kaydı silindi",
+    class_attendance_saved: "Yoklama kaydedildi",
     class_created: "Yeni sınıf oluşturuldu",
     class_updated: "Sınıf güncellendi",
     class_archived: "Sınıf arşive alındı",
@@ -196,6 +197,7 @@ class_curriculum_week_resource_removed:
     association_member_iban_revealed: "Mitglieder-IBAN angezeigt",
     donor_created: "Spender angelegt",
     donor_deleted: "Spender gelöscht",
+    class_attendance_saved: "Anwesenheit gespeichert",
     class_created: "Klasse angelegt",
     class_updated: "Klasse aktualisiert",
     class_archived: "Klasse archiviert",
@@ -295,6 +297,7 @@ const entityLabels: Record<AppLocale, Record<string, string>> = {
     expense_category: "Gider kategorisi",
     association_member: "Dernek üyesi",
     donor: "Bağışçı",
+    class_attendance: "Sınıf yoklaması",
     class: "Sınıf",
     education_resource: "Kaynak",
     family_participation_item: "Aile katılım içeriği",
@@ -346,6 +349,7 @@ class_curriculum_week_resource_link:
     expense_category: "Ausgabenkategorie",
     association_member: "Vereinsmitglied",
     donor: "Spender",
+    class_attendance: "Klassenanwesenheit",
     class: "Klasse",
     education_resource: "Material",
     family_participation_item: "Familienbeteiligung",
@@ -513,6 +517,7 @@ function actionClassName(action: string) {
     association_member_iban_revealed: "bg-amber-100 text-amber-800",
     donor_created: "bg-violet-100 text-violet-800",
     donor_deleted: "bg-red-100 text-red-800",
+    class_attendance_saved: "bg-blue-100 text-blue-800",
     class_created: "bg-violet-100 text-violet-800",
     class_updated: "bg-blue-100 text-blue-800",
     class_archived: "bg-amber-100 text-amber-800",
@@ -647,6 +652,31 @@ function fallbackAuditSummary(
   return summaries[locale][action] ?? actionLabel(action, locale);
 }
 const AUDIT_PAGE_SIZE = 25;
+
+function getAttendanceLink(log: AuditLog, locale: AppLocale) {
+  const attendanceDate = log.metadata?.attendance_date;
+
+  if (
+    log.action !== "class_attendance_saved" ||
+    !log.entity_id ||
+    typeof attendanceDate !== "string"
+  ) {
+    return null;
+  }
+
+  const formattedDate = new Intl.DateTimeFormat(
+    locale === "de" ? "de-DE" : "tr-TR",
+    { dateStyle: "long", timeZone: "Europe/Berlin" },
+  ).format(new Date(`${attendanceDate}T12:00:00Z`));
+
+  return {
+    href: `/siniflar/${log.entity_id}/yoklama?date=${attendanceDate}`,
+    label:
+      locale === "de"
+        ? `Anwesenheit vom ${formattedDate} öffnen`
+        : `${formattedDate} yoklamasını aç`,
+  };
+}
 
 function normalizePageNumber(value: string | string[] | undefined) {
   const parsedValue =
@@ -869,6 +899,7 @@ export default async function AuditLogPage({
   log.entity_type,
   locale,
 );
+                const attendanceLink = getAttendanceLink(log, locale);
                 const resolvedEntityLabel = entityLabel(log.entity_type, locale);
                 const displaySummary = isGenericSummary(log.summary)
   ? fallbackAuditSummary(log.action, locale)
@@ -897,6 +928,15 @@ return (
                         <p className="mt-4 text-lg font-bold text-slate-900">
                           {displaySummary}
                         </p>
+
+                        {attendanceLink && (
+                          <Link
+                            href={attendanceLink.href}
+                            className="mt-2 inline-flex min-h-10 items-center text-sm font-bold text-[#264253] underline underline-offset-4"
+                          >
+                            {attendanceLink.label}
+                          </Link>
+                        )}
                       </div>
 
                       <div className="rounded-xl bg-slate-50 px-4 py-3 text-sm sm:min-w-52">

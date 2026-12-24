@@ -95,6 +95,7 @@ const SAFE_PERSONAL_SUMMARIES: Record<string, string> = {
     "Öğrenci silme kontrolünden pasife alındı.",
   student_curriculum_assessments_saved:
     "Öğrenci müfredat değerlendirmeleri kaydedildi.",
+  class_attendance_saved: "Sınıf yoklaması kaydedildi.",
   student_memorization_progress_saved:
     "Öğrenci ezber takibi güncellendi.",
   student_quran_stage_progress_saved:

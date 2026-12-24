@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { updateProject } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Props = {
   params: Promise<{
@@ -145,6 +146,7 @@ export default async function EditProjectPage({
           description={t("formDescription")}
         >
           <form action={updateProject} className="space-y-6">
+            <FormDraftKeeper hasError={Boolean(errorMessage)} />
             <input
               type="hidden"
               name="projectId"

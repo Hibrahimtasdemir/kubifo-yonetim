@@ -7,6 +7,7 @@ import { updateExpense } from "../../actions";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Expense = {
   id: string;
@@ -212,6 +213,7 @@ export default async function EditExpensePage({
           description="Zorunlu alanları kontrol ederek gider kaydını güncelle."
         >
           <form action={updateExpense} className="space-y-6">
+            <FormDraftKeeper hasError={Boolean(formError)} />
             <input type="hidden" name="expenseId" value={expense.id} />
             <input type="hidden" name="month" value={returnMonth} />
 
