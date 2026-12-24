@@ -17,6 +17,7 @@ type Props = {
   }>;
   searchParams: Promise<{
     error?: string;
+    success?: string;
   }>;
 };
 
@@ -220,6 +221,13 @@ export default async function EditAnnouncementPage({
             </Link>
           }
         />
+
+        {query.success === "announcement-copied" && (
+          <ToastNotification
+            type="success"
+            title={t("success.copied")}
+          />
+        )}
 
         {errorMessage && (
           <ToastNotification

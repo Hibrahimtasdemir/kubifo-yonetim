@@ -93,6 +93,7 @@ function getSuccessMessage(success: string | undefined, isGerman: boolean) {
     "position-created": isGerman ? "Neue Position und Verantwortungsbereich wurden hinzugefügt." : "Yeni görev ve sorumluluk alanı eklendi.",
     "member-created": isGerman ? "Neues Vorstandsmitglied wurde hinzugefügt." : "Yeni yönetim kurulu üyesi eklendi.",
     "assignment-created": isGerman ? "Aufgabenzuweisung wurde erfolgreich erstellt." : "Görev ataması başarıyla oluşturuldu.",
+    "assignment-ended": isGerman ? "Aufgabenzuweisung wurde beendet." : "Görev ataması sonlandırıldı.",
   };
 
   return success ? messages[success] ?? null : null;

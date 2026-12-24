@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/ui/PageHeader";
+import ToastNotification from "@/components/ui/ToastNotification";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import SubmitButton from "@/components/ui/SubmitButton";
@@ -164,21 +165,19 @@ export default async function MemberSepaPage({
         />
 
         {success === "updated" && (
-          <div
-            role="status"
-            className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950 shadow-sm"
-          >
-            <p className="font-black">
-              {isGerman
+          <ToastNotification
+            type="success"
+            title={
+              isGerman
                 ? "Neues SEPA-Mandat wurde gespeichert."
-                : "Yeni SEPA mandatı kaydedildi."}
-            </p>
-            <p className="mt-1 text-sm font-semibold leading-6">
-              {isGerman
+                : "Yeni SEPA mandatı kaydedildi."
+            }
+            description={
+              isGerman
                 ? "Ein zuvor aktives Mandat wurde deaktiviert und sicher in der Historie aufbewahrt."
-                : "Önceki aktif mandat varsa pasife alındı ve geçmişte güvenli biçimde saklandı."}
-            </p>
-          </div>
+                : "Önceki aktif mandat varsa pasife alındı ve geçmişte güvenli biçimde saklandı."
+            }
+          />
         )}
 
         {error && (

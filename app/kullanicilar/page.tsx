@@ -11,6 +11,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type UserProfile = {
   id: string;
@@ -122,10 +123,17 @@ function accountStatusTone(isActive: boolean) {
     : ("neutral" as const);
 }
 
-export default async function UsersPage() {
-  const [tAudit, locale] = await Promise.all([
+type UsersPageProps = {
+  searchParams: Promise<{
+    success?: string;
+  }>;
+};
+
+export default async function UsersPage({ searchParams }: UsersPageProps) {
+  const [tAudit, locale, { success }] = await Promise.all([
     getTranslations("FinalI18nAudit2"),
     getLocale(),
+    searchParams,
   ]);
   const isGerman = locale === "de";
   await requireAnyRole("admin");
@@ -310,6 +318,15 @@ export default async function UsersPage() {
             </>
           }
         />
+
+        {success === "1" && (
+          <ToastNotification
+            type="success"
+            title={
+              isGerman ? "Benutzer wurde angelegt." : "Kullanıcı oluşturuldu."
+            }
+          />
+        )}
 
         {databaseError && (
           <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 text-red-800">

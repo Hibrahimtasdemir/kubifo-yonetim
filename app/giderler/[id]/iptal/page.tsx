@@ -235,7 +235,7 @@ export default async function CancelExpensePage({
             />
 
             <p className="mt-2 text-sm text-slate-500">
-              {isGerman ? "Diese Begründung wird im Vorgangsverlauf gespeichert." : "Bu açıklama işlem geçmişinde saklanır."}
+              {isGerman ? "Diese Begründung wird bei der Ausgabe gespeichert und auf der Detailseite angezeigt." : "Bu açıklama gider kaydında saklanır ve detay sayfasında görünür."}
             </p>
 
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

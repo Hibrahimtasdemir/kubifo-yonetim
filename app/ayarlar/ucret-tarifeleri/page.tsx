@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
+import ToastNotification from "@/components/ui/ToastNotification";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
@@ -324,14 +325,7 @@ export default async function FeePlansPage({
         />
 
         {successMessage && (
-          <div
-            role="status"
-            className="mb-6 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-800"
-          >
-            <p className="font-bold">
-              {successMessage}
-            </p>
-          </div>
+          <ToastNotification type="success" title={successMessage} />
         )}
 
         {formError && (

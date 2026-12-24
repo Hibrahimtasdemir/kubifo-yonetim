@@ -9,6 +9,7 @@ import {
 } from "@/lib/campaigns/service";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
+import ToastNotification from "@/components/ui/ToastNotification";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
@@ -160,9 +161,13 @@ export default async function CampaignsPage({
 
   const successMessage =
     query.success === "published"
-      ? "Kampanya yayınlandı."
+      ? locale === "de"
+        ? "Kampagne wurde veröffentlicht."
+        : "Kampanya yayınlandı."
       : query.success === "draft-created"
-        ? "Kampanya taslak olarak kaydedildi."
+        ? locale === "de"
+          ? "Kampagne wurde als Entwurf gespeichert."
+          : "Kampanya taslak olarak kaydedildi."
         : null;
 
   return (
@@ -200,9 +205,7 @@ export default async function CampaignsPage({
         />
 
         {successMessage && (
-          <div className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-bold text-emerald-800 shadow-sm">
-            {successMessage}
-          </div>
+          <ToastNotification type="success" title={successMessage} />
         )}
 
         <section className="mb-6 grid gap-4 sm:grid-cols-3">

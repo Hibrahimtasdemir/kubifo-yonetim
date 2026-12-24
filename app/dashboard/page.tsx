@@ -619,6 +619,19 @@ export default async function Home() {
   const cashBalance = getBalance("cash");
   const bankBalance = getBalance("manual_bank");
 
+  const getBalanceLabel = (
+    code: "cash" | "manual_bank",
+    amount: number | null
+  ) =>
+    financeBalances.some((row) => row.account_code === code)
+      ? formatAccountBalance(amount)
+      : locale === "de"
+        ? "Konto fehlt"
+        : "Hesap yok";
+
+  const cashBalanceLabel = getBalanceLabel("cash", cashBalance);
+  const bankBalanceLabel = getBalanceLabel("manual_bank", bankBalance);
+
   const totalRegisteredBalance =
     cashBalance !== null && bankBalance !== null
       ? fromCents(toCents(cashBalance) + toCents(bankBalance))
@@ -1186,7 +1199,7 @@ export default async function Home() {
                               {locale === "de" ? "Kasse" : "Kasa"}
                             </p>
                             <p className="mt-2 break-words text-base font-black tabular-nums text-emerald-900">
-                              {formatAccountBalance(cashBalance)}
+                              {cashBalanceLabel}
                             </p>
                           </div>
 
@@ -1195,7 +1208,7 @@ export default async function Home() {
                               {locale === "de" ? "Bank" : "Banka"}
                             </p>
                             <p className="mt-2 break-words text-base font-black tabular-nums text-blue-900">
-                              {formatAccountBalance(bankBalance)}
+                              {bankBalanceLabel}
                             </p>
                           </div>
 
@@ -1585,7 +1598,7 @@ export default async function Home() {
                     </dt>
 
                     <dd className="shrink-0 font-black tabular-nums text-emerald-800">
-                      {formatAccountBalance(cashBalance)}
+                      {cashBalanceLabel}
                     </dd>
                   </div>
 
@@ -1597,7 +1610,7 @@ export default async function Home() {
                     </dt>
 
                     <dd className="shrink-0 font-black tabular-nums text-blue-800">
-                      {formatAccountBalance(bankBalance)}
+                      {bankBalanceLabel}
                     </dd>
                   </div>
                 </dl>

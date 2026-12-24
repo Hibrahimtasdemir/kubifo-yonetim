@@ -1589,7 +1589,7 @@
         "inactiveDateHelp": "Das Austrittsdatum darf nicht vor der Erstellung des Schülerdatensatzes liegen. Ein zukünftiges Datum ist nicht zulässig. Eine noch nicht begonnene Bildungsanmeldung wird beim Deaktivieren ebenfalls geschlossen.",
         "reason": "Grund der Deaktivierung",
         "reasonPlaceholder": "z. B. Umzug in eine andere Stadt und keine weitere Teilnahme am Programm.",
-        "reasonHelp": "Mindestens 10 und höchstens 500 Zeichen. Die Begründung wird im Vorgangsverlauf gespeichert."
+        "reasonHelp": "Mindestens 10 und höchstens 500 Zeichen. Die Begründung wird bei der Zahlung gespeichert und auf der Belegseite angezeigt."
       },
       "blocked": {
         "eyebrow": "VORGANG GESPERRT",

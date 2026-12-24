@@ -4,6 +4,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { saveOpeningBalance } from "./actions";
 import PageHeader from "@/components/ui/PageHeader";
+import ToastNotification from "@/components/ui/ToastNotification";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
@@ -165,6 +166,25 @@ function formatBalance(
   return formatEuro(amount);
 }
 
+function notCalculableLabel(isGerman: boolean) {
+  return isGerman ? "Nicht berechenbar" : "Hesaplanamıyor";
+}
+
+/**
+ * Hareketler ancak başlangıç bakiyesinden sonra sayıldığı için, başlangıç
+ * tanımlı değilse 0 € yerine hesaplanamadığı açıkça yazılır.
+ */
+function formatMovement(
+  amount: number,
+  isCalculable: boolean,
+  isGerman: boolean,
+  sign = ""
+) {
+  return isCalculable
+    ? `${sign}${formatEuro(amount)}`
+    : notCalculableLabel(isGerman);
+}
+
 function accountMovementLabel(code: AccountCode, isGerman: boolean) {
   return code === "cash"
     ? isGerman
@@ -322,8 +342,14 @@ if (
     (row) => row.account.code === "manual_bank"
   );
 
+  const isCashAccountMissing = !cashRow;
+  const isBankAccountMissing = !bankRow;
+  const missingAccountCount =
+    Number(isCashAccountMissing) + Number(isBankAccountMissing);
+
+  // Toplamlar iki hesabı birlikte kapsar; Dashboard da aynı kuralı kullanır.
   const totalRecordedBalance =
-    accountRows.length > 0 &&
+    missingAccountCount === 0 &&
     accountRows.every((row) => row.currentBalance !== null)
       ? fromCents(
           accountRows.reduce(
@@ -332,7 +358,6 @@ if (
           )
         )
       : null;
-
 
   const monthlyIncomeTotal = fromCents(
     accountRows.reduce(
@@ -351,6 +376,9 @@ if (
   const monthlyNetTotal = fromCents(
     toCents(monthlyIncomeTotal) - toCents(monthlyExpenseTotal)
   );
+  const areMonthlyTotalsCalculable =
+    missingAccountCount === 0 &&
+    accountRows.every((row) => row.currentBalance !== null);
 
   const configuredAccountCount = accountRows.filter(
     (row) => row.openingBalance
@@ -362,26 +390,21 @@ if (
     accountRows.length - configuredAccountCount;
 const hasFinanceAccounts = accountRows.length > 0;
 
-const hasCashAccount = Boolean(cashRow);
-const hasBankAccount = Boolean(bankRow);
+const accountMissingLabel = isGerman ? "Konto fehlt" : "Hesap yok";
 
-const cashBalanceLabel = hasCashAccount
-  ? formatBalance(cashRow?.currentBalance, isGerman)
-  : isGerman
-    ? "Nicht definiert"
-    : "Tanımlanmadı";
+const cashBalanceLabel = cashRow
+  ? formatBalance(cashRow.currentBalance, isGerman)
+  : accountMissingLabel;
 
-const bankBalanceLabel = hasBankAccount
-  ? formatBalance(bankRow?.currentBalance, isGerman)
-  : isGerman
-    ? "Nicht definiert"
-    : "Tanımlanmadı";
+const bankBalanceLabel = bankRow
+  ? formatBalance(bankRow.currentBalance, isGerman)
+  : accountMissingLabel;
 
-const totalBalanceLabel = hasFinanceAccounts
-  ? formatBalance(totalRecordedBalance, isGerman)
-  : isGerman
-    ? "Nicht berechenbar"
-    : "Hesaplanamadı";
+const totalBalanceLabel =
+  totalRecordedBalance === null
+    ? notCalculableLabel(isGerman)
+    : formatEuro(totalRecordedBalance);
+
   const summaryCards = [
     {
       title: isGerman ? "KASSENBESTAND" : "KASA BAKİYESİ",
@@ -428,13 +451,19 @@ const totalBalanceLabel = hasFinanceAccounts
       title: isGerman
         ? "NETTOBEWEGUNG DES ZEITRAUMS"
         : "DÖNEM NET HAREKETİ",
-      value: hasFinanceAccounts
-  ? formatEuro(monthlyNetTotal)
-  : "—",
+      value: formatMovement(
+        monthlyNetTotal,
+        areMonthlyTotalsCalculable,
+        isGerman
+      ),
       description: `${formatMonth(selectedMonth, locale)} ${
         isGerman ? "Einnahmen − Ausgaben" : "gelir − gider"
       }`,
-      tone: monthlyNetTotal >= 0 ? "violet" : "amber",
+      tone: !areMonthlyTotalsCalculable
+        ? "slate"
+        : monthlyNetTotal >= 0
+          ? "violet"
+          : "amber",
     },
   ] as const;
 
@@ -478,21 +507,19 @@ const totalBalanceLabel = hasFinanceAccounts
         />
 
         {success === "opening-balance-saved" && (
-          <div
-            role="status"
-            className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-800 shadow-sm"
-          >
-            <p className="font-black">
-              {isGerman
+          <ToastNotification
+            type="success"
+            title={
+              isGerman
                 ? "Anfangsbestand wurde gespeichert."
-                : "Başlangıç bakiyesi kaydedildi."}
-            </p>
-            <p className="mt-1 text-sm leading-6">
-              {isGerman
-                ? "Gültige Einnahmen und Ausgaben nach dem gewählten Datum werden automatisch in die Berechnung einbezogen."
-                : "Seçilen tarihten sonraki geçerli gelir ve giderler hesaplamaya otomatik olarak dâhil edilir."}
-            </p>
-          </div>
+                : "Başlangıç bakiyesi kaydedildi."
+            }
+            description={
+              isGerman
+                ? "Gültige Einnahmen und Ausgaben nach dem gewählten Datum werden automatisch berücksichtigt."
+                : "Seçilen tarihten sonraki geçerli gelir ve giderler hesaba otomatik katılır."
+            }
+          />
         )}
 
         {formError && (
@@ -543,18 +570,51 @@ const totalBalanceLabel = hasFinanceAccounts
     </p>
   </div>
 )}
-        {(missingOpeningBalanceCount > 0 || negativeBalanceCount > 0) && (
+        {((hasFinanceAccounts && missingAccountCount > 0) ||
+          missingOpeningBalanceCount > 0 ||
+          negativeBalanceCount > 0) && (
           <div className="mb-6 grid gap-3 md:grid-cols-2">
+            {hasFinanceAccounts && isCashAccountMissing && (
+              <div
+                role="status"
+                className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-sm"
+              >
+                <p className="font-black">
+                  {isGerman ? "Kassenkonto fehlt" : "Kasa hesabı eksik"}
+                </p>
+                <p className="mt-1 text-sm leading-6">
+                  {isGerman
+                    ? "Bareinnahmen und Barausgaben sind auf dieser Seite nicht enthalten. Die Einträge sind nicht gelöscht; du findest sie unter Zahlungen und Ausgaben. Das Kassenkonto muss von der technischen Administration aktiviert werden."
+                    : "Elden gelir ve giderler bu sayfaya dâhil değil. Kayıtlar silinmedi; Ödemeler ve Giderler sayfalarında görünür. Kasa hesabının sistem yöneticisi tarafından etkinleştirilmesi gerekir."}
+                </p>
+              </div>
+            )}
+
+            {hasFinanceAccounts && isBankAccountMissing && (
+              <div
+                role="status"
+                className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-sm"
+              >
+                <p className="font-black">
+                  {isGerman ? "Bankkonto fehlt" : "Banka hesabı eksik"}
+                </p>
+                <p className="mt-1 text-sm leading-6">
+                  {isGerman
+                    ? "Manuelle Bankbewegungen sind auf dieser Seite nicht enthalten. Die Einträge sind nicht gelöscht; du findest sie unter Zahlungen und Ausgaben. Das Bankkonto muss von der technischen Administration aktiviert werden."
+                    : "Manuel banka hareketleri bu sayfaya dâhil değil. Kayıtlar silinmedi; Ödemeler ve Giderler sayfalarında görünür. Banka hesabının sistem yöneticisi tarafından etkinleştirilmesi gerekir."}
+                </p>
+              </div>
+            )}
+
             {missingOpeningBalanceCount > 0 && (
               <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-sm">
                 <p className="font-black">
                   {isGerman ? "Anfangsbestand fehlt" : "Başlangıç bakiyesi eksik"}
                 </p>
                 <p className="mt-1 text-sm leading-6">
-                  {missingOpeningBalanceCount}{" "}
                   {isGerman
-                    ? "Konten haben noch keinen definierten Anfangsbestand."
-                    : "hesap için başlangıç bakiyesi henüz tanımlanmadı."}
+                    ? `Konten ohne Anfangsbestand: ${missingOpeningBalanceCount}. Bis dahin können Saldo und Bewegungen nicht berechnet werden. Du kannst ihn unten in den Kontodetails eintragen.`
+                    : `${missingOpeningBalanceCount} hesap için başlangıç bakiyesi tanımlanmadı. Tanımlanana kadar bakiye ve hareketler hesaplanamaz. Aşağıdaki hesap detaylarından girebilirsin.`}
                 </p>
               </div>
             )}
@@ -651,13 +711,34 @@ const totalBalanceLabel = hasFinanceAccounts
           actions={
             <>
               <StatusPill tone="success">
-                {isGerman ? "Einnahmen" : "Gelir"}: {formatEuro(monthlyIncomeTotal)}
+                {isGerman ? "Einnahmen" : "Gelir"}:{" "}
+                {formatMovement(
+                  monthlyIncomeTotal,
+                  areMonthlyTotalsCalculable,
+                  isGerman
+                )}
               </StatusPill>
               <StatusPill tone="danger">
-                {isGerman ? "Ausgaben" : "Gider"}: {formatEuro(monthlyExpenseTotal)}
+                {isGerman ? "Ausgaben" : "Gider"}:{" "}
+                {formatMovement(
+                  monthlyExpenseTotal,
+                  areMonthlyTotalsCalculable,
+                  isGerman
+                )}
               </StatusPill>
-              <StatusPill tone={monthlyNetTotal >= 0 ? "violet" : "warning"}>
-                {isGerman ? "Netto" : "Net"}: {formatEuro(monthlyNetTotal)}
+              <StatusPill
+                tone={
+                  areMonthlyTotalsCalculable && monthlyNetTotal >= 0
+                    ? "violet"
+                    : "warning"
+                }
+              >
+                {isGerman ? "Netto" : "Net"}:{" "}
+                {formatMovement(
+                  monthlyNetTotal,
+                  areMonthlyTotalsCalculable,
+                  isGerman
+                )}
               </StatusPill>
             </>
           }
@@ -666,6 +747,7 @@ const totalBalanceLabel = hasFinanceAccounts
             <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:items-start">
               {accountRows.map((row) => {
                 const accent = accountAccentClasses(row.account.code);
+                const isCalculable = row.currentBalance !== null;
                 const incomeWidth = percentageOfTotal(
                   row.monthlyIncome,
                   maximumMonthlyMovement
@@ -688,23 +770,26 @@ const totalBalanceLabel = hasFinanceAccounts
                           {accountMovementLabel(
                             row.account.code,
                             isGerman
-                          ).toUpperCase()}
+                          ).toLocaleUpperCase(isGerman ? "de-DE" : "tr-TR")}
                         </p>
                         <h3 className="mt-2 break-words text-xl font-black text-slate-950">
                           {row.account.name}
                         </h3>
                       </div>
 
-                      <StatusPill
-                        tone={
-                          row.monthlyNet >= 0
-                            ? accountTone(row.account.code)
-                            : "warning"
-                        }
-                        className="shrink-0"
-                      >
-                        {isGerman ? "Netto" : "Net"} {formatEuro(row.monthlyNet)}
-                      </StatusPill>
+                      {isCalculable && (
+                        <StatusPill
+                          tone={
+                            row.monthlyNet >= 0
+                              ? accountTone(row.account.code)
+                              : "warning"
+                          }
+                          className="shrink-0"
+                        >
+                          {isGerman ? "Netto" : "Net"}:{" "}
+                          {formatMovement(row.monthlyNet, isCalculable, isGerman)}
+                        </StatusPill>
+                      )}
                     </div>
 
                     <div className="mt-5 space-y-4">
@@ -714,24 +799,26 @@ const totalBalanceLabel = hasFinanceAccounts
                             {isGerman ? "Einnahmen" : "Gelir"}
                           </span>
                           <span className="break-words text-right font-black tabular-nums text-emerald-700">
-                            + {formatEuro(row.monthlyIncome)}
+                            {formatMovement(row.monthlyIncome, isCalculable, isGerman, "+ ")}
                           </span>
                         </div>
-                        <div
-                          className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
-                          role="progressbar"
-                          aria-label={`${row.account.name} ${
-                            isGerman ? "Zeitraumeinnahmen" : "dönem geliri"
-                          }`}
-                          aria-valuemin={0}
-                          aria-valuemax={maximumMonthlyMovement}
-                          aria-valuenow={row.monthlyIncome}
-                        >
+                        {isCalculable && (
                           <div
-                            className={`h-full rounded-full ${accent.bar}`}
-                            style={{ width: `${incomeWidth}%` }}
-                          />
-                        </div>
+                            className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
+                            role="progressbar"
+                            aria-label={`${row.account.name} ${
+                              isGerman ? "Zeitraumeinnahmen" : "dönem geliri"
+                            }`}
+                            aria-valuemin={0}
+                            aria-valuemax={maximumMonthlyMovement}
+                            aria-valuenow={row.monthlyIncome}
+                          >
+                            <div
+                              className={`h-full rounded-full ${accent.bar}`}
+                              style={{ width: `${incomeWidth}%` }}
+                            />
+                          </div>
+                        )}
                       </div>
 
                       <div>
@@ -740,26 +827,37 @@ const totalBalanceLabel = hasFinanceAccounts
                             {isGerman ? "Ausgaben" : "Gider"}
                           </span>
                           <span className="break-words text-right font-black tabular-nums text-red-700">
-                            − {formatEuro(row.monthlyExpense)}
+                            {formatMovement(row.monthlyExpense, isCalculable, isGerman, "− ")}
                           </span>
                         </div>
-                        <div
-                          className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
-                          role="progressbar"
-                          aria-label={`${row.account.name} ${
-                            isGerman ? "Zeitraumausgaben" : "dönem gideri"
-                          }`}
-                          aria-valuemin={0}
-                          aria-valuemax={maximumMonthlyMovement}
-                          aria-valuenow={row.monthlyExpense}
-                        >
+                        {isCalculable && (
                           <div
-                            className="h-full rounded-full bg-red-500"
-                            style={{ width: `${expenseWidth}%` }}
-                          />
-                        </div>
+                            className="mt-2 h-2.5 overflow-hidden rounded-full bg-slate-100"
+                            role="progressbar"
+                            aria-label={`${row.account.name} ${
+                              isGerman ? "Zeitraumausgaben" : "dönem gideri"
+                            }`}
+                            aria-valuemin={0}
+                            aria-valuemax={maximumMonthlyMovement}
+                            aria-valuenow={row.monthlyExpense}
+                          >
+                            <div
+                              className="h-full rounded-full bg-red-500"
+                              style={{ width: `${expenseWidth}%` }}
+                            />
+                          </div>
+                        )}
                       </div>
                     </div>
+
+                    {row.openingBalance &&
+                      row.openingBalance.balance_date >= monthStart && (
+                        <p className="mt-4 text-xs leading-5 text-slate-500">
+                          {isGerman
+                            ? `Enthält nur Bewegungen nach dem Anfangsdatum (${formatDate(row.openingBalance.balance_date, locale, isGerman)}).`
+                            : `Yalnızca başlangıç tarihinden (${formatDate(row.openingBalance.balance_date, locale, isGerman)}) sonraki hareketler dâhildir.`}
+                        </p>
+                      )}
 
                     <div className="mt-5 flex min-w-0 flex-col gap-3 rounded-xl border border-slate-300 bg-slate-50 p-4 sm:flex-row sm:items-end sm:justify-between">
                       <div className="min-w-0">
@@ -844,6 +942,7 @@ const totalBalanceLabel = hasFinanceAccounts
             <div className="grid min-w-0 gap-5 xl:grid-cols-2 xl:items-start">
               {accountRows.map((row) => {
                 const accent = accountAccentClasses(row.account.code);
+                const isCalculable = row.currentBalance !== null;
 
                 return (
                   <article
@@ -859,7 +958,7 @@ const totalBalanceLabel = hasFinanceAccounts
                             {accountMovementLabel(
                               row.account.code,
                               isGerman
-                            ).toUpperCase()}
+                            ).toLocaleUpperCase(isGerman ? "de-DE" : "tr-TR")}
                           </p>
                           <h3 className="mt-2 break-words text-xl font-black text-slate-950 sm:text-2xl">
                             {row.account.name}
@@ -920,15 +1019,19 @@ const totalBalanceLabel = hasFinanceAccounts
                             {isGerman ? "ANFANGSBESTAND" : "BAŞLANGIÇ BAKİYESİ"}
                           </p>
                           <p className="mt-2 break-words text-xl font-black tabular-nums text-slate-900">
-                            {formatEuro(row.openingAmount)}
+                            {row.openingBalance
+                              ? formatEuro(row.openingAmount)
+                              : formatBalance(null, isGerman)}
                           </p>
-                          <p className="mt-2 text-xs text-slate-500">
-                            {formatDate(
-                              row.openingBalance?.balance_date ?? null,
-                              locale,
-                              isGerman
-                            )}
-                          </p>
+                          {row.openingBalance && (
+                            <p className="mt-2 text-xs text-slate-500">
+                              {formatDate(
+                                row.openingBalance.balance_date,
+                                locale,
+                                isGerman
+                              )}
+                            </p>
+                          )}
                         </div>
 
                         <div className="min-w-0 rounded-xl border border-[#264253]/25 bg-[#edf4f7] p-4">
@@ -944,7 +1047,11 @@ const totalBalanceLabel = hasFinanceAccounts
                                 : "text-red-700"
                             }`}
                           >
-                            {formatEuro(row.totalIncome - row.totalExpense)}
+                            {formatMovement(
+                              row.totalIncome - row.totalExpense,
+                              isCalculable,
+                              isGerman
+                            )}
                           </p>
                           <p className="mt-2 text-xs text-[#264253]">
                             {isGerman
@@ -960,7 +1067,7 @@ const totalBalanceLabel = hasFinanceAccounts
                               : "SONRAKİ GELİRLER"}
                           </p>
                           <p className="mt-2 break-words text-xl font-black tabular-nums text-emerald-800">
-                            + {formatEuro(row.totalIncome)}
+                            {formatMovement(row.totalIncome, isCalculable, isGerman, "+ ")}
                           </p>
                         </div>
 
@@ -971,7 +1078,7 @@ const totalBalanceLabel = hasFinanceAccounts
                               : "SONRAKİ GİDERLER"}
                           </p>
                           <p className="mt-2 break-words text-xl font-black tabular-nums text-red-800">
-                            − {formatEuro(row.totalExpense)}
+                            {formatMovement(row.totalExpense, isCalculable, isGerman, "− ")}
                           </p>
                         </div>
                       </div>
@@ -979,13 +1086,18 @@ const totalBalanceLabel = hasFinanceAccounts
                       <div className="mt-4 min-w-0 rounded-xl border border-slate-300 bg-white p-4">
                         <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                           <p className="break-words text-xs font-black tracking-[0.14em] text-[#264253]">
-                            {formatMonth(selectedMonth, locale).toUpperCase()}{" "}
+                            {formatMonth(selectedMonth, locale).toLocaleUpperCase(isGerman ? "de-DE" : "tr-TR")}{" "}
                             {isGerman ? "ZEITRAUM" : "DÖNEMİ"}
                           </p>
                           <StatusPill
-                            tone={row.monthlyNet >= 0 ? "violet" : "warning"}
+                            tone={
+                              isCalculable && row.monthlyNet >= 0
+                                ? "violet"
+                                : "warning"
+                            }
                           >
-                            {isGerman ? "Netto" : "Net"} {formatEuro(row.monthlyNet)}
+                            {isGerman ? "Netto" : "Net"}:{" "}
+                        {formatMovement(row.monthlyNet, isCalculable, isGerman)}
                           </StatusPill>
                         </div>
 
@@ -995,7 +1107,7 @@ const totalBalanceLabel = hasFinanceAccounts
                               {isGerman ? "Einnahmen" : "Gelir"}
                             </p>
                             <p className="mt-1 break-words text-lg font-black tabular-nums text-emerald-700">
-                              + {formatEuro(row.monthlyIncome)}
+                              {formatMovement(row.monthlyIncome, isCalculable, isGerman, "+ ")}
                             </p>
                           </div>
                           <div className="min-w-0">
@@ -1003,7 +1115,7 @@ const totalBalanceLabel = hasFinanceAccounts
                               {isGerman ? "Ausgaben" : "Gider"}
                             </p>
                             <p className="mt-1 break-words text-lg font-black tabular-nums text-red-700">
-                              − {formatEuro(row.monthlyExpense)}
+                              {formatMovement(row.monthlyExpense, isCalculable, isGerman, "− ")}
                             </p>
                           </div>
                           <div className="min-w-0">
@@ -1017,7 +1129,11 @@ const totalBalanceLabel = hasFinanceAccounts
                                   : "text-amber-700"
                               }`}
                             >
-                              {formatEuro(row.monthlyNet)}
+                              {formatMovement(
+                                row.monthlyNet,
+                                isCalculable,
+                                isGerman
+                              )}
                             </p>
                           </div>
                         </div>

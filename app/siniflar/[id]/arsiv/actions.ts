@@ -14,7 +14,7 @@ function getStringValue(formData: FormData, key: string) {
 
 function redirectWithError(classId: string, message: string): never {
   redirect(
-    `/siniflar/${classId}/arsivle?error=${encodeURIComponent(message)}`
+    `/siniflar/${classId}/arsiv?error=${encodeURIComponent(message)}`
   );
 }
 
