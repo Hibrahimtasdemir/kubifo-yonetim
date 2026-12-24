@@ -278,7 +278,9 @@ export default async function TeacherDashboard({
           completedAttendanceCount={
             dashboardData.completedAttendanceCount
           }
-          totalClassCount={dashboardData.classCount}
+          dueAttendanceCount={
+            dashboardData.dueAttendanceCount
+          }
           followUpCount={dashboardData.followUpCount}
           unreadAnnouncementCount={
             dashboardData.announcementSummary.unreadCount

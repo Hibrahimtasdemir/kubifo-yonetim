@@ -13,7 +13,7 @@ const { outputText } = ts.transpileModule(
 );
 const context = { exports: {} };
 vm.runInNewContext(outputText, context);
-const { isClassLessonDate } = context.exports;
+const { getLatestLessonDate, isClassLessonDate } = context.exports;
 
 const christmas = [{ starts_on: "2026-12-23", ends_on: "2027-01-06" }];
 
@@ -43,4 +43,26 @@ test("hafta içi sınıfları Pazartesi-Cuma ders yapar", () => {
 
 test("tanınmayan ders gününde uyarı kaybolmaz", () => {
   assert.equal(isClassLessonDate("Bilinmiyor", "2026-12-17", []), true);
+});
+
+const latest = (today, meetingDay = "Cumartesi") =>
+  getLatestLessonDate({
+    meetingDay,
+    today,
+    schoolBreaks: christmas,
+    lookbackDays: 7,
+  });
+
+test("tatilde son yapılan ders esas alınır, gelecek ders alınmaz", () => {
+  assert.equal(latest("2026-12-24"), "2026-12-19");
+});
+
+test("ders gününde bugünün dersi esas alınır", () => {
+  assert.equal(latest("2026-12-19"), "2026-12-19");
+  assert.equal(latest("2027-01-09"), "2027-01-09");
+});
+
+test("son 7 günde ders yoksa tarih dönmez", () => {
+  assert.equal(latest("2026-12-26"), null);
+  assert.equal(latest("2027-01-08"), null);
 });

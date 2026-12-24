@@ -1,11 +1,19 @@
 import "server-only";
 
 import type { AppUser } from "@/lib/auth";
+import {
+  getLatestLessonDate,
+  shiftIsoDate,
+} from "@/lib/calendar/lesson-days";
+import { getLessonBlockingBreaks } from "@/lib/calendar/school-breaks";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getTeacherDashboardAnnouncementSummary } from "@/lib/dashboard/teacherAnnouncements";
 import { calculateTeacherWeeklyAssessmentSummary } from "@/lib/dashboard/teacher-weekly-assessment-summary";
 
 export type TeacherDashboardLocale = "tr" | "de";
+
+// Kaçırılan yoklama, dersten sonraki bir hafta boyunca hatırlatılır.
+const ATTENDANCE_LOOKBACK_DAYS = 7;
 
 export type TeacherDashboardWorkspaceItem = {
   classId: string;
@@ -26,11 +34,18 @@ export type TeacherDashboardWorkspaceItem = {
   completedCount: number;
   totalWeeks: number;
   progressPercentage: number;
+  assessmentWeekId: string | null;
+  assessmentWeekNumber: number | null;
   pendingAssessmentCount: number;
   reviewNeededCount: number;
   memorizationLearningCount: number;
   quranOverdueCount: number;
-  attendanceState: "complete" | "pending" | "no-students";
+  attendanceDate: string | null;
+  attendanceState:
+    | "complete"
+    | "pending"
+    | "no-students"
+    | "no-lesson";
   attendanceRecordedCount: number;
   attendanceExpectedCount: number;
   attentionCount: number;
@@ -73,6 +88,7 @@ type StudentRow = {
 type AttendanceRecord = {
   class_id: string;
   student_id: string;
+  attendance_date: string;
 };
 
 type TeacherAssignmentRow = {
@@ -141,6 +157,7 @@ type ReadyTeacherDashboardData = {
   classCount: number;
   studentCount: number;
   completedAttendanceCount: number;
+  dueAttendanceCount: number;
   announcementSummary: Awaited<
     ReturnType<typeof getTeacherDashboardAnnouncementSummary>
   >;
@@ -179,14 +196,30 @@ function getTodayInBerlin() {
   return `${year}-${month}-${day}`;
 }
 
-function getAttendanceReferenceDate(today: string) {
-  const date = new Date(`${today}T12:00:00Z`);
-  const dayOfWeek = date.getUTCDay();
-  const dayDifference = dayOfWeek === 0 ? -1 : 6 - dayOfWeek;
+function getAttendanceState(
+  row:
+    | {
+        attendanceDate: string | null;
+        expectedCount: number;
+        isComplete: boolean;
+      }
+    | undefined,
+) {
+  if (!row || row.expectedCount === 0) return "no-students" as const;
+  if (!row.attendanceDate) return "no-lesson" as const;
 
-  date.setUTCDate(date.getUTCDate() + dayDifference);
+  return row.isComplete ? ("complete" as const) : ("pending" as const);
+}
 
-  return date.toISOString().slice(0, 10);
+function formatLessonDate(
+  value: string,
+  locale: TeacherDashboardLocale,
+) {
+  return new Intl.DateTimeFormat(locale === "de" ? "de-DE" : "tr-TR", {
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/Berlin",
+  }).format(new Date(`${value}T12:00:00Z`));
 }
 
 function getWeekRange(today: string) {
@@ -231,10 +264,10 @@ function getAttentionCopy(locale: TeacherDashboardLocale) {
           "{count} Mitteilungen warten darauf, gelesen zu werden.",
         attendanceTitle: "Anwesenheit noch offen",
         attendanceDescription:
-          "{recorded} von {expected} Schülern wurden erfasst.",
+          "Unterricht am {date}: {recorded} von {expected} Schülern wurden erfasst.",
         assessmentTitle: "Schülerbewertungen offen",
         assessmentDescription:
-          "{count} Schüler müssen für die aktuelle Woche noch bewertet werden.",
+          "Unterrichtswoche {week}: {count} Schüler müssen noch bewertet werden.",
         reviewTitle: "Wiederholung erforderlich",
         reviewDescription:
           "{count} Schüler benötigen laut Bewertung eine Wiederholung.",
@@ -248,10 +281,10 @@ function getAttentionCopy(locale: TeacherDashboardLocale) {
           "{count} duyuru okunmayı bekliyor.",
         attendanceTitle: "Yoklama henüz tamamlanmadı",
         attendanceDescription:
-          "{expected} öğrenciden {recorded} öğrencinin yoklaması kaydedildi.",
+          "{date} dersi: {expected} öğrenciden {recorded} öğrencinin yoklaması kaydedildi.",
         assessmentTitle: "Öğrenci değerlendirmeleri bekliyor",
         assessmentDescription:
-          "Bu hafta için {count} öğrencinin değerlendirmesi henüz tamamlanmadı.",
+          "{week}. hafta dersi için {count} öğrencinin değerlendirmesi henüz tamamlanmadı.",
         reviewTitle: "Tekrar gereken öğrenciler var",
         reviewDescription:
           "Değerlendirmeye göre {count} öğrenci tekrar çalışması gerektiriyor.",
@@ -303,7 +336,10 @@ export async function getTeacherDashboardData({
   }
 
   const today = getTodayInBerlin();
-  const attendanceDate = getAttendanceReferenceDate(today);
+  const attendanceRangeStart = shiftIsoDate(
+    today,
+    1 - ATTENDANCE_LOOKBACK_DAYS,
+  );
   const weekRange = getWeekRange(today);
 
   const [
@@ -311,6 +347,7 @@ export async function getTeacherDashboardData({
     enrollmentsResponse,
     attendanceResponse,
     curriculumAssignmentsResponse,
+    schoolBreaks,
   ] = await Promise.all([
     supabaseAdmin
       .from("classes")
@@ -327,14 +364,16 @@ export async function getTeacherDashboardData({
       .eq("is_active", true),
     supabaseAdmin
       .from("attendance_records")
-      .select("class_id, student_id")
+      .select("class_id, student_id, attendance_date")
       .in("class_id", assignedClassIds)
-      .eq("attendance_date", attendanceDate),
+      .gte("attendance_date", attendanceRangeStart)
+      .lte("attendance_date", today),
     supabaseAdmin
       .from("class_curriculum_assignments")
       .select("id, class_id, curriculum_program_id")
       .in("class_id", assignedClassIds)
       .eq("is_active", true),
+    getLessonBlockingBreaks(attendanceRangeStart, today),
   ]);
 
   const curriculumAssignments =
@@ -490,9 +529,16 @@ export async function getTeacherDashboardData({
     const expectedStudentIds =
       studentIdsByClassId.get(classRoom.id) ??
       new Set<string>();
+    const attendanceDate = getLatestLessonDate({
+      meetingDay: classRoom.meeting_day,
+      today,
+      schoolBreaks,
+      lookbackDays: ATTENDANCE_LOOKBACK_DAYS,
+    });
     const classRecords = validAttendanceRecords.filter(
       (record) =>
         record.class_id === classRoom.id &&
+        record.attendance_date === attendanceDate &&
         expectedStudentIds.has(record.student_id),
     );
     const recordedCount = new Set(
@@ -502,6 +548,7 @@ export async function getTeacherDashboardData({
 
     return {
       classRoom,
+      attendanceDate,
       expectedCount,
       recordedCount,
       isComplete:
@@ -564,13 +611,8 @@ export async function getTeacherDashboardData({
         completedCount: 0,
         totalWeeks: 0,
         progressPercentage: 0,
-        attendanceState:
-          !attendanceRow ||
-          attendanceRow.expectedCount === 0
-            ? ("no-students" as const)
-            : attendanceRow.isComplete
-              ? ("complete" as const)
-              : ("pending" as const),
+        assessmentWeek: null,
+        attendanceState: getAttendanceState(attendanceRow),
       };
     }
 
@@ -634,6 +676,21 @@ export async function getTeacherDashboardData({
           focusSchedule.curriculum_week_id,
         ) ?? null
       : firstIncompleteWeek ?? null;
+    // Değerlendirme yalnızca işlenmiş ders için istenir. Ders takvimi yoksa
+    // önceki davranış gibi sıradaki hafta kullanılır.
+    const lastHeldSchedule = plannedSchedules.findLast(
+      (schedule) =>
+        Boolean(schedule.planned_date) &&
+        schedule.planned_date! <= today,
+    );
+    const assessmentWeek =
+      plannedSchedules.length === 0
+        ? focusWeek
+        : lastHeldSchedule
+          ? curriculumWeekById.get(
+              lastHeldSchedule.curriculum_week_id,
+            ) ?? null
+          : null;
     const completedCount = weeks.filter(
       (week) =>
         progressByWeekId.get(week.id)?.is_completed,
@@ -665,20 +722,15 @@ export async function getTeacherDashboardData({
       completedCount,
       totalWeeks,
       progressPercentage,
-      attendanceState:
-        !attendanceRow ||
-        attendanceRow.expectedCount === 0
-          ? ("no-students" as const)
-          : attendanceRow.isComplete
-            ? ("complete" as const)
-            : ("pending" as const),
+      assessmentWeek,
+      attendanceState: getAttendanceState(attendanceRow),
     };
   });
 
-  const focusWeekIds = Array.from(
+  const assessmentWeekIds = Array.from(
     new Set(
       curriculumRows
-        .map((row) => row.focusWeek?.id)
+        .map((row) => row.assessmentWeek?.id)
         .filter(
           (weekId): weekId is string =>
             Boolean(weekId),
@@ -694,7 +746,7 @@ export async function getTeacherDashboardData({
     quranReadingProfilesResponse,
   ] = await Promise.all([
     curriculumAssignmentIds.length > 0 &&
-    focusWeekIds.length > 0
+    assessmentWeekIds.length > 0
       ? supabaseAdmin
           .from("student_curriculum_assessments")
           .select(
@@ -704,7 +756,7 @@ export async function getTeacherDashboardData({
             "class_curriculum_assignment_id",
             curriculumAssignmentIds,
           )
-          .in("curriculum_week_id", focusWeekIds)
+          .in("curriculum_week_id", assessmentWeekIds)
       : Promise.resolve({
           data: [] as CurriculumAssessmentRow[],
           error: null,
@@ -764,19 +816,19 @@ export async function getTeacherDashboardData({
     const classStudentIdList =
       Array.from(classStudentIds);
     const assessmentRows =
-      row.assignment && row.focusWeek
+      row.assignment && row.assessmentWeek
         ? curriculumAssessments.filter(
             (assessment) =>
               assessment.class_curriculum_assignment_id ===
                 row.assignment!.id &&
               assessment.curriculum_week_id ===
-                row.focusWeek!.id &&
+                row.assessmentWeek!.id &&
               classStudentIds.has(
                 assessment.student_id,
               ),
           )
         : [];
-    const weeklyAssessmentSummary = row.focusWeek
+    const weeklyAssessmentSummary = row.assessmentWeek
       ? calculateTeacherWeeklyAssessmentSummary(
           classStudentIdList,
           assessmentRows.map((assessment) => ({
@@ -883,10 +935,18 @@ export async function getTeacherDashboardData({
       (ids) => Array.from(ids),
     ),
   ).size;
-  const completedClassCount =
-    classAttendanceRows.filter(
-      (row) => row.isComplete,
-    ).length;
+  const dueAttendanceRows = classAttendanceRows.filter(
+    (row) =>
+      row.attendanceDate !== null && row.expectedCount > 0,
+  );
+  const completedClassCount = dueAttendanceRows.filter(
+    (row) => row.isComplete,
+  ).length;
+  const attendanceDate =
+    dueAttendanceRows.find((row) => !row.isComplete)
+      ?.attendanceDate ??
+    dueAttendanceRows[0]?.attendanceDate ??
+    today;
 
   const announcementSummary =
     await getTeacherDashboardAnnouncementSummary({
@@ -927,6 +987,9 @@ export async function getTeacherDashboardData({
         completedCount: row.completedCount,
         totalWeeks: row.totalWeeks,
         progressPercentage: row.progressPercentage,
+        assessmentWeekId: row.assessmentWeek?.id ?? null,
+        assessmentWeekNumber:
+          row.assessmentWeek?.week_number ?? null,
         pendingAssessmentCount:
           row.pendingAssessmentStudentCount,
         reviewNeededCount:
@@ -935,6 +998,8 @@ export async function getTeacherDashboardData({
           row.memorizationLearningStudentCount,
         quranOverdueCount:
           row.quranOverdueStudentCount,
+        attendanceDate:
+          attendanceRow?.attendanceDate ?? null,
         attendanceState: row.attendanceState,
         attendanceRecordedCount:
           attendanceRow?.recordedCount ?? 0,
@@ -977,7 +1042,7 @@ export async function getTeacherDashboardData({
   workspaceItems.forEach((item) => {
     if (
       item.attendanceState === "pending" &&
-      item.attendanceExpectedCount > 0
+      item.attendanceDate
     ) {
       attentionItems.push({
         id: `${item.classId}-attendance`,
@@ -986,13 +1051,17 @@ export async function getTeacherDashboardData({
         description: fillAttentionText(
           attentionCopy.attendanceDescription,
           {
+            date: formatLessonDate(
+              item.attendanceDate,
+              locale,
+            ),
             recorded:
               item.attendanceRecordedCount,
             expected:
               item.attendanceExpectedCount,
           },
         ),
-        href: `/yoklama?date=${attendanceDate}`,
+        href: `/yoklama?date=${item.attendanceDate}`,
         count: Math.max(
           item.attendanceExpectedCount -
             item.attendanceRecordedCount,
@@ -1004,7 +1073,7 @@ export async function getTeacherDashboardData({
     }
 
     if (
-      item.focusWeekId &&
+      item.assessmentWeekId &&
       item.pendingAssessmentCount > 0
     ) {
       attentionItems.push({
@@ -1014,10 +1083,11 @@ export async function getTeacherDashboardData({
         description: fillAttentionText(
           attentionCopy.assessmentDescription,
           {
+            week: item.assessmentWeekNumber ?? "",
             count: item.pendingAssessmentCount,
           },
         ),
-        href: `/siniflar/${item.classId}/mufredat/${item.focusWeekId}/degerlendirmeler`,
+        href: `/siniflar/${item.classId}/mufredat/${item.assessmentWeekId}/degerlendirmeler`,
         count: item.pendingAssessmentCount,
         severity: "info",
         className: item.className,
@@ -1025,7 +1095,7 @@ export async function getTeacherDashboardData({
     }
 
     if (
-      item.focusWeekId &&
+      item.assessmentWeekId &&
       item.reviewNeededCount > 0
     ) {
       attentionItems.push({
@@ -1038,7 +1108,7 @@ export async function getTeacherDashboardData({
             count: item.reviewNeededCount,
           },
         ),
-        href: `/siniflar/${item.classId}/mufredat/${item.focusWeekId}/degerlendirmeler`,
+        href: `/siniflar/${item.classId}/mufredat/${item.assessmentWeekId}/degerlendirmeler`,
         count: item.reviewNeededCount,
         severity: "danger",
         className: item.className,
@@ -1071,6 +1141,7 @@ export async function getTeacherDashboardData({
     classCount: classes.length,
     studentCount: totalStudentCount,
     completedAttendanceCount: completedClassCount,
+    dueAttendanceCount: dueAttendanceRows.length,
     announcementSummary,
     workspaceItems,
     attentionItems,

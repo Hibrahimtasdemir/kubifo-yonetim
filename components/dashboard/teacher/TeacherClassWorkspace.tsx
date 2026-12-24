@@ -36,10 +36,12 @@ export type TeacherClassWorkspaceItem = {
   memorizationLearningCount: number;
   quranOverdueCount: number;
 
+  attendanceDate: string | null;
   attendanceState:
     | "complete"
     | "pending"
-    | "no-students";
+    | "no-students"
+    | "no-lesson";
 
   attendanceRecordedCount: number;
   attendanceExpectedCount: number;
@@ -79,6 +81,7 @@ const copy = {
     attendanceComplete: "Tamamlandı",
     attendancePending: "Bekliyor",
     attendanceNoStudents: "Öğrenci yok",
+    attendanceNoLesson: "Ders yok",
 
     preparation: "Ders hazırlığı",
     preparationMissing: "Hazırlık yok",
@@ -127,6 +130,7 @@ const copy = {
     attendanceComplete: "Abgeschlossen",
     attendancePending: "Offen",
     attendanceNoStudents: "Keine Schüler",
+    attendanceNoLesson: "Kein Unterricht",
 
     preparation: "Unterrichtsvorbereitung",
     preparationMissing: "Vorbereitung fehlt",
@@ -337,7 +341,9 @@ export default function TeacherClassWorkspace({
                   : item.attendanceState ===
                       "no-students"
                     ? t.attendanceNoStudents
-                    : t.attendancePending;
+                    : item.attendanceState === "no-lesson"
+                      ? t.attendanceNoLesson
+                      : t.attendancePending;
 
               const attendanceTone =
   item.attendanceState === "complete"
@@ -347,7 +353,8 @@ export default function TeacherClassWorkspace({
       : "neutral";
 
               const attendanceValue =
-                item.attendanceState === "no-students"
+                item.attendanceState === "no-students" ||
+                item.attendanceState === "no-lesson"
                   ? attendanceLabel
                   : `${attendanceLabel} · ${item.attendanceRecordedCount}/${item.attendanceExpectedCount}`;
 
@@ -513,7 +520,7 @@ export default function TeacherClassWorkspace({
   {t.yearEndReport}
 </Link>
                     <Link
-                      href={`/yoklama?date=${attendanceDate}`}
+                      href={`/yoklama?date=${item.attendanceDate ?? attendanceDate}`}
                       className={`inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-[13px] font-black transition ${
                         item.attendanceState === "pending"
                           ? "bg-[#264253] text-white hover:bg-[#1b3140]"

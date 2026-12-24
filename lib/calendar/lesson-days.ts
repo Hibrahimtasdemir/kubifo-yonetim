@@ -46,3 +46,37 @@ export function isClassLessonDate(
     weekdays.includes(new Date(`${isoDate}T12:00:00Z`).getUTCDay())
   );
 }
+
+export function shiftIsoDate(isoDate: string, days: number) {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+
+  date.setUTCDate(date.getUTCDate() + days);
+
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * Bugün dahil son günlerdeki en yakın ders tarihini bulur.
+ * Aralıkta ders yoksa (ör. tatilde) null döner.
+ */
+export function getLatestLessonDate({
+  meetingDay,
+  today,
+  schoolBreaks,
+  lookbackDays,
+}: {
+  meetingDay: string;
+  today: string;
+  schoolBreaks: readonly LessonBlockingBreak[];
+  lookbackDays: number;
+}) {
+  for (let daysAgo = 0; daysAgo < lookbackDays; daysAgo += 1) {
+    const isoDate = shiftIsoDate(today, -daysAgo);
+
+    if (isClassLessonDate(meetingDay, isoDate, schoolBreaks)) {
+      return isoDate;
+    }
+  }
+
+  return null;
+}
