@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
+import { useLocale } from "next-intl";
 
 type ToastType = "success" | "error" | "warning" | "info";
 
@@ -48,25 +50,73 @@ function iconLabel(type: ToastType) {
   return "i";
 }
 
+const RESULT_PARAMS = ["success", "error"] as const;
+
+/**
+ * Sonuç kodunu adresten siler. Böylece sayfa yenilenince mesaj tekrar çıkmaz,
+ * aynı işlem yeniden yapılınca ise tekrar çıkar.
+ */
+function clearResultParams() {
+  const url = new URL(window.location.href);
+
+  if (!RESULT_PARAMS.some((name) => url.searchParams.has(name))) {
+    return;
+  }
+
+  RESULT_PARAMS.forEach((name) => url.searchParams.delete(name));
+  window.history.replaceState(
+    null,
+    "",
+    `${url.pathname}${url.search}${url.hash}`
+  );
+}
+
 export default function ToastNotification({
   type,
   title,
   description,
-  autoCloseMs = 4500,
+  autoCloseMs,
 }: ToastNotificationProps) {
+  const locale = useLocale();
+  const searchParams = useSearchParams();
+  const resultKey = RESULT_PARAMS.map(
+    (name) => searchParams.get(name) ?? ""
+  ).join("|");
+
   const [isVisible, setIsVisible] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+  const [shownResultKey, setShownResultKey] = useState(resultKey);
+
+  if (resultKey !== shownResultKey) {
+    setShownResultKey(resultKey);
+
+    if (resultKey !== "|") {
+      setIsVisible(true);
+      setIsPaused(false);
+    }
+  }
+
+  // Hata ve uyarılar okunabilsin diye daha uzun kalır.
+  const closeAfterMs =
+    autoCloseMs ?? (type === "error" || type === "warning" ? 10000 : 4500);
 
   useEffect(() => {
-    if (autoCloseMs <= 0) {
+    if (!isVisible || isPaused || closeAfterMs <= 0) {
       return;
     }
 
     const timeoutId = window.setTimeout(() => {
       setIsVisible(false);
-    }, autoCloseMs);
+      clearResultParams();
+    }, closeAfterMs);
 
     return () => window.clearTimeout(timeoutId);
-  }, [autoCloseMs]);
+  }, [closeAfterMs, isPaused, isVisible, resultKey]);
+
+  function close() {
+    setIsVisible(false);
+    clearResultParams();
+  }
 
   if (!isVisible) {
     return null;
@@ -78,7 +128,11 @@ export default function ToastNotification({
     <div
       role={type === "error" ? "alert" : "status"}
       aria-live={type === "error" ? "assertive" : "polite"}
-      className={`fixed left-4 right-4 top-24 z-[100] rounded-2xl border p-4 shadow-xl shadow-slate-900/10 backdrop-blur sm:left-auto sm:w-[420px] ${styles.wrapper}`}
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onFocus={() => setIsPaused(true)}
+      onBlur={() => setIsPaused(false)}
+      className={`no-print fixed left-4 right-4 top-24 z-[100] rounded-2xl border p-4 shadow-xl shadow-slate-900/10 backdrop-blur sm:left-auto sm:w-[420px] ${styles.wrapper}`}
     >
       <div className="flex items-start gap-3">
         <span
@@ -89,10 +143,10 @@ export default function ToastNotification({
         </span>
 
         <div className="min-w-0 flex-1">
-          <p className={`font-black ${styles.title}`}>{title}</p>
+          <p className={`break-words font-black ${styles.title}`}>{title}</p>
 
           {description && (
-            <div className="mt-1 text-sm leading-6 opacity-90">
+            <div className="mt-1 break-words text-sm leading-6 opacity-90">
               {description}
             </div>
           )}
@@ -100,9 +154,11 @@ export default function ToastNotification({
 
         <button
           type="button"
-          onClick={() => setIsVisible(false)}
+          onClick={close}
           className="grid h-8 w-8 shrink-0 place-items-center rounded-xl text-lg font-black opacity-50 transition hover:bg-white/60 hover:opacity-100"
-          aria-label="Bildirimi kapat"
+          aria-label={
+            locale === "de" ? "Meldung schließen" : "Bildirimi kapat"
+          }
         >
           ×
         </button>

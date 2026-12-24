@@ -4,6 +4,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { saveOpeningBalance } from "./actions";
 import PageHeader from "@/components/ui/PageHeader";
+import ToastNotification from "@/components/ui/ToastNotification";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
@@ -506,21 +507,19 @@ const totalBalanceLabel =
         />
 
         {success === "opening-balance-saved" && (
-          <div
-            role="status"
-            className="mb-6 rounded-2xl border border-emerald-300 bg-emerald-50 p-4 text-emerald-800 shadow-sm"
-          >
-            <p className="font-black">
-              {isGerman
+          <ToastNotification
+            type="success"
+            title={
+              isGerman
                 ? "Anfangsbestand wurde gespeichert."
-                : "Başlangıç bakiyesi kaydedildi."}
-            </p>
-            <p className="mt-1 text-sm leading-6">
-              {isGerman
-                ? "Gültige Einnahmen und Ausgaben nach dem gewählten Datum werden automatisch in die Berechnung einbezogen."
-                : "Seçilen tarihten sonraki geçerli gelir ve giderler hesaplamaya otomatik olarak dâhil edilir."}
-            </p>
-          </div>
+                : "Başlangıç bakiyesi kaydedildi."
+            }
+            description={
+              isGerman
+                ? "Gültige Einnahmen und Ausgaben nach dem gewählten Datum werden automatisch berücksichtigt."
+                : "Seçilen tarihten sonraki geçerli gelir ve giderler hesaba otomatik katılır."
+            }
+          />
         )}
 
         {formError && (

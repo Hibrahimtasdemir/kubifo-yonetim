@@ -6,6 +6,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateManagedUser } from "./actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type UserProfile = {
   id: string;
@@ -185,12 +186,11 @@ export default async function EditManagedUserPage({
         </header>
 
         {success === "1" && (
-          <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-4 text-green-800">
-            <p className="font-bold">{t("edit.updated")}</p>
-            <p className="mt-1 text-sm">
-              {t("edit.updatedHint")}
-            </p>
-          </div>
+          <ToastNotification
+            type="success"
+            title={t("edit.updated")}
+            description={t("edit.updatedHint")}
+          />
         )}
 
         {formError && (
