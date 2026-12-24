@@ -340,18 +340,22 @@ export default async function CancelPaymentPage({
           <SectionCard
             eyebrow={isGerman ? "VORGANGSSTATUS" : "İŞLEM DURUMU"}
             title={isGerman ? "Diese Zahlung wurde bereits storniert" : "Bu ödeme zaten iptal edilmiş"}
-            description="Aynı ödeme için yeniden iptal işlemi yapılamaz."
+            description={
+              isGerman
+                ? "Dieselbe Zahlung kann nicht erneut storniert werden."
+                : "Aynı ödeme için yeniden iptal işlemi yapılamaz."
+            }
           >
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-amber-900">
               <p className="font-bold">
-                Makbuz kaydı işlem geçmişinde
-                korunuyor ve finans toplamlarına
-                dâhil edilmiyor.
+                {isGerman
+                  ? "Der Beleg bleibt erhalten, wird aber nicht in die Finanzsummen einbezogen."
+                  : "Makbuz kaydı korunuyor ancak finans toplamlarına dâhil edilmiyor."}
               </p>
 
               {payment.cancellation_reason && (
                 <p className="mt-3 text-sm leading-6">
-                  İptal sebebi:{" "}
+                  {isGerman ? "Stornierungsgrund" : "İptal sebebi"}:{" "}
                   {payment.cancellation_reason}
                 </p>
               )}
@@ -362,7 +366,9 @@ export default async function CancelPaymentPage({
                 href={`/odemeler/${payment.id}`}
                 className="rounded-xl bg-slate-800 px-5 py-3 text-center font-bold text-white transition hover:bg-slate-900"
               >
-                Makbuz Detayına Dön
+                {isGerman
+                  ? "Zurück zu den Belegdetails"
+                  : "Makbuz Detayına Dön"}
               </Link>
             </div>
           </SectionCard>
@@ -370,7 +376,11 @@ export default async function CancelPaymentPage({
           <SectionCard
             eyebrow={isGerman ? "NICHT RÜCKGÄNGIG ZU MACHENDER VORGANG" : "GERİ ALINAMAZ İŞLEM"}
             title={isGerman ? "Stornierungsgrund eingeben" : "İptal Gerekçesini Gir"}
-            description="Bu işlemden sonra ödeme aidat, tahsilat, kasa/banka ve finans raporlarından çıkarılır."
+            description={
+              isGerman
+                ? "Danach wird die Zahlung aus Beiträgen, Zahlungseingängen, Kasse/Bank und Finanzberichten entfernt."
+                : "Bu işlemden sonra ödeme aidat, tahsilat, kasa/banka ve finans raporlarından çıkarılır."
+            }
           >
             <form
               action={cancelPaymentFromOverview}
@@ -383,13 +393,14 @@ export default async function CancelPaymentPage({
 
               <div className="rounded-2xl border-2 border-red-200 bg-red-50 p-5 text-red-900">
                 <p className="font-black">
-                  Dikkat: Ödeme kaydı silinmez.
+                  {isGerman
+                    ? "Achtung: Der Zahlungseintrag wird nicht gelöscht."
+                    : "Dikkat: Ödeme kaydı silinmez."}
                 </p>
                 <p className="mt-2 text-sm leading-6">
-                  Makbuz ve denetim geçmişi
-                  korunur; ancak bu tutar artık
-                  geçerli tahsilat olarak
-                  değerlendirilmez.
+                  {isGerman
+                    ? "Beleg und Prüfverlauf bleiben erhalten; der Betrag zählt jedoch nicht mehr als gültiger Zahlungseingang."
+                    : "Makbuz ve denetim geçmişi korunur; ancak bu tutar artık geçerli tahsilat olarak değerlendirilmez."}
                 </p>
               </div>
 
@@ -430,13 +441,14 @@ export default async function CancelPaymentPage({
 
                 <span>
                   <span className="block font-bold text-slate-900">
-                    Makbuz ve tutar bilgilerini
-                    kontrol ettim.
+                    {isGerman
+                      ? "Ich habe Beleg und Betrag geprüft."
+                      : "Makbuz ve tutar bilgilerini kontrol ettim."}
                   </span>
                   <span className="mt-1 block text-sm leading-6 text-slate-600">
-                    Bu ödemenin finans
-                    toplamlarından çıkarılmasını
-                    onaylıyorum.
+                    {isGerman
+                      ? "Ich bestätige, dass diese Zahlung aus den Finanzsummen entfernt wird."
+                      : "Bu ödemenin finans toplamlarından çıkarılmasını onaylıyorum."}
                   </span>
                 </span>
               </label>
