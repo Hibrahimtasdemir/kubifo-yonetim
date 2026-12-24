@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import {
   Bar,
   CartesianGrid,
@@ -60,6 +61,7 @@ function formatCompactEuro(amount: number) {
 export default function MonthlyFinanceTrendChart({
   data,
 }: MonthlyFinanceTrendChartProps) {
+  const isGerman = useLocale() === "de";
   const normalizedData = data.map((row) => ({
     ...row,
     income: toSafeNumber(row.income),
@@ -86,14 +88,16 @@ export default function MonthlyFinanceTrendChart({
       ? `${normalizedData[0].label} – ${
           normalizedData[normalizedData.length - 1].label
         }`
-      : "Son 6 ay";
+      : isGerman
+        ? "Letzte 6 Monate"
+        : "Son 6 ay";
 
   return (
     <section className="min-w-0 rounded-2xl border border-slate-300 bg-white p-4 shadow-sm transition hover:border-slate-400 sm:p-5">
       <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className="break-words text-xs font-black tracking-[0.14em] text-[#264253]">
-            AYLIK TREND
+            {isGerman ? "MONATSTREND" : "AYLIK TREND"}
           </p>
 
           <div
@@ -101,11 +105,15 @@ export default function MonthlyFinanceTrendChart({
             aria-level={3}
             className="mt-2 break-words text-lg font-black leading-6 text-slate-900 sm:text-xl"
           >
-            Gelir, Gider ve Net Değişim
+            {isGerman
+              ? "Einnahmen, Ausgaben und Nettoentwicklung"
+              : "Gelir, Gider ve Net Değişim"}
           </div>
 
           <p className="mt-1 break-words text-sm leading-6 text-slate-500">
-            {periodLabel} finansal hareket karşılaştırması
+            {isGerman
+              ? `Vergleich der Finanzbewegungen ${periodLabel}`
+              : `${periodLabel} finansal hareket karşılaştırması`}
           </p>
         </div>
 
@@ -117,15 +125,15 @@ export default function MonthlyFinanceTrendChart({
           }`}
         >
           <span className="break-words tabular-nums">
-            Dönem neti: {formatEuro(periodNet)}
+            {isGerman ? "Netto im Zeitraum" : "Dönem neti"}: {formatEuro(periodNet)}
           </span>
         </div>
       </div>
 
       <p className="sr-only">
-        {periodLabel} döneminde toplam {formatEuro(periodIncome)} gelir,
-        {formatEuro(periodExpense)} gider ve {formatEuro(periodNet)} net hareket
-        bulunmaktadır.
+        {isGerman
+          ? `Im Zeitraum ${periodLabel}: Einnahmen ${formatEuro(periodIncome)}, Ausgaben ${formatEuro(periodExpense)}, netto ${formatEuro(periodNet)}.`
+          : `${periodLabel} döneminde toplam ${formatEuro(periodIncome)} gelir, ${formatEuro(periodExpense)} gider ve ${formatEuro(periodNet)} net hareket bulunmaktadır.`}
       </p>
 
       {hasMovement ? (
@@ -189,7 +197,7 @@ export default function MonthlyFinanceTrendChart({
 
               <Bar
                 dataKey="income"
-                name="Gelir"
+                name={isGerman ? "Einnahmen" : "Gelir"}
                 fill="#059669"
                 radius={[6, 6, 2, 2]}
                 maxBarSize={34}
@@ -198,7 +206,7 @@ export default function MonthlyFinanceTrendChart({
 
               <Bar
                 dataKey="expense"
-                name="Gider"
+                name={isGerman ? "Ausgaben" : "Gider"}
                 fill="#dc2626"
                 radius={[6, 6, 2, 2]}
                 maxBarSize={34}
@@ -208,7 +216,7 @@ export default function MonthlyFinanceTrendChart({
               <Line
                 type="monotone"
                 dataKey="net"
-                name="Net"
+                name={isGerman ? "Netto" : "Net"}
                 stroke="#264253"
                 strokeWidth={3}
                 dot={{ r: 3, fill: "#264253", strokeWidth: 0 }}
@@ -228,11 +236,14 @@ export default function MonthlyFinanceTrendChart({
           </div>
 
           <p className="mt-4 font-bold text-slate-700">
-            Finansal hareket bulunmuyor
+            {isGerman
+              ? "Keine Finanzbewegungen vorhanden"
+              : "Finansal hareket bulunmuyor"}
           </p>
           <p className="mt-1 max-w-md text-sm leading-6 text-slate-500">
-            Seçilen dönem ve önceki aylarda gelir veya gider hareketi bulunmadığı
-            için grafik oluşturulamadı.
+            {isGerman
+              ? "Im gewählten Zeitraum und in den Vormonaten gibt es keine Einnahmen oder Ausgaben, daher kann kein Diagramm angezeigt werden."
+              : "Seçilen dönem ve önceki aylarda gelir veya gider hareketi bulunmadığı için grafik oluşturulamadı."}
           </p>
         </div>
       )}
@@ -240,7 +251,7 @@ export default function MonthlyFinanceTrendChart({
       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
         <div className="min-w-0 rounded-xl border border-emerald-300 bg-emerald-50 p-4 shadow-sm">
           <p className="text-xs font-black tracking-wider text-emerald-700">
-            DÖNEM GELİRİ
+            {isGerman ? "EINNAHMEN IM ZEITRAUM" : "DÖNEM GELİRİ"}
           </p>
           <p className="mt-2 break-words text-lg font-black tabular-nums text-emerald-800">
             {formatEuro(periodIncome)}
@@ -249,7 +260,7 @@ export default function MonthlyFinanceTrendChart({
 
         <div className="min-w-0 rounded-xl border border-red-300 bg-red-50 p-4 shadow-sm">
           <p className="text-xs font-black tracking-wider text-red-700">
-            DÖNEM GİDERİ
+            {isGerman ? "AUSGABEN IM ZEITRAUM" : "DÖNEM GİDERİ"}
           </p>
           <p className="mt-2 break-words text-lg font-black tabular-nums text-red-800">
             {formatEuro(periodExpense)}
@@ -268,7 +279,7 @@ export default function MonthlyFinanceTrendChart({
               periodNet >= 0 ? "text-[#264253]" : "text-amber-700"
             }`}
           >
-            DÖNEM NETİ
+            {isGerman ? "NETTO IM ZEITRAUM" : "DÖNEM NETİ"}
           </p>
           <p
             className={`mt-2 break-words text-lg font-black tabular-nums ${

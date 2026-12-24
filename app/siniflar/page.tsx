@@ -10,6 +10,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import StatusPill from "@/components/ui/StatusPill";
+import { getCurrentMonthStartInBerlin } from "@/lib/format/berlin-month";
 
 type StudentRow = {
   id: string;
@@ -87,14 +88,6 @@ function formatEuro(amount: number) {
     style: "currency",
     currency: "EUR",
   }).format(amount);
-}
-
-function getCurrentMonthStart() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-
-  return `${year}-${month}-01`;
 }
 
 function formatMonthLabel(dateValue: string, locale: string) {
@@ -209,7 +202,7 @@ export default async function ClassesPage({
   const activeRole = await getActivePortalRole(currentUser);
   const isTeacher = activeRole === "teacher";
   const isAdmin = activeRole === "admin";
-  const currentMonth = getCurrentMonthStart();
+  const currentMonth = getCurrentMonthStartInBerlin();
 
   let assignedClassIds: string[] = [];
 

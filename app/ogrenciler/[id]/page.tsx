@@ -11,6 +11,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 
 type Student = {
   id: string;
@@ -133,11 +134,8 @@ function getNumberLocale(locale: string) {
   return locale === "de" ? "de-DE" : "tr-TR";
 }
 
-function formatEuro(amount: number | string, locale: string) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(toNumber(amount));
+function formatEuro(amount: number | string) {
+  return formatEuroAmount(toNumber(amount));
 }
 
 function formatDate(
@@ -255,7 +253,7 @@ export default async function StudentDetailPage({
   const numberLocale = getNumberLocale(locale);
 
   const formatCurrency = (amount: number | string) =>
-    formatEuro(amount, numberLocale);
+    formatEuro(amount);
 
   const formatLocalizedDate = (value: string | null) =>
     formatDate(value, numberLocale, common("unspecified"));

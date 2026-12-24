@@ -3550,6 +3550,12 @@
       "retry": "Erneut versuchen",
       "dashboard": "Zum Dashboard"
     },
+    "notFound": {
+      "eyebrow": "SEITE NICHT GEFUNDEN",
+      "title": "Diese Seite gibt es hier nicht",
+      "description": "Die Seite wurde möglicherweise verschoben oder gelöscht, oder die Adresse ist falsch geschrieben.",
+      "dashboard": "Zum Dashboard"
+    },
     "teachers": {
       "eyebrow": "LEHRKRÄFTE"
     },

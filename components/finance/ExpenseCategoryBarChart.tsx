@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import {
   Bar,
   BarChart,
@@ -70,6 +71,7 @@ export default function ExpenseCategoryBarChart({
   rows,
   monthLabel,
 }: ExpenseCategoryBarChartProps) {
+  const isGerman = useLocale() === "de";
   const normalizedRows = rows
     .map((row) => ({
       ...row,
@@ -96,7 +98,9 @@ export default function ExpenseCategoryBarChart({
       ? [
           ...visibleRows,
           {
-            categoryName: "Diğer kategoriler",
+            categoryName: isGerman
+              ? "Weitere Kategorien"
+              : "Diğer kategoriler",
             totalAmount: remainingTotalAmount,
             count: remainingCount,
           },
@@ -114,6 +118,10 @@ export default function ExpenseCategoryBarChart({
   );
 
   const topCategory = normalizedRows[0] ?? null;
+  const entryCountLabel = (count: number) =>
+    isGerman
+      ? `${count} ${count === 1 ? "Eintrag" : "Einträge"}`
+      : `${count} kayıt`;
   const chartHeight = Math.max(250, chartData.length * 52);
 
   if (normalizedRows.length === 0) {
@@ -125,7 +133,7 @@ export default function ExpenseCategoryBarChart({
       <div className="flex min-w-0 flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <p className="break-words text-xs font-black tracking-[0.14em] text-[#264253]">
-            KATEGORİ KARŞILAŞTIRMASI
+            {isGerman ? "KATEGORIENVERGLEICH" : "KATEGORİ KARŞILAŞTIRMASI"}
           </p>
 
           <div
@@ -133,24 +141,29 @@ export default function ExpenseCategoryBarChart({
             aria-level={3}
             className="mt-2 break-words text-lg font-black leading-6 text-slate-900 sm:text-xl"
           >
-            Giderlerin Kategori Dağılımı
+            {isGerman
+              ? "Ausgaben nach Kategorien"
+              : "Giderlerin Kategori Dağılımı"}
           </div>
 
           <p className="mt-1 break-words text-sm leading-6 text-slate-500">
-            {monthLabel} dönemindeki geçerli gider hareketleri
+            {isGerman
+              ? `Gültige Ausgaben im Zeitraum ${monthLabel}`
+              : `${monthLabel} dönemindeki geçerli gider hareketleri`}
           </p>
         </div>
 
         <div className="w-fit max-w-full rounded-full border border-red-300 bg-red-50 px-3 py-1.5 text-xs font-black text-red-700 shadow-sm">
           <span className="break-words tabular-nums">
-            Toplam: {formatEuro(totalExpense)}
+            {isGerman ? "Gesamt" : "Toplam"}: {formatEuro(totalExpense)}
           </span>
         </div>
       </div>
 
       <p className="sr-only">
-        {monthLabel} döneminde toplam {formatEuro(totalExpense)} gider,
-        {totalExpenseCount} kayıt ve {normalizedRows.length} kategori bulunmaktadır.
+        {isGerman
+          ? `Im Zeitraum ${monthLabel}: Ausgaben ${formatEuro(totalExpense)}, Einträge: ${totalExpenseCount}, Kategorien: ${normalizedRows.length}.`
+          : `${monthLabel} döneminde toplam ${formatEuro(totalExpense)} gider, ${totalExpenseCount} kayıt ve ${normalizedRows.length} kategori bulunmaktadır.`}
       </p>
 
       <div
@@ -207,15 +220,15 @@ export default function ExpenseCategoryBarChart({
                 const count = Number(item.payload?.count ?? 0);
 
                 return [
-                  `${formatEuro(Number(value ?? 0))} · ${count} kayıt`,
-                  "Gider",
+                  `${formatEuro(Number(value ?? 0))} · ${entryCountLabel(count)}`,
+                  isGerman ? "Ausgaben" : "Gider",
                 ];
               }}
             />
 
             <Bar
               dataKey="totalAmount"
-              name="Gider"
+              name={isGerman ? "Ausgaben" : "Gider"}
               fill="#dc2626"
               radius={[0, 8, 8, 0]}
               maxBarSize={28}
@@ -228,7 +241,7 @@ export default function ExpenseCategoryBarChart({
       <div className="mt-4 grid min-w-0 gap-3 sm:grid-cols-3">
         <div className="min-w-0 rounded-xl border border-red-300 bg-red-50 p-4 shadow-sm">
           <p className="text-xs font-black tracking-wider text-red-700">
-            TOPLAM GİDER
+            {isGerman ? "AUSGABEN GESAMT" : "TOPLAM GİDER"}
           </p>
           <p className="mt-2 break-words text-lg font-black tabular-nums text-red-800">
             {formatEuro(totalExpense)}
@@ -237,19 +250,24 @@ export default function ExpenseCategoryBarChart({
 
         <div className="min-w-0 rounded-xl border border-slate-300 bg-slate-50 p-4 shadow-sm">
           <p className="text-xs font-black tracking-wider text-slate-500">
-            GİDER KAYDI
+            {isGerman ? "AUSGABENEINTRÄGE" : "GİDER KAYDI"}
           </p>
           <p className="mt-2 break-words text-lg font-black tabular-nums text-slate-900">
             {totalExpenseCount}
           </p>
           <p className="mt-1 text-xs font-semibold text-slate-500">
-            {normalizedRows.length} kategori
+            {normalizedRows.length}{" "}
+            {isGerman
+              ? normalizedRows.length === 1
+                ? "Kategorie"
+                : "Kategorien"
+              : "kategori"}
           </p>
         </div>
 
         <div className="min-w-0 rounded-xl border border-amber-300 bg-amber-50 p-4 shadow-sm">
           <p className="text-xs font-black tracking-wider text-amber-700">
-            EN YÜKSEK KATEGORİ
+            {isGerman ? "HÖCHSTE KATEGORIE" : "EN YÜKSEK KATEGORİ"}
           </p>
           <p className="mt-2 break-words text-lg font-black leading-6 text-amber-900">
             {topCategory?.categoryName ?? "—"}
@@ -257,7 +275,8 @@ export default function ExpenseCategoryBarChart({
 
           {topCategory && (
             <p className="mt-1 break-words text-xs font-semibold tabular-nums text-amber-700">
-              {formatEuro(topCategory.totalAmount)} · {topCategory.count} kayıt
+              {formatEuro(topCategory.totalAmount)} ·{" "}
+              {entryCountLabel(topCategory.count)}
             </p>
           )}
         </div>
@@ -265,10 +284,9 @@ export default function ExpenseCategoryBarChart({
 
       {remainingRows.length > 0 && (
         <p className="mt-4 break-words text-xs leading-5 text-slate-500">
-          Grafikte en yüksek yedi kategori ayrı gösterilir. Kalan{" "}
-          {remainingRows.length} kategori “Diğer kategoriler” altında
-          birleştirilmiştir. Ayrıntılı kategori bölümünde tüm kayıtlar ayrı ayrı
-          gösterilir.
+          {isGerman
+            ? `Das Diagramm zeigt die sieben höchsten Kategorien einzeln. Weitere Kategorien (${remainingRows.length}) sind unter „Weitere Kategorien“ zusammengefasst. Im detaillierten Kategorienbereich werden alle Einträge einzeln angezeigt.`
+            : `Grafikte en yüksek yedi kategori ayrı gösterilir. Kalan ${remainingRows.length} kategori “Diğer kategoriler” altında birleştirilmiştir. Ayrıntılı kategori bölümünde tüm kayıtlar ayrı ayrı gösterilir.`}
         </p>
       )}
     </section>

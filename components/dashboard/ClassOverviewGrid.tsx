@@ -6,6 +6,7 @@ import {
 import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { formatEuro } from "@/lib/format/euro";
 
 export type DashboardClassOverview = {
   id: string;
@@ -32,13 +33,6 @@ type ClassOverviewGridProps = {
 
 function getNumberLocale(locale: string) {
   return locale === "de" ? "de-DE" : "tr-TR";
-}
-
-function formatEuro(amount: number, locale: string) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
 }
 
 function normalizeDay(value: string) {
@@ -284,8 +278,7 @@ export default async function ClassOverviewGrid({
 
                         <p className="mt-1 break-words text-sm font-black tabular-nums text-slate-900">
                           {formatEuro(
-                            classRoom.expectedAmount,
-                            numberLocale
+                            classRoom.expectedAmount
                           )}
                         </p>
                       </div>
@@ -303,8 +296,7 @@ export default async function ClassOverviewGrid({
                           }`}
                         >
                           {formatEuro(
-                            classRoom.outstandingAmount,
-                            numberLocale
+                            classRoom.outstandingAmount
                           )}
                         </p>
                       </div>

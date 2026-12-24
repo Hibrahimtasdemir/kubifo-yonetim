@@ -262,8 +262,8 @@ export default async function FacilityManagementPage({
             }
             description={
               canManageAreas
-                ? "Aktif ve pasif alanların kapasite ve sıralama bilgileri."
-                : "Öğretmenlerin rezervasyon için kullanabileceği aktif alanlar."
+                ? (isGerman ? "Kapazität und Reihenfolge der aktiven und inaktiven Räume." : "Aktif ve pasif alanların kapasite ve sıralama bilgileri.")
+                : (isGerman ? "Aktive Räume, die Lehrkräfte reservieren können." : "Öğretmenlerin rezervasyon için kullanabileceği aktif alanlar.")
             }
           >
             {areas.length > 0 ? (

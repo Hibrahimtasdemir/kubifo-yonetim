@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-  getLocale,
   getTranslations,
 } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -12,6 +11,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 
 type Student = {
   id: string;
@@ -73,20 +73,8 @@ function toNumber(
     : 0;
 }
 
-function getNumberLocale(locale: string) {
-  return locale === "de"
-    ? "de-DE"
-    : "tr-TR";
-}
-
-function formatEuro(
-  amount: number | string,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(toNumber(amount));
+function formatEuro(amount: number | string) {
+  return formatEuroAmount(toNumber(amount));
 }
 
 function getTodayInBerlin() {
@@ -180,10 +168,9 @@ export default async function EditStudentPage({
   params,
   searchParams,
 }: EditStudentPageProps) {
-  const [, locale, t, actions] =
+  const [, t, actions] =
     await Promise.all([
       requireAnyRole("admin"),
-      getLocale(),
       getTranslations("Students.edit"),
       getTranslations("Actions"),
     ]);
@@ -336,9 +323,6 @@ export default async function EditStudentPage({
 
   const studentFullName =
     `${student.first_name} ${student.last_name}`.trim();
-
-  const numberLocale =
-    getNumberLocale(locale);
 
   const weekdayLabels = {
     monday: t("weekdays.monday"),
@@ -770,8 +754,7 @@ export default async function EditStudentPage({
                             name: course.name,
                             amount:
                               formatEuro(
-                                course.default_monthly_fee,
-                                numberLocale
+                                course.default_monthly_fee
                               ),
                           }
                         )}

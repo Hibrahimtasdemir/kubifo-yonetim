@@ -17,6 +17,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import StatusPill from "@/components/ui/StatusPill";
 import StudentMobileAccordion from "@/components/people/StudentMobileAccordion";
+import { formatEuro } from "@/lib/format/euro";
 
 type StudentRow = {
   id: string;
@@ -116,16 +117,6 @@ function getNumberLocale(locale: string) {
   return locale === "de"
     ? "de-DE"
     : "tr-TR";
-}
-
-function formatEuro(
-  amount: number,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
 }
 
 function getTodayInBerlin() {
@@ -1298,8 +1289,7 @@ export default async function StudentsPage({
         "summary.outstanding.title"
       ),
       value: formatEuro(
-        totalOutstandingAmount,
-        numberLocale
+        totalOutstandingAmount
       ),
       description: t(
         "summary.outstanding.description",
@@ -1612,18 +1602,15 @@ export default async function StudentsPage({
                   className: student.className,
                   programName: student.programName,
                   monthlyFeeLabel: formatEuro(
-                    student.monthlyFee,
-                    numberLocale
+                    student.monthlyFee
                   ),
                   paidAmountLabel: formatEuro(
-                    student.paidAmount,
-                    numberLocale
+                    student.paidAmount
                   ),
                   outstandingAmountLabel:
                     student.outstandingAmount > 0
                       ? formatEuro(
-                          student.outstandingAmount,
-                          numberLocale
+                          student.outstandingAmount
                         )
                       : null,
                   feeStatusLabel:
@@ -1719,7 +1706,7 @@ export default async function StudentsPage({
                         </td>
 
                         <td className="px-4 py-4 font-bold">
-                          {formatEuro(student.monthlyFee, numberLocale)}
+                          {formatEuro(student.monthlyFee)}
                         </td>
 
                         <td className="px-4 py-4">
@@ -1730,8 +1717,7 @@ export default async function StudentsPage({
                           <p className="mt-2 text-xs text-slate-500">
                             {t("table.paidAmount", {
                               amount: formatEuro(
-                                student.paidAmount,
-                                numberLocale
+                                student.paidAmount
                               ),
                             })}
                           </p>
@@ -1740,8 +1726,7 @@ export default async function StudentsPage({
                             <p className="mt-1 text-xs font-semibold text-red-600">
                               {t("table.outstandingAmount", {
                                 amount: formatEuro(
-                                  student.outstandingAmount,
-                                  numberLocale
+                                  student.outstandingAmount
                                 ),
                               })}
                             </p>

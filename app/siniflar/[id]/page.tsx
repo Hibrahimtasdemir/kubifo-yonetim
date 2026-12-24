@@ -13,6 +13,7 @@ import ToastNotification from "@/components/ui/ToastNotification";
 import TeacherClassEducationHub from "@/components/education/TeacherClassEducationHub";
 import TeacherClassStudentFocusList from "@/components/education/TeacherClassStudentFocusList";
 import { getClassEducationHubSummary } from "@/lib/education/class-hub-summary";
+import { getCurrentMonthStartInBerlin } from "@/lib/format/berlin-month";
 
 type ClassRoom = {
   id: string;
@@ -99,14 +100,6 @@ function formatEuro(amount: number) {
     style: "currency",
     currency: "EUR",
   }).format(amount);
-}
-
-function getCurrentMonthStart() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-
-  return `${year}-${month}-01`;
 }
 
 function formatMonthLabel(dateValue: string, locale: string) {
@@ -236,7 +229,7 @@ export default async function ClassDetailPage({
             "Yoklama ile ezber ve Kur’an gelişimi için görüntülenir.",
         };
 
-  const currentMonth = getCurrentMonthStart();
+  const currentMonth = getCurrentMonthStartInBerlin();
 
   const paymentsQuery = isTeacher
     ? supabaseAdmin

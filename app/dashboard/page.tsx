@@ -21,6 +21,7 @@ import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPane
 import DelightActionLink from "@/components/ui/DelightActionLink";
 import AttentionGlow from "@/components/ui/AttentionGlow";
 import DelightActionTile from "@/components/ui/DelightActionTile";
+import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 
 type StudentRow = {
   id: string;
@@ -132,14 +133,8 @@ function getNumberLocale(locale: string) {
   return locale === "de" ? "de-DE" : "tr-TR";
 }
 
-function formatEuroValue(
-  amount: number | string,
-  locale: string
-) {
-  return new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-  }).format(fromCents(toCents(amount)));
+function formatEuroValue(amount: number | string) {
+  return formatEuroAmount(fromCents(toCents(amount)));
 }
 
 function getTodayInBerlin() {
@@ -247,7 +242,7 @@ export default async function Home() {
   const numberLocale = getNumberLocale(locale);
 
   const formatEuro = (amount: number | string) =>
-    formatEuroValue(amount, numberLocale);
+    formatEuroValue(amount);
 
   const formatAccountBalance = (amount: number | null) =>
     amount === null

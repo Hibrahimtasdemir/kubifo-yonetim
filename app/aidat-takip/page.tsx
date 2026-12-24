@@ -7,6 +7,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import { getCurrentMonthStartInBerlin } from "@/lib/format/berlin-month";
 
 type Student = {
   id: string;
@@ -90,21 +91,13 @@ function formatEuro(amount: number) {
   }).format(amount);
 }
 
-function getCurrentMonthStart() {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-
-  return `${year}-${month}-01`;
-}
-
 function isValidMonth(value: string | undefined) {
   return typeof value === "string" && /^\d{4}-\d{2}$/.test(value);
 }
 
 function normalizeMonth(value: string | undefined) {
   if (!isValidMonth(value)) {
-    return getCurrentMonthStart();
+    return getCurrentMonthStartInBerlin();
   }
 
   return `${value}-01`;

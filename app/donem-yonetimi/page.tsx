@@ -14,6 +14,7 @@ import {
   saveFixedSchoolBreaks,
   updateAcademicYear,
 } from "./actions";
+import { getCurrentYearMonthInBerlin } from "@/lib/format/berlin-month";
 
 type AcademicYearStatus = "draft" | "active" | "archived";
 type FixedBreakType =
@@ -153,9 +154,7 @@ function normalizeClassAcademicYear(value: string) {
 }
 
 function getCurrentAcademicYearLabel() {
-  const today = new Date();
-  const currentYear = today.getFullYear();
-  const month = today.getMonth() + 1;
+  const { year: currentYear, month } = getCurrentYearMonthInBerlin();
 
   if (month >= 8) {
     return `${currentYear}-${currentYear + 1}`;
