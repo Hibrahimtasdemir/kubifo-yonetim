@@ -19,3 +19,12 @@ export function getCurrentMonthStartInBerlin(now = new Date()) {
 
   return `${year}-${String(month).padStart(2, "0")}-01`;
 }
+
+export function getTodayInBerlin(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}

@@ -701,6 +701,10 @@ export default function AppNavigation({
       description:
         activeRole === "finance"
           ? t("groups.association.financeDescription")
+          : activeRole === "teacher"
+            ? locale === "de"
+              ? "Eigene Projekte, Räume und Reservierungen"
+              : "Projelerin, mekânlar ve rezervasyonlar"
           : locale === "de"
             ? "Vereinsorgane, Mitglieder, Spender und Räume verwalten"
             : "Dernek yönetimi, üyeler, bağışçılar ve mekân işlemlerini yönet",
