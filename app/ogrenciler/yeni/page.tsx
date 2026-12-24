@@ -16,6 +16,7 @@ import { isSepaEncryptionConfigured } from "@/lib/env/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createStudentRegistration } from "./actions";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type ClassRoom = {
   id: string;
@@ -807,6 +808,7 @@ export default async function NewStudentPage({
           }
           className="space-y-6"
         >
+          <FormDraftKeeper hasError={Boolean(formError)} />
           {activeFeePlan && (
             <input
               type="hidden"

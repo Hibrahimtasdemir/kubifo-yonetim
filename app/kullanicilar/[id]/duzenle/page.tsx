@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateManagedUser } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type UserProfile = {
   id: string;
@@ -247,6 +248,7 @@ export default async function EditManagedUserPage({
           action={updateManagedUser}
           className="rounded-3xl bg-white p-6 shadow-sm md:p-8"
         >
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <input type="hidden" name="userId" value={profile.id} />
 
           <div className="grid gap-5 md:grid-cols-2">

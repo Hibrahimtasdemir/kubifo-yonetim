@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import ToastNotification from "@/components/ui/ToastNotification";
 import TimeField24h from "@/components/ui/TimeField24h";
 import { updateFacilityBooking } from "../actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type FacilityArea = {
   id: string;
@@ -158,6 +159,7 @@ export default async function EditFacilityBookingPage({
           action={updateFacilityBooking}
           className="mt-6 rounded-3xl bg-white p-6 shadow-sm md:p-8"
         >
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <input type="hidden" name="bookingId" value={booking.id} />
 
           <div className="grid gap-5 md:grid-cols-2">

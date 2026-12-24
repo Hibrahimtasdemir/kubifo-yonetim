@@ -15,6 +15,7 @@ import {
 } from "@/lib/membership/support-levels";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateAssociationMemberFeePlan } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type EditMemberFeePlanPageProps = {
   params: Promise<{
@@ -192,6 +193,7 @@ export default async function EditMemberFeePlanPage({
         </SectionCard>
 
         <form action={updateAssociationMemberFeePlan} className="space-y-6">
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <input type="hidden" name="memberId" value={member.id} />
 
           <SectionCard

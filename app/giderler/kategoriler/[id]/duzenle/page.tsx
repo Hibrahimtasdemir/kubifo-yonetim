@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateExpenseCategory } from "../../actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type ExpenseCategory = {
   id: string;
@@ -82,6 +83,7 @@ export default async function EditExpenseCategoryPage({
           action={updateExpenseCategory}
           className="rounded-3xl bg-white p-6 shadow-sm"
         >
+          <FormDraftKeeper hasError={Boolean(formError)} />
           <input type="hidden" name="categoryId" value={category.id} />
 
           <div className="grid gap-5 md:grid-cols-2">

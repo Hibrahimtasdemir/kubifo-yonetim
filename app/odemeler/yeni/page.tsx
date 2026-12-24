@@ -7,6 +7,7 @@ import GeneralPaymentFormFields from "@/components/GeneralPaymentFormFields";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type Student = {
   id: string;
@@ -251,6 +252,7 @@ const defaultAssociationMemberId =
           description={isGerman ? "Nach Auswahl der Zahlungsart werden die passenden Personen- und Zeitraumfelder automatisch angezeigt." : "Ödeme türünü seçtiğinde ilgili kişi ve dönem alanları otomatik olarak gösterilir."}
         >
           <form action={createGeneralPayment}>
+            <FormDraftKeeper hasError={Boolean(formError)} />
             <GeneralPaymentFormFields
   students={students}
   members={members}

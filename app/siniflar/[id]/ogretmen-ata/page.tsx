@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import { assignTeacherToClass } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type ClassRoom = {
   id: string;
@@ -191,6 +192,7 @@ export default async function AssignTeacherPage({
         >
           {teachers.length > 0 ? (
             <form action={assignTeacherToClass} className="space-y-6">
+              <FormDraftKeeper hasError={Boolean(error)} />
               <input type="hidden" name="classId" value={classRoom.id} />
 
               <div className="grid gap-5 md:grid-cols-2">

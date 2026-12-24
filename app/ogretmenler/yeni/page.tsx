@@ -4,6 +4,7 @@ import { requireAnyRole } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import { createTeacher } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type NewTeacherPageProps = {
   searchParams: Promise<{
@@ -54,6 +55,7 @@ export default async function NewTeacherPage({
           description={isGerman ? "Vor- und Nachname sind Pflichtfelder. Kontakt, Startdatum und Notizen sind optional." : "Ad soyad zorunludur. İletişim, başlangıç tarihi ve not alanları isteğe bağlıdır."}
         >
           <form action={createTeacher} className="space-y-6">
+            <FormDraftKeeper hasError={Boolean(error)} />
             <div>
               <label
                 htmlFor="displayName"

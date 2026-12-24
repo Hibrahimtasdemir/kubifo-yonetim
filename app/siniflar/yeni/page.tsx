@@ -5,6 +5,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import TimeField24h from "@/components/ui/TimeField24h";
 import { createClassRoom } from "./actions";
+import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
 
 type NewClassPageProps = {
   searchParams: Promise<{
@@ -56,6 +57,7 @@ export default async function NewClassPage({
           description={isGerman ? "Diese Angaben werden in der Klassenliste, in den Klassendetails und bei der Anwesenheit verwendet." : "Bu bilgiler sınıf listesinde, sınıf detayında ve yoklama ekranlarında kullanılacak."}
         >
           <form action={createClassRoom} className="space-y-6">
+            <FormDraftKeeper hasError={Boolean(error)} />
             <div className="grid gap-5 md:grid-cols-2">
               <div className="md:col-span-2">
                 <label
