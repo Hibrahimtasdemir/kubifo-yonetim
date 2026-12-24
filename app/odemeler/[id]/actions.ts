@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createAuditLog } from "@/lib/audit";
@@ -47,6 +48,7 @@ export async function cancelPaymentFromOverview(
       "admin",
       "finance"
     );
+  const isGerman = (await getLocale()) === "de";
 
   const paymentId = getTextValue(
     formData,
@@ -74,7 +76,9 @@ export async function cancelPaymentFromOverview(
   ) {
     redirectToCancellationForm(
       paymentId,
-      "İptal sebebi en az 10 karakter olmalıdır."
+      isGerman
+        ? "Der Stornierungsgrund muss mindestens 10 Zeichen lang sein."
+        : "İptal sebebi en az 10 karakter olmalıdır."
     );
   }
 
@@ -83,14 +87,18 @@ export async function cancelPaymentFromOverview(
   ) {
     redirectToCancellationForm(
       paymentId,
-      "İptal sebebi en fazla 500 karakter olabilir."
+      isGerman
+        ? "Der Stornierungsgrund darf höchstens 500 Zeichen lang sein."
+        : "İptal sebebi en fazla 500 karakter olabilir."
     );
   }
 
   if (confirmCancellation !== "yes") {
     redirectToCancellationForm(
       paymentId,
-      "İptal işlemini onaylamak için kontrol kutusunu işaretlemelisin."
+      isGerman
+        ? "Bitte bestätige die Stornierung über das Kontrollkästchen."
+        : "İptal işlemini onaylamak için kontrol kutusunu işaretlemelisin."
     );
   }
 
@@ -113,7 +121,9 @@ export async function cancelPaymentFromOverview(
 
     redirectToCancellationForm(
       paymentId,
-      "Ödeme bilgisi alınamadı. Lütfen tekrar dene."
+      isGerman
+        ? "Die Zahlung konnte nicht geladen werden. Bitte versuche es erneut."
+        : "Ödeme bilgisi alınamadı. Lütfen tekrar dene."
     );
   }
 
@@ -133,7 +143,9 @@ export async function cancelPaymentFromOverview(
   if (paymentStatus !== "posted") {
     redirectToCancellationForm(
       paymentId,
-      "Bu ödeme mevcut durumuyla iptal edilemez."
+      isGerman
+        ? "Diese Zahlung kann in ihrem aktuellen Status nicht storniert werden."
+        : "Bu ödeme mevcut durumuyla iptal edilemez."
     );
   }
 
@@ -187,7 +199,9 @@ export async function cancelPaymentFromOverview(
 
     redirectToCancellationForm(
       paymentId,
-      "Ödeme iptal edilemedi. Lütfen tekrar dene."
+      isGerman
+        ? "Die Zahlung konnte nicht storniert werden. Bitte versuche es erneut."
+        : "Ödeme iptal edilemedi. Lütfen tekrar dene."
     );
   }
 

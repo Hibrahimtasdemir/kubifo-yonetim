@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -64,6 +65,112 @@ function formatEuro(amount: number) {
     style: "currency",
     currency: "EUR",
   }).format(Math.round(amount * 100) / 100);
+}
+
+// Hesap adı veritabanında tek dilde tutulduğu için iki dilde de anlaşılır.
+const DEFAULT_ACCOUNTS = {
+  cash: { name: "Kasa / Kasse", sortOrder: 0 },
+  manual_bank: { name: "Banka / Bank", sortOrder: 1 },
+} as const;
+
+/**
+ * Eksik kasa veya banka hesabını açar. Hesap pasifse yeni kayıt oluşturmaz,
+ * mevcut hesabı başlangıç bakiyesiyle birlikte yeniden etkinleştirir.
+ */
+export async function createFinanceAccount(formData: FormData) {
+  const currentUser = await requireAnyRole("admin");
+  const isGerman = (await getLocale()) === "de";
+  const code = getTextValue(formData, "accountCode");
+
+  if (code !== "cash" && code !== "manual_bank") {
+    redirectToCashBankPage(
+      isGerman ? "Ungültige Kontoart." : "Geçersiz hesap türü."
+    );
+  }
+
+  const failureMessage = isGerman
+    ? "Das Konto konnte nicht angelegt werden. Bitte versuche es erneut."
+    : "Hesap oluşturulamadı. Lütfen tekrar dene.";
+  const successUrl =
+    code === "cash"
+      ? "/kasa-banka?success=cash-account-created"
+      : "/kasa-banka?success=bank-account-created";
+
+  const { data: existingAccount, error: lookupError } = await supabaseAdmin
+    .from("finance_accounts")
+    .select("id, name, is_active")
+    .eq("code", code)
+    .maybeSingle();
+
+  if (lookupError) {
+    console.error("[Finans hesabı kontrol edilemedi]", lookupError);
+    redirectToCashBankPage(failureMessage);
+  }
+
+  if (existingAccount?.is_active) {
+    redirect(successUrl);
+  }
+
+  const { data: account, error: saveError } = existingAccount
+    ? await supabaseAdmin
+        .from("finance_accounts")
+        .update({
+          is_active: true,
+          updated_at: new Date().toISOString(),
+          updated_by_user_id: currentUser.id,
+        })
+        .eq("id", existingAccount.id)
+        .select("id, name")
+        .single()
+    : await supabaseAdmin
+        .from("finance_accounts")
+        .insert({
+          code,
+          name: DEFAULT_ACCOUNTS[code].name,
+          sort_order: DEFAULT_ACCOUNTS[code].sortOrder,
+          updated_by_user_id: currentUser.id,
+        })
+        .select("id, name")
+        .single();
+
+  // Aynı anda iki kez basılırsa ikinci istek benzersiz koda takılır; hesap vardır.
+  if (saveError?.code === "23505") {
+    redirect(successUrl);
+  }
+
+  if (saveError || !account) {
+    console.error("[Finans hesabı oluşturulamadı]", saveError);
+    redirectToCashBankPage(failureMessage);
+  }
+
+  try {
+    await createAuditLog({
+      actorUserId: currentUser.id,
+      action: existingAccount
+        ? "finance_account_reactivated"
+        : "finance_account_created",
+      entityType: "finance_account",
+      entityId: account.id,
+      summary: existingAccount
+        ? `${account.name} hesabı yeniden etkinleştirildi.`
+        : `${account.name} hesabı oluşturuldu.`,
+      metadata: {
+        account_id: account.id,
+        account_code: code,
+        account_name: account.name,
+      },
+    });
+  } catch (auditError) {
+    console.error("[Finans hesabı audit kaydı oluşturulamadı]", auditError);
+  }
+
+  revalidatePath("/");
+  revalidatePath("/dashboard");
+  revalidatePath("/kasa-banka");
+  revalidatePath("/finans-raporlari");
+  revalidatePath("/islem-gecmisi");
+
+  redirect(successUrl);
 }
 
 export async function saveOpeningBalance(formData: FormData) {

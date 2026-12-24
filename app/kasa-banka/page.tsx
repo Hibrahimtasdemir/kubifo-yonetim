@@ -2,13 +2,14 @@ import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { saveOpeningBalance } from "./actions";
+import { createFinanceAccount, saveOpeningBalance } from "./actions";
 import PageHeader from "@/components/ui/PageHeader";
 import ToastNotification from "@/components/ui/ToastNotification";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import SubmitButton from "@/components/ui/SubmitButton";
 import { getAccountBalances } from "@/lib/finance/get-account-balances";
 
 type AccountCode = "cash" | "manual_bank";
@@ -228,7 +229,8 @@ function percentageOfTotal(amount: number, total: number) {
 export default async function CashBankPage({
   searchParams,
 }: CashBankPageProps) {
-  await requireAnyRole("admin", "finance");
+  const currentUser = await requireAnyRole("admin", "finance");
+  const isAdmin = currentUser.roles.includes("admin");
 
   const locale = await getLocale();
   const isGerman = locale === "de";
@@ -506,6 +508,27 @@ const totalBalanceLabel =
           }
         />
 
+        {(success === "cash-account-created" ||
+          success === "bank-account-created") && (
+          <ToastNotification
+            type="success"
+            title={
+              success === "cash-account-created"
+                ? isGerman
+                  ? "Kassenkonto ist jetzt aktiv."
+                  : "Kasa hesabı artık aktif."
+                : isGerman
+                  ? "Bankkonto ist jetzt aktiv."
+                  : "Banka hesabı artık aktif."
+            }
+            description={
+              isGerman
+                ? "Prüfe als Nächstes den Anfangsbestand in den Kontodetails."
+                : "Şimdi hesap detaylarından başlangıç bakiyesini kontrol et."
+            }
+          />
+        )}
+
         {success === "opening-balance-saved" && (
           <ToastNotification
             type="success"
@@ -568,6 +591,28 @@ const totalBalanceLabel =
         ? "Bitte richte zunächst ein Kassen- oder Bankkonto ein. Ohne Finanzkonten können keine Kontosalden berechnet werden."
         : "Kasa veya banka hesabı tanımlanmadığı için hesap bakiyeleri hesaplanamıyor. Kayıtlı gelir ve giderleriniz silinmedi."}
     </p>
+    <div className="flex flex-wrap gap-x-3">
+      {isAdmin && (
+        <form action={createFinanceAccount} className="mt-3">
+          <input type="hidden" name="accountCode" value="cash" />
+          <SubmitButton
+            pendingText={isGerman ? "Wird angelegt..." : "Oluşturuluyor..."}
+          >
+            {isGerman ? "Kassenkonto anlegen" : "Kasa hesabı oluştur"}
+          </SubmitButton>
+        </form>
+      )}
+      {isAdmin && (
+        <form action={createFinanceAccount} className="mt-3">
+          <input type="hidden" name="accountCode" value="manual_bank" />
+          <SubmitButton
+            pendingText={isGerman ? "Wird angelegt..." : "Oluşturuluyor..."}
+          >
+            {isGerman ? "Bankkonto anlegen" : "Banka hesabı oluştur"}
+          </SubmitButton>
+        </form>
+      )}
+    </div>
   </div>
 )}
         {((hasFinanceAccounts && missingAccountCount > 0) ||
@@ -584,9 +629,26 @@ const totalBalanceLabel =
                 </p>
                 <p className="mt-1 text-sm leading-6">
                   {isGerman
-                    ? "Bareinnahmen und Barausgaben sind auf dieser Seite nicht enthalten. Die Einträge sind nicht gelöscht; du findest sie unter Zahlungen und Ausgaben. Das Kassenkonto muss von der technischen Administration aktiviert werden."
-                    : "Elden gelir ve giderler bu sayfaya dâhil değil. Kayıtlar silinmedi; Ödemeler ve Giderler sayfalarında görünür. Kasa hesabının sistem yöneticisi tarafından etkinleştirilmesi gerekir."}
+                    ? "Bareinnahmen und Barausgaben sind auf dieser Seite nicht enthalten. Die Einträge sind nicht gelöscht; du findest sie unter Zahlungen und Ausgaben."
+                    : "Elden gelir ve giderler bu sayfaya dâhil değil. Kayıtlar silinmedi; Ödemeler ve Giderler sayfalarında görünür."}
                 </p>
+                {!isAdmin && (
+                  <p className="mt-1 text-sm leading-6">
+                    {isGerman
+                      ? "Eine Person mit Administratorrolle kann das Konto hier anlegen."
+                      : "Hesabı yönetici rolündeki bir kişi bu sayfadan oluşturabilir."}
+                  </p>
+                )}
+                {isAdmin && (
+                  <form action={createFinanceAccount} className="mt-3">
+                    <input type="hidden" name="accountCode" value="cash" />
+                    <SubmitButton
+                      pendingText={isGerman ? "Wird angelegt..." : "Oluşturuluyor..."}
+                    >
+                      {isGerman ? "Kassenkonto anlegen" : "Kasa hesabı oluştur"}
+                    </SubmitButton>
+                  </form>
+                )}
               </div>
             )}
 
@@ -600,9 +662,26 @@ const totalBalanceLabel =
                 </p>
                 <p className="mt-1 text-sm leading-6">
                   {isGerman
-                    ? "Manuelle Bankbewegungen sind auf dieser Seite nicht enthalten. Die Einträge sind nicht gelöscht; du findest sie unter Zahlungen und Ausgaben. Das Bankkonto muss von der technischen Administration aktiviert werden."
-                    : "Manuel banka hareketleri bu sayfaya dâhil değil. Kayıtlar silinmedi; Ödemeler ve Giderler sayfalarında görünür. Banka hesabının sistem yöneticisi tarafından etkinleştirilmesi gerekir."}
+                    ? "Manuelle Bankbewegungen sind auf dieser Seite nicht enthalten. Die Einträge sind nicht gelöscht; du findest sie unter Zahlungen und Ausgaben."
+                    : "Manuel banka hareketleri bu sayfaya dâhil değil. Kayıtlar silinmedi; Ödemeler ve Giderler sayfalarında görünür."}
                 </p>
+                {!isAdmin && (
+                  <p className="mt-1 text-sm leading-6">
+                    {isGerman
+                      ? "Eine Person mit Administratorrolle kann das Konto hier anlegen."
+                      : "Hesabı yönetici rolündeki bir kişi bu sayfadan oluşturabilir."}
+                  </p>
+                )}
+                {isAdmin && (
+                  <form action={createFinanceAccount} className="mt-3">
+                    <input type="hidden" name="accountCode" value="manual_bank" />
+                    <SubmitButton
+                      pendingText={isGerman ? "Wird angelegt..." : "Oluşturuluyor..."}
+                    >
+                      {isGerman ? "Bankkonto anlegen" : "Banka hesabı oluştur"}
+                    </SubmitButton>
+                  </form>
+                )}
               </div>
             )}
 
