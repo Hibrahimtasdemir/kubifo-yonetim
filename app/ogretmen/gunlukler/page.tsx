@@ -71,7 +71,7 @@ export default async function TeacherDiariesPage({
   }
   return <main className="min-h-screen bg-transparent p-4 text-slate-900 sm:p-6 md:p-8"><div className="mx-auto max-w-[1320px] space-y-5">
     <PageHeader
-      className="mb-0"
+      className="mb-5"
       eyebrow={de ? "LEHRKRÄFTEPORTAL" : "ÖĞRETMEN PORTALI"}
       title={de ? "Lerntagebücher prüfen" : "Öğrenme Günlükleri"}
       description={
