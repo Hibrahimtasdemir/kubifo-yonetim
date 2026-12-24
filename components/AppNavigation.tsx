@@ -841,7 +841,7 @@ export default function AppNavigation({
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-[#264253] via-[#d9695d] to-[#264253]"
       />
-      <div className="mx-auto max-w-[1680px] px-4 sm:px-6 md:px-8">
+      <div className="mx-auto max-w-[1920px] px-4 sm:px-6 md:px-8">
         <div className="flex h-[76px] items-center justify-between gap-3">
           <Link
             href="/"
@@ -860,7 +860,7 @@ export default function AppNavigation({
               priority
             />
 
-            <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+            <span className="hidden min-w-0 flex-col leading-tight sm:max-[1360px]:flex min-[1536px]:flex">
               <span className="text-lg font-black tracking-[0.08em] text-[#264253]">
                 KUBIF
                 <span className="text-[#D9695D]">
@@ -868,7 +868,7 @@ export default function AppNavigation({
                 </span>
               </span>
 
-              <span className="mt-0.5 max-w-48 truncate text-[11px] font-medium text-slate-500">
+              <span className="mt-0.5 max-w-48 truncate text-[11px] font-medium text-slate-500 min-[1360px]:hidden min-[2000px]:block">
                 {t("tagline")}
               </span>
             </span>
@@ -890,7 +890,7 @@ export default function AppNavigation({
                     onClick={() =>
                       setOpenGroupId(null)
                     }
-                    className={`inline-flex min-h-10 items-center rounded-xl px-2.5 py-2 text-[13px] font-black transition min-[1600px]:px-3.5 min-[1600px]:text-sm ${
+                    className={`inline-flex min-h-10 items-center rounded-xl px-2.5 py-2 text-[13px] font-black transition min-[1900px]:px-3.5 min-[1900px]:text-sm ${
                       active
                         ? "bg-gradient-to-r from-[#264253] to-[#31596f] text-white shadow-sm shadow-[#264253]/20"
                         : "text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
@@ -927,7 +927,7 @@ export default function AppNavigation({
                             : group.id
                         )
                       }
-                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-bold transition min-[1600px]:gap-2 min-[1600px]:px-3.5 min-[1600px]:text-sm ${
+                      className={`inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-bold transition min-[1900px]:gap-2 min-[1900px]:px-3.5 min-[1900px]:text-sm ${
                         routeActive || open
                             ? "border-[#264253] bg-gradient-to-r from-[#264253] to-[#31596f] text-white shadow-sm shadow-[#264253]/20"
                             : "border-transparent text-slate-700 hover:bg-slate-100 hover:text-[#264253]"
@@ -935,7 +935,7 @@ export default function AppNavigation({
                       aria-expanded={open}
                       aria-haspopup="menu"
                     >
-                      <span className="whitespace-nowrap min-[1600px]:hidden">
+                      <span className="whitespace-nowrap min-[1900px]:hidden">
                         {compactGroupTitle(
                           group.id,
                           group.title,
@@ -943,7 +943,7 @@ export default function AppNavigation({
                         )}
                       </span>
 
-                      <span className="hidden whitespace-nowrap min-[1600px]:inline">
+                      <span className="hidden whitespace-nowrap min-[1900px]:inline">
                         {group.title}
                       </span>
 
@@ -1062,7 +1062,7 @@ export default function AppNavigation({
                 {initials}
               </div>
 
-              <div className="hidden min-w-0 2xl:block">
+              <div className="hidden min-w-0 min-[1680px]:block">
                 <p className="max-w-36 truncate text-xs font-bold text-slate-800">
                   {displayName}
                 </p>

@@ -5,6 +5,8 @@ import {
   getTeacherAssignedClassIds,
   requireAnyRole,
 } from "@/lib/auth";
+import { isClassLessonDate } from "@/lib/calendar/lesson-days";
+import { getLessonBlockingBreaks } from "@/lib/calendar/school-breaks";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
@@ -54,6 +56,7 @@ type ClassAttendanceSummary = {
   absentCount: number;
   excusedCount: number;
   lateCount: number;
+  needsAttendance: boolean;
   isComplete: boolean;
 };
 type StatCardTone =
@@ -369,6 +372,7 @@ export default async function AttendanceOverviewPage({
     enrollmentsResponse,
     studentsResponse,
     attendanceResponse,
+    schoolBreaks,
   ] = await Promise.all([
     classesQuery,
     enrollmentsQuery,
@@ -379,6 +383,7 @@ export default async function AttendanceOverviewPage({
       .order("last_name")
       .order("first_name"),
     attendanceQuery,
+    getLessonBlockingBreaks(selectedDate, selectedDate),
   ]);
   const databaseError =
     classesResponse.error ||
@@ -465,6 +470,15 @@ export default async function AttendanceOverviewPage({
         absentCount,
         excusedCount,
         lateCount,
+        // Ders günü olmasa da başlanmış bir yoklama tamamlanmayı bekler.
+        needsAttendance:
+          expectedStudentCount > 0 &&
+          (recordedStudentCount > 0 ||
+            isClassLessonDate(
+              classRoom.meeting_day,
+              selectedDate,
+              schoolBreaks
+            )),
         isComplete:
           expectedStudentCount > 0 &&
           recordedStudentCount >= expectedStudentCount,
@@ -476,7 +490,7 @@ export default async function AttendanceOverviewPage({
   ).length;
   const pendingClassCount = classSummaries.filter(
     (summary) =>
-      summary.expectedStudentCount > 0 && !summary.isComplete
+      summary.needsAttendance && !summary.isComplete
   ).length;
   const absentCount = validAttendanceRecords.filter(
     (record) => record.status === "absent"
@@ -538,8 +552,8 @@ export default async function AttendanceOverviewPage({
       title: isGerman ? "AUSSTEHENDE KLASSEN" : "BEKLEYEN SINIF",
       value: pendingClassCount.toString(),
       description: isGerman
-        ? "Klassen mit noch unvollständiger Anwesenheit"
-        : "Henüz yoklaması tamamlanmamış sınıflar",
+        ? "Klassen mit Unterricht am gewählten Tag und unvollständiger Anwesenheit"
+        : "Seçili tarihte dersi olup yoklaması tamamlanmamış sınıflar",
       tone: pendingClassCount > 0 ? "amber" : "emerald",
     },
     {
@@ -867,18 +881,23 @@ export default async function AttendanceOverviewPage({
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {classSummaries.map((summary) => {
                 const hasStudents = summary.expectedStudentCount > 0;
+                const needsAttendance = summary.needsAttendance;
                 const statusText = !hasStudents
                   ? isGerman
                     ? "Keine Schüler"
                     : "Öğrenci yok"
-                  : summary.isComplete
+                  : !needsAttendance
                     ? isGerman
-                      ? "Anwesenheit vollständig"
-                      : "Yoklama tamamlandı"
-                    : isGerman
-                      ? "Anwesenheit ausstehend"
-                      : "Yoklama bekliyor";
-                const statusStyle = !hasStudents
+                      ? "Kein Unterricht"
+                      : "Ders yok"
+                    : summary.isComplete
+                      ? isGerman
+                        ? "Anwesenheit vollständig"
+                        : "Yoklama tamamlandı"
+                      : isGerman
+                        ? "Anwesenheit ausstehend"
+                        : "Yoklama bekliyor";
+                const statusStyle = !needsAttendance
                   ? "bg-slate-100 text-slate-700"
                   : summary.isComplete
                     ? "bg-green-100 text-green-700"
@@ -921,7 +940,7 @@ export default async function AttendanceOverviewPage({
                         className={`rounded-2xl border p-4 shadow-sm ${
                           summary.isComplete
                             ? "border-emerald-200 bg-emerald-50"
-                            : hasStudents
+                            : needsAttendance
                               ? "border-amber-200 bg-amber-50"
                               : "border-slate-200 bg-slate-50"
                         }`}
@@ -930,7 +949,7 @@ export default async function AttendanceOverviewPage({
                           className={`text-[11px] font-black uppercase tracking-[0.12em] ${
                             summary.isComplete
                               ? "text-emerald-700"
-                              : hasStudents
+                              : needsAttendance
                                 ? "text-amber-700"
                                 : "text-slate-500"
                           }`}
@@ -941,7 +960,7 @@ export default async function AttendanceOverviewPage({
                           className={`mt-2 text-3xl font-black ${
                             summary.isComplete
                               ? "text-emerald-700"
-                              : hasStudents
+                              : needsAttendance
                                 ? "text-amber-700"
                                 : "text-slate-700"
                           }`}
@@ -952,12 +971,12 @@ export default async function AttendanceOverviewPage({
                           className={`mt-1 text-xs font-semibold ${
                             summary.isComplete
                               ? "text-emerald-700/80"
-                              : hasStudents
+                              : needsAttendance
                                 ? "text-amber-700/80"
                                 : "text-slate-500"
                           }`}
                         >
-                          {hasStudents
+                          {needsAttendance
                             ? isGerman
                               ? `${Math.min(summary.recordedStudentCount, summary.expectedStudentCount)}/${summary.expectedStudentCount} erfasst`
                               : `${Math.min(summary.recordedStudentCount, summary.expectedStudentCount)}/${summary.expectedStudentCount} kayıt alındı`
@@ -967,7 +986,7 @@ export default async function AttendanceOverviewPage({
                         </p>
                       </div>
                     </div>
-                    {hasStudents && (
+                    {needsAttendance && (
                       <div className="mt-4">
                         <div className="mb-2 flex items-center justify-between text-xs font-bold text-slate-500">
                           <span>{isGerman ? "Fortschritt" : "İlerleme"}</span>

@@ -3,6 +3,11 @@ import "server-only";
 import type { AppUser } from "@/lib/auth";
 import { getCalendarAccessContext } from "@/lib/calendar/access";
 import {
+  isBlockedLessonDate,
+  type LessonBlockingBreak,
+} from "@/lib/calendar/lesson-days";
+import { getLessonBlockingBreaks } from "@/lib/calendar/school-breaks";
+import {
   getVisibleCampaigns,
   type CampaignListItem,
 } from "@/lib/campaigns/service";
@@ -453,11 +458,13 @@ async function getVisibleClassSchedules(
 
 function createClassScheduleItems({
   classes,
+  schoolBreaks,
   locale,
   rangeStart,
   rangeEnd,
 }: {
   classes: ClassScheduleRow[];
+  schoolBreaks: readonly LessonBlockingBreak[];
   locale: CalendarLocale;
   rangeStart: string;
   rangeEnd: string;
@@ -483,6 +490,7 @@ function createClassScheduleItems({
 
     for (const date of dateRange(startDate, endDate)) {
       if (weekdayForDate(date) !== weekday) continue;
+      if (isBlockedLessonDate(date, schoolBreaks)) continue;
 
       items.push({
         id: `class-${classRoom.id}-${date}`,
@@ -752,29 +760,39 @@ export async function getVisibleCalendarItems({
   rangeStart: string;
   rangeEnd: string;
 }): Promise<CalendarItem[]> {
-  const [manualItems, classes, campaigns, birthdayItems] =
-    await Promise.all([
-      getVisibleManualCalendarItems({
-        user,
-        locale,
-        rangeStart,
-        rangeEnd,
-      }),
-      getVisibleClassSchedules(user),
-      getVisibleCampaigns({
-        user,
-        locale,
-      }),
-      getVisibleBirthdayItems({
-        user,
-        locale,
-        rangeStart,
-        rangeEnd,
-      }),
-    ]);
+  const [
+    manualItems,
+    classes,
+    campaigns,
+    birthdayItems,
+    schoolBreaks,
+  ] = await Promise.all([
+    getVisibleManualCalendarItems({
+      user,
+      locale,
+      rangeStart,
+      rangeEnd,
+    }),
+    getVisibleClassSchedules(user),
+    getVisibleCampaigns({
+      user,
+      locale,
+    }),
+    getVisibleBirthdayItems({
+      user,
+      locale,
+      rangeStart,
+      rangeEnd,
+    }),
+    getLessonBlockingBreaks(
+      isoDateInBerlin(rangeStart),
+      isoDateInBerlin(rangeEnd),
+    ),
+  ]);
 
   const classItems = createClassScheduleItems({
     classes,
+    schoolBreaks,
     locale,
     rangeStart,
     rangeEnd,
