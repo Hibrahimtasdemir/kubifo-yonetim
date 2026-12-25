@@ -347,7 +347,7 @@ function StudentsPagination({
     "inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-100";
 
   const disabledClassName =
-    "inline-flex min-h-10 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-bold text-slate-300";
+    "inline-flex min-h-10 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-bold text-slate-500";
 
   return (
     <nav
@@ -788,7 +788,7 @@ export default async function StudentsPage({
                 />
 
                 <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm md:block">
-                  <table className="w-full min-w-[800px] border-collapse text-left text-sm">
+                  <table className="kubifo-sticky-action w-full min-w-[800px] border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-slate-300 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                         <th className="px-4 py-3 font-black">{t("table.student")}</th>
@@ -1637,7 +1637,7 @@ export default async function StudentsPage({
               />
 
               <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm md:block">
-                <table className="w-full min-w-[1250px] border-collapse text-left text-sm">
+                <table className="kubifo-sticky-action w-full min-w-[1250px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-300 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                       <th className="px-4 py-3 font-black">

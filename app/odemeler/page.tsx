@@ -341,30 +341,31 @@ function getPayerDisplayInfo({
 }
 
 function paymentDetailLinks(payment: PaymentRow, isGerman: boolean) {
+  // Satırın asıl işi makbuzdur; kişi bağlantıları daha sakin görünür.
+  const secondaryLinkClass =
+    "border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50";
   const links = [
     {
       href: `/odemeler/${payment.id}`,
       label: isGerman ? "Belegdetails" : "Makbuz Detayı",
       className:
-        "border-blue-200 bg-blue-50 text-blue-700 hover:border-blue-300 hover:bg-blue-100",
+        "border-[#264253]/25 bg-[#edf4f7] text-[#264253] shadow-sm hover:border-[#264253]/40 hover:bg-[#dfecef]",
     },
   ];
 
   if (payment.student_id) {
-  links.push({
-    href: `/ogrenciler/${payment.student_id}`,
-    label: isGerman ? "Zum Schüler" : "Öğrenciye Git",
-    className:
-      "border-[#31596f] bg-[#31596f] text-white shadow-sm hover:border-[#264253] hover:bg-[#264253] hover:shadow-md",
-  });
-}
+    links.push({
+      href: `/ogrenciler/${payment.student_id}`,
+      label: isGerman ? "Zum Schüler" : "Öğrenciye Git",
+      className: secondaryLinkClass,
+    });
+  }
 
   if (payment.association_member_id) {
     links.push({
       href: `/uyeler/${payment.association_member_id}`,
       label: isGerman ? "Mitglieddetails" : "Üye Detayı",
-      className:
-        "border-violet-200 bg-violet-50 text-violet-700 hover:border-violet-300 hover:bg-violet-100",
+      className: secondaryLinkClass,
     });
   }
 
@@ -372,8 +373,7 @@ function paymentDetailLinks(payment: PaymentRow, isGerman: boolean) {
     links.push({
       href: `/bagiscilar/${payment.donor_id}`,
       label: isGerman ? "Spenderdetails" : "Bağışçı Detayı",
-      className:
-        "border-emerald-200 bg-emerald-50 text-emerald-700 hover:border-emerald-300 hover:bg-emerald-100",
+      className: secondaryLinkClass,
     });
   }
 
@@ -1143,9 +1143,10 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                     <Link
                       href={buildPageHref(Math.max(1, currentPage - 1))}
                       aria-disabled={currentPage === 1}
+                      tabIndex={currentPage === 1 ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >
@@ -1181,9 +1182,10 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                     <Link
                       href={buildPageHref(Math.min(totalPages, currentPage + 1))}
                       aria-disabled={currentPage === totalPages}
+                      tabIndex={currentPage === totalPages ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >

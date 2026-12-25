@@ -388,7 +388,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
         >
           {userRows.length > 0 ? (
             <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-200/80 bg-white shadow-sm">
-              <table className="kubifo-card-table w-full min-w-[1180px] border-collapse text-left text-sm">
+              <table className="kubifo-sticky-action kubifo-card-table w-full min-w-[1180px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-slate-200 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                     <th className="px-4 py-3 font-black">

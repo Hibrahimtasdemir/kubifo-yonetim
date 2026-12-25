@@ -485,7 +485,7 @@ export default function CampaignCreateForm({
                       disabled={
                         tasks.length === 1
                       }
-                      className="text-xs font-black text-red-600 disabled:text-slate-300"
+                      className="text-xs font-black text-red-600 disabled:text-slate-500"
                     >
                       {isGerman
                         ? "Entfernen"

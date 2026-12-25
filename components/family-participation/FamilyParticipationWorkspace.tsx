@@ -985,7 +985,7 @@ export default function FamilyParticipationWorkspace({
                 name="workflowAction"
                 value="submit"
                 disabled={isPending}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-500 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-700 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
               >
                 {ui.submitApproval}
               </button>
@@ -1157,7 +1157,7 @@ export default function FamilyParticipationWorkspace({
                   name="workflowAction"
                   value="submit"
                   disabled={isPending}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-500 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-700 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
                 >
                   {ui.submitApproval}
                 </button>
@@ -1216,7 +1216,7 @@ export default function FamilyParticipationWorkspace({
             className={`rounded-full px-4 py-2 text-sm font-black transition ${
               statusFilter === tab
                 ? tab === "pending"
-                  ? "bg-amber-500 text-white"
+                  ? "bg-amber-700 text-white"
                   : "bg-[#264253] text-white"
                 : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
             }`}

@@ -239,7 +239,7 @@ export default async function ExpenseCategoriesPage({
 
           {categories.length > 0 ? (
             <div className="kubifo-card-table-shell mt-6 overflow-x-auto">
-              <table className="kubifo-card-table min-w-[940px] w-full text-left">
+              <table className="kubifo-sticky-action kubifo-card-table min-w-[940px] w-full text-left">
                 <thead className="border-b border-slate-200 text-sm text-slate-500">
                   <tr>
                     <th className="px-4 py-3 font-bold">{isGerman ? "Reihenfolge" : "Sıra"}</th>

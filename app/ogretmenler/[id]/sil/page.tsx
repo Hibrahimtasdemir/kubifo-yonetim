@@ -230,7 +230,7 @@ export default async function DeleteTeacherPage({
 
                 <button
                   type="submit"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-amber-600 px-6 text-sm font-black text-white transition hover:bg-amber-700"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-amber-700 px-6 text-sm font-black text-white transition hover:bg-amber-800"
                 >
                   {isGerman ? "Lehrkraft deaktivieren" : "Öğretmeni Pasife Al"}
                 </button>

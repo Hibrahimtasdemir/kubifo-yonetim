@@ -282,7 +282,7 @@ export default async function ArchiveClassPage({
 
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-amber-600 px-6 text-sm font-bold text-white transition hover:bg-amber-700"
+                className="inline-flex h-12 items-center justify-center rounded-xl bg-amber-700 px-6 text-sm font-bold text-white transition hover:bg-amber-800"
               >
                 {isGerman ? "Klasse archivieren" : "Sınıfı Arşive Al"}
               </button>

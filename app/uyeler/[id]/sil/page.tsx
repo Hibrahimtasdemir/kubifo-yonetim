@@ -403,7 +403,7 @@ export default async function DeleteMemberPage({
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-600 px-6 py-3 text-sm font-black text-white transition hover:bg-amber-700"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-700 px-6 py-3 text-sm font-black text-white transition hover:bg-amber-800"
                 >
                   {isGerman ? "Mitglied archivieren" : "Üyeyi Arşive Al"}
                 </button>
