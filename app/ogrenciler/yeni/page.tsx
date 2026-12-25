@@ -17,6 +17,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createStudentRegistration } from "./actions";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassRoom = {
   id: string;
@@ -694,7 +695,7 @@ export default async function NewStudentPage({
             <>
               <Link
                 href="/ogrenciler"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 ←{" "}
                 {t(
@@ -704,7 +705,7 @@ export default async function NewStudentPage({
 
               <Link
                 href="/ayarlar/ucret-tarifeleri"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-5 py-3 text-center text-sm font-bold text-[#264253] shadow-sm transition hover:bg-[#dce9ef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {ui.openFeePlans}
               </Link>
@@ -776,7 +777,7 @@ export default async function NewStudentPage({
 
             <Link
               href="/ayarlar/ucret-tarifeleri"
-              className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-300 bg-white px-4 py-2 text-sm font-bold text-amber-800 transition hover:bg-amber-100"
+              className={buttonClass({ variant: "secondary", className: "mt-3" })}
             >
               {ui.openFeePlans}
             </Link>
@@ -1297,7 +1298,7 @@ export default async function NewStudentPage({
 
                 <Link
                   href="/ayarlar/ucret-tarifeleri"
-                  className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-400 bg-white px-5 py-3 font-bold text-amber-900 transition hover:bg-amber-100"
+                  className={buttonClass({ variant: "secondary", className: "mt-4" })}
                 >
                   {
                     ui.openFeePlans
@@ -1440,7 +1441,7 @@ export default async function NewStudentPage({
           <div className="flex flex-col-reverse gap-3 rounded-2xl border border-slate-300 bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-end">
             <Link
               href="/ogrenciler"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {actions("cancel")}
             </Link>

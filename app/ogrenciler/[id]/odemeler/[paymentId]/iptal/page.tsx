@@ -11,6 +11,7 @@ import BankPaymentOriginNotice from "@/components/BankPaymentOriginNotice";
 import { cancelPayment } from "./actions";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { formatEuro } from "@/lib/format/euro";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -175,7 +176,7 @@ export default async function CancelPaymentPage({
         <div className="mx-auto max-w-3xl space-y-6">
           <Link
             href={`/ogrenciler/${student.id}`}
-            className="inline-block font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
             {t("actions.backToDetail")}
           </Link>
@@ -216,7 +217,7 @@ export default async function CancelPaymentPage({
 
           <Link
             href={`/ogrenciler/${student.id}`}
-            className="mt-6 inline-block font-semibold text-blue-600 hover:underline"
+            className="mt-6 inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
             ← {t("actions.backToDetail")}
           </Link>
@@ -231,7 +232,7 @@ export default async function CancelPaymentPage({
         <header className="mb-8 rounded-2xl bg-white p-6 shadow-sm">
           <Link
             href={`/ogrenciler/${student.id}`}
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
             ← {t("actions.backToDetail")}
           </Link>
@@ -397,7 +398,7 @@ export default async function CancelPaymentPage({
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Link
               href={`/ogrenciler/${student.id}`}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("actions.cancel")}
             </Link>

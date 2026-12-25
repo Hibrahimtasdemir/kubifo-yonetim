@@ -10,6 +10,7 @@ import {
   archiveMemberInstead,
   deleteMemberPermanently,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type DeleteMemberPageProps = {
   params: Promise<{
@@ -114,7 +115,7 @@ export default async function DeleteMemberPage({
           actions={
             <Link
               href={`/uyeler/${member.id}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Zurück zu Mitglieddetails" : "Üye Detayına Dön"}
             </Link>
@@ -277,7 +278,7 @@ export default async function DeleteMemberPage({
             actions={
               <Link
                 href={`/uyeler/${member.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zu Mitglieddetails" : "Üye Detayına Dön"}
               </Link>
@@ -332,14 +333,14 @@ export default async function DeleteMemberPage({
               <div className="flex flex-col-reverse gap-3 border-t border-red-200 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   href={`/uyeler/${member.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-700 px-6 py-3 text-sm font-black text-white transition hover:bg-red-800"
+                  className={buttonClass({ variant: "danger" })}
                 >
                   {isGerman ? "Mitglied vollständig löschen" : "Üyeyi Tamamen Sil"}
                 </button>
@@ -396,14 +397,14 @@ export default async function DeleteMemberPage({
               <div className="flex flex-col-reverse gap-3 border-t border-amber-200 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   href={`/uyeler/${member.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-700 px-6 py-3 text-sm font-black text-white transition hover:bg-amber-800"
+                  className={buttonClass({ variant: "warning" })}
                 >
                   {isGerman ? "Mitglied archivieren" : "Üyeyi Arşive Al"}
                 </button>

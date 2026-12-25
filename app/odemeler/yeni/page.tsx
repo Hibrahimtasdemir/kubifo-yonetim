@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -148,14 +149,14 @@ const defaultAssociationMemberId =
             <>
               <Link
                 href="/odemeler"
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zu Zahlungen" : "Ödemelere Dön"}
               </Link>
 
               <Link
                 href="/finans-raporlari"
-                className="rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center font-bold text-[#264253] transition hover:bg-[#dfecef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>

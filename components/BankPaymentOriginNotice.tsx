@@ -3,6 +3,7 @@ import Link from "next/link";
 import type {
   BankPaymentOrigin,
 } from "@/lib/bank-import/get-bank-payment-origin";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   origin: BankPaymentOrigin;
@@ -87,7 +88,7 @@ export default function BankPaymentOriginNotice({
           <Link
             href={`/banka-hareketleri/${encodeURIComponent(origin.transactionId)}`}
             prefetch={false}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-slate-700"
+            className={buttonClass({ variant: "soft" })}
           >
             {t.open}
           </Link>

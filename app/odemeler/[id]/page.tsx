@@ -9,6 +9,7 @@ import PrintReceiptButton from "@/components/PrintReceiptButton";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusPill from "@/components/ui/StatusPill";
 import { kubifo } from "@/lib/kubifo";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type PaymentStatus = "posted" | "cancelled";
 type PaymentMethod = "cash" | "manual_bank";
@@ -428,7 +429,7 @@ export default async function PaymentDetailPage({
               <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:justify-end">
                 <Link
                   href="/odemeler"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Zurück zu Zahlungen" : "Ödemelere Dön"}
                 </Link>
@@ -747,7 +748,7 @@ export default async function PaymentDetailPage({
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/odemeler"
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
+                  className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
                 >
                   {isGerman ? "Zurück zu Zahlungen" : "Ödemelere Dön"}
                 </Link>
@@ -756,7 +757,7 @@ export default async function PaymentDetailPage({
                   payerInfo.profileLabel && (
                     <Link
                       href={payerInfo.profileHref}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
+                      className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
                     >
                       {payerInfo.profileLabel}
                     </Link>
@@ -767,7 +768,7 @@ export default async function PaymentDetailPage({
                 bankOrigin.kind === "none" && (
                 <Link
                   href={`/odemeler/${payment.id}/iptal`}
-                  className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-center font-bold text-red-700 transition hover:bg-red-100 sm:w-auto"
+                  className={buttonClass({ variant: "dangerSoft", className: "w-full sm:w-auto" })}
                 >
                   {isGerman ? "Zahlung stornieren" : "Ödemeyi İptal Et"}
                 </Link>

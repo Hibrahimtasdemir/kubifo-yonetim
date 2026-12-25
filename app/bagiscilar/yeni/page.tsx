@@ -250,7 +250,7 @@ export default async function NewDonorPage({
               href="/bagiscilar"
               className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
             >
-              {isGerman ? "Abbrechen" : "İptal"}
+              {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
             <SubmitButton

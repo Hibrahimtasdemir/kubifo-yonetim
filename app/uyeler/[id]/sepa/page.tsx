@@ -10,6 +10,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { replaceAssociationMemberSepaMandate } from "../actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type MemberSepaPageProps = {
   params: Promise<{
@@ -157,7 +158,7 @@ export default async function MemberSepaPage({
           actions={
             <Link
               href={`/uyeler/${member.id}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Zurück zu Mitglieddetails" : "Üye Detayına Dön"}
             </Link>

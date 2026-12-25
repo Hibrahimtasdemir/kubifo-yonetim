@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default function UpdateStudentClassCourseButton({
   hasExistingEnrollment,
@@ -29,7 +30,7 @@ export default function UpdateStudentClassCourseButton({
       type="submit"
       disabled={isDisabled}
       aria-disabled={isDisabled}
-      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-black text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+      className={buttonClass({ variant: "primary" })}
     >
       {pending
         ? t("pending")

@@ -10,6 +10,7 @@ import CancelPaymentSubmitButton from "@/components/CancelPaymentSubmitButton";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type PaymentStatus = "posted" | "cancelled";
 type PaymentMethod = "cash" | "manual_bank";
@@ -172,7 +173,7 @@ export default async function CancelPaymentPage({
             <>
               <Link
                 href={`/odemeler/${payment.id}`}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zu den Belegdetails" : "Makbuz Detayına Dön"}
               </Link>
@@ -364,7 +365,7 @@ export default async function CancelPaymentPage({
             <div className="mt-6 flex justify-end">
               <Link
                 href={`/odemeler/${payment.id}`}
-                className="rounded-xl bg-slate-800 px-5 py-3 text-center font-bold text-white transition hover:bg-slate-900"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman
                   ? "Zurück zu den Belegdetails"
@@ -456,7 +457,7 @@ export default async function CancelPaymentPage({
               <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
                 <Link
                   href={`/odemeler/${payment.id}`}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>

@@ -7,6 +7,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import { deleteArchivedClass, restoreArchivedClass,} from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ArchivedClass = {
   id: string;
@@ -93,7 +94,7 @@ const errorMessage = getArchiveErrorMessage(error, isGerman);
           actions={
             <Link
               href="/siniflar"
-              className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Zurück zu aktiven Klassen" : "Aktif Sınıflara Dön"}
             </Link>
@@ -203,7 +204,7 @@ const errorMessage = getArchiveErrorMessage(error, isGerman);
 
                     <button
                       type="submit"
-                      className="inline-flex h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-bold text-white transition hover:bg-emerald-700"
+                      className={buttonClass({ variant: "success", className: "w-full" })}
                     >
                       {isGerman ? "Reaktivieren" : "Yeniden Aktifleştir"}
                     </button>
@@ -232,7 +233,7 @@ const errorMessage = getArchiveErrorMessage(error, isGerman);
 
   <button
     type="submit"
-    className="mt-4 inline-flex h-12 w-full items-center justify-center rounded-xl bg-red-700 px-4 text-sm font-bold text-white transition hover:bg-red-800"
+    className={buttonClass({ variant: "danger", className: "mt-4 w-full" })}
   >
     {isGerman ? "Vollständig löschen" : "Tamamen Sil"}
   </button>
@@ -247,9 +248,9 @@ const errorMessage = getArchiveErrorMessage(error, isGerman);
               action={
                 <Link
                   href="/siniflar"
-                  className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                  className={buttonClass({ variant: "secondary" })}
                 >
-                  Aktif Sınıflara Dön
+                  {isGerman ? "Zurück zu aktiven Klassen" : "Aktif Sınıflara Dön"}
                 </Link>
               }
             />

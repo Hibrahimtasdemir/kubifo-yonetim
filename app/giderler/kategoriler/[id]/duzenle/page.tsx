@@ -5,6 +5,7 @@ import { requirePermission } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { updateExpenseCategory } from "../../actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ExpenseCategory = {
   id: string;
@@ -52,7 +53,7 @@ export default async function EditExpenseCategoryPage({
         <header className="mb-8 rounded-3xl bg-white p-6 shadow-sm">
           <Link
             href="/giderler/kategoriler"
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
             {isGerman ? "← Zurück zu Ausgabenkategorien" : "← Gider kategorilerine dön"}
           </Link>
@@ -147,14 +148,14 @@ export default async function EditExpenseCategoryPage({
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Link
               href="/giderler/kategoriler"
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
             <button
               type="submit"
-              className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+              className={buttonClass({ variant: "primary" })}
             >
               {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
             </button>

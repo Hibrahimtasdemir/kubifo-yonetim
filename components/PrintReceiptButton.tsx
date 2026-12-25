@@ -1,6 +1,7 @@
 "use client";
 
 import { useLocale } from "next-intl";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default function PrintReceiptButton() {
   const isGerman = useLocale() === "de";
@@ -9,7 +10,7 @@ export default function PrintReceiptButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-center font-semibold text-blue-700 transition hover:bg-blue-100"
+      className={buttonClass({ variant: "secondary" })}
     >
       {isGerman ? "Drucken" : "Yazdır"}
     </button>

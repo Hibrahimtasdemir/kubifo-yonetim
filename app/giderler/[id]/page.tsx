@@ -10,6 +10,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import SubmitButton from "@/components/ui/SubmitButton";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Expense = {
   id: string;
@@ -342,7 +343,7 @@ export default async function ExpenseDetailPage({
             <>
               <Link
                 href={returnUrl}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zu Ausgaben" : "Giderlere Dön"}
               </Link>
@@ -352,7 +353,7 @@ export default async function ExpenseDetailPage({
                   href={`/giderler/${expense.id}/duzenle${
                     isValidMonth(month) ? `?month=${month}` : ""
                   }`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Ausgabe bearbeiten" : "Gideri Düzenle"}
                 </Link>
@@ -363,7 +364,7 @@ export default async function ExpenseDetailPage({
                   href={`/giderler/${expense.id}/iptal${
                     isValidMonth(month) ? `?month=${month}` : ""
                   }`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+                  className={buttonClass({ variant: "dangerSoft" })}
                 >
                   {isGerman ? "Ausgabe stornieren" : "Gideri İptal Et"}
                 </Link>
@@ -620,7 +621,7 @@ export default async function ExpenseDetailPage({
 
                 <button
                   type="submit"
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1b3140] sm:w-auto sm:min-w-40"
+                  className={buttonClass({ variant: "primary", className: "w-full sm:w-auto sm:min-w-40" })}
                 >
                   {isGerman ? "Beleg hochladen" : "Belgeyi Yükle"}
                 </button>
@@ -668,7 +669,7 @@ export default async function ExpenseDetailPage({
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Link
                       href={`/giderler/${expense.id}/belgeler/${document.id}`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-center text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                      className={buttonClass({ variant: "soft" })}
                     >
                       {isGerman ? "Herunterladen" : "İndir"}
                     </Link>

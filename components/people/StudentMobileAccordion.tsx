@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type TeacherStudentItem = {
   id: string;
@@ -151,7 +152,7 @@ function TeacherStudentAccordion({
 
                   <Link
                     href={`/siniflar/${student.classId}`}
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+                    className={buttonClass({ variant: "soft", className: "w-full" })}
                   >
                     {copy.classAction}
                   </Link>
@@ -275,7 +276,7 @@ function AdminStudentAccordion({
 
                   <Link
                     href={`/ogrenciler/${student.id}`}
-                    className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-3 text-center text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                    className={buttonClass({ variant: "soft", className: "w-full" })}
                   >
                     {copy.details}
                   </Link>

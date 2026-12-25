@@ -6,6 +6,7 @@ import { useState } from "react";
 import LocalizedDateInput from "@/components/ui/LocalizedDateInput";
 import StatusPill from "@/components/ui/StatusPill";
 import SubmitButton from "@/components/ui/SubmitButton";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -559,9 +560,9 @@ export default function GeneralPaymentFormFields({
       <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Link
           href="/odemeler"
-          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+          className={buttonClass({ variant: "secondary" })}
         >
-          {isGerman ? "Abbrechen" : "İptal"}
+          {isGerman ? "Abbrechen" : "Vazgeç"}
         </Link>
 
         <SubmitButton

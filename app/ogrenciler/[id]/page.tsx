@@ -12,6 +12,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -747,12 +748,9 @@ export default async function StudentDetailPage({
     },
   ];
 
-  const primaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-2 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
-  const secondaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
-  const brandSoftActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const primaryActionClassName = buttonClass({ variant: "primary" });
+  const secondaryActionClassName = buttonClass({ variant: "secondary" });
+  const brandSoftActionClassName = buttonClass({ variant: "soft" });
 
   return (
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
@@ -769,25 +767,16 @@ export default async function StudentDetailPage({
                 target="_blank"
                 rel="noreferrer"
                 aria-label={actions("registrationForm")}
-                className={`${secondaryActionClassName} group gap-2`}
+                className={`${secondaryActionClassName} group`}
               >
                 <PrinterIcon className="h-4 w-4 shrink-0 transition group-hover:scale-110 motion-reduce:transition-none" />
                 <span>{actions("registrationForm")}</span>
               </Link>
 
-              {canCreatePayment && (
-                <Link
-                  href={`/ogrenciler/${student.id}/odemeler/yeni`}
-                  className={primaryActionClassName}
-                >
-                  {actions("recordPayment")}
-                </Link>
-              )}
-
               {isAdmin && (
                 <Link
                   href={`/ogrenciler/${student.id}/gelisim-pasaportu`}
-                  className={brandSoftActionClassName}
+                  className={secondaryActionClassName}
                 >
                   {locale === "de" ? "Entwicklungspass" : "Gelişim Pasaportu"}
                 </Link>
@@ -796,7 +785,7 @@ export default async function StudentDetailPage({
               {isAdmin && (
                 <Link
                   href={`/ogrenciler/${student.id}/duzenle`}
-                  className={brandSoftActionClassName}
+                  className={secondaryActionClassName}
                 >
                   {actions("edit")}
                 </Link>
@@ -841,6 +830,15 @@ export default async function StudentDetailPage({
                     {actions("deleteCheck")}
                   </Link>
                 </StudentActionsMenu>
+              )}
+
+              {canCreatePayment && (
+                <Link
+                  href={`/ogrenciler/${student.id}/odemeler/yeni`}
+                  className={primaryActionClassName}
+                >
+                  {actions("recordPayment")}
+                </Link>
               )}
             </div>
           }
@@ -1066,7 +1064,7 @@ export default async function StudentDetailPage({
                 isAdmin ? (
                   <Link
                     href={`/ogrenciler/${student.id}/sinif-kurs`}
-                    className={primaryActionClassName}
+                    className={brandSoftActionClassName}
                   >
                     {actions("createEducationRecord")}
                   </Link>
@@ -1171,7 +1169,7 @@ export default async function StudentDetailPage({
                   isAdmin ? (
                     <Link
                       href={`/ogrenciler/${student.id}/duzenle`}
-                      className={primaryActionClassName}
+                      className={brandSoftActionClassName}
                     >
                       {actions("addGuardian")}
                     </Link>
@@ -1230,7 +1228,7 @@ export default async function StudentDetailPage({
                   isAdmin ? (
                     <Link
                       href={`/ogrenciler/${student.id}/sinif-kurs`}
-                      className={primaryActionClassName}
+                      className={brandSoftActionClassName}
                     >
                       {actions("manageClassEducation")}
                     </Link>
@@ -1420,7 +1418,7 @@ export default async function StudentDetailPage({
             canCreatePayment ? (
               <Link
                 href={`/ogrenciler/${student.id}/odemeler/yeni`}
-                className={primaryActionClassName}
+                className={brandSoftActionClassName}
               >
                 {actions("newPayment")}
               </Link>
@@ -1515,7 +1513,7 @@ export default async function StudentDetailPage({
                       {payment.status === "posted" && (
                         <Link
                           href={`/odemeler/${payment.id}/iptal`}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/20"
+                          className={buttonClass({ variant: "dangerSoft" })}
                         >
                           {actions("cancelPayment")}
                         </Link>
@@ -1593,17 +1591,17 @@ export default async function StudentDetailPage({
                           )}
                         </td>
                         <td className="px-4 py-4 text-right">
-                          <div className="flex flex-col items-end gap-2">
+                          <div className="ml-auto flex w-fit flex-col items-stretch gap-2">
                             <Link
                               href={`/odemeler/${payment.id}`}
-                              className="text-sm font-black text-[#264253] hover:underline"
+                              className={buttonClass({ variant: "soft", size: "sm" })}
                             >
                               {actions("openReceipt")}
                             </Link>
                             {payment.status === "posted" && (
                               <Link
                                 href={`/odemeler/${payment.id}/iptal`}
-                                className="text-sm font-bold text-red-700 hover:underline"
+                                className={buttonClass({ variant: "dangerSoft", size: "sm" })}
                               >
                                 {actions("cancelPayment")}
                               </Link>
@@ -1649,7 +1647,7 @@ export default async function StudentDetailPage({
                 canCreatePayment ? (
                   <Link
                     href={`/ogrenciler/${student.id}/odemeler/yeni`}
-                    className={primaryActionClassName}
+                    className={brandSoftActionClassName}
                   >
                     {actions("newPayment")}
                   </Link>

@@ -15,6 +15,7 @@ import UpdateStudentClassCourseButton from "@/components/UpdateStudentClassCours
 import { updateStudentClassCourse } from "./actions";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -393,7 +394,7 @@ export default async function StudentClassCoursePage({
           actions={
             <Link
               href={`/ogrenciler/${student.id}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("actions.backToProfile")}
             </Link>
@@ -565,7 +566,7 @@ export default async function StudentClassCoursePage({
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
-                  className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t(
                     "actions.goToProfile"
@@ -922,7 +923,7 @@ export default async function StudentClassCoursePage({
                   <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
                     <Link
                       href={`/ogrenciler/${student.id}`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                      className={buttonClass({ variant: "secondary" })}
                     >
                       {actions("cancel")}
                     </Link>
@@ -952,7 +953,7 @@ export default async function StudentClassCoursePage({
                   action={
                     <Link
                       href="/siniflar/yeni"
-                      className="inline-flex rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                      className={buttonClass({ variant: "primary" })}
                     >
                       {t(
                         "actions.addNewClass"
