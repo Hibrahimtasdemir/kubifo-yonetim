@@ -377,7 +377,7 @@ export default async function StudentDataManagementPage({
           ) : (
             <>
               <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
-                <table className="kubifo-card-table w-full min-w-[1160px] border-collapse text-left text-sm">
+                <table className="kubifo-sticky-action kubifo-card-table w-full min-w-[1160px] border-collapse text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-300 bg-slate-50/90 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                       <th className="px-4 py-3 font-black">
@@ -547,9 +547,10 @@ export default async function StudentDataManagementPage({
                     <Link
                       href={`/ogrenciler/veri-yonetimi?page=${Math.max(currentPage - 1, 1)}`}
                       aria-disabled={currentPage === 1}
+                      tabIndex={currentPage === 1 ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >
@@ -592,9 +593,10 @@ export default async function StudentDataManagementPage({
                     <Link
                       href={`/ogrenciler/veri-yonetimi?page=${Math.min(currentPage + 1, totalPages)}`}
                       aria-disabled={currentPage === totalPages}
+                      tabIndex={currentPage === totalPages ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >

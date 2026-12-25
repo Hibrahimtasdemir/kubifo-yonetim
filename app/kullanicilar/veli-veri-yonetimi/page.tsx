@@ -318,7 +318,7 @@ export default async function GuardianDataManagementPage() {
             />
           ) : (
             <div className="kubifo-card-table-shell overflow-x-auto">
-              <table className="kubifo-card-table w-full min-w-[1120px] border-collapse text-left">
+              <table className="kubifo-sticky-action kubifo-card-table w-full min-w-[1120px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-200 text-sm text-slate-500">
                     <th className="pb-3 font-semibold">

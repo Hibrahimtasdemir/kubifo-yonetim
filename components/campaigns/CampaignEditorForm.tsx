@@ -593,7 +593,7 @@ export default function CampaignEditorForm({
                     type="button"
                     onClick={() => removeTask(task.id)}
                     disabled={tasks.length === 1}
-                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-300"
+                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:border-slate-200 disabled:bg-slate-100 disabled:bg-slate-100 disabled:text-slate-500"
                   >
                     {isGerman ? "Entfernen" : "Kaldır"}
                   </button>

@@ -526,7 +526,7 @@ export default async function BankTransactionDetailPage({
 
               <div className="overflow-x-auto rounded-2xl border border-slate-200">
 
-                <table className="w-full min-w-[980px] text-left text-sm">
+                <table className="kubifo-sticky-action w-full min-w-[980px] text-left text-sm">
 
                   <thead className="border-b border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
 

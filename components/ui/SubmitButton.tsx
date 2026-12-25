@@ -30,7 +30,7 @@ const variantClassNames: Record<SubmitButtonVariant, string> = {
   danger:
     "bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-200",
   warning:
-    "bg-amber-600 text-white hover:bg-amber-700 focus-visible:ring-amber-200",
+    "bg-amber-700 text-white hover:bg-amber-800 focus-visible:ring-amber-200",
   secondary:
     "border border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50 focus-visible:ring-slate-200",
 };

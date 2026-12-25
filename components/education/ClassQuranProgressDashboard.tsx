@@ -499,7 +499,7 @@ export default async function ClassQuranProgressDashboard({
               </div>
 
               <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white lg:block">
-                <table className="w-full min-w-[1150px] border-collapse text-left">
+                <table className="kubifo-sticky-action w-full min-w-[1150px] border-collapse text-left">
                   <thead className="bg-slate-50">
                     <tr className="border-b border-slate-300 text-xs font-black tracking-[0.06em] text-slate-500">
                       <th className="px-4 py-3">{t("table.student")}</th>

@@ -1526,7 +1526,7 @@ export default async function StudentDetailPage({
               </div>
 
               <div className="hidden overflow-x-auto rounded-2xl border border-slate-300 bg-white lg:block">
-                <table className="w-full min-w-[1050px] border-collapse text-left">
+                <table className="kubifo-sticky-action w-full min-w-[1050px] border-collapse text-left">
                   <thead className="bg-slate-50">
                     <tr className="border-b border-slate-300 text-sm text-slate-500">
                       <th className="px-4 py-3 font-bold">{t("payments.table.date")}</th>

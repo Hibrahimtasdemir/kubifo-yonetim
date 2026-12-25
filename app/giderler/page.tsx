@@ -954,9 +954,10 @@ const canManageExpenseCategories = hasPermission(
                     <Link
                       href={buildPageHref(Math.max(1, currentPage - 1))}
                       aria-disabled={currentPage === 1}
+                      tabIndex={currentPage === 1 ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >
@@ -997,9 +998,10 @@ const canManageExpenseCategories = hasPermission(
                         Math.min(totalPages, currentPage + 1)
                       )}
                       aria-disabled={currentPage === totalPages}
+                      tabIndex={currentPage === totalPages ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >

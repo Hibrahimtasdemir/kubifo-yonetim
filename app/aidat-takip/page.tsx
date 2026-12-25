@@ -590,7 +590,7 @@ export default async function AidatTakipPage({
               value="partial"
               className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition ${
                 selectedStatus === "partial"
-                  ? "border-amber-600 bg-amber-600 text-white"
+                  ? "border-amber-700 bg-amber-700 text-white"
                   : "border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100"
               }`}
             >
@@ -702,7 +702,7 @@ export default async function AidatTakipPage({
 
               <Link
   href="/aidat-takip"
-  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
 >
   {isGerman ? "Zurücksetzen" : "Temizle"}
 </Link>
@@ -722,7 +722,7 @@ export default async function AidatTakipPage({
           {feeRows.length > 0 ? (
             <>
               <div className="kubifo-card-table-shell overflow-x-auto rounded-2xl border border-slate-300 bg-white shadow-sm">
-                <table className="kubifo-card-table w-full min-w-[1050px] border-collapse text-left">
+                <table className="kubifo-sticky-action kubifo-card-table w-full min-w-[1050px] border-collapse text-left">
                   <thead className="bg-slate-50">
                     <tr className="border-b border-slate-300 text-xs font-black uppercase tracking-[0.08em] text-slate-500">
                       <th className="px-4 py-3">
@@ -825,7 +825,7 @@ export default async function AidatTakipPage({
 
                             <Link
   href={`/ogrenciler/${row.studentId}`}
-  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#31596f] bg-[#31596f] px-3 py-1.5 text-xs font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
 >
   {isGerman ? "Details" : "Detay"}
 </Link>
@@ -859,9 +859,10 @@ export default async function AidatTakipPage({
                     <Link
                       href={buildPageHref(Math.max(1, currentPage - 1))}
                       aria-disabled={currentPage === 1}
+                      tabIndex={currentPage === 1 ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >
@@ -900,9 +901,10 @@ export default async function AidatTakipPage({
                     <Link
                       href={buildPageHref(Math.min(totalPages, currentPage + 1))}
                       aria-disabled={currentPage === totalPages}
+                      tabIndex={currentPage === totalPages ? -1 : undefined}
                       className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
                         currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-white text-slate-300"
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
                           : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
                       }`}
                     >

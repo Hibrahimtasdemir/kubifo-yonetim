@@ -475,7 +475,7 @@ export default async function DonorsPage({
     <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
       <Link
         href={`/bagiscilar/${donor.id}`}
-        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-4 py-2 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md"
+        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
       >
         {isGerman
           ? "Spenderdetails"

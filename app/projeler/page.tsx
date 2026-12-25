@@ -354,7 +354,7 @@ export default async function ProjectsPage() {
   <div className="mt-5 border-t border-slate-200 pt-4">
     <Link
       href={`/projeler/${project.id}`}
-      className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#31596f] bg-[#31596f] px-5 py-2.5 text-sm font-black text-white shadow-sm transition hover:border-[#264253] hover:bg-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 sm:w-auto"
+      className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-5 py-2.5 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 sm:w-auto"
     >
       {t("detailsButton")}
       <span

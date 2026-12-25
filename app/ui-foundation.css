@@ -114,6 +114,35 @@
 }
 
 /*
+ * Sticky action column
+ *
+ * Wide tables scroll sideways. Their last column holds the row buttons, so it
+ * stays visible at the right edge. Phones use cards or the normal scroll.
+ */
+@media screen and (min-width: 768px) {
+  .kubifo-sticky-action > thead > tr > th:last-child,
+  .kubifo-sticky-action > tbody > tr > td:last-child {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    background: #ffffff;
+    box-shadow: -10px 0 14px -14px rgba(15, 23, 42, 0.45);
+  }
+
+  .kubifo-sticky-action > thead > tr > th:last-child {
+    background: #f8fafc;
+  }
+
+  .kubifo-sticky-action > tbody > tr:hover > td:last-child {
+    background: #f4f8fa;
+  }
+
+  .kubifo-sticky-action > tbody > tr > td:last-child :is(a, button) {
+    white-space: nowrap;
+  }
+}
+
+/*
  * Card tables
  *
  * Wide tables turn into stacked cards on phones. Cells take their label from
