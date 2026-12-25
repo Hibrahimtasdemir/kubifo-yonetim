@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { buttonClass } from "@/lib/ui/button-class";
 
 function PrinterIcon() {
   return (
@@ -33,7 +34,7 @@ export default function PrintStudentRegistrationButton() {
       onClick={() => window.print()}
       title={title}
       aria-label={title}
-      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/20"
+      className={buttonClass({ variant: "secondary" })}
     >
       <PrinterIcon />
       <span>{label}</span>

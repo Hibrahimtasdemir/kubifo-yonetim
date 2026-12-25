@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLocale } from "next-intl";
 import { useState, useTransition } from "react";
 import { revealAssociationMemberIban } from "@/app/uyeler/[id]/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   memberId: string;
@@ -71,7 +72,7 @@ export default function MemberIbanReveal({
             type="button"
             disabled={isPending}
             onClick={reveal}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-xs font-black text-white transition hover:bg-[#1b3140] disabled:opacity-60"
+            className={buttonClass({ variant: "soft", size: "sm" })}
           >
             {isPending
               ? isGerman ? "Wird geöffnet…" : "Açılıyor…"
@@ -82,7 +83,7 @@ export default function MemberIbanReveal({
             <button
               type="button"
               onClick={copyIban}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 px-4 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
+              className={buttonClass({ variant: "secondary", size: "sm" })}
             >
               {isGerman ? "Kopieren" : "Kopyala"}
             </button>
@@ -93,7 +94,7 @@ export default function MemberIbanReveal({
                 setRevealedIban(null);
                 setMessage(null);
               }}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary", size: "sm" })}
             >
               {isGerman ? "Ausblenden" : "Gizle"}
             </button>
@@ -102,7 +103,7 @@ export default function MemberIbanReveal({
 
         <Link
           href={`/uyeler/${memberId}/sepa`}
-          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
+          className={buttonClass({ variant: "secondary", size: "sm" })}
         >
           {isGerman ? "SEPA-Daten verwalten" : "SEPA Bilgisini Yönet"}
         </Link>

@@ -9,6 +9,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createExpense } from "../actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ExpenseCategory = {
   id: string;
@@ -77,13 +78,13 @@ export default async function NewExpensePage({
             <>
               <Link
                 href="/giderler"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zu Ausgaben" : "Giderlere Dön"}
               </Link>
               <Link
                 href="/giderler/kategoriler"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-[#264253]/15 bg-[#edf4f7] px-5 text-sm font-black text-[#264253] transition hover:bg-[#dfecef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Kategorien verwalten" : "Kategorileri Yönet"}
               </Link>
@@ -114,7 +115,7 @@ export default async function NewExpensePage({
           >
             <Link
               href="/giderler/kategoriler"
-              className="inline-flex h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              className={buttonClass({ variant: "primary" })}
             >
               {isGerman ? "Kategorien öffnen" : "Kategorileri Aç"}
             </Link>
@@ -305,9 +306,9 @@ export default async function NewExpensePage({
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Link
                 href="/giderler"
-                className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
-                {isGerman ? "Abbrechen" : "İptal"}
+                {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <SubmitButton

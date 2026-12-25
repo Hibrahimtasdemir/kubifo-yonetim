@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Expense = {
   id: string;
@@ -128,7 +129,7 @@ export default async function EditExpensePage({
             actions={
               <Link
                 href={detailUrl}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zu Ausgabendetails" : "Gider Detayına Dön"}
               </Link>
@@ -161,9 +162,9 @@ export default async function EditExpensePage({
           actions={
             <Link
               href={detailUrl}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
-              Gider Detayına Dön
+              {isGerman ? "Zurück zu Ausgabendetails" : "Gider Detayına Dön"}
             </Link>
           }
         />
@@ -377,7 +378,7 @@ export default async function EditExpensePage({
             <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
               <Link
                 href={detailUrl}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
@@ -385,7 +386,7 @@ export default async function EditExpensePage({
               <button
                 type="submit"
                 disabled={Boolean(categoriesResponse.error)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
               </button>

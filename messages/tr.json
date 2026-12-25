@@ -1830,7 +1830,7 @@
       "actions": {
         "backToDetail": "Öğrenci detayına dön",
         "goToStudentList": "Öğrenci Listesine Git",
-        "cancel": "İptal"
+        "cancel": "Vazgeç"
       },
       "inactiveStudent": {
         "eyebrow": "PASİF ÖĞRENCİ",

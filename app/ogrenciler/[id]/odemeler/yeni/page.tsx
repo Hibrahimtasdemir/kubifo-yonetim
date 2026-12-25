@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createStudentPayment } from "./actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -92,7 +93,7 @@ export default async function NewPaymentPage({
           <header className="rounded-2xl bg-white p-6 shadow-sm">
             <Link
               href={`/ogrenciler/${student.id}`}
-              className="text-sm font-semibold text-blue-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
             >
               ← {t("actions.backToDetail")}
             </Link>
@@ -126,7 +127,7 @@ export default async function NewPaymentPage({
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <Link
                 href={`/ogrenciler/${student.id}`}
-                className="rounded-xl bg-[#264253] px-5 py-3 text-center font-semibold text-white transition hover:bg-[#1b3140]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t(
                   "actions.backToDetail"
@@ -135,7 +136,7 @@ export default async function NewPaymentPage({
 
               <Link
                 href="/ogrenciler"
-                className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t(
                   "actions.goToStudentList"
@@ -154,7 +155,7 @@ export default async function NewPaymentPage({
         <header className="mb-8 rounded-2xl bg-white p-6 shadow-sm">
           <Link
             href={`/ogrenciler/${student.id}`}
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
             ← {t("actions.backToDetail")}
           </Link>
@@ -376,7 +377,7 @@ export default async function NewPaymentPage({
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Link
               href={`/ogrenciler/${student.id}`}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("actions.cancel")}
             </Link>

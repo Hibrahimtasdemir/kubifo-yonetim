@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useFormStatus } from "react-dom";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default function DeleteStudentActionButton({
   mode,
@@ -29,11 +30,9 @@ export default function DeleteStudentActionButton({
       type="submit"
       disabled={pending}
       aria-disabled={pending}
-      className={`inline-flex min-h-12 items-center justify-center rounded-xl px-6 py-3 text-sm font-black text-white transition disabled:cursor-not-allowed ${
-        mode === "delete"
-          ? "bg-red-700 hover:bg-red-800 disabled:bg-red-300"
-          : "bg-amber-600 hover:bg-amber-700 disabled:bg-amber-300"
-      }`}
+      className={buttonClass({
+        variant: mode === "delete" ? "danger" : "warning",
+      })}
     >
       {pending
         ? pendingLabel

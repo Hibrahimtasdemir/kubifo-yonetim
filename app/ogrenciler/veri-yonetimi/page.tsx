@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type StudentRow = {
   id: string;
@@ -239,7 +240,7 @@ export default async function StudentDataManagementPage({
           actions={
             <Link
               href="/ogrenciler"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman
                 ? "Zur Schülerverwaltung"
@@ -509,7 +510,7 @@ export default async function StudentDataManagementPage({
                           <td data-card="action" className="px-4 py-4">
                             <Link
                               href={`/ogrenciler/veri-yonetimi/${row.student.id}`}
-                              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dce9ef]"
+                              className={buttonClass({ variant: "soft", size: "sm" })}
                             >
                               {isGerman ? "Prüfen" : "İncele"}
                             </Link>
@@ -548,11 +549,7 @@ export default async function StudentDataManagementPage({
                       href={`/ogrenciler/veri-yonetimi?page=${Math.max(currentPage - 1, 1)}`}
                       aria-disabled={currentPage === 1}
                       tabIndex={currentPage === 1 ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ size: "sm", disabled: currentPage === 1 })}
                     >
                       {isGerman ? "Zurück" : "Önceki"}
                     </Link>
@@ -578,11 +575,11 @@ export default async function StudentDataManagementPage({
                             aria-current={
                               pageNumber === currentPage ? "page" : undefined
                             }
-                            className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
-                              pageNumber === currentPage
-                                ? "border-[#264253] bg-[#264253] text-white shadow-sm"
-                                : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                            }`}
+                            className={buttonClass({
+                          variant: pageNumber === currentPage ? "primary" : "secondary",
+                          size: "sm",
+                          className: "min-w-11 md:min-w-10",
+                        })}
                           >
                             {pageNumber}
                           </Link>
@@ -594,11 +591,7 @@ export default async function StudentDataManagementPage({
                       href={`/ogrenciler/veri-yonetimi?page=${Math.min(currentPage + 1, totalPages)}`}
                       aria-disabled={currentPage === totalPages}
                       tabIndex={currentPage === totalPages ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ size: "sm", disabled: currentPage === totalPages })}
                     >
                       {isGerman ? "Weiter" : "Sonraki"}
                     </Link>

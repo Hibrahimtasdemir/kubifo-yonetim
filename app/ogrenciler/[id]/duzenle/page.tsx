@@ -13,6 +13,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -348,7 +349,7 @@ export default async function EditStudentPage({
             actions={
               <Link
                 href={`/ogrenciler/${student.id}`}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("actions.backToProfile")}
               </Link>
@@ -376,7 +377,7 @@ export default async function EditStudentPage({
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
-                  className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t(
                     "actions.backToProfile"
@@ -403,7 +404,7 @@ export default async function EditStudentPage({
             actions={
               <Link
                 href={`/ogrenciler/${student.id}`}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("actions.backToProfile")}
               </Link>
@@ -460,14 +461,14 @@ export default async function EditStudentPage({
             <>
               <Link
                 href={`/ogrenciler/${student.id}`}
-                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("actions.backToProfile")}
               </Link>
 
               <Link
                 href={`/ogrenciler/${student.id}/kayit-formu`}
-                className="rounded-xl border border-violet-200 bg-violet-50 px-5 py-3 text-center font-bold text-violet-700 transition hover:bg-violet-100"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("actions.registrationForm")}
               </Link>
@@ -990,7 +991,7 @@ export default async function EditStudentPage({
           <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <Link
               href={`/ogrenciler/${student.id}`}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {actions("cancel")}
             </Link>

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { cancelExpense } from "../../actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Expense = {
   id: string;
@@ -96,7 +97,7 @@ export default async function CancelExpensePage({
         <div className="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-sm">
           <Link
             href={returnUrl}
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
             {isGerman ? "← Zurück zur Ausgabenliste" : "← Gider listesine dön"}
           </Link>
@@ -134,9 +135,9 @@ export default async function CancelExpensePage({
         <header className="mb-8 rounded-2xl bg-white p-6 shadow-sm">
           <Link
             href={returnUrl}
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
-            ← Gider listesine dön
+            {isGerman ? "← Zurück zur Ausgabenliste" : "← Gider listesine dön"}
           </Link>
 
           <p className="mt-5 text-sm font-bold tracking-widest text-red-700">
@@ -241,14 +242,14 @@ export default async function CancelExpensePage({
             <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Link
                 href={returnUrl}
-                className="rounded-xl border border-slate-200 px-5 py-3 text-center font-semibold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
                 type="submit"
-                className="rounded-xl bg-red-600 px-5 py-3 font-bold text-white transition hover:bg-red-700"
+                className={buttonClass({ variant: "danger" })}
               >
                 {isGerman ? "Ausgabe stornieren" : "Gideri İptal Et"}
               </button>

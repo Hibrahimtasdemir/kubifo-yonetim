@@ -14,6 +14,7 @@ import { decryptIban } from "@/lib/security/sepa";
 import { kubifo } from "@/lib/kubifo";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -923,7 +924,7 @@ export default async function StudentRegistrationFormPage({
               <>
                 <Link
                   href={`/ogrenciler/${student.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t("actions.backToProfile")}
                 </Link>

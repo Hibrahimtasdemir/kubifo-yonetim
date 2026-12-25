@@ -15,6 +15,7 @@ import TeacherClassStudentFocusList from "@/components/education/TeacherClassStu
 import { getClassEducationHubSummary } from "@/lib/education/class-hub-summary";
 import { getCurrentMonthStartInBerlin } from "@/lib/format/berlin-month";
 import { formatMeetingDay } from "@/lib/format/meeting-day";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassRoom = {
   id: string;
@@ -495,12 +496,9 @@ export default async function ClassDetailPage({
         },
       ];
 
-  const primaryActionClassName =
-    "inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
-  const secondaryActionClassName =
-    "inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
-  const brandSoftActionClassName =
-    "inline-flex min-h-12 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const primaryActionClassName = buttonClass({ variant: "primary" });
+  const secondaryActionClassName = buttonClass({ variant: "secondary" });
+  const brandSoftActionClassName = buttonClass({ variant: "soft" });
 
   const renderSummaryCards = () => (
     <section
@@ -548,18 +546,9 @@ export default async function ClassDetailPage({
     {isAdmin && (
       <Link
         href={`/siniflar/${classRoom.id}/duzenle`}
-        className={brandSoftActionClassName}
+        className={secondaryActionClassName}
       >
         {isGerman ? "Bearbeiten" : "Düzenle"}
-      </Link>
-    )}
-
-    {canTakeAttendance && (
-      <Link
-        href={`/siniflar/${classRoom.id}/yoklama`}
-        className={primaryActionClassName}
-      >
-        {isGerman ? "Anwesenheit" : "Yoklama Al"}
       </Link>
     )}
 
@@ -568,7 +557,7 @@ export default async function ClassDetailPage({
         {isAdmin && (
           <Link
             href={`/siniflar/${classRoom.id}/arsiv`}
-            className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-5 text-center text-sm font-black text-amber-700 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-500/20"
+            className={buttonClass({ variant: "warning", className: "shrink-0" })}
           >
             {isGerman ? "Klasse archivieren" : "Sınıfı Arşive Al"}
           </Link>
@@ -593,7 +582,7 @@ export default async function ClassDetailPage({
 
             <Link
               href={`/ogrenciler?classId=${classRoom.id}&onlyOutstanding=1`}
-              className="mt-1 block rounded-xl px-4 py-3 text-sm font-bold text-red-700 transition hover:bg-red-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-red-500/15"
+              className="mt-1 block rounded-xl px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
             >
               {isGerman
                 ? "Offene Beiträge anzeigen"
@@ -602,6 +591,15 @@ export default async function ClassDetailPage({
           </div>
         </details>
       </div>
+    )}
+
+    {canTakeAttendance && (
+      <Link
+        href={`/siniflar/${classRoom.id}/yoklama`}
+        className={primaryActionClassName}
+      >
+        {isGerman ? "Anwesenheit" : "Yoklama Al"}
+      </Link>
     )}
   </div>
 }
@@ -921,7 +919,7 @@ export default async function ClassDetailPage({
             canTakeAttendance ? (
               <Link
                 href={`/siniflar/${classRoom.id}/yoklama`}
-                className={primaryActionClassName}
+                className={brandSoftActionClassName}
               >
                 {locale === "de" ? "Anwesenheit" : "Yoklama Al"}
               </Link>
@@ -1015,7 +1013,7 @@ export default async function ClassDetailPage({
                         {canAccessQuranTracking && (
                           <Link
                             href={`/ogrenciler/${row.student.id}/ezber-kuran`}
-                            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-center text-sm font-black text-emerald-700 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/15"
+                            className={buttonClass({ variant: "secondary", className: "w-full" })}
                           >
                             {quranTrackingUi.open}
                           </Link>
@@ -1089,17 +1087,17 @@ export default async function ClassDetailPage({
                             </span>
                           </td>
                           <td className="px-4 py-4">
-                            <div className="flex flex-col items-start gap-2">
+                            <div className="flex flex-col items-stretch gap-2">
                               <Link
                                 href={`/ogrenciler/${row.student.id}`}
-                                className="font-black text-[#264253] hover:underline"
+                                className={buttonClass({ variant: "soft", size: "sm" })}
                               >
                                 {isGerman ? "Details" : "Detay"}
                               </Link>
                               {canAccessQuranTracking && (
                                 <Link
                                   href={`/ogrenciler/${row.student.id}/ezber-kuran`}
-                                  className="font-bold text-emerald-700 hover:underline"
+                                  className={buttonClass({ variant: "secondary", size: "sm" })}
                                 >
                                   {quranTrackingUi.open}
                                 </Link>

@@ -16,6 +16,7 @@ import {
   archiveStudentInstead,
   deleteStudentPermanently,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -375,7 +376,7 @@ export default async function DeleteStudentPage({
           actions={
             <Link
               href={`/ogrenciler/${student.id}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("actions.backToProfile")}
             </Link>
@@ -498,7 +499,7 @@ export default async function DeleteStudentPage({
               action={
                 <Link
                   href={`/ogrenciler/${student.id}`}
-                  className="inline-flex rounded-xl bg-slate-800 px-5 py-3 font-bold text-white transition hover:bg-slate-900"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t(
                     "actions.backToProfile"
@@ -614,7 +615,7 @@ export default async function DeleteStudentPage({
               <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   href={`/ogrenciler/${student.id}`}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {actions("cancel")}
                 </Link>
@@ -724,7 +725,7 @@ export default async function DeleteStudentPage({
               <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   href={`/ogrenciler/${student.id}`}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {actions("cancel")}
                 </Link>

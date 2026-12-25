@@ -10,6 +10,7 @@ import {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type StudentActionsMenuProps = {
   label: string;
@@ -166,7 +167,7 @@ export default function StudentActionsMenu({
           updatePosition();
           setIsOpen(true);
         }}
-        className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10 lg:w-auto"
+        className={buttonClass({ variant: "secondary", className: "w-full lg:w-auto" })}
       >
         <span>{label}</span>
         <svg
