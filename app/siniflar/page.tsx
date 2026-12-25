@@ -499,12 +499,6 @@ export default async function ClassesPage({
             !isTeacher ? (
               <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
                 {isAdmin && (
-                  <Link href="/siniflar/yeni" className={primaryActionClassName}>
-                    {isGerman ? "+ Neue Klasse" : "+ Yeni Sınıf"}
-                  </Link>
-                )}
-
-                {isAdmin && (
                   <Link href="/siniflar/arsiv" className={secondaryActionClassName}>
                     {isGerman ? "Archivierte Klassen" : "Arşivlenmiş Sınıflar"}
                   </Link>
@@ -513,6 +507,12 @@ export default async function ClassesPage({
                 <Link href="/ogrenciler" className={secondaryActionClassName}>
                   {isGerman ? "Zur Schülerliste" : "Öğrenci Listesine Git"}
                 </Link>
+
+                {isAdmin && (
+                  <Link href="/siniflar/yeni" className={primaryActionClassName}>
+                    {isGerman ? "+ Neue Klasse" : "+ Yeni Sınıf"}
+                  </Link>
+                )}
               </div>
             ) : null
           }

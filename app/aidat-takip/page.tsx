@@ -488,17 +488,17 @@ export default async function AidatTakipPage({
               </Link>
 
               <Link
-                href="/odemeler/yeni"
-                className={buttonClass({ variant: "primary" })}
-              >
-                {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme"}
-              </Link>
-
-              <Link
                 href="/odemeler"
                 className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zahlungsbewegungen" : "Ödeme Hareketleri"}
+              </Link>
+
+              <Link
+                href="/odemeler/yeni"
+                className={buttonClass({ variant: "primary" })}
+              >
+                {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme"}
               </Link>
             </div>
           }
@@ -618,7 +618,7 @@ export default async function AidatTakipPage({
             action="/aidat-takip"
             className="mb-6 rounded-2xl border border-slate-300 bg-slate-50/70 p-4"
           >
-            <div className="grid gap-4 xl:grid-cols-[minmax(170px,0.8fr)_minmax(190px,0.9fr)_minmax(190px,0.9fr)_minmax(260px,1.3fr)_auto] xl:items-end">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(170px,0.8fr)_minmax(190px,0.9fr)_minmax(190px,0.9fr)_minmax(260px,1.3fr)_auto] xl:items-end">
               <div>
                 <label
                   htmlFor="month"
@@ -694,7 +694,7 @@ export default async function AidatTakipPage({
                 />
               </div>
 
-              <div className="flex gap-3">
+              <div className="flex gap-3 sm:col-span-2 xl:col-span-1">
                 <button
                   type="submit"
                   className={buttonClass({ variant: "primary", className: "flex-1 sm:flex-none" })}
