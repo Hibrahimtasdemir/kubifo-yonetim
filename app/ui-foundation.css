@@ -129,7 +129,8 @@
     box-shadow: -10px 0 14px -14px rgba(15, 23, 42, 0.45);
   }
 
-  .kubifo-sticky-action > thead > tr > th:last-child {
+  .kubifo-sticky-action > thead[class*="bg-slate-50"] > tr > th:last-child,
+  .kubifo-sticky-action > thead > tr[class*="bg-slate-50"] > th:last-child {
     background: #f8fafc;
   }
 
@@ -139,6 +140,18 @@
 
   .kubifo-sticky-action > tbody > tr > td:last-child :is(a, button) {
     white-space: nowrap;
+  }
+
+  /* Sabit sütun komşu bilgiyi kapatmasın diye dar ekranda tablo sıkışır. */
+  @media (max-width: 1359.98px) {
+    .kubifo-sticky-action {
+      min-width: 960px;
+    }
+
+    .kubifo-sticky-action > thead > tr > th,
+    .kubifo-sticky-action > tbody > tr > td {
+      padding-inline: 0.75rem;
+    }
   }
 }
 
