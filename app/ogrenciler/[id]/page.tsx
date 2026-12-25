@@ -1591,7 +1591,7 @@ export default async function StudentDetailPage({
                           )}
                         </td>
                         <td className="px-4 py-4 text-right">
-                          <div className="flex flex-col items-end gap-2">
+                          <div className="ml-auto flex w-fit flex-col items-stretch gap-2">
                             <Link
                               href={`/odemeler/${payment.id}`}
                               className={buttonClass({ variant: "soft", size: "sm" })}
