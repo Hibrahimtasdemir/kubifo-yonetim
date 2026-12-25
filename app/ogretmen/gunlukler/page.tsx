@@ -6,6 +6,7 @@ import { getActivePortalRole } from "@/lib/active-portal-view";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import DiaryTeacherReview from "@/components/teacher/DiaryTeacherReview";
 import PageHeader from "@/components/ui/PageHeader";
+import ToastNotification from "@/components/ui/ToastNotification";
 
 type Week = {id:string;student_id:string;week_number:number;student_note:string|null;parent_note:string|null;book_title:string|null;status:string;teacher_note:string|null};
 type Day = {diary_week_id:string;quran_pages:number|null;book_pages:number|null;memorization_review:boolean|null;memorization_name:string|null};
@@ -13,7 +14,7 @@ type Day = {diary_week_id:string;quran_pages:number|null;book_pages:number|null;
 export default async function TeacherDiariesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ classId?: string }>;
+  searchParams: Promise<{ classId?: string; success?: string }>;
 }){
   const user=await requireAnyRole("teacher");
   if((await getActivePortalRole(user))!=="teacher")redirect("/dashboard");
@@ -26,7 +27,7 @@ export default async function TeacherDiariesPage({
   const {data:assignments,error:aError}=await supabaseAdmin.from("class_teacher_assignments").select("class_id").eq("teacher_id",teacher.id).eq("is_active",true);
   if(aError)throw new Error("Öğretmen sınıfları yüklenemedi.");
   const assignedIds=[...new Set((assignments??[]).map(a=>a.class_id))];
-  const { classId: requestedClassId } = await searchParams;
+  const { classId: requestedClassId, success } = await searchParams;
 
   if (
     requestedClassId !== undefined &&
@@ -59,7 +60,8 @@ export default async function TeacherDiariesPage({
         if(permittedIds.length){
           const {data:w,error:wError}=await supabaseAdmin.from("learning_diary_weeks").select("id,student_id,week_number,student_note,parent_note,book_title,status,teacher_note").in("student_id",permittedIds).in("academic_year_id",yearIds).in("status",["parent_approved","teacher_reviewed"]).order("updated_at",{ascending:false}).limit(100);
           if(wError)throw new Error("Günlükler okunamadı.");
-          weeks=(w??[]) as Week[];
+          // Değerlendirme bekleyenler önce gelir; sıralama kendi içinde korunur.
+          weeks=((w??[]) as Week[]).sort((a,b)=>Number(a.status==="teacher_reviewed")-Number(b.status==="teacher_reviewed"));
           if(weeks.length){
             const {data:d,error:dError}=await supabaseAdmin.from("learning_diary_days").select("diary_week_id,quran_pages,book_pages,memorization_review,memorization_name").in("diary_week_id",weeks.map(w=>w.id));
             if(dError)throw new Error("Günlük ayrıntıları okunamadı.");
@@ -88,6 +90,17 @@ export default async function TeacherDiariesPage({
         </Link>
       }
     />
+    {success === "diary-reviewed" && (
+      <ToastNotification
+        type="success"
+        title={de ? "Bewertung wurde gespeichert." : "Değerlendirme kaydedildi."}
+        description={
+          de
+            ? "Das Kind und die Eltern können deine Rückmeldung jetzt lesen."
+            : "Öğrenci ve velisi değerlendirmeni artık görebilir."
+        }
+      />
+    )}
     {requestedClassId && (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm">
         <span className="font-semibold text-blue-900">

@@ -65,3 +65,17 @@ test("bitiş günü dahil yayında, ertesi gün süresi dolmuş sayılır", () =
     false,
   );
 });
+
+test("günlük düzeltme, taslak ve sıradaki hafta sırasıyla açılır", () => {
+  const { getStartDiaryWeek } = load("lib/student/diary-week.ts");
+  const week = (weekNumber, status) => ({ weekNumber, status });
+
+  assert.equal(getStartDiaryWeek([]), 1);
+  assert.equal(getStartDiaryWeek([week(1, "teacher_reviewed"), week(6, "submitted")]), 7);
+  assert.equal(getStartDiaryWeek([week(6, "submitted"), week(3, "draft")]), 3);
+  assert.equal(
+    getStartDiaryWeek([week(3, "draft"), week(5, "changes_requested")]),
+    5,
+  );
+  assert.equal(getStartDiaryWeek([week(40, "teacher_reviewed")]), 40);
+});

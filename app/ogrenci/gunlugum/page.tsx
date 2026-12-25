@@ -4,13 +4,18 @@ import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
 import { requireStudentAccount } from "@/lib/student/access";
+import { DIARY_WEEK_COUNT } from "@/lib/student/diary-week";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import LearningDiaryForm, { type DiaryInitialWeek } from "@/components/student/LearningDiaryForm";
 
-type WeekRow = { id: string; week_number: number; status: string; student_note: string | null; book_title: string | null };
+type WeekRow = { id: string; week_number: number; status: string; student_note: string | null; parent_note: string | null; book_title: string | null };
 type DayRow = DiaryInitialWeek["days"][number] & { diary_week_id: string };
 
-export default async function LearningDiaryPage() {
+export default async function LearningDiaryPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ week?: string }>;
+}) {
   const user = await requireAnyRole("student");
   if ((await getActivePortalRole(user)) !== "student") redirect("/dashboard");
   const { studentId } = await requireStudentAccount();
@@ -28,7 +33,7 @@ export default async function LearningDiaryPage() {
   }
   const { data: weeks, error: weekError } = await supabaseAdmin
     .from("learning_diary_weeks")
-    .select("id, week_number, status, student_note, book_title")
+    .select("id, week_number, status, student_note, parent_note, book_title")
     .eq("student_id", studentId)
     .eq("academic_year_id", year.id);
   if (weekError) throw new Error("Öğrenme günlüğü haftaları okunamadı.");
@@ -48,6 +53,7 @@ export default async function LearningDiaryPage() {
     status: w.status,
     studentNote: w.student_note ?? "",
     bookTitle: w.book_title ?? "",
+    parentNote: w.parent_note ?? "",
     days: dayRows.filter((d) => d.diary_week_id === w.id).map((d) => ({
       day_of_week: d.day_of_week, quran_pages: d.quran_pages, book_pages: d.book_pages,
       quran_activity: d.quran_activity, memorization_name: d.memorization_name,
@@ -56,6 +62,15 @@ export default async function LearningDiaryPage() {
       prayer_maghrib: d.prayer_maghrib, prayer_isha: d.prayer_isha,
     })),
   }));
+  const { week } = await searchParams;
+  const parsedWeek = Number(week);
+  const requestedWeek =
+    Number.isInteger(parsedWeek) &&
+    parsedWeek >= 1 &&
+    parsedWeek <= DIARY_WEEK_COUNT
+      ? parsedWeek
+      : null;
+
   return (
     <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
@@ -65,7 +80,7 @@ export default async function LearningDiaryPage() {
           <h1 className="mt-1 text-3xl font-bold">{locale === "tr" ? "Öğrenme Günlüğüm" : "Mein Lerntagebuch"}</h1>
           <p className="mt-2 text-sm text-slate-200">{locale === "tr" ? "40 hafta boyunca kendi çalışmalarını kaydet." : "Trage deine Aktivitäten für 40 Wochen ein."}</p>
         </header>
-        <LearningDiaryForm academicYearId={year.id} initialWeeks={initial} locale={locale} />
+        <LearningDiaryForm academicYearId={year.id} initialWeeks={initial} requestedWeek={requestedWeek} locale={locale} />
       </div>
     </main>
   );

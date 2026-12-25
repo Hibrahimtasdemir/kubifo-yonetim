@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
 import { requireStudentAccount } from "@/lib/student/access";
+import { diaryStatusLabel } from "@/lib/student/diary-week";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 type WeekSummary = {
@@ -79,6 +80,9 @@ export default async function StudentPortalPage() {
   const totalPages = (key: keyof DaySummary) =>
     days.reduce((sum, day) => sum + (typeof day[key] === "number" ? day[key] : 0), 0);
   const latest = weeks[0];
+  const correctionWeeks = weeks
+    .filter((week) => week.status === "changes_requested")
+    .sort((first, second) => first.week_number - second.week_number);
   const fullName = `${student.first_name} ${student.last_name}`.trim();
 
   return (
@@ -89,6 +93,33 @@ export default async function StudentPortalPage() {
           <h1 className="mt-3 text-3xl font-black sm:text-4xl">{tr ? "Merhaba" : "Hallo"}, {fullName}! 👋</h1>
           <p className="mt-3 text-slate-200">{tr ? "Öğrenme yolculuğuna hoş geldin." : "Willkommen auf deinem Lernweg."}</p>
         </header>
+
+        {correctionWeeks.map((week) => (
+          <section
+            key={week.id}
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-900"
+          >
+            <div>
+              <h2 className="text-lg font-extrabold">
+                {tr
+                  ? `${week.week_number}. hafta için düzeltme istendi`
+                  : `Korrektur für Woche ${week.week_number} angefordert`}
+              </h2>
+              <p className="mt-1 text-sm">
+                {tr
+                  ? "Velinin notunu oku, günlüğünü düzelt ve yeniden gönder."
+                  : "Lies die Notiz deiner Eltern, korrigiere das Tagebuch und sende es erneut."}
+              </p>
+            </div>
+            <Link
+              href={`/ogrenci/gunlugum?week=${week.week_number}`}
+              className="inline-flex min-h-11 items-center rounded-lg bg-violet-800 px-4 py-2 text-sm font-bold text-white hover:bg-violet-900"
+            >
+              {tr ? "Günlüğü düzelt" : "Tagebuch korrigieren"}
+            </Link>
+          </section>
+        ))}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
@@ -104,13 +135,13 @@ export default async function StudentPortalPage() {
           </section>
 
           <section className="rounded-2xl border border-slate-200 bg-white p-6">
-            <h2 className="text-xl font-extrabold">{tr ? "Bu Haftam" : "Meine Woche"}</h2>
+            <h2 className="text-xl font-extrabold">{tr ? "Son Kaydım" : "Mein letzter Eintrag"}</h2>
             {diaryError ? (
               <p className="mt-3 text-slate-600">{tr ? "Günlük bilgileri geçici olarak alınamıyor." : "Tagebuchdaten sind derzeit nicht verfügbar."}</p>
             ) : latest ? (
               <>
-                <p className="mt-3 text-lg font-bold text-violet-800">{tr ? `Son kayıt: ${latest.week_number}. hafta` : `Letzter Eintrag: Woche ${latest.week_number}`}</p>
-                <p className="mt-2 text-sm text-slate-600">{tr ? "Bu, son kaydettiğin haftadır; takvimdeki güncel hafta olmayabilir." : "Dies ist deine zuletzt erfasste Woche, nicht unbedingt die aktuelle Kalenderwoche."}</p>
+                <p className="mt-3 text-lg font-bold text-violet-800">{tr ? `${latest.week_number}. hafta` : `Woche ${latest.week_number}`}</p>
+                <p className="mt-2 text-sm text-slate-600">{tr ? "Durum" : "Status"}: {diaryStatusLabel(latest.status, tr ? "tr" : "de")}</p>
                 {latest.book_title && <p className="mt-2 text-sm text-slate-600">{tr ? "Kitabım" : "Mein Buch"}: {latest.book_title}</p>}
               </>
             ) : (

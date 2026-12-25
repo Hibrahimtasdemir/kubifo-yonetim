@@ -1,6 +1,6 @@
 ﻿export type TeacherPriorityItem = {
   id: string;
-  kind: "announcement" | "attendance" | "assessment" | "review" | "quran";
+  kind: "announcement" | "attendance" | "assessment" | "review" | "diary" | "quran";
   count: number;
   severity: "info" | "warning" | "danger";
 };
@@ -15,8 +15,9 @@ const KIND_RANK = {
   review: 0,
   attendance: 1,
   assessment: 2,
-  quran: 3,
-  announcement: 4,
+  diary: 3,
+  quran: 4,
+  announcement: 5,
 } as const;
 
 export function sortTeacherPriorityItems<T extends TeacherPriorityItem>(

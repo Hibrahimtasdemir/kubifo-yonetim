@@ -50,8 +50,9 @@ function isActiveRoute(
   pathname: string,
   href: string
 ) {
-  if (href === "/") {
-    return pathname === "/";
+  // Öğrenci ana sayfası, alt sayfalar açıkken de seçili görünmesin.
+  if (href === "/" || href === "/ogrenci") {
+    return pathname === href;
   }
 
   return (
@@ -343,8 +344,27 @@ export default function AppNavigation({
     permission,
   );
 
+  const canViewNotifications = can("communication.notifications.view");
+
   const directNavigationItems: NavigationItem[] = activeRole === "student"
-    ? [{ href: "/ogrenci", label: locale === "de" ? "Mein Lernbereich" : "Öğrenci Portalım" }]
+    ? [
+        {
+          href: "/ogrenci",
+          label: locale === "de" ? "Mein Lernbereich" : "Öğrenci Portalım",
+        },
+        {
+          href: "/ogrenci/gunlugum",
+          label: locale === "de" ? "Mein Lerntagebuch" : "Günlüğüm",
+        },
+        {
+          href: "/ogrenci/gelisim",
+          label: locale === "de" ? "Meine Entwicklung" : "Gelişimim",
+        },
+        {
+          href: "/ogrenci/gecmis",
+          label: locale === "de" ? "Verlauf" : "Geçmişim",
+        },
+      ]
     : can(
     "dashboard.view"
   )
@@ -1057,11 +1077,13 @@ export default function AppNavigation({
           </div>
 
           <div className="hidden shrink-0 items-center gap-1.5 min-[1360px]:flex">
-            <NotificationBell
-              unreadCount={notificationUnreadCount}
-              locale={locale}
-              active={isActiveRoute(pathname, "/bildirimler")}
-            />
+            {canViewNotifications && (
+              <NotificationBell
+                unreadCount={notificationUnreadCount}
+                locale={locale}
+                active={isActiveRoute(pathname, "/bildirimler")}
+              />
+            )}
 
             <LanguageSwitcher />
 
@@ -1108,11 +1130,13 @@ export default function AppNavigation({
           </div>
 
           <div className="flex shrink-0 items-center gap-2 min-[1360px]:hidden">
-            <NotificationBell
-              unreadCount={notificationUnreadCount}
-              locale={locale}
-              active={isActiveRoute(pathname, "/bildirimler")}
-            />
+            {canViewNotifications && (
+              <NotificationBell
+                unreadCount={notificationUnreadCount}
+                locale={locale}
+                active={isActiveRoute(pathname, "/bildirimler")}
+              />
+            )}
 
             <LanguageSwitcher />
 

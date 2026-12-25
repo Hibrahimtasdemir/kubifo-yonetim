@@ -9,6 +9,7 @@ export type TeacherAttentionItem = {
     | "attendance"
     | "assessment"
     | "review"
+    | "diary"
     | "quran";
   title: string;
   description: string;
@@ -33,7 +34,7 @@ const copy = {
 
     clearTitle: "Bekleyen görev yok",
     clearDescription:
-      "Yoklama, değerlendirme, Kur’an veya duyuru tarafında şu anda ek takip gerekmiyor.",
+      "Yoklama, değerlendirme, günlük, Kur’an veya duyuru tarafında şu anda ek takip gerekmiyor.",
 
     countSingle: "görev",
     countMultiple: "görev",
@@ -43,6 +44,7 @@ const copy = {
       attendance: "Yoklama",
       assessment: "Değerlendirme",
       review: "Tekrar",
+      diary: "Günlük",
       quran: "Kur’an",
     },
   },
@@ -56,7 +58,7 @@ const copy = {
 
     clearTitle: "Keine offenen Aufgaben",
     clearDescription:
-      "Bei Anwesenheit, Bewertung, Koran und Mitteilungen ist derzeit keine zusätzliche Aktion nötig.",
+      "Bei Anwesenheit, Bewertung, Lerntagebüchern, Koran und Mitteilungen ist derzeit keine zusätzliche Aktion nötig.",
 
     countSingle: "Aufgabe",
     countMultiple: "Aufgaben",
@@ -66,6 +68,7 @@ const copy = {
       attendance: "Anwesenheit",
       assessment: "Bewertung",
       review: "Wiederholung",
+      diary: "Lerntagebuch",
       quran: "Koran",
     },
   },

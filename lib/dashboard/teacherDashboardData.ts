@@ -8,6 +8,7 @@ import {
 import { getLessonBlockingBreaks } from "@/lib/calendar/school-breaks";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { getTeacherDashboardAnnouncementSummary } from "@/lib/dashboard/teacherAnnouncements";
+import { getPendingDiaryReviewCount } from "@/lib/dashboard/teacher-diaries";
 import { calculateTeacherWeeklyAssessmentSummary } from "@/lib/dashboard/teacher-weekly-assessment-summary";
 
 export type TeacherDashboardLocale = "tr" | "de";
@@ -58,6 +59,7 @@ export type TeacherDashboardAttentionItem = {
     | "attendance"
     | "assessment"
     | "review"
+    | "diary"
     | "quran";
   title: string;
   description: string;
@@ -271,6 +273,9 @@ function getAttentionCopy(locale: TeacherDashboardLocale) {
         reviewTitle: "Wiederholung erforderlich",
         reviewDescription:
           "{count} Schüler benötigen laut Bewertung eine Wiederholung.",
+        diaryTitle: "Lerntagebücher warten auf Bewertung",
+        diaryDescription:
+          "{count} von Eltern freigegebene Lerntagebücher sind noch offen.",
         quranTitle: "Koran-Kontrolle überfällig",
         quranDescription:
           "{count} Schüler wurden seit mindestens 30 Tagen nicht kontrolliert.",
@@ -288,6 +293,9 @@ function getAttentionCopy(locale: TeacherDashboardLocale) {
         reviewTitle: "Tekrar gereken öğrenciler var",
         reviewDescription:
           "Değerlendirmeye göre {count} öğrenci tekrar çalışması gerektiriyor.",
+        diaryTitle: "Öğrenme günlükleri değerlendirme bekliyor",
+        diaryDescription:
+          "Velinin onayladığı {count} günlük henüz değerlendirilmedi.",
         quranTitle: "Kur’an kontrolü gecikmiş",
         quranDescription:
           "{count} öğrenci en az 30 gündür Kur’an kontrolünden geçmedi.",
@@ -948,12 +956,22 @@ export async function getTeacherDashboardData({
     dueAttendanceRows[0]?.attendanceDate ??
     today;
 
-  const announcementSummary =
-    await getTeacherDashboardAnnouncementSummary({
+  const [announcementSummary, pendingDiaryCount] = await Promise.all([
+    getTeacherDashboardAnnouncementSummary({
       userId: currentUser.id,
       assignedClassIds,
       locale,
-    });
+    }),
+    getPendingDiaryReviewCount(
+      Array.from(
+        new Set(
+          Array.from(studentIdsByClassId.values()).flatMap((ids) =>
+            Array.from(ids),
+          ),
+        ),
+      ),
+    ),
+  ]);
 
   const workspaceItems: TeacherDashboardWorkspaceItem[] =
     weeklyPriorityRows.map((row) => {
@@ -1035,6 +1053,21 @@ export async function getTeacherDashboardData({
       href: "/duyurular",
       count: announcementSummary.unreadCount,
       severity: "warning",
+      className: null,
+    });
+  }
+
+  if (pendingDiaryCount > 0) {
+    attentionItems.push({
+      id: "diaries",
+      kind: "diary",
+      title: attentionCopy.diaryTitle,
+      description: fillAttentionText(attentionCopy.diaryDescription, {
+        count: pendingDiaryCount,
+      }),
+      href: "/ogretmen/gunlukler",
+      count: pendingDiaryCount,
+      severity: "info",
       className: null,
     });
   }

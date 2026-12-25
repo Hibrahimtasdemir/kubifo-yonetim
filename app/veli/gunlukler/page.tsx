@@ -28,7 +28,8 @@ export default async function GuardianDiariesPage({searchParams}:{searchParams:P
    supabaseAdmin.from("students").select("id,first_name,last_name").in("id",studentIds),
   ]);
   if(we||se)throw new Error("Veli günlüğü bilgileri okunamadı.");
-  weeks=(w??[]) as DiaryWeek[];namesById=new Map(((s??[]) as StudentName[]).map(item=>[item.id,`${item.first_name} ${item.last_name}`]));
+  // Onay bekleyenler önce gelir; sıralama kendi içinde korunur.
+  weeks=((w??[]) as DiaryWeek[]).sort((a,b)=>Number(b.status==="submitted")-Number(a.status==="submitted"));namesById=new Map(((s??[]) as StudentName[]).map(item=>[item.id,`${item.first_name} ${item.last_name}`]));
   if(weeks.length){const {data:d,error:de}=await supabaseAdmin.from("learning_diary_days").select("diary_week_id,day_of_week,quran_pages,book_pages,memorization_review,memorization_name,quran_activity,prayer_fajr,prayer_dhuhr,prayer_asr,prayer_maghrib,prayer_isha").in("diary_week_id",weeks.map(w=>w.id));if(de)throw new Error("Günlük ayrıntıları okunamadı.");rows=(d??[]) as DiaryDay[];}
  }
  return <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8"><div className="mx-auto max-w-5xl space-y-5">
