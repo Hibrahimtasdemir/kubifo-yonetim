@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { formatMeetingDay } from "@/lib/format/meeting-day";
 
 export type TeacherClassWorkspaceItem = {
   classId: string;
@@ -377,7 +378,7 @@ export default function TeacherClassWorkspace({
                       <p className="mt-2 text-[14px] font-semibold leading-6 text-slate-500">
                         {item.studentCount} {t.students}
                         {" · "}
-                        {item.meetingDay}{" "}
+                        {formatMeetingDay(item.meetingDay, locale === "de")}{" "}
                         {formatTime(item.startTime)}–
                         {formatTime(item.endTime)}
                       </p>

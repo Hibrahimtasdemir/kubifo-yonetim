@@ -452,6 +452,28 @@ export default function AppNavigation({
 
   const educationPlanningItems: NavigationItem[] = [];
 
+  if (activeRole === "guardian") {
+    educationPlanningItems.push(
+      {
+        href: "/veli/cocuklar",
+        label: locale === "de" ? "Meine Kinder" : "Çocuklarım",
+        description:
+          locale === "de"
+            ? "Klasse, Lernfortschritt, Anwesenheit und Beitrag"
+            : "Sınıf, gelişim, yoklama ve aidat bilgileri",
+      },
+      {
+        href: "/veli/gunlukler",
+        label:
+          locale === "de" ? "Lerntagebücher" : "Öğrenme Günlükleri",
+        description:
+          locale === "de"
+            ? "Eingereichte Wochen prüfen und freigeben"
+            : "Gönderilen haftaları incele ve onayla",
+      },
+    );
+  }
+
   if (can("education.term.manage")) {
     educationPlanningItems.push({
       href: "/donem-yonetimi",
@@ -547,8 +569,8 @@ export default function AppNavigation({
       description:
         activeRole === "guardian"
           ? locale === "de"
-            ? "Kalender und Kampagnen rund um die eigenen Kinder verfolgen"
-            : "Çocuklarınla ilgili takvim ve kampanyaları takip et"
+            ? "Kinder, Lerntagebücher, Kalender und Kampagnen"
+            : "Çocukların, günlükler, takvim ve kampanyalar"
           : activeRole === "teacher"
             ? locale === "de"
               ? "Lehrplan, Materialien, Kampagnen und Kalender der eigenen Klassen"

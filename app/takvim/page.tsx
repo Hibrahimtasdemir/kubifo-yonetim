@@ -259,6 +259,9 @@ export default async function CalendarPage({ searchParams }: Props) {
     rangeEnd: range.end,
   });
 
+  const showBirthdays =
+    user.role === "admin" || user.role === "teacher";
+
   const canCreate =
     hasPermission(user.role, "education.calendar.manageAll") ||
     hasPermission(user.role, "education.calendar.manageAssigned");
@@ -286,9 +289,13 @@ export default async function CalendarPage({ searchParams }: Props) {
           eyebrow={locale === "de" ? "KALENDER" : "TAKVİM"}
           title={locale === "de" ? "KUBIFO Kalender" : "KUBIFO Takvimi"}
           description={
-            locale === "de"
-              ? "Unterricht, Kampagnen, Geburtstage und Vereinstermine in einer echten Monatsübersicht."
-              : "Dersleri, kampanyaları, doğum günlerini ve dernek etkinliklerini gerçek bir aylık görünümde takip et."
+            showBirthdays
+              ? locale === "de"
+                ? "Unterricht, Kampagnen, Geburtstage und Vereinstermine in einer echten Monatsübersicht."
+                : "Dersleri, kampanyaları, doğum günlerini ve dernek etkinliklerini gerçek bir aylık görünümde takip et."
+              : locale === "de"
+                ? "Unterricht, Kampagnen und Vereinstermine in einer Monatsübersicht."
+                : "Dersleri, kampanyaları ve dernek etkinliklerini aylık görünümde takip et."
           }
           actions={
             canCreate ? (
@@ -355,6 +362,8 @@ export default async function CalendarPage({ searchParams }: Props) {
             locale={locale}
             year={range.year}
             month={range.month}
+            // Doğum günleri yalnızca yönetici ve öğretmene gösterilir.
+            showBirthdays={showBirthdays}
           />
 
           <p className="mt-3 text-xs font-semibold leading-5 text-slate-500 md:hidden">

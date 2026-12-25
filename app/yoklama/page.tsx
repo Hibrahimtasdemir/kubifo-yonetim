@@ -12,6 +12,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import { formatMeetingDay } from "@/lib/format/meeting-day";
 type ClassRoom = {
   id: string;
   name: string;
@@ -110,22 +111,6 @@ function formatDate(dateValue: string, isGerman: boolean) {
     month: "long",
     year: "numeric",
   }).format(new Date(`${dateValue}T12:00:00`));
-}
-function formatMeetingDay(value: string, isGerman: boolean) {
-  if (!isGerman) {
-    return value;
-  }
-  const labels: Record<string, string> = {
-    Pazartesi: "Montag",
-    Salı: "Dienstag",
-    Çarşamba: "Mittwoch",
-    Perşembe: "Donnerstag",
-    Cuma: "Freitag",
-    Cumartesi: "Samstag",
-    Pazar: "Sonntag",
-    "Hafta içi": "Werktags",
-  };
-  return labels[value] ?? value;
 }
 function statusLabel(status: AttendanceStatus, isGerman: boolean) {
   const labels: Record<AttendanceStatus, string> = {

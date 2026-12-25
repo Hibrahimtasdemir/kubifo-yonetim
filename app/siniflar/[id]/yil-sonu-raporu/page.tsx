@@ -15,6 +15,7 @@ import {
   getClassYearEndReport,
   type ClassYearEndAttendanceCounts,
 } from "@/lib/education/class-year-end-report";
+import { formatMeetingDay } from "@/lib/format/meeting-day";
 
 type PageProps = {
   params: Promise<{
@@ -66,31 +67,6 @@ function formatDate(
       )}T12:00:00Z`,
     ),
   );
-}
-
-function formatMeetingDay(
-  value: string,
-  isGerman: boolean,
-) {
-  if (!isGerman) {
-    return value;
-  }
-
-  const labels: Record<
-    string,
-    string
-  > = {
-    Pazartesi: "Montag",
-    Salı: "Dienstag",
-    Çarşamba: "Mittwoch",
-    Perşembe: "Donnerstag",
-    Cuma: "Freitag",
-    Cumartesi: "Samstag",
-    Pazar: "Sonntag",
-    "Hafta içi": "Werktags",
-  };
-
-  return labels[value] ?? value;
 }
 
 function attendanceTotalLabel(

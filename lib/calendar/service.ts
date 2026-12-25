@@ -419,7 +419,10 @@ async function getVisibleBirthdayItems({
           endsAt,
           isAllDay: true,
           location: null,
-          href: `/ogrenciler/${student.id}`,
+          href:
+            user.role === "teacher"
+              ? `/ogrenciler/${student.id}/egitim-ozeti`
+              : `/ogrenciler/${student.id}`,
         });
       },
     );
@@ -462,8 +465,10 @@ function createClassScheduleItems({
   locale,
   rangeStart,
   rangeEnd,
+  isGuardian,
 }: {
   classes: ClassScheduleRow[];
+  isGuardian: boolean;
   schoolBreaks: readonly LessonBlockingBreak[];
   locale: CalendarLocale;
   rangeStart: string;
@@ -519,7 +524,8 @@ function createClassScheduleItems({
         ),
         isAllDay: false,
         location: classRoom.room,
-        href: `/siniflar/${classRoom.id}`,
+        // Veli sınıf sayfasını açamaz; ders bilgisi çocuğunun sayfasındadır.
+        href: isGuardian ? "/veli/cocuklar" : `/siniflar/${classRoom.id}`,
       });
     }
   }
@@ -796,6 +802,7 @@ export async function getVisibleCalendarItems({
     locale,
     rangeStart,
     rangeEnd,
+    isGuardian: user.role === "guardian",
   });
 
   const campaignItems = campaignMarkerItems({

@@ -14,6 +14,7 @@ type Props = {
   locale: Locale;
   year: number;
   month: number;
+  showBirthdays: boolean;
 };
 
 const sourceLabels: Record<
@@ -141,6 +142,7 @@ export default function CalendarMonthGrid({
   locale,
   year,
   month,
+  showBirthdays,
 }: Props) {
   const [activeSources, setActiveSources] =
     useState<CalendarItemSource[]>([
@@ -290,10 +292,14 @@ export default function CalendarMonthGrid({
       source: "campaign",
       label: sourceLabels[locale].campaign,
     },
-    {
-      source: "birthday",
-      label: sourceLabels[locale].birthday,
-    },
+    ...(showBirthdays
+      ? [
+          {
+            source: "birthday" as const,
+            label: sourceLabels[locale].birthday,
+          },
+        ]
+      : []),
   ];
 
   function openDayDetail(dateKey: string) {

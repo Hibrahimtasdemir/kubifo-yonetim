@@ -11,6 +11,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import StatusPill from "@/components/ui/StatusPill";
 import { getCurrentMonthStartInBerlin } from "@/lib/format/berlin-month";
+import { formatMeetingDay } from "@/lib/format/meeting-day";
 
 type StudentRow = {
   id: string;
@@ -97,25 +98,6 @@ function formatMonthLabel(dateValue: string, locale: string) {
     month: "long",
     year: "numeric",
   }).format(new Date(Number(year), Number(month) - 1, 1));
-}
-
-function formatMeetingDay(value: string, isGerman: boolean) {
-  if (!isGerman) {
-    return value;
-  }
-
-  const labels: Record<string, string> = {
-    Pazartesi: "Montag",
-    Salı: "Dienstag",
-    Çarşamba: "Mittwoch",
-    Perşembe: "Donnerstag",
-    Cuma: "Freitag",
-    Cumartesi: "Samstag",
-    Pazar: "Sonntag",
-    "Hafta içi": "Werktags",
-  };
-
-  return labels[value] ?? value;
 }
 
 function formatTeacherList(teachers: string[]) {

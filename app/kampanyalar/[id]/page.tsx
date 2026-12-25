@@ -13,6 +13,8 @@ import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
 import CampaignProgressPanel from "@/components/campaigns/CampaignProgressPanel";
 import CampaignLifecycleActions from "@/components/campaigns/CampaignLifecycleActions";
+import { isCampaignExpired } from "@/lib/campaigns/expiry";
+import { getTodayInBerlin } from "@/lib/format/berlin-month";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -151,8 +153,14 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
               : "İlerleme kaydedilemedi."
             : null;
 
-  const statusLabel =
-    campaign.status === "published"
+  const isExpired = isCampaignExpired(campaign, getTodayInBerlin());
+  const isRunning = campaign.status === "published" && !isExpired;
+
+  const statusLabel = isExpired
+    ? locale === "de"
+      ? "Abgelaufen"
+      : "Süresi doldu"
+    : campaign.status === "published"
       ? locale === "de"
         ? "Aktiv"
         : "Aktif"
@@ -231,7 +239,7 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
             title={locale === "de" ? "AUFGABEN" : "GÖREVLER"}
             value={campaign.tasks.length}
             description={statusLabel}
-            tone={campaign.status === "published" ? "emerald" : "brand"}
+            tone={isRunning ? "emerald" : "brand"}
             icon={<SummaryIcon type="tasks" />}
           />
         </section>
@@ -248,7 +256,7 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
           actions={
             <StatusPill
               tone={
-                campaign.status === "published"
+                isRunning
                   ? "success"
                   : campaign.status === "draft"
                     ? "warning"

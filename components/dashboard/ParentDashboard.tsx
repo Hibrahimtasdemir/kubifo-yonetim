@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { AppUser } from "@/lib/auth";
 import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
-import { getParentDashboardAnnouncementSummary } from "@/lib/dashboard/parentAnnouncements";
+import { getPendingGuardianDiaryCount } from "@/lib/guardian/diaries";
+import { getNotificationCenterData } from "@/lib/notifications/announcementNotifications";
 import { getFamilyParticipationDashboardSummary } from "@/lib/family-participation/service";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
@@ -14,6 +15,7 @@ import DashboardCalendarPanel from "@/components/dashboard/DashboardCalendarPane
 import DelightActionLink from "@/components/ui/DelightActionLink";
 import AttentionGlow from "@/components/ui/AttentionGlow";
 import DelightActionTile from "@/components/ui/DelightActionTile";
+import { formatMeetingDay } from "@/lib/format/meeting-day";
 type AppLocale = "tr" | "de";
 
 const copy = {
@@ -30,19 +32,22 @@ const copy = {
     unreadCount: "OKUNMAMIŞ",
     unreadCountDescription: "Yeni bildirim",
     pending: "BEKLEYEN",
-    pendingDescription: "Okudum / tamamladım",
+    pendingDescription: "Aile içeriği ve günlük onayı",
     todayEyebrow: "BUGÜN SENİN İÇİN",
     todayTitle: "Dikkat edilmesi gerekenler",
     newLabel: "yeni",
+    diaryPendingTitle: "Öğrenme günlüğünü onayla",
+    diaryPendingDescription: "Çocuğunun gönderdiği günlük onayını bekliyor.",
+    diaryPendingUnknown: "Bekleyen günlükler şu anda okunamadı.",
     familyPendingTitle: "Aile katılım içeriğini tamamla",
     familyPendingDescription:
       "Okudum / tamamladım onayı bekleyen içerik var.",
-    announcementTitle: "Yeni duyuru yayınlandı",
+    announcementTitle: "Yeni bildirimlerin var",
     announcementDescription:
-      "Henüz açmadığın duyurular bulunuyor.",
+      "Henüz açmadığın bildirimler bulunuyor.",
     allClearTitle: "Şu anda bekleyen işlem yok",
     allClearDescription:
-      "Yeni bir duyuru veya tamamlanması gereken aile katılım içeriği bulunmuyor.",
+      "Yeni bildirim, onay bekleyen günlük veya aile katılım içeriği bulunmuyor.",
     childrenEyebrow: "ÇOCUKLARIM",
     childrenTitle: "Sınıf ve eğitim gelişimi",
     childrenAll: "Tümünü Gör",
@@ -83,19 +88,22 @@ const copy = {
     unreadCount: "UNGELESEN",
     unreadCountDescription: "Neue Benachrichtigungen",
     pending: "OFFEN",
-    pendingDescription: "Lesen / erledigen",
+    pendingDescription: "Familieninhalte und Lerntagebücher",
     todayEyebrow: "HEUTE FÜR DICH",
     todayTitle: "Wichtige Hinweise",
     newLabel: "neu",
+    diaryPendingTitle: "Lerntagebuch prüfen",
+    diaryPendingDescription: "Ein eingereichtes Lerntagebuch wartet auf deine Freigabe.",
+    diaryPendingUnknown: "Offene Lerntagebücher konnten nicht geladen werden.",
     familyPendingTitle: "Familieninhalt abschließen",
     familyPendingDescription:
       "Ein Inhalt wartet noch auf deine Bestätigung.",
-    announcementTitle: "Neue Mitteilung veröffentlicht",
+    announcementTitle: "Neue Benachrichtigungen",
     announcementDescription:
-      "Es gibt Mitteilungen, die du noch nicht geöffnet hast.",
+      "Es gibt Benachrichtigungen, die du noch nicht geöffnet hast.",
     allClearTitle: "Keine offenen Aufgaben",
     allClearDescription:
-      "Zurzeit gibt es keine neue Mitteilung oder offene Familienaktivität.",
+      "Zurzeit gibt es keine neuen Benachrichtigungen, Lerntagebücher oder Familieninhalte.",
     childrenEyebrow: "MEINE KINDER",
     childrenTitle: "Klasse und Lernfortschritt",
     childrenAll: "Alle anzeigen",
@@ -318,21 +326,33 @@ export default async function ParentDashboard({
   }
 
   const [
-    announcementSummary,
+    notifications,
     familyParticipationSummary,
+    pendingDiaryCount,
   ] = await Promise.all([
-    getParentDashboardAnnouncementSummary({
+    // Zildeki sayıyla aynı kaynak ve aynı sınır kullanılır.
+    getNotificationCenterData({
       user: currentUser,
       locale,
+      limit: 100,
     }),
     getFamilyParticipationDashboardSummary(currentUser),
+    getPendingGuardianDiaryCount(currentUser),
   ]);
 
   const pendingFamilyCount =
     familyParticipationSummary.pendingAcknowledgementCount;
-  const unreadCount = announcementSummary.unreadCount;
+  const unreadCount = notifications.unreadCount;
+  const hasDiaryAttention =
+    pendingDiaryCount === null || pendingDiaryCount > 0;
+  const pendingTotal = pendingFamilyCount + (pendingDiaryCount ?? 0);
+  const familyHref =
+    pendingFamilyCount > 0
+      ? "/aile-katilimi?view=pending"
+      : "/aile-katilimi";
   const attentionCount =
     (pendingFamilyCount > 0 ? 1 : 0) +
+    (hasDiaryAttention ? 1 : 0) +
     (unreadCount > 0 ? 1 : 0);
 
   return (
@@ -354,7 +374,7 @@ export default async function ParentDashboard({
 
             <div className="flex flex-wrap gap-2">
   <DelightActionLink
-    href="/aile-katilimi"
+    href={familyHref}
     variant="secondary"
   >
     {t.familyParticipation}
@@ -404,9 +424,9 @@ export default async function ParentDashboard({
           />
           <MetricCard
             label={t.pending}
-            value={pendingFamilyCount}
+            value={pendingTotal}
             description={t.pendingDescription}
-            tone={pendingFamilyCount > 0 ? "amber" : "emerald"}
+            tone={pendingTotal > 0 ? "amber" : "emerald"}
           />
         </section>
 
@@ -451,9 +471,36 @@ export default async function ParentDashboard({
                 </div>
               ) : (
                 <div className="space-y-2">
+                  {hasDiaryAttention && (
+                    <Link
+                      href="/veli/gunlukler"
+                      className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-violet-200 hover:bg-violet-50/30"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-sm font-black text-violet-700"
+                      >
+                        {pendingDiaryCount ?? "!"}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-black text-slate-900">
+                          {t.diaryPendingTitle}
+                        </span>
+                        <span className="mt-0.5 block text-xs font-semibold text-slate-500">
+                          {pendingDiaryCount === null
+                            ? t.diaryPendingUnknown
+                            : t.diaryPendingDescription}
+                        </span>
+                      </span>
+                      <span className="text-xl font-black text-slate-500 group-hover:text-violet-700">
+                        ›
+                      </span>
+                    </Link>
+                  )}
+
                   {pendingFamilyCount > 0 && (
                     <Link
-                      href="/aile-katilimi"
+                      href={familyHref}
                       className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-emerald-200 hover:bg-emerald-50/30"
                     >
                       <span
@@ -550,7 +597,7 @@ export default async function ParentDashboard({
                           </h3>
                           <p className="mt-1 truncate text-xs font-semibold text-slate-500">
                             {primaryClass
-                              ? `${primaryClass.name} · ${primaryClass.meetingDay} ${formatTime(
+                              ? `${primaryClass.name} · ${formatMeetingDay(primaryClass.meetingDay, locale === "de")} ${formatTime(
                                   primaryClass.startTime,
                                 )}–${formatTime(primaryClass.endTime)}`
                               : t.noClass}
@@ -637,7 +684,8 @@ export default async function ParentDashboard({
           <aside className="min-w-0 space-y-4">
             <ParentAnnouncementsPanel
               locale={locale}
-              summary={announcementSummary}
+              items={notifications.items}
+              hasError={notifications.error}
             />
 
             <CampaignDashboardPanel
@@ -661,7 +709,7 @@ export default async function ParentDashboard({
               <div className="mt-4 grid gap-2">
   {[
     {
-      href: "/aile-katilimi",
+      href: familyHref,
       label: t.quickFamily,
     },
     {
