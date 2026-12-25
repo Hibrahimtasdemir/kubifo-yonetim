@@ -6,6 +6,7 @@ import type {
   ParentAttendanceItem,
   ParentAttendanceStatus,
 } from "@/lib/dashboard/parentAttendanceData";
+import { formatMeetingDay } from "@/lib/format/meeting-day";
 
 type AppLocale = "tr" | "de";
 
@@ -208,7 +209,7 @@ export default function ParentClassWeeklyOverview({
               </dt>
 
               <dd className="mt-1.5 text-sm font-black text-slate-950">
-                {classRoom.meetingDay}
+                {formatMeetingDay(classRoom.meetingDay, locale === "de")}
               </dd>
 
               <dd className="mt-0.5 text-xs font-semibold text-slate-500">

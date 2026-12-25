@@ -1,9 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import type {
-  ParentAnnouncementSummary,
-  ParentAnnouncementSummaryItem,
-} from "@/lib/dashboard/parentAnnouncements";
+import type { NotificationCenterItem } from "@/lib/notifications/announcementNotifications";
 
 type AppLocale = "tr" | "de";
 
@@ -11,14 +8,14 @@ const copy = {
   tr: {
     title: "Son bildirimler",
     openAll: "Bildirim Merkezini Aç",
-    empty: "Şu anda yeni duyuru bulunmuyor.",
-    error: "Duyurular şu anda alınamadı.",
+    empty: "Şu anda yeni bildirim bulunmuyor.",
+    error: "Bildirimler şu anda alınamadı.",
   },
   de: {
     title: "Letzte Benachrichtigungen",
     openAll: "Benachrichtigungszentrum öffnen",
-    empty: "Zurzeit gibt es keine neue Mitteilung.",
-    error: "Mitteilungen konnten derzeit nicht geladen werden.",
+    empty: "Zurzeit gibt es keine neuen Benachrichtigungen.",
+    error: "Benachrichtigungen konnten derzeit nicht geladen werden.",
   },
 } as const;
 
@@ -44,11 +41,11 @@ function AnnouncementRow({
   item,
   locale,
 }: {
-  item: ParentAnnouncementSummaryItem;
+  item: NotificationCenterItem;
   locale: AppLocale;
 }) {
   const publishedLabel = formatDateTime(
-    item.publishAt,
+    item.publishedAt,
     locale,
   );
 
@@ -61,7 +58,9 @@ function AnnouncementRow({
 
   return (
     <Link
-      href={`/duyurular/${item.id}`}
+      href={item.href}
+      // Bildirim linki açılınca okundu sayılır; önceden yüklenmemeli.
+      prefetch={false}
       className="group flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-violet-200 hover:bg-violet-50/30"
     >
       <span
@@ -79,6 +78,9 @@ function AnnouncementRow({
           {!item.isRead && (
             <span className="h-2 w-2 shrink-0 rounded-full bg-violet-600" />
           )}
+        </span>
+        <span className="mt-0.5 block truncate text-xs font-medium text-slate-500">
+          {item.excerpt}
         </span>
         {publishedLabel && (
           <span className="mt-0.5 block text-xs font-semibold text-slate-500">
@@ -99,16 +101,24 @@ function AnnouncementRow({
 
 export default async function ParentAnnouncementsPanel({
   locale,
-  summary,
+  items,
+  hasError,
 }: {
   locale: AppLocale;
-  summary: ParentAnnouncementSummary;
+  items: NotificationCenterItem[];
+  hasError: boolean;
 }) {
   const auditT = await getTranslations("FinalI18nAudit10.parentAnnouncements");
   const t = {
     ...copy[locale],
     eyebrow: auditT("eyebrow"),
   };
+
+  // Okunmamışlar önce gelir; her grup kendi içinde yeniden eskiye sıralıdır.
+  const latestItems = [
+    ...items.filter((item) => !item.isRead),
+    ...items.filter((item) => item.isRead),
+  ].slice(0, 3);
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4">
@@ -119,19 +129,19 @@ export default async function ParentAnnouncementsPanel({
         {t.title}
       </h2>
 
-      {summary.error && summary.items.length === 0 ? (
+      {hasError && items.length === 0 ? (
         <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800">
           {t.error}
         </p>
-      ) : summary.items.length === 0 ? (
+      ) : items.length === 0 ? (
         <p className="mt-3 rounded-xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-500">
           {t.empty}
         </p>
       ) : (
         <div className="mt-3 space-y-2">
-          {summary.items.slice(0, 3).map((item) => (
+          {latestItems.map((item) => (
             <AnnouncementRow
-              key={item.id}
+              key={`${item.notificationType}:${item.id}`}
               item={item}
               locale={locale}
             />

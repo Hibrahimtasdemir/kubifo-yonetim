@@ -12,6 +12,7 @@ type Props = {
     notificationType?: string;
     sourceId?: string;
     focus?: string;
+    view?: string;
   }>;
 };
 
@@ -215,6 +216,7 @@ export default async function FamilyParticipationPage({
             canApprove={library.canApprove}
             canAcknowledge={library.canAcknowledge}
             focusItemId={query.focus ?? null}
+            showPendingFirst={query.view === "pending"}
           />
         </div>
       </div>

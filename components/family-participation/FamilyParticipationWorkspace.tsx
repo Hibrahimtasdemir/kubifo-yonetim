@@ -27,6 +27,7 @@ type Props = {
   canApprove: boolean;
   canAcknowledge: boolean;
   focusItemId?: string | null;
+  showPendingFirst?: boolean;
 };
 
 type StatusFilter =
@@ -59,7 +60,15 @@ export default function FamilyParticipationWorkspace({
   canApprove,
   canAcknowledge,
   focusItemId = null,
+  showPendingFirst = false,
 }: Props) {
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Berlin",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
   const [query, setQuery] = useState("");
   const [typeFilter, setTypeFilter] = useState<
     "all" | FamilyParticipationItemType
@@ -70,8 +79,13 @@ export default function FamilyParticipationWorkspace({
         ? items.find((item) => item.id === focusItemId)
         : null;
 
+      const isGuardianView =
+        canAcknowledge && !canCreate && !canApprove;
+
       if (!focusedItem) {
-        return "current";
+        return isGuardianView && showPendingFirst
+          ? "pending_ack"
+          : "current";
       }
 
       if (focusedItem.approvalStatus === "pending") {
@@ -87,6 +101,15 @@ export default function FamilyParticipationWorkspace({
         focusedItem.approvalStatus === "rejected"
       ) {
         return "drafts";
+      }
+
+      // Süresi geçen içerik "Güncel" sekmesinde görünmez.
+      if (
+        isGuardianView &&
+        focusedItem.dueDate &&
+        focusedItem.dueDate < today
+      ) {
+        return "history";
       }
 
       return "current";
@@ -347,13 +370,6 @@ export default function FamilyParticipationWorkspace({
           other:
             "Diğer kategorilere gerçekten uymayan istisnai içerikler.",
         };
-
-  const today = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Europe/Berlin",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
 
   const roleTabs = useMemo(() => {
     if (canApprove) {

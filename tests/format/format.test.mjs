@@ -45,3 +45,23 @@ test("selamlama Berlin saatine göre değişir", () => {
   assert.equal(getGreeting("de", new Date("2026-12-25T12:00:00Z")), "Guten Tag");
   assert.equal(getGreeting("tr", new Date("2026-12-24T23:10:00Z")), "İyi akşamlar");
 });
+
+test("ders günü yalnızca Almanca görünümde çevrilir", () => {
+  const { formatMeetingDay } = load("lib/format/meeting-day.ts");
+
+  assert.equal(formatMeetingDay("Cumartesi", true), "Samstag");
+  assert.equal(formatMeetingDay("Cumartesi", false), "Cumartesi");
+  assert.equal(formatMeetingDay("Bilinmeyen", true), "Bilinmeyen");
+});
+
+test("bitiş günü dahil yayında, ertesi gün süresi dolmuş sayılır", () => {
+  const { isCampaignExpired } = load("lib/campaigns/expiry.ts");
+  const campaign = { status: "published", endsOn: "2026-10-30" };
+
+  assert.equal(isCampaignExpired(campaign, "2026-10-30"), false);
+  assert.equal(isCampaignExpired(campaign, "2026-10-31"), true);
+  assert.equal(
+    isCampaignExpired({ ...campaign, status: "completed" }, "2026-12-01"),
+    false,
+  );
+});

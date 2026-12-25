@@ -210,19 +210,25 @@ export default async function ParentDevelopmentPassportPage({
           <StatCard
             title={t.memorization}
             value={`${passport.memorization.memorized}/${passport.memorization.totalCatalog}`}
-            description={`${passport.memorization.learning} ${t.learning.toLocaleLowerCase()}`}
+            description={`${passport.memorization.learning} ${locale === "de" ? t.learning : t.learning.toLocaleLowerCase("tr-TR")}`}
             tone="emerald"
           />
           <StatCard
             title={t.tajweed}
             value={`${passport.tajweed.completed}/${passport.tajweed.totalTopics}`}
-            description={`${passport.tajweed.learning} ${t.learning.toLocaleLowerCase()}`}
+            description={`${passport.tajweed.learning} ${locale === "de" ? t.learning : t.learning.toLocaleLowerCase("tr-TR")}`}
             tone="amber"
           />
           <StatCard
             title={t.attendance}
             value={`${passport.attendance.attendanceRate}%`}
-            description={`${passport.attendance.total} kayıt`}
+            description={`${passport.attendance.total} ${
+              locale === "de"
+                ? passport.attendance.total === 1
+                  ? "Eintrag"
+                  : "Einträge"
+                : "kayıt"
+            }`}
             tone="violet"
           />
         </section>

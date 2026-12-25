@@ -1,5 +1,6 @@
 "use server";
 
+import { getLocale } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
 import { getGuardianStudentIds } from "@/lib/guardian/access";
@@ -16,9 +17,15 @@ export async function reviewChildDiary(
   note: string,
 ): Promise<ReviewResult> {
   const user = await requireAnyRole("guardian");
+  const isGerman = (await getLocale()) === "de";
+  const text = (turkish: string, german: string) =>
+    isGerman ? german : turkish;
 
   if ((await getActivePortalRole(user)) !== "guardian") {
-    return { ok: false, message: "Veli görünümü aktif değil." };
+    return { ok: false, message: text(
+        "Veli görünümü aktif değil.",
+        "Die Elternansicht ist nicht aktiv.",
+      ) };
   }
 
   // Keep diagnostics specific without logging sensitive diary contents.
@@ -27,12 +34,18 @@ export async function reviewChildDiary(
       valueType: typeof weekId,
       valueLength: typeof weekId === "string" ? weekId.length : null,
     });
-    return { ok: false, message: "Günlük kimliği geçersiz. Sayfayı yenileyip tekrar deneyin." };
+    return { ok: false, message: text(
+        "Günlük kimliği geçersiz. Sayfayı yenileyip tekrar deneyin.",
+        "Das Lerntagebuch ist ungültig. Bitte lade die Seite neu und versuche es erneut.",
+      ) };
   }
 
   if (decision !== "approve" && decision !== "request_changes") {
     console.error("[Veli günlük kararı] Geçersiz karar", { valueType: typeof decision });
-    return { ok: false, message: "Karar bilgisi geçersiz. Sayfayı yenileyip tekrar deneyin." };
+    return { ok: false, message: text(
+        "Karar bilgisi geçersiz. Sayfayı yenileyip tekrar deneyin.",
+        "Die Entscheidung ist ungültig. Bitte lade die Seite neu und versuche es erneut.",
+      ) };
   }
 
   if (typeof note !== "string" || note.length > 4000) {
@@ -40,17 +53,26 @@ export async function reviewChildDiary(
       valueType: typeof note,
       valueLength: typeof note === "string" ? note.length : null,
     });
-    return { ok: false, message: "Veli notu geçersiz veya 4000 karakterden uzun." };
+    return { ok: false, message: text(
+        "Veli notu geçersiz veya 4000 karakterden uzun.",
+        "Die Elternnotiz ist ungültig oder länger als 4000 Zeichen.",
+      ) };
   }
 
   const parentNote = note.trim();
   if (decision === "request_changes" && !parentNote) {
-    return { ok: false, message: "Düzeltme istemek için açıklama yazmalısın." };
+    return { ok: false, message: text(
+        "Düzeltme istemek için açıklama yazmalısın.",
+        "Bitte beschreibe, was korrigiert werden soll.",
+      ) };
   }
 
   const studentIds = await getGuardianStudentIds(user);
   if (!studentIds.length) {
-    return { ok: false, message: "Aktif çocuk bağlantısı bulunamadı." };
+    return { ok: false, message: text(
+        "Aktif çocuk bağlantısı bulunamadı.",
+        "Es ist kein aktives Kind verknüpft.",
+      ) };
   }
 
   const { data: week, error: lookupError } = await supabaseAdmin
@@ -61,13 +83,19 @@ export async function reviewChildDiary(
 
   if (lookupError) {
     console.error("[Veli günlük kararı] Hafta sorgu hatası", { code: lookupError.code });
-    return { ok: false, message: "Günlük doğrulanamadı. Tekrar deneyin." };
+    return { ok: false, message: text(
+        "Günlük doğrulanamadı. Tekrar deneyin.",
+        "Das Lerntagebuch konnte nicht geprüft werden. Bitte versuche es erneut.",
+      ) };
   }
 
   if (!week || !studentIds.includes(week.student_id) || week.status !== "submitted") {
     return {
       ok: false,
-      message: "Bu günlük için işlem yetkiniz yok veya kayıt artık kontrol beklemiyor.",
+      message: text(
+        "Bu günlük için işlem yetkiniz yok veya kayıt artık kontrol beklemiyor.",
+        "Du hast dafür keine Berechtigung oder das Lerntagebuch wartet nicht mehr auf eine Prüfung.",
+      ),
     };
   }
 
@@ -83,13 +111,22 @@ export async function reviewChildDiary(
       code: error.code,
       message: error.message,
     });
-    return { ok: false, message: "İşlem kaydedilemedi. Sunucu günlüğünü kontrol edin." };
+    return { ok: false, message: text(
+        "İşlem kaydedilemedi. Lütfen tekrar dene.",
+        "Die Entscheidung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+      ) };
   }
 
   return {
     ok: true,
     message: decision === "approve"
-      ? "Günlük onaylandı."
-      : "Düzeltme isteği öğrenciye iletildi.",
+      ? text(
+        "Günlük onaylandı.",
+        "Lerntagebuch wurde freigegeben.",
+      )
+      : text(
+        "Düzeltme isteği öğrenciye iletildi.",
+        "Die Korrektur wurde angefordert.",
+      ),
   };
 }

@@ -7,6 +7,8 @@ import {
   type CampaignCategory,
   type CampaignStatus,
 } from "@/lib/campaigns/service";
+import { isCampaignExpired } from "@/lib/campaigns/expiry";
+import { getTodayInBerlin } from "@/lib/format/berlin-month";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import ToastNotification from "@/components/ui/ToastNotification";
@@ -151,8 +153,12 @@ export default async function CampaignsPage({
       "education.campaigns.manageAssigned",
     );
 
+  const today = getTodayInBerlin();
+
   const activeCount = campaigns.filter(
-    (campaign) => campaign.status === "published",
+    (campaign) =>
+      campaign.status === "published" &&
+      !isCampaignExpired(campaign, today),
   ).length;
 
   const completedCount = campaigns.filter(
@@ -225,8 +231,8 @@ export default async function CampaignsPage({
             value={activeCount}
             description={
               locale === "de"
-                ? "Aktuell veröffentlichte Kampagnen"
-                : "Şu anda yayınlanmış kampanyalar"
+                ? "Veröffentlicht und noch nicht abgelaufen"
+                : "Yayında ve süresi dolmamış kampanyalar"
             }
             tone={activeCount > 0 ? "emerald" : "slate"}
             icon={<CampaignStatIcon type="active" />}
@@ -290,9 +296,15 @@ export default async function CampaignsPage({
 
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="flex flex-wrap gap-2">
-                      <StatusPill tone={statusTone(campaign.status)}>
-                        {statusLabels[campaign.status][locale]}
-                      </StatusPill>
+                      {isCampaignExpired(campaign, today) ? (
+                        <StatusPill tone="neutral">
+                          {locale === "de" ? "Abgelaufen" : "Süresi doldu"}
+                        </StatusPill>
+                      ) : (
+                        <StatusPill tone={statusTone(campaign.status)}>
+                          {statusLabels[campaign.status][locale]}
+                        </StatusPill>
+                      )}
                       <StatusPill tone="info">
                         {categoryLabels[campaign.category][locale]}
                       </StatusPill>
