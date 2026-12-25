@@ -23,6 +23,7 @@ import DelightActionLink from "@/components/ui/DelightActionLink";
 import AttentionGlow from "@/components/ui/AttentionGlow";
 import DelightActionTile from "@/components/ui/DelightActionTile";
 import { formatEuro as formatEuroAmount } from "@/lib/format/euro";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type StudentRow = {
   id: string;
@@ -1137,15 +1138,15 @@ export default async function Home() {
                 </div>
                 <div className="p-5 sm:p-6">
                   <div className="flex flex-wrap gap-3">
-                    <Link href="/siniflar" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.classAction}</Link>
-                    <Link href="/yoklama" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.attendanceAction}</Link>
-                    <Link href="/mufredat" className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]">{adminUi.curriculumAction}</Link>
+                    <Link href="/siniflar" className={buttonClass({ variant: "soft" })}>{adminUi.classAction}</Link>
+                    <Link href="/yoklama" className={buttonClass({ variant: "soft" })}>{adminUi.attendanceAction}</Link>
+                    <Link href="/mufredat" className={buttonClass({ variant: "soft" })}>{adminUi.curriculumAction}</Link>
                   </div>
                 </div>
               </section>
 
               <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-[18px]">
-                <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.financeEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.financeTitle}</h2></div><Link href="/finans-raporlari" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253]">{adminUi.reports}</Link></div>
+                <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-[11px] font-black uppercase tracking-[0.1em] text-violet-600">{adminUi.financeEyebrow}</p><h2 className="mt-1 text-lg font-black text-slate-950">{adminUi.financeTitle}</h2></div><Link href="/finans-raporlari" className={buttonClass({ variant: "secondary", size: "sm" })}>{adminUi.reports}</Link></div>
                 <div className="mt-4 grid gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl bg-emerald-50 p-4"><p className="text-[11px] font-black uppercase text-slate-500">{adminUi.income}</p><p className="mt-1 text-xl font-black text-emerald-800">{formatEuro(monthIncome)}</p></div>
                   <div className="rounded-2xl bg-red-50 p-4"><p className="text-[11px] font-black uppercase text-slate-500">{adminUi.expense}</p><p className="mt-1 text-xl font-black text-red-800">{formatEuro(monthExpense)}</p></div>
@@ -1463,7 +1464,7 @@ export default async function Home() {
           actions={
             <Link
               href="/kasa-banka"
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#264253] transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary", size: "sm" })}
             >
               {t(
                 "page.modules.links.cashBank"
@@ -1788,7 +1789,7 @@ export default async function Home() {
 
                   <Link
                     href="/aidat-takip"
-                    className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-blue-700 px-5 text-sm font-bold text-white transition hover:bg-blue-800"
+                    className={buttonClass({ variant: "primary", className: "shrink-0" })}
                   >
                     {t(
                       "page.feeSummary.planned.action"
@@ -1830,7 +1831,7 @@ export default async function Home() {
 
               <Link
                 href="/ogrenciler"
-                className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-amber-300 bg-white px-4 py-2 text-sm font-bold text-amber-800 transition hover:bg-amber-100"
+                className={buttonClass({ variant: "secondary", size: "sm", className: "shrink-0" })}
               >
                 {t(
                   "page.unassignedStudents.action"

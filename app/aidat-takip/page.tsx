@@ -8,6 +8,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import { getCurrentMonthStartInBerlin } from "@/lib/format/berlin-month";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -481,23 +482,23 @@ export default async function AidatTakipPage({
             <div className="flex flex-wrap justify-end gap-2">
               <Link
                 href={createExcelHref()}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Nach Excel exportieren" : "Excel’e Aktar"}
               </Link>
 
               <Link
-                href="/odemeler/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+                href="/odemeler"
+                className={buttonClass({ variant: "secondary" })}
               >
-                {isGerman ? "+ Zahlung erfassen" : "+ Ödeme Kaydet"}
+                {isGerman ? "Zahlungsbewegungen" : "Ödeme Hareketleri"}
               </Link>
 
               <Link
-                href="/odemeler"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+                href="/odemeler/yeni"
+                className={buttonClass({ variant: "primary" })}
               >
-                {isGerman ? "Zahlungsbewegungen" : "Ödeme Hareketleri"}
+                {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme"}
               </Link>
             </div>
           }
@@ -560,7 +561,7 @@ export default async function AidatTakipPage({
               form="aidat-filter-form"
               name="quickStatus"
               value="all"
-              className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition ${
+              className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition md:min-h-10 ${
                 selectedStatus === ""
                   ? "border-[#264253] bg-[#264253] text-white shadow-sm"
                   : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
@@ -574,7 +575,7 @@ export default async function AidatTakipPage({
               form="aidat-filter-form"
               name="quickStatus"
               value="unpaid"
-              className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition ${
+              className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition md:min-h-10 ${
                 selectedStatus === "unpaid"
                   ? "border-red-700 bg-red-700 text-white"
                   : "border-red-300 bg-red-50 text-red-700 hover:bg-red-100"
@@ -588,7 +589,7 @@ export default async function AidatTakipPage({
               form="aidat-filter-form"
               name="quickStatus"
               value="partial"
-              className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition ${
+              className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition md:min-h-10 ${
                 selectedStatus === "partial"
                   ? "border-amber-700 bg-amber-700 text-white"
                   : "border-amber-300 bg-amber-50 text-amber-700 hover:bg-amber-100"
@@ -602,7 +603,7 @@ export default async function AidatTakipPage({
               form="aidat-filter-form"
               name="quickStatus"
               value="paid"
-              className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition ${
+              className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-4 py-2 text-sm font-black transition md:min-h-10 ${
                 selectedStatus === "paid"
                   ? "border-emerald-700 bg-emerald-700 text-white"
                   : "border-emerald-300 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -617,7 +618,7 @@ export default async function AidatTakipPage({
             action="/aidat-takip"
             className="mb-6 rounded-2xl border border-slate-300 bg-slate-50/70 p-4"
           >
-            <div className="grid gap-4 xl:grid-cols-[minmax(170px,0.8fr)_minmax(190px,0.9fr)_minmax(190px,0.9fr)_minmax(260px,1.3fr)_auto_auto] xl:items-end">
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-[minmax(170px,0.8fr)_minmax(190px,0.9fr)_minmax(190px,0.9fr)_minmax(260px,1.3fr)_auto] xl:items-end">
               <div>
                 <label
                   htmlFor="month"
@@ -693,19 +694,21 @@ export default async function AidatTakipPage({
                 />
               </div>
 
-              <button
-                type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
-              >
-                {isGerman ? "Filtern" : "Filtrele"}
-              </button>
+              <div className="flex gap-3 sm:col-span-2 xl:col-span-1">
+                <button
+                  type="submit"
+                  className={buttonClass({ variant: "primary", className: "flex-1 sm:flex-none" })}
+                >
+                  {isGerman ? "Filtern" : "Filtrele"}
+                </button>
 
-              <Link
-  href="/aidat-takip"
-  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
->
-  {isGerman ? "Zurücksetzen" : "Temizle"}
-</Link>
+                <Link
+                  href="/aidat-takip"
+                  className={buttonClass({ variant: "secondary", className: "flex-1 sm:flex-none" })}
+                >
+                  {isGerman ? "Zurücksetzen" : "Temizle"}
+                </Link>
+              </div>
             </div>
           </form>
 
@@ -818,14 +821,14 @@ export default async function AidatTakipPage({
                           <div className="flex flex-col gap-2">
                             <Link
                               href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-1.5 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
+                              className={buttonClass({ variant: "soft", size: "sm" })}
                             >
                               {isGerman ? "Zahlung erfassen" : "Ödeme Kaydet"}
                             </Link>
 
                             <Link
   href={`/ogrenciler/${row.studentId}`}
-  className="inline-flex min-h-9 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+  className={buttonClass({ variant: "secondary", size: "sm" })}
 >
   {isGerman ? "Details" : "Detay"}
 </Link>
@@ -860,11 +863,7 @@ export default async function AidatTakipPage({
                       href={buildPageHref(Math.max(1, currentPage - 1))}
                       aria-disabled={currentPage === 1}
                       tabIndex={currentPage === 1 ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ variant: "secondary", size: "sm", disabled: currentPage === 1 })}
                     >
                       {isGerman ? "Zurück" : "Önceki"}
                     </Link>
@@ -886,11 +885,11 @@ export default async function AidatTakipPage({
                             aria-current={
                               pageNumber === currentPage ? "page" : undefined
                             }
-                            className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
-                              pageNumber === currentPage
-                                ? "border-[#264253] bg-[#264253] text-white shadow-sm"
-                                : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                            }`}
+                            className={buttonClass({
+                        variant: pageNumber === currentPage ? "primary" : "secondary",
+                        size: "sm",
+                        className: "min-w-11 md:min-w-10",
+                      })}
                           >
                             {pageNumber}
                           </Link>
@@ -902,11 +901,7 @@ export default async function AidatTakipPage({
                       href={buildPageHref(Math.min(totalPages, currentPage + 1))}
                       aria-disabled={currentPage === totalPages}
                       tabIndex={currentPage === totalPages ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ variant: "secondary", size: "sm", disabled: currentPage === totalPages })}
                     >
                       {isGerman ? "Weiter" : "Sonraki"}
                     </Link>

@@ -7,6 +7,7 @@ import {
   setExpenseCategoryStatus,
 } from "./actions";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ExpenseCategory = {
   id: string;
@@ -218,7 +219,7 @@ export default async function ExpenseCategoriesPage({
             <div className="md:col-span-2 flex justify-end">
               <button
                 type="submit"
-                className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "Kategorie speichern" : "Kategoriyi Kaydet"}
               </button>
@@ -290,10 +291,10 @@ export default async function ExpenseCategoriesPage({
                       </td>
 
                       <td data-card="action" className="px-4 py-4">
-                        <div className="flex items-center justify-end gap-4">
+                        <div className="flex items-center justify-end gap-2">
                           <Link
                             href={`/giderler/kategoriler/${category.id}/duzenle`}
-                            className="text-sm font-bold text-blue-600 hover:underline"
+                            className={buttonClass({ variant: "secondary", size: "sm" })}
                           >
                             {isGerman ? "Bearbeiten" : "Düzenle"}
                           </Link>
@@ -313,11 +314,10 @@ export default async function ExpenseCategoriesPage({
 
                             <button
                               type="submit"
-                              className={`text-sm font-bold hover:underline ${
-                                category.is_active
-                                  ? "text-red-700"
-                                  : "text-emerald-700"
-                              }`}
+                              className={buttonClass({
+                                variant: category.is_active ? "warning" : "success",
+                                size: "sm",
+                              })}
                             >
                               {category.is_active
                                 ? isGerman

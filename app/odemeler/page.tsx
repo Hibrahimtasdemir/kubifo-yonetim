@@ -8,6 +8,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass, type ButtonVariant } from "@/lib/ui/button-class";
 
 type PaymentStatus = "posted" | "cancelled";
 type PaymentMethod = "cash" | "manual_bank";
@@ -342,14 +343,11 @@ function getPayerDisplayInfo({
 
 function paymentDetailLinks(payment: PaymentRow, isGerman: boolean) {
   // Satırın asıl işi makbuzdur; kişi bağlantıları daha sakin görünür.
-  const secondaryLinkClass =
-    "border-slate-300 bg-white text-slate-700 shadow-sm hover:border-slate-400 hover:bg-slate-50";
-  const links = [
+  const links: { href: string; label: string; variant: ButtonVariant }[] = [
     {
       href: `/odemeler/${payment.id}`,
       label: isGerman ? "Belegdetails" : "Makbuz Detayı",
-      className:
-        "border-[#264253]/25 bg-[#edf4f7] text-[#264253] shadow-sm hover:border-[#264253]/40 hover:bg-[#dfecef]",
+      variant: "soft",
     },
   ];
 
@@ -357,7 +355,7 @@ function paymentDetailLinks(payment: PaymentRow, isGerman: boolean) {
     links.push({
       href: `/ogrenciler/${payment.student_id}`,
       label: isGerman ? "Zum Schüler" : "Öğrenciye Git",
-      className: secondaryLinkClass,
+      variant: "secondary",
     });
   }
 
@@ -365,7 +363,7 @@ function paymentDetailLinks(payment: PaymentRow, isGerman: boolean) {
     links.push({
       href: `/uyeler/${payment.association_member_id}`,
       label: isGerman ? "Mitglieddetails" : "Üye Detayı",
-      className: secondaryLinkClass,
+      variant: "secondary",
     });
   }
 
@@ -373,7 +371,7 @@ function paymentDetailLinks(payment: PaymentRow, isGerman: boolean) {
     links.push({
       href: `/bagiscilar/${payment.donor_id}`,
       label: isGerman ? "Spenderdetails" : "Bağışçı Detayı",
-      className: secondaryLinkClass,
+      variant: "secondary",
     });
   }
 
@@ -517,7 +515,11 @@ function PaymentCard({
           <Link
             key={link.href}
             href={link.href}
-            className={`inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border px-3 py-2 text-center text-sm font-bold transition sm:flex-none ${link.className}`}
+            className={buttonClass({
+              variant: link.variant,
+              size: "sm",
+              className: "flex-1 sm:flex-none",
+            })}
           >
             {link.label}
           </Link>
@@ -864,16 +866,16 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                     ? `/finans-raporlari?month=${selectedMonth}`
                     : "/finans-raporlari"
                 }
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-5 py-3 text-center text-sm font-black text-[#264253] transition hover:bg-[#dfecef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
 
               <Link
                 href="/odemeler/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-center text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className={buttonClass({ variant: "primary" })}
               >
-                {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme Kaydet"}
+                {isGerman ? "+ Neue Zahlung" : "+ Yeni Ödeme"}
               </Link>
             </>
           }
@@ -1074,14 +1076,14 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
               {hasActiveFilter && (
                 <Link
                   href="/odemeler"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                 </Link>
               )}
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "Filtern" : "Filtrele"}
               </button>
@@ -1144,11 +1146,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                       href={buildPageHref(Math.max(1, currentPage - 1))}
                       aria-disabled={currentPage === 1}
                       tabIndex={currentPage === 1 ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ variant: "secondary", size: "sm", disabled: currentPage === 1 })}
                     >
                       {isGerman ? "Zurück" : "Önceki"}
                     </Link>
@@ -1167,11 +1165,11 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                           <Link
                             href={buildPageHref(pageNumber)}
                             aria-current={pageNumber === currentPage ? "page" : undefined}
-                            className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
-                              pageNumber === currentPage
-                                ? "border-[#264253] bg-[#264253] text-white shadow-sm"
-                                : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                            }`}
+                            className={buttonClass({
+                        variant: pageNumber === currentPage ? "primary" : "secondary",
+                        size: "sm",
+                        className: "min-w-11 md:min-w-10",
+                      })}
                           >
                             {pageNumber}
                           </Link>
@@ -1183,11 +1181,7 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                       href={buildPageHref(Math.min(totalPages, currentPage + 1))}
                       aria-disabled={currentPage === totalPages}
                       tabIndex={currentPage === totalPages ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ variant: "secondary", size: "sm", disabled: currentPage === totalPages })}
                     >
                       {isGerman ? "Weiter" : "Sonraki"}
                     </Link>
@@ -1219,14 +1213,14 @@ export default async function PaymentsPage({ searchParams }: PaymentsPageProps) 
                 hasActiveFilter ? (
                   <Link
                     href="/odemeler"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                   </Link>
                 ) : (
                   <Link
                     href="/odemeler/yeni"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                    className={buttonClass({ variant: "primary" })}
                   >
                     {isGerman ? "Erste Zahlung erfassen" : "İlk Ödemeyi Kaydet"}
                   </Link>
