@@ -170,7 +170,6 @@ async function EmptyTeacherDashboard({
   <DelightActionLink
     href="/siniflar"
     variant="primary"
-    size="lg"
     showArrow
   >
     {copy.classesAction}

@@ -300,7 +300,6 @@ export default async function TeacherPortalCommandCenter({
   <DelightActionLink
     href="/bildirimler"
     variant="secondary"
-    size="lg"
   >
     {t.notifications}
 
@@ -314,7 +313,6 @@ export default async function TeacherPortalCommandCenter({
   <DelightActionLink
     href={`/yoklama?date=${attendanceDate}`}
     variant="primary"
-    size="lg"
     showArrow
   >
     {t.attendanceAction}

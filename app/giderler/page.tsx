@@ -9,6 +9,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ExpenseStatus = "posted" | "cancelled";
 type ExpenseStatusFilter = "all" | ExpenseStatus;
@@ -404,7 +405,7 @@ function ExpenseCard({
       <div className="mt-4 grid min-w-0 gap-2 sm:grid-cols-3">
         <Link
           href={`/giderler/${expense.id}?month=${selectedMonth}`}
-          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-4 py-2 text-center text-sm font-bold text-[#264253] transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
+          className={buttonClass({ variant: "soft", size: "sm" })}
         >
           {isGerman ? "Ausgabendetails" : "Gider Detayı"}
         </Link>
@@ -413,14 +414,14 @@ function ExpenseCard({
           <>
             <Link
               href={`/giderler/${expense.id}/duzenle?month=${selectedMonth}`}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary", size: "sm" })}
             >
               {isGerman ? "Ausgabe bearbeiten" : "Gideri Düzenle"}
             </Link>
 
             <Link
               href={`/giderler/${expense.id}/iptal?month=${selectedMonth}`}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-center text-sm font-bold text-red-700 transition hover:border-red-400 hover:bg-red-100"
+              className={buttonClass({ variant: "dangerSoft", size: "sm" })}
             >
               {isGerman ? "Ausgabe stornieren" : "Gideri İptal Et"}
             </Link>
@@ -667,7 +668,7 @@ const canManageExpenseCategories = hasPermission(
             <>
               <Link
                 href={`/finans-raporlari?month=${selectedMonth}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-4 py-3 text-center text-sm font-black text-[#264253] transition hover:bg-[#dfecef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
@@ -675,7 +676,7 @@ const canManageExpenseCategories = hasPermission(
               {canManageExpenseCategories && (
   <Link
     href="/giderler/kategoriler"
-    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+    className={buttonClass({ variant: "secondary" })}
   >
     {isGerman ? "Kategorien" : "Kategoriler"}
   </Link>
@@ -683,7 +684,7 @@ const canManageExpenseCategories = hasPermission(
 
               <Link
                 href="/giderler/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-3 text-center text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider"}
               </Link>
@@ -863,7 +864,7 @@ const canManageExpenseCategories = hasPermission(
               {hasActiveFilter && (
                 <Link
                   href={`/giderler?month=${selectedMonth}`}
-                  className="iinline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                 </Link>
@@ -871,7 +872,7 @@ const canManageExpenseCategories = hasPermission(
 
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "Filtern" : "Filtrele"}
               </button>
@@ -955,11 +956,7 @@ const canManageExpenseCategories = hasPermission(
                       href={buildPageHref(Math.max(1, currentPage - 1))}
                       aria-disabled={currentPage === 1}
                       tabIndex={currentPage === 1 ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === 1
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ variant: "secondary", size: "sm", disabled: currentPage === 1 })}
                     >
                       {isGerman ? "Zurück" : "Önceki"}
                     </Link>
@@ -981,11 +978,11 @@ const canManageExpenseCategories = hasPermission(
                             aria-current={
                               pageNumber === currentPage ? "page" : undefined
                             }
-                            className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
-                              pageNumber === currentPage
-                                ? "border-[#264253] bg-[#264253] text-white shadow-sm"
-                                : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                            }`}
+                            className={buttonClass({
+                        variant: pageNumber === currentPage ? "primary" : "secondary",
+                        size: "sm",
+                        className: "min-w-11 md:min-w-10",
+                      })}
                           >
                             {pageNumber}
                           </Link>
@@ -999,11 +996,7 @@ const canManageExpenseCategories = hasPermission(
                       )}
                       aria-disabled={currentPage === totalPages}
                       tabIndex={currentPage === totalPages ? -1 : undefined}
-                      className={`inline-flex min-h-10 items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                        currentPage === totalPages
-                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-500"
-                          : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                      }`}
+                      className={buttonClass({ variant: "secondary", size: "sm", disabled: currentPage === totalPages })}
                     >
                       {isGerman ? "Weiter" : "Sonraki"}
                     </Link>
@@ -1035,16 +1028,16 @@ const canManageExpenseCategories = hasPermission(
                 hasActiveFilter ? (
                   <Link
                     href={`/giderler?month=${selectedMonth}`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                   </Link>
                 ) : (
                   <Link
                     href="/giderler/yeni"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                    className={buttonClass({ variant: "primary" })}
                   >
-                    {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider Ekle"}
+                    {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider"}
                   </Link>
                 )
               }

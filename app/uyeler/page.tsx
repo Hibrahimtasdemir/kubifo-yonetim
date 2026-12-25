@@ -9,6 +9,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import ToastNotification from "@/components/ui/ToastNotification";
 import StatusPill from "@/components/ui/StatusPill";
 import EmptyState from "@/components/ui/EmptyState";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AssociationMember = {
   id: string;
@@ -233,9 +234,9 @@ export default async function MembersPage({
             canManageMembers ? (
               <Link
                 href="/uyeler/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
+                className={buttonClass({ variant: "primary" })}
               >
-                {isGerman ? "+ Neues Mitglied" : "+ Yeni Üye Ekle"}
+                {isGerman ? "+ Neues Mitglied" : "+ Yeni Üye"}
               </Link>
             ) : (
               <StatusPill tone="info">{isGerman ? "Schreibgeschützt" : "Salt okunur"}</StatusPill>
@@ -359,7 +360,7 @@ export default async function MembersPage({
             <div className="flex min-w-0 flex-col gap-2 sm:flex-row lg:justify-end">
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+                className={buttonClass({ variant: "primary", size: "field" })}
               >
                 {isGerman ? "Filtern" : "Filtrele"}
               </button>
@@ -367,7 +368,7 @@ export default async function MembersPage({
               {hasActiveFilters && (
                 <Link
                   href="/uyeler"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary", size: "field" })}
                 >
                   {isGerman ? "Zurücksetzen" : "Temizle"}
                 </Link>
@@ -542,7 +543,7 @@ export default async function MembersPage({
     <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
       <Link
         href={`/uyeler/${member.id}`}
-        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
+        className={buttonClass({ variant: "soft", size: "sm" })}
       >
         {isGerman
           ? "Mitglieddetails"
@@ -551,7 +552,7 @@ export default async function MembersPage({
 
       <Link
         href={`/uyeler/${member.id}/sil`}
-        className="inline-flex min-h-10 items-center justify-center rounded-xl border border-rose-300 bg-rose-50 px-4 py-2 text-sm font-black text-rose-700 shadow-sm transition hover:border-rose-400 hover:bg-rose-100"
+        className={buttonClass({ variant: "dangerSoft", size: "sm" })}
       >
         {isGerman
           ? "Löschen / Prüfen"
@@ -581,16 +582,16 @@ export default async function MembersPage({
                 hasActiveFilters ? (
                   <Link
                     href="/uyeler"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-bold text-slate-700 transition hover:bg-slate-50"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {isGerman ? "Filter zurücksetzen" : "Filtreleri Temizle"}
                   </Link>
                 ) : canManageMembers ? (
                   <Link
                     href="/uyeler/yeni"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 font-bold text-white transition hover:bg-[#1b3140]"
+                    className={buttonClass({ variant: "primary" })}
                   >
-                    + Yeni Üye Ekle
+                    {isGerman ? "+ Neues Mitglied" : "+ Yeni Üye"}
                   </Link>
                 ) : undefined
               }

@@ -18,6 +18,7 @@ import ToastNotification from "@/components/ui/ToastNotification";
 import StatusPill from "@/components/ui/StatusPill";
 import StudentMobileAccordion from "@/components/people/StudentMobileAccordion";
 import { formatEuro } from "@/lib/format/euro";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type StudentRow = {
   id: string;
@@ -343,11 +344,9 @@ function StudentsPagination({
     totalPages
   );
 
-  const linkClassName =
-    "inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-100";
+  const linkClassName = buttonClass({ size: "sm" });
 
-  const disabledClassName =
-    "inline-flex min-h-10 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-bold text-slate-500";
+  const disabledClassName = buttonClass({ size: "sm", disabled: true });
 
   return (
     <nav
@@ -409,11 +408,11 @@ function StudentsPagination({
                   ? `Seite ${item}`
                   : `${item}. sayfa`
               }
-              className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black shadow-sm transition ${
-                item === currentPage
-                  ? "border-[#264253] bg-[#264253] text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-              }`}
+              className={buttonClass({
+                variant: item === currentPage ? "primary" : "secondary",
+                size: "sm",
+                className: "min-w-11 md:min-w-10",
+              })}
             >
               {item}
             </Link>
@@ -660,7 +659,7 @@ export default async function StudentsPage({
             actions={
               <Link
                 href="/yoklama"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                className={buttonClass({ variant: "primary" })}
               >
                 {copy.attendance}
               </Link>
@@ -709,7 +708,7 @@ export default async function StudentsPage({
               action="/ogrenciler"
               className="mb-6 rounded-3xl border border-slate-300 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
             >
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1.3fr)_minmax(200px,0.8fr)_auto_auto] xl:items-end">
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(240px,1.3fr)_minmax(200px,0.8fr)_auto] xl:items-end">
                 <div className="min-w-0">
                   <label
                     htmlFor="q"
@@ -752,19 +751,21 @@ export default async function StudentsPage({
                   </select>
                 </div>
 
-                <button
-                  type="submit"
-                  className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
-                >
-                  {actions("filter")}
-                </button>
+                <div className="flex gap-3 sm:col-span-2 xl:col-span-1">
+                  <button
+                    type="submit"
+                    className={buttonClass({ variant: "primary", size: "field", className: "flex-1 sm:flex-none" })}
+                  >
+                    {actions("filter")}
+                  </button>
 
-                <Link
-                  href="/ogrenciler"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-5 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
-                >
-                  {actions("clear")}
-                </Link>
+                  <Link
+                    href="/ogrenciler"
+                    className={buttonClass({ variant: "secondary", size: "field", className: "flex-1 sm:flex-none" })}
+                  >
+                    {actions("clear")}
+                  </Link>
+                </div>
               </div>
             </form>
 
@@ -823,7 +824,7 @@ export default async function StudentsPage({
                           <td className="px-4 py-4">
                             <Link
                               href={`/siniflar/${student.classId}`}
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#264253]/20 bg-[#edf4f7] px-3 py-1.5 text-xs font-black text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                              className={buttonClass({ variant: "soft", size: "sm" })}
                             >
                               {copy.classAction}
                             </Link>
@@ -852,14 +853,14 @@ export default async function StudentsPage({
                   teacherHasActiveFilter ? (
                     <Link
                       href="/ogrenciler"
-                      className="inline-flex rounded-xl border border-[#264253]/20 bg-white px-5 py-3 font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                      className={buttonClass({ variant: "secondary" })}
                     >
                       {actions("clearFilters")}
                     </Link>
                   ) : (
                     <Link
                       href="/siniflar"
-                      className="inline-flex rounded-xl bg-[#264253] px-5 py-3 font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                      className={buttonClass({ variant: "primary" })}
                     >
                       {locale === "de" ? "Meine Klassen" : "Sınıflarım"}
                     </Link>
@@ -1336,7 +1337,7 @@ export default async function StudentsPage({
               {activeRole === "admin" && (
                 <Link
                   href="/ogrenciler/veri-yonetimi"
-                  className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-5 text-sm font-black text-[#264253] shadow-sm transition hover:bg-[#dce9ef]"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {locale === "de"
                     ? "Schülerdaten verwalten"
@@ -1347,7 +1348,7 @@ export default async function StudentsPage({
                             {activeRole === "admin" && (
                 <Link
                   href="/ogrenciler/yeni"
-                  className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   {actions("addNewStudent")}
                 </Link>
@@ -1431,7 +1432,7 @@ export default async function StudentsPage({
             action="/ogrenciler"
             className="mb-6 rounded-3xl border border-slate-300 bg-gradient-to-br from-white to-slate-50/80 p-4 shadow-sm ring-1 ring-slate-200/70"
           >
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(145px,0.75fr)_minmax(165px,0.85fr)_minmax(190px,0.95fr)_auto_auto] xl:items-end">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(220px,1.3fr)_minmax(145px,0.75fr)_minmax(165px,0.85fr)_minmax(190px,0.95fr)_auto] xl:items-end">
               <div className="min-w-0">
                 <label
                   htmlFor="q"
@@ -1574,19 +1575,21 @@ export default async function StudentsPage({
                 </select>
               </div>
 
-              <button
-                type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
-              >
-                {actions("filter")}
-              </button>
+              <div className="flex gap-3 sm:col-span-2 xl:col-span-1">
+                <button
+                  type="submit"
+                  className={buttonClass({ variant: "primary", size: "field", className: "flex-1 sm:flex-none" })}
+                >
+                  {actions("filter")}
+                </button>
 
-              <Link
-                href="/ogrenciler"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-5 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
-              >
-                {actions("clear")}
-              </Link>
+                <Link
+                  href="/ogrenciler"
+                  className={buttonClass({ variant: "secondary", size: "field", className: "flex-1 sm:flex-none" })}
+                >
+                  {actions("clear")}
+                </Link>
+              </div>
             </div>
           </form>
 
@@ -1746,7 +1749,7 @@ export default async function StudentsPage({
                         <td className="px-4 py-4">
                           <Link
                             href={`/ogrenciler/${student.id}`}
-                            className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#264253]/20 bg-[#edf4f7] px-3 py-1.5 text-xs font-black text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                            className={buttonClass({ variant: "soft", size: "sm" })}
                           >
                             {actions("details")}
                           </Link>
@@ -1779,14 +1782,14 @@ export default async function StudentsPage({
                 hasActiveFilter ? (
                   <Link
                     href="/ogrenciler"
-                    className="inline-flex rounded-xl border border-[#264253]/20 bg-white px-5 py-3 font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {actions("clearFilters")}
                   </Link>
                 ) : activeRole === "admin" ? (
                   <Link
                     href="/ogrenciler/yeni"
-                    className="inline-flex rounded-xl bg-[#264253] px-5 py-3 font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                    className={buttonClass({ variant: "primary" })}
                   >
                     {actions("addNewStudent")}
                   </Link>

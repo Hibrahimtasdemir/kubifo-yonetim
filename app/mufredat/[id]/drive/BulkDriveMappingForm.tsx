@@ -246,7 +246,7 @@ export default function BulkDriveMappingForm({
           </p>
           <SubmitButton
             pendingText={copy.pending}
-            variant="violet"
+            variant="primary"
             disabled={!canSubmit}
             className="min-h-12 shrink-0"
           >
