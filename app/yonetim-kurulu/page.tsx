@@ -573,7 +573,7 @@ export default async function BoardPage({
 
                 <button
                   type="submit"
-                  className={buttonClass({ variant: "primary", className: "w-full" })}
+                  className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
                 >
                   {isGerman ? "Position speichern" : "Görevi Kaydet"}
                 </button>
@@ -658,7 +658,7 @@ export default async function BoardPage({
 
                 <button
                   type="submit"
-                  className={buttonClass({ variant: "primary", className: "w-full" })}
+                  className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
                 >
                   {isGerman ? "Mitglied speichern" : "Üyeyi Kaydet"}
                 </button>
@@ -765,7 +765,7 @@ export default async function BoardPage({
 
                 <button
                   type="submit"
-                  className={buttonClass({ variant: "primary", className: "w-full" })}
+                  className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
                 >
                   {isGerman ? "Position zuweisen" : "Görevi Ata"}
                 </button>
