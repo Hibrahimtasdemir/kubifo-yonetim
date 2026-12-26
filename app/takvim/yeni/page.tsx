@@ -6,6 +6,7 @@ import { getCalendarClassOptions } from "@/lib/calendar/service";
 import PageHeader from "@/components/ui/PageHeader";
 import ToastNotification from "@/components/ui/ToastNotification";
 import CalendarEventForm from "@/components/calendar/CalendarEventForm";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   searchParams: Promise<{ error?: string }>;
@@ -96,7 +97,7 @@ export default async function NewCalendarEventPage({ searchParams }: Props) {
           actions={
             <Link
               href="/takvim"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               <span aria-hidden="true">←</span>
               {locale === "de" ? "Kalender" : "Takvime dön"}

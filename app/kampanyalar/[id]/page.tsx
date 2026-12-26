@@ -15,6 +15,7 @@ import CampaignProgressPanel from "@/components/campaigns/CampaignProgressPanel"
 import CampaignLifecycleActions from "@/components/campaigns/CampaignLifecycleActions";
 import { isCampaignExpired } from "@/lib/campaigns/expiry";
 import { getTodayInBerlin } from "@/lib/format/berlin-month";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -186,6 +187,14 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
           description={campaign.description}
           actions={
             <div className="flex flex-wrap justify-end gap-2">
+              <Link
+                href="/kampanyalar"
+                className={buttonClass({ variant: "secondary" })}
+              >
+                <span aria-hidden="true">←</span>
+                {locale === "de" ? "Kampagnen" : "Kampanyalar"}
+              </Link>
+
               {canManageLifecycle && (
                 <CampaignLifecycleActions
                   campaignId={campaign.id}
@@ -193,14 +202,6 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
                   locale={locale}
                 />
               )}
-
-              <Link
-                href="/kampanyalar"
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50"
-              >
-                <span aria-hidden="true">←</span>
-                {locale === "de" ? "Kampagnen" : "Kampanyalar"}
-              </Link>
             </div>
           }
         />

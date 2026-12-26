@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type SendEmailCampaignButtonProps = {
   label: string;
@@ -27,7 +28,7 @@ export default function SendEmailCampaignButton({
           event.preventDefault();
         }
       }}
-      className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1b3140] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600"
+      className={buttonClass({ variant: "primary", size: "sm", className: "w-full" })}
     >
       {pending ? pendingLabel : label}
     </button>

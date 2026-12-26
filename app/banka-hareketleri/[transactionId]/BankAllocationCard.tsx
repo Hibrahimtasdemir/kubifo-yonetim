@@ -10,6 +10,7 @@ import type {
 } from "@/lib/bank-import/get-bank-transaction-allocation";
 
 import BankAllocationForm from "./BankAllocationForm";
+import { buttonClass } from "@/lib/ui/button-class";
 
 
 type Props = {
@@ -224,7 +225,7 @@ export default function BankAllocationCard({
         <Link
           href={`/odemeler/${encodeURIComponent(allocation.paymentId)}`}
           prefetch={false}
-          className="inline-flex min-h-11 items-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700"
+          className={buttonClass({ variant: "secondary" })}
         >
           {
             german

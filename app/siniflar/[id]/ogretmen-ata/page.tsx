@@ -279,7 +279,7 @@ export default async function AssignTeacherPage({
                   href="/ogretmenler/yeni"
                   className={buttonClass({ variant: "soft" })}
                 >
-                  {isGerman ? "+ Neue Lehrkraft" : "+ Yeni Öğretmen Ekle"}
+                  {isGerman ? "+ Neue Lehrkraft" : "+ Yeni Öğretmen"}
                 </Link>
               }
             />

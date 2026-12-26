@@ -15,6 +15,7 @@ import TeacherAccordionList, {
   type TeacherAccordionItem,
   type InactiveTeacherAccordionItem,
 } from "@/components/people/TeacherAccordionList";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Teacher = {
   id: string;
@@ -265,7 +266,7 @@ export default async function TeachersPage({
             "Öğretmenlerin profil bilgilerini, sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan yönet.",
           descriptionRead:
             "Öğretmen ekibini, görev alanlarını ve sorumlu oldukları sınıfları görüntüle.",
-          addTeacher: "+ Yeni Öğretmen Ekle",
+          addTeacher: "+ Yeni Öğretmen",
           goClasses: "Sınıflara Git",
           readOnly: "Salt okunur",
           operationFailed:
@@ -701,17 +702,17 @@ export default async function TeachersPage({
             canManageTeachers ? (
               <div className="flex flex-wrap justify-end gap-2">
                 <Link
-                  href="/ogretmenler/yeni"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                  href="/siniflar"
+                  className={buttonClass({ variant: "secondary" })}
                 >
-                  {copy.addTeacher}
+                  {copy.goClasses}
                 </Link>
 
                 <Link
-                  href="/siniflar"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-3 text-sm font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                  href="/ogretmenler/yeni"
+                  className={buttonClass({ variant: "primary" })}
                 >
-                  {copy.goClasses}
+                  {copy.addTeacher}
                 </Link>
               </div>
             ) : (

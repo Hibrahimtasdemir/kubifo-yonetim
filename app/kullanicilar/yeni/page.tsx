@@ -5,6 +5,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createManagedUser } from "./actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Teacher = {
   id: string;
@@ -264,14 +265,14 @@ export default async function NewManagedUserPage({
           <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
             <Link
               href="/kullanicilar"
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("common.cancel")}
             </Link>
 
             <button
               type="submit"
-              className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+              className={buttonClass({ variant: "primary" })}
             >
               {t("new.submit")}
             </button>

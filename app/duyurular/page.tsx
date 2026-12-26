@@ -12,6 +12,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AnnouncementStatus = "draft" | "published" | "archived";
 type AnnouncementPriority = "normal" | "important" | "urgent";
@@ -597,7 +598,7 @@ export default async function AnnouncementsPage({
             <Link
               href={`/duyurular/${announcement.id}`}
               prefetch={false}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1b3140]"
+              className={buttonClass({ variant: "soft" })}
             >
               {t("list.openDetail")}
             </Link>
@@ -995,7 +996,7 @@ export default async function AnnouncementsPage({
                 </StatusPill>
                 <Link
                   href="/duyurular/yeni"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1b3140]"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   {t("create.actions.new")}
                 </Link>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { updateCalendarEventDraft } from "@/app/takvim/actions";
 import TimeField24h from "@/components/ui/TimeField24h";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassOption = {
   id: string;
@@ -483,7 +484,7 @@ export default function CalendarEventEditForm({
         <div className="flex flex-wrap gap-3">
           <button
             type="submit"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white transition hover:bg-[#1b3140]"
+            className={buttonClass({ variant: "primary" })}
           >
             {isGerman
               ? "Änderungen speichern"

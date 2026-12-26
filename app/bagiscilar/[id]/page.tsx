@@ -8,6 +8,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Donor = {
   id: string;
@@ -285,7 +286,7 @@ export default async function DonorDetailPage({
             <>
               <Link
                 href="/bagiscilar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zu Spendern" : "Bağışçılara Dön"}
               </Link>
@@ -293,7 +294,7 @@ export default async function DonorDetailPage({
               {donor.is_active && (
                 <Link
                   href="/odemeler/yeni"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-700"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   {isGerman ? "+ Spende erfassen" : "+ Bağış Kaydet"}
                 </Link>
@@ -568,7 +569,7 @@ export default async function DonorDetailPage({
 
                     <Link
                       href={`/odemeler/${lastPayment.id}`}
-                      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
+                      className={buttonClass({ variant: "soft", className: "w-full sm:w-auto" })}
                     >
                       {isGerman ? "Beleg öffnen" : "Makbuzu Aç"}
                     </Link>
@@ -750,7 +751,7 @@ export default async function DonorDetailPage({
                     <div className="mt-5 flex justify-end border-t border-slate-200 pt-4">
                       <Link
                         href={`/odemeler/${payment.id}`}
-                        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 transition hover:bg-blue-100 sm:w-auto"
+                        className={buttonClass({ variant: "soft", className: "w-full sm:w-auto" })}
                       >
                         {isGerman ? "Beleg öffnen" : "Makbuzu Aç"}
                       </Link>
@@ -767,7 +768,7 @@ export default async function DonorDetailPage({
                 donor.is_active ? (
                   <Link
                     href="/odemeler/yeni"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                    className={buttonClass({ variant: "primary" })}
                   >
                     {isGerman ? "Erste Spende erfassen" : "İlk Bağışı Kaydet"}
                   </Link>
@@ -786,7 +787,7 @@ export default async function DonorDetailPage({
             actions={
               <Link
                 href={`/bagiscilar/${donor.id}/sil`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-white px-5 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100"
+                className={buttonClass({ variant: "dangerSoft" })}
               >
                 {isGerman ? "Löschprüfung öffnen" : "Silme Kontrolüne Git"}
               </Link>

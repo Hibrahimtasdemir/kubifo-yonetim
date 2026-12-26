@@ -10,6 +10,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type FacilityArea = {
   id: string;
@@ -79,7 +80,7 @@ export default async function FacilityManagementPage({
           actions={
             <Link
               href="/mekan-kullanimi/rezervasyonlar"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
+              className={buttonClass({ variant: "primary" })}
             >
               {isGerman ? "Reservierungsplan" : "Rezervasyon Planı"}
             </Link>
@@ -245,7 +246,7 @@ export default async function FacilityManagementPage({
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                  className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
                 >
                   {isGerman ? "Raum speichern" : "Alanı Kaydet"}
                 </button>

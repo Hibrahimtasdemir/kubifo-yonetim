@@ -44,71 +44,12 @@
   color: var(--member-brand) !important;
 }
 
-.foundation :global(a.bg-violet-600),
-.foundation :global(button.bg-violet-600),
-.foundation :global(a.bg-blue-600) {
-  background-image: linear-gradient(to right, #264253, #31596f) !important;
-  background-color: var(--member-brand) !important;
-  box-shadow: 0 8px 22px -16px rgb(38 66 83 / 65%);
-}
-
-.foundation :global(a.hover\:bg-violet-700:hover),
-.foundation :global(button.hover\:bg-violet-700:hover),
-.foundation :global(a.hover\:bg-blue-700:hover) {
-  background-image: linear-gradient(to right, #1d3542, #264253) !important;
-  background-color: var(--member-brand-dark) !important;
-}
-
 .foundation :global(a.text-blue-700) {
   color: var(--member-brand) !important;
 }
 
 .foundation :global(a.hover\:text-blue-700:hover) {
   color: var(--member-brand-dark) !important;
-}
-
-.foundation :global(main a[href="/uyeler/yeni"]),
-.foundation :global(main a[href="/uyeler"]),
-.foundation :global(main a[href$="/aidat-duzenle"]),
-.foundation :global(main a[href$="/sepa"]),
-.foundation :global(main a[href^="/odemeler/yeni?paymentType=membership_fee"]) {
-  gap: 0.55rem;
-}
-
-.foundation :global(main a[href="/uyeler/yeni"]::before),
-.foundation :global(main a[href="/uyeler"]::before),
-.foundation :global(main a[href$="/aidat-duzenle"]::before),
-.foundation :global(main a[href$="/sepa"]::before),
-.foundation :global(main a[href^="/odemeler/yeni?paymentType=membership_fee"]::before) {
-  content: "";
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  flex: 0 0 1rem;
-  background-color: currentColor;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
-
-.foundation :global(main a[href="/uyeler/yeni"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M3 21v-2a6 6 0 0 1 12 0v2M19 8v6M16 11h6'/%3E%3C/svg%3E");
-}
-
-.foundation :global(main a[href="/uyeler"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E");
-}
-
-.foundation :global(main a[href$="/aidat-duzenle"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 7a6 6 0 1 0 0 10'/%3E%3Cpath d='M4 10h10M4 14h9'/%3E%3C/svg%3E");
-}
-
-.foundation :global(main a[href$="/sepa"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 10 9-6 9 6'/%3E%3Cpath d='M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18'/%3E%3C/svg%3E");
-}
-
-.foundation :global(main a[href^="/odemeler/yeni?paymentType=membership_fee"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h9l3 3v17H6Z'/%3E%3Cpath d='M14 2v4h4M9 11h6M9 15h4'/%3E%3C/svg%3E");
 }
 
 .foundation :global(main > div.max-w-\[1500px\] > section.mb-6.grid article),

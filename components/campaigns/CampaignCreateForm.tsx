@@ -6,6 +6,7 @@ import {
 } from "react";
 import { useLocale } from "next-intl";
 import { createCampaign } from "@/app/kampanyalar/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassOption = {
   id: string;
@@ -447,7 +448,7 @@ export default function CampaignCreateForm({
             disabled={
               tasks.length >= 30
             }
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700 disabled:opacity-50"
+            className={buttonClass({ variant: "soft", size: "sm" })}
           >
             {isGerman
               ? "+ Aufgabe"
@@ -713,7 +714,7 @@ export default function CampaignCreateForm({
           type="submit"
           name="status"
           value="draft"
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700"
+          className={buttonClass({ variant: "secondary" })}
         >
           {isGerman
             ? "Als Entwurf speichern"
@@ -724,7 +725,7 @@ export default function CampaignCreateForm({
           type="submit"
           name="status"
           value="published"
-          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white"
+          className={buttonClass({ variant: "primary" })}
         >
           {isGerman
             ? "Veröffentlichen"

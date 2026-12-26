@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export type TeacherAccordionItem = {
   id: string;
@@ -168,7 +169,7 @@ export default function TeacherAccordionList({
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 text-sm font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {copy.clearFilters}
               </button>
@@ -340,28 +341,28 @@ export default function TeacherAccordionList({
                       <div className="mt-5 grid gap-3 border-t border-slate-200 pt-5 sm:grid-cols-2 lg:grid-cols-4">
                         <Link
                           href={`/ogretmenler/${teacher.id}/duzenle`}
-                          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-3 text-center text-sm font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                          className={buttonClass({ variant: "secondary" })}
                         >
                           {copy.edit}
                         </Link>
 
                         <Link
                           href={`/ogrenciler?teacherId=${teacher.id}`}
-                          className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-center text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                          className={buttonClass({ variant: "soft" })}
                         >
                           {copy.viewStudents}
                         </Link>
 
                         <Link
                           href={`/ogretmenler/${teacher.id}/pasife-al`}
-                          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-center text-sm font-bold text-amber-800 transition hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+                          className={buttonClass({ variant: "warning" })}
                         >
                           {copy.deactivate}
                         </Link>
 
                         <Link
                           href={`/ogretmenler/${teacher.id}/sil`}
-                          className="inline-flex min-h-12 items-center justify-center rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-center text-sm font-bold text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-200"
+                          className={buttonClass({ variant: "dangerSoft" })}
                         >
                           {copy.deleteCheck}
                         </Link>
@@ -379,7 +380,7 @@ export default function TeacherAccordionList({
           <button
             type="button"
             onClick={clearFilters}
-            className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 text-sm font-bold text-[#264253] transition hover:bg-[#edf4f7]"
+            className={buttonClass({ variant: "secondary", size: "sm", className: "mt-4" })}
           >
             {copy.clearFilters}
           </button>
@@ -507,7 +508,7 @@ export function InactiveTeacherAccordionList({
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Link
                     href={`/ogretmenler/${teacher.id}/duzenle`}
-                    className="inline-flex min-h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#edf4f7]"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {copy.edit}
                   </Link>
@@ -516,7 +517,7 @@ export function InactiveTeacherAccordionList({
                     <input type="hidden" name="teacherId" value={teacher.id} />
                     <button
                       type="submit"
-                      className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition hover:bg-emerald-700"
+                      className={buttonClass({ variant: "success", className: "w-full" })}
                     >
                       {copy.restore}
                     </button>

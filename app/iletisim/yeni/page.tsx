@@ -13,6 +13,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import SaveEmailDraftButton from "@/components/communication/SaveEmailDraftButton";
 import RecipientSelectionPanel from "@/components/communication/RecipientSelectionPanel";
 import { createEmailDraft } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type NewCommunicationPageProps = {
   searchParams: Promise<{
@@ -249,7 +250,7 @@ export default async function NewCommunicationPage({
           actions={
             <Link
               href="/iletisim"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               ← {copy.back}
             </Link>
@@ -335,7 +336,7 @@ export default async function NewCommunicationPage({
 
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-violet-700"
+                className={buttonClass({ variant: "primary" })}
               >
                 {copy.apply}
               </button>

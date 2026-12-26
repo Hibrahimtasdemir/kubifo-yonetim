@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ReportTone =
   | "slate"
@@ -269,7 +270,7 @@ export default function CollapsibleReportBlock({
                 type="button"
                 onClick={() => changePage(visiblePage - 1)}
                 disabled={visiblePage === 1}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:hover:bg-slate-100"
+                className={buttonClass({ variant: "secondary", size: "sm" })}
               >
                 {t("report.previous")}
               </button>
@@ -283,11 +284,11 @@ export default function CollapsibleReportBlock({
                     aria-current={
                       pageNumber === visiblePage ? "page" : undefined
                     }
-                    className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black transition ${
-                      pageNumber === visiblePage
-                        ? "border-[#264253] bg-[#264253] text-white shadow-sm"
-                        : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-                    }`}
+                    className={buttonClass({
+                    variant: pageNumber === visiblePage ? "primary" : "secondary",
+                    size: "sm",
+                    className: "min-w-11 md:min-w-10",
+                  })}
                   >
                     {pageNumber}
                   </button>
@@ -298,7 +299,7 @@ export default function CollapsibleReportBlock({
                 type="button"
                 onClick={() => changePage(visiblePage + 1)}
                 disabled={visiblePage === totalPages}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-500 disabled:hover:bg-slate-100"
+                className={buttonClass({ variant: "secondary", size: "sm" })}
               >
                 {t("report.next")}
               </button>

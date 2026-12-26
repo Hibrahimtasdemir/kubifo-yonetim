@@ -11,6 +11,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { getAccountBalances } from "@/lib/finance/get-account-balances";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AccountCode = "cash" | "manual_bank";
 
@@ -50,8 +51,7 @@ type CashBankPageProps = {
   }>;
 };
 
-const secondaryActionClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50";
+const secondaryActionClass = buttonClass({ variant: "secondary" });
 
 const controlClass =
   "min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-slate-950 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10";
@@ -489,7 +489,7 @@ const totalBalanceLabel =
             <>
               <Link
                 href={`/finans-raporlari?month=${selectedMonth}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-center text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+                className={secondaryActionClass}
               >
                 {isGerman ? "Finanzbericht" : "Finans Raporu"}
               </Link>
@@ -769,7 +769,7 @@ const totalBalanceLabel =
 
             <button
               type="submit"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+              className={buttonClass({ variant: "primary", size: "field" })}
             >
               {isGerman ? "Zeitraum anzeigen" : "Dönemi Göster"}
             </button>
@@ -1341,7 +1341,7 @@ const totalBalanceLabel =
 
                           <button
                             type="submit"
-                            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+                            className={buttonClass({ variant: "primary", size: "field", className: "w-full" })}
                           >
                             {isGerman
                               ? "Anfangsbestand speichern"

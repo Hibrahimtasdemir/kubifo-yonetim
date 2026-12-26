@@ -8,6 +8,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type BoardMeetingMinute = {
   id: string;
@@ -87,7 +88,7 @@ export default async function BoardMeetingMinutesPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/yonetim-kurulu"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Vorstand" : "Yönetim Kurulu"}
               </Link>
@@ -95,7 +96,7 @@ export default async function BoardMeetingMinutesPage({
               {canManage && (
                 <Link
                   href="/yonetim-kurulu/protokoller/yeni"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white hover:bg-[#1b3140]"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   {isGerman ? "Neues Protokoll" : "Yeni Protokol"}
                 </Link>
@@ -203,7 +204,7 @@ export default async function BoardMeetingMinutesPage({
 
                   <Link
                     href={`/yonetim-kurulu/protokoller/${minute.id}`}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700 hover:bg-blue-100"
+                    className={buttonClass({ variant: "soft", size: "sm", className: "shrink-0" })}
                   >
                     {isGerman ? "Anzeigen" : "Görüntüle"}
                   </Link>

@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type LoginFormProps = {
   nextPath: string;
@@ -93,7 +94,7 @@ export default function LoginForm({ nextPath }: LoginFormProps) {
       <button
         type="submit"
         disabled={isLoading}
-        className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-md shadow-[#264253]/20 transition duration-200 hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 motion-reduce:transform-none"
+        className={buttonClass({ variant: "primary", className: "w-full" })}
       >
         {isLoading ? "Giriş yapılıyor..." : "Giriş Yap"}
       </button>

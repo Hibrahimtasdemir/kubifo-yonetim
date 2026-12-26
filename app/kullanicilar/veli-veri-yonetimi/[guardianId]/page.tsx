@@ -11,6 +11,7 @@ import {
   anonymizeGuardianProfile,
   retryGuardianAuthCleanup,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type GuardianDataReviewPageProps = {
   params: Promise<{
@@ -398,7 +399,7 @@ export default async function GuardianDataReviewPage({
           actions={
             <Link
               href="/kullanicilar/veli-veri-yonetimi"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman
                 ? "Zur Prüfliste"
@@ -758,7 +759,7 @@ export default async function GuardianDataReviewPage({
 
                   <button
                     type="submit"
-                    className="mt-4 inline-flex min-h-11 items-center justify-center rounded-xl bg-amber-700 px-5 py-3 text-sm font-black text-white transition hover:bg-amber-800"
+                    className={buttonClass({ variant: "warning", className: "mt-4" })}
                   >
                     {isGerman
                       ? "Auth-Bereinigung erneut versuchen"
@@ -892,7 +893,7 @@ export default async function GuardianDataReviewPage({
                 <div className="flex justify-end border-t border-slate-200 pt-5">
                   <button
                     type="submit"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-700 px-6 py-3 text-sm font-black text-white transition hover:bg-red-800"
+                    className={buttonClass({ variant: "danger" })}
                   >
                     {isGerman
                       ? "Profildaten anonymisieren"

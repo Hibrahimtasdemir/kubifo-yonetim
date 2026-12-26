@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createCalendarEvent } from "@/app/takvim/actions";
 import TimeField24h from "@/components/ui/TimeField24h";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassOption = {
   id: string;
@@ -424,7 +425,7 @@ export default function CalendarEventForm({
           <button
             type="button"
             onClick={() => setShowTranslation((value) => !value)}
-            className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-3 py-2 text-sm font-black text-[#264253] transition hover:border-[#264253]/35 hover:bg-[#dfecef]"
+            className={buttonClass({ variant: "soft", className: "mt-3" })}
           >
             <CalendarIcon type="translate" className="h-4 w-4" />
             {showTranslation
@@ -478,7 +479,7 @@ export default function CalendarEventForm({
             type="submit"
             name="status"
             value="draft"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 text-sm font-black text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+            className={buttonClass({ variant: "secondary" })}
           >
             {isGerman ? "Als Entwurf speichern" : "Taslak kaydet"}
           </button>
@@ -486,7 +487,7 @@ export default function CalendarEventForm({
             type="submit"
             name="status"
             value="published"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+            className={buttonClass({ variant: "primary" })}
           >
             {isGerman ? "Veröffentlichen" : "Yayınla"}
           </button>

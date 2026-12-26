@@ -10,6 +10,7 @@ import {
   archiveTeacherInstead,
   deleteTeacherPermanently,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Teacher = {
   id: string;
@@ -91,7 +92,7 @@ export default async function DeleteTeacherPage({
           actions={
             <Link
               href="/ogretmenler"
-              className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Zurück zu Lehrkräften" : "Öğretmenlere Dön"}
             </Link>
@@ -173,14 +174,14 @@ export default async function DeleteTeacherPage({
               <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   href="/ogretmenler"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
 
                 <button
                   type="submit"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-red-700 px-6 text-sm font-black text-white transition hover:bg-red-800"
+                  className={buttonClass({ variant: "danger" })}
                 >
                   {isGerman ? "Lehrkraft vollständig löschen" : "Öğretmeni Tamamen Sil"}
                 </button>
@@ -223,14 +224,14 @@ export default async function DeleteTeacherPage({
               <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
                 <Link
                   href="/ogretmenler"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                  className={buttonClass({ variant: "secondary" })}
                 >
-                  Vazgeç
+                  {isGerman ? "Abbrechen" : "Vazgeç"}
                 </Link>
 
                 <button
                   type="submit"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-amber-700 px-6 text-sm font-black text-white transition hover:bg-amber-800"
+                  className={buttonClass({ variant: "warning" })}
                 >
                   {isGerman ? "Lehrkraft deaktivieren" : "Öğretmeni Pasife Al"}
                 </button>

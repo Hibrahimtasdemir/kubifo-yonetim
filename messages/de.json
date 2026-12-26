@@ -228,7 +228,7 @@
         "futureGuardianNote": "Eltern-Ziele werden bereits jetzt gespeichert. Sobald das Elternportal aktiv ist, können dieselben Mitteilungen automatisch den betreffenden Eltern angezeigt werden."
       },
       "actions": {
-        "new": "Neue Mitteilung",
+        "new": "+ Neue Mitteilung",
         "draft": "Als Entwurf speichern",
         "publish": "Veröffentlichen",
         "saving": "Wird gespeichert...",
@@ -3661,7 +3661,7 @@
     "dateRange": "{start} – {end}",
     "unknownDate": "Kein Datum angegeben",
     "unassigned": "Nicht zugewiesen",
-    "createButton": "Neues Projekt erstellen",
+    "createButton": "+ Neues Projekt",
     "detailsButton": "Details öffnen",
     "statuses": {
       "draft": "Entwurf",

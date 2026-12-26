@@ -5,9 +5,9 @@ import { requireBankAccess } from "@/lib/bank-import/require-bank-access";
 
 import PageHeader from "@/components/ui/PageHeader";
 import BankCsvPreview from "./BankCsvPreview";
+import { buttonClass } from "@/lib/ui/button-class";
 
-const navigationButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-100";
+const navigationButtonClass = buttonClass({ variant: "secondary" });
 
 export default async function BankImportPage() {
 

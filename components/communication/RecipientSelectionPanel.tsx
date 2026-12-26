@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type RecipientSelectionItem = {
   sourceId: string;
@@ -133,7 +134,7 @@ export default function RecipientSelectionPanel({
               type="button"
               onClick={selectVisibleRecipients}
               disabled={filteredRecipients.length === 0}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-cyan-200 bg-cyan-50 px-4 py-2 text-sm font-black text-cyan-800 transition hover:bg-cyan-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className={buttonClass({ variant: "soft", size: "sm" })}
             >
               {selectVisibleLabel}
             </button>
@@ -142,7 +143,7 @@ export default function RecipientSelectionPanel({
               type="button"
               onClick={clearSelection}
               disabled={selectedCount === 0}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className={buttonClass({ variant: "secondary", size: "sm" })}
             >
               {clearSelectionLabel}
             </button>

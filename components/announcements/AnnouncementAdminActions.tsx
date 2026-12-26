@@ -7,6 +7,7 @@ import {
   copyArchivedAnnouncement,
   publishAnnouncement,
 } from "@/app/duyurular/[id]/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AnnouncementStatus = "draft" | "published" | "archived";
 
@@ -59,7 +60,7 @@ export default function AnnouncementAdminActions({
       {status !== "archived" && (
         <Link
           href={`/duyurular/${announcementId}/duzenle`}
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+          className={buttonClass({ variant: "secondary" })}
         >
           {labels.edit}
         </Link>

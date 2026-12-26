@@ -15,6 +15,7 @@ import {
 import type {
   PreviewState,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const initialState: BankImportState = {
   status: "idle",
@@ -256,7 +257,7 @@ startTransition(() => {
           <button
             type="submit"
             disabled={!confirmed || pending}
-            className="min-h-11 rounded-xl bg-[#264253] px-5 py-3 font-bold text-white disabled:opacity-50"
+            className={buttonClass({ variant: "primary" })}
           >
             {pending
               ? t.pending

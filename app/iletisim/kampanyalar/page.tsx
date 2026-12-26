@@ -10,6 +10,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
 import SendEmailCampaignButton from "@/components/communication/SendEmailCampaignButton";
 import { sendEmailCampaign } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type CampaignStatus =
   | "draft"
@@ -488,14 +489,14 @@ export default async function CampaignHistoryPage({
             <div className="flex flex-wrap gap-2">
               <Link
                 href="/iletisim"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 ← {copy.back}
               </Link>
 
               <Link
                 href="/iletisim/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white transition hover:bg-[#1b3140]"
+                className={buttonClass({ variant: "primary" })}
               >
                 + {copy.newMessage}
               </Link>
@@ -631,7 +632,7 @@ export default async function CampaignHistoryPage({
 
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white transition hover:bg-[#1b3140]"
+              className={buttonClass({ variant: "primary" })}
             >
               {copy.apply}
             </button>
@@ -639,7 +640,7 @@ export default async function CampaignHistoryPage({
             {hasFilters && (
               <Link
                 href="/iletisim/kampanyalar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {copy.clear}
               </Link>
@@ -775,7 +776,7 @@ export default async function CampaignHistoryPage({
                         language: selectedLanguage,
                         page: currentPage - 1,
                       })}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 transition hover:bg-slate-100"
+                      className={buttonClass({ variant: "secondary", size: "sm" })}
                     >
                       ← {copy.previous}
                     </Link>
@@ -794,7 +795,7 @@ export default async function CampaignHistoryPage({
                         language: selectedLanguage,
                         page: currentPage + 1,
                       })}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1b3140]"
+                      className={buttonClass({ variant: "secondary", size: "sm" })}
                     >
                       {copy.next} →
                     </Link>
@@ -814,14 +815,14 @@ export default async function CampaignHistoryPage({
                 hasFilters ? (
                   <Link
                     href="/iletisim/kampanyalar"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 font-black text-slate-700 transition hover:bg-slate-50"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {copy.clear}
                   </Link>
                 ) : (
                   <Link
                     href="/iletisim/yeni"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 font-black text-white transition hover:bg-[#1b3140]"
+                    className={buttonClass({ variant: "primary" })}
                   >
                     + {copy.newMessage}
                   </Link>

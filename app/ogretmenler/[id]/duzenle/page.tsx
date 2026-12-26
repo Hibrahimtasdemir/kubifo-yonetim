@@ -8,6 +8,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import { updateTeacher } from "./actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type EditTeacherPageProps = {
   params: Promise<{
@@ -68,7 +69,7 @@ export default async function EditTeacherPage({
           actions={
             <Link
               href="/ogretmenler"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Zurück zu Lehrkräften" : "Öğretmenlere Dön"}
             </Link>
@@ -216,14 +217,14 @@ export default async function EditTeacherPage({
             <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
               <Link
                 href="/ogretmenler"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-100"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
 
               <button
                 type="submit"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
               </button>

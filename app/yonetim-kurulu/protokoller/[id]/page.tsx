@@ -14,6 +14,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import SubmitButton from "@/components/ui/SubmitButton";
 import ToastNotification from "@/components/ui/ToastNotification";
 import { finalizeBoardMeetingMinute } from "../actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type BoardMeetingMinute = {
   id: string;
@@ -142,7 +143,7 @@ export default async function BoardMeetingMinuteDetailPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/yonetim-kurulu/protokoller"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Protokollarchiv" : "Protokol Arşivi"}
               </Link>
@@ -152,7 +153,7 @@ export default async function BoardMeetingMinuteDetailPage({
                   href={signedUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white hover:bg-[#1b3140]"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   {isGerman ? "Datei öffnen" : "Dosyayı Aç"}
                 </a>
@@ -294,7 +295,7 @@ export default async function BoardMeetingMinuteDetailPage({
                     href={signedUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-700 hover:bg-blue-100"
+                    className={buttonClass({ variant: "soft", className: "w-full" })}
                   >
                     {isGerman ? "PDF-/DOCX-Datei öffnen" : "PDF / DOCX Dosyasını Aç"}
                   </a>

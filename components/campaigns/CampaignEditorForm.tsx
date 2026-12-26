@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { createCampaign } from "@/app/kampanyalar/actions";
 import { updateDraftCampaign } from "@/app/kampanyalar/[id]/edit/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassOption = {
   id: string;
@@ -379,7 +380,7 @@ export default function CampaignEditorForm({
           <button
             type="button"
             onClick={() => setShowTranslation((value) => !value)}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-3 py-2 text-sm font-black text-[#264253] transition hover:border-[#264253]/35 hover:bg-[#dfecef]"
+            className={buttonClass({ variant: "soft", className: "mt-4" })}
           >
             <EditorIcon type="translate" className="h-4 w-4" />
             {showTranslation
@@ -551,7 +552,7 @@ export default function CampaignEditorForm({
             type="button"
             onClick={() => setTasks((current) => [...current, emptyTask()])}
             disabled={tasks.length >= 30}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700 transition hover:bg-emerald-100 disabled:opacity-50"
+            className={buttonClass({ variant: "soft" })}
           >
             <span aria-hidden="true">+</span>
             {isGerman ? "Aufgabe" : "Görev ekle"}
@@ -593,7 +594,7 @@ export default function CampaignEditorForm({
                     type="button"
                     onClick={() => removeTask(task.id)}
                     disabled={tasks.length === 1}
-                    className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:border-slate-200 disabled:bg-slate-100 disabled:bg-slate-100 disabled:text-slate-500"
+                    className={buttonClass({ variant: "dangerSoft", size: "sm" })}
                   >
                     {isGerman ? "Entfernen" : "Kaldır"}
                   </button>
@@ -719,7 +720,7 @@ export default function CampaignEditorForm({
               type="submit"
               name="status"
               value="draft"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Als Entwurf speichern" : "Taslak kaydet"}
             </button>
@@ -728,7 +729,7 @@ export default function CampaignEditorForm({
               type="submit"
               name="status"
               value="published"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+              className={buttonClass({ variant: "primary" })}
             >
               {isGerman ? "Veröffentlichen" : "Yayınla"}
             </button>
@@ -736,7 +737,7 @@ export default function CampaignEditorForm({
         ) : (
           <button
             type="submit"
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+            className={buttonClass({ variant: "primary" })}
           >
             {isGerman ? "Änderungen speichern" : "Değişiklikleri kaydet"}
           </button>

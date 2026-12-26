@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { createAnnouncement } from "@/app/duyurular/actions";
 import TimeField24h from "@/components/ui/TimeField24h";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassOption = {
   id: string;
@@ -100,11 +101,7 @@ function SubmitButton({
       name="submitMode"
       value={value}
       disabled={pending}
-      className={
-        primary
-          ? "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1b3140] disabled:cursor-not-allowed disabled:bg-slate-300"
-          : "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:text-slate-400"
-      }
+      className={buttonClass({ variant: primary ? "primary" : "secondary" })}
     >
       {pending ? savingLabel : children}
     </button>
@@ -264,7 +261,7 @@ export default function AnnouncementCreateForm({
                     onClick={() => setPreviewLocale(locale)}
                     className={`min-h-9 rounded-lg px-3 text-xs font-black transition ${
                       previewLocale === locale
-                        ? "bg-violet-600 text-white"
+                        ? "bg-[#264253] text-white"
                         : "text-slate-600 hover:bg-violet-50"
                     }`}
                   >

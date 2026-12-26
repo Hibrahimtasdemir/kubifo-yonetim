@@ -12,6 +12,7 @@ import {
   reverseBankCourseFeeAction,
   type BankAllocationActionState,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 
 type Props = {
@@ -302,7 +303,7 @@ export default function BankAllocationForm(
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="min-h-11 rounded-xl border border-slate-300 px-4 py-2 text-sm font-bold text-slate-700"
+            className={buttonClass({ variant: "secondary" })}
           >
             {
               german
@@ -320,11 +321,7 @@ export default function BankAllocationForm(
             !reasonValid ||
             needsRefresh
           }
-          className={`min-h-11 rounded-xl px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-50 ${
-            isApproval
-              ? "bg-[#264253]"
-              : "bg-red-700"
-          }`}
+          className={buttonClass({ variant: isApproval ? "primary" : "danger" })}
         >
           {
             pending

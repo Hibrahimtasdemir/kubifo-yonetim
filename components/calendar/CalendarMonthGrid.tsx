@@ -6,6 +6,7 @@ import type {
   CalendarItem,
   CalendarItemSource,
 } from "@/lib/calendar/service";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Locale = "tr" | "de";
 
@@ -688,7 +689,7 @@ export default function CalendarMonthGrid({
           <button
             type="button"
             onClick={returnToCalendar}
-            className="mt-3 hidden min-h-10 items-center rounded-xl border border-[#264253]/20 bg-white px-4 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] md:inline-flex"
+            className={buttonClass({ size: "sm", className: "mt-3 max-md:hidden" })}
           >
             {locale === "de"
               ? "↑ Zurück zum Kalender"

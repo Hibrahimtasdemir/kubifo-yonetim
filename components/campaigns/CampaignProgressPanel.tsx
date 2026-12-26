@@ -6,6 +6,7 @@ import type {
   CampaignStudentProgress,
   CampaignTaskDetail,
 } from "@/lib/campaigns/detail";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   campaignId: string;
@@ -137,11 +138,10 @@ function StudentCard({
 
                   <button
                     type="submit"
-                    className={`inline-flex min-h-10 items-center justify-center rounded-xl px-4 py-2 text-sm font-black ${
-                      state?.completed
-                        ? "border border-emerald-200 bg-emerald-50 text-emerald-700"
-                        : "bg-[#264253] text-white"
-                    }`}
+                    className={buttonClass({
+        variant: state?.completed ? "secondary" : "primary",
+        size: "sm",
+      })}
                   >
                     {state?.completed
                       ? isGerman
@@ -192,7 +192,7 @@ function StudentCard({
 
                   <button
                     type="submit"
-                    className="inline-flex h-10 items-center justify-center rounded-xl bg-violet-600 px-4 text-sm font-black text-white"
+                    className={buttonClass({ variant: "primary", size: "sm" })}
                   >
                     {isGerman ? "Speichern" : "Kaydet"}
                   </button>
@@ -365,7 +365,7 @@ export default function CampaignProgressPanel({
                 }
                 className={`inline-flex min-h-10 items-center justify-center rounded-xl px-3 py-2 text-xs font-black transition ${
                   filter === option.value
-                    ? "bg-violet-600 text-white"
+                    ? "bg-[#264253] text-white"
                     : "border border-slate-200 bg-white text-slate-600 hover:border-violet-200 hover:text-violet-700"
                 }`}
               >

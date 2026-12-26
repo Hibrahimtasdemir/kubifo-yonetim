@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import ToastNotification from "@/components/ui/ToastNotification";
 import AnnouncementEditForm from "@/components/announcements/AnnouncementEditForm";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -215,7 +216,7 @@ export default async function EditAnnouncementPage({
           actions={
             <Link
               href={`/duyurular/${id}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("header.back")}
             </Link>

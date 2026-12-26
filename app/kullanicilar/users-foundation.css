@@ -76,42 +76,6 @@
   background: rgb(237 244 247 / 0.7) !important;
 }
 
-.user-management-foundation a[href="/kullanicilar/yeni"] {
-  gap: 0.5rem;
-}
-
-.user-management-foundation a[href="/kullanicilar/yeni"]::before {
-  content: "";
-  width: 1rem;
-  height: 1rem;
-  flex: 0 0 auto;
-  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
-}
-
-.user-management-foundation a[href="/kullanicilar/veli-veri-yonetimi"] {
-  gap: 0.5rem;
-}
-
-.user-management-foundation a[href="/kullanicilar/veli-veri-yonetimi"]::before {
-  content: "";
-  width: 1rem;
-  height: 1rem;
-  flex: 0 0 auto;
-  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M19 8v6'/%3E%3Cpath d='M16 11h6'/%3E%3C/svg%3E");
-}
-
-.user-management-foundation a[href*="/duzenle"] {
-  gap: 0.4rem;
-}
-
-.user-management-foundation a[href*="/duzenle"]::before {
-  content: "";
-  width: 0.9rem;
-  height: 0.9rem;
-  flex: 0 0 auto;
-  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23264253' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
-}
-
 .user-management-foundation [class*="bg-violet-"],
 .user-management-foundation [class*="text-violet-"] {
   border-color: rgb(38 66 83 / 0.2) !important;

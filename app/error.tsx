@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type RouteErrorProps = {
   error: Error & { digest?: string };
@@ -39,14 +40,14 @@ export default function RouteError({ error, reset }: RouteErrorProps) {
             <button
               type="button"
               onClick={() => reset()}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1d3542] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
+              className={buttonClass({ variant: "primary" })}
             >
               {t("error.retry")}
             </button>
 
             <Link
               href="/dashboard"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("error.dashboard")}
             </Link>

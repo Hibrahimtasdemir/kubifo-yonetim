@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -750,7 +751,7 @@ function AuditPagination({
             <Link
               key={link.label}
               href={buildPageHref(link.page)}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 py-2 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+              className={buttonClass({ variant: "secondary" })}
             >
               {link.label}
             </Link>
@@ -852,7 +853,7 @@ export default async function AuditLogPage({
           <div>
             <Link
               href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
             >
               {ui.back}
             </Link>

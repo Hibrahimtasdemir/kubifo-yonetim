@@ -19,6 +19,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { fetchAllPages } from "@/lib/finance/fetch-all-pages";
 import { getMonthlyFinanceSummary } from "@/lib/finance/get-monthly-summary";
 import { getExpenseCategorySummary } from "@/lib/finance/get-expense-category-summary";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Student = {
   id: string;
@@ -88,14 +89,11 @@ type FinanceReportPageProps = {
   }>;
 };
 
-const secondaryActionClass =
-  "inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50";
+const secondaryActionClass = buttonClass({ variant: "secondary", size: "sm" });
 
-const headerSecondaryActionClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50";
+const headerSecondaryActionClass = buttonClass({ variant: "secondary" });
 
-const brandOutlineActionClass =
-  "inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-4 py-2 text-center text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/45 hover:bg-[#e3eef3]";
+const brandOutlineActionClass = buttonClass({ variant: "soft", size: "sm" });
 
 function getCurrentMonth() {
   const now = new Date();
@@ -837,15 +835,8 @@ export default async function FinanceReportPage({
           actions={
             <>
               <Link
-                href="/finans-raporlari/yillik"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-center text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
-              >
-                {isGerman ? "Jahresabrechnung" : "Yıl Sonu Raporu"}
-              </Link>
-
-              <Link
                 href={`/finans-raporlari/excel?month=${selectedMonth}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-3 text-center text-sm font-black text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Nach Excel exportieren" : "Excel’e Aktar"}
               </Link>
@@ -859,6 +850,13 @@ export default async function FinanceReportPage({
 
               <Link href="/odemeler" className={headerSecondaryActionClass}>
                 {isGerman ? "Zahlungen" : "Ödemeler"}
+              </Link>
+
+              <Link
+                href="/finans-raporlari/yillik"
+                className={buttonClass({ variant: "primary" })}
+              >
+                {isGerman ? "Jahresabrechnung" : "Yıl Sonu Raporu"}
               </Link>
             </>
           }
@@ -899,7 +897,7 @@ export default async function FinanceReportPage({
 
             <button
               type="submit"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+              className={buttonClass({ variant: "primary", size: "field" })}
             >
               {isGerman ? "Bericht anzeigen" : "Raporu Göster"}
             </button>
@@ -1034,9 +1032,9 @@ export default async function FinanceReportPage({
               action={
                 <Link
                   href="/giderler/yeni"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+                  className={buttonClass({ variant: "primary" })}
                 >
-                  {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider Ekle"}
+                  {isGerman ? "+ Neue Ausgabe" : "+ Yeni Gider"}
                 </Link>
               }
             />
@@ -1068,7 +1066,7 @@ export default async function FinanceReportPage({
               </Link>
               <Link
                 href="/odemeler/yeni"
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100"
+                className={buttonClass({ variant: "soft", size: "sm" })}
               >
                 {isGerman ? "Zahlung erfassen" : "Ödeme Kaydet"}
               </Link>
@@ -1231,7 +1229,7 @@ export default async function FinanceReportPage({
                 </Link>
                 <Link
                   href="/odemeler/yeni"
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100"
+                  className={buttonClass({ variant: "soft", size: "sm" })}
                 >
                   {isGerman ? "Neue Einnahme" : "Yeni Gelir"}
                 </Link>
@@ -1322,9 +1320,9 @@ export default async function FinanceReportPage({
                 action={
                   <Link
                     href="/odemeler/yeni"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+                    className={buttonClass({ variant: "primary" })}
                   >
-                    {isGerman ? "+ Einnahme hinzufügen" : "+ Gelir Ekle"}
+                    {isGerman ? "+ Einnahme hinzufügen" : "+ Yeni Gelir"}
                   </Link>
                 }
               />
@@ -1496,7 +1494,7 @@ export default async function FinanceReportPage({
                       {row.studentIsActive ? (
                         <Link
                           href={`/ogrenciler/${row.studentId}/odemeler/yeni`}
-                          className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100 sm:flex-none"
+                          className={buttonClass({ variant: "soft", size: "sm", className: "flex-1 sm:flex-none" })}
                         >
                           {isGerman ? "Zahlung erfassen" : "Ödeme Gir"}
                         </Link>
@@ -1553,7 +1551,7 @@ export default async function FinanceReportPage({
               <>
                 <Link
                   href="/odemeler/yeni"
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100"
+                  className={buttonClass({ variant: "soft", size: "sm" })}
                 >
                   {isGerman ? "Neue Zahlung" : "Yeni Ödeme"}
                 </Link>
@@ -1663,7 +1661,7 @@ export default async function FinanceReportPage({
                 action={
                   <Link
                     href="/ogrenciler"
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+                    className={buttonClass({ variant: "primary" })}
                   >
                     {isGerman ? "Schüler anzeigen" : "Öğrencileri Gör"}
                   </Link>

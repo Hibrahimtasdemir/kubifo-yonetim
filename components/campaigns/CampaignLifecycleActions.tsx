@@ -7,6 +7,7 @@ import {
   publishCampaign,
 } from "@/app/kampanyalar/[id]/lifecycle-actions";
 import type { CampaignStatus } from "@/lib/campaigns/service";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default function CampaignLifecycleActions({
   campaignId,
@@ -29,7 +30,7 @@ export default function CampaignLifecycleActions({
         <>
           <Link
             href={`/kampanyalar/${campaignId}/edit`}
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700 transition hover:border-violet-200 hover:text-violet-700"
+            className={buttonClass({ variant: "secondary" })}
           >
             {isGerman
               ? "Bearbeiten"
@@ -57,7 +58,7 @@ export default function CampaignLifecycleActions({
             />
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1b3140]"
+              className={buttonClass({ variant: "primary" })}
             >
               {isGerman
                 ? "Veröffentlichen"
@@ -89,7 +90,7 @@ export default function CampaignLifecycleActions({
           />
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-black text-emerald-700 transition hover:bg-emerald-100"
+            className={buttonClass({ variant: "secondary" })}
           >
             {isGerman
               ? "Abschließen"
@@ -120,7 +121,7 @@ export default function CampaignLifecycleActions({
           />
           <button
             type="submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-black text-slate-700 transition hover:bg-slate-100"
+            className={buttonClass({ variant: "warning" })}
           >
             {isGerman
               ? "Archivieren"

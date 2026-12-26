@@ -15,6 +15,7 @@ import {
   updateAcademicYear,
 } from "./actions";
 import { getCurrentYearMonthInBerlin } from "@/lib/format/berlin-month";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AcademicYearStatus = "draft" | "active" | "archived";
 type FixedBreakType =
@@ -634,13 +635,13 @@ export default async function TermManagementPage({
             <div className="flex flex-wrap justify-end gap-2">
               <Link
                 href="/mufredat"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                className={buttonClass({ variant: "secondary", size: "field" })}
               >
                 {t("header.actions.curriculum")}
               </Link>
               <Link
                 href="/siniflar"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 text-sm font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20"
+                className={buttonClass({ variant: "secondary", size: "field" })}
               >
                 {t("header.actions.classes")}
               </Link>
@@ -655,7 +656,7 @@ export default async function TermManagementPage({
           </div>
         )}
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="mb-8 grid gap-4 md:grid-cols-3">
           {calendarSummaryCards.map((card) => (
             <StatCard
               key={card.title}
@@ -774,7 +775,7 @@ export default async function TermManagementPage({
             <div className="flex justify-end">
               <button
                 type="submit"
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                className={buttonClass({ variant: "primary", size: "field" })}
               >
                 {t("academicYears.create.submit")}
               </button>
@@ -1069,7 +1070,7 @@ export default async function TermManagementPage({
                           <div className="flex justify-end pt-1">
                             <button
                               type="submit"
-                              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                              className={buttonClass({ variant: "primary", size: "field" })}
                             >
                               {t("schoolBreaks.submit")}
                             </button>
@@ -1186,7 +1187,7 @@ export default async function TermManagementPage({
 
                           <button
                             type="submit"
-                            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-800"
+                            className={buttonClass({ variant: "primary", size: "field", className: "w-full sm:w-auto" })}
                           >
                             {t("academicYears.edit.submit")}
                           </button>
@@ -1511,7 +1512,7 @@ export default async function TermManagementPage({
                         <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
                           <Link
                             href={`/siniflar/${row.classRoom.id}`}
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-3.5 text-xs font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                            className={buttonClass({ variant: "soft", size: "sm" })}
                           >
                             {t("operational.classTable.details")}
                             <span aria-hidden="true" className="ml-1.5">
@@ -1521,14 +1522,14 @@ export default async function TermManagementPage({
                           {hasMissingRole && (
                             <Link
                               href={`/siniflar/${row.classRoom.id}/ogretmen-ata`}
-                              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3.5 text-xs font-black text-amber-800 transition hover:border-amber-300 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-200"
+                              className={buttonClass({ variant: "secondary", size: "sm" })}
                             >
                               {t("operational.classTable.assignTeacher")}
                             </Link>
                           )}
                           <Link
                             href={`/ogrenciler?classId=${row.classRoom.id}`}
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-sky-200 bg-sky-50 px-3.5 text-xs font-black text-sky-800 transition hover:border-sky-300 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-200"
+                            className={buttonClass({ variant: "secondary", size: "sm" })}
                           >
                             {t("operational.classTable.students")}
                           </Link>
@@ -1544,7 +1545,7 @@ export default async function TermManagementPage({
                   action={
                     <Link
                       href="/siniflar/yeni"
-                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 font-bold text-white transition hover:bg-violet-700"
+                      className={buttonClass({ variant: "primary", size: "field" })}
                     >
                       {t("operational.classTable.createClass")}
                     </Link>

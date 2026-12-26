@@ -3,6 +3,7 @@ import { getLocale } from "next-intl/server";
 import { requirePermission } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import BoardMeetingMinuteUploadForm from "@/components/board/BoardMeetingMinuteUploadForm";
+import { buttonClass } from "@/lib/ui/button-class";
 
 function getTodayInBerlin() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -38,7 +39,7 @@ export default async function NewBoardMeetingMinutePage() {
           actions={
             <Link
               href="/yonetim-kurulu/protokoller"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Protokollarchiv" : "Protokol Arşivi"}
             </Link>

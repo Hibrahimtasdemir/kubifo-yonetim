@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/auth";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import PushNotificationManager from "./PushNotificationManager";
+import { buttonClass } from "@/lib/ui/button-class";
 
 function InfoIcon({
   kind,
@@ -99,7 +100,7 @@ export default async function NotificationSettingsPage() {
           actions={
             <Link
               href="/bildirimler"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               <span aria-hidden="true">←</span>
               {ui.back}

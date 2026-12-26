@@ -228,7 +228,7 @@
         "futureGuardianNote": "Veli hedefleri veri modelinde bugünden saklanır; veli portalı aktif olduğunda aynı duyurular otomatik olarak ilgili velilere gösterilebilecek."
       },
       "actions": {
-        "new": "Yeni Duyuru",
+        "new": "+ Yeni Duyuru",
         "draft": "Taslak Kaydet",
         "publish": "Yayınla",
         "saving": "Kaydediliyor...",
@@ -3661,7 +3661,7 @@
     "dateRange": "{start} – {end}",
     "unknownDate": "Tarih belirtilmedi",
     "unassigned": "Atanmadı",
-    "createButton": "Yeni Proje Oluştur",
+    "createButton": "+ Yeni Proje",
     "detailsButton": "Detayları aç",
     "statuses": {
       "draft": "Taslak",

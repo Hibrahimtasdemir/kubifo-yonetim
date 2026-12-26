@@ -11,6 +11,7 @@ import {
   savePushSubscription,
   sendTestPush,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Status =
   | "checking"
@@ -400,7 +401,7 @@ export default function PushNotificationManager({
               type="button"
               disabled={isPending}
               onClick={testPush}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white transition hover:bg-[#1b3140] disabled:opacity-60"
+              className={buttonClass({ variant: "primary" })}
             >
               <svg
                 width="17"
@@ -423,7 +424,7 @@ export default function PushNotificationManager({
               type="button"
               disabled={isPending}
               onClick={disablePush}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-5 py-2 text-sm font-black text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+              className={buttonClass({ variant: "dangerSoft" })}
             >
               {t.disable}
             </button>
@@ -433,7 +434,7 @@ export default function PushNotificationManager({
             type="button"
             disabled={isPending}
             onClick={enablePush}
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-sm font-black text-white transition hover:from-[#1d3542] hover:to-[#264253] disabled:opacity-60"
+            className={buttonClass({ variant: "primary" })}
           >
             <svg
               width="17"

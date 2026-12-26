@@ -2,6 +2,7 @@
 
 import { useLocale } from "next-intl";
 import { transitionCalendarEventStatus } from "@/app/takvim/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default function CalendarStatusActionForm({
   eventId,
@@ -58,11 +59,10 @@ export default function CalendarStatusActionForm({
 
       <button
         type="submit"
-        className={
-          isCancel
-            ? "inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-rose-200 bg-rose-50 px-4 text-sm font-black text-rose-700 transition hover:bg-rose-100"
-            : "inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-emerald-600 px-4 text-sm font-black text-white transition hover:bg-emerald-700"
-        }
+        className={buttonClass({
+        variant: isCancel ? "dangerSoft" : "primary",
+        className: "w-full",
+      })}
       >
         {isCancel
           ? locale === "de"
