@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import type { ClassEducationHubSummary } from "@/lib/education/class-hub-summary";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ToolTone = "brand" | "emerald" | "teal" | "blue" | "amber" | "slate";
 
@@ -436,11 +437,10 @@ export default function TeacherClassEducationHub(props: Props) {
 
         <Link
           href={tool.href}
-          className={`mt-auto inline-flex min-h-11 items-center justify-between rounded-xl px-4 py-3 text-sm font-black shadow-sm transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 ${
-            primary
-              ? "bg-gradient-to-r from-[#264253] to-[#31596f] text-white shadow-[#264253]/15 hover:from-[#1d3542] hover:to-[#264253]"
-              : "border border-slate-300 bg-white text-slate-800 hover:border-slate-400 hover:bg-slate-50"
-          }`}
+          className={buttonClass({
+            variant: primary ? "primary" : "secondary",
+            className: "mt-auto justify-between!",
+          })}
         >
           <span>{tool.action}</span>
           <span
@@ -764,7 +764,7 @@ export default function TeacherClassEducationHub(props: Props) {
               {props.summary.weeklyAssessment.weekId && (
                 <Link
                   href={`/siniflar/${props.classId}/mufredat/${props.summary.weeklyAssessment.weekId}/degerlendirmeler`}
-                  className="inline-flex min-h-11 items-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white transition hover:bg-[#31596f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-300"
+                  className={buttonClass({ variant: "soft" })}
                 >
                   {de
                     ? "Wochenbewertungen öffnen"

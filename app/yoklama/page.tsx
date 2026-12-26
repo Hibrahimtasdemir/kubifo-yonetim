@@ -13,6 +13,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import { formatMeetingDay } from "@/lib/format/meeting-day";
+import { buttonClass } from "@/lib/ui/button-class";
 type ClassRoom = {
   id: string;
   name: string;
@@ -214,10 +215,8 @@ function AttendancePagination({
     return null;
   }
   const paginationItems = getPaginationItems(currentPage, totalPages);
-  const linkClassName =
-    "inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 py-2 text-sm font-bold text-[#264253] shadow-sm transition hover:border-[#264253]/30 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20";
-  const disabledClassName =
-    "inline-flex min-h-10 cursor-not-allowed items-center justify-center rounded-xl border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-bold text-slate-500";
+  const linkClassName = buttonClass({ size: "sm" });
+  const disabledClassName = buttonClass({ size: "sm", disabled: true });
   return (
     <nav
       aria-label={
@@ -271,11 +270,11 @@ function AttendancePagination({
               href={buildAttendancePageHref(item, selectedDate, selectedStatus)}
               aria-current={item === currentPage ? "page" : undefined}
               aria-label={isGerman ? `Seite ${item}` : `${item}. sayfa`}
-              className={`inline-flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-black shadow-sm transition ${
-                item === currentPage
-                  ? "border-[#264253] bg-[#264253] text-white"
-                  : "border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-100"
-              }`}
+              className={buttonClass({
+                variant: item === currentPage ? "primary" : "secondary",
+                size: "sm",
+                className: "min-w-11 md:min-w-10",
+              })}
             >
               {item}
             </Link>
@@ -671,13 +670,13 @@ export default async function AttendanceOverviewPage({
               </div>
               <button
                 type="submit"
-                className="inline-flex h-12 items-center justify-center rounded-xl bg-[#264253] px-5 text-sm font-black text-white shadow-sm transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/30"
+                className={buttonClass({ variant: "primary", size: "field" })}
               >
                 {isGerman ? "Anzeigen" : "Göster"}
               </button>
               <Link
                 href="/yoklama"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-5 text-sm font-bold text-[#264253] transition hover:border-[#264253]/30 hover:bg-[#edf4f7]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zu heute" : "Bugüne Dön"}
               </Link>
@@ -742,14 +741,14 @@ export default async function AttendanceOverviewPage({
                       {!isTeacher && (
                         <Link
                           href={`/ogrenciler/${student.id}`}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-3 text-center text-sm font-bold text-[#264253] transition hover:bg-[#dfecef]"
+                          className={buttonClass({ variant: "secondary" })}
                         >
                           {isGerman ? "Schülerdetails" : "Öğrenci Detayı"}
                         </Link>
                       )}
                       <Link
                         href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}
-                        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-center text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644]"
+                        className={buttonClass({ variant: "soft" })}
                       >
                         {isGerman ? "Anwesenheit bearbeiten" : "Yoklamayı Düzenle"}
                       </Link>
@@ -810,7 +809,7 @@ export default async function AttendanceOverviewPage({
                             {!isTeacher && (
                               <Link
                                 href={`/ogrenciler/${student.id}`}
-                                className="inline-flex min-h-9 items-center justify-center rounded-lg border border-[#264253]/20 bg-[#edf4f7] px-3 py-1.5 text-xs font-black text-[#264253] transition hover:bg-[#dfecef]"
+                                className={buttonClass({ variant: "secondary", size: "sm" })}
                               >
                                 {isGerman ? "Schülerdetails" : "Öğrenci Detayı"}
                               </Link>
@@ -818,7 +817,7 @@ export default async function AttendanceOverviewPage({
 
                             <Link
                               href={`/siniflar/${classRoom.id}/yoklama?date=${selectedDate}`}
-                              className="inline-flex min-h-9 items-center justify-center rounded-lg bg-[#264253] px-3 py-1.5 text-xs font-black text-white transition hover:bg-[#1f3644]"
+                              className={buttonClass({ variant: "soft", size: "sm" })}
                             >
                               {isGerman ? "Anwesenheit bearbeiten" : "Yoklamayı Düzenle"}
                             </Link>
@@ -848,7 +847,7 @@ export default async function AttendanceOverviewPage({
                 hasActiveFilter ? (
                   <Link
                     href="/yoklama"
-                    className="inline-flex rounded-xl border border-[#264253]/20 bg-white px-5 py-3 font-bold text-[#264253] transition hover:bg-[#edf4f7]"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {isGerman ? "Zu heute" : "Bugüne Dön"}
                   </Link>
@@ -1003,7 +1002,7 @@ export default async function AttendanceOverviewPage({
                     </p>
                     <Link
                       href={`/siniflar/${summary.classRoom.id}/yoklama?date=${selectedDate}`}
-                      className="mt-5 inline-flex h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-4 text-center text-sm font-bold text-white shadow-sm transition hover:bg-[#1f3644]"
+                      className={buttonClass({ variant: "soft", className: "mt-5 w-full" })}
                     >
                       {isGerman ? "Zur Anwesenheit" : "Yoklamaya Git"}
                     </Link>

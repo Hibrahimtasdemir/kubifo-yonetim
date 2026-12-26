@@ -3,6 +3,7 @@
 import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 import { saveCurriculumWeekProgress } from "@/app/siniflar/[id]/mufredat/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type CurriculumWeekProgressFormProps = {
   classId: string;
@@ -33,7 +34,7 @@ function SaveButton({
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2.5 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+      className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
     >
       {pending ? savingLabel : saveLabel}
     </button>

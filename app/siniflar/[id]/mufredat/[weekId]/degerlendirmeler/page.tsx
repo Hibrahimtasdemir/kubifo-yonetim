@@ -11,6 +11,7 @@ import ToastNotification from "@/components/ui/ToastNotification";
 import StudentAssessmentGrid from "@/components/curriculum/StudentAssessmentGrid";
 import StudentAssessmentInsightsCard from "@/components/education/StudentAssessmentInsightsCard";
 import { calculateStudentAssessmentInsights } from "@/lib/education/student-assessment-insights";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -294,7 +295,7 @@ export default async function StudentLearningProgressPage({
           actions={
             <Link
               href={`/siniflar/${classRoom.id}/mufredat?week=${week.week_number}#week-${week.week_number}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("actions.backToCurriculum")}
             </Link>

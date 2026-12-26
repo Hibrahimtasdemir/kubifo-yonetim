@@ -14,6 +14,7 @@ import {
   assignCurriculumToClass,
   generateCurriculumLessonSchedule,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ProgramStatus = "draft" | "published" | "archived";
 type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
@@ -330,12 +331,9 @@ export default async function ClassCurriculumPage({
     ? errorMessages[searchParamsValue.error] ?? t("errors.generic")
     : null;
 
-  const primaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20";
-  const secondaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
-  const brandSoftActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const primaryActionClassName = buttonClass({ variant: "primary" });
+  const secondaryActionClassName = buttonClass({ variant: "secondary" });
+  const brandSoftActionClassName = buttonClass({ variant: "soft" });
 
   if (!assignment) {
     const databaseError = Boolean(

@@ -8,6 +8,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StudentProgressHistoryAccordion from "@/components/curriculum/StudentProgressHistoryAccordion";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -352,14 +353,14 @@ export default async function StudentProgressHistoryPage({
               {isAdmin && (
                 <Link
                   href={`/ogrenciler/${student.id}`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-black text-violet-700 transition hover:bg-violet-100"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t("actions.backToProfile")}
                 </Link>
               )}
               <Link
                 href="/"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("actions.backToDashboard")}
               </Link>
@@ -528,14 +529,14 @@ export default async function StudentProgressHistoryPage({
               {hasActiveFilters && (
                 <Link
                   href={`/ogrenciler/${student.id}/gelisim`}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t("filters.clear")}
                 </Link>
               )}
               <button
                 type="submit"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1f3745]"
+                className={buttonClass({ variant: "primary" })}
               >
                 {t("filters.apply")}
               </button>
@@ -596,7 +597,7 @@ export default async function StudentProgressHistoryPage({
                 hasActiveFilters ? (
                   <Link
                     href={`/ogrenciler/${student.id}/gelisim`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 font-black text-slate-700 transition hover:bg-slate-50"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {t("filters.clear")}
                   </Link>

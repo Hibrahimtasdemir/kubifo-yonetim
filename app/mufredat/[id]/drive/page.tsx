@@ -11,6 +11,7 @@ import {
   removeCurriculumWeekDriveLink,
   saveCurriculumWeekDriveLink,
 } from "./drive-actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type CurriculumDrivePageProps = {
   params: Promise<{ id: string }>;
@@ -201,7 +202,7 @@ export default async function CurriculumDrivePage({
             actions={
               <Link
                 href="/mufredat"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {copy.back}
               </Link>
@@ -239,7 +240,7 @@ export default async function CurriculumDrivePage({
           actions={
             <Link
               href={"/mufredat/" + program.id}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:border-[#264253]/30 hover:bg-slate-50 hover:text-[#264253]"
+              className={buttonClass({ variant: "secondary" })}
             >
               {copy.back}
             </Link>
@@ -342,7 +343,7 @@ export default async function CurriculumDrivePage({
                       href={week.drive_folder_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-12 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800 transition hover:bg-blue-100"
+                      className={buttonClass({ variant: "soft", size: "field", className: "shrink-0" })}
                     >
                       {copy.currentLink} ↗
                     </a>
@@ -375,7 +376,7 @@ export default async function CurriculumDrivePage({
                   </label>
                   <button
                     type="submit"
-                    className="min-h-12 w-full self-end rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-black text-white transition hover:bg-blue-700"
+                    className={buttonClass({ variant: "primary", size: "field", className: "w-full self-end" })}
                   >
                     {isLinked ? copy.update : copy.save}
                   </button>
@@ -390,7 +391,7 @@ export default async function CurriculumDrivePage({
                     <input type="hidden" name="weekId" value={week.id} />
                     <button
                       type="submit"
-                      className="min-h-12 w-full rounded-xl border border-red-200 bg-red-50 px-5 py-2.5 text-sm font-black text-red-700 transition hover:bg-red-100 lg:w-60"
+                      className={buttonClass({ variant: "dangerSoft", size: "field", className: "w-full lg:w-60" })}
                     >
                       {copy.remove}
                     </button>

@@ -6,6 +6,7 @@ import CurriculumWeekProgressForm from "@/components/curriculum/CurriculumWeekPr
 import CurriculumWeekScheduleForm from "@/components/curriculum/CurriculumWeekScheduleForm";
 import LessonPreparationWeekLink from "@/components/curriculum/LessonPreparationWeekLink";
 import type { LessonPreparationStatus } from "@/lib/curriculum/lesson-preparation";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
 
@@ -544,7 +545,7 @@ export default function ClassCurriculumAccordion({
                       </div>
                       <Link
                         href={`/siniflar/${classId}/mufredat/${week.id}/degerlendirmeler`}
-                        className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-emerald-300 bg-white px-4 py-2 text-sm font-black text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500/15 sm:w-auto"
+                        className={buttonClass({ variant: "soft", className: "mt-4 w-full sm:w-auto" })}
                       >
                         {labels.studentAssessments.open}
                       </Link>

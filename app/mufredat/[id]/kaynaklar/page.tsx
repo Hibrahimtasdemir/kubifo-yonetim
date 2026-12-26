@@ -7,6 +7,7 @@ import CurriculumResourceMappingManager from "@/components/curriculum/Curriculum
 import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -385,14 +386,14 @@ export default async function CurriculumResourceMappingPage({
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/kaynaklar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800 transition hover:bg-blue-100"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t.library}
               </Link>
 
               <Link
                 href={`/mufredat/${program.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2.5 text-sm font-black text-[#264253] transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t.back}
               </Link>

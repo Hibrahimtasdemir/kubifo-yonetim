@@ -13,6 +13,7 @@ import type {
   CurriculumLibraryResourceView,
   CurriculumResourceLinkView,
 } from "@/lib/curriculum/class-resource-links";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -443,7 +444,7 @@ function ResourceCard({
             href={resource.openUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800 transition hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
+            className={buttonClass({ variant: "soft", className: "shrink-0" })}
           >
             {t.resource.open} ↗
           </a>
@@ -458,7 +459,7 @@ function ResourceCard({
               onClick={() =>
                 setIsEditing(true)
               }
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 py-2.5 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t.form.edit}
             </button>
@@ -598,7 +599,7 @@ function ResourceCard({
                 onClick={() =>
                   setIsEditing(false)
                 }
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t.form.cancel}
               </button>
@@ -889,7 +890,7 @@ export default function ClassCurriculumResourceWorkspace({
               <div className="flex flex-wrap gap-2">
                 <Link
                   href="/kaynaklar?scope=mine"
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-4 py-2.5 text-sm font-black text-[#264253] transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {
                     t.classResources
@@ -901,7 +902,7 @@ export default function ClassCurriculumResourceWorkspace({
                   href={
                     createResourceHref
                   }
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3542] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                  className={buttonClass({ variant: "soft" })}
                 >
                   +{" "}
                   {

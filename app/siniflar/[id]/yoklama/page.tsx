@@ -22,6 +22,7 @@ import AttendanceDateField from "@/components/attendance/AttendanceDateField";
 import AttendanceStatusSelect from "@/components/attendance/AttendanceStatusSelect";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { formatMeetingDay } from "@/lib/format/meeting-day";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ClassRoom = {
   id: string;
@@ -277,8 +278,7 @@ export default async function ClassAttendancePage({
     0,
   );
 
-  const secondaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const secondaryActionClassName = buttonClass({ variant: "secondary" });
 
   return (
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">

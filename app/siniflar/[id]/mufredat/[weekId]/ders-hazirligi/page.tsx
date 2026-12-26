@@ -17,6 +17,7 @@ import ClassCurriculumResourceWorkspace from "@/components/curriculum/ClassCurri
 import {
   getLessonPreparationResourceWorkspace,
 } from "@/lib/curriculum/class-resource-links";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 type ScheduleStatus = "planned" | "cancelled" | "unscheduled";
@@ -638,7 +639,7 @@ export default async function LessonPreparationPage({
           actions={
             <Link
               href={`/siniflar/${classId}/mufredat?week=${week.week_number}#week-${week.week_number}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {copy.header.back}
             </Link>
@@ -722,7 +723,7 @@ export default async function LessonPreparationPage({
                 href={week.drive_folder_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
+                className={buttonClass({ variant: "soft", className: "shrink-0" })}
               >
                 {copy.officialDrive.open}
                 <span aria-hidden="true">↗</span>

@@ -6,6 +6,7 @@ import { saveStudentTajweedProgress } from "@/app/ogrenciler/[id]/ezber-kuran/ac
 import TajweedLearningContent, {
   type TajweedLearningContentData,
 } from "@/components/quran/TajweedLearningContent";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type TajweedStatus = "learning" | "completed";
 
@@ -162,7 +163,7 @@ function SubmitButton({
     <button
       type="submit"
       disabled={disabled || pending}
-      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:shadow-none sm:w-auto"
+      className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
     >
       {pending ? labels.saving : disabled ? labels.noChanges : labels.save}
     </button>

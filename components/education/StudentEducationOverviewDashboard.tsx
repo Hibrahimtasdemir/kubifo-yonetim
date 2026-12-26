@@ -9,6 +9,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 
 import EmptyState from "@/components/ui/EmptyState";
+import { buttonClass } from "@/lib/ui/button-class";
 
 
 
@@ -298,9 +299,7 @@ export default async function StudentEducationOverviewDashboard({
 
 
 
-  const secondaryAction =
-
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10";
+  const secondaryAction = buttonClass({ variant: "secondary" });
 
 
 
@@ -334,7 +333,7 @@ export default async function StudentEducationOverviewDashboard({
 
                   href={`/siniflar/${enrollment.classId}`}
 
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
+                  className={buttonClass({ variant: "secondary" })}
 
                 >
 
@@ -528,7 +527,7 @@ export default async function StudentEducationOverviewDashboard({
 
               href={`/ogrenciler/${student.id}/gelisim`}
 
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sm font-black text-sky-700 shadow-sm transition hover:border-sky-300 hover:bg-sky-100"
+              className={buttonClass({ variant: "soft" })}
 
             >
 
@@ -686,7 +685,7 @@ export default async function StudentEducationOverviewDashboard({
 
                 href={`/ogrenciler/${student.id}/ezber-kuran?tab=memorization`}
 
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
+                className={buttonClass({ variant: "soft" })}
 
               >
 
@@ -826,7 +825,7 @@ export default async function StudentEducationOverviewDashboard({
 
                 href={`/ogrenciler/${student.id}/ezber-kuran?tab=quran`}
 
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 shadow-sm transition hover:border-emerald-300 hover:bg-emerald-100"
+                className={buttonClass({ variant: "soft" })}
 
               >
 

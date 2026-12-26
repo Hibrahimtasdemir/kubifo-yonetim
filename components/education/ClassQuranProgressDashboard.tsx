@@ -4,6 +4,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ReadingLevel =
   | "letter_by_letter"
@@ -236,10 +237,8 @@ export default async function ClassQuranProgressDashboard({
     overdue: overviewRows.filter((row) => row.readingOverdue).length,
   };
 
-  const secondaryActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
-  const brandSoftActionClassName =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15";
+  const secondaryActionClassName = buttonClass({ variant: "secondary" });
+  const brandSoftActionClassName = buttonClass({ variant: "soft" });
 
   return (
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
@@ -488,7 +487,10 @@ export default async function ClassQuranProgressDashboard({
 
                       <Link
                         href={`/ogrenciler/${row.student.id}/egitim-ozeti`}
-                        className="mt-4 inline-flex min-h-11 w-full items-center justify-between rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-3 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
+                        className={buttonClass({
+                          variant: "soft",
+                          className: "mt-4 w-full justify-between!",
+                        })}
                       >
                         <span>{t("actions.openEducationOverview")}</span>
                         <Icon name="arrow" />
@@ -598,7 +600,7 @@ export default async function ClassQuranProgressDashboard({
                           <td className="px-4 py-4">
                             <Link
                               href={`/ogrenciler/${row.student.id}/egitim-ozeti`}
-                              className="inline-flex items-center gap-1.5 font-black text-[#264253] hover:underline"
+                              className={buttonClass({ variant: "soft", size: "sm" })}
                             >
                               {t("actions.openEducationOverview")}
                               <Icon name="arrow" />
