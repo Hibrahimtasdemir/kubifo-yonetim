@@ -853,7 +853,7 @@ export default async function AuditLogPage({
           <div>
             <Link
               href="/"
-              className="text-sm font-semibold text-blue-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
             >
               {ui.back}
             </Link>
