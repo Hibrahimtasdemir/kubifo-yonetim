@@ -34,6 +34,7 @@ import type { ResourceLibraryScope } from "@/lib/education/resource-library";
 import { createClient } from "@/lib/supabase/client";
 import ToastNotification from "@/components/ui/ToastNotification";
 import ResourceUsagePanel from "@/components/resources/ResourceUsagePanel";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -819,7 +820,7 @@ return;
                   setSourceMode("file");
                   setEditor({ mode: "create", resource: null });
                 }}
-                className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-2.5 text-sm font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#264253]/20 sm:w-auto"
+                className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
               >
                 <svg {...iconBase()}>
                   <path d="M12 5v14M5 12h14" />
@@ -992,14 +993,14 @@ return;
     <button
       type="button"
       onClick={clearFilters}
-      className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+      className={buttonClass({ variant: "secondary", size: "field" })}
     >
       {t.actions.clear}
     </button>
 
     <button
       type="submit"
-      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3542] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+      className={buttonClass({ variant: "primary", size: "field" })}
     >
       {filterIcon()}
       {t.actions.apply}
@@ -1155,7 +1156,7 @@ return;
                       href={href}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#264253] px-3.5 py-2 text-sm font-black text-white transition hover:bg-[#1d3542]"
+                      className={buttonClass({ variant: "soft" })}
                     >
                       <svg {...iconBase(16)}>
                         <path d="M14 4h6v6M20 4l-9 9" />
@@ -1170,7 +1171,7 @@ return;
                       type="button"
                       disabled={isPending}
                       onClick={() => setEditor({ mode: "edit", resource })}
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                      className={buttonClass({ variant: "secondary" })}
                     >
                       <svg {...iconBase(16)}>
                         <path d="m4 20 4-1 11-11-3-3L5 16z" />
@@ -1193,7 +1194,7 @@ return;
                             t.success.submitted,
                           )
                         }
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-sm font-black text-amber-800 transition hover:bg-amber-100 disabled:opacity-50"
+                        className={buttonClass({ variant: "secondary" })}
                       >
                         <svg {...iconBase(16)}>
                           <path d="M12 19V5M7 10l5-5 5 5" />
@@ -1217,7 +1218,7 @@ return;
                             t.success.approved,
                           )
                         }
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-black text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                        className={buttonClass({ variant: "success" })}
                       >
                         <svg {...iconBase(16)}>
                           <path d="m5 12 4 4L19 6" />
@@ -1232,7 +1233,7 @@ return;
                           setReviewing(resource);
                           setReviewNote("");
                         }}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-100 disabled:opacity-50"
+                        className={buttonClass({ variant: "dangerSoft" })}
                       >
                         <svg {...iconBase(16)}>
                           <path d="m6 6 12 12M18 6 6 18" />
@@ -1264,7 +1265,7 @@ return;
         t.success.deleted,
       );
     }}
-    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-black text-red-700 transition hover:bg-red-50 disabled:opacity-50"
+    className={buttonClass({ variant: "dangerSoft" })}
   >
     <svg {...iconBase(16)}>
       <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13" />
@@ -1297,7 +1298,7 @@ return;
                       RESOURCE_PAGE_SIZE,
                   )
                 }
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-white px-5 py-2.5 text-sm font-black text-[#264253] shadow-sm transition hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t.actions.showMore}
                 {" · "}
@@ -1596,14 +1597,14 @@ return;
                   type="button"
                   disabled={isPending}
                   onClick={() => setEditor(null)}
-                  className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t.actions.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="min-h-12 rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2.5 text-sm font-black text-white transition hover:from-[#1d3542] hover:to-[#264253] disabled:opacity-50"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   {isPending
                     ? locale === "de"
@@ -1664,7 +1665,7 @@ return;
                   type="button"
                   disabled={isPending}
                   onClick={() => setReviewing(null)}
-                  className="min-h-12 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {t.actions.cancel}
                 </button>
@@ -1693,7 +1694,7 @@ return;
                       router.refresh();
                     })
                   }
-                  className="min-h-12 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-black text-white transition hover:bg-red-700 disabled:opacity-50"
+                  className={buttonClass({ variant: "danger" })}
                 >
                   {t.actions.reject}
                 </button>

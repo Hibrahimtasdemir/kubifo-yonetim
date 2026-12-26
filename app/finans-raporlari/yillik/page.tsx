@@ -13,6 +13,7 @@ import {
   normalizeReportDuration,
   normalizeReportYear,
 } from "@/lib/finance/year-end-report";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type YearEndReportPageProps = {
   searchParams: Promise<{
@@ -21,8 +22,7 @@ type YearEndReportPageProps = {
   }>;
 };
 
-const secondaryActionClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 print:hidden";
+const secondaryActionClass = buttonClass({ variant: "secondary", className: "print:hidden" });
 
 const controlClass =
   "min-h-12 w-full rounded-xl border border-slate-300 bg-white/95 px-4 py-3 text-sm font-bold text-slate-900 shadow-sm outline-none transition focus:border-[#264253] focus:ring-4 focus:ring-[#264253]/10";
@@ -154,7 +154,7 @@ export default async function YearEndReportPage({
             <>
               <Link
                 href={`/finans-raporlari/yillik/excel?year=${selectedYear}&duration=${duration}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-5 py-3 text-center text-sm font-black text-emerald-800 shadow-sm transition hover:border-emerald-400 hover:bg-emerald-100 print:hidden"
+                className={buttonClass({ variant: "secondary", className: "print:hidden" })}
               >
                 {isGerman ? "Excel herunterladen" : "Excel İndir"}
               </Link>
@@ -236,7 +236,7 @@ export default async function YearEndReportPage({
 
             <button
               type="submit"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-6 py-3 text-sm font-black text-white shadow-sm transition hover:-translate-y-0.5 hover:from-[#1d3542] hover:to-[#264253] motion-reduce:transform-none"
+              className={buttonClass({ variant: "primary", size: "field" })}
             >
               {isGerman ? "Bericht erstellen" : "Raporu Oluştur"}
             </button>

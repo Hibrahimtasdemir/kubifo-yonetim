@@ -14,6 +14,7 @@ import {
 } from "@/lib/board/meeting-minutes";
 import { createClient } from "@/lib/supabase/client";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type BoardMeetingMinuteUploadFormProps = {
   defaultMeetingDate: string;
@@ -340,7 +341,7 @@ export default function BoardMeetingMinuteUploadForm({
         <button
           type="submit"
           disabled={isPending}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-5 py-3 font-bold text-white transition hover:bg-[#1b3140] disabled:cursor-not-allowed disabled:opacity-60"
+          className={buttonClass({ variant: "primary", className: "w-full" })}
         >
           {isPending ? (isGerman ? "Protokoll wird hochgeladen..." : "Protokol yükleniyor...") : (isGerman ? "Protokoll speichern" : "Protokolü Kaydet")}
         </button>

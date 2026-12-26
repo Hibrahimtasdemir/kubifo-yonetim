@@ -10,6 +10,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import ToastNotification from "@/components/ui/ToastNotification";
 import CalendarStatusActionForm from "@/components/calendar/CalendarStatusActionForm";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   params: Promise<{
@@ -316,7 +317,7 @@ export default async function CalendarEventDetailPage({
           actions={
             <Link
               href="/takvim"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               ←{" "}
               {locale === "de"
@@ -492,7 +493,7 @@ export default async function CalendarEventDetailPage({
                 event.status === "draft" && (
                   <Link
                     href={`/takvim/etkinlikler/${event.id}/duzenle`}
-                    className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 text-sm font-black text-[#264253] transition hover:bg-[#e4eef2]"
+                    className={buttonClass({ variant: "soft", className: "mt-4 w-full" })}
                   >
                     {locale === "de"
                       ? "Entwurf bearbeiten"

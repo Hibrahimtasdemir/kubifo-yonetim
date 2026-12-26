@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import ToastNotification from "@/components/ui/ToastNotification";
 import TimeField24h from "@/components/ui/TimeField24h";
 import { createFacilityBooking } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type FacilityArea = {
   id: string;
@@ -161,7 +162,7 @@ export default async function FacilityBookingsPage({
           <div>
             <Link
               href="/mekan-kullanimi"
-              className="text-sm font-semibold text-blue-600 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
             >
               {isGerman ? "← Zurück zu Räumen" : "← Mekân alanlarına dön"}
             </Link>
@@ -415,7 +416,7 @@ export default async function FacilityBookingsPage({
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                  className={buttonClass({ variant: "primary", className: "w-full" })}
                 >
                   {isGerman ? "Reservierung speichern" : "Rezervasyonu Kaydet"}
                 </button>
@@ -454,7 +455,7 @@ export default async function FacilityBookingsPage({
 
                   <button
                     type="submit"
-                    className="rounded-xl border border-slate-200 px-4 py-2 font-bold text-slate-700 transition hover:bg-slate-50"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {isGerman ? "Anzeigen" : "Göster"}
                   </button>
@@ -533,14 +534,14 @@ export default async function FacilityBookingsPage({
   <div className="mt-5 flex flex-col gap-3 border-t border-slate-200 pt-4 sm:flex-row">
     <Link
       href={`/mekan-kullanimi/rezervasyonlar/${booking.id}/duzenle`}
-      className="rounded-xl bg-violet-600 px-4 py-2 text-center text-sm font-bold text-white transition hover:bg-violet-700"
+      className={buttonClass({ variant: "secondary", size: "sm" })}
     >
       {isGerman ? "Bearbeiten" : "Düzenle"}
     </Link>
 
     <Link
       href={`/mekan-kullanimi/rezervasyonlar/${booking.id}/iptal`}
-      className="rounded-xl bg-red-600 px-4 py-2 text-center text-sm font-bold text-white transition hover:bg-red-700"
+      className={buttonClass({ variant: "dangerSoft", size: "sm" })}
     >
       {isGerman ? "Stornieren" : "İptal Et"}
     </Link>

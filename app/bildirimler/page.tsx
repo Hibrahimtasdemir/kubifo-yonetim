@@ -10,6 +10,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 type NotificationView = "all" | "unread";
@@ -402,7 +403,7 @@ export default async function NotificationsPage({
   actions={
     <Link
       href="/bildirimler/ayarlar"
-      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253] bg-[#264253] px-5 py-2.5 text-sm font-black text-white transition hover:bg-[#1d3442]"
+      className={buttonClass({ variant: "secondary" })}
     >
       {t.settings}
     </Link>

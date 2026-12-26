@@ -15,6 +15,7 @@ import ToastNotification from "@/components/ui/ToastNotification";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   searchParams: Promise<{
@@ -200,7 +201,7 @@ export default async function CampaignsPage({
             canManage ? (
               <Link
                 href="/kampanyalar/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
+                className={buttonClass({ variant: "primary" })}
               >
                 {locale === "de"
                   ? "+ Neue Kampagne"
@@ -353,7 +354,7 @@ export default async function CampaignsPage({
                   <div className="mt-auto flex justify-end pt-4">
                     <Link
                       href={`/kampanyalar/${campaign.id}`}
-                      className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                      className={buttonClass({ variant: "soft", size: "sm" })}
                     >
                       {locale === "de"
                         ? "Details & Fortschritt"

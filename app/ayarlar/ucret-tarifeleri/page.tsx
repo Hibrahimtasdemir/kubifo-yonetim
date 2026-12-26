@@ -14,6 +14,7 @@ import {
   updateEducationFeePlan,
 } from "./actions";
 import { getCurrentYearMonthInBerlin } from "@/lib/format/berlin-month";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type EducationFeePlan = {
   id: string;
@@ -309,14 +310,14 @@ export default async function FeePlansPage({
             <>
               <Link
                 href="/donem-yonetimi"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-5 py-3 text-sm font-bold text-blue-700 transition hover:bg-blue-100"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Schuljahresverwaltung" : "Dönem Yönetimi"}
               </Link>
 
               <Link
                 href="/ogrenciler/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "Neue Schüleranmeldung" : "Yeni Öğrenci Kaydı"}
               </Link>
@@ -633,7 +634,7 @@ export default async function FeePlansPage({
             <div className="flex justify-end md:col-span-2 xl:col-span-4">
               <button
                 type="submit"
-                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-6 py-3 font-bold text-white transition hover:bg-[#1b3140] sm:w-auto"
+                className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
               >
                 {isGerman ? "Tarif speichern" : "Tarifeyi Kaydet"}
               </button>
@@ -1019,7 +1020,7 @@ export default async function FeePlansPage({
                           <div className="flex justify-end sm:col-span-2">
                             <button
                               type="submit"
-                              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700 sm:w-auto"
+                              className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
                             >
                               {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
                             </button>
@@ -1051,11 +1052,11 @@ export default async function FeePlansPage({
 
                         <button
                           type="submit"
-                          className={`inline-flex min-h-10 w-full items-center justify-center rounded-xl border px-4 py-2 text-sm font-bold transition ${
-                            plan.is_active
-                              ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                          }`}
+                          className={buttonClass({
+                              variant: plan.is_active ? "warning" : "success",
+                              size: "sm",
+                              className: "w-full",
+                            })}
                         >
                           {plan.is_active
                             ? isGerman

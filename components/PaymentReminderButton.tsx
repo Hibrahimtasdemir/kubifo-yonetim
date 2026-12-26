@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ReminderLanguage = "tr" | "de";
 
@@ -102,7 +103,7 @@ export default function PaymentReminderButton(
     setLanguage("tr");
     setIsOpen(true);
   }}
-  className="inline-flex min-h-10 flex-1 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 sm:flex-none"
+  className={buttonClass({ variant: "soft", size: "sm", className: "flex-1 sm:flex-none" })}
 >
   {t("paymentReminder.open")}
 </button>
@@ -192,7 +193,7 @@ export default function PaymentReminderButton(
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 font-bold text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("paymentReminder.closeButton")}
               </button>
@@ -200,7 +201,7 @@ export default function PaymentReminderButton(
               <button
                 type="button"
                 onClick={copyReminderText}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
+                className={buttonClass({ variant: "primary" })}
               >
                 {copyState === "copied"
                   ? t("paymentReminder.copied")

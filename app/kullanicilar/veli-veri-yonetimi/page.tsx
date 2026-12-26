@@ -7,6 +7,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type GuardianRow = {
   id: string;
@@ -216,7 +217,7 @@ export default async function GuardianDataManagementPage() {
           actions={
             <Link
               href="/kullanicilar"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman
                 ? "Zur Benutzerverwaltung"
@@ -435,7 +436,7 @@ export default async function GuardianDataManagementPage() {
                         <td data-card="action" className="py-4">
                           <Link
                             href={`/kullanicilar/veli-veri-yonetimi/${row.guardian.id}`}
-                            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] transition hover:bg-[#dce9ef]"
+                            className={buttonClass({ variant: "soft", size: "sm" })}
                           >
                             {isGerman
                               ? "Prüfen"

@@ -15,6 +15,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import BoardMinutesOverview from "@/components/board/BoardMinutesOverview";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type BoardPosition = {
   id: string;
@@ -214,7 +215,7 @@ export default async function BoardPage({
             canManageBoard ? (
               <Link
                 href="#yonetim-islemleri"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "Vorstandsaktionen" : "Yönetim İşlemleri"}
               </Link>
@@ -348,7 +349,7 @@ export default async function BoardPage({
                           {canManageBoard && assignment && (
                             <Link
                               href={`/yonetim-kurulu/atamalar/${assignment.id}/sonlandir`}
-                              className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
+                              className={buttonClass({ variant: "dangerSoft", size: "sm", className: "mt-4" })}
                             >
                               {isGerman ? "Aufgabe beenden" : "Görevi Sonlandır"}
                             </Link>
@@ -412,7 +413,7 @@ export default async function BoardPage({
                             {canManageBoard && assignment && (
                               <Link
                                 href={`/yonetim-kurulu/atamalar/${assignment.id}/sonlandir`}
-                                className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-red-700"
+                                className={buttonClass({ variant: "dangerSoft", size: "sm", className: "mt-4" })}
                               >
                                 {isGerman ? "Aufgabe beenden" : "Görevi Sonlandır"}
                               </Link>
@@ -572,7 +573,7 @@ export default async function BoardPage({
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                  className={buttonClass({ variant: "primary", className: "w-full" })}
                 >
                   {isGerman ? "Position speichern" : "Görevi Kaydet"}
                 </button>
@@ -657,7 +658,7 @@ export default async function BoardPage({
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-blue-600 px-5 py-3 font-bold text-white transition hover:bg-blue-700"
+                  className={buttonClass({ variant: "primary", className: "w-full" })}
                 >
                   {isGerman ? "Mitglied speichern" : "Üyeyi Kaydet"}
                 </button>
@@ -764,7 +765,7 @@ export default async function BoardPage({
 
                 <button
                   type="submit"
-                  className="w-full rounded-xl bg-emerald-600 px-5 py-3 font-bold text-white transition hover:bg-emerald-700"
+                  className={buttonClass({ variant: "primary", className: "w-full" })}
                 >
                   {isGerman ? "Position zuweisen" : "Görevi Ata"}
                 </button>

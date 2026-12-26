@@ -11,6 +11,7 @@ import {
   previewBankCsv,
   type PreviewState,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 import BankImportConfirmation
   from "./BankImportConfirmation";
@@ -322,7 +323,7 @@ export default function BankCsvPreview({
         <button
           type="submit"
           disabled={busy}
-          className="mt-5 min-h-11 rounded-xl bg-[#264253] px-5 py-3 font-bold text-white disabled:opacity-50"
+          className={buttonClass({ variant: "primary", className: "mt-5" })}
         >
           {pending
             ? t.processing

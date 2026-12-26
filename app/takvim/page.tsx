@@ -12,6 +12,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   searchParams: Promise<{
@@ -301,7 +302,7 @@ export default async function CalendarPage({ searchParams }: Props) {
             canCreate ? (
               <Link
                 href="/takvim/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-2 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
+                className={buttonClass({ variant: "primary" })}
               >
                 + {locale === "de" ? "Neuer Termin" : "Yeni Etkinlik"}
               </Link>
@@ -336,21 +337,21 @@ export default async function CalendarPage({ searchParams }: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href={`/takvim?month=${previousMonth}`}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+                className={buttonClass({ variant: "secondary", size: "sm" })}
               >
                 ← <span className="ml-1 hidden sm:inline">{locale === "de" ? "Zurück" : "Önceki"}</span>
               </Link>
 
               <Link
                 href="/takvim"
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                className={buttonClass({ variant: "secondary", size: "sm" })}
               >
                 {locale === "de" ? "Heute" : "Bugün"}
               </Link>
 
               <Link
                 href={`/takvim?month=${nextMonth}`}
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+                className={buttonClass({ variant: "secondary", size: "sm" })}
               >
                 <span className="mr-1 hidden sm:inline">{locale === "de" ? "Weiter" : "Sonraki"}</span> →
               </Link>

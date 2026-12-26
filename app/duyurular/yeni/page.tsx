@@ -5,6 +5,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import ToastNotification from "@/components/ui/ToastNotification";
 import AnnouncementCreateForm from "@/components/announcements/AnnouncementCreateForm";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   searchParams: Promise<{
@@ -164,7 +165,7 @@ export default async function NewAnnouncementPage({
           actions={
             <Link
               href="/duyurular"
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               <span aria-hidden="true">←</span>
               {t("header.back")}

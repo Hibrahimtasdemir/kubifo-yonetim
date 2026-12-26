@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale } from "next-intl/server";
 import SignOutButton from "@/components/SignOutButton";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default async function UnauthorizedPage() {
   const locale = await getLocale();
@@ -118,7 +119,7 @@ export default async function UnauthorizedPage() {
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-sm font-black text-[#264253] transition hover:bg-[#dfecef]"
+            className={buttonClass({ variant: "secondary" })}
           >
             <svg
               aria-hidden="true"

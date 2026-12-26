@@ -7,6 +7,7 @@ import StatusPill from "@/components/ui/StatusPill";
 import { requireAnyRole } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { deleteDonor } from "../../actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type DeleteDonorPageProps = {
   params: Promise<{
@@ -125,13 +126,13 @@ export default async function DeleteDonorPage({
             <div className="flex flex-wrap gap-2">
               <Link
                 href={`/bagiscilar/${donor.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Zurück zum Spender" : "Bağışçı Detayına Dön"}
               </Link>
               <Link
                 href="/bagiscilar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Spenderliste" : "Bağışçı Listesi"}
               </Link>
@@ -320,7 +321,7 @@ export default async function DeleteDonorPage({
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <Link
                 href={`/bagiscilar/${donor.id}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman ? "Abbrechen" : "Vazgeç"}
               </Link>
@@ -328,7 +329,7 @@ export default async function DeleteDonorPage({
               <button
                 type="submit"
                 disabled={!paymentHistoryChecked}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-red-600 px-5 py-3 font-black text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-400"
+                className={buttonClass({ variant: "danger" })}
               >
                 {isGerman ? "Spendereintrag löschen" : "Bağışçı Kaydını Sil"}
               </button>

@@ -17,6 +17,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import CalendarEventEditForm from "@/components/calendar/CalendarEventEditForm";
 import PageHeader from "@/components/ui/PageHeader";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   params: Promise<{
@@ -238,7 +239,7 @@ export default async function CalendarEventEditPage({
           actions={
             <Link
               href={`/takvim/etkinlikler/${event.id}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               ←{" "}
               {locale === "de"

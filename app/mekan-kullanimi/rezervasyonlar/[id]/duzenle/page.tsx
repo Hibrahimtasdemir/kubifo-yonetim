@@ -7,6 +7,7 @@ import ToastNotification from "@/components/ui/ToastNotification";
 import TimeField24h from "@/components/ui/TimeField24h";
 import { updateFacilityBooking } from "../actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type FacilityArea = {
   id: string;
@@ -110,7 +111,7 @@ export default async function EditFacilityBookingPage({
 
           <Link
             href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
-            className="mt-6 inline-block rounded-xl bg-slate-800 px-5 py-3 font-bold text-white"
+            className={buttonClass({ variant: "secondary", className: "mt-6" })}
           >
             {isGerman ? "Zurück zum Tagesplan" : "Günlük plana dön"}
           </Link>
@@ -125,7 +126,7 @@ export default async function EditFacilityBookingPage({
         <header className="rounded-3xl bg-white p-6 shadow-sm">
           <Link
             href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
-            className="text-sm font-semibold text-blue-600 hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-bold text-[#264253] hover:underline"
           >
             {isGerman ? "← Zurück zum Tagesplan" : "← Günlük plana dön"}
           </Link>
@@ -349,14 +350,14 @@ export default async function EditFacilityBookingPage({
           <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-200 pt-6 sm:flex-row sm:justify-end">
             <Link
               href={`/mekan-kullanimi/rezervasyonlar?date=${booking.usage_date}`}
-              className="rounded-xl border border-slate-200 px-5 py-3 text-center font-bold text-slate-700 hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isGerman ? "Abbrechen" : "Vazgeç"}
             </Link>
 
             <button
               type="submit"
-              className="rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+              className={buttonClass({ variant: "primary" })}
             >
               {isGerman ? "Änderungen speichern" : "Değişiklikleri Kaydet"}
             </button>

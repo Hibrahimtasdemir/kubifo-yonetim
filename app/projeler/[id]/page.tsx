@@ -8,6 +8,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -372,41 +373,41 @@ export default async function ProjectDetailPage({ params }: Props) {
       {canEdit && (
         <Link
           href={`/projeler/${project.id}/ekip`}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#00845f] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#006b4d] hover:shadow-md sm:w-auto"
+          className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
         >
           {t("manageTeamButton")}
         </Link>
       )}
 
-      {canEdit && (
-        <Link
-          href={`/projeler/${project.id}/duzenle`}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#1b3140] hover:shadow-md sm:w-auto"
-        >
-          {t("editButton")}
-        </Link>
-      )}
-
       <Link
         href={`/projeler/${project.id}/belgeler`}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#3f647a] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#315267] hover:shadow-md sm:w-auto"
+        className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
       >
         {t("documentsButton")}
       </Link>
 
       <Link
         href={`/projeler/${project.id}/cikti`}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#d9695d] px-4 py-3 text-center text-sm font-bold leading-5 text-white shadow-sm transition hover:bg-[#bd574d] hover:shadow-md sm:w-auto"
+        className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
       >
         {t("exportButton")}
       </Link>
 
       <Link
         href="/projeler"
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-[#9fb3bf] bg-white px-4 py-3 text-center text-sm font-black leading-5 text-[#264253] shadow-sm transition hover:border-[#264253] hover:bg-[#edf4f7] sm:w-auto"
+        className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
       >
         {t("back")}
       </Link>
+
+      {canEdit && (
+        <Link
+          href={`/projeler/${project.id}/duzenle`}
+          className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
+        >
+          {t("editButton")}
+        </Link>
+      )}
     </div>
   }
 />

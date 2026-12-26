@@ -6,6 +6,7 @@ import { hasPermission } from "@/lib/permissions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import PrintProjectButton from "@/components/projects/PrintProjectButton";
 import { PROJECT_DOCUMENT_BUCKET } from "@/lib/projects/project-documents";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -336,7 +337,7 @@ export default async function ProjectExportPage({ params }: Props) {
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
           <Link
             href={`/projeler/${project.id}`}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-bold text-[#264253] transition hover:border-[#264253] hover:bg-slate-50 sm:w-auto"
+            className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
           >
             {t("back")}
           </Link>
@@ -525,7 +526,7 @@ export default async function ProjectExportPage({ params }: Props) {
                           href={document.signedUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-5 inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-bold text-whitetransition hover:bg-[#1b3140] print:hidden"
+                          className={buttonClass({ variant: "soft", size: "sm", className: "mt-5 w-full print:hidden" })}
                         >
                           {t("openDocument")}
                         </a>

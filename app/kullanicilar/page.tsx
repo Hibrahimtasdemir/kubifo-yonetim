@@ -12,6 +12,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type UserProfile = {
   id: string;
@@ -302,7 +303,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
             <>
               <Link
                 href="/kullanicilar/veli-veri-yonetimi"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-5 py-3 text-center text-sm font-black text-[#264253] transition hover:bg-[#dce9ef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {isGerman
                   ? "Elterndaten verwalten"
@@ -311,7 +312,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
 
               <Link
                 href="/kullanicilar/yeni"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-center font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                className={buttonClass({ variant: "primary" })}
               >
                 {isGerman ? "+ Neuer Benutzer" : "+ Yeni Kullanıcı"}
               </Link>
@@ -518,7 +519,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
                       <td data-card="action" className="px-4 py-4">
                         <Link
                           href={`/kullanicilar/${user.id}/duzenle`}
-                          className="inline-flex min-h-10 items-center rounded-xl border border-[#264253]/15 bg-[#edf4f7] px-3 py-2 text-sm font-black text-[#264253] transition hover:border-[#264253]/25 hover:bg-[#dce9ef]"
+                          className={buttonClass({ variant: "soft", size: "sm" })}
                         >
                           {isGerman ? "Bearbeiten" : "Düzenle"}
                         </Link>
@@ -539,7 +540,7 @@ export default async function UsersPage({ searchParams }: UsersPageProps) {
               action={
                 <Link
                   href="/kullanicilar/yeni"
-                  className="inline-flex rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 font-black text-white shadow-sm transition hover:from-[#1d3542] hover:to-[#264253]"
+                  className={buttonClass({ variant: "primary" })}
                 >
                   {isGerman ? "+ Neuer Benutzer" : "+ Yeni Kullanıcı"}
                 </Link>

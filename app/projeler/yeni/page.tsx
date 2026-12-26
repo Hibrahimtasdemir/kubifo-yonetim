@@ -7,6 +7,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { createProject } from "./actions";
 import FormDraftKeeper from "@/components/forms/FormDraftKeeper";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   searchParams: Promise<{
@@ -78,7 +79,7 @@ export default async function NewProjectPage({
           actions={
             <Link
               href="/projeler"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("back")}
             </Link>

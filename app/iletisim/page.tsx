@@ -10,6 +10,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type CampaignStatus =
   | "draft"
@@ -343,7 +344,7 @@ export default async function CommunicationCenterPage({
           actions={
             <Link
               href="/iletisim/yeni"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1b3140]"
+              className={buttonClass({ variant: "primary" })}
             >
               + {copy.newMessage}
             </Link>
@@ -454,7 +455,7 @@ export default async function CommunicationCenterPage({
                 <div className="mt-auto pt-5">
                   <Link
                     href={card.href}
-                    className="inline-flex min-h-10 w-full items-center justify-center rounded-xl bg-white px-4 py-2 text-sm font-black text-slate-800 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none"
+                    className={buttonClass({ variant: "soft", size: "sm", className: "w-full" })}
                   >
                     {copy.prepare} →
                   </Link>
@@ -504,7 +505,7 @@ export default async function CommunicationCenterPage({
             actions={
               <Link
                 href="/iletisim/kampanyalar"
-                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary", size: "sm" })}
               >
                 {copy.viewAllCampaigns} →
               </Link>

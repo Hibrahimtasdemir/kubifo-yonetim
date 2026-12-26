@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import EmptyState from "@/components/ui/EmptyState";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type BoardMeetingMinuteOverviewRow = {
   id: string;
@@ -79,7 +80,7 @@ export default async function BoardMinutesOverview() {
         <div className="flex flex-wrap gap-2">
           <Link
             href="/yonetim-kurulu/protokoller"
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
+            className={buttonClass({ variant: "secondary", size: "sm" })}
           >
             {isGerman ? "Alle Protokolle" : "Tüm Protokoller"}
           </Link>
@@ -87,7 +88,7 @@ export default async function BoardMinutesOverview() {
           {canManage && (
             <Link
               href="/yonetim-kurulu/protokoller/yeni"
-              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-bold text-white hover:bg-[#1b3140]"
+              className={buttonClass({ variant: "primary", size: "sm" })}
             >
               {isGerman ? "Neues Protokoll" : "Yeni Protokol"}
             </Link>

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useLocale } from "next-intl";
 import { savePushSubscription } from "@/app/bildirimler/ayarlar/actions";
 import { getPublicVapidKey } from "@/lib/env/public";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const DISMISS_KEY =
   "kubifo:push-optin-dismissed-until";
@@ -310,7 +311,7 @@ export default function PushOptInBanner() {
             type="button"
             disabled={isPending}
             onClick={enablePush}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl bg-violet-600 px-4 py-2 text-sm font-black text-white transition hover:bg-violet-700 disabled:opacity-60"
+            className={buttonClass({ variant: "primary", size: "sm" })}
           >
             {isGerman
               ? "Benachrichtigungen aktivieren"
@@ -321,7 +322,7 @@ export default function PushOptInBanner() {
             type="button"
             disabled={isPending}
             onClick={dismiss}
-            className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-white px-4 py-2 text-sm font-black text-violet-700 transition hover:bg-violet-100 disabled:opacity-60"
+            className={buttonClass({ variant: "secondary", size: "sm" })}
           >
             {isGerman
               ? "Später"

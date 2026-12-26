@@ -12,6 +12,7 @@ import {
   addProjectMember,
   deactivateProjectMember,
 } from "./actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -229,7 +230,7 @@ export default async function ProjectTeamPage({
           actions={
             <Link
               href={`/projeler/${project.id}`}
-              className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-center text-sm font-bold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
+              className={buttonClass({ variant: "secondary", className: "w-full sm:w-auto" })}
             >
               {t("back")}
             </Link>

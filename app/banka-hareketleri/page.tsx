@@ -16,6 +16,7 @@ import {
   type BankTransactionSearchParams,
   type BankTransactionFilters,
 } from "@/lib/bank-import/get-bank-transactions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export const dynamic = "force-dynamic";
 
@@ -176,11 +177,9 @@ const statuses = [
   "ignored",
 ] as const;
 
-const primaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-[#1c3443]";
+const primaryButtonClass = buttonClass({ variant: "primary" });
 
-const secondaryButtonClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-slate-700 transition hover:bg-slate-100";
+const secondaryButtonClass = buttonClass({ variant: "secondary" });
 
 const inputClass =
   "min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none focus:border-[#264253] focus:ring-2 focus:ring-[#264253]/15";

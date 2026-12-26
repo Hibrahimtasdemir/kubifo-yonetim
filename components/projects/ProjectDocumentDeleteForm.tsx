@@ -2,6 +2,7 @@
 
 import { useFormStatus } from "react-dom";
 import { deleteProjectDocument } from "@/app/projeler/[id]/belgeler/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   projectId: string;
@@ -21,7 +22,7 @@ function DeleteButton({
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-rose-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+      className={buttonClass({ variant: "danger", size: "sm" })}
     >
       {pending ? pendingLabel : label}
     </button>

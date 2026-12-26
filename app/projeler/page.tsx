@@ -6,6 +6,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import Link from "next/link";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ProjectStatus =
   | "draft"
@@ -252,7 +253,7 @@ export default async function ProjectsPage() {
     canCreate ? (
       <Link
         href="/projeler/yeni"
-        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1b3140]"
+        className={buttonClass({ variant: "primary" })}
       >
         {t("createButton")}
       </Link>
@@ -354,7 +355,7 @@ export default async function ProjectsPage() {
   <div className="mt-5 border-t border-slate-200 pt-4">
     <Link
       href={`/projeler/${project.id}`}
-      className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-5 py-2.5 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 sm:w-auto"
+      className={buttonClass({ variant: "soft", size: "sm", className: "w-full sm:w-auto" })}
     >
       {t("detailsButton")}
       <span

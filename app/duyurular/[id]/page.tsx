@@ -13,6 +13,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import ToastNotification from "@/components/ui/ToastNotification";
 import AnnouncementReadMarker from "@/components/announcements/AnnouncementReadMarker";
 import AnnouncementAdminActions from "@/components/announcements/AnnouncementAdminActions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -273,7 +274,7 @@ export default async function AnnouncementDetailPage({
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/duyurular"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("header.back")}
               </Link>

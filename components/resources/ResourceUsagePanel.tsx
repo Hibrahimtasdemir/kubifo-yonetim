@@ -9,6 +9,7 @@ import type {
   EducationResourceUsageLocation,
   EducationResourceUsageSummary,
 } from "@/lib/education/resources";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -186,7 +187,7 @@ export default function ResourceUsagePanel({
           onClick={() =>
             setIsOpen(true)
           }
-          className="mt-2 inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-[#264253]/20 bg-white px-3 py-1.5 text-xs font-black text-[#264253] shadow-sm transition hover:border-[#264253]/35 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+          className={buttonClass({ variant: "secondary", size: "sm", className: "mt-2" })}
         >
           {t.where}
 
@@ -325,7 +326,7 @@ export default function ResourceUsagePanel({
                             onClick={() =>
                               setIsOpen(false)
                             }
-                            className="mt-4 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#264253]/20 bg-white px-3.5 py-2 text-xs font-black text-[#264253] shadow-sm transition hover:border-[#264253]/35 hover:bg-[#edf4f7] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+                            className={buttonClass({ variant: "secondary", size: "sm", className: "mt-4" })}
                           >
                             {
                               t.openLocation
@@ -351,7 +352,7 @@ export default function ResourceUsagePanel({
                 onClick={() =>
                   setIsOpen(false)
                 }
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white transition hover:bg-[#1d3542] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t.close}
               </button>

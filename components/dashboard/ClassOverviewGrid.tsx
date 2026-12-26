@@ -7,6 +7,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
 import { formatEuro } from "@/lib/format/euro";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export type DashboardClassOverview = {
   id: string;
@@ -326,14 +327,14 @@ export default async function ClassOverviewGrid({
                   <div className="mt-auto grid gap-2 pt-4 sm:grid-cols-2">
                     <Link
                       href={`/siniflar/${classRoom.id}`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-center text-sm font-bold text-violet-700 transition hover:bg-violet-100"
+                      className={buttonClass({ variant: "soft", size: "sm" })}
                     >
                       {t("classDetails")}
                     </Link>
 
                     <Link
                       href={`/ogrenciler?classId=${classRoom.id}`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-xl bg-blue-600 px-3 py-2 text-center text-sm font-bold text-white transition hover:bg-blue-700"
+                      className={buttonClass({ variant: "secondary", size: "sm" })}
                     >
                       {t("viewStudents")}
                     </Link>
@@ -349,7 +350,7 @@ export default async function ClassOverviewGrid({
             action={
               <Link
                 href="/siniflar"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-5 py-3 font-bold text-white transition hover:bg-violet-700"
+                className={buttonClass({ variant: "primary" })}
               >
                 {t("empty.action")}
               </Link>

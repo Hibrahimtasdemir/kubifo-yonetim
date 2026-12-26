@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default async function NotFound() {
   const t = await getTranslations("FinalI18nAudit8.notFound");
@@ -21,7 +22,7 @@ export default async function NotFound() {
 
         <Link
           href="/dashboard"
-          className="mt-8 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-3 text-sm font-black text-white transition hover:bg-[#1d3542] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
+          className={buttonClass({ variant: "primary", className: "mt-8" })}
         >
           {t("dashboard")}
         </Link>
