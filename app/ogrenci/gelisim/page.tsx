@@ -62,10 +62,10 @@ export default async function StudentProgressPage() {
     </header>
     {!year&&<p className="rounded-xl bg-white p-5">{de?"Kein aktives Schuljahr vorhanden.":"Aktif eğitim yılı bulunamadı."}</p>}
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label={de?"Lernübersicht":"Gelişim özeti"}>
-      {[[`${reviewed.length}/40`,de?"Bewertete Wochen":"Değerlendirilen hafta"],[String(quran),de?"Koranseiten":"Kur'an sayfası"],[String(books),de?"Buchseiten":"Kitap sayfası"],[String(memorization),de?"Wiederholungstage":"Ezber tekrar günü"]].map(([value,label])=><div key={label} className="rounded-xl border bg-white p-4"><p className="text-2xl font-extrabold text-violet-900">{value}</p><p className="mt-1 text-sm text-slate-600">{label}</p></div>)}
+      {[[`${reviewed.length}/40`,de?"Bewertete Wochen":"Değerlendirilen hafta"],[String(quran),de?"Koranseiten":"Kur'an sayfası"],[String(books),de?"Buchseiten":"Kitap sayfası"],[String(memorization),de?"Wiederholungstage":"Ezber tekrar günü"]].map(([value,label])=><div key={label} className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-2xl font-extrabold text-violet-900">{value}</p><p className="mt-1 text-sm text-slate-600">{label}</p></div>)}
     </section>
     <p className="text-sm text-slate-600">{de?"Nur von Lehrkräften abgeschlossene Wochen zählen in den Summen.":"Toplamlar yalnızca öğretmenin değerlendirmesini tamamladığı haftaları kapsar."}</p>
-    <section className="rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold">{de?"40 Wochen":"40 Haftalık Yolculuk"}</h2>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-xl font-bold">{de?"40 Wochen":"40 Haftalık Yolculuk"}</h2>
       <div role="list" className="mt-4 grid grid-cols-5 gap-2 sm:grid-cols-8">{Array.from({length:40},(_,i)=>i+1).map(n=>{
         const w=byWeek.get(n);const done=w?.status==="teacher_reviewed";
         const label=de?`Woche ${n}: ${done?"bewertet":w?"erfasst":"offen"}`:`${n}. hafta: ${done?"değerlendirildi":w?"kayıtlı":"henüz kayıt yok"}`;
@@ -73,7 +73,7 @@ export default async function StudentProgressPage() {
       })}</div>
       <p className="mt-3 text-xs text-slate-600">{de?"✓ Bewertet · Violett: erfasst · Grau: offen":"✓ Değerlendirildi · Mor: Kayıtlı · Gri: Henüz kayıt yok"}</p>
     </section>
-    <section className="rounded-2xl border bg-white p-5"><h2 className="text-xl font-bold">{de?"Meine Meilensteine":"Kişisel Teşvik Rozetlerim"}</h2>
+    <section className="rounded-2xl border border-slate-200 bg-white p-5"><h2 className="text-xl font-bold">{de?"Meine Meilensteine":"Kişisel Teşvik Rozetlerim"}</h2>
       <p className="mt-2 text-sm text-slate-600">{de?"Persönliche Motivation, keine offiziellen Auszeichnungen.":"Kişisel teşvik göstergeleridir; resmî ödül veya başarı notu değildir."}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">{milestones.map(m=><div key={m.key} className={`rounded-xl border p-4 ${m.achieved?"border-emerald-200 bg-emerald-50":"border-slate-200 bg-slate-50"}`}>
         <p className="font-bold">{m.achieved?"✦":"○"} {de?m.de:m.tr}</p><p className="mt-1 text-sm text-slate-600">{de?m.infoDe:m.infoTr}</p><p className="mt-2 text-xs">{m.achieved?(de?"Erreicht":"Kazanıldı"):(de?"Noch offen":"Henüz kazanılmadı")}</p>
