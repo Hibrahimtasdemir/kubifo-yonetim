@@ -555,7 +555,7 @@ export default function StudentQuranLearningTracker({
                               disabled={!canManage}
                               onClick={() => toggleStage(stage.id)}
                               aria-pressed={completed}
-                              className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border text-sm font-black shadow-sm transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-70 ${
+                              className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border text-sm md:h-9 md:w-9 font-black shadow-sm transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-70 ${
                                 completed
                                   ? "border-emerald-600 bg-emerald-600 text-white"
                                   : "border-slate-300 bg-white text-transparent hover:border-emerald-500"

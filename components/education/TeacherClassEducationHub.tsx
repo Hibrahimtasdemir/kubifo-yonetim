@@ -426,7 +426,7 @@ export default function TeacherClassEducationHub(props: Props) {
           </p>
         </div>
 
-        <div className="mt-4 space-y-2">
+        <div className="my-4 space-y-2">
           {tool.metaLines.map((line) => (
             <div key={line} className="flex items-center gap-2 text-xs font-bold text-slate-600">
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${tone.accent}`} />
