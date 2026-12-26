@@ -346,14 +346,7 @@ const initialOpenWeekId =
           }
           description={t("detail.header.description")}
           actions={
-  <div className="flex flex-wrap items-center gap-3">
-    <Link
-      href={`/mufredat/${id}/drive`}
-      className={buttonClass({ variant: "primary" })}
-    >
-      {locale === "de" ? "Drive-Zuordnung" : "Drive Eşleştirme"}
-    </Link>
-
+  <div className="flex flex-wrap items-center gap-2 lg:justify-end">
     <Link
       href={`/mufredat/${id}/kaynaklar`}
       className={buttonClass({ variant: "secondary" })}
@@ -364,10 +357,17 @@ const initialOpenWeekId =
     </Link>
 
     <Link
-      href={`/mufredat/${id}`}
+      href="/mufredat"
       className={buttonClass({ variant: "secondary" })}
     >
       {t("detail.actions.back")}
+    </Link>
+
+    <Link
+      href={`/mufredat/${id}/drive`}
+      className={buttonClass({ variant: "primary" })}
+    >
+      {locale === "de" ? "Drive-Zuordnung" : "Drive Eşleştirme"}
     </Link>
   </div>
 }

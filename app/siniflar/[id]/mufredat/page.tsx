@@ -732,7 +732,7 @@ export default async function ClassCurriculumPage({
               {isAdmin && (
                 <Link
                   href={`/mufredat/${program.id}`}
-                  className={brandSoftActionClassName}
+                  className={secondaryActionClassName}
                 >
                   {t("actions.openMasterCurriculum")}
                 </Link>

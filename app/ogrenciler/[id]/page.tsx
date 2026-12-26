@@ -329,7 +329,8 @@ export default async function StudentDetailPage({
     guardian: t("relationships.guardian"),
     other: t("relationships.other"),
     // Eski kayıtlarda kod yerine Almanca metin saklanmış.
-    "Erziehungsberechtigte/r": t("relationships.guardian"),
+    "Erziehungsberechtigte/r":
+      locale === "de" ? "Erziehungsberechtigte/r" : t("relationships.parent"),
   };
 
   const paymentStatusLabels: Record<PaymentStatus, string> = {

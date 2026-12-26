@@ -653,7 +653,7 @@ export default function LessonPreparationForm({
               <button
                 type="submit"
                 disabled={isUploadingResource}
-                className={buttonClass({ variant: "primary" })}
+                className={buttonClass({ variant: "primary", className: "sm:w-fit" })}
               >
                 {isUploadingResource
                   ? labels.resources.uploading
@@ -766,7 +766,7 @@ export default function LessonPreparationForm({
               <button
                 type="submit"
                 disabled={isAddingLink}
-                className={buttonClass({ variant: "primary" })}
+                className={buttonClass({ variant: "primary", className: "sm:w-fit" })}
               >
                 {isAddingLink
                   ? labels.resources.addingLink

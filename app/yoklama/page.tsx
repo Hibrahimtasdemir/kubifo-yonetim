@@ -630,7 +630,7 @@ export default async function AttendanceOverviewPage({
             action="/yoklama"
             className="rounded-3xl border border-slate-200 bg-slate-50 p-4"
           >
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(180px,0.8fr)_minmax(260px,1fr)_auto_auto] xl:items-end">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(180px,0.8fr)_minmax(260px,1fr)_auto] xl:items-end">
               <div className="min-w-0">
                 <label
                   htmlFor="date"
@@ -668,18 +668,20 @@ export default async function AttendanceOverviewPage({
                   <option value="all">{tAudit("attendance.allRecords")}</option>
                 </select>
               </div>
-              <button
-                type="submit"
-                className={buttonClass({ variant: "primary", size: "field" })}
-              >
-                {isGerman ? "Anzeigen" : "Göster"}
-              </button>
-              <Link
-                href="/yoklama"
-                className={buttonClass({ variant: "secondary" })}
-              >
-                {isGerman ? "Zu heute" : "Bugüne Dön"}
-              </Link>
+              <div className="flex gap-3 sm:col-span-2 xl:col-span-1">
+                <button
+                  type="submit"
+                  className={buttonClass({ variant: "primary", size: "field", className: "flex-1 sm:flex-none" })}
+                >
+                  {isGerman ? "Anzeigen" : "Göster"}
+                </button>
+                <Link
+                  href="/yoklama"
+                  className={buttonClass({ variant: "secondary", size: "field", className: "flex-1 sm:flex-none" })}
+                >
+                  {isGerman ? "Zu heute" : "Bugüne Dön"}
+                </Link>
+              </div>
             </div>
             {hasActiveFilter && (
               <p className="mt-3 text-sm font-semibold text-slate-500">

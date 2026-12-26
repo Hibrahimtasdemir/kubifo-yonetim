@@ -238,7 +238,6 @@ export default async function ClassQuranProgressDashboard({
   };
 
   const secondaryActionClassName = buttonClass({ variant: "secondary" });
-  const brandSoftActionClassName = buttonClass({ variant: "soft" });
 
   return (
     <main className="min-h-screen overflow-x-clip bg-transparent p-4 text-slate-900 sm:p-6 md:p-8">
@@ -253,7 +252,7 @@ export default async function ClassQuranProgressDashboard({
             <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-end">
               <Link
                 href={`/siniflar/${classRoom.id}`}
-                className={brandSoftActionClassName}
+                className={secondaryActionClassName}
               >
                 {t("actions.backToClass")}
               </Link>

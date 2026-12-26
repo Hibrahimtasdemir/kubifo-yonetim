@@ -844,7 +844,9 @@ export default async function StudentRegistrationFormPage({
     other: t(
       "relationships.other"
     ),
-    "Erziehungsberechtigte/r": t("relationships.guardian"),
+    // Eski kayıtlarda kod yerine Almanca metin saklanmış.
+    "Erziehungsberechtigte/r":
+      locale === "de" ? "Erziehungsberechtigte/r" : t("relationships.parent"),
   };
 
   const weekdayLabels = {
