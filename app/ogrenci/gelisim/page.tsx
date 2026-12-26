@@ -5,6 +5,7 @@ import { requireAnyRole } from "@/lib/auth";
 import { getActivePortalRole } from "@/lib/active-portal-view";
 import { requireStudentAccount } from "@/lib/student/access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Week = {id:string;week_number:number;status:string};
 type Day = {quran_pages:number|null;book_pages:number|null;memorization_review:boolean|null};
@@ -53,7 +54,7 @@ export default async function StudentProgressPage() {
     {key:"memory",achieved:memorization>=10,tr:"Ezber Azmi",de:"Wiederholungsfleiß",infoTr:"10 ezber tekrar günü",infoDe:"10 Wiederholungstage"},
   ];
   return <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8"><div className="mx-auto max-w-5xl space-y-6">
-    <Link href="/ogrenci" className="inline-flex min-h-11 items-center rounded-lg border bg-white px-4 py-2 font-semibold">← {de?"Mein Portal":"Öğrenci Portalım"}</Link>
+    <Link href="/ogrenci" className={buttonClass({ variant: "secondary" })}>← {de?"Mein Portal":"Öğrenci Portalım"}</Link>
     <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-violet-900 p-6 text-white">
       <p className="text-sm text-violet-200">KUBIFO · {year?.label??"—"}</p>
       <h1 className="mt-2 text-3xl font-bold">{de?"Meine Lernentwicklung":"40 Haftalık Gelişimim"}</h1>
@@ -78,6 +79,6 @@ export default async function StudentProgressPage() {
         <p className="font-bold">{m.achieved?"✦":"○"} {de?m.de:m.tr}</p><p className="mt-1 text-sm text-slate-600">{de?m.infoDe:m.infoTr}</p><p className="mt-2 text-xs">{m.achieved?(de?"Erreicht":"Kazanıldı"):(de?"Noch offen":"Henüz kazanılmadı")}</p>
       </div>)}</div>
     </section>
-    <Link href="/ogrenci/gecmis" className="inline-flex min-h-11 items-center rounded-lg bg-violet-800 px-4 py-2 font-semibold text-white">{de?"Rückmeldungen ansehen":"Geri bildirimlerimi gör"}</Link>
+    <Link href="/ogrenci/gecmis" className={buttonClass({ variant: "primary" })}>{de?"Rückmeldungen ansehen":"Geri bildirimlerimi gör"}</Link>
   </div></main>;
 }

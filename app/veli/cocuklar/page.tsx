@@ -6,6 +6,7 @@ import { getParentDashboardData } from "@/lib/dashboard/parentDashboardData";
 import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -71,7 +72,7 @@ export default async function ParentChildrenPage() {
             actions={
               <Link
                 href="/dashboard"
-                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t.back}
               </Link>
@@ -104,14 +105,14 @@ export default async function ParentChildrenPage() {
           actions={
             <Link
               href="/dashboard"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-[#264253] transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t.back}
             </Link>
           }
         />
 
-        <Link href="/veli/gunlukler" className="mb-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-800 px-4 py-3 font-bold text-white">{locale === "tr" ? "Bekleyen Günlükler" : "Lerntagebücher zur Prüfung"}</Link>
+        <Link href="/veli/gunlukler" className={buttonClass({ variant: "primary", className: "mb-5" })}>{locale === "tr" ? "Bekleyen Günlükler" : "Lerntagebücher zur Prüfung"}</Link>
         <div className="grid gap-4 lg:grid-cols-2">
           {dashboardData.children.map((child) => {
             const primaryClass = child.classes[0] ?? null;
@@ -144,7 +145,7 @@ export default async function ParentChildrenPage() {
 
                   <Link
                     href={`/veli/cocuklar/${child.id}`}
-                    className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-3 text-xs font-black text-white transition hover:bg-[#1b3140]"
+                    className={buttonClass({ variant: "soft", size: "sm", className: "shrink-0" })}
                   >
                     {t.detail}
                   </Link>

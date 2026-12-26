@@ -7,6 +7,7 @@ import { getGuardianStudentIds } from "@/lib/guardian/access";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import DiaryReviewButtons from "@/components/guardian/DiaryReviewButtons";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 const days = {tr:["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"],de:["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"]};
 const keys = ["prayer_fajr","prayer_dhuhr","prayer_asr","prayer_maghrib","prayer_isha"] as const;
@@ -35,7 +36,7 @@ export default async function GuardianDiariesPage({searchParams}:{searchParams:P
  return <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8"><div className="mx-auto max-w-5xl space-y-5">
  {success==="diary-approved"&&<ToastNotification type="success" title={tr?"Günlük onaylandı.":"Lerntagebuch wurde freigegeben."} description={tr?"Öğretmen artık değerlendirebilir.":"Die Lehrkraft kann es jetzt bewerten."}/>}
  {success==="diary-changes-requested"&&<ToastNotification type="success" title={tr?"Düzeltme istendi.":"Korrektur wurde angefordert."} description={tr?"Günlük, notunla birlikte öğrenciye geri gönderildi.":"Das Lerntagebuch wurde mit deiner Notiz zurückgegeben."}/>}
- <Link href="/veli/cocuklar" className="inline-block rounded-lg border border-slate-300 bg-white px-4 py-2 font-semibold">← {tr?"Çocuklarım":"Meine Kinder"}</Link>
+ <Link href="/veli/cocuklar" className={buttonClass({ variant: "secondary" })}>← {tr?"Çocuklarım":"Meine Kinder"}</Link>
  <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-violet-900 p-6 text-white"><p className="text-sm text-violet-200">KUBIFO · {tr?"Veli portalı":"Elternportal"}</p><h1 className="mt-1 text-3xl font-bold">{tr?"Öğrenme Günlükleri ve Geçmiş":"Lerntagebücher und Verlauf"}</h1><p className="mt-2 text-sm text-violet-100">{tr?"Çocuğunun gönderdiği haftaları inceleyip onaylayabilir veya düzeltme isteyebilirsin.":"Prüfe die eingereichten Wochen und gib sie frei oder fordere eine Korrektur an."}</p></header>
  {!weeks.length&&<p className="rounded-2xl bg-white p-6 text-slate-600">{tr?"Henüz gönderilmiş günlük bulunmuyor.":"Noch keine eingereichten Lerntagebücher vorhanden."}</p>}
  {weeks.map(week=>{const entries=rows.filter(d=>d.diary_week_id===week.id).sort((a,b)=>a.day_of_week-b.day_of_week);return <article key={week.id} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">

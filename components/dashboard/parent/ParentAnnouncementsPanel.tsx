@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import type { NotificationCenterItem } from "@/lib/notifications/announcementNotifications";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -151,7 +152,7 @@ export default async function ParentAnnouncementsPanel({
 
       <Link
         href="/bildirimler"
-        className="mt-3 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253] transition hover:bg-slate-50"
+        className={buttonClass({ variant: "secondary", size: "sm", className: "mt-3 w-full" })}
       >
         {t.openAll}
       </Link>

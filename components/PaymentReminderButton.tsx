@@ -137,7 +137,7 @@ export default function PaymentReminderButton(
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white font-black text-slate-500 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white font-black text-slate-500 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
                 aria-label={t("paymentReminder.close")}
               >
                 ✕

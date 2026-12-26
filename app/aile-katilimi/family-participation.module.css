@@ -129,17 +129,6 @@
   padding: 0.75rem;
 }
 
-.workspace :global(button.bg-\[\#264253\]),
-.workspace :global(a.bg-\[\#264253\]) {
-  background: linear-gradient(90deg, var(--family-brand), #31596f) !important;
-  box-shadow: 0 5px 14px rgb(38 66 83 / 0.14);
-}
-
-.workspace :global(button.bg-\[\#264253\]:hover),
-.workspace :global(a.bg-\[\#264253\]:hover) {
-  background: linear-gradient(90deg, var(--family-brand-dark), var(--family-brand)) !important;
-}
-
 .workspace :global(.bg-emerald-600) {
   box-shadow: 0 4px 12px rgb(5 150 105 / 0.14);
 }

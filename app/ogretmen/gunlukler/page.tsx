@@ -7,6 +7,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import DiaryTeacherReview from "@/components/teacher/DiaryTeacherReview";
 import PageHeader from "@/components/ui/PageHeader";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Week = {id:string;student_id:string;week_number:number;student_note:string|null;parent_note:string|null;book_title:string|null;status:string;teacher_note:string|null};
 type Day = {diary_week_id:string;quran_pages:number|null;book_pages:number|null;memorization_review:boolean|null;memorization_name:string|null};
@@ -84,7 +85,7 @@ export default async function TeacherDiariesPage({
       actions={
         <Link
           href="/dashboard"
-          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+          className={buttonClass({ variant: "secondary" })}
         >
           ← {de ? "Dashboard" : "Öğretmen paneli"}
         </Link>
@@ -108,7 +109,7 @@ export default async function TeacherDiariesPage({
         </span>
         <Link
           href="/ogretmen/gunlukler"
-          className="rounded-lg bg-white px-3 py-2 font-bold text-blue-800 underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className={buttonClass({ variant: "secondary" })}
         >
           {de ? "Alle meine Klassen" : "Tüm sınıflarım"}
         </Link>

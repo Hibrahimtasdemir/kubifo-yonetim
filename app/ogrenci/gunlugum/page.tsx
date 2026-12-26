@@ -7,6 +7,7 @@ import { requireStudentAccount } from "@/lib/student/access";
 import { DIARY_WEEK_COUNT } from "@/lib/student/diary-week";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import LearningDiaryForm, { type DiaryInitialWeek } from "@/components/student/LearningDiaryForm";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type WeekRow = { id: string; week_number: number; status: string; student_note: string | null; parent_note: string | null; book_title: string | null };
 type DayRow = DiaryInitialWeek["days"][number] & { diary_week_id: string };
@@ -74,7 +75,7 @@ export default async function LearningDiaryPage({
   return (
     <main className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-8">
       <div className="mx-auto max-w-5xl space-y-5">
-        <Link href="/ogrenci" className="inline-flex rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold">← {locale === "tr" ? "Öğrenci Portalı" : "Schülerportal"}</Link>
+        <Link href="/ogrenci" className={buttonClass({ variant: "secondary" })}>← {locale === "tr" ? "Öğrenci Portalı" : "Schülerportal"}</Link>
         <header className="rounded-2xl bg-gradient-to-r from-slate-900 to-violet-900 p-6 text-white">
           <p className="text-sm text-violet-200">KUBIFO · {year.label}</p>
           <h1 className="mt-1 text-3xl font-bold">{locale === "tr" ? "Öğrenme Günlüğüm" : "Mein Lerntagebuch"}</h1>

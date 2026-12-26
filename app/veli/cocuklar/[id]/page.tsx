@@ -14,6 +14,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import ParentClassWeeklyOverview from "@/components/dashboard/parent/ParentClassWeeklyOverview";
 import DelightActionLink from "@/components/ui/DelightActionLink";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale = "tr" | "de";
 
@@ -164,7 +165,7 @@ export default async function ParentChildDetailPage({
 
     <Link
       href={`/veli/cocuklar/${id}/gelisim-pasaportu`}
-      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-gradient-to-br from-white to-emerald-50 px-4 py-2.5 text-sm font-black text-emerald-800 shadow-[0_8px_22px_-16px_rgba(16,185,129,0.45)] transition duration-200 hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-[0_13px_26px_-15px_rgba(16,185,129,0.5)] motion-reduce:transform-none motion-reduce:transition-none"
+      className={buttonClass({ variant: "soft" })}
     >
       {t.developmentPassport}
     </Link>

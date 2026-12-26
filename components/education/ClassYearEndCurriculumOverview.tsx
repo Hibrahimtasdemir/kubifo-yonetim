@@ -404,7 +404,7 @@ export default function ClassYearEndCurriculumOverview({
                     null,
                   )
                 }
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white text-xl font-bold text-slate-500 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white text-xl font-bold text-slate-500 transition hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10"
               >
                 ×
               </button>

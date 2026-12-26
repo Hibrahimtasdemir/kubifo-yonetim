@@ -1354,7 +1354,7 @@ return;
                   disabled={isPending}
                   onClick={() => setEditor(null)}
                   aria-label={t.actions.close}
-                  className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white text-xl text-slate-500 transition hover:bg-slate-50"
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-300 bg-white text-xl text-slate-500 transition hover:bg-slate-50"
                 >
                   ×
                 </button>
