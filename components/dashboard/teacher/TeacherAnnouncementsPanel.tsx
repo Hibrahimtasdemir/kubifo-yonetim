@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import type { NotificationCenterItem } from "@/lib/notifications/announcementNotifications";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   locale: "tr" | "de";
@@ -93,7 +94,7 @@ export default async function TeacherAnnouncementsPanel({
 
         <Link
           href="/bildirimler"
-          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white shadow-[0_6px_14px_rgba(38,66,83,0.16)] transition hover:bg-[#1b3140]"
+          className={buttonClass({ variant: "secondary", size: "sm", className: "shrink-0" })}
         >
           {t.open}
         </Link>

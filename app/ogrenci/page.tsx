@@ -6,6 +6,7 @@ import { getActivePortalRole } from "@/lib/active-portal-view";
 import { requireStudentAccount } from "@/lib/student/access";
 import { diaryStatusLabel } from "@/lib/student/diary-week";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type WeekSummary = {
   id: string;
@@ -114,7 +115,7 @@ export default async function StudentPortalPage() {
             </div>
             <Link
               href={`/ogrenci/gunlugum?week=${week.week_number}`}
-              className="inline-flex min-h-11 items-center rounded-lg bg-violet-800 px-4 py-2 text-sm font-bold text-white hover:bg-violet-900"
+              className={buttonClass({ variant: "primary" })}
             >
               {tr ? "Günlüğü düzelt" : "Tagebuch korrigieren"}
             </Link>
@@ -147,7 +148,7 @@ export default async function StudentPortalPage() {
             ) : (
               <p className="mt-3 text-slate-600">{tr ? "Henüz kaydedilmiş bir haftan yok." : "Noch keine Woche erfasst."}</p>
             )}
-            <Link href="/ogrenci/gunlugum" className="mt-4 inline-flex rounded-lg bg-violet-800 px-4 py-2 text-sm font-bold text-white hover:bg-violet-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700">
+            <Link href="/ogrenci/gunlugum" className={buttonClass({ variant: "soft", className: "mt-4" })}>
               {tr ? "Günlüğe git" : "Zum Tagebuch"}
             </Link>
           </section>
@@ -165,14 +166,14 @@ export default async function StudentPortalPage() {
   <div className="mt-5 grid gap-3 sm:grid-cols-2">
     <Link
       href="/ogrenci/gunlugum"
-      className="flex min-h-12 items-center justify-center rounded-xl bg-violet-800 px-4 py-3 text-center text-sm font-bold text-white hover:bg-violet-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+      className={buttonClass({ variant: "primary" })}
     >
       {tr ? "Günlüğümü Aç" : "Tagebuch öffnen"}
     </Link>
 
     <Link
       href="/ogrenci/gelisim"
-      className="flex min-h-12 items-center justify-center rounded-xl border border-violet-300 bg-violet-50 px-4 py-3 text-center text-sm font-bold text-violet-900 hover:bg-violet-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
+      className={buttonClass({ variant: "secondary" })}
     >
       {tr ? "40 Haftalık Gelişimim" : "Meine Lernentwicklung"}
     </Link>

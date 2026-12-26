@@ -16,6 +16,7 @@ import DelightActionLink from "@/components/ui/DelightActionLink";
 import AttentionGlow from "@/components/ui/AttentionGlow";
 import DelightActionTile from "@/components/ui/DelightActionTile";
 import { formatMeetingDay } from "@/lib/format/meeting-day";
+import { buttonClass } from "@/lib/ui/button-class";
 type AppLocale = "tr" | "de";
 
 const copy = {
@@ -566,7 +567,7 @@ export default async function ParentDashboard({
 
                 <Link
                   href="/veli/cocuklar"
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253] transition hover:bg-slate-50"
+                  className={buttonClass({ variant: "secondary", size: "sm" })}
                 >
                   {t.childrenAll}
                 </Link>
@@ -606,7 +607,7 @@ export default async function ParentDashboard({
 
                         <Link
                           href={`/veli/cocuklar/${child.id}`}
-                          className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 text-xs font-black text-[#264253] transition hover:bg-slate-50"
+                          className={buttonClass({ variant: "soft", size: "sm", className: "shrink-0" })}
                         >
                           {t.detail}
                         </Link>

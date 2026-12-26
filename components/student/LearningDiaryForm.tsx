@@ -5,6 +5,7 @@ import ToastNotification from "@/components/ui/ToastNotification";
 import { diaryStatusLabel, getStartDiaryWeek, isDiaryWeekEditable } from "@/lib/student/diary-week";
 import { submitDiaryForGuardian } from "@/app/ogrenci/gunlugum/submit-action";
 import { saveDiaryDraft, type DiaryDay } from "@/app/ogrenci/gunlugum/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export type DiaryInitialWeek = { weekNumber: number; status: string; studentNote: string; bookTitle: string; parentNote: string; days: DiaryDay[] };
 type Props = { academicYearId: string; initialWeeks: DiaryInitialWeek[]; requestedWeek: number | null; locale: "tr" | "de" };
@@ -238,10 +239,10 @@ export default function LearningDiaryForm({ academicYearId, initialWeeks, reques
         {tr ? "Notlarım" : "Meine Notizen"}
         <textarea maxLength={4000} rows={4} disabled={!editable || pending} value={note} onChange={(e) => { setNote(e.target.value); setDirty(true); }} className="rounded-xl border border-slate-300 p-3 font-normal" />
       </label>
-      {editable && <button type="button" onClick={save} disabled={pending} className="rounded-xl bg-violet-800 px-6 py-3 font-semibold text-white disabled:opacity-50">
+      {editable && <button type="button" onClick={save} disabled={pending} className={buttonClass({ variant: saved && !dirty ? "secondary" : "primary", className: "w-full sm:w-auto" })}>
         {pending ? (tr ? "Kaydediliyor…" : "Speichern…") : (tr ? "Taslak kaydet" : "Entwurf speichern")}
       </button>}
-      {editable && saved && <button type="button" onClick={submitToGuardian} disabled={pending || dirty} className="ml-0 rounded-xl border border-violet-700 px-6 py-3 font-semibold text-violet-900 disabled:opacity-50 sm:ml-3">
+      {editable && saved && <button type="button" onClick={submitToGuardian} disabled={pending || dirty} className={buttonClass({ variant: dirty ? "secondary" : "primary", className: "w-full sm:ml-3 sm:w-auto" })}>
         {tr ? "Veliye gönder" : "An Eltern senden"}
       </button>}
       {dirty && <p className="mt-2 text-sm text-amber-800" role="status">{tr ? "Değişiklikleri göndermeden önce taslak olarak kaydet." : "Bitte Änderungen zuerst speichern."}</p>}

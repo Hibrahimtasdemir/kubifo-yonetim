@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { formatMeetingDay } from "@/lib/format/meeting-day";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export type TeacherClassWorkspaceItem = {
   classId: string;
@@ -282,7 +283,7 @@ export default function TeacherClassWorkspace({
 
           <Link
             href="/siniflar"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-5 text-[14px] font-black text-white shadow-[0_8px_18px_rgba(38,66,83,0.20)] transition hover:bg-[#1b3140] hover:shadow-[0_10px_22px_rgba(38,66,83,0.25)]"
+            className={buttonClass({ variant: "secondary", className: "shrink-0" })}
           >
             {t.all}
           </Link>
@@ -510,23 +511,21 @@ export default function TeacherClassWorkspace({
                   <div className="mt-5 flex flex-wrap gap-2 border-t border-slate-200 pt-5">
                     <Link
                       href={`/siniflar/${item.classId}`}
-                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 text-[13px] font-black text-white transition hover:bg-[#1b3140]"
+                      className={buttonClass({ variant: "soft" })}
                     >
                       {t.classOpen}
                     </Link>
                     <Link
   href={`/siniflar/${item.classId}/yil-sonu-raporu`}
-  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-300 bg-emerald-50 px-4 text-[13px] font-black text-emerald-800 transition hover:bg-emerald-100"
+  className={buttonClass({ variant: "secondary" })}
 >
   {t.yearEndReport}
 </Link>
                     <Link
                       href={`/yoklama?date=${item.attendanceDate ?? attendanceDate}`}
-                      className={`inline-flex min-h-11 items-center justify-center rounded-xl px-4 text-[13px] font-black transition ${
-                        item.attendanceState === "pending"
-                          ? "bg-[#264253] text-white hover:bg-[#1b3140]"
-                          : "border border-[#264253] bg-white text-[#264253] hover:bg-slate-50"
-                      }`}
+                      className={buttonClass({
+                            variant: item.attendanceState === "pending" ? "primary" : "secondary",
+                          })}
                     >
                       {t.attendance}
                     </Link>
@@ -535,7 +534,7 @@ export default function TeacherClassWorkspace({
                       item.focusWeekId && (
                         <Link
                           href={`/siniflar/${item.classId}/mufredat?week=${item.focusWeekNumber}`}
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-300 bg-blue-50 px-4 text-[13px] font-black text-blue-800 transition hover:bg-blue-100"
+                          className={buttonClass({ variant: "secondary" })}
                         >
                           {t.week}{" "}
                           {item.focusWeekNumber}
@@ -546,12 +545,9 @@ export default function TeacherClassWorkspace({
                       item.focusWeekId && (
                         <Link
                           href={`/siniflar/${item.classId}/mufredat/${item.focusWeekId}/ders-hazirligi`}
-                          className={`inline-flex min-h-11 items-center justify-center rounded-xl border px-4 text-[13px] font-black transition ${
-                            item.preparationStatus ===
-                            "completed"
-                              ? "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                              : "border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100"
-                          }`}
+                          className={buttonClass({
+                              variant: item.preparationStatus === "completed" ? "secondary" : "warning",
+                            })}
                         >
                           {t.preparationOpen}
                         </Link>

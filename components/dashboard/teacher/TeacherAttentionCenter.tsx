@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import AttentionGlow from "@/components/ui/AttentionGlow";
 import { sortTeacherPriorityItems } from "@/lib/dashboard/teacher-priority-sort";
+import { buttonClass } from "@/lib/ui/button-class";
 export type TeacherAttentionItem = {
   id: string;
   kind:
@@ -239,7 +240,7 @@ export default async function TeacherAttentionCenter({
 
           <Link
             href="/bildirimler"
-            className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-5 text-[14px] font-black text-white shadow-[0_8px_18px_rgba(38,66,83,0.20)] transition hover:bg-[#1b3140] hover:shadow-[0_10px_22px_rgba(38,66,83,0.25)]"
+            className={buttonClass({ variant: "secondary", className: "shrink-0" })}
           >
             {t.all}
           </Link>

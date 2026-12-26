@@ -8,6 +8,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import SectionCard from "@/components/ui/SectionCard";
 import StatCard from "@/components/ui/StatCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -187,7 +188,7 @@ export default async function ParentDevelopmentPassportPage({
           actions={
             <Link
               href={`/veli/cocuklar/${id}`}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+              className={buttonClass({ variant: "secondary" })}
             >
               ← {t.back}
             </Link>

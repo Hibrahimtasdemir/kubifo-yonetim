@@ -17,6 +17,7 @@ import type { FamilyParticipationListItem } from "@/lib/family-participation/ser
 import type { FamilyParticipationItemType } from "@/lib/family-participation/types";
 import SectionCard from "@/components/ui/SectionCard";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   locale: "tr" | "de";
@@ -770,7 +771,7 @@ export default function FamilyParticipationWorkspace({
               setEditingItem(null);
               setShowCreate((value) => !value);
             }}
-            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-[#264253] px-4 py-2 text-sm font-black text-white transition hover:bg-[#1f3644]"
+            className={buttonClass({ variant: "primary" })}
           >
             + {ui.add}
           </button>
@@ -795,7 +796,7 @@ export default function FamilyParticipationWorkspace({
             <button
               type="button"
               onClick={() => setShowCreate(false)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700"
+              className={buttonClass({ variant: "secondary" })}
             >
               {ui.close}
             </button>
@@ -962,7 +963,7 @@ export default function FamilyParticipationWorkspace({
               name="workflowAction"
               value="draft"
               disabled={isPending}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 disabled:opacity-60"
+              className={buttonClass({ variant: "secondary" })}
             >
               {isPending
                 ? ui.saving
@@ -975,7 +976,7 @@ export default function FamilyParticipationWorkspace({
                 name="workflowAction"
                 value="publish"
                 disabled={isPending}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-emerald-600 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                className={buttonClass({ variant: "primary" })}
               >
                 {ui.publishNow}
               </button>
@@ -985,7 +986,7 @@ export default function FamilyParticipationWorkspace({
                 name="workflowAction"
                 value="submit"
                 disabled={isPending}
-                className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-700 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                className={buttonClass({ variant: "primary" })}
               >
                 {ui.submitApproval}
               </button>
@@ -1006,7 +1007,7 @@ export default function FamilyParticipationWorkspace({
             <button
               type="button"
               onClick={() => setEditingItem(null)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-700"
+              className={buttonClass({ variant: "secondary" })}
             >
               {ui.cancel}
             </button>
@@ -1145,7 +1146,7 @@ export default function FamilyParticipationWorkspace({
                   : "draft"
               }
               disabled={isPending}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-violet-600 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+              className={buttonClass({ variant: "primary" })}
             >
               {isPending ? ui.saving : ui.update}
             </button>
@@ -1157,7 +1158,7 @@ export default function FamilyParticipationWorkspace({
                   name="workflowAction"
                   value="submit"
                   disabled={isPending}
-                  className="inline-flex min-h-12 items-center justify-center rounded-xl bg-amber-700 px-5 py-2 text-sm font-black text-white disabled:opacity-60"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {ui.submitApproval}
                 </button>
@@ -1320,7 +1321,7 @@ export default function FamilyParticipationWorkspace({
                         expanded ? null : item.id,
                       )
                     }
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-black text-slate-700 hover:bg-slate-100"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {expanded
                       ? ui.close
@@ -1352,7 +1353,7 @@ export default function FamilyParticipationWorkspace({
                                 href={href}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white shadow-sm transition hover:bg-[#1d3443]"
+                                className={buttonClass({ variant: "primary", className: "shrink-0" })}
                               >
                                 {ui.open} →
                               </a>
@@ -1459,7 +1460,7 @@ export default function FamilyParticipationWorkspace({
                                         window.location.reload();
                                       })
                                     }
-                                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
+                                    className={buttonClass({ variant: "soft" })}
                                   >
                                     {ui.acknowledge}
                                   </button>
@@ -1477,7 +1478,7 @@ export default function FamilyParticipationWorkspace({
                                       behavior: "smooth",
                                     });
                                   }}
-                                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-black text-violet-700 transition hover:bg-violet-100"
+                                  className={buttonClass({ variant: "secondary" })}
                                 >
                                   {ui.edit}
                                 </button>
@@ -1500,7 +1501,7 @@ export default function FamilyParticipationWorkspace({
                                       window.location.reload();
                                     })
                                   }
-                                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-800 transition hover:bg-amber-100"
+                                  className={buttonClass({ variant: "soft" })}
                                 >
                                   {ui.submitApproval}
                                 </button>
@@ -1526,7 +1527,7 @@ export default function FamilyParticipationWorkspace({
                                           window.location.reload();
                                         })
                                       }
-                                      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-3 py-2 text-xs font-black text-white transition hover:bg-emerald-700"
+                                      className={buttonClass({ variant: "success" })}
                                     >
                                       {ui.approve}
                                     </button>
@@ -1558,7 +1559,7 @@ export default function FamilyParticipationWorkspace({
                                           window.location.reload();
                                         });
                                       }}
-                                      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
+                                      className={buttonClass({ variant: "dangerSoft" })}
                                     >
                                       {ui.reject}
                                     </button>
@@ -1585,7 +1586,7 @@ export default function FamilyParticipationWorkspace({
                                             window.location.reload();
                                           })
                                         }
-                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black text-emerald-700 transition hover:bg-emerald-100"
+                                        className={buttonClass({ variant: "soft" })}
                                       >
                                         {ui.publishAction}
                                       </button>
@@ -1608,7 +1609,7 @@ export default function FamilyParticipationWorkspace({
                                             window.location.reload();
                                           })
                                         }
-                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-black text-slate-700 transition hover:bg-slate-50"
+                                        className={buttonClass({ variant: "warning" })}
                                       >
                                         {ui.archiveAction}
                                       </button>
@@ -1631,7 +1632,7 @@ export default function FamilyParticipationWorkspace({
                                             window.location.reload();
                                           })
                                         }
-                                        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black text-amber-700 transition hover:bg-amber-100"
+                                        className={buttonClass({ variant: "secondary" })}
                                       >
                                         {ui.restoreDraft}
                                       </button>
@@ -1666,7 +1667,7 @@ export default function FamilyParticipationWorkspace({
                                       window.location.reload();
                                     });
                                   }}
-                                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100"
+                                  className={buttonClass({ variant: "dangerSoft" })}
                                 >
                                   {ui.delete}
                                 </button>
@@ -1700,7 +1701,7 @@ export default function FamilyParticipationWorkspace({
                     ),
               )
             }
-            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2 text-sm font-black text-slate-700 hover:bg-slate-50"
+            className={buttonClass({ variant: "secondary" })}
           >
             {visibleCount >= filteredItems.length
               ? ui.showLess

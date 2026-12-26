@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { reviewDiaryAsTeacher } from "@/app/ogretmen/gunlukler/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export default function DiaryTeacherReview({weekId,locale}:{weekId:string;locale:"tr"|"de"}) {
   const [note,setNote]=useState("");
@@ -20,7 +21,7 @@ export default function DiaryTeacherReview({weekId,locale}:{weekId:string;locale
       params.set("success","diary-reviewed");
       router.replace(`/ogretmen/gunlukler?${params}`,{scroll:false});
       router.refresh();
-    })} className="min-h-11 rounded-lg bg-violet-800 px-5 py-3 font-semibold text-white disabled:opacity-50">{pending?(de?"Speichern …":"Kaydediliyor …"):(de?"Bewertung abschließen":"Değerlendirmeyi tamamla")}</button>
+    })} className={buttonClass({ variant: "primary" })}>{pending?(de?"Speichern …":"Kaydediliyor …"):(de?"Bewertung abschließen":"Değerlendirmeyi tamamla")}</button>
     {message&&<p role="alert" className="text-sm font-semibold text-red-800">{message}</p>}
   </div>;
 }
