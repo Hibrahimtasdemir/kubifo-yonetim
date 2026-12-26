@@ -9,6 +9,7 @@ import type {
   StudentAssessmentInsights,
   StudentPriority,
 } from "@/lib/education/student-assessment-insights";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type Props = {
   insights: StudentAssessmentInsights;
@@ -222,7 +223,7 @@ export default function StudentAssessmentInsightsCard({
                 <button
                   type="button"
                   onClick={() => setFilter("attention")}
-                  className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200"
+                  className={buttonClass({ variant: "secondary" })}
                 >
                   {de
                     ? "Alle offenen Fälle"
@@ -316,7 +317,7 @@ export default function StudentAssessmentInsightsCard({
                             studentId: student.id,
                           })}
                           data-testid="student-assessment-direct-link"
-                          className="inline-flex min-h-11 items-center justify-center rounded-lg border border-teal-300 bg-white px-4 py-2 text-sm font-bold text-teal-900 transition hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                          className={buttonClass({ variant: "soft" })}
                         >
                           {de
                             ? "Zur Bewertung"

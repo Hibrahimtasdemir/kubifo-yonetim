@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { saveStudentCurriculumAssessments } from "@/app/siniflar/[id]/mufredat/[weekId]/degerlendirmeler/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type SubjectArea = "itikat" | "siyer" | "ahlak" | "ibadet";
 type AssessmentStatus = "" | "developing" | "achieved" | "review_needed";
@@ -103,7 +104,7 @@ function SaveButton({ labels }: { labels: { save: string; saving: string } }) {
     <button
       type="submit"
       disabled={pending}
-      className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-violet-600 px-5 py-3 text-sm font-black text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+      className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
     >
       {pending ? labels.saving : labels.save}
     </button>
@@ -255,7 +256,7 @@ export default function StudentAssessmentGrid({
               setFocusedStudentId(null);
               setSearchTerm("");
             }}
-            className="min-h-11 rounded-lg border border-teal-300 bg-white px-4 py-2 text-sm font-bold text-teal-900 hover:bg-teal-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            className={buttonClass({ variant: "secondary" })}
           >
             {labels.showAllStudents}
           </button>
@@ -341,7 +342,7 @@ export default function StudentAssessmentGrid({
             type="button"
             disabled={!bulkStatus || visibleStudents.length === 0}
             onClick={applyBulkStatus}
-            className="min-h-11 rounded-xl bg-violet-600 px-4 py-2 text-sm font-black text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className={buttonClass({ variant: "soft" })}
           >
             {labels.bulkApply}
           </button>
@@ -350,7 +351,7 @@ export default function StudentAssessmentGrid({
             type="button"
             disabled={visibleStudents.length === 0}
             onClick={clearVisibleAssessments}
-            className="min-h-11 rounded-xl border border-violet-200 bg-white px-4 py-2 text-sm font-black text-violet-800 transition hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className={buttonClass({ variant: "secondary" })}
           >
             {labels.bulkClear}
           </button>

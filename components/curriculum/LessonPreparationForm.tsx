@@ -26,6 +26,7 @@ import {
 } from "@/lib/curriculum/lesson-preparation";
 import { createClient } from "@/lib/supabase/client";
 import ToastNotification from "@/components/ui/ToastNotification";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type LessonPreparationLabels = {
   lessonPlan: {
@@ -496,7 +497,7 @@ export default function LessonPreparationForm({
                     href={lessonPlan.signedUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-700 px-4 text-sm font-black text-white transition hover:bg-emerald-800"
+                    className={buttonClass({ variant: "soft" })}
                   >
                     {labels.lessonPlan.open}
                   </a>
@@ -506,7 +507,7 @@ export default function LessonPreparationForm({
                   type="button"
                   onClick={() => handleDelete(lessonPlan)}
                   disabled={deletingResourceId === lessonPlan.id}
-                  className="inline-flex min-h-10 items-center justify-center rounded-xl border border-red-200 bg-red-50 px-4 text-sm font-black text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+                  className={buttonClass({ variant: "dangerSoft" })}
                 >
                   {deletingResourceId === lessonPlan.id
                     ? labels.lessonPlan.removing
@@ -542,7 +543,7 @@ export default function LessonPreparationForm({
           <button
             type="submit"
             disabled={isUploadingPlan}
-            className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-violet-700 px-4 py-3 text-sm font-black text-white transition hover:bg-violet-800 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            className={buttonClass({ variant: "primary", className: "mt-4 w-full sm:w-auto" })}
           >
             {isUploadingPlan
               ? labels.lessonPlan.uploading
@@ -652,7 +653,7 @@ export default function LessonPreparationForm({
               <button
                 type="submit"
                 disabled={isUploadingResource}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-violet-600 px-4 py-3 text-sm font-black text-white transition hover:bg-violet-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className={buttonClass({ variant: "primary", className: "sm:w-fit" })}
               >
                 {isUploadingResource
                   ? labels.resources.uploading
@@ -765,7 +766,7 @@ export default function LessonPreparationForm({
               <button
                 type="submit"
                 disabled={isAddingLink}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-3 text-sm font-black text-white transition hover:bg-[#1d3441] disabled:cursor-not-allowed disabled:opacity-60"
+                className={buttonClass({ variant: "primary", className: "sm:w-fit" })}
               >
                 {isAddingLink
                   ? labels.resources.addingLink
@@ -819,7 +820,7 @@ export default function LessonPreparationForm({
                         type="button"
                         onClick={() => handleDelete(resource)}
                         disabled={deletingResourceId === resource.id}
-                        className="shrink-0 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-black text-red-700 transition hover:bg-red-100 disabled:opacity-60"
+                        className={buttonClass({ variant: "dangerSoft", className: "shrink-0" })}
                       >
                         {deletingResourceId === resource.id
                           ? labels.resources.deleting
@@ -840,7 +841,7 @@ export default function LessonPreparationForm({
                         href={targetUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-[#264253]/20 bg-[#edf4f7] px-4 py-2 text-sm font-black text-[#264253] transition hover:bg-[#dfecef]"
+                        className={buttonClass({ variant: "soft", className: "mt-4 w-full" })}
                       >
                         {labels.resources.open}
                       </a>

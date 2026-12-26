@@ -6,6 +6,7 @@ import {
   saveStudentQuranReadingProfile,
   saveStudentQuranStageProgress,
 } from "@/app/ogrenciler/[id]/ezber-kuran/actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type StageGroup =
   | "letters"
@@ -259,7 +260,7 @@ function StageSubmitButton({
     <button
       type="submit"
       disabled={disabled || pending}
-      className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-5 py-3 text-sm font-black text-white shadow-sm shadow-[#264253]/20 transition hover:from-[#1d3542] hover:to-[#264253] hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-300 disabled:shadow-none sm:w-auto"
+      className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
     >
       {pending
         ? labels.saving
@@ -288,7 +289,7 @@ function ReadingSubmitButtons({
         value="profile"
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/30 bg-[#edf4f7] px-5 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/45 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15 disabled:opacity-60"
+        className={buttonClass({ variant: "secondary" })}
       >
         {pending ? labels.saving : labels.saveProfile}
       </button>
@@ -297,7 +298,7 @@ function ReadingSubmitButtons({
         value="profile_and_log"
         type="submit"
         disabled={pending}
-        className="inline-flex min-h-11 items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-black text-white shadow-sm transition hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 disabled:opacity-60"
+        className={buttonClass({ variant: "primary" })}
       >
         {pending ? labels.saving : labels.saveAndLog}
       </button>
@@ -445,7 +446,7 @@ export default function StudentQuranLearningTracker({
               <button
                 type="button"
                 onClick={markAllCompleted}
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-4 py-2.5 text-sm font-black text-emerald-700 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100 lg:w-auto"
+                className={buttonClass({ variant: "secondary", className: "w-full lg:w-auto" })}
               >
                 <span aria-hidden="true">✓</span>
                 {labels.stage.completeAll}
@@ -525,7 +526,7 @@ export default function StudentQuranLearningTracker({
                         <button
                           type="button"
                           onClick={() => markGroupCompleted(group)}
-                          className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-emerald-300 bg-white px-3 py-2 text-xs font-black text-emerald-700 shadow-sm transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100"
+                          className={buttonClass({ variant: "secondary" })}
                         >
                           <span aria-hidden="true">✓</span>
                           {labels.stage.completeGroup}
@@ -554,7 +555,7 @@ export default function StudentQuranLearningTracker({
                               disabled={!canManage}
                               onClick={() => toggleStage(stage.id)}
                               aria-pressed={completed}
-                              className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border text-sm font-black shadow-sm transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-70 ${
+                              className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl border text-sm md:h-9 md:w-9 font-black shadow-sm transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-70 ${
                                 completed
                                   ? "border-emerald-600 bg-emerald-600 text-white"
                                   : "border-slate-300 bg-white text-transparent hover:border-emerald-500"

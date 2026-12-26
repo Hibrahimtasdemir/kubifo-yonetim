@@ -9,6 +9,7 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
 import CurriculumContentAccordion from "@/components/curriculum/CurriculumContentAccordion";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ProgramStatus = "draft" | "published" | "archived";
 
@@ -196,7 +197,7 @@ export default async function CurriculumDetailPage({
             actions={
               <Link
                 href="/mufredat"
-                className="inline-flex h-12 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-black text-slate-700 transition hover:bg-slate-50"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {t("detail.actions.back")}
               </Link>
@@ -345,17 +346,10 @@ const initialOpenWeekId =
           }
           description={t("detail.header.description")}
           actions={
-  <div className="flex flex-wrap items-center gap-3">
-    <Link
-      href={`/mufredat/${id}/drive`}
-      className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
-    >
-      {locale === "de" ? "Drive-Zuordnung" : "Drive Eşleştirme"}
-    </Link>
-
+  <div className="flex flex-wrap items-center gap-2 lg:justify-end">
     <Link
       href={`/mufredat/${id}/kaynaklar`}
-      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm font-black text-blue-800 transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-100"
+      className={buttonClass({ variant: "secondary" })}
     >
       {locale === "de"
         ? "Materialzuordnung"
@@ -363,10 +357,17 @@ const initialOpenWeekId =
     </Link>
 
     <Link
-      href={`/mufredat/${id}`}
-      className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2.5 text-sm font-black text-[#264253] transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+      href="/mufredat"
+      className={buttonClass({ variant: "secondary" })}
     >
       {t("detail.actions.back")}
+    </Link>
+
+    <Link
+      href={`/mufredat/${id}/drive`}
+      className={buttonClass({ variant: "primary" })}
+    >
+      {locale === "de" ? "Drive-Zuordnung" : "Drive Eşleştirme"}
     </Link>
   </div>
 }

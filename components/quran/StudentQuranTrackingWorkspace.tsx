@@ -15,6 +15,7 @@ import StudentQuranLearningTracker, {
 import StudentTajweedTracker, {
   type TajweedTrackerSection,
 } from "@/components/quran/StudentTajweedTracker";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ActiveTab = "memorization" | "quran" | "tajweed";
 
@@ -118,8 +119,7 @@ export default async function StudentQuranTrackingWorkspace({
   tajweedTopicCount,
 }: Props) {
   const t = await getTranslations("StudentMemorizationTracking");
-  const secondaryAction =
-    "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10";
+  const secondaryAction = buttonClass({ variant: "secondary" });
 
   return (
     <main
@@ -135,7 +135,7 @@ export default async function StudentQuranTrackingWorkspace({
             <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
               <Link
                 href={`/ogrenciler/${student.id}/gelisim-pasaportu`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-3 text-sm font-black text-[#264253] shadow-sm transition hover:border-[#264253]/40 hover:bg-[#dfecef]"
+                className={buttonClass({ variant: "secondary" })}
               >
                 <span aria-hidden="true">↗</span>
                 {locale === "de" ? "Entwicklungspass" : "Gelişim Pasaportu"}

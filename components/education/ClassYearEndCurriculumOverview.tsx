@@ -4,6 +4,7 @@ import {
   useEffect,
   useState,
 } from "react";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type AppLocale =
   | "tr"
@@ -527,7 +528,7 @@ export default function ClassYearEndCurriculumOverview({
                     null,
                   )
                 }
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-[#264253] px-5 py-2 text-sm font-black text-white transition hover:bg-[#1d3542] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+                className={buttonClass({ variant: "secondary" })}
               >
                 {
                   t.close

@@ -9,6 +9,7 @@ import StatCard from "@/components/ui/StatCard";
 import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import StatusPill from "@/components/ui/StatusPill";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type ProgramStatus = "draft" | "published" | "archived";
 
@@ -202,7 +203,7 @@ export default async function CurriculumListPage() {
           actions={
             <Link
               href="/donem-yonetimi"
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-[#264253]/25 bg-[#edf4f7] px-4 py-2.5 text-sm font-black text-[#264253] transition hover:border-[#264253]/40 hover:bg-[#dfecef] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/15"
+              className={buttonClass({ variant: "secondary" })}
             >
               {t("list.actions.termManagement")}
             </Link>
@@ -359,7 +360,7 @@ export default async function CurriculumListPage() {
                     <div className="border-t border-slate-200 bg-slate-50/70 px-5 py-4 sm:px-6">
                       <Link
                         href={`/mufredat/${program.id}`}
-                        className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#264253] px-4 py-2.5 text-sm font-black text-white transition hover:bg-[#1f3644] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20 sm:w-auto"
+                        className={buttonClass({ variant: "soft", className: "w-full sm:w-auto" })}
                       >
                         {t("list.card.open")}
                         <svg

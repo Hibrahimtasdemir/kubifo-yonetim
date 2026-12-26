@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import SubmitButton from "@/components/ui/SubmitButton";
 import { parseBulkDriveMappings } from "@/lib/curriculum/drive-links";
 import { saveBulkCurriculumWeekDriveLinks } from "./drive-actions";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type BulkDriveMappingFormProps = {
   programId: string;
@@ -228,7 +229,7 @@ export default function BulkDriveMappingForm({
                         href={row.folderUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-black text-blue-800 transition hover:bg-blue-100"
+                        className={buttonClass({ variant: "soft", size: "sm", className: "shrink-0" })}
                       >
                         {copy.open} ↗
                       </a>

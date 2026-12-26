@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { buttonClass } from "@/lib/ui/button-class";
 
 export type TeacherClassStudentItem = {
   id: string;
@@ -89,14 +90,14 @@ export default function TeacherClassStudentFocusList({
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <Link
                     href={`/ogrenciler/${student.id}/gelisim-pasaportu`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl bg-gradient-to-r from-[#264253] to-[#31596f] px-4 py-3 text-center text-sm font-black text-white shadow-sm shadow-[#264253]/15 transition hover:from-[#1d3542] hover:to-[#264253] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/20"
+                    className={buttonClass({ variant: "soft" })}
                   >
                     {de ? "Entwicklungspass" : "Gelişim Pasaportu"}
                   </Link>
 
                   <Link
                     href={`/ogrenciler/${student.id}/ezber-kuran`}
-                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal-300 bg-teal-50 px-4 py-3 text-center text-sm font-black text-teal-700 shadow-sm transition hover:border-teal-400 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-100"
+                    className={buttonClass({ variant: "secondary" })}
                   >
                     {de ? "Auswendiglernen & Koran" : "Ezber & Kur’an"}
                   </Link>

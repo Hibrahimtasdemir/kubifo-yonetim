@@ -16,6 +16,7 @@ import {
   type ClassYearEndAttendanceCounts,
 } from "@/lib/education/class-year-end-report";
 import { formatMeetingDay } from "@/lib/format/meeting-day";
+import { buttonClass } from "@/lib/ui/button-class";
 
 type PageProps = {
   params: Promise<{
@@ -26,8 +27,7 @@ type PageProps = {
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-const secondaryActionClass =
-  "inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-center text-sm font-black text-slate-700 shadow-sm transition hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#264253]/10 print:hidden";
+const secondaryActionClass = buttonClass({ variant: "secondary", className: "print:hidden" });
 
 function formatPercent(
   value: number,
