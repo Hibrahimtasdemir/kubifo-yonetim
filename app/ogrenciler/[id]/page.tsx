@@ -328,6 +328,8 @@ export default async function StudentDetailPage({
     parent: t("relationships.parent"),
     guardian: t("relationships.guardian"),
     other: t("relationships.other"),
+    // Eski kayıtlarda kod yerine Almanca metin saklanmış.
+    "Erziehungsberechtigte/r": t("relationships.guardian"),
   };
 
   const paymentStatusLabels: Record<PaymentStatus, string> = {
@@ -863,7 +865,7 @@ export default async function StudentDetailPage({
           </div>
         )}
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="mb-8 grid gap-4 md:grid-cols-3">
           {studentInfoCards.map((card) => (
             <StatCard
               key={card.title}
@@ -1079,28 +1081,28 @@ export default async function StudentDetailPage({
             eyebrow={t("studentInfo.eyebrow")}
             title={t("studentInfo.title")}
           >
-            <dl className="divide-y divide-slate-200">
-              <div className="pb-4">
+            <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              <div className="min-w-0">
                 <dt className="text-sm text-slate-500">{t("studentInfo.fullName")}</dt>
-                <dd className="mt-1 font-bold text-slate-900">{studentFullName}</dd>
+                <dd className="mt-1 break-words font-bold text-slate-900">{studentFullName}</dd>
               </div>
-              <div className="py-4">
+              <div className="min-w-0">
                 <dt className="text-sm text-slate-500">{t("studentInfo.birthDate")}</dt>
-                <dd className="mt-1 font-bold text-slate-900">
+                <dd className="mt-1 break-words font-bold text-slate-900">
                   {formatLocalizedDate(student.birth_date)}
                 </dd>
               </div>
-              <div className="py-4">
+              <div className="min-w-0">
                 <dt className="text-sm text-slate-500">{detailUi.school}</dt>
-                <dd className="mt-1 font-bold text-slate-900">
+                <dd className="mt-1 break-words font-bold text-slate-900">
                   {schoolAndGrade || common("unspecified")}
                 </dd>
               </div>
-              <div className="pt-4">
+              <div className="min-w-0">
                 <dt className="text-sm text-slate-500">
                   {t("studentInfo.registrationDate")}
                 </dt>
-                <dd className="mt-1 font-bold text-slate-900">
+                <dd className="mt-1 break-words font-bold text-slate-900">
                   {formatLocalizedDate(
                     registrationDetails?.registration_date ?? student.created_at,
                   )}
@@ -1114,10 +1116,10 @@ export default async function StudentDetailPage({
             title={t("guardianInfo.title")}
           >
             {guardian ? (
-              <dl className="divide-y divide-slate-200">
-                <div className="pb-4">
+              <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{t("guardianInfo.fullName")}</dt>
-                  <dd className="mt-1 font-bold text-slate-900">
+                  <dd className="mt-1 break-words font-bold text-slate-900">
                     {guardian.first_name} {guardian.last_name}
                   </dd>
                   <div className="mt-2">
@@ -1126,7 +1128,7 @@ export default async function StudentDetailPage({
                     </StatusPill>
                   </div>
                 </div>
-                <div className="py-4">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{t("guardianInfo.phone")}</dt>
                   <dd className="mt-1">
                     <a
@@ -1137,7 +1139,7 @@ export default async function StudentDetailPage({
                     </a>
                   </dd>
                 </div>
-                <div className="py-4">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{t("guardianInfo.email")}</dt>
                   <dd className="mt-1">
                     {guardian.email ? (
@@ -1154,7 +1156,7 @@ export default async function StudentDetailPage({
                     )}
                   </dd>
                 </div>
-                <div className="pt-4">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{detailUi.address}</dt>
                   <dd className="mt-1 break-words font-bold text-slate-900">
                     {guardianAddress || common("unspecified")}
@@ -1184,10 +1186,10 @@ export default async function StudentDetailPage({
             title={t("educationInfo.title")}
           >
             {enrollment ? (
-              <dl className="divide-y divide-slate-200">
-                <div className="pb-4">
+              <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{detailUi.classLabel}</dt>
-                  <dd className="mt-1 flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <dd className="mt-1 flex min-w-0 flex-wrap items-center gap-3">
                     <span className="break-words font-bold text-slate-900">
                       {enrollment.classes?.name ?? detailUi.classMissing}
                     </span>
@@ -1201,21 +1203,21 @@ export default async function StudentDetailPage({
                     )}
                   </dd>
                 </div>
-                <div className="py-4">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{t("educationInfo.program")}</dt>
-                  <dd className="mt-1 font-bold text-slate-900">
+                  <dd className="mt-1 break-words font-bold text-slate-900">
                     {enrollment.courses?.name ?? t("educationInfo.programMissing")}
                   </dd>
                 </div>
-                <div className="py-4">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{t("educationInfo.monthlyFee")}</dt>
-                  <dd className="mt-1 font-bold text-slate-900">
+                  <dd className="mt-1 break-words font-bold text-slate-900">
                     {formatCurrency(enrollment.monthly_fee)}
                   </dd>
                 </div>
-                <div className="pt-4">
+                <div className="min-w-0">
                   <dt className="text-sm text-slate-500">{t("educationInfo.startDate")}</dt>
-                  <dd className="mt-1 font-bold text-slate-900">
+                  <dd className="mt-1 break-words font-bold text-slate-900">
                     {formatLocalizedDate(enrollment.start_date)}
                   </dd>
                 </div>

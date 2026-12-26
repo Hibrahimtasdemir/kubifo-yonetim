@@ -844,6 +844,7 @@ export default async function StudentRegistrationFormPage({
     other: t(
       "relationships.other"
     ),
+    "Erziehungsberechtigte/r": t("relationships.guardian"),
   };
 
   const weekdayLabels = {
