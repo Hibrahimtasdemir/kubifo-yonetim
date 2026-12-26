@@ -656,7 +656,7 @@ export default async function TermManagementPage({
           </div>
         )}
 
-        <section className="mb-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <section className="mb-8 grid gap-4 md:grid-cols-3">
           {calendarSummaryCards.map((card) => (
             <StatCard
               key={card.title}
@@ -1187,7 +1187,7 @@ export default async function TermManagementPage({
 
                           <button
                             type="submit"
-                            className={buttonClass({ variant: "primary", size: "field", className: "w-full" })}
+                            className={buttonClass({ variant: "primary", size: "field", className: "w-full sm:w-auto" })}
                           >
                             {t("academicYears.edit.submit")}
                           </button>

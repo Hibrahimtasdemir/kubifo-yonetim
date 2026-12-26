@@ -29,27 +29,6 @@
   outline: none !important;
 }
 
-.foundation :global(a[href="/ogretmenler/yeni"]) {
-  border: 0 !important;
-  background: linear-gradient(90deg, var(--brand), #31596f) !important;
-  color: #ffffff !important;
-  box-shadow: 0 8px 18px -14px rgba(38, 66, 83, 0.7);
-}
-
-.foundation :global(a[href="/ogretmenler/yeni"]:hover) {
-  background: linear-gradient(90deg, var(--brand-dark), var(--brand)) !important;
-}
-
-.foundation :global(a[href="/siniflar"]) {
-  border-color: rgba(38, 66, 83, 0.22) !important;
-  background: var(--brand-soft) !important;
-  color: var(--brand) !important;
-}
-
-.foundation :global(a[href="/siniflar"]:hover) {
-  background: #dfecef !important;
-}
-
 .foundation :global([class*="bg-violet-"]) {
   background-color: var(--brand-soft) !important;
 }
@@ -108,15 +87,6 @@
 
 .foundation :global(main > div > section:not(:first-of-type)) {
   border-color: #cbd5e1;
-}
-
-.foundation :global(button[type="submit"]:not([class*="red-"]):not([class*="amber-"])) {
-  background: linear-gradient(90deg, var(--brand), #31596f) !important;
-  color: #ffffff !important;
-}
-
-.foundation :global(button[type="submit"]:not([class*="red-"]):not([class*="amber-"]):hover) {
-  background: linear-gradient(90deg, var(--brand-dark), var(--brand)) !important;
 }
 
 .foundation :global(article),

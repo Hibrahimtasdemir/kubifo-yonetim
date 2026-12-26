@@ -416,7 +416,7 @@ export default async function FacilityBookingsPage({
 
                 <button
                   type="submit"
-                  className={buttonClass({ variant: "primary", className: "w-full" })}
+                  className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
                 >
                   {isGerman ? "Reservierung speichern" : "Rezervasyonu Kaydet"}
                 </button>

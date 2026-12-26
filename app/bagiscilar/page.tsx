@@ -289,9 +289,9 @@ export default async function DonorsPage({
         >
           <form
             method="get"
-            className="grid min-w-0 gap-3 xl:grid-cols-[minmax(0,1fr)_190px_190px_auto]"
+            className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_190px_190px_auto]"
           >
-            <div className="min-w-0">
+            <div className="min-w-0 sm:col-span-2 xl:col-span-1">
               <label htmlFor="donor-search" className="sr-only">
                 {isGerman ? "Spender suchen" : "Bağışçı ara"}
               </label>
@@ -340,7 +340,7 @@ export default async function DonorsPage({
               </select>
             </div>
 
-            <div className="flex min-w-0 flex-col gap-2 sm:flex-row xl:justify-end">
+            <div className="flex min-w-0 flex-col gap-2 sm:col-span-2 sm:flex-row xl:col-span-1 xl:justify-end">
               <button
                 type="submit"
                 className={buttonClass({ variant: "primary", size: "field" })}

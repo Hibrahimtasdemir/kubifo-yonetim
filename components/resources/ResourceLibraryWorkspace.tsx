@@ -820,7 +820,7 @@ return;
                   setSourceMode("file");
                   setEditor({ mode: "create", resource: null });
                 }}
-                className={buttonClass({ variant: "primary", className: "w-full sm:w-auto" })}
+                className={buttonClass({ variant: "primary", className: "w-full sm:w-auto sm:self-start" })}
               >
                 <svg {...iconBase()}>
                   <path d="M12 5v14M5 12h14" />

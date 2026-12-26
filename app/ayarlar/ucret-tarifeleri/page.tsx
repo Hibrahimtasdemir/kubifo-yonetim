@@ -1055,7 +1055,7 @@ export default async function FeePlansPage({
                           className={buttonClass({
                               variant: plan.is_active ? "warning" : "success",
                               size: "sm",
-                              className: "w-full",
+                              className: "w-full sm:w-auto",
                             })}
                         >
                           {plan.is_active

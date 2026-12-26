@@ -266,7 +266,7 @@ export default async function TeachersPage({
             "Öğretmenlerin profil bilgilerini, sınıf görevlerini, öğrenci sayılarını ve arşiv durumlarını tek ekrandan yönet.",
           descriptionRead:
             "Öğretmen ekibini, görev alanlarını ve sorumlu oldukları sınıfları görüntüle.",
-          addTeacher: "+ Yeni Öğretmen Ekle",
+          addTeacher: "+ Yeni Öğretmen",
           goClasses: "Sınıflara Git",
           readOnly: "Salt okunur",
           operationFailed:

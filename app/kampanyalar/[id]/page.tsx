@@ -187,14 +187,6 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
           description={campaign.description}
           actions={
             <div className="flex flex-wrap justify-end gap-2">
-              {canManageLifecycle && (
-                <CampaignLifecycleActions
-                  campaignId={campaign.id}
-                  status={campaign.status}
-                  locale={locale}
-                />
-              )}
-
               <Link
                 href="/kampanyalar"
                 className={buttonClass({ variant: "secondary" })}
@@ -202,6 +194,14 @@ export default async function CampaignDetailPage({ params, searchParams }: Props
                 <span aria-hidden="true">←</span>
                 {locale === "de" ? "Kampagnen" : "Kampanyalar"}
               </Link>
+
+              {canManageLifecycle && (
+                <CampaignLifecycleActions
+                  campaignId={campaign.id}
+                  status={campaign.status}
+                  locale={locale}
+                />
+              )}
             </div>
           }
         />

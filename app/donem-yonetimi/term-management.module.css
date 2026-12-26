@@ -83,41 +83,6 @@
   border-bottom-color: #e2e8f0;
 }
 
-.foundation :global(main a[href="/mufredat"]),
-.foundation :global(main a[href="/siniflar"]),
-.foundation :global(main a[href="/siniflar/yeni"]),
-.foundation :global(main a[href="/ogretmenler/yeni"]) {
-  gap: 0.55rem;
-}
-
-.foundation :global(main a[href="/mufredat"]::before),
-.foundation :global(main a[href="/siniflar"]::before),
-.foundation :global(main a[href="/siniflar/yeni"]::before),
-.foundation :global(main a[href="/ogretmenler/yeni"]::before) {
-  content: "";
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  flex: 0 0 1rem;
-  background-color: currentColor;
-  mask-repeat: no-repeat;
-  mask-position: center;
-  mask-size: contain;
-}
-
-.foundation :global(main a[href="/mufredat"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19.5A2.5 2.5 0 0 1 6.5 17H20'/%3E%3Cpath d='M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z'/%3E%3C/svg%3E");
-}
-
-.foundation :global(main a[href="/siniflar"]::before),
-.foundation :global(main a[href="/siniflar/yeni"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18'/%3E%3Cpath d='M5 21V7l7-4 7 4v14'/%3E%3Cpath d='M9 9h6M9 13h6M9 17h6'/%3E%3C/svg%3E");
-}
-
-.foundation :global(main a[href="/ogretmenler/yeni"]::before) {
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M3 21v-2a6 6 0 0 1 12 0v2M19 8v6M16 11h6'/%3E%3C/svg%3E");
-}
-
 .foundation :global(main > div > section:first-of-type article) {
   min-height: 100%;
 }
@@ -161,10 +126,6 @@
 .foundation :global(main article.rounded-2xl:hover) {
   border-color: #b8c6cf;
   box-shadow: 0 16px 36px -32px rgb(15 23 42 / 55%);
-}
-
-.foundation :global(main button[type="submit"]) {
-  font-weight: 800;
 }
 
 /* Readiness workflow: show actionable preparation work before passive metrics. */
